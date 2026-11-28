@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.SupergradedBracket
@@ -11,6 +16,8 @@ orbit facts; no arbitrary operator-algebra Galois anti-equivalence is claimed.
 -/
 
 namespace InfoGeometry.Canonical.OperatorErlangenFixedPoints
+
+set_option linter.unusedSectionVars false
 
 variable {G A : Type*} [Group G] [Semiring A] [MulSemiringAction G A]
 
@@ -97,7 +104,7 @@ end SupergradedCompatibility
 
 section Orbits
 
-variable {X : Type*} [MulAction G X]
+variable {X : Type*} [MulAction G X] [Semiring X]
 
 /-- The orbit of an observable under the group action. -/
 def orbit (a : X) : Set X := MulAction.orbit G a
@@ -113,6 +120,34 @@ theorem orbit_eq_range (a : X) :
 noncomputable def orbit_quotient_stabilizer_equiv (a : X) :
     ↥(orbit (G := G) (X := X) a) ≃ G ⧸ stabilizer (G := G) (X := X) a :=
   MulAction.orbitEquivQuotientStabilizer G a
+
+/-- The subgroup fixing a singleton is the point stabilizer. -/
+def singletonFixingSubgroup (a : X) : Subgroup G :=
+  { carrier := {g : G | g • a = a}
+    one_mem' := one_smul G a
+    mul_mem' := by
+      intro g h hg hh
+      change (g * h) • a = a
+      rw [mul_smul, hh, hg]
+    inv_mem' := by
+      intro g hg
+      change g⁻¹ • a = a
+      calc
+        g⁻¹ • a = g⁻¹ • (g • a) := congrArg (fun z : X => g⁻¹ • z) hg.symm
+        _ = a := inv_smul_smul g a }
+
+/-- The stabilizer of a point is exactly the subgroup fixing that singleton. -/
+theorem stabilizer_eq_fixingSubgroup_singleton (a : X) :
+    stabilizer (G := G) (X := X) a = singletonFixingSubgroup (G := G) a := by
+  ext g
+  rfl
+
+/-- Klein's orbit--quotient law restated with the fixing subgroup of the
+singleton invariant. -/
+noncomputable def orbit_quotient_fixingSubgroup_singleton_equiv (a : X) :
+    ↥(orbit (G := G) (X := X) a) ≃ G ⧸ singletonFixingSubgroup (G := G) a := by
+  rw [← stabilizer_eq_fixingSubgroup_singleton (G := G) a]
+  exact orbit_quotient_stabilizer_equiv (G := G) a
 
 end Orbits
 

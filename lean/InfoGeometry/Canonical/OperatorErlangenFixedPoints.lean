@@ -59,6 +59,29 @@ theorem fixedPointSubsemiring_antitone {H K : Subgroup G} (h : H ≤ K) :
   intro a ha
   exact fixedPointSet_antitone (A := A) h ha
 
+/-- Fixing more observables shrinks the symmetry subgroup. -/
+theorem fixingSubgroup_iUnion {ι : Sort*} (S : ι → Set A) :
+    fixingSubgroup (G := G) (A := A) (⋃ i, S i) =
+      ⨅ i, fixingSubgroup (G := G) (A := A) (S i) := by
+  ext g
+  simp [mem_fixingSubgroup_iff]
+
+/-- The observables fixed by a generated subgroup are exactly those fixed by
+each generator. -/
+theorem fixedPointSet_closure_eq (S : Set G) :
+    fixedPointSet (G := G) (A := A) (Subgroup.closure S) =
+      {a | ∀ g ∈ S, g • a = a} := by
+  ext a
+  constructor
+  · intro ha g hg
+    exact ha ⟨g, Subgroup.subset_closure hg⟩
+  · intro ha g hg
+    exact Subgroup.closure_induction hg
+      (fun h hh => ha h hh)
+      (by simp)
+      (by intro x y hx hy; rw [mul_smul, hx, hy])
+      (by intro h hh; rw [← hh, inv_smul_smul])
+
 section SupergradedCompatibility
 
 variable {B : Type*} [Ring B]

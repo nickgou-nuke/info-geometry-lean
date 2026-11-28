@@ -87,6 +87,10 @@ class SourceRouteTests(unittest.TestCase):
         calls = self.run_route("tools/quality/ArnoldKleinOperatorDeclarationAudit.lean")
         self.assertIn("tools/infra/run_locked_lean.py --wait-for-build-lock tools/quality/ArnoldKleinOperatorDeclarationAudit.lean", calls)
 
+    def test_arnold_sdiff_erlangen_audit_routes_to_locked_lean(self):
+        calls = self.run_route("tools/quality/ArnoldSDiffErlangenDeclarationAudit.lean")
+        self.assertIn("tools/infra/run_locked_lean.py --wait-for-build-lock tools/quality/ArnoldSDiffErlangenDeclarationAudit.lean", calls)
+
 
 if __name__ == "__main__":
     unittest.main()

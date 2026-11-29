@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Geometry.AnharmonicField
 import InfoGeometry.Clifford.SplitAtomInvolutions
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -18,70 +24,43 @@ noncomputable section
 namespace InfoGeometry.Geometry.AnharmonicPunctures
 
 /-- The three-punctured sphere in its finite affine chart. -/
-def Punctured := {z : ℂ // z ≠ 0 ∧ z ≠ 1}
+abbrev Punctured := InfoGeometry.Geometry.AnharmonicField.Punctured ℂ
 
-def exchange (z : Punctured) : Punctured :=
-  ⟨1 - z.1, by
-    constructor
-    · exact sub_ne_zero.mpr (Ne.symm z.2.2)
-    · intro h
-      apply z.2.1
-      linear_combination -h⟩
+abbrev exchange (z : Punctured) : Punctured :=
+  InfoGeometry.Geometry.AnharmonicField.exchange z
 
-def inversion (z : Punctured) : Punctured :=
-  ⟨z.1⁻¹, inv_ne_zero z.2.1, by
-    intro h
-    apply z.2.2
-    have h' := congrArg (fun w : ℂ => w⁻¹) h
-    simpa only [inv_inv, inv_one] using h'⟩
+abbrev inversion (z : Punctured) : Punctured :=
+  InfoGeometry.Geometry.AnharmonicField.inversion z
 
-@[simp] theorem exchange_exchange (z : Punctured) : exchange (exchange z) = z := by
-  apply Subtype.ext
-  change 1 - (1 - z.1) = z.1
-  ring
+@[simp] theorem exchange_exchange (z : Punctured) : exchange (exchange z) = z :=
+  InfoGeometry.Geometry.AnharmonicField.exchange_exchange z
 
-@[simp] theorem inversion_inversion (z : Punctured) : inversion (inversion z) = z := by
-  apply Subtype.ext
-  exact inv_inv z.1
+@[simp] theorem inversion_inversion (z : Punctured) : inversion (inversion z) = z :=
+  InfoGeometry.Geometry.AnharmonicField.inversion_inversion z
 
-def exchangeEquiv : Equiv.Perm Punctured where
-  toFun := exchange
-  invFun := exchange
-  left_inv := exchange_exchange
-  right_inv := exchange_exchange
+abbrev exchangeEquiv : Equiv.Perm Punctured :=
+  InfoGeometry.Geometry.AnharmonicField.exchangeEquiv
 
-def inversionEquiv : Equiv.Perm Punctured where
-  toFun := inversion
-  invFun := inversion
-  left_inv := inversion_inversion
-  right_inv := inversion_inversion
+abbrev inversionEquiv : Equiv.Perm Punctured :=
+  InfoGeometry.Geometry.AnharmonicField.inversionEquiv
 
 /-- The braid relation for the two puncture transpositions. -/
 theorem exchange_inversion_exchange (z : Punctured) :
-    exchange (inversion (exchange z)) = inversion (exchange (inversion z)) := by
-  apply Subtype.ext
-  change 1 - (1 - z.1)⁻¹ = (1 - z.1⁻¹)⁻¹
-  have h1 : 1 - z.1 ≠ 0 := (exchange z).2.1
-  have h2 : 1 - z.1⁻¹ ≠ 0 := (exchange (inversion z)).2.1
-  have hz : z.1 - 1 ≠ 0 := sub_ne_zero.mpr z.2.2
-  field_simp [z.2.1, h1, h2, hz]; ring
+    exchange (inversion (exchange z)) = inversion (exchange (inversion z)) :=
+  InfoGeometry.Geometry.AnharmonicField.exchange_inversion_exchange z
 
 theorem puncture_cycle_cubed (z : Punctured) :
-    exchange (inversion (exchange (inversion (exchange (inversion z))))) = z := by
-  rw [exchange_inversion_exchange]
-  simp only [inversion_inversion, exchange_exchange]
+    exchange (inversion (exchange (inversion (exchange (inversion z))))) = z :=
+  InfoGeometry.Geometry.AnharmonicField.puncture_cycle_cubed z
 
-theorem exchangeEquiv_sq : exchangeEquiv * exchangeEquiv = 1 := by
-  ext z
-  exact exchange_exchange z
+theorem exchangeEquiv_sq : exchangeEquiv * exchangeEquiv = 1 :=
+  InfoGeometry.Geometry.AnharmonicField.exchangeEquiv_sq
 
-theorem inversionEquiv_sq : inversionEquiv * inversionEquiv = 1 := by
-  ext z
-  exact inversion_inversion z
+theorem inversionEquiv_sq : inversionEquiv * inversionEquiv = 1 :=
+  InfoGeometry.Geometry.AnharmonicField.inversionEquiv_sq
 
-theorem puncture_permutation_order_three : (exchangeEquiv * inversionEquiv) ^ 3 = 1 := by
-  ext z
-  exact puncture_cycle_cubed z
+theorem puncture_permutation_order_three : (exchangeEquiv * inversionEquiv) ^ 3 = 1 :=
+  InfoGeometry.Geometry.AnharmonicField.puncture_permutation_order_three
 
 /-- Holomorphic 1-z fixes a point, not the entire vertical bisector. -/
 theorem exchange_fixed_iff (z : ℂ) : 1 - z = z ↔ z = (1 / 2 : ℂ) := by
@@ -173,5 +152,22 @@ theorem cartanCoefficient_commute (z w : Punctured) :
 theorem cartanCoefficient_lie_zero (z w : Punctured) :
     ⁅cartanCoefficient z, cartanCoefficient w⁆ = 0 := by
   rw [Ring.lie_def, cartanCoefficient_commute, sub_self]
+
+/-- The existing modular matrices retain a concrete noncommutative witness. -/
+theorem modularS_modularT_noncommute :
+    modularS * modularT ≠ modularT * modularS := by
+  intro h
+  have h00 := congrArg
+    (fun A : Matrix.SpecialLinearGroup (Fin 2) ℤ => (A : Matrix (Fin 2) (Fin 2) ℤ) 0 0) h
+  change ((modularS : Matrix (Fin 2) (Fin 2) ℤ) * modularT) 0 0 =
+    ((modularT : Matrix (Fin 2) (Fin 2) ℤ) * modularS) 0 0 at h00
+  norm_num [modularS, modularT, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+/-- The same modular generators construct a witness in the native integer matrix carrier. -/
+theorem integer_matrix_noncommutativity :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A := by
+  refine ⟨modularS, modularT, ?_⟩
+  intro h
+  exact modularS_modularT_noncommute (Subtype.ext h)
 
 end InfoGeometry.Geometry.AnharmonicPunctures

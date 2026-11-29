@@ -19,7 +19,8 @@ def anharmonicWord : Fin 6 → Equiv.Perm Punctured
 
 private theorem braid_perm : inversionEquiv * exchangeEquiv * inversionEquiv =
     exchangeEquiv * inversionEquiv * exchangeEquiv := by
-  ext z
+  apply Equiv.ext
+  intro z
   exact (exchange_inversion_exchange z).symm
 
 private theorem exchange_cancel (g : Equiv.Perm Punctured) :
@@ -133,5 +134,16 @@ theorem anharmonicGroup_natCard : Nat.card anharmonicGroup = 6 := by
       obtain ⟨a, ha⟩ := (mem_anharmonicGroup_iff g.val).mp g.property
       exact ⟨a, Subtype.ext ha⟩
   simpa using (Nat.card_congr (Equiv.ofBijective f hf)).symm
+
+/-- The native axis action has precisely the existing complex anharmonic subgroup as image. -/
+theorem axisPermHom_range_eq_anharmonicGroup :
+    (InfoGeometry.Geometry.AnharmonicField.axisPermHom (K := ℂ)).range =
+      anharmonicGroup :=
+  InfoGeometry.Geometry.AnharmonicField.axisPermHom_range_eq_closure
+
+/-- Identify the native symmetric group on three labels with the existing subgroup. -/
+def axisPermEquivAnharmonicGroup : Equiv.Perm (Fin 3) ≃* anharmonicGroup :=
+  (InfoGeometry.Geometry.AnharmonicField.axisPermEquivRange (K := ℂ)).trans
+    (MulEquiv.subgroupCongr axisPermHom_range_eq_anharmonicGroup)
 
 end InfoGeometry.Geometry.AnharmonicPunctures

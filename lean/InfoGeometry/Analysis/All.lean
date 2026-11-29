@@ -85,6 +85,8 @@ import InfoGeometry.Analysis.SouriauCocycle
 import InfoGeometry.Analysis.FractalMeasure.Basic
 import InfoGeometry.Analysis.Graph
 import InfoGeometry.Analysis.RankOneTrace
+import InfoGeometry.Analysis.CraikCriminaleDynamics
+import InfoGeometry.Analysis.CraikCriminaleShear
 import InfoGeometry.Analysis.MobiusRadialTime
 import InfoGeometry.Analysis.MulLogInterpolation
 import InfoGeometry.Analysis.SmoothedMellinKernel

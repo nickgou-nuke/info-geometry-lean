@@ -1,5 +1,10 @@
-import Mathlib.Tactic
-import InfoGeometry.Algebra.FiniteSpinAlgebra
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import Mathlib.Tactic.Module
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Trace
 
@@ -63,7 +68,7 @@ theorem norm_rankOne_eq
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
     (x : H₁) (y : H₂) :
     ‖InnerProductSpace.rankOne ℝ x y‖ = ‖x‖ * ‖y‖ := by
-  simpa using (InnerProductSpace.norm_rankOne (𝕜 := ℝ) (E := H₁) (F := H₂) x y)
+  exact InnerProductSpace.norm_rankOne (𝕜 := ℝ) (E := H₁) (F := H₂) x y
 
 /-- Rank-one operators vanish iff one factor vanishes. -/
 theorem rankOne_eq_zero_iff
@@ -72,7 +77,7 @@ theorem rankOne_eq_zero_iff
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
     (x : H₁) (y : H₂) :
     InnerProductSpace.rankOne ℝ x y = 0 ↔ x = 0 ∨ y = 0 := by
-  simpa using (InnerProductSpace.rankOne_eq_zero (𝕜 := ℝ) (x := x) (y := y))
+  exact InnerProductSpace.rankOne_eq_zero (𝕜 := ℝ) (x := x) (y := y)
 
 /-- A rank-one operator is nonzero when both factors are nonzero. -/
 theorem rankOne_ne_zero_of_ne_zero
@@ -96,7 +101,7 @@ theorem norm_rankOne_eq_zero_iff
   constructor
   · intro h
     have hxhy : ‖x‖ = 0 ∨ ‖y‖ = 0 := by
-      have hmul : ‖x‖ * ‖y‖ = 0 := by simpa [h]
+      have hmul : ‖x‖ * ‖y‖ = 0 := h
       exact mul_eq_zero.mp hmul
     rcases hxhy with hx | hy
     · left

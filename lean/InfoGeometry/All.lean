@@ -207,6 +207,7 @@ import InfoGeometry.Algebra.CuntzClockObstructions
 import InfoGeometry.Algebra.CuntzMatrixUnitRepresentation
 import InfoGeometry.Algebra.RegularBimoduleWeylObstruction
 import InfoGeometry.Analysis.TwoSheetPoleCancellation
+import InfoGeometry.Arithmetic.SoutoMobiusAudit
 import InfoGeometry.Clifford.CuntzSplitClifford22
 import InfoGeometry.Geometry.AssociativeGaugeConnection
 import InfoGeometry.Krein.TransitionWeakValue

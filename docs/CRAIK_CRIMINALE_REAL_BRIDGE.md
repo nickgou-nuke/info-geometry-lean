@@ -200,3 +200,29 @@ The bootstrap script records Atlas revision
 tracked sources nor a gitlink for its configured path. Hydrating that
 revision alone does not repair the maintained provenance preflight.
 No dependency pins, path configuration, or publication gates were changed.
+
+### Observed local push-gate failure
+
+The exact Lean 4.34.1 toolchain and the recorded Stacks, Homotopy and Atlas
+revisions were subsequently restored. Stacks, Homotopy and InfoGeometryCore
+passed the second path preflight; GIFT and Atlas retained the findings above.
+That preflight is separate from the local push hook and is enforced by CI.
+
+The unchanged `.githooks/pre-push` was invoked for the actual new-ref tuple
+at recovered commit `c57640f3bd1cb36d8857dbb3b1b90897dd5d1d2c`. Its selected
+targets were `InfoGeometry.Analysis.All` and the three checked owner modules.
+The run ended with exit code 1 after the 20 GB workspace exhausted capacity:
+`resource exhausted (error code: 28, no space left on device)`.
+
+The broad dependency work comes from existing full-Mathlib imports reachable
+through `Analysis.All`. A bounded read-only traversal reached 436 repository
+modules, and the pinned `Mathlib.lean` umbrella lists 8,531 module imports.
+The failed run reached roughly 4,600 build jobs; that is progress, not an
+acceptance certificate or the fixed total of the dependency closure.
+
+The extracted compiler download archive was removed, and 27 tracked
+diagnostic JSON/JSONL files were omitted only from the local checkout using
+Git sparse-checkout. This recovered headroom without changing the committed
+tree or removing Lean, build, gate or dependency sources. Existing `.lake`
+artifacts were preserved. The full selected build and publication gate have
+not passed; the prior three-owner QA remains the verified mathematical scope.

@@ -44,6 +44,9 @@ end
     t = ChiralTripod([1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0])
     @test chiral_volume(t) ≈ 1.0
     @test chiral_volume(ChiralTripod(t.jn, t.jp, t.Rcore)) ≈ -1.0
+    t_rand = ChiralTripod(randn(3), randn(3), randn(3))
+    @test chiral_volume(t_rand) ≈ dot(t_rand.jp, cross(t_rand.jn, t_rand.Rcore))
+    @test chiral_volume(ChiralTripod(t_rand.jn, t_rand.jp, t_rand.Rcore)) ≈ -chiral_volume(t_rand)
     v = randn(3)
     w = plane_rotor_rotate(v, 1, 2, π / 2)
     @test w ≈ [-v[2], v[1], v[3]]

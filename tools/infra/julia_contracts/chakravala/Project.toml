@@ -1,0 +1,8 @@
+[deps]
+DirectSum = "22fd7b30-a8c0-5bf2-aabe-97783860d07c"
+Grassmann = "4df31cd9-4c27-5bea-88d0-e6a7146666d8"
+
+[compat]
+julia = "1.10"
+DirectSum = "0.8"
+Grassmann = "0.8"

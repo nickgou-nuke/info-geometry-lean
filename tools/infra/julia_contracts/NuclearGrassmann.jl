@@ -13,12 +13,15 @@ module NuclearGrassmann
 using LinearAlgebra
 
 # -----------------------------------------------------------------------------
-# Tier 1: collective rotor in Cl(3,0) (plain vectors; rotor sandwich written out)
+# Tier 1: collective rotor in Cl(3,0) via Grassmann.jl
 # -----------------------------------------------------------------------------
 module CollectiveRotor
 
 using LinearAlgebra
+using Grassmann
 export ChiralTripod, chiral_volume, plane_rotor_rotate
+
+const ROTOR_SPACE = Grassmann.ℝ3
 
 struct ChiralTripod
     jp::Vector{Float64}
@@ -27,7 +30,14 @@ struct ChiralTripod
 end
 
 "Oriented volume jp ⋅ (jn × Rcore), the pseudoscalar coefficient of jp ∧ jn ∧ Rcore."
-chiral_volume(t::ChiralTripod) = dot(t.jp, cross(t.jn, t.Rcore))
+function chiral_volume(t::ChiralTripod)
+    (length(t.jp) == 3 && length(t.jn) == 3 && length(t.Rcore) == 3) ||
+        throw(DimensionMismatch("the chiral tripod vectors must have dimension 3"))
+    vp = Grassmann.Chain{ROTOR_SPACE,1,Float64}(Float64.(t.jp))
+    vn = Grassmann.Chain{ROTOR_SPACE,1,Float64}(Float64.(t.jn))
+    vr = Grassmann.Chain{ROTOR_SPACE,1,Float64}(Float64.(t.Rcore))
+    return Float64(only(Grassmann.value(vp ∧ vn ∧ vr)))
+end
 
 """
     plane_rotor_rotate(v, i, j, θ)
@@ -36,12 +46,23 @@ Sandwich R v R̃ with R = exp(-θ/2 e_i e_j): rotation by θ in the oriented (e_
 plane, e_i ↦ cos θ e_i + sin θ e_j.
 """
 function plane_rotor_rotate(v::AbstractVector{<:Real}, i::Int, j::Int, θ::Real)
-    w = collect(float.(v))
-    c, s = cos(θ), sin(θ)
-    vi, vj = v[i], v[j]
-    w[i] = c * vi - s * vj
-    w[j] = s * vi + c * vj
-    return w
+    length(v) == 3 || throw(DimensionMismatch("the rotor space has dimension 3"))
+    (1 <= i <= 3 && 1 <= j <= 3 && i != j) ||
+        throw(ArgumentError("rotor indices must be distinct elements of 1:3"))
+
+    vector = Grassmann.Chain{ROTOR_SPACE,1,Float64}(Float64.(v))
+    ei = Grassmann.getbasis(ROTOR_SPACE, UInt64(1) << (i - 1))
+    ej = Grassmann.getbasis(ROTOR_SPACE, UInt64(1) << (j - 1))
+    bivector = ei * ej
+    rotor = cos(Float64(θ) / 2) - sin(Float64(θ) / 2) * bivector
+
+    # Grassmann's `>>>` is y*x*clifford(y). Normalize by the scalar reverse norm
+    # so the returned action is independent of a nonzero rotor rescaling.
+    rotated = rotor >>> vector
+    norm2 = Grassmann.value(Grassmann.scalar(Grassmann.reverse(rotor) * rotor))
+    iszero(norm2) && throw(DomainError(norm2, "rotor has zero scalar reverse-norm"))
+    normalized = Grassmann.Chain{ROTOR_SPACE,1,Float64}(Grassmann.value(rotated / norm2))
+    return collect(Grassmann.value(normalized))
 end
 
 end # module CollectiveRotor

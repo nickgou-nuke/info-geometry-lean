@@ -36,7 +36,8 @@ CONTRACTS = {
             "geometric_bivector_sq_neg_one"
         ],
         "mathematical_invariant": "epsilon(p, q) = (-1)^(p * q), iota(v) iota(w) + iota(w) iota(v) = 2 Q(v, w)",
-        "numerical_payoff": "Grassmann.jl UInt64 bitwise XOR and popcount sign bit certified against Koszul grading without orientation anomalies."
+        "numerical_payoff": "Grassmann.jl UInt64 bitwise XOR and popcount sign bit certified against Koszul grading without orientation anomalies; finite-dimensional ChakravalaGA adapter covers metric-dependent blade_mul, wedge_mul, and normalized rotor sandwiches.",
+        "julia_files": ["chakravala/ChakravalaGA.jl", "chakravala/test_chakravala.jl"]
     },
     "Contract3_ChentsovMarkovCompression": {
         "lean_module": "InfoGeometry.Epistemology.ChentsovMetricInvariance",
@@ -306,11 +307,18 @@ def main():
         f.write(JULIA_TEST_TEMPLATE)
     print(f"Exported certified Julia test harness: {test_path}")
 
-    # 4. Copy tracked Julia contract sources
+    # 4. Copy tracked Julia contract sources and synchronized project environment
+    for fname in ("Project.toml", "Manifest.toml"):
+        src = JULIA_CONTRACT_SOURCES / fname
+        if src.exists():
+            dst = SANDBOX_JULIA / fname
+            dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            print(f"Exported Julia project file: {dst}")
+
     for contract in CONTRACTS.values():
         for fname in contract.get("julia_files", []):
             src = JULIA_CONTRACT_SOURCES / fname
-            dst = SANDBOX_JULIA / fname
+            dst = SANDBOX_JULIA / Path(fname).name
             dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
             print(f"Exported Julia contract source: {dst}")
 

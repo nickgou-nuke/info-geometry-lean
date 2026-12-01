@@ -46,8 +46,10 @@ This document formalizes the repository-wide dual-pipeline paradigm, where **Lea
 * **Lean 4 Source:** `InfoGeometry.Algebra.ChakravalaGA`
 * **Certified Invariants:**
   $$\epsilon(p, q) = (-1)^{p \cdot q}, \quad \iota(v) \iota(w) + \iota(w) \iota(v) = 2 Q(v, w)$$
-* **Julia Operational Contract:** In `Grassmann.jl`, multivector basis elements are represented as bitwise bitmasks (`UInt64`). Bitwise XOR computes blade products, and popcount parity over lower-order bit pairs computes the Koszul sign.
-* **Payoff:** Machine-checked guarantee against orientation anomalies (Trap T13) or grading inconsistencies in multivector multiplication tables.
+* **Julia Operational Contract:** Two complementary Julia layers share the isolated project environment (`tools/infra/julia_contracts/Project.toml` & `Manifest.toml` with `DirectSum v0.8.22` and `Grassmann v0.8.46`, mirrored into `sandbox/Grassmann.jl/` by the exporter):
+  1. `LeanCertifiedContracts.jl` provides bitmask `BasisBlade` / `koszul_sign` / `blade_mul` checks matching `InfoGeometry.Algebra.ChakravalaGA`.
+  2. `chakravala/ChakravalaGA.jl` (and `CertifiedGeometricCalculus.jl` in `sandbox/Grassmann.jl/`) adapts `Grassmann.jl` multivectors via `blade_mul` (metric-dependent geometric product), `wedge_mul` (exterior product), and explicitly scale-normalized sandwiches `normalized_versor_sandwich` (`x ⊘ r`) and `normalized_rotor_sandwich` (`r >>> x`). Degenerate signatures such as `Cl(1,0,1)` use `Grassmann.Submanifold(DirectSum.DiagonalForm(1, 0))` (since `Signature("+0")` drops `'0'`).
+* **Payoff:** Machine-checked Koszul/anticommutation invariants combined with signature-aware `DirectSum.jl`/`Grassmann.jl` execution for finite-dimensional Clifford algebras (`Cl(1,2)`, `Cl(1,0,1)`, `Cl(3,3)`, `Cl(5,5)`, `Cl(n+1,1)`), while keeping Euclidean/Jordan/Krein/Frechet kernels cleanly separated.
 
 ### Contract 3: Chentsov Markov Compression (Zero Metric Distortion)
 * **Lean 4 Source:** `InfoGeometry.Epistemology.ChentsovMetricInvariance`
@@ -72,10 +74,8 @@ This document formalizes the repository-wide dual-pipeline paradigm, where **Lea
   \mathcal R^2 = \mathcal R \iff \rho-\rho^2 = -\kappa\bar\kappa \ \wedge\ \rho\kappa = \kappa\bar\rho .$$
 * **Julia Operational Contract:** `NuclearGrassmann.jl` (source tracked in
   `tools/infra/julia_contracts/`, exported into `sandbox/Grassmann.jl/`):
-  bitmask creation/annihilation with Jordan–Wigner signs, Gosper-enumerated
-  fixed-particle-number Slater bases ($M \le 64$, cost $\propto \binom{M}{A}$),
-  strictly right-to-left two-body action, signed Parlett–Reid Pfaffians,
-  Thouless overlaps via the Pfaffian identity, and closed-form HFB densities.
+  - Tier 1 (`CollectiveRotor`): `Cl(3,0)` chiral tripod volume via `Grassmann.jl` wedge product (`vp ∧ vn ∧ vr`) and `plane_rotor_rotate` via normalized `Grassmann.jl` rotor sandwich `(rotor >>> vector) / scalar(reverse(rotor) * rotor)`;
+  - Tiers 2–3 (`ShellModelBitmask`, `HeavyGrassmannian`): bitmask creation/annihilation with Jordan–Wigner signs, Gosper-enumerated fixed-particle-number Slater bases ($M \le 64$, cost $\propto \binom{M}{A}$), strictly right-to-left two-body action, signed Parlett–Reid Pfaffians, Thouless overlaps via the Pfaffian identity, and closed-form HFB densities.
 * **Scope:** Lean proves the CAR projector identities and the idempotency criterion.
   Bitmask sign conventions, the Pfaffian, the Thouless overlap and density formulas are
   cross-checked against brute-force Fock-space linear algebra in
@@ -86,14 +86,22 @@ This document formalizes the repository-wide dual-pipeline paradigm, where **Lea
 ## 3. Tooling & Execution Harness
 
 The pipeline is driven by:
-1. **Contract Exporter:** `tools/infra/export_lean_julia_contracts.py`
+1. **Isolated Julia Environments (Default Environments Untouched):**
+   - `tools/infra/julia_contracts/Project.toml` & `Manifest.toml` (synchronized into `sandbox/Grassmann.jl/` on export)
+   - `tools/infra/julia_contracts/chakravala/Project.toml` & `Manifest.toml`
+2. **Contract Exporter:** `tools/infra/export_lean_julia_contracts.py`
    - Exports the machine-readable manifest `sandbox/Grassmann.jl/certified_contracts.json`.
    - Generates the certified Julia module `sandbox/Grassmann.jl/LeanCertifiedContracts.jl`.
    - Generates the cross-verification test harness `sandbox/Grassmann.jl/test_contracts.jl`.
    - Verifies that every contract's Lean module and theorem names exist in source before exporting.
-   - Copies tracked Julia contract sources from `tools/infra/julia_contracts/`
+   - Copies tracked Julia contract sources and the synchronized `Project.toml` / `Manifest.toml` from `tools/infra/julia_contracts/`
      (`sandbox/Grassmann.jl` is a submodule path and cannot hold parent-tracked files).
-2. **Verification Suite:**
-   - Execute via: `julia sandbox/Grassmann.jl/test_contracts.jl` and
-     `julia sandbox/Grassmann.jl/test_nuclear_grassmann.jl` (run from that directory)
-   - Status: All tests pass with machine precision ($< 10^{-12}$).
+3. **Verification Suite:**
+   - Export: `python3 tools/infra/export_lean_julia_contracts.py`
+   - Execute via:
+     - `julia --project=tools/infra/julia_contracts/chakravala tools/infra/julia_contracts/chakravala/test_chakravala.jl`
+     - `julia --project=tools/infra/julia_contracts tools/infra/julia_contracts/test_nuclear_grassmann.jl`
+     - `julia --project=sandbox/Grassmann.jl sandbox/Grassmann.jl/test_chakravala.jl`
+     - `julia --project=sandbox/Grassmann.jl sandbox/Grassmann.jl/test_nuclear_grassmann.jl`
+     - `julia --project=sandbox/Grassmann.jl sandbox/Grassmann.jl/test/runtests.jl`
+     - `julia --project=sandbox/Grassmann.jl sandbox/Grassmann.jl/test_contracts.jl`

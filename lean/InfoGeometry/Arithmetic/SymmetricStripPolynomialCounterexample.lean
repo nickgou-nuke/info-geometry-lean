@@ -33,7 +33,7 @@ noncomputable section
 namespace InfoGeometry.Arithmetic.SymmetricStripPolynomialCounterexample
 
 open Filter
-open scoped Topology
+open scoped _root_.Topology
 open InfoGeometry.Analysis.ConjugateReflectionLogDeriv
 open InfoGeometry.Analysis.BipolarSimplePoleResidues
 open InfoGeometry.Arithmetic.ZetaCoordinateSymmetry

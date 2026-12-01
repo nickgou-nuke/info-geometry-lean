@@ -4,6 +4,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 import InfoGeometry.Geometry.AnharmonicField
+import InfoGeometry.Canonical.KleinIcosahedralHauptmodulAndGaloisResolvent
 /-!
 # Puncture permutations are not the modular action
 
@@ -185,11 +186,11 @@ theorem modularS_modularT_noncommute :
     ((modularT : Matrix (Fin 2) (Fin 2) ℤ) * modularS) 0 0 at h00
   norm_num [modularS, modularT, Matrix.mul_apply, Fin.sum_univ_two] at h00
 
-/-- The same modular generators construct a witness in the native integer matrix carrier. -/
+/-- The native integer `2 × 2` matrix carrier is noncommutative. This is the existing
+owner `KleinIcosahedralHauptmodulAndGaloisResolvent.kleinClosure_mat2Z_noncommutative`;
+the modular witness for `modularS`, `modularT` is `modularS_modularT_noncommute`. -/
 theorem integer_matrix_noncommutativity :
-    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A := by
-  refine ⟨modularS, modularT, ?_⟩
-  intro h
-  exact modularS_modularT_noncommute (Subtype.ext h)
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A :=
+  InfoGeometry.Canonical.KleinIcosahedralHauptmodulAndGaloisResolvent.kleinClosure_mat2Z_noncommutative
 
 end InfoGeometry.Geometry.AnharmonicPunctures

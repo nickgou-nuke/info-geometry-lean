@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Architecture.MatrixSymmetricConeFisherRao
+import InfoGeometry.QuantumContext.PetzDataProcessingMonotonicity
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -129,10 +130,12 @@ theorem screenMatrix_noncommutative :
   have h01 := congrArg (fun M : Mat2 => M 0 1) h
   norm_num [screenMatrix, Matrix.mul_apply, Fin.sum_univ_two] at h01
 
-/-- The screen examples witness noncommutativity of the full real matrix carrier. -/
+/-- The full real `2 × 2` matrix carrier is noncommutative. This is the existing
+owner `InfoGeometry.QuantumContext.mat2_real_noncomm`; the explicit screen
+witnesses are recorded separately in `screenMatrix_noncommutative`. -/
 theorem exists_noncommuting_screen_matrices :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A :=
-  ⟨screenMatrix (0, 2), screenMatrix (1, 1), screenMatrix_noncommutative⟩
+  InfoGeometry.QuantumContext.mat2_real_noncomm
 
 /-- A continuous linear matrix map; the next theorem identifies it with the derivative. -/
 def screenDerivative (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] Mat2 :=

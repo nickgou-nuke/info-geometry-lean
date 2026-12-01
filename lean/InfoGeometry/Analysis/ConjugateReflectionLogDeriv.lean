@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Analysis.SimplePoleReflection
 import InfoGeometry.Arithmetic.ZetaCoordinateSymmetryBase
+import InfoGeometry.Arithmetic.SarnakLocalCertification
 import Mathlib.Analysis.Calculus.LogDeriv
 import Mathlib.Analysis.Meromorphic.Basic
 
@@ -37,13 +38,15 @@ noncomputable section
 namespace InfoGeometry.Analysis.ConjugateReflectionLogDeriv
 
 open Filter
-open scoped Topology
+open scoped _root_.Topology
 open InfoGeometry.Analysis.BipolarSimplePoleResidues
 open InfoGeometry.Arithmetic.ZetaCoordinateSymmetry
 
+/-- Pointwise form of the existing owner
+`SarnakLocalCertification.critical_reflection_involutive`. -/
 @[simp] theorem antiunitaryCriticalReflection_involutive (s : ℂ) :
-    antiunitaryCriticalReflection (antiunitaryCriticalReflection s) = s := by
-  simp [antiunitaryCriticalReflection]
+    antiunitaryCriticalReflection (antiunitaryCriticalReflection s) = s :=
+  InfoGeometry.Arithmetic.SarnakLocalCertification.critical_reflection_involutive s
 
 /-- A point off the critical line is distinct from its reflected partner. -/
 theorem ne_antiunitaryCriticalReflection_of_re_ne {ρ : ℂ} (hρ : ρ.re ≠ 1 / 2) :

@@ -1,5 +1,7 @@
 # Arnold flow, derivative pushforward, and Erlangen closure
 
+**Status: 2026-12-01 source continuation; final native acceptance pending.**
+
 ## Intake and source provenance
 
 The 2026-11-28 request proposes five maps: conjugation/pushforward, invariant
@@ -16,6 +18,16 @@ transferred onto the newer main while preserving its other changes. Current
 main contains the prerequisite smooth/Beltrami owners.
 The reported background push `task-20007` is outside this checkout and is not
 stopped, resumed, or treated as evidence of publication.
+
+The 2026-12-01 continuation recovers the source published in
+[PR #480](https://github.com/nickgou-nuke/info-geometry-lean/pull/480), commit
+`a539d3aa5870b65e1587f5524ccc8298204fb633`, to complete native verification and
+publish the resulting integration update. That earlier draft explicitly left
+native verification pending. Its subsequent closure and local-integration note
+are historical provenance, not evidence that these declarations were compiled
+or merged into the published `main`. The live published baseline was checked
+again on 2026-12-01 and remained
+`e2aa23c786c63c8992e8936346ed5f7782e4e164`.
 
 ## Exact theorem contract
 
@@ -135,35 +147,127 @@ left cosets, matching the existing measure action here. The present Lean
 construction proves the abstract action and stabilizer statements; it does
 not add their tame Fréchet structures or Moser transitivity theorem.
 
-## Validation status
+## Current validation procedure
 
-The focused validation surface contains ten local modules: the five
-mathematical owners listed above and five unchanged prerequisites
-(`ArnoldBeltramiFlow`, `ArnoldBeltramiVolume`,
-`NavierStokesShearReconstruction`, `SmoothDiffeomorphismDensityOrbit`, and
-`SmoothVolumePreservingGroup`). Previously compiled dependency artifacts may
-be reused only after their source snapshots, successful check records,
-compiler version, and dependency pins match the current source. The five
-owners and the consumer/declaration audit are to be checked with warnings
-treated as errors. This is a selected source-closure check, not a claim that
-all ten modules were freshly compiled or that the broader aggregation
-surface and whole repository passed.
+The reproducible entrypoint is
+[`tools/quality/check_arnold_killing.py`](../tools/quality/check_arnold_killing.py),
+used by the [scoped GitHub workflow](../.github/workflows/arnold-killing.yml).
+It delegates native compilation to `check_operator_geometry.py` under the
+shared build lock and validates the three in-source audit logs. Its fresh
+run covers **50 repository modules**, with warnings treated as errors for
+**18 selected changed owners**. It does not rely on the older operator
+workflow's unrelated default owner list.
 
-Independent semantic source review is complete. The maintained selected-closure
-checker is queued behind an occupied shared build lock; its current-main
-compiler run and consumer/declaration audit have not started. No final native
-verification, staged-gate result, pre-push result, commit, or publication is
-claimed at this checkpoint. The existing background push remains untouched.
+The 18 owners comprise the original 14 integration, audit, and aggregation
+owners plus four prerequisites whose blanket Mathlib imports were narrowed:
+`ExpectationRatioMetric`, `FiniteFisherRaoSquareRoot`,
+`FiniteMatrixJacobiDerivative`, and `OperatorTraceShapeDecomposition`.
+The full-matrix operator owner also uses the pinned notation import
+`Mathlib.LinearAlgebra.Matrix.Notation`. These dependency repairs preserve
+the mathematical contracts and do not change the Lean or Mathlib pins.
+The source manifest records the exact module closure and source hashes.
 
-The checker itself has a two-line repair: the incomplete Git subprocess call
-is completed, and baseline comparison respects the effective `--owner` list.
-All non-owner dependency sources still have to match the selected baseline.
-Source review accepted this repair; execution and a changed-dependency
-negative control remain pending with the compiler lane.
+For a fresh run, set `ARNOLD_MATHLIB` to the clean pinned Mathlib checkout,
+`ARNOLD_LEAN` to its matching compiler, and `ARNOLD_QA_DIR` to the output
+directory. Run from the repository root:
 
-Dependency pins and the toolchain remain unchanged. The older six-path
-dependency-repair proposal is superseded for this newer main: HomotopyHypothesis
-and Stacks already have tracked gitlinks, and the bootstrap script records the
-Atlas revision. Any different LeanArchitect revision remains a separate,
-conditional proposal requiring an observed compatibility failure and explicit
-authorization.
+```bash
+python3 tools/quality/check_arnold_killing.py \
+  --mathlib "$ARNOLD_MATHLIB" \
+  --lean "$ARNOLD_LEAN" \
+  --work-dir "$ARNOLD_QA_DIR" \
+  --base-ref e2aa23c786c63c8992e8936346ed5f7782e4e164
+```
+
+Every unselected local prerequisite must match its source blob at that
+baseline. Before compilation, the wrapper changes one such prerequisite in
+an isolated overlay and requires the precise baseline-mismatch rejection
+before lock acquisition. This negative control exercises the checker's
+repaired use of the effective `--owner` list. Neither that repair nor the
+completed Git subprocess call disables dependency comparison. The wrapper
+writes `arnold-killing-summary.json` only after a successful maintained
+checker invocation and successful validation of all three audit logs.
+
+With `--incremental`, matching prerequisite artifacts may be reused, but all
+18 selected owners, including the audit modules, are recompiled with warnings
+as errors. Such a replay must be identified as incremental. The GitHub
+workflow uses a fresh source-closure run.
+
+### Observed local progress
+
+The maintained checker completed **44 of the 50 modules** before stopping at
+operator proof elaboration errors. That invocation is not a PASS. The
+pointwise-product proof was repaired and compiled on retry; two functional
+chain-rule proofs then required a canonical real normed-space instance and
+explicit function conversion. Those final repairs have been reviewed in
+source and await native verification.
+
+The current source also removes unused assumptions and unreachable tactics
+from `ExpectationRatioMetric` and unused completeness assumptions from two
+reverse/algebraic bridge lemmas. Earlier compiled artifacts therefore do not
+certify the final source snapshot. A fresh scoped CI run checks the complete
+50-module dependency closure, including all affected descendants, and treats
+warnings in the 18 selected owners as errors.
+
+Local compilation is serialized by the shared build lock. At draft
+publication, other repository work occupied that lane. No foreign build was
+stopped or lock removed. The draft is published under the previously
+authorized exception to the full pre-push gate; final native acceptance and
+the complete repository gate remain separate outstanding checks.
+
+### Native declaration audits
+
+Each audit enumerates declarations from its explicit owner array, including
+private and generated declarations, and rejects owned axioms, unsafe/partial
+declarations, and transitive axiom dependencies outside `propext`,
+`Classical.choice`, and `Quot.sound`.
+
+The new `ArnoldSDiffFlowErlangenAudit` and `OperatorKillingErlangenAudit`
+also compile independent consumer examples and suppress their success
+summary after an earlier elaboration error. The existing
+`ArnoldDensityContactDeclarationAudit` performs declaration enumeration;
+it does not contain those independent consumers. Acceptance requires a
+successful native process exit and validation of the expected owner array,
+declaration-count consistency, and final summary for every audit. A printed
+summary alone is insufficient. These are in-source audit targets, whose logs
+are checked separately from the shared checker's optional `--audit` mode.
+
+## Draft validation record
+
+**Final native acceptance is pending.** These observations distinguish
+completed checks from checks still required for the current source.
+
+| Receipt | Recorded result at draft publication |
+| --- | --- |
+| Lean / Mathlib | `v4.34.1` / `d13f23b723b8a846827a245b89c10fc7d3f11612` |
+| Compiler release archive | SHA-256 `47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4` verified before extraction |
+| Maintained checker | 44 of 50 modules completed on an intermediate source snapshot; invocation stopped at operator proof errors |
+| Remaining operator dependency chain | Six modules require native acceptance after the latest repairs |
+| Independent semantic/API review | Completed; no weakening of the mathematical contracts identified |
+| Changed-prerequisite negative control | PASS: modified prerequisite rejected before native compilation and lock acquisition |
+| Final source and strict owner replay | Pending; dedicated CI checks the complete closure and all 18 selected owners |
+| Staged proof-integrity gate | Enforced by the normal commit hook; its publication result is recorded in the PR |
+| Root path-package preflight | BLOCKED: Stacks, HomotopyHypothesis, and GIFT gitlinks are uninitialized; Atlas is a missing untracked path dependency |
+| Root aggregation / complete pre-push gate | Not passed; outside the focused checker and still required for final repository acceptance |
+
+| Native audit | Owner modules | Observed declarations | Result and applicability |
+| --- | --- | --- | --- |
+| `ArnoldSDiffFlowErlangenAudit` | 5 | 79 | PASS, including a strict isolated replay; these Arnold owners are unchanged by the subsequent repairs |
+| `OperatorKillingErlangenAudit` | 6 | Not yet measured | Pending native execution after the operator dependency chain |
+| `ArnoldDensityContactDeclarationAudit` | 17 | 547 | PASS before the final metric cleanup; replay against current dependencies is pending |
+
+The successful Arnold audit observed exactly `propext`, `Classical.choice`,
+and `Quot.sound` as its transitive axiom union. The audit scopes overlap;
+their totals are not a deduplicated declaration count. Earlier logs and
+source/artifact checkpoints are intermediate evidence, not a success receipt
+for the final snapshot. Neither a full maintained `result.json` nor an
+`arnold-killing-summary.json` PASS has been produced for this update.
+
+The workflow uploads native logs, manifests, summaries, and selected source
+snapshots even on failure. Publication commit, tree identity, remote-head
+readback, and later CI outcomes are recorded in the PR after publication.
+
+`InfoGeometry.All` is wired to the implementation but lies outside the
+focused 50-module compilation surface. Scoped native acceptance does not
+discharge the root aggregation or whole-repository pre-push gate. All
+mathematical hypotheses and scope exclusions above remain in force.

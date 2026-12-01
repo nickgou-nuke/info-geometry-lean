@@ -1,6 +1,6 @@
 # Real operatorial Killing fields, exponential flows, and Erlangen closure
 
-**Status: source implementation contract; native validation pending.**
+**Status: 2026-12-01 source continuation; final native acceptance pending.**
 
 ## Intake and mathematical scope
 
@@ -10,6 +10,16 @@ connects actual noncommutative multiplication, real linear endomorphisms,
 algebra automorphisms, and the existing invariant-action Galois closure.
 It does not treat the proposed geometric/operator dictionary as a proved
 duality or identify these operators with modular dynamics by terminology.
+
+The 2026-12-01 continuation starts from the source published in
+[PR #480](https://github.com/nickgou-nuke/info-geometry-lean/pull/480), commit
+`a539d3aa5870b65e1587f5524ccc8298204fb633`, with the intent to complete the implementation's
+native verification and publish the resulting update against the published baseline
+`e2aa23c786c63c8992e8936346ed5f7782e4e164`. The earlier draft's publication,
+subsequent closure, and local-integration note do not establish native
+acceptance or a merge into published `main`. The mathematical claims below
+retain their original scope. Native acceptance follows the shared protocol
+below; publication and remote-head readback belong in the resulting PR record.
 
 The five new owners and their principal inputs are:
 
@@ -272,11 +282,48 @@ condition redundant.
   `-L_X`, so the sign must be matched. The generic closure pattern alone
   does not prove this construction or establish a quantization duality.
 
-## Validation record to complete at acceptance
+## Validation and acceptance
 
-This document records inspected source statements and their dependency chain.
-It reports no successful compilation, declaration-axiom audit, consumer audit,
-whole-repository build, commit, or publication for the five new owners.
-Those results remain pending and must be attached to the final accepted
-source snapshot. The bounded analytic hypotheses and all scope distinctions
-above remain part of the theorem contract after successful elaboration.
+The [shared Arnold validation protocol](ARNOLD_SDIFF_FLOW_ERLANGEN_CONTRACT.md#current-validation-procedure)
+records the exact owner selection, source and artifact evidence, commands,
+negative control, and three audit scopes. The reproducible
+[`check_arnold_killing.py`](../tools/quality/check_arnold_killing.py) and
+[scoped workflow](../.github/workflows/arnold-killing.yml) perform a fresh
+**50-module** source-closure run with warnings as errors for **18 selected
+changed owners**.
+
+The maintained local checker completed 44 modules before stopping at
+operator proof elaboration errors. The last six modules, including the
+exponential, its bridge, the full-matrix example, and the operator audit,
+await native acceptance after the latest repairs. The pointwise-product
+repair compiled; the final real normed-space/chain-rule conversions and
+subsequent warning cleanups have been reviewed in source but are not yet
+natively verified. No complete maintained-driver PASS is claimed.
+
+`OperatorKillingErlangenAudit` checks independent action, matrix, and bounded
+flow consumers and enumerates every declaration owned by the five operator
+modules and `FlowErlangenClosure`. It rejects owned axioms, unsafe/partial
+declarations, and transitive axioms outside `propext`, `Classical.choice`,
+and `Quot.sound`; it refuses a success summary after an earlier consumer or
+elaboration error. The Arnold audit also contains consumer examples. The
+existing density/contact audit enumerates declarations without those
+independent consumers. All three require successful native exits and exact
+scope/count validation.
+
+**Final operator native acceptance is pending.** The unchanged Arnold owner
+audit passed for 79 declarations. The density/contact audit passed for 547
+declarations before the final metric cleanup and requires a replay. The
+operator audit has not yet run, so no operator declaration count or axiom
+union is reported. The changed-prerequisite negative control passed.
+
+The draft is published with the dedicated CI check under the previously
+authorized exception to the complete pre-push gate. The normal commit hook
+remains enabled. `InfoGeometry.All` and the complete repository gate are
+outside the focused native scope and have not passed as part of this update.
+The PR records the exact publication tree and subsequent verification
+outcomes.
+
+Audit scopes overlap; their totals must not be summed as unique declarations.
+All analytic hypotheses, the distinct closure operations, and the stated
+limits concerning unbounded modular dynamics, positivity, star preservation,
+and geometric/operator duality remain in force after a successful run.

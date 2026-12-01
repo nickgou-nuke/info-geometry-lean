@@ -9,7 +9,7 @@ import InfoGeometry.Geometry.AssociativeGaugeConnection
 import InfoGeometry.Physics.MatrixTraceBimodulePairingNative
 import Mathlib.Algebra.Ring.Action.ConjAct
 import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -30,6 +30,8 @@ not force invariance of an independently chosen functional.
 noncomputable section
 
 namespace InfoGeometry.OperatorAlgebra.RealMatrixKillingErlangen
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 open InfoGeometry.Geometry.AssociativeGaugeConnection
 open InfoGeometry.Physics

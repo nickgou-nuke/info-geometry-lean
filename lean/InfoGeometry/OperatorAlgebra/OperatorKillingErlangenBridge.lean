@@ -32,6 +32,7 @@ open scoped OperatorInvariantPullback
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
 
+omit [CompleteSpace A] in
 /-- Differentiating a preserving algebra-automorphism flow recovers all three
 infinitesimal Killing equations. The equations are conclusions here. -/
 theorem isOperatorialKilling_of_differentiable_invariant_flow
@@ -46,6 +47,7 @@ theorem isOperatorialKilling_of_differentiable_invariant_flow
     functional_generator_eq_zero_of_flow_invariant Φ D hΦ ω hω,
     bilinForm_generator_skew_of_flow_invariant Φ D hΦ B hB⟩
 
+omit [CompleteSpace A] in
 /-- The infinitesimal Leibniz equation is exactly the continuous multiplication
 equation used by the already proved exponential integration theorem. -/
 theorem continuous_leibniz_of_killing

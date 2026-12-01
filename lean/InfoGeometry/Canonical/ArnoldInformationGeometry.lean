@@ -21,4 +21,3 @@ proved contact, cotangent determinant, Fisher mass/shape, matrix log-determinant
 and KL radial identities. Their carriers and normalization conventions remain
 explicit; no equivalence of unrelated entropy or Casimir foliations is assumed.
 -/
-

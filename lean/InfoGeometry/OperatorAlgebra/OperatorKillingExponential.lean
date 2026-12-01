@@ -48,6 +48,7 @@ The underlying pointwise function is unchanged. -/
 def continuousBilinForm (g : A →L[ℝ] A →L[ℝ] ℝ) : LinearMap.BilinForm ℝ A :=
   (ContinuousLinearMap.coeLM ℝ).comp g.toLinearMap
 
+omit [CompleteSpace A] in
 @[simp] theorem continuousBilinForm_apply
     (g : A →L[ℝ] A →L[ℝ] ℝ) (x y : A) :
     continuousBilinForm g x y = g x y := rfl
@@ -57,9 +58,11 @@ theorem hasDerivAt_functional_orbit_zero
     (D : A →L[ℝ] A) (ω : A →L[ℝ] ℝ)
     (hω : ∀ a : A, ω (D a) = 0) (x : A) (t : ℝ) :
     HasDerivAt (fun s : ℝ => ω (flow D s x)) 0 t := by
+  letI : NormedSpace ℝ ℝ := NormedField.toNormedSpace
   have h := ω.hasFDerivAt.comp_hasDerivAt t
     (hasStrictDerivAt_orbit D x t).hasDerivAt
-  simpa only [Function.comp_apply, hω] using h
+  change HasDerivAt (fun s : ℝ => ω (flow D s x)) (ω (D (flow D t x))) t at h
+  exact h.congr_deriv (hω _)
 
 /-- A functional annihilating the generator is preserved for every real time. -/
 theorem flow_preserves_functional
@@ -108,6 +111,7 @@ section AlgebraAutomorphisms
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
 
+omit [CompleteSpace A] in
 /-- The unit is killed by a genuine product derivation. -/
 theorem derivation_map_one
     (D : A →L[ℝ] A)
@@ -244,8 +248,10 @@ theorem isDerivation_of_hasDerivAt_automorphismFlow
   have hproduct :
       HasDerivAt (fun t : ℝ => Φ (Multiplicative.ofAdd t) (x * y))
         (D x * y + x * D y) 0 := by
-    simpa only [map_mul, Pi.mul_apply, automorphismFlow_zero_apply] using
-      (hΦ x).mul (hΦ y)
+    have h := (hΦ x).mul (hΦ y)
+    change HasDerivAt
+      (fun t : ℝ => Φ (Multiplicative.ofAdd t) x * Φ (Multiplicative.ofAdd t) y) _ _ at h
+    simpa only [map_mul, automorphismFlow_zero_apply] using h
   exact (hΦ (x * y)).unique hproduct
 
 /-- Conservation of a continuous linear functional by an actual differentiable
@@ -257,11 +263,13 @@ theorem functional_generator_eq_zero_of_flow_invariant
     (ω : A →L[ℝ] ℝ)
     (hω : ∀ (t : Multiplicative ℝ) (x : A), ω (Φ t x) = ω x)
     (x : A) : ω (D x) = 0 := by
-  have hderivative :
-      HasDerivAt (fun _ : ℝ => ω x) (ω (D x)) 0 := by
-    simpa only [Function.comp_apply, hω] using
-      ω.hasFDerivAt.comp_hasDerivAt 0 (hΦ x)
-  exact hderivative.unique (hasDerivAt_const (0 : ℝ) (ω x))
+  letI : NormedSpace ℝ ℝ := NormedField.toNormedSpace
+  have h := ω.hasFDerivAt.comp_hasDerivAt 0 (hΦ x)
+  have heq : (ω ∘ fun t : ℝ => Φ (Multiplicative.ofAdd t) x) = fun _ : ℝ => ω x := by
+    funext t
+    exact hω (Multiplicative.ofAdd t) x
+  rw [heq] at h
+  exact h.unique (hasDerivAt_const (0 : ℝ) (ω x))
 
 /-- Conservation of a continuous bilinear form by an actual differentiable
 automorphism flow forces the generator to satisfy its Killing equation.

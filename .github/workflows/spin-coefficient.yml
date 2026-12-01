@@ -1,0 +1,95 @@
+name: Spin coefficient geometry (scoped)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Geometry/NewmanPenroseSpinBoost.lean'
+      - 'lean/InfoGeometry/Geometry/SpinBoostWeightedConnection.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiLogarithmicDerivative.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiMatrixConsumer.lean'
+      - 'lean/InfoGeometry/Geometry/NewmanPenroseNullTetrad.lean'
+      - 'lean/InfoGeometry/Geometry/AssociativeGaugeConnection.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'tools/quality/SpinCoefficientDeclarationAudit.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/spin-coefficient.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spin-coefficient-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - name: Fetch the exact source and pinned Mathlib
+        shell: bash
+        env:
+          SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git init project
+          git -C project remote add origin "https://github.com/${{ github.repository }}.git"
+          git -C project fetch --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --detach FETCH_HEAD
+          git -C project fetch --depth=1 origin "$BASE_REV"
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          spec = json.loads(pathlib.Path('project/lake-manifest.json').read_text())
+          pin = next(p for p in spec['packages'] if p['name'] == 'mathlib')
+          subprocess.run(['git', 'init', 'pinned-mathlib'], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'remote', 'add', 'origin', pin['url']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'fetch', '--depth=1', 'origin', pin['rev']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'checkout', '--detach', 'FETCH_HEAD'], check=True)
+          PY
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < project/lean-toolchain)"
+      - name: Obtain pinned dependency artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pinned-mathlib
+          lake exe cache get
+      - name: Compile the selected source closure and enumerate all four owners
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/check_operator_geometry.py \
+            --repo project \
+            --mathlib pinned-mathlib \
+            --work-dir verification \
+            --base-ref "$BASE_REV" \
+            --owner-warnings-as-errors \
+            --owner InfoGeometry.Geometry.NewmanPenroseSpinBoost \
+            --owner InfoGeometry.Geometry.SpinBoostWeightedConnection \
+            --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative \
+            --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer \
+            --audit \
+            --audit-source project/tools/quality/SpinCoefficientDeclarationAudit.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spin-coefficient-verification
+          path: |
+            verification/*.log
+            verification/*.json
+            verification/*.jsonl
+            verification/*.txt
+            verification/lean

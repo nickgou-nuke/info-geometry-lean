@@ -58,7 +58,7 @@ theorem hasDerivAt_functional_orbit_zero
     (D : A →L[ℝ] A) (ω : A →L[ℝ] ℝ)
     (hω : ∀ a : A, ω (D a) = 0) (x : A) (t : ℝ) :
     HasDerivAt (fun s : ℝ => ω (flow D s x)) 0 t := by
-  letI : NormedSpace ℝ ℝ := NormedField.toNormedSpace
+  let : NormedSpace ℝ ℝ := NormedField.toNormedSpace
   have h := ω.hasFDerivAt.comp_hasDerivAt t
     (hasStrictDerivAt_orbit D x t).hasDerivAt
   change HasDerivAt (fun s : ℝ => ω (flow D s x)) (ω (D (flow D t x))) t at h
@@ -263,7 +263,7 @@ theorem functional_generator_eq_zero_of_flow_invariant
     (ω : A →L[ℝ] ℝ)
     (hω : ∀ (t : Multiplicative ℝ) (x : A), ω (Φ t x) = ω x)
     (x : A) : ω (D x) = 0 := by
-  letI : NormedSpace ℝ ℝ := NormedField.toNormedSpace
+  let : NormedSpace ℝ ℝ := NormedField.toNormedSpace
   have h := ω.hasFDerivAt.comp_hasDerivAt 0 (hΦ x)
   have heq : (ω ∘ fun t : ℝ => Φ (Multiplicative.ofAdd t) x) = fun _ : ℝ => ω x := by
     funext t

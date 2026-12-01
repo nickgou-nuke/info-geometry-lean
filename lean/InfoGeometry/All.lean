@@ -917,6 +917,7 @@ import InfoGeometry.Canonical.FilteredGNSTomitaFriedrichsResolvent
 import InfoGeometry.Canonical.FiniteIncidenceGaussBonnetStokes
 import InfoGeometry.Canonical.FiniteMatrixTomitaPolar
 import InfoGeometry.Canonical.FiniteRealFockObservableUncertainty
+import InfoGeometry.Canonical.FermionicSlaterBitmaskCARBridge
 import InfoGeometry.Canonical.FlavorCompression
 import InfoGeometry.Canonical.FlavorDiracGram
 import InfoGeometry.Canonical.FlavorReadout

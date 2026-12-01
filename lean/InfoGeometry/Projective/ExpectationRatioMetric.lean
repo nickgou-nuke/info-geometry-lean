@@ -181,11 +181,12 @@ theorem weightedSum_scale (w : Weight ι) (f : ι → ℝ) (c : ℝ) (hc : 0 < c
     weightedSum (PositiveMeasure.scale c hc w) f = c * weightedSum w f := by
   simp [weightedSum, PositiveMeasure.scale_apply, Finset.mul_sum, mul_assoc]
 
+omit [Nonempty ι] in
 theorem mean_scale (w : Weight ι) (f : ι → ℝ) (c : ℝ) (hc : 0 < c) :
     mean (PositiveMeasure.scale c hc w) f = mean w f := by
   unfold mean
   rw [weightedSum_scale, PositiveMeasure.Z_scale]
-  field_simp [hc.ne', PositiveMeasure.Z_ne_zero w]
+  exact mul_div_mul_left _ _ hc.ne'
 
 def rayMean (q : Ray ι) (f : ι → ℝ) : ℝ :=
   Quotient.lift (fun w : Weight ι => mean w f)

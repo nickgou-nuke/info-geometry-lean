@@ -3,6 +3,7 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
+import InfoGeometry.Geometry.AnharmonicField
 /-!
 # Puncture permutations are not the modular action
 
@@ -173,5 +174,22 @@ theorem cartanCoefficient_commute (z w : Punctured) :
 theorem cartanCoefficient_lie_zero (z w : Punctured) :
     ⁅cartanCoefficient z, cartanCoefficient w⁆ = 0 := by
   rw [Ring.lie_def, cartanCoefficient_commute, sub_self]
+
+/-- The existing modular matrices retain a concrete noncommutative witness. -/
+theorem modularS_modularT_noncommute :
+    modularS * modularT ≠ modularT * modularS := by
+  intro h
+  have h00 := congrArg
+    (fun A : Matrix.SpecialLinearGroup (Fin 2) ℤ => (A : Matrix (Fin 2) (Fin 2) ℤ) 0 0) h
+  change ((modularS : Matrix (Fin 2) (Fin 2) ℤ) * modularT) 0 0 =
+    ((modularT : Matrix (Fin 2) (Fin 2) ℤ) * modularS) 0 0 at h00
+  norm_num [modularS, modularT, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+/-- The same modular generators construct a witness in the native integer matrix carrier. -/
+theorem integer_matrix_noncommutativity :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A := by
+  refine ⟨modularS, modularT, ?_⟩
+  intro h
+  exact modularS_modularT_noncommute (Subtype.ext h)
 
 end InfoGeometry.Geometry.AnharmonicPunctures

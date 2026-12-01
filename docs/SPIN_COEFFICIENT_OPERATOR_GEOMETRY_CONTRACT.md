@@ -1,6 +1,8 @@
 # Spin-coefficient operator geometry: theorem contract
 
-Status: implementation in progress; native acceptance is not yet recorded.
+Status: implementation published in draft PR #488; native acceptance is not
+yet recorded. The normal staged proof gate passed for the initial four-owner
+checkpoint. The additional nonzero coefficient consumer is under verification.
 
 ## Intake and baseline
 
@@ -47,6 +49,26 @@ theorem retains arbitrary noncommutative Banach-algebra multiplication.
    `P = -(deriv Y) * Ring.inverse Y`. Derive `P'` in the displayed order and
    prove `P' = P*P + Q` if and only if `Y'' = -Q*Y`, under the exact local
    differentiability hypotheses. Include a full-matrix consumer.
+
+## Independent consumers
+
+`Geometry.SpinBoostWeightedConnectionConsumer` uses Mathlib's native
+`DualNumber ℝ` and the real-linear Leibniz derivation
+`D(a + b epsilon) = b epsilon`. The derivative is nonzero and the explicitly
+constructed unit `u(a) = 1 + a epsilon` has inverse `1 - a epsilon`.
+Weights `(2,-1)` on `u(1),u(3)` produce a connection correction equal to
+`epsilon`, and the covariance theorem evaluates to the same nonzero value.
+This checks a negative weight and an actual inhomogeneous gauge term.
+
+`OperatorAlgebra.OperatorRiccatiMatrixConsumer` uses the full native real
+`2 × 2` matrix algebra with its operator norm. For
+`Y(t) = I + t E01 + t^2 E10`, it derives the first and second derivatives,
+checks invertibility at zero, invokes the optical theorem with `Q = -2 E10`,
+and proves that `P(0) = -E01` does not commute with `Q`.
+
+The five owners are imported by `InfoGeometry.All`. The maintained focused
+checker selects their exact eight-module repository import closure and does
+not establish whole-aggregator acceptance.
 
 ## Conventions and boundaries
 

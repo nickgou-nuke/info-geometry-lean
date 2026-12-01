@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Geometry.NewmanPenroseSpinBoost
 import InfoGeometry.Geometry.SpinBoostWeightedConnection
+import InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer
 import Lean.Util.CollectAxioms
@@ -18,7 +19,7 @@ import Lean.PrivateName
 Enumerate the complete checked constant map and select declarations using
 native module ownership.  There is no namespace-prefix, public-name, or
 theorem-only filter: definitions, private helpers, generated declarations,
-constructors and recursors are included when owned by one of the four modules.
+constructors and recursors are included when owned by one of the five modules.
 Require a positive declaration count in every requested owner.
 
 For each declaration, collect its transitive axiom dependencies through Lean's
@@ -39,6 +40,7 @@ namespace SpinCoefficientDeclarationAudit
 private def owners : Array Name := #[
   `InfoGeometry.Geometry.NewmanPenroseSpinBoost,
   `InfoGeometry.Geometry.SpinBoostWeightedConnection,
+  `InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer,
   `InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative,
   `InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer
 ]

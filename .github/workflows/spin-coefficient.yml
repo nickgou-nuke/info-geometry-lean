@@ -5,6 +5,7 @@ on:
     paths:
       - 'lean/InfoGeometry/Geometry/NewmanPenroseSpinBoost.lean'
       - 'lean/InfoGeometry/Geometry/SpinBoostWeightedConnection.lean'
+      - 'lean/InfoGeometry/Geometry/SpinBoostWeightedConnectionConsumer.lean'
       - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiLogarithmicDerivative.lean'
       - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiMatrixConsumer.lean'
       - 'lean/InfoGeometry/Geometry/NewmanPenroseNullTetrad.lean'
@@ -67,7 +68,7 @@ jobs:
           set -euo pipefail
           cd pinned-mathlib
           lake exe cache get
-      - name: Compile the selected source closure and enumerate all four owners
+      - name: Compile the selected source closure and enumerate all five owners
         shell: bash
         run: |
           set -euo pipefail
@@ -79,6 +80,7 @@ jobs:
             --owner-warnings-as-errors \
             --owner InfoGeometry.Geometry.NewmanPenroseSpinBoost \
             --owner InfoGeometry.Geometry.SpinBoostWeightedConnection \
+            --owner InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer \
             --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative \
             --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer \
             --audit \

@@ -211,6 +211,7 @@ import InfoGeometry.Clifford.CuntzSplitClifford22
 import InfoGeometry.Geometry.AssociativeGaugeConnection
 import InfoGeometry.Geometry.NewmanPenroseSpinBoost
 import InfoGeometry.Geometry.SpinBoostWeightedConnection
+import InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer
 import InfoGeometry.Krein.TransitionWeakValue

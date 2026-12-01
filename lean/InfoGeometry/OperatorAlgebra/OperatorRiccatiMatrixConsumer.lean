@@ -55,7 +55,8 @@ private theorem frame_hasSecondDerivAt :
     (0 + ((1 : ℝ) + 1) • lower) 0 at h
   simpa only [zero_add, one_add_one_eq_two] using h
 
-example :
+/-- The proved change of variables applies to the actual matrix curve. -/
+theorem matrix_riccati_at_zero :
     HasDerivAt (negativeRightLogarithmicDerivative frame)
       (negativeRightLogarithmicDerivative frame 0 ^ 2 + -((2 : ℝ) • lower)) 0 := by
   apply hasDerivAt_riccati_of_secondOrder (frame_hasDerivAt 0).differentiableAt
@@ -63,7 +64,8 @@ example :
   · rw [frame_zero]
     exact isUnit_one
 
-example :
+/-- The optical value and forcing of this consumer do not commute. -/
+theorem optical_value_forcing_noncommute :
     negativeRightLogarithmicDerivative frame 0 * -((2 : ℝ) • lower) ≠
       -((2 : ℝ) • lower) * negativeRightLogarithmicDerivative frame 0 := by
   have hP : negativeRightLogarithmicDerivative frame 0 = -upper := by

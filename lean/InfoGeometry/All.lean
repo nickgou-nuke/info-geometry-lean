@@ -1482,3 +1482,11 @@ import InfoGeometry.External.Auto.BraidInductiveColimitCategory
 import InfoGeometry.External.Auto.BraidInductiveColimitComplement
 import InfoGeometry.Physics.BdGColimitGapTransport
 import InfoGeometry.Sandbox.scratch_colim_test
+
+import InfoGeometry.Clifford.MetricCongruence
+
+import InfoGeometry.Geometry.CoframeBoundaryPolarization
+
+import InfoGeometry.Geometry.ConnectionConjugation
+
+import InfoGeometry.Geometry.DistortionCounterexamples

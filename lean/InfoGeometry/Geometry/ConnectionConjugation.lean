@@ -39,7 +39,7 @@ theorem dualMap_conj (h : V ≃ₗ[R] W) (D : Module.End R W) :
     (h.symm.conj D).dualMap = h.dualMap.conj D.dualMap := by
   ext φ x
   simp only [LinearMap.dualMap_apply, LinearEquiv.conj_apply_apply,
-    LinearEquiv.dualMap_apply, LinearEquiv.dualMap_symm]
+    LinearEquiv.dualMap_apply, LinearEquiv.dualMap_symm, LinearEquiv.symm_symm]
 
 /-- The transported primal operator and transported dual operator have
 exactly the congruent metricity defect. The two operators are explicit data;
@@ -57,7 +57,8 @@ theorem metricityDefect_conj
   ext x y
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply,
-    LinearEquiv.apply_symm_apply, map_sub, LinearEquiv.dualMap_apply]
+    LinearEquiv.apply_symm_apply, map_sub, LinearEquiv.dualMap_apply,
+    LinearEquiv.symm_symm]
 
 /-- Invertibility makes vanishing of the metricity defect an equivalence.
 The pullback metric need not be positive definite or nondegenerate. -/

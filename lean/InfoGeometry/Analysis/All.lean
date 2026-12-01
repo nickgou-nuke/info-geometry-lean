@@ -90,3 +90,5 @@ import InfoGeometry.Analysis.MulLogInterpolation
 import InfoGeometry.Analysis.SmoothedMellinKernel
 import InfoGeometry.Analysis.RealMatrixDikinScaling
 import InfoGeometry.Analysis.DikinWeylBoundedness
+import InfoGeometry.Analysis.CraikCriminaleDynamics
+import InfoGeometry.Analysis.CraikCriminaleShear

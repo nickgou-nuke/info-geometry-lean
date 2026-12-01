@@ -3,6 +3,7 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Trace
 
+import Mathlib.Tactic.Module
 noncomputable section
 
 namespace InfoGeometry.Analysis

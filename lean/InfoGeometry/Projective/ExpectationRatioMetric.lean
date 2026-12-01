@@ -195,6 +195,7 @@ def rayMean (q : Ray ι) (f : ι → ℝ) : ℝ :=
       rcases h with ⟨c, rfl⟩
       exact (mean_scale w f c.val c.property).symm) q
 
+omit [Nonempty ι] in
 @[simp] theorem rayMean_ray (w : Weight ι) (f : ι → ℝ) :
     rayMean (ray w) f = mean w f := rfl
 
@@ -205,6 +206,7 @@ theorem mean_eq_sum (w : Weight ι) (f : ι → ℝ) :
   intro i _
   ring
 
+omit [Nonempty ι] in
 theorem rayMean_add (q : Ray ι) (f g : ι → ℝ) :
     rayMean q (fun i => f i + g i) = rayMean q f + rayMean q g := by
   refine Quotient.inductionOn q ?_
@@ -217,6 +219,7 @@ theorem rayMean_add (q : Ray ι) (f g : ι → ℝ) :
         simp only [mul_add, Finset.sum_add_distrib]]
   ring
 
+omit [Nonempty ι] in
 theorem rayMean_smul (q : Ray ι) (c : ℝ) (f : ι → ℝ) :
     rayMean q (fun i => c * f i) = c * rayMean q f := by
   refine Quotient.inductionOn q ?_

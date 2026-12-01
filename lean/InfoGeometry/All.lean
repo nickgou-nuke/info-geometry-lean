@@ -1491,3 +1491,8 @@ import InfoGeometry.Geometry.CoframeBoundaryPolarization
 import InfoGeometry.Geometry.ConnectionConjugation
 
 import InfoGeometry.Geometry.DistortionCounterexamples
+import InfoGeometry.Geometry.NewmanPenroseSpinBoost
+import InfoGeometry.Geometry.SpinBoostWeightedConnection
+import InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer
+import InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative
+import InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer

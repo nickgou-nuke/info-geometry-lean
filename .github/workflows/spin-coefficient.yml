@@ -1,0 +1,143 @@
+name: Spin coefficient geometry (scoped)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Geometry/NewmanPenroseSpinBoost.lean'
+      - 'lean/InfoGeometry/Geometry/SpinBoostWeightedConnection.lean'
+      - 'lean/InfoGeometry/Geometry/SpinBoostWeightedConnectionConsumer.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiLogarithmicDerivative.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/OperatorRiccatiMatrixConsumer.lean'
+      - 'lean/InfoGeometry/Geometry/NewmanPenroseNullTetrad.lean'
+      - 'lean/InfoGeometry/Geometry/AssociativeGaugeConnection.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'tools/quality/SpinCoefficientDeclarationAudit.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/spin-coefficient.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spin-coefficient-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  kernel-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - name: Fetch the exact source and pinned Mathlib
+        shell: bash
+        env:
+          SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git init project
+          git -C project remote add origin "https://github.com/${{ github.repository }}.git"
+          git -C project fetch --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --detach FETCH_HEAD
+          git -C project fetch --depth=1 origin "$BASE_REV"
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          spec = json.loads(pathlib.Path('project/lake-manifest.json').read_text())
+          pin = next(p for p in spec['packages'] if p['name'] == 'mathlib')
+          subprocess.run(['git', 'init', 'pinned-mathlib'], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'remote', 'add', 'origin', pin['url']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'fetch', '--depth=1', 'origin', pin['rev']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'checkout', '--detach', 'FETCH_HEAD'], check=True)
+          PY
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < project/lean-toolchain)"
+      - name: Obtain pinned dependency artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pinned-mathlib
+          lake exe cache get
+      - name: Check independent owner groups sequentially and retain all failures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYGROUPS'
+          import json, os, pathlib, subprocess, sys
+          groups = [
+              ('np', ['InfoGeometry.Geometry.NewmanPenroseSpinBoost']),
+              ('weighted', [
+                  'InfoGeometry.Geometry.SpinBoostWeightedConnection',
+                  'InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer',
+              ]),
+              ('riccati', [
+                  'InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative',
+                  'InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer',
+              ]),
+          ]
+          root = pathlib.Path('verification')
+          root.mkdir(parents=True, exist_ok=True)
+          records = []
+          for name, owners in groups:
+              work = root / 'groups' / name
+              command = [
+                  sys.executable, 'project/tools/quality/check_operator_geometry.py',
+                  '--repo', 'project', '--mathlib', 'pinned-mathlib',
+                  '--work-dir', str(work), '--base-ref', os.environ['BASE_REV'],
+                  '--owner-warnings-as-errors',
+              ]
+              for owner in owners:
+                  command.extend(['--owner', owner])
+              print('Checking independent owner group: ' + name, flush=True)
+              completed = subprocess.run(command, check=False)
+              records.append({
+                  'group': name, 'owners': owners, 'command': command,
+                  'work_dir': str(work), 'returncode': completed.returncode,
+              })
+              (root / 'group-results.json').write_text(json.dumps({
+                  'scope': 'Independent owner groups; final all-owner audit is still required',
+                  'complete': len(records) == len(groups),
+                  'groups': records,
+              }, indent=2) + '\n')
+          failed = [record['group'] for record in records if record['returncode'] != 0]
+          if failed:
+              raise SystemExit('Independent owner groups failed: ' + ', '.join(failed))
+          print('All independent groups succeeded; continuing to a fresh complete audit', flush=True)
+          PYGROUPS
+      - name: Compile a fresh complete closure and audit all five owners
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/check_operator_geometry.py \
+            --repo project \
+            --mathlib pinned-mathlib \
+            --work-dir verification/full \
+            --base-ref "$BASE_REV" \
+            --owner-warnings-as-errors \
+            --owner InfoGeometry.Geometry.NewmanPenroseSpinBoost \
+            --owner InfoGeometry.Geometry.SpinBoostWeightedConnection \
+            --owner InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer \
+            --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative \
+            --owner InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer \
+            --audit \
+            --audit-source project/tools/quality/SpinCoefficientDeclarationAudit.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spin-coefficient-verification
+          path: |
+            verification/**/*.log
+            verification/**/*.json
+            verification/**/*.jsonl
+            verification/**/*.txt
+            verification/**/lean/**

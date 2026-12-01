@@ -60,7 +60,8 @@ theorem matrix_riccati_at_zero :
     HasDerivAt (negativeRightLogarithmicDerivative frame)
       (negativeRightLogarithmicDerivative frame 0 ^ 2 + -((2 : ℝ) • lower)) 0 := by
   apply hasDerivAt_riccati_of_secondOrder (frame_hasDerivAt 0).differentiableAt
-  · simpa only [frame_zero, mul_one, neg_neg] using frame_hasSecondDerivAt
+  · rw [frame_zero, mul_one, neg_neg]
+    exact frame_hasSecondDerivAt
   · rw [frame_zero]
     exact isUnit_one
 
@@ -68,9 +69,14 @@ theorem matrix_riccati_at_zero :
 theorem optical_value_forcing_noncommute :
     negativeRightLogarithmicDerivative frame 0 * -((2 : ℝ) • lower) ≠
       -((2 : ℝ) • lower) * negativeRightLogarithmicDerivative frame 0 := by
+  have hd : deriv frame 0 = upper := by
+    have h := (frame_hasDerivAt 0).deriv
+    rw [add_zero, zero_smul, add_zero] at h
+    exact h
   have hP : negativeRightLogarithmicDerivative frame 0 = -upper := by
-    simp only [negativeRightLogarithmicDerivative, frame_deriv, frame_zero,
-      zero_add, zero_smul, add_zero, Ring.inverse_one, mul_one]
+    unfold negativeRightLogarithmicDerivative
+    rw [frame_zero, Ring.inverse_one, mul_one]
+    exact congrArg (fun M : Mat => -M) hd
   intro h
   rw [hP] at h
   have h00 := congrArg (fun M : Mat => M 0 0) h

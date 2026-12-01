@@ -31,6 +31,17 @@ open InfoGeometry.Geometry.SpinBoostWeightedConnection
 
 abbrev Coeff := DualNumber ℝ
 
+/-- Real scalars commute with dual-number multiplication. On this pin the
+`Algebra ℝ Coeff` scalar action is not reducibly the native `TrivSqZeroExt`
+action used by `Module ℝ Coeff`, so the instance is proved componentwise. -/
+instance coeffSMulCommClass : SMulCommClass ℝ Coeff Coeff where
+  smul_comm r x y := by
+    change ((r * (x.fst * y.fst), r * (x.fst * y.snd + x.snd * y.fst)) : Coeff) =
+      ((x.fst * (r * y.fst), x.fst * (r * y.snd) + x.snd * (r * y.fst)) : Coeff)
+    congr 1 <;> ring
+
+private theorem fst_two : TrivSqZeroExt.fst (2 : Coeff) = 2 := rfl
+
 /-- The grading derivation on the square-zero summand, using native linear maps. -/
 def dilationDerivative : Module.End ℝ Coeff :=
   (TrivSqZeroExt.inrHom ℝ ℝ).comp (TrivSqZeroExt.sndHom ℝ ℝ)
@@ -41,24 +52,32 @@ def dilationDerivative : Module.End ℝ Coeff :=
 /-- The derivative on the square-zero part obeys the actual product rule. -/
 theorem dilationDerivative_isLeibniz : IsLeibniz dilationDerivative := by
   intro x y
-  apply TrivSqZeroExt.ext <;> simp [DualNumber.snd_mul, add_comm]
+  apply TrivSqZeroExt.ext <;> simp [add_comm]
 
 /-- An explicitly constructed invertible element with a variable nilpotent part. -/
 def infinitesimalUnit (a : ℝ) : Coeffˣ where
   val := (1, a)
   inv := (1, -a)
   val_inv := by
-    apply TrivSqZeroExt.ext <;> simp [DualNumber.snd_mul]
+    change ((1 * 1, 1 * -a + a * 1) : Coeff) = ((1, 0) : Coeff)
+    congr 1 <;> ring
   inv_val := by
-    apply TrivSqZeroExt.ext <;> simp [DualNumber.snd_mul]
+    change ((1 * 1, 1 * a + -a * 1) : Coeff) = ((1, 0) : Coeff)
+    congr 1 <;> ring
 
 @[simp] theorem dilationDerivative_unit (a : ℝ) :
     dilationDerivative (infinitesimalUnit a : Coeff) = TrivSqZeroExt.inr a := rfl
 
+private theorem infinitesimalUnit_val (a : ℝ) :
+    (infinitesimalUnit a : Coeff) = ((1, a) : Coeff) := rfl
+
+private theorem infinitesimalUnit_inv_val (a : ℝ) :
+    (↑(infinitesimalUnit a)⁻¹ : Coeff) = ((1, -a) : Coeff) := rfl
+
 theorem epsilon_ne_zero : (DualNumber.eps : Coeff) ≠ 0 := by
   intro h
-  have h' := congrArg (fun z : Coeff => z.snd) h
-  exact one_ne_zero (by simpa using h')
+  have h' := congrArg TrivSqZeroExt.snd h
+  simp [DualNumber.snd_eps] at h'
 
 /-- The concrete gauge unit has a nonzero derivative. -/
 theorem dilationDerivative_unit_one_ne_zero :
@@ -76,7 +95,9 @@ theorem dilationDerivative_ne_zero : dilationDerivative ≠ 0 := by
 theorem logarithmicDerivative_unit (a : ℝ) :
     dilationDerivative (infinitesimalUnit a : Coeff) *
         (↑(infinitesimalUnit a)⁻¹ : Coeff) = TrivSqZeroExt.inr a := by
-  apply TrivSqZeroExt.ext <;> simp [infinitesimalUnit, DualNumber.snd_mul]
+  rw [dilationDerivative_unit, infinitesimalUnit_inv_val]
+  change ((0 * 1, 0 * -a + a * 1) : Coeff) = ((0, a) : Coeff)
+  congr 1 <;> ring
 
 /-- Zero initial potential acquires a nonzero derivative correction. -/
 theorem gaugePotential_zero_unit (a : ℝ) :
@@ -91,7 +112,10 @@ theorem weighted_gauge_correction :
         (-1 : ℤ) • gaugePotential dilationDerivative 0 (infinitesimalUnit 3) =
       (DualNumber.eps : Coeff) := by
   rw [gaugePotential_zero_unit, gaugePotential_zero_unit]
-  apply TrivSqZeroExt.ext <;> norm_num [DualNumber.eps]
+  apply TrivSqZeroExt.ext
+  · simp
+  · simp [fst_two]
+    norm_num
 
 theorem weighted_gauge_correction_ne_zero :
     (2 : ℤ) • gaugePotential dilationDerivative 0 (infinitesimalUnit 1) +
@@ -104,7 +128,9 @@ theorem weighted_character_value :
     (weightCharacter 2 (-1) (infinitesimalUnit 1, infinitesimalUnit 3) : Coeff) =
       (infinitesimalUnit (-1) : Coeff) := by
   simp only [weightCharacter_apply, zpow_two, zpow_neg_one, Units.val_mul]
-  apply TrivSqZeroExt.ext <;> norm_num [infinitesimalUnit, DualNumber.snd_mul]
+  simp only [infinitesimalUnit_val, infinitesimalUnit_inv_val]
+  change ((1 * 1 * 1, (1 * 1) * -3 + (1 * 1 + 1 * 1) * 1) : Coeff) = ((1, -1) : Coeff)
+  congr 1 <;> norm_num
 
 /-- A nonzero consumer of the proved weighted connection covariance theorem. -/
 theorem weighted_covariantDerivative_value :
@@ -124,9 +150,11 @@ theorem weighted_covariantDerivative_value :
         (infinitesimalUnit 1) (infinitesimalUnit 3) (infinitesimalUnit 1 : Coeff)
     _ = _ := by
       rw [weighted_character_value]
-      apply TrivSqZeroExt.ext <;>
-        norm_num [covariantDerivative_apply, infinitesimalUnit, DualNumber.eps,
-          DualNumber.snd_mul]
+      simp only [covariantDerivative_apply, dilationDerivative_unit, smul_zero, add_zero,
+        zero_mul]
+      simp only [infinitesimalUnit_val]
+      change ((1 * 0, 1 * 1 + -1 * 0) : Coeff) = ((0, 1) : Coeff)
+      congr 1 <;> ring
 
 theorem weighted_covariantDerivative_ne_zero :
     covariantDerivative dilationDerivative

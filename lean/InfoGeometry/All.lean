@@ -1484,3 +1484,10 @@ import InfoGeometry.Physics.BdGColimitGapTransport
 import InfoGeometry.Sandbox.scratch_colim_test
 import InfoGeometry.Canonical.NullConeInformationGeometryAudit
 import InfoGeometry.Arithmetic.SoutoMobiusAudit
+import InfoGeometry.Clifford.MetricCongruence
+
+import InfoGeometry.Geometry.CoframeBoundaryPolarization
+
+import InfoGeometry.Geometry.ConnectionConjugation
+
+import InfoGeometry.Geometry.DistortionCounterexamples

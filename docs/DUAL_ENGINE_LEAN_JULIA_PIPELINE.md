@@ -62,6 +62,25 @@ This document formalizes the repository-wide dual-pipeline paradigm, where **Lea
   $$J_\rho \circ \Delta_\rho \circ J_\rho = \Delta_\rho^{-1}, \quad \forall X, A \in \mathcal{N}_\omega \implies X A \in \mathcal{N}_\omega, \quad \omega(B^T B) = 0 \iff B = 0 \text{ (for } \rho > 0 \text{)}$$
 * **Julia Operational Contract:** KV-cache pruning in attention layers is verified to produce genuine GNS left ideals without destroying stability on anchor tokens. State-dependent Tomita conjugation $J_\rho(X) = \rho^{1/2} X^T \rho^{-1/2}$ and modular flow $\Delta_\rho(X) = \rho X \rho^{-1}$ are numerically verified to machine precision ($< 10^{-12}$).
 
+### Contract 5: Fermionic CAR Projectors and Generalized HFB Density
+* **Lean 4 Source:** `InfoGeometry.Canonical.FermionicSlaterBitmaskCARBridge`
+  (`car_number_hole_idempotents`, `hfbDensity_idempotent_iff`,
+  `hfbDensity_real_isHermitian`, `hfbDensity_real_block_bounds`)
+* **Certified Invariants:** for a CAR pair, $N = a^\dagger a$ and $\tilde N = a a^\dagger$ satisfy
+  $N^2 = N$, $\tilde N^2 = \tilde N$, $N + \tilde N = 1$, $N\tilde N = \tilde N N = 0$; and
+  $$\mathcal R = \begin{pmatrix}\rho & \kappa\\ -\bar\kappa & 1-\bar\rho\end{pmatrix},\qquad
+  \mathcal R^2 = \mathcal R \iff \rho-\rho^2 = -\kappa\bar\kappa \ \wedge\ \rho\kappa = \kappa\bar\rho .$$
+* **Julia Operational Contract:** `NuclearGrassmann.jl` (source tracked in
+  `tools/infra/julia_contracts/`, exported into `sandbox/Grassmann.jl/`):
+  bitmask creation/annihilation with Jordan–Wigner signs, Gosper-enumerated
+  fixed-particle-number Slater bases ($M \le 64$, cost $\propto \binom{M}{A}$),
+  strictly right-to-left two-body action, signed Parlett–Reid Pfaffians,
+  Thouless overlaps via the Pfaffian identity, and closed-form HFB densities.
+* **Scope:** Lean proves the CAR projector identities and the idempotency criterion.
+  Bitmask sign conventions, the Pfaffian, the Thouless overlap and density formulas are
+  cross-checked against brute-force Fock-space linear algebra in
+  `test_nuclear_grassmann.jl` ($M \le 6$, real and complex $Z$); they are not formalized.
+
 ---
 
 ## 3. Tooling & Execution Harness
@@ -71,6 +90,10 @@ The pipeline is driven by:
    - Exports the machine-readable manifest `sandbox/Grassmann.jl/certified_contracts.json`.
    - Generates the certified Julia module `sandbox/Grassmann.jl/LeanCertifiedContracts.jl`.
    - Generates the cross-verification test harness `sandbox/Grassmann.jl/test_contracts.jl`.
+   - Verifies that every contract's Lean module and theorem names exist in source before exporting.
+   - Copies tracked Julia contract sources from `tools/infra/julia_contracts/`
+     (`sandbox/Grassmann.jl` is a submodule path and cannot hold parent-tracked files).
 2. **Verification Suite:**
-   - Execute via: `julia sandbox/Grassmann.jl/test_contracts.jl`
+   - Execute via: `julia sandbox/Grassmann.jl/test_contracts.jl` and
+     `julia sandbox/Grassmann.jl/test_nuclear_grassmann.jl` (run from that directory)
    - Status: All tests pass with machine precision ($< 10^{-12}$).

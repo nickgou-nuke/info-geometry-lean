@@ -144,7 +144,8 @@ theorem weighted_rescaled_covariantDerivative_intertwine
         (p • gaugePotential D a u + q • gaugePotential D b v)
         ((weightCharacter p q (u, v) : A) * s) := by
       simp only [covariantDerivative_apply, LinearMap.comp_apply,
-        LinearMap.mulLeft_apply, mul_add, mul_assoc]
+        LinearMap.mulLeft_apply]
+      noncomm_ring
     _ = _ := by
       rw [weighted_covariantDerivative_intertwine D hD]
       exact (mul_assoc _ _ _).symm

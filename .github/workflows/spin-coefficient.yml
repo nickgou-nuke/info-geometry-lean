@@ -68,14 +68,60 @@ jobs:
           set -euo pipefail
           cd pinned-mathlib
           lake exe cache get
-      - name: Compile the selected source closure and enumerate all five owners
+      - name: Check independent owner groups sequentially and retain all failures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYGROUPS'
+          import json, os, pathlib, subprocess, sys
+          groups = [
+              ('np', ['InfoGeometry.Geometry.NewmanPenroseSpinBoost']),
+              ('weighted', [
+                  'InfoGeometry.Geometry.SpinBoostWeightedConnection',
+                  'InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer',
+              ]),
+              ('riccati', [
+                  'InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative',
+                  'InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer',
+              ]),
+          ]
+          root = pathlib.Path('verification')
+          root.mkdir(parents=True, exist_ok=True)
+          records = []
+          for name, owners in groups:
+              work = root / 'groups' / name
+              command = [
+                  sys.executable, 'project/tools/quality/check_operator_geometry.py',
+                  '--repo', 'project', '--mathlib', 'pinned-mathlib',
+                  '--work-dir', str(work), '--base-ref', os.environ['BASE_REV'],
+                  '--owner-warnings-as-errors',
+              ]
+              for owner in owners:
+                  command.extend(['--owner', owner])
+              print('Checking independent owner group: ' + name, flush=True)
+              completed = subprocess.run(command, check=False)
+              records.append({
+                  'group': name, 'owners': owners, 'command': command,
+                  'work_dir': str(work), 'returncode': completed.returncode,
+              })
+              (root / 'group-results.json').write_text(json.dumps({
+                  'scope': 'Independent owner groups; final all-owner audit is still required',
+                  'complete': len(records) == len(groups),
+                  'groups': records,
+              }, indent=2) + '\n')
+          failed = [record['group'] for record in records if record['returncode'] != 0]
+          if failed:
+              raise SystemExit('Independent owner groups failed: ' + ', '.join(failed))
+          print('All independent groups succeeded; continuing to a fresh complete audit', flush=True)
+          PYGROUPS
+      - name: Compile a fresh complete closure and audit all five owners
         shell: bash
         run: |
           set -euo pipefail
           python3 project/tools/quality/check_operator_geometry.py \
             --repo project \
             --mathlib pinned-mathlib \
-            --work-dir verification \
+            --work-dir verification/full \
             --base-ref "$BASE_REV" \
             --owner-warnings-as-errors \
             --owner InfoGeometry.Geometry.NewmanPenroseSpinBoost \
@@ -90,8 +136,8 @@ jobs:
         with:
           name: spin-coefficient-verification
           path: |
-            verification/*.log
-            verification/*.json
-            verification/*.jsonl
-            verification/*.txt
-            verification/lean
+            verification/**/*.log
+            verification/**/*.json
+            verification/**/*.jsonl
+            verification/**/*.txt
+            verification/**/lean/**

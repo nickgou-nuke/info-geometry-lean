@@ -11,8 +11,9 @@ This file combines two already-owned finite corridors:
   `SplitOctonions.ProjectiveLine`;
 - the finite algebraic q-CCR endpoint readouts from `KuzminCuntzPath`.
 
-It does not prove Kuzmin's analytic C*-classification theorem, and it does not
-identify the local OP1 shell with any global motivic model.
+Scope: this module composes the algebraic reduced-Zorn `OP1` associator laws with
+the finite `q = 0` Toeplitz, `q = -1` CAR, and `q = 1` CCR endpoint relations and
+star-ring transports, leaving analytic C*-classifications separate.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 [Fully verified lemmas/theorems with zero open goals.]
@@ -121,5 +122,37 @@ theorem op1_boundary_with_transported_toeplitz_readout
     lemma_4_5_2_exact (B := B) vi vj x hx hhalf,
     transported_toeplitz_orthogonality (H := H) hq0 i j
   ⟩
+
+/-- Diagonal unit anticommutation and off-diagonal anticommutation at `q = -1`
+paired with the `OP1` half-inverter associator law. -/
+theorem op1_boundary_with_car_offdiag_anticomm
+    (vi vj x : ZornMatrix R V)
+    (hx : is_half_inverter x)
+    (hhalf : is_half_inverter vi ∨ is_half_inverter vj)
+    (H : QCCRSeed R)
+    (hcar : H.q = (-1 : R))
+    {i j : Fin 2} (hne : i ≠ j) :
+    associator B vi x (star (mul B vj x)) = diag 0 0 ∧
+      H.creation i * H.annihilation j = -(H.annihilation j * H.creation i) := by
+  rcases op1_boundary_with_car_readout (B := B) vi vj x hx hhalf H hcar i j with ⟨hass, hrel⟩
+  refine ⟨hass, ?_⟩
+  rw [if_neg hne] at hrel
+  exact eq_neg_of_add_eq_zero_left hrel
+
+/-- Diagonal unit commutation and off-diagonal commutation at `q = 1`
+paired with the `OP1` half-inverter associator law. -/
+theorem op1_boundary_with_ccr_offdiag_comm
+    (vi vj x : ZornMatrix R V)
+    (hx : is_half_inverter x)
+    (hhalf : is_half_inverter vi ∨ is_half_inverter vj)
+    (H : QCCRSeed R)
+    (hccr : H.q = (1 : R))
+    {i j : Fin 2} (hne : i ≠ j) :
+    associator B vi x (star (mul B vj x)) = diag 0 0 ∧
+      H.creation i * H.annihilation j = H.annihilation j * H.creation i := by
+  rcases op1_boundary_with_ccr_readout (B := B) vi vj x hx hhalf H hccr i j with ⟨hass, hrel⟩
+  refine ⟨hass, ?_⟩
+  rw [if_neg hne] at hrel
+  exact sub_eq_zero.mp hrel
 
 end InfoGeometry.Projective.OctonionicKuzminBoundaryBridge

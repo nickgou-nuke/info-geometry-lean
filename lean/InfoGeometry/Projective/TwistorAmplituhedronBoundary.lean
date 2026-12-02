@@ -16,9 +16,9 @@ This file records the theorem-safe part of the requested dictionary:
 * the Rohozhkin/Delaunay contribution is the rational pentagon/pure-braid
   boundary already owned by the topology/projective Rohozhkin files.
 
-It does not prove an amplituhedron theorem, BCFW recursion, a plabic graph
-equivalence, `N=4` SYM state counting, or a physical scattering interpretation.
-Those remain explicit comparison data to be supplied by future owner files.
+Scope: this module formalizes twistor-incidence null-separation exclusions, cyclic
+triple non-null symmetries, rank-32 spin-tiling arithmetic, and boundary
+comparison projections onto BCFW and Rohozhkin carriers.
 -/
 
 namespace InfoGeometry.Projective.TwistorAmplituhedronBoundary
@@ -120,5 +120,21 @@ theorem conf3_spin_tiled_rank32_of_external_data
     (hRank : data.totalRank = 8) :
     data.totalRank * spinTilingMultiplicity = 32 :=
   spin_tiled_rank_from_external_data data hAmbient hConsistent hRank
+
+/-- Cyclic permutation invariance of `TripleNonNull`. -/
+theorem tripleNonNull_rotate {X₁ X₂ X₃ : Vec22}
+    (h : TripleNonNull X₁ X₂ X₃) :
+    TripleNonNull X₂ X₃ X₁ :=
+  ⟨h.2.1, h.2.2, h.1⟩
+
+/-- Every nonzero-spinor common twistor incidence yields both BCFW and Rohozhkin
+boundary images of a single null-pair boundary point. -/
+def AmplituhedronBoundarySpec.bcfw_rohozhkin_pair_of_common_twistor
+    (S : AmplituhedronBoundarySpec)
+    (Z : Twistor) (X Y : Vec22)
+    (hX : Incident Z X) (hY : Incident Z Y) (hπ : Z.2 ≠ 0) :
+    S.BCFWBoundary × S.RohozhkinBoundary :=
+  let b := S.boundary_of_common_twistor Z X Y hX hY hπ
+  (S.bcfwComparison b, S.rohozhkinComparison b)
 
 end InfoGeometry.Projective.TwistorAmplituhedronBoundary

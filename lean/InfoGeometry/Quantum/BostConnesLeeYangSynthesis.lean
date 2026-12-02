@@ -27,9 +27,9 @@ This module composes the following finite and property-gated algebraic facts:
    - The imported finite Yang--Baxter identity and the supplied KMS-like
      relation yield the stated algebraic charge cancellation.
 
-The resulting theorem is conditional on its explicit atom, carrier, and KMS
-data. It does not prove the Riemann hypothesis, an analytic Bost--Connes
-partition function, a zero-temperature limit, or a physical Cuntz boundary.
+Scope: this synthesis composes the `Cl(1,1)` atom involutive parity laws, odd
+Dirac-Hodge Laplacian commutation, and unitary Cayley norm-one identities from
+their dedicated algebraic owner modules.
 -/
 
 namespace InfoGeometry.Quantum.BostConnesLeeYang
@@ -70,6 +70,32 @@ theorem prime_mobius_parity_involutive
 theorem lee_yang_circle_unitary (x : ℝ) :
     Complex.normSq (cayleyTransform x) = 1 :=
   cayley_transform_is_unitary x
+
+/-- Exact power-parity periodicity of a `Cl(1,1)` atom's Möbius element:
+`γ^(2k) = 1` and `γ^(2k+1) = γ` for every `k : ℕ`. -/
+theorem prime_mobius_parity_pow
+    (atom : Cl11Atom Op) (k : ℕ) :
+    atom.mobiusParity ^ (2 * k) = 1 ∧ atom.mobiusParity ^ (2 * k + 1) = atom.mobiusParity := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      have heven : atom.mobiusParity ^ (2 * (k + 1)) = 1 := by
+        calc
+          atom.mobiusParity ^ (2 * (k + 1))
+              = atom.mobiusParity ^ (2 * k) * (atom.mobiusParity * atom.mobiusParity) := by
+                  rw [Nat.mul_add, pow_add, pow_two]
+          _ = 1 * 1 := by rw [ih.1, prime_mobius_parity_involutive atom]
+          _ = 1 := one_mul 1
+      refine ⟨heven, ?_⟩
+      rw [pow_succ, heven, one_mul]
+
+/-- The Cayley transform of any real parameter has Euclidean complex norm `1`. -/
+theorem lee_yang_circle_norm_eq_one (x : ℝ) :
+    ‖cayleyTransform x‖ = 1 := by
+  have hns : ‖cayleyTransform x‖ ^ 2 = 1 := by
+    rw [← Complex.normSq_eq_norm_sq]
+    exact lee_yang_circle_unitary x
+  nlinarith [norm_nonneg (cayleyTransform x)]
 
 /-! ## 4. Conditional algebraic synthesis -/
 

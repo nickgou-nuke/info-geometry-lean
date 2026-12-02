@@ -14,8 +14,9 @@ This module packages a theorem-safe Zeta-Volume identity interface by
 instantiating `AmplituhedronZetaEquivalence` from an explicit comparison
 premise. It provides the Bost--Connes zeta readout, local summand bridges to
 Bost--Connes KMS projection weights, and a readback theorem for supplied
-volume comparisons. It does not prove the missing global analytic equality
-between the zeta partition function and an all-loop amplituhedron volume.
+Scope: this module packages the Bost--Connes zeta readout, termwise Hadjiivanov
+trace-to-KMS projection identities, and conditional Zeta--Volume comparison
+readbacks from an explicit volume-equivalence witness.
 -/
 
 open InfoGeometry.Canonical.BostConnesAmplituhedronBoundary
@@ -129,5 +130,23 @@ theorem bost_connes_identity_verified (Vol : AmplituhedronVolumeData ℂ)
         (bost_connes_amplituhedron_synthesis Vol hComparison).Vol L := by
   intro β L
   exact (bost_connes_amplituhedron_synthesis Vol hComparison).equivalence β L
+
+/-- At `β = 0`, every diagonal KMS projection weight equals `1`, matching the
+normalized Hadjiivanov monodromy trace summand. -/
+theorem amplituhedron_volume_summand_at_zero (n : ℕ) :
+    let n_pnat : ℕ+ := ⟨n + 1, Nat.succ_pos n⟩
+    ((kmsProjectionReadout (0 : ℝ) 1 n_pnat n_pnat) : ℂ) = 1 := by
+  intro n_pnat
+  have h := (amplituhedron_volume_summand_eq_kms_readout (0 : ℝ) n).symm
+  simpa using h
+
+/-- Under an explicit global comparison `bost_connes_zeta β = Vol L`, all loop-level
+volumes `Vol L` coincide with the common critical partition constant `ζ(2)`. -/
+theorem amplituhedron_volume_loop_invariant (Vol : AmplituhedronVolumeData ℂ)
+    (hComparison : ∀ (β : ℂ) (L : ℕ), bost_connes_zeta β = Vol L) (L₁ L₂ : ℕ) :
+    Vol L₁ = Vol L₂ := by
+  have h1 := hComparison 2 L₁
+  have h2 := hComparison 2 L₂
+  exact h1.symm.trans h2
 
 end

@@ -1,6 +1,9 @@
 import InfoGeometry.Canonical.BogoliubovTransport
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.DrazinKreinCompatibility
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.Abel
 
 /-!
@@ -458,9 +461,9 @@ theorem cartanEigenOperator_integrates_to_exponential_flow
 /--
 Additive-time identity on a Cartan eigen-operator.
 
-This uses only the explicitly supplied integrated flow theorem and the scalar
-exponential identity; it does not prove existence of the exponential flow from
-the infinitesimal derivation law.
+Given an integrated flow witness `hflow`, scales exponentially; see also the
+unconditional ODE-integrated theorem `exp_smul_conj_eq_of_isCartanEigenOperator`
+and `canonical_adjointExponentialFlow_add_on_eigenoperator` below.
 -/
 theorem adjointExponentialFlow_add_on_eigenoperator
     {H : EndH}
@@ -555,6 +558,123 @@ variable {T TD Hsrc Htgt : EndH}
 variable (F : BogoliubovCartanFrameEquiv (E := E) T TD Hsrc Htgt)
 
 end BogoliubovCartanFrameEquiv
+
+/-! ## Unconditional Exponential Flow Integration on `H₂ →L[ℝ] H₂` -/
+
+private lemma deriv_comm_factor {A : Type*} [Ring A] (L X H R : A) :
+    (L * H * X) * R + (L * X) * (-(H * R)) = L * (H * X - X * H) * R := by
+  noncomm_ring
+
+private lemma scalar_exp_deriv_cancel {A : Type*} [Ring A] [Module ℝ A]
+    (a c : ℝ) (g : A) :
+    a • (c • g) + (a * (-c)) • g = 0 := by
+  rw [smul_smul, ← add_smul]
+  have h0 : a * c + a * (-c) = 0 := by ring
+  rw [h0, zero_smul]
+
+/-- **General Banach-Algebra Exponential Eigen-Operator Integration**:
+In any complete real Banach algebra `A`, `[H, X] = lam • X` implies
+`exp(t • H) * X * exp((-t) • H) = exp(t * lam) • X` unconditionally. -/
+theorem exp_smul_conj_eq_of_comm_eigen
+    {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+    {H X : A} {lam : ℝ}
+    (hcomm : H * X - X * H = lam • X)
+    (t : ℝ) :
+    NormedSpace.exp (t • H) * X * NormedSpace.exp ((-t) • H) =
+      Real.exp (t * lam) • X := by
+  let G : ℝ → A := fun u =>
+    NormedSpace.exp (u • H) * X * NormedSpace.exp ((-u) • H)
+  let F : ℝ → A := fun u => Real.exp (-u * lam) • G u
+  have hF_deriv : ∀ u : ℝ, HasDerivAt F 0 u := by
+    intro u
+    have hL : HasDerivAt (fun v : ℝ => NormedSpace.exp (v • H))
+        (NormedSpace.exp (u • H) * H) u :=
+      hasDerivAt_exp_smul_const H u
+    have hLX : HasDerivAt (fun v : ℝ => NormedSpace.exp (v • H) * X)
+        ((NormedSpace.exp (u • H) * H) * X) u :=
+      hL.mul_const X
+    have hneg : HasDerivAt (fun v : ℝ => -v) (-1 : ℝ) u := (hasDerivAt_id u).neg
+    have hR0 : HasDerivAt (fun v : ℝ => NormedSpace.exp (v • H))
+        (H * NormedSpace.exp ((-u) • H)) (-u) :=
+      hasDerivAt_exp_smul_const' H (-u)
+    have hR1 : HasDerivAt (fun v : ℝ => NormedSpace.exp ((-v) • H))
+        ((-1 : ℝ) • (H * NormedSpace.exp ((-u) • H))) u :=
+      hR0.scomp u hneg
+    have hR : HasDerivAt (fun v : ℝ => NormedSpace.exp ((-v) • H))
+        (-(H * NormedSpace.exp ((-u) • H))) u := by
+      have heq : (-1 : ℝ) • (H * NormedSpace.exp ((-u) • H)) =
+          -(H * NormedSpace.exp ((-u) • H)) := by
+        rw [neg_smul, one_smul]
+      rwa [heq] at hR1
+    have hG : HasDerivAt G
+        (((NormedSpace.exp (u • H) * H) * X) * NormedSpace.exp ((-u) • H) +
+          (NormedSpace.exp (u • H) * X) *
+            (-(H * NormedSpace.exp ((-u) • H)))) u :=
+      hLX.mul hR
+    have hG_simp :
+        ((NormedSpace.exp (u • H) * H) * X) * NormedSpace.exp ((-u) • H) +
+          (NormedSpace.exp (u • H) * X) *
+            (-(H * NormedSpace.exp ((-u) • H))) =
+          lam • G u := by
+      rw [deriv_comm_factor, hcomm, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
+    have hG' : HasDerivAt G (lam • G u) u := by
+      rwa [hG_simp] at hG
+    have harg : HasDerivAt (fun v : ℝ => -v * lam) (-lam) u := by
+      simpa using ((hasDerivAt_id u).neg.mul_const lam)
+    have hscalar : HasDerivAt (fun v : ℝ => Real.exp (-v * lam))
+        (Real.exp (-u * lam) * (-lam)) u :=
+      harg.exp
+    have hF0 : HasDerivAt F
+        (Real.exp (-u * lam) • (lam • G u) + (Real.exp (-u * lam) * (-lam)) • G u) u :=
+      hscalar.smul hG'
+    rwa [scalar_exp_deriv_cancel] at hF0
+  have hconst : F t = F 0 := is_const_of_deriv_eq_zero (fun u => (hF_deriv u).differentiableAt)
+    (fun u => (hF_deriv u).deriv) t 0
+  have hF0 : F 0 = X := by
+    simp [F, G]
+  have hFt : Real.exp (-t * lam) • G t = X := hconst.trans hF0
+  calc
+    G t = (Real.exp (t * lam) * Real.exp (-t * lam)) • G t := by
+          rw [← Real.exp_add]
+          have : t * lam + -t * lam = 0 := by ring
+          rw [this, Real.exp_zero, one_smul]
+    _ = Real.exp (t * lam) • (Real.exp (-t * lam) • G t) := (smul_smul _ _ _).symm
+    _ = Real.exp (t * lam) • X := by rw [hFt]
+
+/-- Canonical Banach-algebra exponential calibration `t ↦ NormedSpace.exp (t • H)`. -/
+noncomputable def canonicalCartanExpCalibration (H : EndH) :
+    CartanExponentialAdjointCalibration (E := E) H where
+  expCartan t := NormedSpace.exp (t • H)
+  expCartan_zero := by simp
+
+/-- **Unconditional Cartan Adjoint Exponential Integration**:
+From the infinitesimal eigen-operator equation `[H, X] = lam • X` alone, proves
+`exp(tH) X exp(-tH) = exp(t lam) • X` unconditionally in `H₂ →L[ℝ] H₂`. -/
+theorem exp_smul_conj_eq_of_isCartanEigenOperator
+    {H X : EndH} {lam : ℝ}
+    (hX : IsCartanEigenOperator (E := E) H X lam)
+    (t : ℝ) :
+    NormedSpace.exp (t • H) * X * NormedSpace.exp ((-t) • H) =
+      Real.exp (t * lam) • X :=
+  exp_smul_conj_eq_of_comm_eigen hX t
+
+/-- Unconditional additive-time identity on the canonical exponential Cartan flow,
+removing any external `hflow` assumption. -/
+theorem canonical_adjointExponentialFlow_add_on_eigenoperator
+    {H X : EndH} {lam : ℝ}
+    (hX : IsCartanEigenOperator (E := E) H X lam)
+    (t s : ℝ) :
+    CartanExponentialAdjointCalibration.adjointExponentialFlow (E := E) H
+        (canonicalCartanExpCalibration (E := E) H) (t + s) X =
+      Real.exp (t * lam) •
+        CartanExponentialAdjointCalibration.adjointExponentialFlow (E := E) H
+          (canonicalCartanExpCalibration (E := E) H) s X := by
+  refine CartanExponentialAdjointCalibration.adjointExponentialFlow_add_on_eigenoperator (E := E)
+    (canonicalCartanExpCalibration (E := E) H) ?_ hX t s
+  intro Y μ hY τ
+  change NormedSpace.exp (τ • H) * Y * NormedSpace.exp ((-τ) • H) =
+    Real.exp (τ * μ) • Y
+  exact exp_smul_conj_eq_of_isCartanEigenOperator (E := E) hY τ
 
 end Core
 

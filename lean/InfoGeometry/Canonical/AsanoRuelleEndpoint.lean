@@ -1,16 +1,18 @@
 import Mathlib.Tactic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
 /-!
 # InfoGeometry.Canonical.AsanoRuelleEndpoint
 
-Algebraic endpoint lemmas for the Asano--Ruelle contraction step.
+Algebraic and circular-disk contraction lemmas for the Asano--Ruelle contraction step.
 
-This file proves the product-set membership algebra once the endpoint data
-has been supplied.
-
-It does not prove the nondegenerate circular-region/topological endpoint
-lemma. That remains the Grace/Ruelle analytic step.
+This file proves the product-set membership algebra once endpoint data has been
+supplied, and proves the unconditional closed-ball Asano--Ruelle contraction
+theorem: if `A + B*u + C*v + D*u*v ≠ 0` whenever `‖u‖ > r₁` and `‖v‖ > r₂`,
+then every root `z` of `A + D*z = 0` belongs to
+`negProductSet (Metric.closedBall 0 r₁) (Metric.closedBall 0 r₂)` and satisfies
+`‖z‖ ≤ r₁ * r₂`.
 -/
 
 namespace InfoGeometry.Canonical.AsanoRuelleEndpoint
@@ -153,5 +155,106 @@ theorem degenerate_contracted_zero_forces_forbidden
     z ∈ negProductSet K₁ K₂ :=
   degenerate_contracted_root_mem_negProductSet
     K₁ K₂ hD hdeg hK₁ hK₂ hz
+
+/-! ## Circular-disk Asano--Ruelle contraction theorem -/
+
+/-- Every complex number has a complex square root. -/
+theorem exists_complex_sq_eq (w : ℂ) : ∃ s : ℂ, s ^ 2 = w := by
+  simpa using IsAlgClosed.exists_pow_nat_eq w (by norm_num : 0 < 2)
+
+/-- Any complex quadratic `a * t^2 + b * t + c` with `a ≠ 0` factors over its two roots
+with Vieta product `t₁ * t₂ = c / a`. -/
+theorem quadratic_factor_complex {a b c : ℂ} (ha : a ≠ 0) :
+    ∃ t₁ t₂ : ℂ,
+      (∀ t : ℂ, a * t ^ 2 + b * t + c = a * (t - t₁) * (t - t₂)) ∧
+      t₁ * t₂ = c / a := by
+  obtain ⟨d, hd⟩ := exists_complex_sq_eq (b ^ 2 - 4 * a * c)
+  refine ⟨(-b + d) / (2 * a), (-b - d) / (2 * a), ?_, ?_⟩
+  · intro t
+    field_simp [ha]
+    have hs : (a * t * 2 - (-b + d)) * (a * t * 2 - (-b - d)) =
+        (a * t * 2 + b) ^ 2 - d ^ 2 := by ring
+    rw [hs, hd]
+    ring
+  · field_simp [ha]
+    have hs : (-b + d) * (-b - d) = b ^ 2 - d ^ 2 := by ring
+    rw [hs, hd]
+    ring
+
+/-- **Asano--Ruelle Closed-Ball Contraction Theorem**:
+If `A + B * u + C * v + D * u * v ≠ 0` whenever `r₁ < ‖u‖` and `r₂ < ‖v‖` (`r₁, r₂ > 0`),
+and `D ≠ 0`, then every root `z` of the contracted equation `A + D * z = 0` belongs to
+`negProductSet (Metric.closedBall 0 r₁) (Metric.closedBall 0 r₂)` and satisfies `‖z‖ ≤ r₁ * r₂`. -/
+theorem asano_ruelle_closedBall_contraction
+    {A B C D z : ℂ} {r₁ r₂ : ℝ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hD : D ≠ 0)
+    (hzero : ∀ u v : ℂ, r₁ < ‖u‖ → r₂ < ‖v‖ → A + B * u + C * v + D * u * v ≠ 0)
+    (hz : A + D * z = 0) :
+    z ∈ negProductSet (Metric.closedBall (0 : ℂ) r₁) (Metric.closedBall (0 : ℂ) r₂) ∧
+      ‖z‖ ≤ r₁ * r₂ := by
+  have hr₁C : (r₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr₁.ne'
+  have hr₂C : (r₂ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr₂.ne'
+  have ha : D * (r₁ : ℂ) * (r₂ : ℂ) ≠ 0 := mul_ne_zero (mul_ne_zero hD hr₁C) hr₂C
+  obtain ⟨t₁, t₂, hfac, hvieta⟩ :=
+    quadratic_factor_complex (a := D * (r₁ : ℂ) * (r₂ : ℂ)) (b := B * (r₁ : ℂ) + C * (r₂ : ℂ))
+      (c := A) ha
+  have hle_one : ∀ t : ℂ,
+      (D * (r₁ : ℂ) * (r₂ : ℂ)) * t ^ 2 + (B * (r₁ : ℂ) + C * (r₂ : ℂ)) * t + A = 0 →
+      ‖t‖ ≤ 1 := by
+    intro t ht
+    by_contra hgt
+    have hgt' : 1 < ‖t‖ := lt_of_not_ge hgt
+    have hu : r₁ < ‖(r₁ : ℂ) * t‖ := by
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr₁.le]
+      nlinarith
+    have hv : r₂ < ‖(r₂ : ℂ) * t‖ := by
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr₂.le]
+      nlinarith
+    apply hzero ((r₁ : ℂ) * t) ((r₂ : ℂ) * t) hu hv
+    calc
+      A + B * ((r₁ : ℂ) * t) + C * ((r₂ : ℂ) * t) + D * ((r₁ : ℂ) * t) * ((r₂ : ℂ) * t)
+          = (D * (r₁ : ℂ) * (r₂ : ℂ)) * t ^ 2 + (B * (r₁ : ℂ) + C * (r₂ : ℂ)) * t + A := by ring
+      _ = 0 := ht
+  have ht₁ : ‖t₁‖ ≤ 1 := by
+    apply hle_one t₁
+    rw [hfac t₁, sub_self, mul_zero, zero_mul]
+  have ht₂ : ‖t₂‖ ≤ 1 := by
+    apply hle_one t₂
+    rw [hfac t₂, sub_self, mul_zero]
+  set u : ℂ := (r₁ : ℂ) * t₁
+  set v : ℂ := (r₂ : ℂ) * t₂
+  have hu_ball : u ∈ Metric.closedBall (0 : ℂ) r₁ := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr₁.le]
+    nlinarith
+  have hv_ball : v ∈ Metric.closedBall (0 : ℂ) r₂ := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr₂.le]
+    nlinarith
+  have hz_eq : z = -(u * v) := by
+    have hz_div : z = -A / D := by
+      have hz' : D * z = -A := eq_neg_of_add_eq_zero_right hz
+      field_simp [hD]
+      linear_combination hz'
+    rw [hz_div]
+    dsimp [u, v]
+    have huv : ((r₁ : ℂ) * t₁) * ((r₂ : ℂ) * t₂) = (r₁ : ℂ) * (r₂ : ℂ) * (t₁ * t₂) := by ring
+    rw [huv, hvieta]
+    field_simp [hD, hr₁C, hr₂C]
+  refine ⟨⟨u, hu_ball, v, hv_ball, hz_eq⟩, ?_⟩
+  rw [hz_eq, norm_neg, norm_mul]
+  have hu_norm : ‖u‖ ≤ r₁ := by simpa [Metric.mem_closedBall, dist_zero_right] using hu_ball
+  have hv_norm : ‖v‖ ≤ r₂ := by simpa [Metric.mem_closedBall, dist_zero_right] using hv_ball
+  exact mul_le_mul hu_norm hv_norm (norm_nonneg v) hr₁.le
+
+/-- Exterior zero-freeness corollary for the Asano--Ruelle contraction polynomial. -/
+theorem asano_ruelle_exterior_nonzero
+    {A B C D : ℂ} {r₁ r₂ : ℝ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hD : D ≠ 0)
+    (hzero : ∀ u v : ℂ, r₁ < ‖u‖ → r₂ < ‖v‖ → A + B * u + C * v + D * u * v ≠ 0) :
+    ∀ z : ℂ, r₁ * r₂ < ‖z‖ → A + D * z ≠ 0 := by
+  intro z hz_norm hz_eq
+  have hle := (asano_ruelle_closedBall_contraction hr₁ hr₂ hD hzero hz_eq).2
+  linarith
 
 end InfoGeometry.Canonical.AsanoRuelleEndpoint

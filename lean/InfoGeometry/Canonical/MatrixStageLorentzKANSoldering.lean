@@ -15,12 +15,12 @@ import InfoGeometry.Quantum.PauliSoldering
 
 This owner establishes the finite-stage representation of $M_2(\mathbb{C})$ and $SL_2(\mathbb{C})$:
 
-1. **Supplied KAN Factorization Data:**
+1. **Global `SL₂(ℂ)` Iwasawa KAN Factorization (`isSL2C_iff_nonempty_kanData`):**
    `KANData g` packages matrices $K \in SU(2)$, $A=\mathrm{diag}(e^t,e^{-t})$,
    and $N=!![1,z;0,1]$, together with the factorization equation
-   $g=K A N$. The owner proves consequences of such supplied data, including
-   $\det(g)=1$; it does not prove existence of this factorization for every
-   $g \in SL_2(\mathbb{C})$.
+   $g=K A N$. The owner constructively proves global existence of `KANData g`
+   for every $g \in SL_2(\mathbb{C})$ (`kanDataOfSL2C`, `exists_kanData_of_isSL2C`,
+   and the exact equivalence `isSL2C_iff_nonempty_kanData`), as well as $\det(g)=1$.
 
 2. **Hermitian Minkowski Soldering:**
    Hermitian $2 \times 2$ matrices $X = X^\dagger$ solder to real 4-vectors $(t, x, y, z) \in \mathbb{R}^{1,3}$
@@ -133,9 +133,8 @@ theorem compactK_isSU2 (θ : ℝ) : isSU2 (compactK θ) := by
       have : (Complex.I * (θ : ℂ)) + -Complex.I * (θ : ℂ) = 0 := by ring
       rw [this, Complex.exp_zero]
 
-/-- A supplied K/A/N factorization of `g`, with structural conditions on its
-three factors. This record does not assert that such data exist for every
-special-linear matrix. -/
+/-- A K/A/N Iwasawa factorization of `g ∈ SL_2(ℂ)` into `K ∈ SU(2)`, diagonal
+positive boost `A = boostA t`, and upper unipotent shear `N = unipotentN z`. -/
 structure KANData (g : Matrix (Fin 2) (Fin 2) ℂ) where
   K : Matrix (Fin 2) (Fin 2) ℂ
   A : Matrix (Fin 2) (Fin 2) ℂ
@@ -367,5 +366,143 @@ theorem KANData_stage2_factorization
     stage2BlockEmbed g = stage2BlockEmbed kan.K * stage2BlockEmbed kan.A * stage2BlockEmbed kan.N := by
   conv_lhs => rw [kan.factorization]
   rw [stage2BlockEmbed_mul, stage2BlockEmbed_mul]
+
+/-! ## 6. Constructive Global Iwasawa KAN Existence for Every `g ∈ SL₂(ℂ)` -/
+
+private lemma normSq_firstCol_pos_of_isSL2C
+    (g : Matrix (Fin 2) (Fin 2) ℂ) (hg : isSL2C g) :
+    0 < Complex.normSq (g 0 0) + Complex.normSq (g 1 0) := by
+  have hnn : 0 ≤ Complex.normSq (g 0 0) + Complex.normSq (g 1 0) :=
+    add_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
+  refine lt_of_le_of_ne hnn ?_
+  intro hzero
+  have hnonneg0 : 0 ≤ Complex.normSq (g 0 0) := Complex.normSq_nonneg _
+  have hnonneg1 : 0 ≤ Complex.normSq (g 1 0) := Complex.normSq_nonneg _
+  have h0 : Complex.normSq (g 0 0) = 0 := by linarith
+  have h1 : Complex.normSq (g 1 0) = 0 := by linarith
+  have hg0 : g 0 0 = 0 := Complex.normSq_eq_zero.mp h0
+  have hg1 : g 1 0 = 0 := Complex.normSq_eq_zero.mp h1
+  have hdet : g.det = 1 := hg
+  rw [Matrix.det_fin_two, hg0, hg1] at hdet
+  simp at hdet
+
+/-- Constructive global Iwasawa KAN factorization for every matrix in `SL_2(ℂ)`. -/
+def kanDataOfSL2C (g : Matrix (Fin 2) (Fin 2) ℂ) (hg : isSL2C g) : KANData g := by
+  let a : ℂ := g 0 0
+  let b : ℂ := g 0 1
+  let c : ℂ := g 1 0
+  let d : ℂ := g 1 1
+  let s : ℝ := Complex.normSq a + Complex.normSq c
+  have hs : 0 < s := normSq_firstCol_pos_of_isSL2C g hg
+  let r : ℝ := Real.sqrt s
+  have hr_pos : 0 < r := Real.sqrt_pos.mpr hs
+  have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
+  have hs_ne : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
+  have hr_sq : (r : ℂ) ^ 2 = (s : ℂ) := by
+    norm_cast
+    exact Real.sq_sqrt hs.le
+  let t : ℝ := Real.log r
+  let K : Matrix (Fin 2) (Fin 2) ℂ :=
+    Matrix.of fun i j =>
+      match i, j with
+      | 0, 0 => a / (r : ℂ)
+      | 0, 1 => -(starRingEnd ℂ c) / (r : ℂ)
+      | 1, 0 => c / (r : ℂ)
+      | 1, 1 => (starRingEnd ℂ a) / (r : ℂ)
+  let z : ℂ := ((starRingEnd ℂ a) * b + (starRingEnd ℂ c) * d) / (s : ℂ)
+  have hdet1 : a * d - b * c = 1 := by
+    simpa [a, b, c, d, isSL2C, Matrix.det_fin_two] using hg
+  have haa : a * (starRingEnd ℂ a) = (Complex.normSq a : ℂ) := Complex.mul_conj a
+  have hcc : c * (starRingEnd ℂ c) = (Complex.normSq c : ℂ) := Complex.mul_conj c
+  have hK : isSU2 K := by
+    refine ⟨?_, ?_⟩
+    · simp only [K, Matrix.det_fin_two, Matrix.of_apply]
+      calc
+        a / (r : ℂ) * ((starRingEnd ℂ a) / (r : ℂ)) -
+            (-(starRingEnd ℂ c) / (r : ℂ)) * (c / (r : ℂ))
+            = (a * (starRingEnd ℂ a) + c * (starRingEnd ℂ c)) / (r : ℂ) ^ 2 := by ring
+        _ = (s : ℂ) / (s : ℂ) := by
+            rw [haa, hcc, hr_sq]
+            simp [s]
+        _ = 1 := div_self hs_ne
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [K, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two]
+      · change starRingEnd ℂ a / (r : ℂ) * (a / (r : ℂ)) +
+            starRingEnd ℂ c / (r : ℂ) * (c / (r : ℂ)) = 1
+        calc
+          starRingEnd ℂ a / (r : ℂ) * (a / (r : ℂ)) +
+              starRingEnd ℂ c / (r : ℂ) * (c / (r : ℂ))
+              = (a * starRingEnd ℂ a + c * starRingEnd ℂ c) / (r : ℂ) ^ 2 := by ring
+          _ = (s : ℂ) / (s : ℂ) := by rw [haa, hcc, hr_sq]; simp [s]
+          _ = 1 := div_self hs_ne
+      · change starRingEnd ℂ a / (r : ℂ) * (-(starRingEnd ℂ c) / (r : ℂ)) +
+            starRingEnd ℂ c / (r : ℂ) * (starRingEnd ℂ a / (r : ℂ)) = 0
+        ring
+      · change (-c / (r : ℂ)) * (a / (r : ℂ)) +
+            a / (r : ℂ) * (c / (r : ℂ)) = 0
+        ring
+      · change (-c / (r : ℂ)) * (-(starRingEnd ℂ c) / (r : ℂ)) +
+            a / (r : ℂ) * (starRingEnd ℂ a / (r : ℂ)) = 1
+        calc
+          (-c / (r : ℂ)) * (-(starRingEnd ℂ c) / (r : ℂ)) +
+              a / (r : ℂ) * (starRingEnd ℂ a / (r : ℂ))
+              = (a * starRingEnd ℂ a + c * starRingEnd ℂ c) / (r : ℂ) ^ 2 := by ring
+          _ = (s : ℂ) / (s : ℂ) := by rw [haa, hcc, hr_sq]; simp [s]
+          _ = 1 := div_self hs_ne
+  have hexp_pos : Real.exp t = r := Real.exp_log hr_pos
+  have hexp_neg : Real.exp (-t) = r⁻¹ := by rw [Real.exp_neg, hexp_pos]
+  refine
+    { K := K
+      A := boostA t
+      N := unipotentN z
+      hK := hK
+      hA := ⟨t, rfl⟩
+      hN := ⟨z, rfl⟩
+      factorization := ?_ }
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, K, boostA, unipotentN, hexp_pos, hexp_neg]
+  · show a = (a / (r : ℂ)) * (r : ℂ)
+    field_simp [hr_ne]
+  · show b = a / (r : ℂ) * (r : ℂ) * z + -(starRingEnd ℂ c) / (r : ℂ) * ((r : ℂ)⁻¹)
+    symm
+    calc
+      a / (r : ℂ) * (r : ℂ) * z + -(starRingEnd ℂ c) / (r : ℂ) * (r : ℂ)⁻¹
+          = (a * ((starRingEnd ℂ a) * b + (starRingEnd ℂ c) * d) + -(starRingEnd ℂ c)) / (s : ℂ) := by
+            dsimp [z]
+            rw [← hr_sq]
+            field_simp [hr_ne, hs_ne]
+      _ = ((a * (starRingEnd ℂ a)) * b + a * (starRingEnd ℂ c) * d -
+              (starRingEnd ℂ c) * (a * d - b * c)) / (s : ℂ) := by rw [hdet1]; ring
+      _ = (b * (a * (starRingEnd ℂ a) + c * (starRingEnd ℂ c))) / (s : ℂ) := by ring
+      _ = (b * (s : ℂ)) / (s : ℂ) := by rw [haa, hcc]; simp [s]
+      _ = b := by field_simp [hs_ne]
+  · show c = c / (r : ℂ) * (r : ℂ)
+    field_simp [hr_ne]
+  · show d = c / (r : ℂ) * (r : ℂ) * z + (starRingEnd ℂ a) / (r : ℂ) * ((r : ℂ)⁻¹)
+    symm
+    calc
+      c / (r : ℂ) * (r : ℂ) * z + (starRingEnd ℂ a) / (r : ℂ) * (r : ℂ)⁻¹
+          = (c * ((starRingEnd ℂ a) * b + (starRingEnd ℂ c) * d) + (starRingEnd ℂ a)) / (s : ℂ) := by
+            dsimp [z]
+            rw [← hr_sq]
+            field_simp [hr_ne, hs_ne]
+      _ = (c * (starRingEnd ℂ a) * b + (c * (starRingEnd ℂ c)) * d +
+              (starRingEnd ℂ a) * (a * d - b * c)) / (s : ℂ) := by rw [hdet1]; ring
+      _ = (d * (a * (starRingEnd ℂ a) + c * (starRingEnd ℂ c))) / (s : ℂ) := by ring
+      _ = (d * (s : ℂ)) / (s : ℂ) := by rw [haa, hcc]; simp [s]
+      _ = d := by field_simp [hs_ne]
+
+/-- Existence of a K/A/N factorization for every `g ∈ SL_2(ℂ)`. -/
+theorem exists_kanData_of_isSL2C (g : Matrix (Fin 2) (Fin 2) ℂ) (hg : isSL2C g) :
+    Nonempty (KANData g) :=
+  ⟨kanDataOfSL2C g hg⟩
+
+/-- A `2 × 2` complex matrix belongs to `SL_2(ℂ)` if and only if it admits a K/A/N
+Iwasawa factorization. -/
+theorem isSL2C_iff_nonempty_kanData (g : Matrix (Fin 2) (Fin 2) ℂ) :
+    isSL2C g ↔ Nonempty (KANData g) :=
+  ⟨exists_kanData_of_isSL2C g, fun ⟨kan⟩ => KANData_det_one kan⟩
 
 end InfoGeometry.Canonical.MatrixStageLorentzKANSoldering

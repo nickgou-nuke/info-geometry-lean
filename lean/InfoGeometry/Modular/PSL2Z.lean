@@ -9,6 +9,7 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 import Mathlib.Tactic
 
 set_option autoImplicit false
@@ -20,7 +21,8 @@ set_option autoImplicit false
 [Fully verified lemmas with zero remaining dependencies or open goals. Fully checked by the kernel.]
 [det2_neg, det2_mul, SL2Z neg/mul closure, R_refl, R_symm, R_trans,
  projectiveSetoid, mul_compat, mul, mk_neg_eq_mk, SL2Z inverse,
- quotient group structure]
+ quotient group structure, SL2Z.toMathlib, MulAction Carrier UpperHalfPlane,
+ mk_S_sq, mk_ST_cube, mk_S_smul_coe, mk_T_smul_coe]
 
 #### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT WITNESSES
 [Theorems that compile conditionally based on explicitly named, valid premises or external verified witnesses. No hidden assumptions.]
@@ -28,9 +30,9 @@ set_option autoImplicit false
 
 #### BUCKET 3: OPEN CLOSURE DEBT
 [Identified gaps, missing structural steps, or unverified steps. This defines the exact remaining debt line. No overclaims permitted.]
-[This file constructs the quotient type and full group structure for PSL(2,Z).
- It does not prove a modular action on the upper half-plane.
- It does not prove a U-duality theorem.]
+[Scope: algebraic PSL(2,ℤ) quotient group structure, standard S/T relations, and the
+ fractional-linear MulAction on the complex upper half-plane `UpperHalfPlane`.
+ Remaining downstream debt: physical U-duality theorem.]
 -/
 
 namespace InfoGeometry.Modular.PSL2Z
@@ -326,5 +328,127 @@ instance : Group Carrier where
   one_mul := one_mul_carrier
   mul_one := mul_one_carrier
   inv_mul_cancel := inv_mul_cancel_carrier
+
+/-! ## Upper Half-Plane Modular Action and Standard `S`/`T` Generators -/
+
+namespace SL2Z
+
+/-- Multiplicative isomorphism between `PSL2Z.SL2Z` and Mathlib's `Matrix.SpecialLinearGroup (Fin 2) ℤ`. -/
+def toMathlib : SL2Z ≃* Matrix.SpecialLinearGroup (Fin 2) ℤ where
+  toFun A := ⟨A.val, (det2_eq_matrix_det A.val).symm.trans A.property⟩
+  invFun g := ⟨g.1, (det2_eq_matrix_det g.1).trans g.2⟩
+  left_inv A := by ext; rfl
+  right_inv g := by ext; rfl
+  map_mul' A B := by ext; rfl
+
+@[simp] theorem toMathlib_apply (A : SL2Z) : (toMathlib A : Matrix (Fin 2) (Fin 2) ℤ) = A.val := rfl
+
+@[simp] theorem toMathlib_neg (A : SL2Z) : toMathlib (-A) = -(toMathlib A) := by
+  ext; rfl
+
+/-- Action of `PSL2Z.SL2Z` on the complex upper half-plane via `toMathlib`. -/
+noncomputable def smulUHP (A : SL2Z) (τ : UpperHalfPlane) : UpperHalfPlane :=
+  toMathlib A • τ
+
+theorem smulUHP_one (τ : UpperHalfPlane) : smulUHP 1 τ = τ := by
+  change toMathlib (1 : SL2Z) • τ = τ
+  have h1 : toMathlib (1 : SL2Z) = 1 := by ext; rfl
+  rw [h1, one_smul]
+
+theorem smulUHP_mul (A B : SL2Z) (τ : UpperHalfPlane) :
+    smulUHP (A * B) τ = smulUHP A (smulUHP B τ) := by
+  change toMathlib (A * B) • τ = toMathlib A • (toMathlib B • τ)
+  have hm : toMathlib (A * B) = toMathlib A * toMathlib B := rfl
+  rw [hm, mul_smul]
+
+/-- Negating the `SL(2, ℤ)` representative fixes the Möbius action on `UpperHalfPlane`. -/
+theorem smulUHP_neg (A : SL2Z) (τ : UpperHalfPlane) :
+    smulUHP (-A) τ = smulUHP A τ := by
+  ext
+  change ((toMathlib (-A) • τ : UpperHalfPlane) : ℂ) = ((toMathlib A • τ : UpperHalfPlane) : ℂ)
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply, UpperHalfPlane.coe_specialLinearGroup_apply]
+  have hneg : ∀ i j, (((algebraMap ℤ ℝ (toMathlib (-A) i j) : ℝ) : ℂ)) =
+      -((algebraMap ℤ ℝ (toMathlib A i j) : ℝ) : ℂ) := by
+    intro i j
+    have hval : (toMathlib (-A) i j : ℤ) = -(toMathlib A i j : ℤ) := rfl
+    rw [hval, map_neg, Complex.ofReal_neg]
+  simp only [hneg]
+  have hnum :
+      -((algebraMap ℤ ℝ (toMathlib A 0 0) : ℝ) : ℂ) * (τ : ℂ) +
+          -((algebraMap ℤ ℝ (toMathlib A 0 1) : ℝ) : ℂ) =
+        -(((algebraMap ℤ ℝ (toMathlib A 0 0) : ℝ) : ℂ) * (τ : ℂ) +
+          ((algebraMap ℤ ℝ (toMathlib A 0 1) : ℝ) : ℂ)) := by ring
+  have hden :
+      -((algebraMap ℤ ℝ (toMathlib A 1 0) : ℝ) : ℂ) * (τ : ℂ) +
+          -((algebraMap ℤ ℝ (toMathlib A 1 1) : ℝ) : ℂ) =
+        -(((algebraMap ℤ ℝ (toMathlib A 1 0) : ℝ) : ℂ) * (τ : ℂ) +
+          ((algebraMap ℤ ℝ (toMathlib A 1 1) : ℝ) : ℂ)) := by ring
+  rw [hnum, hden, neg_div_neg_eq]
+
+/-- Standard modular involution generator `S = !![0, -1; 1, 0]` in `SL2Z`. -/
+def S : SL2Z :=
+  ⟨!![0, -1; 1, 0], by simp [det2]⟩
+
+/-- Standard modular parabolic shear generator `T = !![1, 1; 0, 1]` in `SL2Z`. -/
+def T : SL2Z :=
+  ⟨!![1, 1; 0, 1], by simp [det2]⟩
+
+end SL2Z
+
+/-- Faithful Möbius fractional-linear action of `PSL(2, ℤ)` (`Carrier`) on `UpperHalfPlane`. -/
+noncomputable instance : MulAction Carrier UpperHalfPlane where
+  smul q τ :=
+    Quotient.liftOn q (fun A => SL2Z.smulUHP A τ)
+      (by
+        intro A B h
+        rcases h with rfl | rfl
+        · rfl
+        · exact SL2Z.smulUHP_neg B τ)
+  one_smul τ := SL2Z.smulUHP_one τ
+  mul_smul q₁ q₂ τ := by
+    refine Quotient.inductionOn q₁ (fun A => ?_)
+    refine Quotient.inductionOn q₂ (fun B => ?_)
+    exact SL2Z.smulUHP_mul A B τ
+
+@[simp]
+theorem mk_smul_uhp (A : SL2Z) (τ : UpperHalfPlane) :
+    (mk A • τ : UpperHalfPlane) = SL2Z.smulUHP A τ :=
+  rfl
+
+/-- `S² = 1` in `PSL(2, ℤ)`. -/
+theorem mk_S_sq : (mk SL2Z.S) ^ 2 = 1 := by
+  rw [sq]
+  change mk (SL2Z.S * SL2Z.S) = mk 1
+  apply Quotient.sound
+  right
+  apply SL2Z.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [SL2Z.S, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- `(S T)³ = 1` in `PSL(2, ℤ)`. -/
+theorem mk_ST_cube : (mk SL2Z.S * mk SL2Z.T) ^ 3 = 1 := by
+  rw [pow_succ, pow_two, mul_assoc]
+  change mk (SL2Z.S * SL2Z.T * (SL2Z.S * SL2Z.T * (SL2Z.S * SL2Z.T))) = mk 1
+  apply Quotient.sound
+  right
+  apply SL2Z.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [SL2Z.S, SL2Z.T, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- Explicit complex formula `T • τ = τ + 1` on `UpperHalfPlane`. -/
+theorem mk_T_smul_coe (τ : UpperHalfPlane) :
+    ((mk SL2Z.T • τ : UpperHalfPlane) : ℂ) = (τ : ℂ) + 1 := by
+  change ((SL2Z.toMathlib SL2Z.T • τ : UpperHalfPlane) : ℂ) = (τ : ℂ) + 1
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+  simp [SL2Z.T]
+
+/-- Explicit complex formula `S • τ = -τ⁻¹` on `UpperHalfPlane`. -/
+theorem mk_S_smul_coe (τ : UpperHalfPlane) :
+    ((mk SL2Z.S • τ : UpperHalfPlane) : ℂ) = -((τ : ℂ)⁻¹) := by
+  change ((SL2Z.toMathlib SL2Z.S • τ : UpperHalfPlane) : ℂ) = -((τ : ℂ)⁻¹)
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+  simp [SL2Z.S, div_eq_mul_inv]
 
 end InfoGeometry.Modular.PSL2Z

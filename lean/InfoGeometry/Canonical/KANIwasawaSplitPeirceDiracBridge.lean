@@ -11,10 +11,9 @@ import Mathlib.Tactic
 /-!
 # Finite `2 × 2` matrix identities related to KAN coordinates
 
-This file proves concrete determinant, trace, projector, and matrix-product
-identities. It does not prove a global Iwasawa factorization, a parabolic
-subgroup theorem, a Klein bottle group action, a bundle holonomy, or a
-Dirac–Kähler differential-operator decomposition.
+This file proves concrete determinant, trace, projector, group-law, and
+matrix-product identities for the displayed `2 × 2` matrices, leaving global
+Iwasawa factorization and differential Dirac--Kähler operators out of scope.
 
 The matrix `matR = [[0,1],[1,0]]` is an element of `O(2)` and normalizes the
 positive diagonal torus by swapping its diagonal entries. It is not in
@@ -314,5 +313,32 @@ theorem matDirac_off_diagonal (d₁ d₂ : ℝ) :
     matDirac d₁ d₂ = P_plus * matDirac d₁ d₂ * P_minus + P_minus * matDirac d₁ d₂ * P_plus := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [P_plus, P_minus, matDirac]
+
+/-- Rotation matrix addition law: `K(θ₁) * K(θ₂) = K(θ₁ + θ₂)`. -/
+theorem matK_rot_mul (θ₁ θ₂ : ℝ) :
+    matK_rot θ₁ * matK_rot θ₂ = matK_rot (θ₁ + θ₂) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [matK_rot, Real.cos_add, Real.sin_add] <;> ring
+
+/-- Split-torus boost addition law: `A_boost(s) * A_boost(t) = A_boost(s + t)`. -/
+theorem matA_boost_mul (s t : ℝ) :
+    matA_boost s * matA_boost t = matA_boost (s + t) := by
+  simp only [matA_boost, matA_mul, ← Real.exp_add]
+  ring_nf
+
+/-- Special linear closure of explicit `KAN` triples: `det(K(θ) A(t) N(x)) = 1`. -/
+theorem kanProduct_K_boost_N_det (θ t x : ℝ) :
+    (kanProduct (matK_rot θ) (matA_boost t) (matN x)).det = 1 := by
+  rw [kanProduct_det_of_unipotent, matK_rot_det, matA_boost_det, one_mul]
+
+/-- The off-diagonal Dirac block is traceless and squares to a scalar multiple of the identity. -/
+theorem matDirac_sq_and_trace (d₁ d₂ : ℝ) :
+    matDirac d₁ d₂ * matDirac d₁ d₂ = (d₁ * d₂) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      (matDirac d₁ d₂).trace = 0 := by
+  constructor
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [matDirac, mul_comm]
+  · simp [matDirac, Matrix.trace, Fin.sum_univ_two]
 
 end InfoGeometry.Canonical.KANIwasawaSplitPeirceDirac

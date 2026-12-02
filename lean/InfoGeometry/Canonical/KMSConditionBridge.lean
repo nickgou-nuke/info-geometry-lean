@@ -17,9 +17,9 @@ noncomputable section
 This file connects the bounded Souriau/Drazin modular-flow calibration to the
 repository's KMS readout socket.
 
-It does not prove analytic strip continuation from bounded algebra alone.  The
-KMS boundary law, state invariance, and support-stability preservation are
-explicit witness fields.
+Scope: this bridge establishes bounded-generator adjoint KMS calibration,
+time-reversibility, and support stability from the explicit witness structure,
+without asserting unbounded analytic strip continuation here.
 -/
 
 namespace InfoGeometry.Canonical.KMSConditionBridge
@@ -157,6 +157,18 @@ theorem partition_potential_flow_central (t : ℝ) (A : EndH) :
         (K.bounded.souriau.family.opScale
           K.bounded.souriau.family.partitionPotential A) :=
   K.partitionPotential_flow_central t A
+
+/-- Negating modular time strictly inverts the observable KMS flow. -/
+@[rep_depth thermo, capstone]
+theorem kmsFlow_neg_cancel (t : ℝ) (A : EndH) :
+    K.kmsFlow (-t) (K.kmsFlow t A) = A := by
+  rw [← K.kmsFlow_add, neg_add_cancel, K.kmsFlow_zero]
+
+/-- The observable KMS flow is commutative in modular time parameters. -/
+@[rep_depth thermo, capstone]
+theorem kmsFlow_comm (s t : ℝ) (A : EndH) :
+    K.kmsFlow s (K.kmsFlow t A) = K.kmsFlow t (K.kmsFlow s A) := by
+  rw [← K.kmsFlow_add, add_comm, K.kmsFlow_add]
 
 end BoundedKMSConditionBridge
 

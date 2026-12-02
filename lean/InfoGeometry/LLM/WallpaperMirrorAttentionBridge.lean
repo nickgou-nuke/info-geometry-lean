@@ -6,30 +6,14 @@ import InfoGeometry.LLM.MirrorPhaseCuntzAttention
 # Wallpaper glide to Mirror Phase attention bridge
 
 This module connects the finite `pg` wallpaper glide relation to the finite
-Mirror Phase attention projector.
+Mirror Phase attention projector (`MirrorPhaseCuntzAttention`):
 
-It proves only finite algebraic statements:
-
-* the `pg` glide supplies an orientation-reversing relation;
-* orientation reversal is invisible to the `ZMod 2` Weyl total-charge readout;
-* exact dyadic Mirror Phase attention kills the real two-branch anomaly.
-
-It does not prove any theorem about trained transformers, semantic reliability,
-or physical materials.
-
-#### BUCKET 1: CLOSED FINITE THEOREMS
-
-`pg_glide_and_mirror_attention_kill_branch_anomaly` and
-`pg_glide_charge_and_attention_anomaly_packet`.
-
-#### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT WITNESSES
-
-None.
-
-#### BUCKET 3: OPEN CLOSURE DEBT
-
-Real transformer approximation bounds, quotient-space topology, and physical
-band-structure semantics remain outside this finite bridge.
+* the `pg` glide satisfies `G (T_y p) = T_y⁻¹ (G p)` and its square `G²`
+  commutes with `T_y`;
+* orientation reversal is invariant under the `ZMod 2` Weyl total-charge readout;
+* exact dyadic Mirror Phase attention is idempotent, preserves total branch mass,
+  kills the two-branch anomaly, and fixes a `TwoBranchVector` iff its branch
+  anomaly vanishes.
 -/
 
 noncomputable section
@@ -65,6 +49,34 @@ theorem pg_glide_charge_and_attention_anomaly_packet
   exact ⟨pg_generates_klein_bottle_relation pg p,
     totalChargeModTwo_orientation_reversal_invariant charge,
     mirrorAttention_kills_branchAnomaly v⟩
+
+/-- Squaring the `pg` orientation-reversing glide restores commutation with `T_y`,
+while Mirror Phase attention acts as a mass-preserving idempotent projector whose
+fixed points are exactly the zero-anomaly balanced vectors. -/
+theorem pg_glide_square_commutes_and_mirror_projector_laws
+    (pg : WallpaperGroupPG) (p : Lattice2D) (v : TwoBranchVector) :
+    pg.G (pg.G (pg.T_y p)) = pg.T_y (pg.G (pg.G p)) ∧
+      applyMirrorAttention (applyMirrorAttention v) = applyMirrorAttention v ∧
+      (∑ i : Fin 2, applyMirrorAttention v i) = (∑ i : Fin 2, v i) ∧
+      (applyMirrorAttention v = v ↔ branchAnomaly v = 0) := by
+  have hsq : pg.G (pg.G (pg.T_y p)) = pg.T_y (pg.G (pg.G p)) := by
+    have h2 := congrArg pg.T_y (pg.h_commutation (pg.T_y.symm (pg.G p)))
+    simp only [Equiv.apply_symm_apply] at h2
+    rw [pg.h_commutation p]
+    exact h2.symm
+  exact ⟨hsq,
+    applyMirrorAttention_idempotent v,
+    applyMirrorAttention_preserves_total v,
+    applyMirrorAttention_eq_self_iff_branchAnomaly_eq_zero v⟩
+
+/-- Orthogonal splitting of any `TwoBranchVector` into a mirror-invariant average
+part plus a signed branch-anomaly fluctuation. -/
+theorem twoBranchVector_mirror_anomaly_decomposition (v : TwoBranchVector) :
+    v 0 = applyMirrorAttention v 0 - (1 / 2 : ℝ) * branchAnomaly v ∧
+      v 1 = applyMirrorAttention v 1 + (1 / 2 : ℝ) * branchAnomaly v := by
+  rw [applyMirrorAttention_eq_average v 0, applyMirrorAttention_eq_average v 1]
+  unfold branchAnomaly
+  constructor <;> ring
 
 end InfoGeometry.LLM.WallpaperMirrorAttentionBridge
 

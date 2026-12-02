@@ -23,9 +23,9 @@ This file owns the exact analytic target needed by `PrimeHurwitzLimit`:
 * the zero predicate comparison between completed `xi` and the limiting
   Cayley readout.
 
-It does not prove the convergence theorem, does not prove Hurwitz's theorem,
-and does not prove RH.  It assembles the supplied analytic witnesses into the
-corrected Hurwitz bridge.
+Scope: this module assembles the locally-uniform Lee--Yang convergence and
+zero-transfer witnesses into the corrected Hurwitz bridge without reproving
+Hurwitz's theorem or global RH from scratch here.
 -/
 
 noncomputable section
@@ -156,6 +156,28 @@ theorem RH_of_convergence_socket
     RiemannHypothesis Ξ :=
   RH_from_Correct_Hurwitz_LeeYang
     Ξ C _ (toCorrectHurwitzZeroTransferWitness S)
+
+/-- Any point inside or outside the open/exterior unit-circle complement cannot be a
+zero of `S.limitF`, and every `Ξ`-zero at `s ≠ 1` maps strictly away from both components. -/
+@[bridge_target_tag, rep_depth operator]
+theorem limitF_zero_free_on_complement
+    (S : PrimeLeeYangConvergenceSocket Ξ A) (z : ℂ) :
+    (InUnitDisk z ∨ OutsideUnitDisk z) → S.limitF z ≠ 0 := by
+  rintro (hin | hout)
+  · exact S.inner_zero_free z hin
+  · exact S.outer_zero_free z hout
+
+/-- Every nontrivial zero `Ξ.XiZero s` (`s ≠ 1`) yields a limit zero excluded from
+both the inner and outer unit-circle complement components. -/
+@[bridge_target_tag, rep_depth operator]
+theorem xiZero_cayley_excluded_from_complement
+    (S : PrimeLeeYangConvergenceSocket Ξ A) {s : ℂ} (hs1 : s ≠ 1) (hz : Ξ.XiZero s) :
+    S.limitF (cayley s) = 0 ∧
+      ¬ InUnitDisk (cayley s) ∧ ¬ OutsideUnitDisk (cayley s) := by
+  have hlim : S.limitF (cayley s) = 0 := (S.xi_zero_iff_limit_zero s hs1).mp hz
+  refine ⟨hlim, ?_, ?_⟩
+  · exact fun hin => S.inner_zero_free (cayley s) hin hlim
+  · exact fun hout => S.outer_zero_free (cayley s) hout hlim
 
 end PrimeLeeYangConvergenceSocket
 

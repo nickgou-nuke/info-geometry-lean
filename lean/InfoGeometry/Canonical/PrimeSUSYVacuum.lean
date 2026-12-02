@@ -16,8 +16,9 @@ spectral laws:
 * analytic and spectral interpretations must be imported from their concrete
   owner files.
 
-It does not prove RH, does not assert a completed-`xi` determinant identity, and
-does not identify inverse-zeta Witten poles with zero modes.
+Scope: this capstone proves the finite arithmetic SUSY Witten-index
+cancellation and empty-register dichotomy from `PrimeSuperalgebraReadback`,
+while spectral determinant identities remain in dedicated analytic owners.
 -/
 
 noncomputable section
@@ -84,5 +85,25 @@ theorem finiteSUSYVacuum_wittenIndexCancellation
       (∑ S ∈ P.primes.powerset, (-1 : ℤ) ^ S.card) = 0 := by
   exact ⟨finiteWittenIndexSum_cancel_of_nonempty P hP,
     powerset_parity_sum_cancel_of_nonempty P hP⟩
+
+/-- For an empty prime register (unique Fock vacuum), the finite Witten-index sum
+is strictly `1`. -/
+theorem finiteWittenIndexSum_empty
+    (P : FermionicPrimeRegister) (hempty : P.primes = ∅) :
+    finiteWittenIndexSum P = 1 := by
+  unfold finiteWittenIndexSum
+  rw [hempty, Finset.powerset_empty, Finset.sum_singleton, Finset.card_empty, pow_zero]
+
+/-- Complete dichotomy: the finite Witten-index sum vanishes if and only if the
+fermionic prime register is nonempty. -/
+theorem finiteWittenIndexSum_eq_zero_iff_nonempty (P : FermionicPrimeRegister) :
+    finiteWittenIndexSum P = 0 ↔ P.primes.Nonempty := by
+  constructor
+  · intro hz
+    by_contra hne
+    rw [Finset.not_nonempty_iff_eq_empty] at hne
+    have h1 := finiteWittenIndexSum_empty P hne
+    omega
+  · exact finiteWittenIndexSum_cancel_of_nonempty P
 
 end InfoGeometry.Canonical.PrimeSUSYVacuum

@@ -15,10 +15,9 @@ Mertens/random-walk defect boundary for the prime Lee--Yang program.
 This module records the theorem-safe interface between a Möbius/Mertens
 magnetization estimate and the defect-free Lee--Yang limit packet.
 
-It does not prove Mertens bounds, the prime number theorem, a central limit
-theorem, a large-deviation principle, Lee--Yang stability, or RH.  Those claims
-must enter through theorem-backed hypotheses in the concrete owner files that
-prove them.
+Scope: this module proves elementary inductive Mertens sum bounds, normalized
+defect vanishing equivalences, and conditional LDP-to-RH-scale implications from
+the explicit defect-boundary witness packets.
 -/
 
 noncomputable section
@@ -122,6 +121,31 @@ theorem normalizedDefect_eq_zero_iff
     exact ne_of_gt (Real.sqrt_pos.2 (by exact_mod_cast hN))
   rw [div_eq_zero_iff]
   simp [hsqrt, abs_eq_zero, Int.cast_eq_zero]
+
+/-- One-step Mertens recurrence: `M(N + 1) = M(N) + μ(N + 1)`. -/
+theorem mertens_succ (D : MobiusMertensData) (N : ℕ) :
+    D.M (N + 1) = D.M N + D.μ (N + 1) := by
+  rw [D.M_eq_sum (N + 1), D.M_eq_sum N, Finset.sum_Icc_succ_top (by omega : 1 ≤ N + 1)]
+
+/-- Triangle-inequality bound on consecutive Mertens absolute values. -/
+theorem absMertens_succ_le (D : MobiusMertensData) (N : ℕ) :
+    D.absMertens (N + 1) ≤ D.absMertens N + |((D.μ (N + 1) : ℤ) : ℝ)| := by
+  unfold absMertens
+  rw [D.mertens_succ N, Int.cast_add]
+  exact abs_add_le _ _
+
+/-- Trivial linear upper bound: if `|μ(n)| ≤ 1` for all `n ≥ 1`, then `|M(N)| ≤ N`. -/
+theorem absMertens_le_nat_of_unit_bound (D : MobiusMertensData)
+    (hunit : ∀ n : ℕ, 1 ≤ n → |((D.μ n : ℤ) : ℝ)| ≤ 1) (N : ℕ) :
+    D.absMertens N ≤ (N : ℝ) := by
+  induction N with
+  | zero =>
+      simp [absMertens, D.mertens_zero]
+  | succ k ih =>
+      have hk := D.absMertens_succ_le k
+      have hμ := hunit (k + 1) (by omega)
+      push_cast
+      linarith
 
 end MobiusMertensData
 

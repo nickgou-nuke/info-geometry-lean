@@ -11,9 +11,9 @@ import Mathlib.Tactic
 This module records the finite `3 x 3` matrix identity behind the
 parafermion-braiding interpretation.
 
-It does not prove a physical `SU(2) -> SU(3)` breaking theorem, Lorentz
-covariance, a parafermion quantum field theory, or color confinement.  It proves
-only the Artin braid relation for two explicit Burau-style matrices.
+Scope: this module establishes determinant invertibility, explicit inverses,
+the Iwahori--Hecke quadratic relations `(σᵢ - 1)(σᵢ + t I) = 0`, and the Artin
+braid relation `σ₁ σ₂ σ₁ = σ₂ σ₁ σ₂` for the `3 × 3` Burau generators.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 
@@ -132,6 +132,26 @@ theorem su3_parafermion_braiding (t : ℂ) :
   simp only [Matrix.mul_apply]
   fin_cases i <;> fin_cases j <;>
     simp [sigma_1, sigma_2, Fin.sum_univ_three] <;> ring_nf
+
+/-- Iwahori--Hecke quadratic relation for the first Burau braid generator:
+`(σ₁ - 1)(σ₁ + t I) = 0`. -/
+theorem sigma_1_hecke_quadratic (t : ℂ) :
+    (sigma_1 t - 1) * (sigma_1 t + t • (1 : ProjMatrix)) = 0 := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    Matrix.one_apply, smul_eq_mul]
+  fin_cases i <;> fin_cases j <;>
+    simp [sigma_1, Fin.sum_univ_three] <;> ring
+
+/-- Iwahori--Hecke quadratic relation for the second Burau braid generator:
+`(σ₂ - 1)(σ₂ + t I) = 0`. -/
+theorem sigma_2_hecke_quadratic (t : ℂ) :
+    (sigma_2 t - 1) * (sigma_2 t + t • (1 : ProjMatrix)) = 0 := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    Matrix.one_apply, smul_eq_mul]
+  fin_cases i <;> fin_cases j <;>
+    simp [sigma_2, Fin.sum_univ_three] <;> ring
 
 end InfoGeometry.Topology.Parafermion
 

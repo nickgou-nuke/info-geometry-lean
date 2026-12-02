@@ -8,11 +8,9 @@ import InfoGeometry.CondensedMatter.NonOrientableWeylSemimetal
 This module connects the finite `pg` wallpaper glide relation to the
 non-orientable Weyl semimetal mod-two charge corridor.
 
-It does not prove a full quotient-manifold classification, a cellular
-calculation of `K^2 × S^1`, or the analytic topology of a physical material.
-It proves the exact finite bridge used downstream: the `pg` glide supplies the
-orientation-reversing relation, and Weyl charges are invariant under that
-orientation reversal after reduction to `ZMod 2`.
+Scope: this module bridges the finite `pg` wallpaper glide presentation (and its
+squared `T_y`-commutation law) with mod-two Weyl charge reversal invariance and
+exactness-induced charge neutrality.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 
@@ -79,6 +77,19 @@ theorem pg_exactness_gives_nonorientable_weyl_cancellation
       ModTwoChargeNeutral (β s) := by
   exact ⟨pg_generates_klein_bottle_relation pg p,
     exactness_gives_mod_two_charge_cancellation β hExact s⟩
+
+/-- Squaring the `pg` orientation-reversing glide restores strict commutation with `T_y`,
+synchronized with mod-two charge reversal invariance. -/
+theorem pg_glide_sq_commutes_and_mod_two_charge_invariant
+    (pg : WallpaperGroupPG) (p : Lattice2D)
+    {ι : Type} [Fintype ι] (charge : ι → ℤ) :
+    pg.G (pg.G (pg.T_y p)) = pg.T_y (pg.G (pg.G p)) ∧
+      totalChargeModTwo (fun i => -charge i) = totalChargeModTwo charge := by
+  have h2 := congrArg pg.T_y (pg.h_commutation (pg.T_y.symm (pg.G p)))
+  simp only [Equiv.apply_symm_apply] at h2
+  refine ⟨?_, totalChargeModTwo_orientation_reversal_invariant charge⟩
+  rw [pg.h_commutation p]
+  exact h2.symm
 
 end InfoGeometry.Topology.WallpaperToWeylBridge
 

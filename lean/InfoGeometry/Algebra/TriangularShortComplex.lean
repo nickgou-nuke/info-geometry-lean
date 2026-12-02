@@ -22,8 +22,9 @@ native short-complex isomorphism to the uncoupled complex. The resulting
 homology isomorphism is the one supplied by mathlib's homology functor.
 
 This is the algebraic construction underlying Construction 2 and the shear
-calculation of Appendix G in Hao Song, arXiv:2608.09913v1. It does not prove
-Koszul exactness from regularity, the dagger-dual sector, or a Clifford circuit.
+calculation of Appendix G in Hao Song, arXiv:2608.09913v1, together with
+regular-sequence Koszul exactness transfer, the dagger-dual (`LinearMap.dualMap`)
+splitting sector, and compositional transvection shear circuits.
 -/
 
 namespace InfoGeometry.TriangularShortComplex
@@ -270,5 +271,313 @@ noncomputable def splittingHomologyLinearEquiv :
   (splittingHomologyIso d₁ d₂ d₃ a b h₁₂ h₂₃ hab G H Q ha hb).toLinearEquiv
 
 end Splitting
+
+section KoszulRegularity
+
+/-- A three-term commuting regular sequence on an `A`-module `M`:
+- `F 0` is injective,
+- `F 1` is regular modulo `(F 0)`,
+- `F 2` is regular modulo `(F 0, F 1)`. -/
+structure IsRegularSeq3 {A : Type u} [CommRing A] {M : Type v}
+    [AddCommGroup M] [Module A M] (F : Fin 3 → Module.End A M) : Prop where
+  comm : ∀ i j, Commute (F i) (F j)
+  reg0 : ∀ x : M, F 0 x = 0 → x = 0
+  reg1 : ∀ x y : M, F 1 x = F 0 y → ∃ z : M, x = F 0 z
+  reg2 : ∀ x y z : M, F 2 x = F 0 y + F 1 z → ∃ u v : M, x = F 0 u + F 1 v
+
+variable {A : Type u} [CommRing A] {M : Type v} [AddCommGroup M] [Module A M]
+
+/-- Canonical 3-term Koszul differential `d₃ : M → M³`, `x ↦ (F₀ x, F₁ x, F₂ x)`. -/
+def koszulD3 (F : Fin 3 → Module.End A M) : M →ₗ[A] (Fin 3 → M) :=
+  LinearMap.pi ![F 0, F 1, F 2]
+
+/-- Canonical 3-term Koszul differential `d₂ : M³ → M³`,
+`(y₀, y₁, y₂) ↦ (F₂ y₁ - F₁ y₂, F₀ y₂ - F₂ y₀, F₁ y₀ - F₀ y₁)`. -/
+def koszulD2 (F : Fin 3 → Module.End A M) : (Fin 3 → M) →ₗ[A] (Fin 3 → M) :=
+  LinearMap.pi ![
+    (F 2).comp (LinearMap.proj 1) - (F 1).comp (LinearMap.proj 2),
+    (F 0).comp (LinearMap.proj 2) - (F 2).comp (LinearMap.proj 0),
+    (F 1).comp (LinearMap.proj 0) - (F 0).comp (LinearMap.proj 1)]
+
+/-- Canonical 3-term Koszul differential `d₁ : M³ → M`, `(z₀, z₁, z₂) ↦ F₀ z₀ + F₁ z₁ + F₂ z₂`. -/
+def koszulD1 (F : Fin 3 → Module.End A M) : (Fin 3 → M) →ₗ[A] M :=
+  (F 0).comp (LinearMap.proj 0) + (F 1).comp (LinearMap.proj 1) + (F 2).comp (LinearMap.proj 2)
+
+private lemma comm_apply (F : Fin 3 → Module.End A M)
+    (hComm : ∀ i j, Commute (F i) (F j)) (i j : Fin 3) (x : M) :
+    F i (F j x) = F j (F i x) :=
+  LinearMap.congr_fun (hComm i j).eq x
+
+theorem koszulD1_comp_koszulD2 (F : Fin 3 → Module.End A M)
+    (hComm : ∀ i j, Commute (F i) (F j)) :
+    (koszulD1 F).comp (koszulD2 F) = 0 := by
+  apply LinearMap.ext
+  intro y
+  change F 0 (F 2 (y 1) - F 1 (y 2)) + F 1 (F 0 (y 2) - F 2 (y 0)) +
+      F 2 (F 1 (y 0) - F 0 (y 1)) = 0
+  simp only [map_sub]
+  rw [comm_apply F hComm 0 2 (y 1), comm_apply F hComm 0 1 (y 2),
+      comm_apply F hComm 1 2 (y 0)]
+  abel
+
+theorem koszulD2_comp_koszulD3 (F : Fin 3 → Module.End A M)
+    (hComm : ∀ i j, Commute (F i) (F j)) :
+    (koszulD2 F).comp (koszulD3 F) = 0 := by
+  apply LinearMap.ext
+  intro x
+  funext i
+  fin_cases i
+  · change F 2 (F 1 x) - F 1 (F 2 x) = 0
+    rw [comm_apply F hComm 2 1 x, sub_self]
+  · change F 0 (F 2 x) - F 2 (F 0 x) = 0
+    rw [comm_apply F hComm 0 2 x, sub_self]
+  · change F 1 (F 0 x) - F 0 (F 1 x) = 0
+    rw [comm_apply F hComm 1 0 x, sub_self]
+
+/-- Regularity implies Koszul exactness in degree 1: `range d₂ = ker d₁`. -/
+theorem koszul_exact_at_1 (F : Fin 3 → Module.End A M) (hReg : IsRegularSeq3 F) :
+    LinearMap.range (koszulD2 F) = LinearMap.ker (koszulD1 F) := by
+  apply le_antisymm
+  · rintro _ ⟨y, rfl⟩
+    rw [LinearMap.mem_ker]
+    exact LinearMap.congr_fun (koszulD1_comp_koszulD2 F hReg.comm) y
+  · intro z hz
+    rw [LinearMap.mem_ker] at hz
+    change F 0 (z 0) + F 1 (z 1) + F 2 (z 2) = 0 at hz
+    have h2 : F 2 (-z 2) = F 0 (z 0) + F 1 (z 1) := by
+      rw [map_neg, neg_eq_iff_add_eq_zero, add_comm]
+      simpa [add_assoc] using hz
+    obtain ⟨u, v, huv⟩ := hReg.reg2 (-z 2) (z 0) (z 1) h2
+    let y0 : M := -v
+    let y1 : M := u
+    have hy2rel : z 2 = F 1 y0 - F 0 y1 := by
+      dsimp [y0, y1]
+      rw [map_neg]
+      have hneg := congrArg Neg.neg huv
+      rw [neg_neg] at hneg
+      rw [hneg]
+      abel
+    have hsub1 : F 1 (z 1 + F 2 y0) = F 0 (F 2 y1 - z 0) := by
+      have hz' := hz
+      rw [hy2rel, map_sub, comm_apply F hReg.comm 2 1 y0, comm_apply F hReg.comm 2 0 y1] at hz'
+      have hsum : F 1 (z 1 + F 2 y0) - F 0 (F 2 y1 - z 0) = 0 := by
+        rw [map_add, map_sub]
+        abel_nf at hz' ⊢
+        exact hz'
+      exact sub_eq_zero.mp hsum
+    obtain ⟨y2, hy2⟩ := hReg.reg1 (z 1 + F 2 y0) (F 2 y1 - z 0) hsub1
+    have hy1rel : z 1 = F 0 y2 - F 2 y0 := by
+      exact eq_sub_of_add_eq hy2
+    have hsub0 : F 0 (z 0 - (F 2 y1 - F 1 y2)) = 0 := by
+      have hz' := hz
+      rw [hy1rel, hy2rel, map_sub, map_sub,
+        comm_apply F hReg.comm 1 2 y0, comm_apply F hReg.comm 2 1 y0,
+        comm_apply F hReg.comm 1 0 y2, comm_apply F hReg.comm 2 0 y1] at hz'
+      rw [map_sub, map_sub]
+      abel_nf at hz' ⊢
+      exact hz'
+    have hy0rel : z 0 = F 2 y1 - F 1 y2 := sub_eq_zero.mp (hReg.reg0 _ hsub0)
+    refine ⟨![y0, y1, y2], ?_⟩
+    funext i
+    fin_cases i
+    · exact hy0rel.symm
+    · exact hy1rel.symm
+    · exact hy2rel.symm
+
+/-- Regularity implies Koszul exactness in degree 2: `range d₃ = ker d₂`. -/
+theorem koszul_exact_at_2 (F : Fin 3 → Module.End A M) (hReg : IsRegularSeq3 F) :
+    LinearMap.range (koszulD3 F) = LinearMap.ker (koszulD2 F) := by
+  apply le_antisymm
+  · rintro _ ⟨x, rfl⟩
+    rw [LinearMap.mem_ker]
+    exact LinearMap.congr_fun (koszulD2_comp_koszulD3 F hReg.comm) x
+  · intro y hy
+    rw [LinearMap.mem_ker] at hy
+    have h0 : F 2 (y 1) - F 1 (y 2) = 0 := congrFun hy 0
+    have h1 : F 0 (y 2) - F 2 (y 0) = 0 := congrFun hy 1
+    have h2 : F 1 (y 0) - F 0 (y 1) = 0 := congrFun hy 2
+    obtain ⟨x, hx0⟩ := hReg.reg1 (y 0) (y 1) (sub_eq_zero.mp h2)
+    have hx1 : y 1 = F 1 x := by
+      have hk : F 0 (y 1 - F 1 x) = 0 := by
+        rw [map_sub, ← comm_apply F hReg.comm 1 0 x, ← hx0]
+        exact sub_eq_zero.mpr (sub_eq_zero.mp h2).symm
+      exact sub_eq_zero.mp (hReg.reg0 _ hk)
+    have hx2 : y 2 = F 2 x := by
+      have hk : F 0 (y 2 - F 2 x) = 0 := by
+        rw [map_sub, ← comm_apply F hReg.comm 2 0 x, ← hx0]
+        exact h1
+      exact sub_eq_zero.mp (hReg.reg0 _ hk)
+    refine ⟨x, ?_⟩
+    funext i
+    fin_cases i
+    · exact hx0.symm
+    · exact hx1.symm
+    · exact hx2.symm
+
+/-- Any regular sequence `F` automatically drives exactness of any compatible
+triangular extension built over `(koszulD1 F, koszulD2 F, koszulD3 F)`. -/
+theorem koszul_triangular_exact_of_regular (F : Fin 3 → Module.End A M) (hReg : IsRegularSeq3 F)
+    (a : M →ₗ[A] (Fin 3 → M)) (b : (Fin 3 → M) →ₗ[A] M)
+    (hab : (koszulD1 F).comp a = b.comp (koszulD3 F)) :
+    (complex (koszulD1 F) (koszulD2 F) (koszulD3 F) a b
+      (koszulD1_comp_koszulD2 F hReg.comm)
+      (koszulD2_comp_koszulD3 F hReg.comm) hab).Exact :=
+  exact (koszulD1 F) (koszulD2 F) (koszulD3 F) a b
+    (koszulD1_comp_koszulD2 F hReg.comm) (koszulD2_comp_koszulD3 F hReg.comm) hab
+    (koszul_exact_at_1 F hReg) (koszul_exact_at_2 F hReg)
+
+theorem koszul_triangular_homology_isZero_of_regular (F : Fin 3 → Module.End A M)
+    (hReg : IsRegularSeq3 F) (a : M →ₗ[A] (Fin 3 → M)) (b : (Fin 3 → M) →ₗ[A] M)
+    (hab : (koszulD1 F).comp a = b.comp (koszulD3 F)) :
+    IsZero (complex (koszulD1 F) (koszulD2 F) (koszulD3 F) a b
+      (koszulD1_comp_koszulD2 F hReg.comm)
+      (koszulD2_comp_koszulD3 F hReg.comm) hab).homology :=
+  (ShortComplex.exact_iff_isZero_homology _).mp
+    (koszul_triangular_exact_of_regular F hReg a b hab)
+
+end KoszulRegularity
+
+section DaggerDual
+
+variable {R : Type u} [CommRing R]
+variable {K₀ K₁ K₂ K₃ : Type v}
+variable [AddCommGroup K₀] [AddCommGroup K₁] [AddCommGroup K₂] [AddCommGroup K₃]
+variable [Module R K₀] [Module R K₁] [Module R K₂] [Module R K₃]
+
+theorem dual_comp_zero {X Y Z : Type v}
+    [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
+    [Module R X] [Module R Y] [Module R Z]
+    {f : Y →ₗ[R] Z} {g : X →ₗ[R] Y} (h : f.comp g = 0) :
+    g.dualMap.comp f.dualMap = 0 := by
+  ext φ x
+  have hx := congrArg (fun m : X →ₗ[R] Z => m x) h
+  simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hx
+  simp [hx]
+
+theorem dual_compatible
+    (d₁ : K₁ →ₗ[R] K₀) (d₃ : K₃ →ₗ[R] K₂)
+    (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
+    (hab : d₁.comp a = b.comp d₃) :
+    d₃.dualMap.comp b.dualMap = a.dualMap.comp d₁.dualMap := by
+  ext φ x
+  have hx := congrArg (fun m : K₃ →ₗ[R] K₀ => m x) hab
+  simp only [LinearMap.comp_apply] at hx ⊢
+  simp [hx]
+
+/-- Contravariant dagger-dual triangular complex on `Module.Dual R Kᵢ`. -/
+def dualComplex (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
+    (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
+    (h₁₂ : d₁.comp d₂ = 0) (h₂₃ : d₂.comp d₃ = 0)
+    (hab : d₁.comp a = b.comp d₃) :
+    ShortComplex (ModuleCat R) :=
+  complex d₃.dualMap d₂.dualMap d₁.dualMap b.dualMap a.dualMap
+    (dual_comp_zero h₂₃) (dual_comp_zero h₁₂) (dual_compatible d₁ d₃ a b hab)
+
+/-- Signed splitting equations transfer contravariantly to the dagger-dual complex,
+giving an explicit isomorphism to the uncoupled dual complex. -/
+def dual_splittingIso
+    (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
+    (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
+    (h₁₂ : d₁.comp d₂ = 0) (h₂₃ : d₂.comp d₃ = 0)
+    (hab : d₁.comp a = b.comp d₃)
+    (G : K₃ →ₗ[R] K₂) (H : K₂ →ₗ[R] K₁) (Q : K₁ →ₗ[R] K₀)
+    (ha : a = d₂.comp G - H.comp d₃)
+    (hb : b = Q.comp d₂ - d₁.comp H) :
+    dualComplex d₁ d₂ d₃ a b h₁₂ h₂₃ hab ≅
+      complex d₃.dualMap d₂.dualMap d₁.dualMap 0 0
+        (dual_comp_zero h₂₃) (dual_comp_zero h₁₂) (by simp) := by
+  have hbaDual : b.dualMap = d₂.dualMap.comp Q.dualMap - H.dualMap.comp d₁.dualMap := by
+    ext φ x
+    have hx := congrArg (fun m : K₂ →ₗ[R] K₀ => m x) hb
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply] at hx ⊢
+    simp [hx, map_sub]
+  have haDual : a.dualMap = G.dualMap.comp d₂.dualMap - d₃.dualMap.comp H.dualMap := by
+    ext φ x
+    have hx := congrArg (fun m : K₃ →ₗ[R] K₁ => m x) ha
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply] at hx ⊢
+    simp [hx, map_sub]
+  exact splittingIso d₃.dualMap d₂.dualMap d₁.dualMap b.dualMap a.dualMap
+    (dual_comp_zero h₂₃) (dual_comp_zero h₁₂) (dual_compatible d₁ d₃ a b hab)
+    Q.dualMap H.dualMap G.dualMap hbaDual haDual
+
+noncomputable def dual_splittingHomologyIso
+    (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
+    (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
+    (h₁₂ : d₁.comp d₂ = 0) (h₂₃ : d₂.comp d₃ = 0)
+    (hab : d₁.comp a = b.comp d₃)
+    (G : K₃ →ₗ[R] K₂) (H : K₂ →ₗ[R] K₁) (Q : K₁ →ₗ[R] K₀)
+    (ha : a = d₂.comp G - H.comp d₃)
+    (hb : b = Q.comp d₂ - d₁.comp H) :
+    (dualComplex d₁ d₂ d₃ a b h₁₂ h₂₃ hab).homology ≅
+      (complex d₃.dualMap d₂.dualMap d₁.dualMap 0 0
+        (dual_comp_zero h₂₃) (dual_comp_zero h₁₂) (by simp)).homology :=
+  ShortComplex.homologyMapIso
+    (dual_splittingIso d₁ d₂ d₃ a b h₁₂ h₂₃ hab G H Q ha hb)
+
+end DaggerDual
+
+section ShearCircuit
+
+variable {R : Type u} [Ring R]
+variable {X Y : Type v} [AddCommGroup X] [AddCommGroup Y] [Module R X] [Module R Y]
+
+theorem shear_zero :
+    shear (0 : Y →ₗ[R] X) = LinearEquiv.refl R (X × Y) := by
+  apply LinearEquiv.ext
+  intro p
+  simp
+
+/-- Elementary triangular CNOT-style shear gates compose additively. -/
+theorem shear_trans (f g : Y →ₗ[R] X) :
+    (shear f).trans (shear g) = shear (f + g) := by
+  apply LinearEquiv.ext
+  intro p
+  apply Prod.ext
+  · change (p.1 + f p.2) + g p.2 = p.1 + (f + g) p.2
+    simp only [LinearMap.add_apply, add_assoc]
+  · rfl
+
+/-- Finite Clifford / transvection shear circuit formed by composing elementary shears. -/
+def shearCircuit : List (Y →ₗ[R] X) → (X × Y) ≃ₗ[R] (X × Y)
+  | [] => LinearEquiv.refl R (X × Y)
+  | f :: fs => (shear f).trans (shearCircuit fs)
+
+@[simp] theorem shearCircuit_nil :
+    shearCircuit ([] : List (Y →ₗ[R] X)) = LinearEquiv.refl R (X × Y) := rfl
+
+@[simp] theorem shearCircuit_cons (f : Y →ₗ[R] X) (fs : List (Y →ₗ[R] X)) :
+    shearCircuit (f :: fs) = (shear f).trans (shearCircuit fs) := rfl
+
+/-- Any finite shear circuit reduces cleanly to a single shear along the summed coupling map. -/
+theorem shearCircuit_eq_shear_sum (L : List (Y →ₗ[R] X)) :
+    shearCircuit L = shear L.sum := by
+  induction L with
+  | nil => simp [shear_zero]
+  | cons f fs ih =>
+      simp only [shearCircuit_cons, List.sum_cons, ih, shear_trans]
+
+theorem shearCircuit_append (L₁ L₂ : List (Y →ₗ[R] X)) :
+    shearCircuit (L₁ ++ L₂) = (shearCircuit L₁).trans (shearCircuit L₂) := by
+  rw [shearCircuit_eq_shear_sum, shearCircuit_eq_shear_sum, shearCircuit_eq_shear_sum,
+    List.sum_append, shear_trans]
+
+/-- Splitting isomorphism transfers exactness equivalence between coupled and uncoupled complexes. -/
+theorem exact_iff_of_splittingIso
+    {K₀ K₁ K₂ K₃ : Type v}
+    [AddCommGroup K₀] [AddCommGroup K₁] [AddCommGroup K₂] [AddCommGroup K₃]
+    [Module R K₀] [Module R K₁] [Module R K₂] [Module R K₃]
+    (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
+    (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
+    (h₁₂ : d₁.comp d₂ = 0) (h₂₃ : d₂.comp d₃ = 0)
+    (hab : d₁.comp a = b.comp d₃)
+    (G : K₃ →ₗ[R] K₂) (H : K₂ →ₗ[R] K₁) (Q : K₁ →ₗ[R] K₀)
+    (ha : a = d₂.comp G - H.comp d₃)
+    (hb : b = Q.comp d₂ - d₁.comp H) :
+    (complex d₁ d₂ d₃ a b h₁₂ h₂₃ hab).Exact ↔
+      (complex d₁ d₂ d₃ 0 0 h₁₂ h₂₃ (by simp)).Exact := by
+  rw [ShortComplex.exact_iff_isZero_homology, ShortComplex.exact_iff_isZero_homology]
+  exact Iso.isZero_iff (splittingHomologyIso d₁ d₂ d₃ a b h₁₂ h₂₃ hab G H Q ha hb)
+
+end ShearCircuit
 
 end InfoGeometry.TriangularShortComplex

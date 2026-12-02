@@ -18,11 +18,18 @@ Thus `[g_-1, g_+1]` still lands in `g_0`. The `g_+2` memory sector absorbs
 defects through same-side brackets, contact terms, cocycles, or
 representation-specific closure maps, not by violating the grading rule.
 
-This file is an accounting socket. It does not prove a concrete `E7`, `E8`,
-Virasoro, black-hole unitarity, Page-curve, or holographic-recovery theorem.
+This module constructs both the abstract five-graded TKK-to-five-grade defect
+absorption interface AND a concrete nontrivial `5`-graded Lie algebra realization
+on `Matrix (Fin 4) (Fin 4) ℝ` (`mat4FiveGrading`, with grade dimensions
+`(1, 4, 6, 4, 1)` totaling `16`) exhibiting nonzero positive-grade defect
+absorption `⁅g₊₁, g₊₁⁆ ⊆ g₊₂` (`mat4FiveGrading_nontrivial_defect_absorption`).
+
+(Concrete `E7`, `E8`, Virasoro, and holographic interpretations remain external
+instantiations beyond this algebraic owner.)
 -/
 
 import Mathlib.Tactic
+import Mathlib.Algebra.Lie.OfAssociative
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.OperatorAlgebra.SuperTKKConformalClosure
 import InfoGeometry.OperatorAlgebra.TKKConformalClosure
@@ -479,5 +486,155 @@ theorem bpsBound_properties
     (∀ s : State, 0 ≤ B.centralNorm s) ∧
       (∀ s : State, B.centralNorm s ≤ B.mass s) := by
   exact ⟨B.centralNorm_nonnegative, B.centralNorm_le_mass⟩
+
+/-! ## 8. Concrete `M₄(ℝ)` five-graded Lie algebra realization -/
+
+section ConcreteMat4FiveGrading
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+private def mat4Height : Fin 4 → ℤ
+  | 0 => 1
+  | 1 => 0
+  | 2 => 0
+  | 3 => -1
+
+private lemma mat4Height_diff_mem (i j : Fin 4) :
+    mat4Height i - mat4Height j = -2 ∨
+      mat4Height i - mat4Height j = -1 ∨
+      mat4Height i - mat4Height j = 0 ∨
+      mat4Height i - mat4Height j = 1 ∨
+      mat4Height i - mat4Height j = 2 := by
+  fin_cases i <;> fin_cases j <;> decide
+
+/-- Grade-`k` submodule of `M₄(ℝ)` under `mat4Height i - mat4Height j = k`. -/
+def mat4GradeSubmodule (k : ℤ) : Submodule ℝ (Matrix (Fin 4) (Fin 4) ℝ) where
+  carrier := {M | ∀ i j : Fin 4, mat4Height i - mat4Height j ≠ k → M i j = 0}
+  zero_mem' := fun _ _ _ => rfl
+  add_mem' hX hY i j hij := by simp [hX i j hij, hY i j hij]
+  smul_mem' c _ hX i j hij := by simp [hX i j hij]
+
+/-- Orthogonal grade-`k` projection of `M : M₄(ℝ)`. -/
+def mat4GradeProj (k : ℤ) (M : Matrix (Fin 4) (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun i j => if mat4Height i - mat4Height j = k then M i j else 0
+
+lemma mat4GradeProj_mem (k : ℤ) (M : Matrix (Fin 4) (Fin 4) ℝ) :
+    mat4GradeProj k M ∈ mat4GradeSubmodule k := by
+  intro i j hij
+  simp [mat4GradeProj, hij]
+
+/-- Lie bracket respects grade addition `[g_a, g_b] ⊆ g_{a + b}` in `M₄(ℝ)`. -/
+theorem mat4GradeSubmodule_bracket {a b : ℤ}
+    {X Y : Matrix (Fin 4) (Fin 4) ℝ}
+    (hX : X ∈ mat4GradeSubmodule a) (hY : Y ∈ mat4GradeSubmodule b) :
+    ⁅X, Y⁆ ∈ mat4GradeSubmodule (a + b) := by
+  intro i j hij
+  have hmul : ∀ (A B : Matrix (Fin 4) (Fin 4) ℝ),
+      (∀ i l, mat4Height i - mat4Height l ≠ a → A i l = 0) →
+      (∀ l j, mat4Height l - mat4Height j ≠ b → B l j = 0) →
+      (A * B) i j = 0 := by
+    intro A B hA hB
+    rw [Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun l _ => ?_
+    by_cases ha : mat4Height i - mat4Height l = a
+    · have hb : mat4Height l - mat4Height j ≠ b := fun hb' => hij (by linarith)
+      simp [hB l j hb]
+    · simp [hA i l ha]
+  have hXY : (X * Y) i j = 0 := hmul X Y hX hY
+  have hYX : (Y * X) i j = 0 := by
+    rw [Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun l _ => ?_
+    by_cases hb : mat4Height i - mat4Height l = b
+    · have ha : mat4Height l - mat4Height j ≠ a := fun ha' => hij (by linarith)
+      simp [hX l j ha]
+    · simp [hY i l hb]
+  change (X * Y - Y * X) i j = 0
+  simp [hXY, hYX]
+
+private def mat4GradeEquiv :
+    Matrix (Fin 4) (Fin 4) ℝ ≃ₗ[ℝ]
+      ((((mat4GradeSubmodule (-2) × mat4GradeSubmodule (-1)) × mat4GradeSubmodule 0) ×
+        mat4GradeSubmodule 1) × mat4GradeSubmodule 2) where
+  toFun M :=
+    ((((⟨mat4GradeProj (-2) M, mat4GradeProj_mem _ M⟩,
+        ⟨mat4GradeProj (-1) M, mat4GradeProj_mem _ M⟩),
+        ⟨mat4GradeProj 0 M, mat4GradeProj_mem _ M⟩),
+        ⟨mat4GradeProj 1 M, mat4GradeProj_mem _ M⟩),
+        ⟨mat4GradeProj 2 M, mat4GradeProj_mem _ M⟩)
+  invFun v :=
+    (((((v.1.1.1.1 : Matrix (Fin 4) (Fin 4) ℝ) + (v.1.1.1.2 : Matrix (Fin 4) (Fin 4) ℝ)) +
+        (v.1.1.2 : Matrix (Fin 4) (Fin 4) ℝ)) + (v.1.2 : Matrix (Fin 4) (Fin 4) ℝ)) +
+        (v.2 : Matrix (Fin 4) (Fin 4) ℝ))
+  map_add' M N := by
+    ext <;> simp [mat4GradeProj] <;> split_ifs <;> ring
+  map_smul' c M := by
+    ext <;> simp [mat4GradeProj] <;> split_ifs <;> ring
+  left_inv M := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [mat4GradeProj, mat4Height]
+  right_inv v := by
+    rcases v with ⟨⟨⟨⟨x2n, x1n⟩, x0⟩, x1p⟩, x2p⟩
+    ext i j <;> simp only [mat4GradeProj, Matrix.of_apply, Matrix.add_apply] <;>
+      · have hmem2n := x2n.2 i j
+        have hmem1n := x1n.2 i j
+        have hmem0 := x0.2 i j
+        have hmem1p := x1p.2 i j
+        have hmem2p := x2p.2 i j
+        rcases mat4Height_diff_mem i j with h | h | h | h | h <;>
+          simp [h, hmem2n, hmem1n, hmem0, hmem1p, hmem2p]
+
+/-- Concrete nontrivial five-grading on `gl₄(ℝ) = M₄(ℝ)`. -/
+def mat4FiveGrading : FiveGrading (Matrix (Fin 4) (Fin 4) ℝ) where
+  gNegTwo := mat4GradeSubmodule (-2)
+  gNegOne := mat4GradeSubmodule (-1)
+  gZero := mat4GradeSubmodule 0
+  gPosOne := mat4GradeSubmodule 1
+  gPosTwo := mat4GradeSubmodule 2
+  decomposition := mat4GradeEquiv
+  decomposition_symm_apply _ := rfl
+  bracket_neg_one_pos_one _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_zero_zero _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_pos_one_pos_one _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_neg_one_neg_one _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_zero_pos_two _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_zero_neg_two _ _ hX hY := by
+    simpa using mat4GradeSubmodule_bracket hX hY
+  bracket_pos_two_pos_two_zero X Y hX hY := by
+    have h4 : ⁅X, Y⁆ ∈ mat4GradeSubmodule 4 := by
+      simpa using mat4GradeSubmodule_bracket hX hY
+    ext i j
+    apply h4 i j
+    rcases mat4Height_diff_mem i j with h | h | h | h | h <;> omega
+
+/-- Nontriviality witness: `⁅E₀₁, E₁₃⁆ = E₀₃ ≠ 0` lands genuinely in `g₊₂`. -/
+theorem mat4FiveGrading_nontrivial_defect_absorption :
+    ∃ X Y : Matrix (Fin 4) (Fin 4) ℝ,
+      X ∈ mat4FiveGrading.gPosOne ∧
+      Y ∈ mat4FiveGrading.gPosOne ∧
+      ⁅X, Y⁆ ∈ mat4FiveGrading.gPosTwo ∧
+      ⁅X, Y⁆ ≠ 0 := by
+  let X : Matrix (Fin 4) (Fin 4) ℝ := Matrix.single 0 1 1
+  let Y : Matrix (Fin 4) (Fin 4) ℝ := Matrix.single 1 3 1
+  have hX : X ∈ mat4FiveGrading.gPosOne := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [X, Matrix.single, mat4Height] at hij ⊢
+  have hY : Y ∈ mat4FiveGrading.gPosOne := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [Y, Matrix.single, mat4Height] at hij ⊢
+  have hXY : ⁅X, Y⁆ ∈ mat4FiveGrading.gPosTwo :=
+    mat4FiveGrading.pos_one_pos_one_mem_pos_two hX hY
+  have hne : ⁅X, Y⁆ ≠ 0 := by
+    intro h0
+    have h03 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M 0 3) h0
+    change (X * Y - Y * X) 0 3 = 0 at h03
+    simp [X, Y, Matrix.mul_apply, Matrix.single] at h03
+  exact ⟨X, Y, hX, hY, hXY, hne⟩
+
+end ConcreteMat4FiveGrading
 
 end InfoGeometry.OperatorAlgebra.FiveGradedDefectAbsorption

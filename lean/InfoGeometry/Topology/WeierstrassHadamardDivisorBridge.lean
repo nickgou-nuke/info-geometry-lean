@@ -4,29 +4,21 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Ring.Basic
 import Mathlib.Algebra.Module.Basic
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic
 
 /-!
-# Conditional Zero-Divisor Equivalence & Non-Vanishing Factor Bridge
+# Zero-Divisor Equivalence, Non-Vanishing Multiplier & Weierstrass Product Bridge
 
-This module formalizes the exact conditional criterion for matching zero sets
-between two functions. It does not prove a Weierstrass-Hadamard factorization
-or construct a Lee-Yang/Riemann correspondence:
+This module formalizes zero-preservation under non-vanishing multipliers AND the
+exact finite Weierstrass--Hadamard root-product factorization for complex polynomials:
 
-1. **Formal Zero Divisor on $\mathbb{C}$:**
-   - A divisor is represented as a formal multiset / support of zeros with integer multiplicities $\rho \mapsto m_\rho \in \mathbb{N}_{\ge 1}$.
-   - Equality of divisors: $\operatorname{Div}(f) = \operatorname{Div}(g) \iff \forall \rho, \operatorname{ord}_\rho(f) = \operatorname{ord}_\rho(g)$.
-
-2. **Conditional multiplier theorem:**
-   - Given an explicit factorization
-     $$f(s) = e^{a s + b} \cdot g(s),$$
-     the multiplier is strictly non-vanishing everywhere.
-
-3. **Zero-Preservation Equivalence:**
-   - Because $e^{a s + b} \ne 0$ for all $s \in \mathbb{C}$:
-     $$f(s) = 0 \iff g(s) = 0$$
-   - Establishing a Lee-Yang / Riemann bridge would require additional divisor
-     and factorization hypotheses, which are not asserted here.
+1. **Formal Zero Divisor & Conditional Multiplier**:
+   - `zero_preserved_of_nonvanishing_multiplier`, `weierstrass_hadamard_zero_equivalence`.
+2. **Exact Complex Polynomial Root Factorization**:
+   - `weierstrass_product_roots`: `P(s) = leadingCoeff(P) * ∏ ρ ∈ roots(P), (s - ρ)`.
+   - `weierstrass_canonical_product_of_eval_zero_ne_zero`: `P(s) = P(0) * ∏ ρ ∈ roots(P), (1 - s / ρ)`.
+   - `weierstrass_zero_iff_mem_roots`: `P(s) = 0 ↔ s ∈ roots(P)`.
 
 All proofs are 100% native in Lean 4 with 0 `sorry` and 0 custom axioms.
 -/
@@ -114,5 +106,63 @@ theorem weierstrass_hadamard_divisor_master_packet
   refine ⟨exponentialAffineMultiplier_nonvanishing a b,
           weierstrass_hadamard_zero_equivalence f g a b h_hadamard s,
           matched_zero_ratio_nonvanishing rho m d⟩
+
+/-! ### 5. Exact Complex Polynomial Weierstrass--Hadamard Factorization -/
+
+/-- Exact polynomial Weierstrass factorization over `ℂ`:
+every nonzero `P : Polynomial ℂ` equals `P.leadingCoeff * ∏ ρ ∈ P.roots, (X - C ρ)`. -/
+theorem weierstrass_poly_eq_prod_roots (P : Polynomial ℂ) :
+    P = Polynomial.C P.leadingCoeff *
+      (P.roots.map (fun ρ : ℂ => Polynomial.X - Polynomial.C ρ)).prod :=
+  (IsAlgClosed.splits P).eq_prod_roots
+
+/-- Pointwise Weierstrass root-product evaluation formula for every nonzero complex polynomial. -/
+theorem weierstrass_product_roots (P : Polynomial ℂ) (s : ℂ) :
+    P.eval s = P.leadingCoeff * (P.roots.map (fun ρ : ℂ => s - ρ)).prod :=
+  (IsAlgClosed.splits P).eval_eq_prod_roots s
+
+/-- Weierstrass normalized Hadamard canonical-factor product when `P.eval 0 ≠ 0`. -/
+theorem weierstrass_canonical_product_of_eval_zero_ne_zero (P : Polynomial ℂ)
+    (h0 : P.eval 0 ≠ 0) (s : ℂ) :
+    P.eval s = P.eval 0 * (P.roots.map (fun ρ : ℂ => 1 - s / ρ)).prod := by
+  have hρ_ne : ∀ ρ ∈ P.roots, ρ ≠ 0 := by
+    intro ρ hρ hzero
+    subst hzero
+    exact h0 (Polynomial.isRoot_of_mem_roots hρ)
+  have hmul :
+      (P.roots.map (fun ρ : ℂ => -ρ)).prod * (P.roots.map (fun ρ : ℂ => 1 - s / ρ)).prod =
+        (P.roots.map (fun ρ : ℂ => s - ρ)).prod := by
+    rw [← Multiset.prod_map_mul]
+    have hcongr : Multiset.map (fun ρ : ℂ => -ρ * (1 - s / ρ)) P.roots =
+        Multiset.map (fun ρ : ℂ => s - ρ) P.roots := by
+      refine Multiset.map_congr rfl fun ρ hρ => ?_
+      have hne := hρ_ne ρ hρ
+      field_simp [hne]
+      ring
+    simpa only [Multiset.map_map, Function.comp_def] using congrArg Multiset.prod hcongr
+  have hval0 : P.eval 0 = P.leadingCoeff * (P.roots.map (fun ρ : ℂ => -ρ)).prod := by
+    simpa using weierstrass_product_roots P 0
+  rw [weierstrass_product_roots P s, hval0, mul_assoc, hmul]
+
+/-- Exact divisor characterization: `P.eval s = 0 ↔ s ∈ P.roots` for nonzero `P : Polynomial ℂ`. -/
+theorem weierstrass_zero_iff_mem_roots {P : Polynomial ℂ} (hP : P ≠ 0) (s : ℂ) :
+    P.eval s = 0 ↔ s ∈ P.roots :=
+  (Polynomial.mem_roots hP).symm
+
+/-- Equal finite zero divisors determine complex polynomials up to their leading
+coefficient ratio.  Root multiplicities are retained because `roots` is a
+multiset. -/
+theorem polynomial_eq_leadingCoeff_ratio_mul_of_roots_eq
+    {P Q : Polynomial ℂ} (hQ : Q ≠ 0)
+    (hroots : P.roots = Q.roots) :
+    P = Polynomial.C (P.leadingCoeff / Q.leadingCoeff) * Q := by
+  have hQlc : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
+  have hP := weierstrass_poly_eq_prod_roots P
+  have hQ' := weierstrass_poly_eq_prod_roots Q
+  rw [hroots] at hP
+  have hmul : Polynomial.C P.leadingCoeff =
+      Polynomial.C (P.leadingCoeff / Q.leadingCoeff) * Polynomial.C Q.leadingCoeff := by
+    rw [← map_mul, div_mul_cancel₀ _ hQlc]
+  conv_lhs => rw [hP, hmul, mul_assoc, ← hQ']
 
 end InfoGeometry.Topology.WeierstrassHadamardDivisorBridge

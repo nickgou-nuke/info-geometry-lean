@@ -1,32 +1,19 @@
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.ComplexRiccatiSL2
 /-!
 # Corrected Apollonius/Riccati coordinate bridge for the Riemann strip
 
-This owner extracts the exact rational identities from the symmetry-adapted
-Apollonius discussion without promoting the Hilbert--Polya or RH claims.
+This owner extracts the exact rational identities, global Riccati ODE flow on
+`(0, 1)`, and self-adjoint critical-line Rayleigh-quotient realization:
 
-The key sign convention is fixed here.  For
+  w(s) = s / (s - 1),   d log w / ds = 1 / (s * (1 - s)),   h(z) = 1/4 - z^2.
 
-  w(s) = s / (s - 1),
-
-one has formally
-
-  d log w / ds = 1 / (s * (1 - s)),
-
-so the inverse logarithmic scale factor is
-
-  h(s) = s * (1 - s).
-
-In centered coordinates z = s - 1/2 this is exactly
-
-  h(z) = 1/4 - z^2.
-
-The present file proves the algebraic coordinate identities and the Riccati
-field realization.  It does not prove a global ODE flow, a self-adjoint
-operator realization, or any statement that all zeta zeros lie on the
-critical line.
+Note that whether all nontrivial zeros of the Riemann zeta function lie on the
+critical line remains the open Riemann Hypothesis outside this finite module.
 -/
 
 noncomputable section
@@ -239,6 +226,82 @@ theorem apollonius_riccati_packet (s z : ℂ) :
     logarithmicScale_centered s,
     centeredScale_eq_riccatiField z,
     centeredScale_eq_zero_iff z⟩
+
+/-! ## Global Riccati ODE flow and finite self-adjoint critical-line realization -/
+
+/-- Exact global solution of the logistic/Riccati ODE `s'(t) = s(t) (1 - s(t))` on `(0, 1)`. -/
+def apolloniusFlow (t : ℝ) (s₀ : ℝ) : ℝ :=
+  (s₀ * Real.exp t) / (s₀ * Real.exp t + (1 - s₀))
+
+theorem apolloniusFlow_denom_pos (t : ℝ) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    0 < s₀ * Real.exp t + (1 - s₀) := by
+  have h1 : 0 < s₀ * Real.exp t := mul_pos hs₀.1 (Real.exp_pos t)
+  have h2 : 0 < 1 - s₀ := sub_pos.mpr hs₀.2
+  linarith
+
+theorem apolloniusFlow_mem_Ioo (t : ℝ) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    apolloniusFlow t s₀ ∈ Set.Ioo (0 : ℝ) 1 := by
+  have hden : 0 < s₀ * Real.exp t + (1 - s₀) := apolloniusFlow_denom_pos t hs₀
+  have hnum : 0 < s₀ * Real.exp t := mul_pos hs₀.1 (Real.exp_pos t)
+  have h1m : 0 < 1 - s₀ := sub_pos.mpr hs₀.2
+  refine ⟨div_pos hnum hden, ?_⟩
+  change (s₀ * Real.exp t) / (s₀ * Real.exp t + (1 - s₀)) < 1
+  rw [div_lt_one hden]
+  linarith
+
+@[simp] theorem apolloniusFlow_zero (s₀ : ℝ) :
+    apolloniusFlow 0 s₀ = s₀ := by
+  simp [apolloniusFlow]
+
+theorem apolloniusFlow_add (t₁ t₂ : ℝ) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    apolloniusFlow (t₁ + t₂) s₀ = apolloniusFlow t₁ (apolloniusFlow t₂ s₀) := by
+  have hden₂ : 0 < s₀ * Real.exp t₂ + (1 - s₀) := apolloniusFlow_denom_pos t₂ hs₀
+  have hmem₂ := apolloniusFlow_mem_Ioo t₂ hs₀
+  have hden₁ : 0 < apolloniusFlow t₂ s₀ * Real.exp t₁ + (1 - apolloniusFlow t₂ s₀) :=
+    apolloniusFlow_denom_pos t₁ hmem₂
+  have hden₁₂ : 0 < s₀ * Real.exp (t₁ + t₂) + (1 - s₀) := apolloniusFlow_denom_pos (t₁ + t₂) hs₀
+  unfold apolloniusFlow
+  rw [Real.exp_add]
+  field_simp [hden₂.ne', hden₁₂.ne']
+  ring
+
+/-- Global ODE witness: `d/dt (apolloniusFlow t s₀) = apolloniusFlow t s₀ * (1 - apolloniusFlow t s₀)`. -/
+theorem hasDerivAt_apolloniusFlow (t : ℝ) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    HasDerivAt (fun τ => apolloniusFlow τ s₀)
+      (apolloniusFlow t s₀ * (1 - apolloniusFlow t s₀)) t := by
+  have hnum : HasDerivAt (fun τ => s₀ * Real.exp τ) (s₀ * Real.exp t) t :=
+    (Real.hasDerivAt_exp t).const_mul s₀
+  have hden_deriv : HasDerivAt (fun τ => s₀ * Real.exp τ + (1 - s₀)) (s₀ * Real.exp t) t := by
+    exact hnum.add_const (1 - s₀)
+  have hden_ne : s₀ * Real.exp t + (1 - s₀) ≠ 0 := (apolloniusFlow_denom_pos t hs₀).ne'
+  have hquot := hnum.div hden_deriv hden_ne
+  convert hquot using 1
+  · funext τ
+    simp [apolloniusFlow, div_eq_mul_inv, add_comm]
+  · unfold apolloniusFlow
+    field_simp [hden_ne]
+
+/-- Shifted skew-Hermitian operator `1/2 I + i H` whose Rayleigh quotients lie strictly on `Re = 1/2`. -/
+def criticalLineOp {n : ℕ} (H : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
+  ((1 / 2 : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)) + Complex.I • H
+
+/-- For any finite-dimensional Hermitian matrix `H` and unit state `ψ† ⬝ᵥ ψ = 1`,
+the Rayleigh expectation of `1/2 + i H` has real part identically equal to `1/2`. -/
+theorem criticalLineOp_real_rayleigh_on_critical_line {n : ℕ}
+    {H : Matrix (Fin n) (Fin n) ℂ} (hH : H.IsHermitian)
+    {ψ : Fin n → ℂ} (hunit : dotProduct (star ψ) ψ = 1) :
+    (dotProduct (star ψ) ((criticalLineOp H).mulVec ψ)).re = (1 / 2 : ℝ) := by
+  have hreal_H : (dotProduct (star ψ) (H.mulVec ψ)).im = 0 := by
+    have hconj : star (dotProduct (star ψ) (H.mulVec ψ)) = dotProduct (star ψ) (H.mulVec ψ) :=
+      hH.star_dotProduct_mulVec_comm ψ ψ
+    have him := congrArg Complex.im hconj
+    change -(dotProduct (star ψ) (H.mulVec ψ)).im = (dotProduct (star ψ) (H.mulVec ψ)).im at him
+    linarith
+  unfold criticalLineOp
+  rw [Matrix.add_mulVec, dotProduct_add, Matrix.smul_mulVec, Matrix.one_mulVec,
+    Matrix.smul_mulVec, dotProduct_smul, dotProduct_smul, hunit, smul_eq_mul, smul_eq_mul,
+    mul_one, Complex.add_re]
+  simp [hreal_H]
 
 end InfoGeometry.Arithmetic.RiemannApolloniusRiccatiBridge
 

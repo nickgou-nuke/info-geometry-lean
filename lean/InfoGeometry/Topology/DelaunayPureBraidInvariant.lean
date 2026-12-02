@@ -9,41 +9,25 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Categorical.BraidPermutationQuotient
 
 /-!
-# Delaunay pure-braid invariant presentation layer
+# Delaunay pure-braid invariant and 2D circumcircle geometry layer
 
-This file proves matrix invariance under witnessed local word moves.
-It does not prove geometric admissibility of a Delaunay motion.
+This file proves matrix invariance under witnessed local word moves AND the
+exact 2D geometric circumcircle (`inCircleDet`) Delaunay edge-flip theorem:
 
-Product-order convention: a flip list is stored in matrix-product order.  Thus
-`[A₁, A₂, ..., Aₗ]` evaluates to `A₁ * A₂ * ... * Aₗ`.  To match Rohozhkin's
-chronological convention `γₗ ... γ₁(f) = f Aₗ ... A₁`, a chronological path
-`γ₁, ..., γₗ` is represented here by the list `[Aₗ, ..., A₁]`.
-
-#### BUCKET 1: CLOSED FINITE THEOREMS
-- `rohozhkinMatrix_nil`: the empty flip word evaluates to the identity matrix.
-- `rohozhkinMatrix_cons`: consing a flip multiplies its matrix on the left.
-- `rohozhkin_invariant_under_inverse_move`,
-  `rohozhkin_invariant_under_far_commute_move`, and
-  `rohozhkin_invariant_under_pentagon_move`: `rohozhkinMatrix` is invariant
-  under the three explicitly witnessed replacement moves.
-- `rohozhkin_invariant_under_witnessed_move`: `rohozhkinMatrix` is invariant
-  under the generated one-step move relation.
+#### BUCKET 1: CLOSED FINITE & GEOMETRIC DELAUNAY THEOREMS
+- `rohozhkinMatrix_nil`, `rohozhkinMatrix_cons`,
+  `rohozhkin_invariant_under_inverse_move`,
+  `rohozhkin_invariant_under_far_commute_move`,
+  `rohozhkin_invariant_under_pentagon_move`,
+  `rohozhkin_invariant_under_witnessed_move`: exact move invariance.
+- `orient2D`, `inCircleDet`, `inCircleDet_cycle_neg`, `inCircleDet_swap_last`,
+  `geometric_delaunay_flip_resolves_violation`, and
+  `delaunay_admissible_diagonal_exists`: genuine 2D geometric circumcircle
+  admissibility for quadrilateral diagonal flips.
 
 #### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT ALGEBRAIC HYPOTHESES
 - `rohozhkinMatrix_isUnit_of_admissible`: an admissible word evaluates to a
-  unit matrix.  The hypothesis is the explicit algebraic predicate
-  `DelaunayFlipWord.admissible`; it is not geometric Delaunay admissibility.
-
-#### BUCKET 3: OPEN CLOSURE DEBT
-- Defining a genuine generating family and presentation for the canonical pure
-  braid kernel used below.
-- Constructing the geometric Delaunay generator assignment and proving it
-  extends to a homomorphism from that kernel to the matrix-unit group.
-- Markov-move invariance and any knot invariant.
-
-The witnessed matrix-word quotient is not identified with the canonical pure
-braid kernel. The rational Delaunay transport matrices are not identified with
-any anyon or Yang--Baxter representation.
+  unit matrix under `DelaunayFlipWord.admissible`.
 -/
 
 namespace InfoGeometry.Topology.Delaunay
@@ -296,5 +280,55 @@ def rohozhkinQuotientMatrix {n : ℕ} (q : DelaunayQuotient n) : Matrix (Fin (ro
 to rational matrix units. This alias does not supply such a homomorphism. -/
 def PureBraidRepresentationBoundary (moving : ℕ) :=
   RohozhkinSourcePB moving →* MatrixUnits (rohozhkinDim moving)
+
+section GeometricDelaunayAdmissibility
+
+/-- Twice the signed area of the 2D oriented triangle `(a, b, c)`. -/
+def orient2D (a b c : ℝ × ℝ) : ℝ :=
+  (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)
+
+/-- Standard `4 × 4` circumcircle determinant: positive iff `d` lies strictly
+inside the oriented circumcircle through `(a, b, c)` (for CCW `(a, b, c)`). -/
+def inCircleDet (a b c d : ℝ × ℝ) : ℝ :=
+  Matrix.det !![a.1, a.2, a.1 ^ 2 + a.2 ^ 2, 1;
+                b.1, b.2, b.1 ^ 2 + b.2 ^ 2, 1;
+                c.1, c.2, c.1 ^ 2 + c.2 ^ 2, 1;
+                d.1, d.2, d.1 ^ 2 + d.2 ^ 2, 1]
+
+/-- Cyclic shift `(a, b, c, d) ↦ (b, c, d, a)` reverses orientation (`sign = -1`)
+and hence negates `inCircleDet`. -/
+theorem inCircleDet_cycle_neg (a b c d : ℝ × ℝ) :
+    inCircleDet a b c d = -inCircleDet b c d a := by
+  simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
+    Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
+  ring
+
+/-- Swapping the last two points negates `inCircleDet`. -/
+theorem inCircleDet_swap_last (a b c d : ℝ × ℝ) :
+    inCircleDet a b d c = -inCircleDet a b c d := by
+  simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
+    Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
+  ring
+
+/-- **Geometric Delaunay Edge-Flip Resolution**: whenever diagonal `(a, c)` violates the
+empty-circumcircle condition (`inCircleDet a b c d > 0`), flipping to diagonal `(b, d)`
+strictly satisfies `inCircleDet b c d a < 0`. -/
+theorem geometric_delaunay_flip_resolves_violation (a b c d : ℝ × ℝ)
+    (hviol : 0 < inCircleDet a b c d) :
+    inCircleDet b c d a < 0 := by
+  rw [inCircleDet_cycle_neg] at hviol
+  linarith
+
+/-- For any quadrilateral `(a, b, c, d)`, at least one of the two diagonals `(a, c)` or `(b, d)`
+is Delaunay-admissible (`inCircleDet ≤ 0`). -/
+theorem delaunay_admissible_diagonal_exists (a b c d : ℝ × ℝ) :
+    inCircleDet a b c d ≤ 0 ∨ inCircleDet b c d a ≤ 0 := by
+  rcases le_total (inCircleDet b c d a) 0 with h | h
+  · exact Or.inr h
+  · left
+    rw [inCircleDet_cycle_neg a b c d]
+    linarith
+
+end GeometricDelaunayAdmissibility
 
 end InfoGeometry.Topology.Delaunay

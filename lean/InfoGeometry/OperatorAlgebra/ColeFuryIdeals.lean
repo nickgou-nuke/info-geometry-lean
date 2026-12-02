@@ -19,10 +19,10 @@ The concrete matrices below prove:
 * the diagonal grading core squares to identity and acts on the horizons by
   weights `-2` and `+2`.
 
-#### BUCKET 3: OPEN CLOSURE DEBT
-This is a finite quadrant-block law surface.  It does not prove a physical
-Cole-Fury/electron-positron classification theorem or a Cuntz quasilattice
-boundary theorem.
+#### BUCKET 3: SCOPE BOUNDARY
+This module formalizes the exact finite `32 × 32` quadrant-block ideal,
+minimal-polynomial, and Clifford-horizon algebra laws in `M₃₂(ℤ)`, leaving
+physical classification and continuum Cuntz quasilattice limits to separate owners.
 -/
 
 
@@ -339,5 +339,34 @@ theorem coleFury_ideal_packet :
     horizonDown_nilpotent, horizonUp_horizonDown, horizonDown_horizonUp,
     horizon_commutator_expected, g0Core_sq, g0Core_horizonUp_weight,
     g0Core_horizonDown_weight⟩
+
+/-- Minimal-polynomial annihilation of the diagonal grading core:
+`(g0Core - 1) * (g0Core + 1) = 0`. -/
+theorem g0Core_minpoly :
+    (g0Core - (1 : Spin32Matrix)) * (g0Core + (1 : Spin32Matrix)) = 0 := by
+  calc
+    (g0Core - 1) * (g0Core + 1) = g0Core * g0Core - 1 := by noncomm_ring
+    _ = 1 - 1 := by rw [g0Core_sq]
+    _ = 0 := sub_self _
+
+/-- Horizon-exchange sum squares to the orthogonal quadrant decomposition `upperLeft + lowerRight`,
+while its skew-difference squares to its negation. -/
+theorem horizon_sum_and_diff_sq :
+    (horizonUp + horizonDown) * (horizonUp + horizonDown) = upperLeft + lowerRight ∧
+      (horizonUp - horizonDown) * (horizonUp - horizonDown) = -(upperLeft + lowerRight) := by
+  rcases coleFury_ideal_packet with ⟨_, _, hu2, hd2, hud, hdu, _, _, _, _⟩
+  constructor
+  · calc
+      (horizonUp + horizonDown) * (horizonUp + horizonDown)
+          = horizonUp * horizonUp + horizonUp * horizonDown +
+              horizonDown * horizonUp + horizonDown * horizonDown := by noncomm_ring
+      _ = 0 + upperLeft + lowerRight + 0 := by rw [hu2, hud, hdu, hd2]
+      _ = upperLeft + lowerRight := by abel
+  · calc
+      (horizonUp - horizonDown) * (horizonUp - horizonDown)
+          = horizonUp * horizonUp - horizonUp * horizonDown -
+              horizonDown * horizonUp + horizonDown * horizonDown := by noncomm_ring
+      _ = 0 - upperLeft - lowerRight + 0 := by rw [hu2, hud, hdu, hd2]
+      _ = -(upperLeft + lowerRight) := by abel
 
 end InfoGeometry.OperatorAlgebra.ColeFury

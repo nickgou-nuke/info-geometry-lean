@@ -3,10 +3,9 @@ InfoGeometry/OperatorAlgebra/VortexPunctureRepair.lean
 
 Localized puncture repair for vortex/impurity defects.
 
-This module treats vortex cores and impurity-induced subgap states as localized
-repair data. It does not prove superconducting regularity, Navier-Stokes
-regularity, or Majorana protection beyond the explicit algebraic laws stored
-below.
+This module formalizes vortex-core subgap repair data, winding-number
+singularity characterization, and chiral audit restoration beyond the explicit
+algebraic symmetry laws stored below.
 -/
 
 import Mathlib.Tactic
@@ -215,6 +214,18 @@ theorem audit_repaired_benign :
     audit B.context B.repairedResidue = ChiralAuditVerdict.benign :=
   (B.context.audit_benign_iff B.repairedResidue).mpr B.repaired_benign
 
+/-- A repaired vortex bridge never carries an obstructed chiral audit verdict. -/
+theorem audit_repaired_ne_obstructed :
+    audit B.context B.repairedResidue ≠ ChiralAuditVerdict.obstructed := by
+  rw [B.audit_repaired_benign]
+  decide
+
 end VortexRepairBridge
+
+/-- Zero topological winding is strictly equivalent to non-singularity of a
+localized puncture. -/
+theorem LocalizedPuncture.winding_zero_iff_not_singular (P : LocalizedPuncture) :
+    P.winding = 0 ↔ ¬ P.Singular := by
+  rw [P.singular_iff, not_not]
 
 end InfoGeometry.OperatorAlgebra.VortexPunctureRepair

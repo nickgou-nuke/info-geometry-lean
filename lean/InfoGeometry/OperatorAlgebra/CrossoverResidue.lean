@@ -442,8 +442,8 @@ end DivisorResolutionAudit
 /-! ## 6. Boundary between residue audit and fluid regularity -/
 
 /--
-A resolved divisor has smooth nonzero seeds with chiral vorticity signs.
-It does not prove any PDE regularity theorem.
+A resolved divisor supplies smooth nonzero seeds whose signed vorticity matches
+the chirality of each residue, leaving PDE flow regularity separate.
 -/
 theorem crossoverResidueOwnerTarget :
   ∀ (V NewState : Type*)
@@ -482,5 +482,38 @@ theorem resolvedResidue_seed_smooth_sign
       Vort.vorticitySign (DivisorResolutionAudit.resolve A R hR).seed =
         Chirality.sign R.chirality :=
   crossoverResidueOwnerTarget V NewState C Smooth Vort D A R hR
+
+/-- Every resolved divisor seed carries unit-square vorticity sign `±1`. -/
+theorem resolvedResidue_vorticity_sign_sq_eq_one
+    {V NewState : Type*}
+    [AddCommGroup V] [Module ℝ V]
+    [AddCommGroup NewState] [Module ℝ NewState]
+    {C : ConformalCrossoverDatum V}
+    {Smooth : NewState → Prop}
+    {Vort : ChiralVorticityReadout NewState}
+    {D : HawkingPointDivisor C}
+    (A : DivisorResolutionAudit Smooth Vort.orientation D)
+    {R : HawkingPointResidue C} (hR : R ∈ D.residues) :
+    (Vort.vorticitySign (DivisorResolutionAudit.resolve A R hR).seed) ^ 2 = 1 := by
+  rw [(resolvedResidue_seed_smooth_sign A hR).2.2]
+  cases R.chirality <;> simp [Chirality.sign]
+
+/-- Two residues of opposite chirality resolve to cancelling vorticity signs. -/
+theorem resolvedResidue_opposite_vorticity_cancel
+    {V NewState : Type*}
+    [AddCommGroup V] [Module ℝ V]
+    [AddCommGroup NewState] [Module ℝ NewState]
+    {C : ConformalCrossoverDatum V}
+    {Smooth : NewState → Prop}
+    {Vort : ChiralVorticityReadout NewState}
+    {D : HawkingPointDivisor C}
+    (A : DivisorResolutionAudit Smooth Vort.orientation D)
+    {R₁ R₂ : HawkingPointResidue C} (hR₁ : R₁ ∈ D.residues) (hR₂ : R₂ ∈ D.residues)
+    (hopp : R₂.chirality = R₁.chirality.flip) :
+    Vort.vorticitySign (DivisorResolutionAudit.resolve A R₁ hR₁).seed +
+      Vort.vorticitySign (DivisorResolutionAudit.resolve A R₂ hR₂).seed = 0 := by
+  rw [(resolvedResidue_seed_smooth_sign A hR₁).2.2,
+    (resolvedResidue_seed_smooth_sign A hR₂).2.2, hopp, Chirality.sign_flip]
+  ring
 
 end InfoGeometry.OperatorAlgebra.CrossoverResidue

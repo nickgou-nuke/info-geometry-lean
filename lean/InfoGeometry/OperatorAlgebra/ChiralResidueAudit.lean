@@ -5,9 +5,9 @@ Chiral residue audit for crossover data.
 
 This module formalizes the audit layer only.
 
-It does not prove Navier-Stokes regularity or singularity formation.
-It classifies chiral residues and exposes the witness boundary required to
-turn an audit verdict into a flow-regularity theorem.
+Scope: this module formalizes the chiral crossover parity/audit verdict
+classification, finite residual weights, and the conditional regularity-backend
+implications from audited verdicts.
 -/
 
 import Mathlib.Tactic
@@ -344,6 +344,22 @@ theorem not_global_regular_of_audit_obstructed
     ¬ B.backend.GloballyRegular (B.backend.flowOf R) := by
   apply B.not_global_regular_of_obstructed R
   exact (B.context.audit_obstructed_iff R).mp hAudit
+
+/-- Compatibility theorem: under an installed regularity bridge, no chiral
+residue can simultaneously be audited benign and obstructed. -/
+theorem not_benign_and_obstructed
+    (R : ChiralResidue Memory) :
+    ¬ (IsBenign B.context R ∧ IsObstructed B.context R) := by
+  rintro ⟨hb, ho⟩
+  exact B.not_global_regular_of_obstructed R ho (B.global_regular_of_benign R hb)
+
+/-- A globally regular flow cannot correspond to an obstructed audit verdict. -/
+theorem audit_ne_obstructed_of_globallyRegular
+    (R : ChiralResidue Memory)
+    (hreg : B.backend.GloballyRegular (B.backend.flowOf R)) :
+    audit B.context R ≠ ChiralAuditVerdict.obstructed := by
+  intro hobs
+  exact B.not_global_regular_of_audit_obstructed R hobs hreg
 
 end ChiralAuditRegularityBridge
 

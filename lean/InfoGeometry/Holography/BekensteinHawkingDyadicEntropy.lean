@@ -14,9 +14,9 @@ finite surfaces:
 * the two-branch Cuntz/Gibbs finite Massieu readout, whose symmetric value is
   `log 2` in `FiniteGibbsRelative`.
 
-It does not prove a black-hole information theorem, a full AdS/CFT theorem, or a
-classification of KMS states.  It records the exact finite calibration identities
-that are available to Lean.
+Scope: this module establishes exact finite Bekenstein--Hawking area-law,
+dyadic Gibbs Massieu, and `n`-bit scaling identities in `ℝ` synchronized
+with `PrimeBitWittenIndex` cancellation.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 
@@ -195,6 +195,27 @@ theorem primeBitState_mobiusParity_wittenCancel_bhDyadicBits
   exact ⟨mobius_representedNatOfState_eq_fermionParity P ψ,
     finite_witten_index_cancel P hP,
     bekensteinHawkingEntropy_eq_dyadicEntropyBits n hG harea⟩
+
+/-- Horizon-area additivity of the Bekenstein--Hawking scalar entropy readout. -/
+theorem bekensteinHawkingEntropy_add_area (area₁ area₂ G : ℝ) :
+    bekensteinHawkingEntropy (area₁ + area₂) G =
+      bekensteinHawkingEntropy area₁ G + bekensteinHawkingEntropy area₂ G := by
+  unfold bekensteinHawkingEntropy
+  ring
+
+/-- Step scaling of the `n`-bit dyadic entropy readout: adding one horizon bit
+adds `dyadicEntropyQuantum = log 2`. -/
+theorem dyadicEntropyBits_succ (n : ℕ) :
+    dyadicEntropyBits (n + 1) = dyadicEntropyBits n + dyadicEntropyQuantum := by
+  unfold dyadicEntropyBits
+  push_cast
+  ring
+
+/-- Strict positivity of `bekensteinHawkingEntropy` for positive area and `G > 0`. -/
+theorem bekensteinHawkingEntropy_pos {area G : ℝ} (ha : 0 < area) (hG : 0 < G) :
+    0 < bekensteinHawkingEntropy area G := by
+  unfold bekensteinHawkingEntropy
+  exact div_pos ha (by positivity)
 
 end InfoGeometry.Holography.BekensteinHawkingDyadicEntropy
 

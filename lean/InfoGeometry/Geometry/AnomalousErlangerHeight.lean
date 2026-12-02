@@ -11,9 +11,9 @@ This module formalizes the dictionary:
 * anomaly residue       = projective obstruction;
 * Poincare height       = positive scale reconstructed from anomaly data.
 
-It does not prove GR, holography, or AdS/CFT.  It provides the witness layer
-where a concrete model may identify anomaly/capacity data with a geometric
-height.
+Scope: this module provides the commutator derivation, Jacobi-identity,
+one-parameter driven flow, and anomaly-height witness layer linking driven
+operator shear to projective/Erlanger reconstructions.
 -/
 
 import Mathlib.Tactic
@@ -287,5 +287,36 @@ structure ErlangerGRReconstructionWitness
   /-- Height/scale reconstructed from anomaly data. -/
   heightDatum :
     FiniteAnomalyHeightDatum Op
+
+/-- Commutator derivation / Leibniz rule in any associative ring:
+`[E, x * y] = [E, x] * y + x * [E, y]`. -/
+theorem commutator_leibniz {Op : Type*} [Ring Op] (E x y : Op) :
+    commutator E (x * y) = commutator E x * y + x * commutator E y := by
+  simp only [commutator]
+  noncomm_ring
+
+/-- Commutator Jacobi identity in any associative ring:
+`[x, [y, z]] + [y, [z, x]] + [z, [x, y]] = 0`. -/
+theorem commutator_jacobi {Op : Type*} [Ring Op] (x y z : Op) :
+    commutator x (commutator y z) +
+      commutator y (commutator z x) +
+      commutator z (commutator x y) = 0 := by
+  simp only [commutator]
+  noncomm_ring
+
+/-- The inertial observable sector of an `InertialStage` is closed under
+multiplication with respect to vanishing commutator. -/
+theorem InertialStage.commutator_mul_eq_zero {Op : Type*} [Ring Op]
+    (I : InertialStage Op) {x y : Op}
+    (hx : x ∈ I.observables) (hy : y ∈ I.observables) :
+    commutator I.E (x * y) = 0 := by
+  rw [commutator_leibniz, I.commutator_eq_zero hx, I.commutator_eq_zero hy,
+    zero_mul, mul_zero, add_zero]
+
+/-- Reversing modular parameter strictly inverts a `DrivenOperatorFlow`. -/
+theorem DrivenOperatorFlow.flow_neg_cancel {Op : Type*} [Ring Op]
+    (D : DrivenOperatorFlow Op) (t : ℝ) (x : Op) :
+    D.flow (-t) (D.flow t x) = x := by
+  rw [← D.flow_add, neg_add_cancel, D.flow_zero]
 
 end InfoGeometry.Geometry.AnomalousErlangerHeight

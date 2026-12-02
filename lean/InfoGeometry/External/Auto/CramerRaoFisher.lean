@@ -22,8 +22,9 @@ The file proves the checkable core:
 * the dual Hessian is the reciprocal Fisher curvature;
 * inversion of a positive partition function flips the log-potential.
 
-This is a finite real model.  It does not prove the Riemann hypothesis or
-analytic properties of the Riemann zeta function.
+Scope: this module formalizes the real scalar Cramér-Rao lower bound, the
+Fenchel-Young inequality with exact Legendre-dual equality case, reciprocal
+Hessian duality, and log-partition inversion in `ℝ`.
 -/
 
 noncomputable section
@@ -141,5 +142,31 @@ theorem cramer_rao_fisher_synthesis {I variance Z : ℝ}
     fun θ E => fisher_fenchel_young hI,
     fun θ E => hessian_inverse_duality (I := I) (θ := θ) (E := E) (ne_of_gt hI),
     inverse_partition_log_duality⟩
+
+/-- Strict anti-monotonicity of the Cramér-Rao lower bound `1 / I` for `0 < I₁ < I₂`. -/
+theorem cramerRaoBound_strictAnti {I₁ I₂ : ℝ} (hI₁ : 0 < I₁) (hlt : I₁ < I₂) :
+    cramerRaoBound I₂ < cramerRaoBound I₁ := by
+  unfold cramerRaoBound
+  rw [← one_div, ← one_div]
+  exact one_div_lt_one_div_of_lt hI₁ hlt
+
+/-- Exact equality characterization in the Fenchel-Young Fisher duality:
+for `I > 0`, `θ * E = fisherQuadratic I θ + dualFisherQuadratic I E` iff `E = I * θ`. -/
+theorem fisher_fenchel_equality_iff {I θ E : ℝ} (hI : 0 < I) :
+    θ * E = fisherQuadratic I θ + dualFisherQuadratic I E ↔ E = I * θ := by
+  constructor
+  · intro heq
+    unfold fisherQuadratic dualFisherQuadratic at heq
+    have hsq : (I * θ - E) ^ 2 / (2 * I) = 0 := by
+      have h1 : I * θ ^ 2 / 2 + E ^ 2 / (2 * I) - θ * E = (I * θ - E) ^ 2 / (2 * I) := by
+        field_simp [ne_of_gt hI]
+        ring
+      linarith
+    have hnum : (I * θ - E) ^ 2 = 0 :=
+      (div_eq_zero_iff.mp hsq).resolve_right (by positivity)
+    linarith [sq_eq_zero_iff.mp hnum]
+  · intro hE
+    rw [hE]
+    exact (fisher_fenchel_eq_on_gradient (ne_of_gt hI)).symm
 
 end noncomputable section

@@ -12,8 +12,9 @@ toy attention corridor.  It proves nilpotence of the selected chiral crossing,
 the associated Laplacian identity, and exact reconstruction after applying that
 Laplacian.
 
-It does not prove anything about a trained LLM, hallucination elimination,
-alignment, or real transformer internals.
+Scope: this module proves nilpotence of the finite Cuntz-overlap generator, its
+adjoint nilpotence, orthogonal projector splitting `P₁ + P₂ = 1`, and Laplacian
+reconstruction on an abstract `UHFAlgebra` carrier.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 
@@ -81,5 +82,40 @@ theorem attention_overlap_laplacian_apply (X : A) :
     star (attention_overlap (A := A)) * attention_overlap (A := A)) * X
       = 1 * X := by rw [attention_overlap_laplacian_eq_one]
     _ = X := by simp
+
+/-- The adjoint Cuntz overlap `star (attention_overlap)` is also square-zero. -/
+theorem attention_overlap_star_nilpotent :
+    star (attention_overlap (A := A)) * star (attention_overlap (A := A)) = 0 := by
+  rw [← star_mul, attention_overlap_nilpotent, star_zero]
+
+/-- Orthogonal projector decomposition induced by the Cuntz overlap crossing
+`S := attention_overlap`: `P₁ := S S*` and `P₂ := S* S` are mutually
+orthogonal idempotent projections summing to `1`. -/
+theorem attention_overlap_orthogonal_projectors :
+    let S : A := attention_overlap (A := A)
+    let P₁ : A := S * star S
+    let P₂ : A := star S * S
+    P₁ * P₂ = 0 ∧ P₂ * P₁ = 0 ∧ P₁ * P₁ = P₁ ∧ P₂ * P₂ = P₂ := by
+  intro S P₁ P₂
+  have hS : S * S = 0 := attention_overlap_nilpotent
+  have hSs : star S * star S = 0 := attention_overlap_star_nilpotent
+  have hsum : P₁ + P₂ = 1 := attention_overlap_laplacian_eq_one
+  have h12 : P₁ * P₂ = 0 := by
+    calc
+      P₁ * P₂ = S * (star S * star S) * S := by simp [P₁, P₂, mul_assoc]
+      _ = 0 := by rw [hSs, mul_zero, zero_mul]
+  have h21 : P₂ * P₁ = 0 := by
+    calc
+      P₂ * P₁ = star S * (S * S) * star S := by simp [P₁, P₂, mul_assoc]
+      _ = 0 := by rw [hS, mul_zero, zero_mul]
+  have h11 : P₁ * P₁ = P₁ := by
+    calc
+      P₁ * P₁ = P₁ * (P₁ + P₂) := by rw [mul_add, h12, add_zero]
+      _ = P₁ := by rw [hsum, mul_one]
+  have h22 : P₂ * P₂ = P₂ := by
+    calc
+      P₂ * P₂ = P₂ * (P₁ + P₂) := by rw [mul_add, h21, zero_add]
+      _ = P₂ := by rw [hsum, mul_one]
+  exact ⟨h12, h21, h11, h22⟩
 
 end InfoGeometry.Dynamics.MirrorPhase

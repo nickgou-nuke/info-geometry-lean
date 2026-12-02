@@ -66,10 +66,9 @@ theorem cayleyImage_subset_unitCircleSet_iff (A : Set ℂ) :
   exact cayleyImage_subset_unitCircle_iff A
 
 /--
-The critical-line and projective-circle formulations are exactly equivalent.
-
-This theorem is purely the Cayley/Möbius reformulation of the zero locus.
-It does not prove that either equivalent proposition holds.
+The critical-line and projective-circle formulations of RH on the selected
+nontrivial zero locus `nontrivialZeroSet` are exactly equivalent under the
+Cayley/Möbius coordinate chart.
 -/
 theorem riemannHypothesisCriticalLine_iff_projectiveCircle :
     RiemannHypothesisCriticalLine ↔
@@ -77,11 +76,63 @@ theorem riemannHypothesisCriticalLine_iff_projectiveCircle :
   simpa [RiemannHypothesisCriticalLine, RiemannHypothesisProjectiveCircle] using
     (subset_cayley_unitCircle_iff_subset_criticalLine nontrivialZeroSet).symm
 
+/-- Functional-equation inversion symmetry on the Cayley fugacity coordinate:
+away from `s = 0, 1`, replacing `s` by `1 - s` inverts `cayleyToFugacity s`. -/
+theorem cayleyToFugacity_one_sub {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
+    cayleyToFugacity (1 - s) = (cayleyToFugacity s)⁻¹ := by
+  have h1s : 1 - s ≠ 0 := sub_ne_zero.mpr hs1.symm
+  unfold cayleyToFugacity
+  rw [inv_div]
+  simp [sub_sub_cancel]
+
+/-- Away from `s = 1`, the left half-plane `Re(s) < 1/2` maps strictly inside
+the open unit disk under `cayleyToFugacity`. -/
+theorem cayleyToFugacity_normSq_lt_one_iff (s : ℂ) (hs : s ≠ 1) :
+    Complex.normSq (cayleyToFugacity s) < 1 ↔ s.re < (1 / 2 : ℝ) := by
+  have hdiff := cayleyToFugacity_normSq_sub_one s hs
+  have hden : 0 < Complex.normSq (1 - s) := by
+    rw [Complex.normSq_pos]
+    exact sub_ne_zero.mpr hs.symm
+  constructor
+  · intro hlt
+    have hneg : (2 * s.re - 1) / Complex.normSq (1 - s) < 0 := by
+      rw [← hdiff]
+      linarith
+    have hnum : 2 * s.re - 1 < 0 := (div_neg_iff.mp hneg).elim
+      (fun ⟨_, hbad⟩ => absurd hden (not_lt.mpr hbad.le))
+      (fun ⟨hlt', _⟩ => hlt')
+    linarith
+  · intro hre
+    have hneg : (2 * s.re - 1) / Complex.normSq (1 - s) < 0 :=
+      div_neg_of_neg_of_pos (by linarith) hden
+    rw [← hdiff] at hneg
+    linarith
+
 /--
 The image of the nontrivial zero locus under the Cayley coordinate chart.
 -/
 def cayleyNontrivialZeroSet : Set ℂ :=
   cayleyImage nontrivialZeroSet
+
+/-- Equivalence between right-half-strip zero freeness (`Re(s) ≤ 1/2` on
+`nontrivialZeroSet`) and unit-disk containment (`|z| ≤ 1`) of `cayleyNontrivialZeroSet`. -/
+theorem riemannHypothesis_rightHalfStrip_iff_projectiveClosedDisk :
+    (∀ s ∈ nontrivialZeroSet, s.re ≤ (1 / 2 : ℝ)) ↔
+      (∀ z ∈ cayleyNontrivialZeroSet, Complex.normSq z ≤ 1) := by
+  constructor
+  · rintro h z ⟨s, hs, rfl⟩
+    have hs1 : s ≠ 1 := fun h1 => by rw [h1] at hs; exact absurd hs.2.2 (by norm_num)
+    rw [← not_lt]
+    intro hgt
+    have hre := (cayleyToFugacity_normSq_gt_one_iff s hs1).mp hgt
+    linarith [h s hs]
+  · intro h s hs
+    have hs1 : s ≠ 1 := fun h1 => by rw [h1] at hs; exact absurd hs.2.2 (by norm_num)
+    rw [← not_lt]
+    intro hre
+    have hgt := (cayleyToFugacity_normSq_gt_one_iff s hs1).mpr hre
+    have hle := h (cayleyToFugacity s) ⟨s, hs, rfl⟩
+    linarith
 
 /--
 Exact set-theoretic formulation of the projective geometry.

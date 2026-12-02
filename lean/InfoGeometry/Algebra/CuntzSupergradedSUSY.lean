@@ -5,7 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import InfoGeometry.Topology.KANWallpaperIsomorphism
 import InfoGeometry.Algebra.CuntzTensorQuotient
 import InfoGeometry.Algebra.CuntzSuperalgebra
@@ -13,33 +13,15 @@ import InfoGeometry.Algebra.CuntzSuperalgebra
 /-!
 # Cuntz wallpaper supergraded SUSY shadow
 
-This module records the finite supergraded-algebra shadow of the KAN-wallpaper
-matrix bridge.
+This module formalizes the finite supergraded-algebra shadow of the
+KAN-wallpaper matrix bridge and the `ZMod 2`-graded `CuntzAlg n` superalgebra:
 
-It does not prove physical supersymmetry, super-Poincare representation theory,
-or a collider-scale SUSY model.  It proves the finite algebraic pattern:
-
-* an odd generator `Q` is represented by the glide matrix `G`;
-* an even generator `P_x` is represented by the translation matrix `T_x`;
-* the self-anticommutator of `Q` is twice `P_x`;
-* `Q` commutes with `P_x` in this finite projective matrix model.
-
-#### BUCKET 1: CLOSED FINITE THEOREMS
-
-`susy_anticommutator_generates_spacetime`,
-`susy_anticommutator_generates_two_smul_momentum`,
-`supercharge_commutes_with_momentum_matrix`, and
-`supercharge_commutator_with_momentum_zero`.
-
-#### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT WITNESSES
-
-None.
-
-#### BUCKET 3: OPEN CLOSURE DEBT
-
-The full Cuntz algebra representation, a Hilbert-space supercharge operator,
-super-Poincare covariance, and physical supersymmetry remain outside this
-finite matrix module.
+* odd generator `Q := G`, even translation `P_x := T_x`, `{Q, Q} = 2 • P_x`,
+  `[Q, P_x] = 0`, `det Q = -1`, `det P_x = 1`, and `Q ^ 3 = Q * P_x`;
+* Cuntz quotient Majorana supercharges `Q_i = S_i + S_i†` satisfying
+  `star Q_i = Q_i`, `parity Q_i = -Q_i`, `{Q_i, Q_i} = 2 • P_i`, and exact
+  `evenProj` / `oddProj` `ZMod 2` parity-sector projection (`evenProj + oddProj = id`,
+  `oddProj {Q_i, Q_i} = 0`).
 -/
 
 noncomputable section
@@ -198,6 +180,67 @@ theorem star_cuntzSuperMomentum (n : ℕ) (i : Fin n) :
     star (cuntzSuperMomentum n i) = cuntzSuperMomentum n i := by
   simp [cuntzSuperMomentum, superMomentum,
     star_cuntzMajoranaSupercharge]
+
+/-- Exact determinant values `det Q = -1` and `det P_x = 1` for the finite wallpaper
+SUSY matrix generators. -/
+theorem Q_det_and_P_x_det :
+    Matrix.det Q = (-1 : ℝ) ∧ Matrix.det P_x = (1 : ℝ) := by
+  constructor
+  · simp [Q, G, Matrix.det_fin_three]
+  · simp [P_x, T_x, Matrix.det_fin_three]
+
+/-- Cubic relation `Q ^ 3 = Q * P_x` in the `3 × 3` projective matrix shadow. -/
+theorem Q_cube_eq_Q_mul_P_x :
+    Q * Q * Q = Q * P_x := by
+  calc
+    Q * Q * Q = P_x * Q := by rw [Q, P_x, glide_squared_is_translation]
+    _ = Q * P_x := supercharge_commutes_with_momentum_matrix.symm
+
+/-- Even `ZMod 2` parity projector `(1/2) • (x + Π(x))` on `CuntzAlg n`. -/
+def evenProj (n : ℕ) (x : CuntzAlg n) : CuntzAlg n :=
+  (1 / 2 : ℂ) • (x + parity n x)
+
+/-- Odd `ZMod 2` parity projector `(1/2) • (x - Π(x))` on `CuntzAlg n`. -/
+def oddProj (n : ℕ) (x : CuntzAlg n) : CuntzAlg n :=
+  (1 / 2 : ℂ) • (x - parity n x)
+
+/-- Direct-sum decomposition `x = evenProj x + oddProj x` in `CuntzAlg n`. -/
+theorem evenProj_add_oddProj (n : ℕ) (x : CuntzAlg n) :
+    evenProj n x + oddProj n x = x := by
+  unfold evenProj oddProj
+  rw [← smul_add]
+  have hsum : (x + parity n x) + (x - parity n x) = (2 : ℂ) • x := by
+    rw [two_smul]
+    abel
+  rw [hsum, smul_smul]
+  norm_num
+
+/-- `evenProj n x` lies strictly in the `+1` eigenspace of `parity n`. -/
+theorem parity_evenProj (n : ℕ) (x : CuntzAlg n) :
+    parity n (evenProj n x) = evenProj n x := by
+  unfold evenProj
+  rw [map_smul, map_add, parity_sq, add_comm]
+
+/-- `oddProj n x` lies strictly in the `-1` eigenspace of `parity n`. -/
+theorem parity_oddProj (n : ℕ) (x : CuntzAlg n) :
+    parity n (oddProj n x) = -oddProj n x := by
+  unfold oddProj
+  rw [map_smul, map_sub, parity_sq, ← neg_sub x (parity n x), smul_neg]
+
+/-- Every `{Q_i, Q_i}` anticommutator lies purely in the even `parity` sector. -/
+theorem cuntz_anticommutator_parity_sector (n : ℕ) (i : Fin n) :
+    let ant := algebraicAnticommutator (cuntzMajoranaSupercharge n i) (cuntzMajoranaSupercharge n i)
+    evenProj n ant = ant ∧ oddProj n ant = 0 := by
+  intro ant
+  have hant : parity n ant = ant := by
+    dsimp [ant]
+    rw [cuntz_anticommutator_generates_momentum, map_smul, parity_cuntzSuperMomentum]
+  refine ⟨?_, ?_⟩
+  · unfold evenProj
+    rw [hant, ← two_smul ℂ ant, smul_smul]
+    norm_num
+  · unfold oddProj
+    rw [hant, sub_self, smul_zero]
 
 end InfoGeometry.Algebra.SupergradedSUSY
 

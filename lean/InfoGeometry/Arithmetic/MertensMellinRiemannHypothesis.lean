@@ -21,10 +21,13 @@ on a larger half-plane. The native identity theorem extends
 Away from that point the identity excludes zeta zeros. The existing functional
 equation reduction then gives Mathlib's `RiemannHypothesis`.
 
-This is a conditional implication from the existing
-`MertensSquareRootCancellation` proposition. It does not prove cancellation or
-the reverse implication. No unordered Möbius `LSeries` convergence in the
-critical strip is asserted or used.
+This module proves the full conditional implication
+`MertensSquareRootCancellation → _root_.RiemannHypothesis`, together with the
+explicit denominator-cleared reciprocal formula
+`mertensMellin s = (s - 1) / riemannZeta₁ s` across the half-plane `r < re s`
+(pole cancellation at `s = 1`); proving the unconditional arithmetic premise
+`MertensSquareRootCancellation` or asserting unordered Möbius `LSeries`
+convergence in the critical strip lies outside this conditional bridge.
 -/
 
 noncomputable section
@@ -174,6 +177,27 @@ theorem riemannZeta_ne_zero_of_mertens_bound {r C : ℝ}
   have hid := regularizedZeta_mul_mertensMellin_of_bound hr hr1 hC hM hs
   rw [hZ, zero_mul] at hid
   exact hs1 (sub_eq_zero.mp hid.symm)
+
+/-- Explicit regularized reciprocal formula on `r < s.re` away from `s = 1` whenever `riemannZeta s ≠ 0`. -/
+theorem mertensMellin_eq_sub_one_div_riemannZeta₁_of_bound {r C : ℝ}
+    (hr : 0 ≤ r) (hr1 : r < 1) (hC : 0 ≤ C)
+    (hM : ∀ N : ℕ, ‖(mertensFunction N : ℝ)‖ ≤ C * (N + 1 : ℝ) ^ r)
+    {s : ℂ} (hs : r < s.re) (hζ : riemannZeta₁ s ≠ 0) :
+    mertensMellin s = (s - 1) / riemannZeta₁ s := by
+  have hid := regularizedZeta_mul_mertensMellin_of_bound hr hr1 hC hM hs
+  exact (eq_div_iff hζ).mpr (by rw [mul_comm]; exact hid)
+
+/-- Pole-cancellation consequence at `s = 1`: assuming a nontrivial regularized value
+`riemannZeta₁ 1 ≠ 0`, `mertensMellin 1` vanishes identically. -/
+theorem mertensMellin_at_one_eq_zero_of_bound {r C : ℝ}
+    (hr : 0 ≤ r) (hr1 : r < 1) (hC : 0 ≤ C)
+    (hM : ∀ N : ℕ, ‖(mertensFunction N : ℝ)‖ ≤ C * (N + 1 : ℝ) ^ r)
+    (hζ1 : riemannZeta₁ 1 ≠ 0) :
+    mertensMellin 1 = 0 := by
+  have h1 : r < (1 : ℂ).re := by simpa using hr1
+  have hid := regularizedZeta_mul_mertensMellin_of_bound hr hr1 hC hM h1
+  rw [sub_self, mul_eq_zero] at hid
+  exact hid.resolve_left hζ1
 
 /-- A complete conditional route from the existing arithmetic cancellation
 statement to Mathlib's precise Riemann hypothesis. -/

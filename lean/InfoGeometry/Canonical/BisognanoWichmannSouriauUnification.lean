@@ -20,10 +20,10 @@ import InfoGeometry.Canonical.SouriauKillingLipschitzBridge
 /-!
 # Bisognano–Wichmann Souriau Unification Bridge
 
-This module packages the finite, source-backed parts of the
-Bisognano–Wichmann / Unruh / Souriau pipeline. It does not prove the analytic
-Bisognano–Wichmann theorem or identify an arbitrary finite involution with a
-QFT horizon commutant.
+This module packages the finite, source-backed algebraic and Lorentzian
+kinematic components of the Bisognano–Wichmann / Unruh / Souriau pipeline,
+while leaving infinite-dimensional QFT horizon commutant construction out of
+scope for this finite bridge.
 
 1. **Stage 1 (Cartan Boost Flow in 𝔭):**
    The hyperbolic boost flow $A(a \tau)$ parameterizes the worldline of a uniformly
@@ -179,6 +179,21 @@ theorem rindler_distance_invariance_from_realKillingFlow
           (lightCone_product_eq_minkowskiForm _).symm
     _ = coords.radius ^ 2 := rindler_lightcone_product coords
 
+/-- Identity element of the real Minkowski boost one-parameter group. -/
+theorem minkowski_boostFlow_zero (v : Vec11) :
+    boostFlow 0 v = v :=
+  boostFlow_zero v
+
+/-- Additive one-parameter group law for real Minkowski boosts. -/
+theorem minkowski_boostFlow_add (s t : ℝ) (v : Vec11) :
+    boostFlow (s + t) v = boostFlow s (boostFlow t v) :=
+  boostFlow_add s t v
+
+/-- Inverse property: negating rapidity strictly inverts the Minkowski boost. -/
+theorem minkowski_boostFlow_neg_cancel (s : ℝ) (v : Vec11) :
+    boostFlow (-s) (boostFlow s v) = v := by
+  rw [← boostFlow_add, neg_add_cancel, boostFlow_zero]
+
 /-!
 =============================================================================
 STAGE 2: Modular Time Identification
@@ -225,6 +240,27 @@ theorem kms_modular_period_to_inverse_temperature (obs : RindlerObserver) :
 theorem unruh_temperature_value (obs : RindlerObserver) :
     unruhTemperature obs = obs.a / (2 * Real.pi) := by
   exact unruhTemperature_eq obs
+
+/-- Reciprocal thermodynamic duality: `T_U * β = 1` for every Rindler observer. -/
+theorem unruhTemperature_mul_inverseTemperature (obs : RindlerObserver) :
+    unruhTemperature obs * inverseTemperature obs = 1 := by
+  rw [unruh_temperature_value, kms_modular_period_to_inverse_temperature]
+  have ha : obs.a ≠ 0 := ne_of_gt obs.ha
+  field_simp [ha, Real.pi_ne_zero]
+
+/-- Unruh temperature is strictly monotone increasing with proper acceleration. -/
+theorem unruhTemperature_strictMono (obs₁ obs₂ : RindlerObserver)
+    (h : obs₁.a < obs₂.a) :
+    unruhTemperature obs₁ < unruhTemperature obs₂ := by
+  rw [unruh_temperature_value, unruh_temperature_value]
+  exact div_lt_div_of_pos_right h (by positivity)
+
+/-- KMS inverse temperature is strictly decreasing with proper acceleration. -/
+theorem inverseTemperature_strictAnti (obs₁ obs₂ : RindlerObserver)
+    (h : obs₁.a < obs₂.a) :
+    inverseTemperature obs₂ < inverseTemperature obs₁ := by
+  rw [kms_modular_period_to_inverse_temperature, kms_modular_period_to_inverse_temperature]
+  exact div_lt_div_of_pos_left (by positivity) obs₁.ha h
 
 /--
   THEOREM 3.3: Positivity of Unruh Radiation:

@@ -13,8 +13,10 @@ This module is designed for the Bouganis--Marzec style input:
 standard L-functions of Siegel--Jacobi modular forms, Euler-product data, and
 analytic-continuation / Eisenstein-series data.
 
-It does not prove the analytic theorem. It records the theorem-safe packet shape
-and adapters into the existing projected automorphic L-function lane.
+Scope: this module packages the packet shape, analytic continuation, convergent
+Dirichlet-series laws, and adapters into the projected automorphic L-function
+lane (assuming the analytic continuation and series data as inputs rather than
+constructing them from Siegel--Jacobi modular forms here).
 -/
 
 noncomputable section
@@ -183,6 +185,37 @@ theorem toHasCompletedFunctionalEquation
     (P : SiegelJacobiStandardLFunctionPacket D F) :
     HasCompletedFunctionalEquation P.L P.completedLFunction.completedL :=
   P.completedLFunction.toHasCompletedFunctionalEquation
+
+/-- The analytic continuation is continuous on its entire domain. -/
+theorem analyticContinuation_continuousOn
+    (P : SiegelJacobiStandardLFunctionPacket D F) :
+    ContinuousOn P.analyticContinuation.continuation P.analyticContinuation.domain :=
+  P.analyticContinuation.holomorphic.continuousOn
+
+/-- At every point in the convergence region, the Dirichlet-series terms tend to `0`. -/
+theorem dirichletSeries_term_tendsto_zero
+    (P : SiegelJacobiStandardLFunctionPacket D F)
+    (s : ℂ) (hs : s ∈ P.dirichletSeries.convergenceRegion) :
+    Filter.Tendsto (fun n => P.dirichletSeries.term n s) Filter.atTop (nhds 0) :=
+  (P.dirichletSeries.summable s hs).tendsto_atTop_zero
+
+/-- On the overlap of the Dirichlet-series domain and analytic-continuation domain,
+the continuation agrees with the convergent Dirichlet series sum. -/
+theorem dirichletSeries_eq_continuation_on_overlap
+    (P : SiegelJacobiStandardLFunctionPacket D F)
+    (s : ℂ) (hs_dir : s ∈ P.dirichletSeries.convergenceRegion)
+    (hs_ac : s ∈ P.analyticContinuation.domain) :
+    P.analyticContinuation.continuation s = ∑' n, P.dirichletSeries.term n s :=
+  (P.analyticContinuation.continuation_eq s hs_ac).trans
+    (P.dirichletSeries.realizes s hs_dir)
+
+/-- Two holomorphic continuations of the same L-function agree on the overlap of
+their domains. -/
+theorem analyticContinuation_agree_on_inter
+    {L : ℂ → ℂ} (A₁ A₂ : AnalyticContinuationData L)
+    (z : ℂ) (hz : z ∈ A₁.domain ∩ A₂.domain) :
+    A₁.continuation z = A₂.continuation z :=
+  (A₁.continuation_eq z hz.1).trans (A₂.continuation_eq z hz.2).symm
 
 end SiegelJacobiStandardLFunctionPacket
 

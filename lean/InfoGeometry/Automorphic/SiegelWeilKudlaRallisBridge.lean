@@ -9,13 +9,10 @@ This module processes the theorem payload of:
   "Special values of L-functions by a Siegel-Weil-Kudla-Rallis formula",
   Journal of Number Theory 125 (2007), 149-181.
 
-It does not prove the analytic Siegel-Weil formula, convergence of Eisenstein
-series, theta correspondence, Euler products, rationality of Fourier
-coefficients, or algebraicity of L-values from first principles.
-
-It packages the paper-level analytic theorems as explicit witnesses and proves
-the algebraic consequences that are constructively available from those
-witnesses.
+Scope: this module packages the paper-level Siegel-Weil-Kudla-Rallis analytic
+identities as explicit witnesses and proves the algebraic, rationality, and
+subfield-closure consequences constructively in Lean 4 without reproving the
+underlying automorphic convergence theorems from first principles.
 -/
 
 import Mathlib.Tactic
@@ -133,6 +130,66 @@ theorem pairing_div_inner_bad_eq_standardL
 
 end RankinSelbergThetaIntegralWitness
 
+/-! ### Rational-complex subfield closure and special-value inheritance -/
+
+/-- `0` is a rational complex number. -/
+theorem isRationalComplex_zero : IsRationalComplex 0 :=
+  ⟨0, by simp⟩
+
+/-- `1` is a rational complex number. -/
+theorem isRationalComplex_one : IsRationalComplex 1 :=
+  ⟨1, by simp⟩
+
+/-- Rational complex numbers are closed under addition. -/
+theorem isRationalComplex_add {x y : ℂ}
+    (hx : IsRationalComplex x) (hy : IsRationalComplex y) :
+    IsRationalComplex (x + y) := by
+  rcases hx with ⟨qx, rfl⟩
+  rcases hy with ⟨qy, rfl⟩
+  exact ⟨qx + qy, by push_cast; rfl⟩
+
+/-- Rational complex numbers are closed under multiplication. -/
+theorem isRationalComplex_mul {x y : ℂ}
+    (hx : IsRationalComplex x) (hy : IsRationalComplex y) :
+    IsRationalComplex (x * y) := by
+  rcases hx with ⟨qx, rfl⟩
+  rcases hy with ⟨qy, rfl⟩
+  exact ⟨qx * qy, by push_cast; rfl⟩
+
+/-- Rational complex numbers are closed under division. -/
+theorem isRationalComplex_div {x y : ℂ}
+    (hx : IsRationalComplex x) (hy : IsRationalComplex y) :
+    IsRationalComplex (x / y) := by
+  rcases hx with ⟨qx, rfl⟩
+  rcases hy with ⟨qy, rfl⟩
+  exact ⟨qx / qy, by push_cast; rfl⟩
+
+/-- Finite sums of rational complex numbers remain rational. -/
+theorem isRationalComplex_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ)
+    (hf : ∀ i ∈ s, IsRationalComplex (f i)) :
+    IsRationalComplex (∑ i ∈ s, f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      simpa using isRationalComplex_zero
+  | @insert a s ha ih =>
+      rw [Finset.sum_insert ha]
+      refine isRationalComplex_add (hf a (Finset.mem_insert_self a s)) ?_
+      exact ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+/-- Rankin-Selberg rationality criterion: rational pairing, inner product, and bad factor
+force rationality of the standard L-value at `s + 1/2`. -/
+theorem RankinSelbergThetaIntegralWitness.standardL_isRationalComplex_of_pairing
+    {Cusp : Type*} (R : RankinSelbergThetaIntegralWitness Cusp)
+    (f₁ f₂ : Cusp) (s : ℂ)
+    (hInner : R.innerProductH f₁ f₂ ≠ 0) (hBad : R.badFactor s ≠ 0)
+    (hqPair : IsRationalComplex (R.rankinSelbergPairing f₁ f₂ s))
+    (hqInner : IsRationalComplex (R.innerProductH f₁ f₂))
+    (hqBad : IsRationalComplex (R.badFactor s)) :
+    IsRationalComplex (R.standardL (s + (1 / 2 : ℂ))) := by
+  rw [R.standardL_eq_pairing_div_inner_bad f₁ f₂ s hInner hBad]
+  exact isRationalComplex_div hqPair (isRationalComplex_mul hqInner hqBad)
+
 /-! ## 3. Siegel-Weil-Kudla-Rallis critical equality -/
 
 /--
@@ -144,7 +201,7 @@ This packages the paper's critical equality
 
 The critical-range, convergence, local irreducibility, and invariant
 distribution uniqueness obligations are represented by the supplied equality
-law; this file does not recast them as Mathlib analytic closure.
+law in this witness structure.
 -/
 structure SiegelWeilKudlaRallisFormulaWitness
     (GState Value : Type*) where
@@ -236,6 +293,20 @@ theorem pullbackEisenstein_eq_sum
             D.evalRight f g₂ *
               D.normalizedCoefficient f) :=
   D.decomposition_law g₁ g₂
+
+/-- Pullback Eisenstein rationality: rational cusp evaluations and rational normalized
+coefficients across the finite basis imply rationality of `D.pullbackEisenstein g₁ g₂`. -/
+theorem pullbackEisenstein_isRationalComplex
+    (g₁ g₂ : GState)
+    (hLeft : ∀ f ∈ D.basis, IsRationalComplex (D.evalLeft f g₁))
+    (hRight : ∀ f ∈ D.basis, IsRationalComplex (D.evalRight f g₂))
+    (hCoeff : ∀ f ∈ D.basis, IsRationalComplex (D.normalizedCoefficient f)) :
+    IsRationalComplex (D.pullbackEisenstein g₁ g₂) := by
+  rw [D.pullbackEisenstein_eq_sum g₁ g₂]
+  refine isRationalComplex_finset_sum D.basis _ (fun f hf => ?_)
+  exact isRationalComplex_mul
+    (isRationalComplex_mul (hLeft f hf) (hRight f hf))
+    (hCoeff f hf)
 
 end PullbackDecompositionFormulaWitness
 

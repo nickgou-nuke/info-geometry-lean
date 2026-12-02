@@ -6,8 +6,12 @@ Langlands prime resonance / Sugawara bridge.
 This module sits above the operator-first Siegel-Eisenstein splitting and the
 existing automorphic L-function resonance data.
 
-It does not prove E9, affine Sugawara, Virasoro, geometric Langlands, Euler
-products, functional equations, or zero theorems.
+Constructive finite/algebraic witness layer for the Langlands prime resonance /
+Sugawara bridge above `SiegelEisensteinWitness` and `LFunctionResonance`.
+
+Scope: builds on the operator-first Siegel-Eisenstein splitting and
+automorphic L-resonance owners without claiming global geometric Langlands or
+analytic RH theorems.
 
 It packages the conservative bridge:
 
@@ -281,7 +285,79 @@ theorem bulk_central_zero_boundaryProjector_iff
     simp [LinearMap.comp_apply] at h0 ⊢
   rw [h]
 
+/--
+Embedding a boundary datum via the Eisenstein lift preserves both the
+completed-L zero locus and the Sugawara central-zero locus.
+-/
+theorem eisenstein_preserves_boundary_resonance
+    (B : LanglandsSugawaraBridge W L S)
+    (b : Boundary) :
+    IsBulkLanglandsPrimeResonance W L (W.eisenstein b) ↔ L.IsBoundaryLZero b := by
+  dsimp [IsBulkLanglandsPrimeResonance]
+  have h : W.siegel (W.eisenstein b) = b := by
+    have h0 :=
+      congrArg
+        (fun f : Boundary →ₗ[ℝ] Boundary => f b)
+        W.section_axiom
+    simpa [LinearMap.comp_apply] using h0
+  rw [h]
+
+/--
+Embedding a boundary datum via the Eisenstein lift preserves the Sugawara
+central-zero locus and equates it with the boundary completed-L zero locus.
+-/
+theorem eisenstein_preserves_central_zero
+    (B : LanglandsSugawaraBridge W L S)
+    (b : Boundary) :
+    HasBulkSugawaraCentralZero W S (W.eisenstein b) ↔ L.IsBoundaryLZero b :=
+  (bulk_central_zero_iff_prime_resonance B (W.eisenstein b)).trans
+    (eisenstein_preserves_boundary_resonance B b)
+
+/--
+Idempotent stability: double boundary projection preserves the bulk Sugawara
+central-zero locus.
+-/
+theorem boundaryProjector_idem_central_zero
+    (B : LanglandsSugawaraBridge W L S)
+    (F : Bulk) :
+    HasBulkSugawaraCentralZero W S (W.boundaryProjector (W.boundaryProjector F)) ↔
+      HasBulkSugawaraCentralZero W S F :=
+  (bulk_central_zero_boundaryProjector_iff B (W.boundaryProjector F)).trans
+    (bulk_central_zero_boundaryProjector_iff B F)
+
 end LanglandsSugawaraBridge
+
+/--
+Non-vacuity realization: concrete split `ℝ × ℝ →ₗ[ℝ] ℝ` Siegel-Eisenstein
+witness carrying an explicit Sugawara/completed-L bridge with both a resonant
+bulk state `(0, 1)` and a non-resonant state `(1, 0)`.
+-/
+theorem concrete_langlands_sugawara_nonvacuous :
+    ∃ (W : SiegelEisensteinWitness (ℝ × ℝ) ℝ)
+      (L : CompletedLReadout ℝ ℝ ℝ)
+      (S : SugawaraCentralReadout ℝ ℝ ℝ),
+      LanglandsSugawaraBridge W L S ∧
+      (HasBulkSugawaraCentralZero W S (0, 1) ∧ IsBulkLanglandsPrimeResonance W L (0, 1)) ∧
+      (¬ HasBulkSugawaraCentralZero W S (1, 0) ∧ ¬ IsBulkLanglandsPrimeResonance W L (1, 0)) := by
+  let W : SiegelEisensteinWitness (ℝ × ℝ) ℝ :=
+    { siegel := LinearMap.fst ℝ ℝ ℝ
+      eisenstein :=
+        { toFun := fun b => (b, 0)
+          map_add' := fun x y => by ext <;> simp
+          map_smul' := fun r x => by ext <;> simp }
+      section_axiom := by ext x <;> rfl }
+  let L : CompletedLReadout ℝ ℝ ℝ :=
+    { spectralOfBoundary := id
+      completedL := id }
+  let S : SugawaraCentralReadout ℝ ℝ ℝ :=
+    { stressOfBoundary := id
+      centralReadout := id }
+  have hB : LanglandsSugawaraBridge W L S := fun _ => rfl
+  refine ⟨W, L, S, hB, ?_, ?_⟩
+  · constructor <;> simp [W, L, S, HasBulkSugawaraCentralZero, SugawaraCentralReadout.HasCentralZero,
+      IsBulkLanglandsPrimeResonance, CompletedLReadout.IsBoundaryLZero]
+  · constructor <;> simp [W, L, S, HasBulkSugawaraCentralZero, SugawaraCentralReadout.HasCentralZero,
+      IsBulkLanglandsPrimeResonance, CompletedLReadout.IsBoundaryLZero]
 
 /-! ## 4. Prime resonance witness package -/
 

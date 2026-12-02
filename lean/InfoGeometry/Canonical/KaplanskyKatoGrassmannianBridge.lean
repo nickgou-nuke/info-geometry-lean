@@ -8,6 +8,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Star
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Abel
 
@@ -270,8 +271,10 @@ theorem kaplanskyProj_unique (he : e * e = e) (hz : (z : R) = kaplanskyZ e)
     _ = kaplanskyProj e z := hP'P
 
 /-- Affine homotopy equivalence: the straight-line path `P + t • (e - P)` stays in
-the idempotent locus for every scalar `t`. -/
-theorem kaplansky_affine_homotopy {S : Type*} [CommSemiring S] [Algebra S R]
+the idempotent locus for every central scalar `t` (`[SMulCommClass S R R]` and
+`[IsScalarTower S R R]`). -/
+theorem kaplansky_affine_homotopy {S : Type*} [Semiring S] [Module S R]
+    [SMulCommClass S R R] [IsScalarTower S R R]
     (he : e * e = e) (hz : (z : R) = kaplanskyZ e) (t : S) :
     let P := kaplanskyProj e z
     (P + t • (e - P)) * (P + t • (e - P)) = P + t • (e - P) := by
@@ -862,5 +865,352 @@ theorem is_const_of_differentiableOn_isStarProjection {A : Type*} [CStarAlgebra 
     (fun w hw => (hproj w hw).isSelfAdjoint) hx hy
 
 end HolomorphicFreeze
+
+/-! ## Section 5: Sharpness Witnesses & Boundary Counterexamples -/
+
+section SharpnessAndCounterexamples
+
+/-- Non-central left multiplication in `M₂(ℤ)` violates affine homotopy idempotence:
+with `P = e₁₁`, `d = e₁₂`, and `t = e₁₁ + e₂₁`, `P + t * d` is not idempotent. -/
+theorem noncentral_affine_homotopy_not_idempotent :
+    let P : Matrix (Fin 2) (Fin 2) ℤ := !![1, 0; 0, 0]
+    let d : Matrix (Fin 2) (Fin 2) ℤ := !![0, 1; 0, 0]
+    let t : Matrix (Fin 2) (Fin 2) ℤ := !![1, 0; 1, 0]
+    P * P = P ∧ P * d = d ∧ d * P = 0 ∧ d * d = 0 ∧
+      (P + t * d) * (P + t * d) ≠ P + t * d := by
+  decide
+
+/-- Fundamental Krein symmetry `η = diag(1, -1)` on `M₂(ℝ)`. -/
+def kreinEta : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1, 0; 0, -1]
+
+/-- Indefinite Krein adjoint `X♯ = η Xᵀ η` on `M₂(ℝ)`. -/
+def kreinStar (X : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  kreinEta * X.transpose * kreinEta
+
+/-- Kaplansky denominator under the indefinite Krein involution `kreinStar`. -/
+def kreinKaplanskyZ (X : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  1 + (X - kreinStar X) * (kreinStar X - X)
+
+theorem kreinEta_mul_self : kreinEta * kreinEta = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [kreinEta, Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem kreinStar_mul (X Y : Matrix (Fin 2) (Fin 2) ℝ) :
+    kreinStar (X * Y) = kreinStar Y * kreinStar X := by
+  unfold kreinStar
+  calc
+    kreinEta * (X * Y).transpose * kreinEta
+        = kreinEta * (Y.transpose * X.transpose) * kreinEta := by rw [Matrix.transpose_mul]
+    _ = (kreinEta * Y.transpose) * 1 * (X.transpose * kreinEta) := by
+          simp only [mul_one, Matrix.mul_assoc]
+    _ = (kreinEta * Y.transpose) * (kreinEta * kreinEta) * (X.transpose * kreinEta) := by
+          rw [kreinEta_mul_self]
+    _ = (kreinEta * Y.transpose * kreinEta) * (kreinEta * X.transpose * kreinEta) := by
+          simp only [Matrix.mul_assoc]
+
+private lemma kreinStar_of (a b c d : ℝ) :
+    kreinStar !![a, b; c, d] = !![a, -c; -b, d] := by
+  ext i j
+  rw [kreinStar, Matrix.mul_apply, Fin.sum_univ_two]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [kreinEta]
+
+/-- Null-kernel oblique idempotent `[[1, 1], [0, 0]]`: `e e♯ = 0` and `z_♯ = 0`, yet
+the Krein-orthogonal projection `diag(1, 0)` still shares the right ideal `e R`. -/
+def kreinNullKernelE : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1, 1; 0, 0]
+
+/-- Diagonal Krein projection sharing the range of `kreinNullKernelE`. -/
+def kreinDiagP : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1, 0; 0, 0]
+
+theorem krein_null_kernel_zero_z_yet_projection_exists :
+    kreinNullKernelE * kreinNullKernelE = kreinNullKernelE ∧
+    kreinNullKernelE * kreinStar kreinNullKernelE = 0 ∧
+    kreinKaplanskyZ kreinNullKernelE = 0 ∧
+    ¬ IsUnit (kreinKaplanskyZ kreinNullKernelE) ∧
+    (kreinDiagP * kreinDiagP = kreinDiagP ∧ kreinStar kreinDiagP = kreinDiagP) ∧
+    (kreinDiagP * kreinNullKernelE = kreinNullKernelE ∧
+      kreinNullKernelE * kreinDiagP = kreinDiagP) := by
+  have heStarVal : kreinStar kreinNullKernelE = !![1, 0; -1, 0] := by
+    rw [kreinNullKernelE, kreinStar_of]; simp
+  have he2 : kreinNullKernelE * kreinNullKernelE = kreinNullKernelE := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [kreinNullKernelE, Matrix.mul_apply, Fin.sum_univ_two]
+  have hestar : kreinNullKernelE * kreinStar kreinNullKernelE = 0 := by
+    rw [heStarVal]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [kreinNullKernelE, Matrix.mul_apply, Fin.sum_univ_two,
+        Matrix.zero_apply] <;> simp
+  have hz0 : kreinKaplanskyZ kreinNullKernelE = 0 := by
+    rw [kreinKaplanskyZ, heStarVal]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [kreinNullKernelE, Matrix.add_apply, Matrix.one_apply,
+        Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply] <;>
+      simp
+  have hnotUnit : ¬ IsUnit (kreinKaplanskyZ kreinNullKernelE) := by
+    rw [hz0]
+    exact not_isUnit_zero
+  have hP : kreinDiagP * kreinDiagP = kreinDiagP ∧ kreinStar kreinDiagP = kreinDiagP := by
+    refine ⟨?_, ?_⟩
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [kreinDiagP, Matrix.mul_apply, Fin.sum_univ_two]
+    · rw [kreinDiagP, kreinStar_of]; simp
+  have habs : kreinDiagP * kreinNullKernelE = kreinNullKernelE ∧
+      kreinNullKernelE * kreinDiagP = kreinDiagP := by
+    refine ⟨?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+      simp [kreinDiagP, kreinNullKernelE, Matrix.mul_apply, Fin.sum_univ_two]
+  exact ⟨he2, hestar, hz0, hnotUnit, hP, habs⟩
+
+/-- Null-range idempotent `1/2 * [[1, 1], [1, 1]]`: its range is isotropic, so no
+`kreinStar`-projection shares its principal right ideal. -/
+noncomputable def kreinNullRangeE : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(1 / 2 : ℝ), 1 / 2; 1 / 2, 1 / 2]
+
+theorem krein_null_range_no_projection_exists :
+    kreinNullRangeE * kreinNullRangeE = kreinNullRangeE ∧
+    kreinStar kreinNullRangeE = 1 - kreinNullRangeE ∧
+    ¬ ∃ P : Matrix (Fin 2) (Fin 2) ℝ,
+      kreinStar P = P ∧ P * kreinNullRangeE = kreinNullRangeE ∧ kreinNullRangeE * P = P := by
+  have he2 : kreinNullRangeE * kreinNullRangeE = kreinNullRangeE := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [kreinNullRangeE, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hestar : kreinStar kreinNullRangeE = 1 - kreinNullRangeE := by
+    rw [kreinNullRangeE, kreinStar_of]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp <;> norm_num
+  have hnone : ¬ ∃ P : Matrix (Fin 2) (Fin 2) ℝ,
+      kreinStar P = P ∧ P * kreinNullRangeE = kreinNullRangeE ∧ kreinNullRangeE * P = P := by
+    rintro ⟨P, hPs, hPe, heP⟩
+    have hcontra : P = P - kreinNullRangeE := by
+      calc
+        P = kreinStar P := hPs.symm
+        _ = kreinStar (kreinNullRangeE * P) := by rw [heP]
+        _ = kreinStar P * kreinStar kreinNullRangeE := kreinStar_mul _ _
+        _ = P * (1 - kreinNullRangeE) := by rw [hPs, hestar]
+        _ = P - P * kreinNullRangeE := by rw [mul_sub, mul_one]
+        _ = P - kreinNullRangeE := by rw [hPe]
+    have he0 : kreinNullRangeE = 0 := by
+      calc
+        kreinNullRangeE = P - (P - kreinNullRangeE) := by abel
+        _ = P - P := by rw [← hcontra]
+        _ = 0 := sub_self P
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) he0
+    simp [kreinNullRangeE] at h00
+  exact ⟨he2, hestar, hnone⟩
+
+/-- At antipodal projections `1 - P` and `P`, Kato's bare intertwiner vanishes identically. -/
+theorem katoW_antipodal {R : Type*} [Ring R] {P : R} (hP : P * P = P) :
+    katoW (1 - P) P = 0 := by
+  unfold katoW
+  calc
+    (1 - P) * P + (1 - (1 - P)) * (1 - P)
+        = (P - P * P) + P * (1 - P) := by noncomm_ring
+    _ = 0 := by noncomm_ring [hP]
+
+/-- In any nontrivial C*-algebra, complementary projections `1 - P` and `P` sit at the
+Hopf cut boundary `‖(1 - P) - P‖ = 1`. -/
+theorem norm_antipodal_proj_sub {A : Type*} [CStarAlgebra A] [Nontrivial A]
+    {P : A} (hP : IsStarProjection P) :
+    ‖(1 - P) - P‖ = 1 := by
+  set S : A := (1 - P) - P
+  have hSsa : star S = S := by
+    simp only [S, star_sub, star_one, hP.isSelfAdjoint.star_eq]
+  have hS2 : S * S = 1 := by
+    have hPid : P * P = P := hP.isIdempotentElem.eq
+    calc
+      ((1 - P) - P) * ((1 - P) - P)
+          = 1 - 4 • P + 4 • (P * P) := by noncomm_ring
+      _ = 1 := by rw [hPid]; abel
+  have hmul : ‖S‖ * ‖S‖ = 1 := by
+    calc
+      ‖S‖ * ‖S‖ = ‖star S * S‖ := (CStarRing.norm_star_mul_self (x := S)).symm
+      _ = ‖S * S‖ := by rw [hSsa]
+      _ = ‖(1 : A)‖ := by rw [hS2]
+      _ = 1 := CStarRing.norm_one
+  nlinarith [norm_nonneg S]
+
+private theorem isStarProjection_one_sub {R : Type*} [Ring R] [StarRing R]
+    {P : R} (hP : IsStarProjection P) : IsStarProjection (1 - P) := by
+  refine ⟨?_, ?_⟩
+  · show (1 - P) * (1 - P) = 1 - P
+    noncomm_ring [hP.isIdempotentElem.eq]
+  · show IsSelfAdjoint (1 - P)
+    rw [isSelfAdjoint_iff, star_sub, star_one, hP.isSelfAdjoint.star_eq]
+
+/-- In contrast to `‖P + u‖ ^ 2 = 1 + ‖u‖ ^ 2` (`P + u u*`), placing `star u * u` in
+the orthogonal corner `(1 - P) A (1 - P)` gives the block-maximum norm `max 1 (‖u‖ ^ 2)`. -/
+theorem norm_orthogonal_corner_eq_max {A : Type*} [CStarAlgebra A]
+    {P u : A} (hP : IsStarProjection P) (hP0 : P ≠ 0)
+    (hu : u = P * u * (1 - P)) :
+    ‖P + star u * u‖ = max 1 (‖u‖ ^ 2) := by
+  let _ : Nontrivial A := ⟨⟨P, 0, hP0⟩⟩
+  let _ := CStarAlgebra.spectralOrder A
+  let _ := CStarAlgebra.spectralOrderedRing A
+  have hPid : P * P = P := hP.isIdempotentElem.eq
+  have hPs : star P = P := hP.isSelfAdjoint.star_eq
+  have hQ : IsStarProjection (1 - P) := isStarProjection_one_sub hP
+  have hQid : (1 - P) * (1 - P) = 1 - P := hQ.isIdempotentElem.eq
+  have hQs : star (1 - P) = 1 - P := hQ.isSelfAdjoint.star_eq
+  have hnorm_P : ‖P‖ = 1 := by
+    have hmul : ‖P‖ * ‖P‖ = ‖P‖ := by
+      calc
+        ‖P‖ * ‖P‖ = ‖star P * P‖ := (CStarRing.norm_star_mul_self (x := P)).symm
+        _ = ‖P * P‖ := by rw [hPs]
+        _ = ‖P‖ := by rw [hPid]
+    rcases eq_or_ne ‖P‖ 0 with h0 | hne
+    · exact False.elim (hP0 (norm_eq_zero.mp h0))
+    · exact mul_right_cancel₀ hne (by simpa [one_mul] using hmul)
+  have hnorm_Q : ‖1 - P‖ ≤ 1 := IsStarProjection.norm_le (1 - P) hQ
+  set b : A := star u * u
+  have hb_nonneg : 0 ≤ b := star_mul_self_nonneg u
+  have hnb : ‖b‖ = ‖u‖ ^ 2 := by
+    rw [pow_two]
+    exact CStarRing.norm_star_mul_self
+  have hPu : P * u = u := by
+    calc
+      P * u = P * (P * u * (1 - P)) := congrArg (fun y => P * y) hu
+      _ = (P * P) * u * (1 - P) := by noncomm_ring
+      _ = P * u * (1 - P) := by rw [hPid]
+      _ = u := hu.symm
+  have huP : u * P = 0 := by
+    have hqp : (1 - P) * P = 0 := by noncomm_ring [hPid]
+    calc
+      u * P = (P * u * (1 - P)) * P := congrArg (fun y => y * P) hu
+      _ = P * u * ((1 - P) * P) := by noncomm_ring
+      _ = 0 := by rw [hqp, mul_zero]
+  have hPsu : P * star u = 0 := by
+    have h := congrArg star huP
+    simpa only [star_mul, hPs, star_zero] using h
+  have hsuP : star u * P = star u := by
+    have h := congrArg star hPu
+    simpa only [star_mul, hPs] using h
+  have hPb : P * b = 0 := by
+    calc
+      P * (star u * u) = (P * star u) * u := (mul_assoc _ _ _).symm
+      _ = 0 := by rw [hPsu, zero_mul]
+  have hbP : b * P = 0 := by
+    calc
+      (star u * u) * P = star u * (u * P) := mul_assoc _ _ _
+      _ = 0 := by rw [huP, mul_zero]
+  have hQb : (1 - P) * b = b := by
+    calc
+      (1 - P) * b = b - P * b := by noncomm_ring
+      _ = b := by rw [hPb, sub_zero]
+  have hbQ : b * (1 - P) = b := by
+    calc
+      b * (1 - P) = b - b * P := by noncomm_ring
+      _ = b := by rw [hbP, sub_zero]
+  have hlow1 : 1 ≤ ‖P + b‖ := by
+    have hmul : P * (P + b) = P := by rw [mul_add, hPid, hPb, add_zero]
+    calc
+      1 = ‖P‖ := hnorm_P.symm
+      _ = ‖P * (P + b)‖ := by rw [hmul]
+      _ ≤ ‖P‖ * ‖P + b‖ := norm_mul_le _ _
+      _ = ‖P + b‖ := by rw [hnorm_P, one_mul]
+  have hlow2 : ‖u‖ ^ 2 ≤ ‖P + b‖ := by
+    have hmul : (1 - P) * (P + b) = b := by
+      have hqp : (1 - P) * P = 0 := by noncomm_ring [hPid]
+      rw [mul_add, hqp, hQb, zero_add]
+    calc
+      ‖u‖ ^ 2 = ‖b‖ := hnb.symm
+      _ = ‖(1 - P) * (P + b)‖ := by rw [hmul]
+      _ ≤ ‖1 - P‖ * ‖P + b‖ := norm_mul_le _ _
+      _ ≤ 1 * ‖P + b‖ := mul_le_mul_of_nonneg_right hnorm_Q (norm_nonneg _)
+      _ = ‖P + b‖ := one_mul _
+  have hlower : max 1 (‖u‖ ^ 2) ≤ ‖P + b‖ := max_le hlow1 hlow2
+  set M : ℝ := max 1 ‖b‖
+  have hM_nonneg : 0 ≤ M := le_trans zero_le_one (le_max_left 1 ‖b‖)
+  have hP_nonneg : 0 ≤ P := by
+    have h : star P * P = P := by rw [hPs, hPid]
+    rw [← h]
+    exact star_mul_self_nonneg P
+  have hsum_nonneg : 0 ≤ P + b := add_nonneg hP_nonneg hb_nonneg
+  have hmap_mono : ∀ {r s : ℝ}, r ≤ s → algebraMap ℝ A r ≤ algebraMap ℝ A s := by
+    intro r s hrs
+    rw [← sub_nonneg, ← map_sub]
+    let t : A := algebraMap ℝ A (Real.sqrt (s - r))
+    have ht : star t * t = algebraMap ℝ A (s - r) := by
+      have hst : star t = t := by simp [t, Algebra.algebraMap_eq_smul_one]
+      rw [hst]
+      calc
+        t * t = algebraMap ℝ A (Real.sqrt (s - r) * Real.sqrt (s - r)) := (map_mul _ _ _).symm
+        _ = algebraMap ℝ A (s - r) := by rw [Real.mul_self_sqrt (sub_nonneg.mpr hrs)]
+    rw [← ht]
+    exact star_mul_self_nonneg t
+  have h1_le_M : (1 : A) ≤ algebraMap ℝ A M := by
+    have hle : (1 : ℝ) ≤ M := le_max_left 1 ‖b‖
+    have := hmap_mono hle
+    simpa only [map_one] using this
+  have hP_le : P ≤ algebraMap ℝ A M * P := by
+    have hconj := hP.isSelfAdjoint.conjugate_le_conjugate h1_le_M
+    have hlhs : P * (1 : A) * P = P := by rw [mul_one, hPid]
+    have hrhs : P * algebraMap ℝ A M * P = algebraMap ℝ A M * P := by
+      rw [← Algebra.commutes M P, mul_assoc, hPid]
+    simpa only [hlhs, hrhs] using hconj
+  have hb_le_M : b ≤ algebraMap ℝ A M := by
+    have hbn : b ≤ algebraMap ℝ A ‖b‖ :=
+      (CStarAlgebra.norm_le_iff_le_algebraMap b (norm_nonneg b) hb_nonneg).mp le_rfl
+    exact hbn.trans (hmap_mono (le_max_right 1 ‖b‖))
+  have hb_le : b ≤ algebraMap ℝ A M * (1 - P) := by
+    have hconj := hQ.isSelfAdjoint.conjugate_le_conjugate hb_le_M
+    have hlhs : (1 - P) * b * (1 - P) = b := by rw [hQb, hbQ]
+    have hrhs : (1 - P) * algebraMap ℝ A M * (1 - P) = algebraMap ℝ A M * (1 - P) := by
+      rw [← Algebra.commutes M (1 - P), mul_assoc, hQid]
+    simpa only [hlhs, hrhs] using hconj
+  have hsum_le : P + b ≤ algebraMap ℝ A M := by
+    calc
+      P + b ≤ algebraMap ℝ A M * P + algebraMap ℝ A M * (1 - P) := add_le_add hP_le hb_le
+      _ = algebraMap ℝ A M * (P + (1 - P)) := (mul_add _ _ _).symm
+      _ = algebraMap ℝ A M := by rw [add_sub_cancel, mul_one]
+  have hupper : ‖P + b‖ ≤ max 1 (‖u‖ ^ 2) := by
+    have hle :=
+      (CStarAlgebra.norm_le_iff_le_algebraMap (P + b) hM_nonneg hsum_nonneg).mpr hsum_le
+    simpa only [M, hnb] using hle
+  exact le_antisymm hupper hlower
+
+/-- Exact norm gap `min 1 (‖u‖ ^ 2)` between `(P + u)(P + u)* = P + u u*` and
+the orthogonal-corner diagonal `P + u* u`. -/
+theorem norm_sq_oblique_fiber_sub_orthogonal_corner {A : Type*} [CStarAlgebra A]
+    {P u : A} (hP : IsStarProjection P) (hP0 : P ≠ 0)
+    (hu : u = P * u * (1 - P)) :
+    ‖P + u‖ ^ 2 - ‖P + star u * u‖ = min 1 (‖u‖ ^ 2) := by
+  rw [norm_sq_oblique_fiber hP hP0 hu, norm_orthogonal_corner_eq_max hP hP0 hu]
+  rcases le_total 1 (‖u‖ ^ 2) with h | h <;> simp [h]
+
+/-- Frobenius norm counterexample on `M₂(ℝ)`: for `P = 1` (rank 2) and `u = 0`,
+`P` is a nonzero star projection yet `‖P + u‖ ^ 2 = 2 ≠ 1 + ‖u‖ ^ 2`. -/
+theorem frobenius_norm_sq_oblique_fiber_counterexample :
+    let _ := Matrix.frobeniusNormedRing (m := Fin 2) (α := ℝ)
+    let P : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let u : Matrix (Fin 2) (Fin 2) ℝ := 0
+    IsStarProjection P ∧ P ≠ 0 ∧ u = P * u * (1 - P) ∧
+      ‖P + u‖ ^ 2 = 2 ∧ ‖P + u‖ ^ 2 ≠ 1 + ‖u‖ ^ 2 := by
+  let _ := Matrix.frobeniusNormedRing (m := Fin 2) (α := ℝ)
+  let P : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let u : Matrix (Fin 2) (Fin 2) ℝ := 0
+  have hP : IsStarProjection P := ⟨mul_one 1, by simp [P, isSelfAdjoint_iff]⟩
+  have hP0 : P ≠ 0 := one_ne_zero
+  have hu : u = P * u * (1 - P) := by simp [u]
+  have hnorm1 : ‖(1 : Matrix (Fin 2) (Fin 2) ℝ)‖ = Real.sqrt 2 := by
+    have hnn := Matrix.frobenius_nnnorm_one (n := Fin 2) (α := ℝ)
+    have hcoe := congrArg ((↑) : NNReal → ℝ) hnn
+    simpa [Fintype.card_fin] using hcoe
+  have hsq : ‖P + u‖ ^ 2 = 2 := by
+    rw [show P + u = (1 : Matrix (Fin 2) (Fin 2) ℝ) by simp [P, u], hnorm1]
+    norm_num
+  have hne : ‖P + u‖ ^ 2 ≠ 1 + ‖u‖ ^ 2 := by
+    have hu0 : ‖u‖ = 0 := norm_zero
+    rw [hsq, hu0]
+    norm_num
+  exact ⟨hP, hP0, hu, hsq, hne⟩
+
+end SharpnessAndCounterexamples
 
 end InfoGeometry.Canonical.KaplanskyKatoGrassmannianBridge

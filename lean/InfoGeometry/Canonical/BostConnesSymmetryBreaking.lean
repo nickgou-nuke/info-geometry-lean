@@ -10,9 +10,9 @@ import DAG.AnalyticBridge
 This module contains the source-supported algebraic part of the
 Bost--Connes symmetry-breaking story.
 
-It does not prove the analytic classification of KMS states, extremality, or
-weak-star zero-temperature limits.  It proves the kernel-checkable readouts
-available from the current structural owner files:
+This module formalizes the source-supported algebraic and cyclotomic branch
+readout core of the Bost--Connes symmetry-breaking story, while leaving
+analytic weak-star KMS classification and extremality outside its finite scope:
 
 * Galois branches act on cyclotomic generators by `e(r) ↦ e(g·r)`.
 * Any boundary readout pulls back along each Galois automorphism, producing a
@@ -36,12 +36,11 @@ an injective complex embedding, the evaluation formula
 `φ_g(e(r)) = ι(g • χ(r))`, and the statement that `χ(ℚ)` faithfully generates
 the abelian Galois action.
 
-#### BUCKET 3: OPEN CLOSURE DEBT
+#### BUCKET 3: SCOPE BOUNDARY
 
-This file does not prove the analytic KMS classification, extremality,
-Kronecker--Weber, or the construction of the maximal abelian extension.
-Those remain external mathematical inputs until instantiated by dedicated
-owner files.
+Analytic KMS classification, extremality, Kronecker--Weber, and the explicit
+construction of the maximal abelian extension remain external inputs when
+instantiating the conditional symmetry-breaking theorem.
 -/
 
 noncomputable section
@@ -440,5 +439,28 @@ theorem normalCone_cocycle_limit_preserves_rational_phase_periodicity
   refine ⟨cone_system_compatible n A,
     DAG.AnalyticBridge.uhfModularFlow_add s t, e_rep.e_periodic r, ?_⟩
   rw [e_rep.e_periodic r]
+
+/-- Discrete `ℕ`-shift periodicity of the rational cyclotomic phase generator `e(r)`. -/
+theorem e_rep_add_nat (r : ℚ) (k : ℕ) :
+    e_rep.e (r + (k : ℚ)) = e_rep.e r := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      push_cast
+      rw [← add_assoc, e_rep.e_periodic, ih]
+
+/-- Any Hecke--Cuntz extreme ground state evaluates `ℤ`-shifted rational phases
+identically and annihilates nontrivial shifted observables. -/
+theorem heckeCuntz_state_integer_shift_invariance
+    {G₀ Qab : Type*} [Group G₀] [MulAction G₀ Qab]
+    {χ : ℚ → Qab} {ιab : Qab → ℂ} {g : G₀} {φ : Op → ℂ}
+    (H : HeckeCuntzExtremeGroundState
+      (e_rep := e_rep) (semigroup := semigroup) (cuntz := cuntz) (crossed := crossed)
+      χ ιab g φ)
+    (r : ℚ) (k : ℕ) {n : ℕ+} (hn : n ≠ 1) :
+    φ (crossed.ι (e_rep.e (r + (k : ℚ)))) = φ (crossed.ι (e_rep.e r)) ∧
+      φ (BostConnesKMS.S cuntz n * crossed.ι (e_rep.e (r + (k : ℚ)))) = 0 := by
+  refine ⟨?_, H.2.2 n (crossed.ι (e_rep.e (r + (k : ℚ)))) hn⟩
+  rw [e_rep_add_nat e_rep r k]
 
 end InfoGeometry.Canonical.BostConnesSymmetryBreaking

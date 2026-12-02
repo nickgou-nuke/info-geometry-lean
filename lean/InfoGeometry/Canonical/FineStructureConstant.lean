@@ -9,10 +9,9 @@ import DAG.AffineProjectiveClosure
 /-!
 # Fine-structure constant formula surface
 
-This file contains elementary algebraic formula readouts involving a symbolic
-charge, Planck constant, speed parameter, and coupling value.  It does not prove
-a derivation of the physical fine-structure constant, a running-coupling law, a
-QED Landau-pole theorem, a Standard Model embedding, or any zeta/RH statement.
+Scope: this module formalizes exact dimensionless coupling/impedance identities,
+Jordan-block nilpotent scaling laws, and golden-ratio algebraic identities in ℝ
+and M₂(ℝ), without claiming a physical derivation of α or running-coupling QED.
 -/
 
 open Real
@@ -137,6 +136,54 @@ noncomputable def fibonacciScale : ℝ := 20 * (goldenRatio ^ 4)
 /-- The combinatorial backbone stabilizing the IR physical limit: 137 = 3 + 7 + 127. -/
 theorem combinatorial_backbone : (137 : ℝ) = 3 + 7 + 127 := by
   norm_num
+
+/-- Product identity connecting the fine-structure constant and the von Klitzing
+quantum Hall resistance: `α * R_K = 1 / (2 * c)`. -/
+theorem fineStructure_mul_vonKlitzing
+    {e_charge hbar c_speed : ℝ} (he : e_charge ≠ 0) (hh : hbar ≠ 0) :
+    fineStructure e_charge hbar c_speed * vonKlitzing e_charge hbar = 1 / (2 * c_speed) := by
+  unfold fineStructure vonKlitzing
+  by_cases hc : c_speed = 0
+  · simp [hc]
+  · field_simp [he, hh, hc, Real.pi_ne_zero]
+    norm_num
+
+/-- Exact closed-form power law for the LogCFT Jordan scaling operator `JordanL0 h`:
+for every `n : ℕ`, `(L₀)^(n+1) = h^(n+1) • I + ((n+1) * h^n) • N`. -/
+theorem JordanL0_pow_succ (h : ℝ) (n : ℕ) :
+    (JordanL0 h) ^ (n + 1) =
+      (h ^ (n + 1)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + ((n + 1 : ℝ) * h ^ n) • JordanN := by
+  induction n with
+  | zero =>
+      simp [JordanL0]
+  | succ k ih =>
+      calc
+        (JordanL0 h) ^ (k + 1 + 1)
+            = (JordanL0 h) ^ (k + 1) * JordanL0 h := pow_succ _ _
+        _ = ((h ^ (k + 1)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + ((k + 1 : ℝ) * h ^ k) • JordanN) *
+              (h • (1 : Matrix (Fin 2) (Fin 2) ℝ) + JordanN) := by rw [ih, JordanL0]
+        _ = (h ^ (k + 1 + 1)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+              ((↑(k + 1) + 1 : ℝ) * h ^ (k + 1)) • JordanN := by
+              ext i j
+              fin_cases i <;> fin_cases j <;>
+                simp [JordanN, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+/-- The Fibonacci golden ratio satisfies `φ² = φ + 1`. -/
+theorem goldenRatio_sq : goldenRatio ^ 2 = goldenRatio + 1 := by
+  unfold goldenRatio
+  have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  nlinarith
+
+/-- Expressing the fixed-point scale `20 * φ⁴` linearly in `φ`: `20 * (3 * φ + 2)`. -/
+theorem fibonacciScale_linear : fibonacciScale = 20 * (3 * goldenRatio + 2) := by
+  unfold fibonacciScale
+  have hsq : goldenRatio ^ 2 = goldenRatio + 1 := goldenRatio_sq
+  calc
+    20 * goldenRatio ^ 4 = 20 * (goldenRatio ^ 2) ^ 2 := by ring
+    _ = 20 * (goldenRatio + 1) ^ 2 := by rw [hsq]
+    _ = 20 * (goldenRatio ^ 2 + 2 * goldenRatio + 1) := by ring
+    _ = 20 * ((goldenRatio + 1) + 2 * goldenRatio + 1) := by rw [hsq]
+    _ = 20 * (3 * goldenRatio + 2) := by ring
 
 end InfoGeometry.Canonical.FineStructureConstant
 

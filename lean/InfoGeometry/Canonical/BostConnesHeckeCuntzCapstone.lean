@@ -29,9 +29,9 @@ distinct Galois parameters are distinct functionals, provided the supplied
 cyclotomic character generates the action and the complex embedding is
 injective.
 
-It does not prove uniqueness of high-temperature KMS states, orthogonality of
-vacuum rays, existence/classification of a continuum of extremal states, or a
-completed C*-algebraic phase-transition theorem.
+Scope: this capstone packages the algebraic state-separation and Fibonacci
+projective invariants constructively from the owner modules, without claiming
+analytic high-temperature KMS uniqueness or operator-algebra completion here.
 
 All structural fields are inherited from existing owner files.
 No new postulates or placeholder proofs are introduced here.
@@ -130,5 +130,35 @@ algebraic data — it follows purely from the Fibonacci fusion rules.
 theorem fibonacci_quantum_dimension_capstone :
     phi = (1 + Real.sqrt 5) / 2 ∧ phi ^ 2 = phi + 1 ∧ phi > 1 ∧ phi < 2 :=
   golden_ratio_projective_invariant
+
+/-- Algebraic golden-ratio identities derived from `golden_ratio_projective_invariant`:
+`phi * (phi - 1) = 1`, `phi⁻¹ = phi - 1`, and `phi ^ 3 = 2 * phi + 1`. -/
+theorem fibonacci_phi_inv_and_cube :
+    phi * (phi - 1) = 1 ∧ phi⁻¹ = phi - 1 ∧ phi ^ 3 = 2 * phi + 1 := by
+  rcases golden_ratio_projective_invariant with ⟨_, hsq, hgt, _⟩
+  have hne : phi ≠ 0 := by linarith
+  have hmul : phi * (phi - 1) = 1 := by linarith [hsq]
+  refine ⟨hmul, ?_, ?_⟩
+  · exact inv_eq_of_mul_eq_one_right hmul
+  · calc
+      phi ^ 3 = phi * phi ^ 2 := by ring
+      _ = phi * (phi + 1) := by rw [hsq]
+      _ = phi ^ 2 + phi := by ring
+      _ = (phi + 1) + phi := by rw [hsq]
+      _ = 2 * phi + 1 := by ring
+
+/-- Rational period invariance and Galois equivariance along any bundled
+Bost-Connes crossed product. -/
+theorem bost_connes_galois_branch_periodicity
+    (C_comm Op G : Type u)
+    [Ring C_comm] [StarRing C_comm] [Algebra ℂ C_comm]
+    [Ring Op] [StarRing Op] [Algebra ℂ Op]
+    [Group G] [GaloisActionData G]
+    (bsys : BundledBostConnesSystem C_comm Op G) (g : G) (r : ℚ) :
+    bsys.e_rep.e (r + 1) = bsys.e_rep.e r ∧
+      bsys.crossed.ι (bsys.galoisAut.galoisAut g (bsys.e_rep.e (r + 1))) =
+        bsys.crossed.ι (bsys.galoisAut.galoisAut g (bsys.e_rep.e r)) := by
+  refine ⟨bsys.e_rep.e_periodic r, ?_⟩
+  rw [bsys.e_rep.e_periodic r]
 
 end InfoGeometry.Canonical.BostConnesHeckeCuntzCapstone

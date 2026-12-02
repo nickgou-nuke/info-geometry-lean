@@ -21,8 +21,9 @@ This file stays theorem-safe:
 * the analytic inverse-zeta statement remains an explicit `GradedPartitionFunction`
   witness rather than a global RH theorem.
 
-It does not prove analytic continuation, the full Weyl character formula, or
-the continuum Hilbert-Polya conjecture.
+Scope: this module establishes the finite algebraic identities along the
+inverse-zeta / Witten / Weyl corridor, while analytic `1 / zeta`, McKean-Singer,
+Weyl-Kac, and Hilbert-Polya remain explicit external witnesses outside this packet.
 
 #### BUCKET 1: CLOSED FINITE THEOREMS
 `master_key_summary` conjoins already-owned finite theorem surfaces.
@@ -123,5 +124,26 @@ theorem master_key_summary (P : MasterKeyPacket) :
   · exact InfoGeometry.Canonical.WeylSupertraceOwner.finiteWeylDenominator_eq_finiteParitySupertrace
       P.thermalLattice P.thermalEvaluation
   · exact MasterKeyPacket.wittenIndex_eq_inverseZeta P
+
+/-- Squaring identity for the prime-register Möbius and fermion parities:
+`μ(N)^2 = 1` and `fermionParity(P)^2 = 1`. -/
+@[rep_depth thermo]
+theorem mobius_and_fermionParity_sq_eq_one (P : MasterKeyPacket) :
+    (ArithmeticFunction.moebius (representedNat P.primeRegister)) ^ 2 = 1 ∧
+      (fermionParity P.primeRegister) ^ 2 = 1 := by
+  have hfp : fermionParity P.primeRegister ^ 2 = 1 := by
+    unfold fermionParity
+    rw [← pow_mul, mul_comm, pow_mul]
+    norm_num
+  refine ⟨?_, hfp⟩
+  rw [MasterKeyPacket.mobius_parity_eq_fermionParity P]
+  exact hfp
+
+/-- Vanishing of the local Witten index is strictly equivalent to vanishing of the
+graded inverse-zeta witness. -/
+@[rep_depth thermo]
+theorem wittenIndex_eq_zero_iff_zeta_inverse_eq_zero (P : MasterKeyPacket) :
+    P.wittenIndex = 0 ↔ P.gradedPartition.zeta_inverse = 0 := by
+  rw [MasterKeyPacket.wittenIndex_eq_inverseZeta P]
 
 end InfoGeometry.Canonical.InverseZetaWeylMasterKey

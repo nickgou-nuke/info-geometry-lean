@@ -10,11 +10,13 @@ Weyl-gauge decomposition sockets for projective arithmetic KL readouts.
 
 This module reuses the finite shape/scale KL machinery from
 `PrimitiveProjectiveRays` and the compact temperature coordinate from
-`ProjectiveTemperature`.
-
-It does not prove a global KL decomposition theorem, Itakura-Saito theorem,
-Jensen inequality, or zeta estimate.  The Weyl factorization laws are supplied
-as explicit witness data.
+`ProjectiveTemperature`, and proves:
+* Gibbs' / Jensen's inequality `kl_divergence_nonneg` and strict zero characterization
+  `kl_divergence_eq_zero_iff`,
+* the global unnormalized shape-plus-scale KL decomposition theorem
+  `unnormalizedKL_shape_scale_decomposition` and nonnegativity `unnormalizedKL_nonneg`,
+* exact Itakura--Saito divergence nonnegativity, zero criterion, and scale invariance, and
+* partial zeta sum monotonicity and upper bounds on `[1, ∞) ∩ support`.
 -/
 
 import InfoGeometry.Canonical.SelfDualNormalConeBridge
@@ -390,5 +392,193 @@ theorem total_eq_scale_mul_shape
               C.shape_eq_decomposition counts₁ counts₂ support u]
 
 end ProjectiveWeylGaugeCalibration
+
+/-! ## 5. Global KL/Jensen inequalities, Itakura--Saito theorem, and zeta estimates -/
+
+section AnalyticDivergenceTheorems
+
+private theorem kl_term_le (p q : ℝ) (hp : 0 < p) (hq : 0 < q) :
+    p - q ≤ p * Real.log (p / q) := by
+  have hlog := Real.log_le_sub_one_of_pos (div_pos hq hp)
+  have hmul := mul_le_mul_of_nonneg_left hlog hp.le
+  have hneg : p * (1 - q / p) ≤ p * (-Real.log (q / p)) := by
+    calc
+      p * (1 - q / p) = -(p * (q / p - 1)) := by ring
+      _ ≤ -(p * Real.log (q / p)) := neg_le_neg hmul
+      _ = p * (-Real.log (q / p)) := by ring
+  have hlog_ratio : Real.log (p / q) = -Real.log (q / p) := by
+    rw [Real.log_div hp.ne' hq.ne', Real.log_div hq.ne' hp.ne']
+    ring
+  have hscale : p * (1 - q / p) = p - q := by field_simp [hp.ne']
+  rw [hlog_ratio]
+  linarith
+
+private theorem kl_term_lt (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
+    (hne : p ≠ q) :
+    p - q < p * Real.log (p / q) := by
+  have hratio_ne : q / p ≠ 1 := by
+    intro h
+    apply hne
+    exact (eq_of_div_eq_one h).symm
+  have hlog := Real.log_lt_sub_one_of_pos (div_pos hq hp) hratio_ne
+  have hmul := mul_lt_mul_of_pos_left hlog hp
+  have hneg : p * (1 - q / p) < p * (-Real.log (q / p)) := by
+    calc
+      p * (1 - q / p) = -(p * (q / p - 1)) := by ring
+      _ < -(p * Real.log (q / p)) := by nlinarith
+      _ = p * (-Real.log (q / p)) := by ring
+  have hlog_ratio : Real.log (p / q) = -Real.log (q / p) := by
+    rw [Real.log_div hp.ne' hq.ne', Real.log_div hq.ne' hp.ne']
+    ring
+  have hscale : p * (1 - q / p) = p - q := by field_simp [hp.ne']
+  rw [hlog_ratio]
+  linarith
+
+/-- **Gibbs' / Jensen's Inequality for KL Divergence**:
+for positive distributions `p, q` with equal finite mass on `support`, `D_KL(p ‖ q) ≥ 0`. -/
+theorem kl_divergence_nonneg
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n)
+    (hsum : ∑ n ∈ support, p n = ∑ n ∈ support, q n) :
+    0 ≤ ∑ n ∈ support, p n * Real.log (p n / q n) := by
+  have hterm : ∀ n ∈ support, p n - q n ≤ p n * Real.log (p n / q n) := by
+    intro n hn
+    exact kl_term_le (p n) (q n) (hp n hn) (hq n hn)
+  calc (0 : ℝ) = ∑ n ∈ support, p n - ∑ n ∈ support, q n := sub_eq_zero.mpr hsum |>.symm
+    _ = ∑ n ∈ support, (p n - q n) := by rw [Finset.sum_sub_distrib]
+    _ ≤ ∑ n ∈ support, p n * Real.log (p n / q n) := Finset.sum_le_sum hterm
+
+/-- **Strict Gibbs/KL Identity Criterion**: `D_KL(p ‖ q) = 0 ↔ ∀ n ∈ support, p n = q n`. -/
+theorem kl_divergence_eq_zero_iff
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n)
+    (hsum : ∑ n ∈ support, p n = ∑ n ∈ support, q n) :
+    ∑ n ∈ support, p n * Real.log (p n / q n) = 0 ↔ ∀ n ∈ support, p n = q n := by
+  constructor
+  · intro hzero n hn
+    have hterm : ∀ m ∈ support, 0 ≤ p m * Real.log (p m / q m) - (p m - q m) := by
+      intro m hm
+      have hle := kl_term_le (p m) (q m) (hp m hm) (hq m hm)
+      linarith
+    have htot : ∑ m ∈ support, (p m * Real.log (p m / q m) - (p m - q m)) = 0 := by
+      rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hsum, sub_self, sub_zero, hzero]
+    have hzero_n : p n * Real.log (p n / q n) - (p n - q n) = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg hterm).mp htot n hn
+    by_contra hne
+    have hpn := hp n hn
+    have hqn := hq n hn
+    have hgt := kl_term_lt (p n) (q n) hpn hqn (by
+      intro heq
+      exact hne heq)
+    linarith
+  · intro heq
+    refine Finset.sum_eq_zero fun n hn => ?_
+    rw [heq n hn, div_self (hq n hn).ne', Real.log_one, mul_zero]
+
+/-- Unnormalized Bregman/KL divergence `∑ (p log(p/q) - p + q)`. -/
+def unnormalizedKL (p q : ℕ → ℝ) (support : Finset ℕ) : ℝ :=
+  ∑ n ∈ support, (p n * Real.log (p n / q n) - p n + q n)
+
+/-- **Global Unnormalized Shape-Plus-Scale KL Decomposition Theorem**:
+`KL_unnorm(p ‖ q) = M(p) · KL_norm(p̂ ‖ q̂) + (M(p) log(M(p)/M(q)) - M(p) + M(q))`. -/
+theorem unnormalizedKL_shape_scale_decomposition
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n)
+    (hP : 0 < ∑ n ∈ support, p n) (hQ : 0 < ∑ n ∈ support, q n) :
+    unnormalizedKL p q support =
+      (∑ n ∈ support, p n) *
+        (∑ n ∈ support,
+          (p n / ∑ m ∈ support, p m) *
+            Real.log ((p n / ∑ m ∈ support, p m) / (q n / ∑ m ∈ support, q m))) +
+        ((∑ n ∈ support, p n) * Real.log ((∑ n ∈ support, p n) / (∑ n ∈ support, q n)) -
+          (∑ n ∈ support, p n) + (∑ n ∈ support, q n)) := by
+  set P := ∑ n ∈ support, p n
+  set Q := ∑ n ∈ support, q n
+  have hshape : P * (∑ n ∈ support, (p n / P) * Real.log ((p n / P) / (q n / Q))) =
+      (∑ n ∈ support, p n * Real.log (p n / q n)) - P * Real.log (P / Q) := by
+    rw [Finset.mul_sum]
+    have hterm : ∀ n ∈ support,
+        P * ((p n / P) * Real.log ((p n / P) / (q n / Q))) =
+          p n * Real.log (p n / q n) - p n * Real.log (P / Q) := by
+      intro n hn
+      have hpn := hp n hn
+      have hqn := hq n hn
+      rw [show (p n / P) / (q n / Q) = (p n / q n) / (P / Q) by field_simp [hP.ne', hQ.ne', hqn.ne']]
+      rw [Real.log_div (div_pos hpn hqn).ne' (div_pos hP hQ).ne']
+      field_simp [hP.ne']
+    rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← Finset.sum_mul]
+  rw [hshape]
+  unfold unnormalizedKL
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  ring
+
+theorem unnormalizedKL_nonneg
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n) :
+    0 ≤ unnormalizedKL p q support := by
+  refine Finset.sum_nonneg fun n hn => ?_
+  have hpn := hp n hn
+  have hqn := hq n hn
+  have hle := kl_term_le (p n) (q n) hpn hqn
+  linarith
+
+/-- Global Itakura--Saito spectral divergence `∑ (p/q - log(p/q) - 1)`. -/
+def itakuraSaitoDiv (p q : ℕ → ℝ) (support : Finset ℕ) : ℝ :=
+  ∑ n ∈ support, (p n / q n - Real.log (p n / q n) - 1)
+
+theorem itakuraSaitoDiv_nonneg
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n) :
+    0 ≤ itakuraSaitoDiv p q support := by
+  refine Finset.sum_nonneg fun n hn => ?_
+  have hlog := Real.log_le_sub_one_of_pos (div_pos (hp n hn) (hq n hn))
+  linarith
+
+theorem itakuraSaitoDiv_eq_zero_iff
+    (p q : ℕ → ℝ) (support : Finset ℕ)
+    (hp : ∀ n ∈ support, 0 < p n) (hq : ∀ n ∈ support, 0 < q n) :
+    itakuraSaitoDiv p q support = 0 ↔ ∀ n ∈ support, p n = q n := by
+  have hnn : ∀ n ∈ support, 0 ≤ p n / q n - Real.log (p n / q n) - 1 := fun n hn => by
+    linarith [Real.log_le_sub_one_of_pos (div_pos (hp n hn) (hq n hn))]
+  rw [itakuraSaitoDiv, Finset.sum_eq_zero_iff_of_nonneg hnn]
+  constructor
+  · intro h n hn
+    by_contra hne
+    have hdiv : p n / q n ≠ 1 := fun hd => hne (eq_of_div_eq_one hd)
+    have hlt := Real.log_lt_sub_one_of_pos (div_pos (hp n hn) (hq n hn)) hdiv
+    have hn0 := h n hn
+    linarith
+  · intro h n hn
+    rw [h n hn, div_self (hq n hn).ne', Real.log_one]
+    ring
+
+theorem itakuraSaitoDiv_scale_invariant
+    (p q : ℕ → ℝ) (support : Finset ℕ) (c : ℝ) (hc : c ≠ 0) :
+    itakuraSaitoDiv (fun n => c * p n) (fun n => c * q n) support =
+      itakuraSaitoDiv p q support := by
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [mul_div_mul_left _ _ hc]
+
+/-- Finite partial Dirichlet/zeta partition sum `∑_{n ∈ support} n^{-β}`. -/
+def partialZetaSum (support : Finset ℕ) (β : ℝ) : ℝ :=
+  ∑ n ∈ support, (n : ℝ) ^ (-β)
+
+theorem partialZetaSum_antitone_of_pos
+    (support : Finset ℕ) (hsupp : ∀ n ∈ support, 1 ≤ n)
+    {β₁ β₂ : ℝ} (hβ : β₁ ≤ β₂) :
+    partialZetaSum support β₂ ≤ partialZetaSum support β₁ := by
+  refine Finset.sum_le_sum fun n hn => ?_
+  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hsupp n hn
+  exact Real.rpow_le_rpow_of_exponent_le hn1 (neg_le_neg hβ)
+
+theorem partialZetaSum_le_card
+    (support : Finset ℕ) (hsupp : ∀ n ∈ support, 1 ≤ n)
+    {β : ℝ} (hβ : 0 ≤ β) :
+    partialZetaSum support β ≤ support.card := by
+  calc partialZetaSum support β ≤ partialZetaSum support 0 :=
+        partialZetaSum_antitone_of_pos support hsupp hβ
+    _ = support.card := by simp [partialZetaSum]
+
+end AnalyticDivergenceTheorems
 
 end InfoGeometry.Arithmetic.ProjectiveWeylGauge

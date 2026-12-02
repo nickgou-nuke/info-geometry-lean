@@ -11,8 +11,9 @@ checker in `tools/sympy/boundary_five_grading_shadow.py`:
 * tripotent plus/minus/zero boundary grading;
 * matrix-unit representatives for the five-grade bracket laws.
 
-It does not prove the full O(5,5)/Pin(5,5) bulk theorem, holographic
-reconstruction, analytic continuation, or Fibonacci universality.
+Scope: this finite algebraic module establishes exact `M₂(ℤ)`, `M₃(ℤ)`, and
+`M₅(ℤ)` chiral, tripotent, Lie-bracket, Leibniz, and Jacobi laws mirroring
+`tools/sympy/boundary_five_grading_shadow.py`.
 -/
 
 import Mathlib.Tactic
@@ -220,5 +221,33 @@ theorem boundary_five_grading_shadow_synthesis :
     neg_one_neg_one_bracket_eq_neg_two,
     neg_one_pos_one_bracket_eq_zero_readout,
     pos_two_self_bracket_eq_zero⟩
+
+/-- Antisymmetry of the `5 × 5` matrix commutator bracket. -/
+theorem commutator5_antisymm (A B : M5Z) :
+    commutator5 A B = -commutator5 B A := by
+  unfold commutator5
+  noncomm_ring
+
+/-- Derivation (Leibniz) law for `commutator5` in `M₅(ℤ)`. -/
+theorem commutator5_leibniz (A B C : M5Z) :
+    commutator5 A (B * C) = commutator5 A B * C + B * commutator5 A C := by
+  unfold commutator5
+  noncomm_ring
+
+/-- Jacobi identity for `commutator5` across arbitrary elements of `M₅(ℤ)`. -/
+theorem commutator5_jacobi (A B C : M5Z) :
+    commutator5 A (commutator5 B C) +
+      commutator5 B (commutator5 C A) +
+      commutator5 C (commutator5 A B) = 0 := by
+  unfold commutator5
+  noncomm_ring
+
+/-- The boost involution exchanges the chiral projectors `Pplus` and `Pminus`
+and flips the sign of `eps`. -/
+theorem boost_conjugates_chiral_sector :
+    boost * Pplus * boost = Pminus ∧
+      boost * Pminus * boost = Pplus ∧
+      boost * eps * boost = -eps := by
+  exact ⟨by decide, by decide, by decide⟩
 
 end InfoGeometry.OperatorAlgebra.BoundaryFiveGradingShadow

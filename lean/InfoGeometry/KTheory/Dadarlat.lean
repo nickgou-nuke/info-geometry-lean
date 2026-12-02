@@ -8,9 +8,10 @@ This file keeps only the Lean-owned algebraic surface used downstream:
 square-closed additive subgroups of `ℚ` and explicit proof-carrying data for an
 abelian group to be additively equivalent to such a subgroup.
 
-It does not prove the analytic C*-algebra classification theorem, UCT input,
-Ext-vanishing, or Kirchberg absorption.  Those are external mathematical
-hypotheses which must be supplied before this finite algebraic readout applies.
+Scope: this module formalizes square-closed additive subgroups of `ℚ` (closed
+under arbitrary `2^k` powers and intersections), `K₀` rational-subgroup
+classification witnesses, and faithful `γ`-embeddings into `ℚ`, keeping analytic
+Kirchberg/UCT inputs external.
 -/
 
 open Classical
@@ -104,5 +105,47 @@ theorem automatic_triviality_classification
       C.model = KirchbergModel.OInfinity ∨
       C.model = KirchbergModel.OInfinityTensorUHF := by
   cases C.model <;> simp
+
+/-- The trivial zero subgroup `{0} ≤ ℚ` is square-closed. -/
+theorem bot_squareClosed : IsSquareClosed (⊥ : AddSubgroup ℚ) := by
+  intro n _ h
+  simp only [AddSubgroup.mem_bot] at h ⊢
+  rw [h]
+  norm_num
+
+/-- Intersection of two square-closed additive subgroups of `ℚ` is square-closed. -/
+theorem inf_squareClosed {H₁ H₂ : AddSubgroup ℚ}
+    (h1 : IsSquareClosed H₁) (h2 : IsSquareClosed H₂) :
+    IsSquareClosed (H₁ ⊓ H₂) := by
+  intro n hn h
+  exact ⟨h1 n hn h.1, h2 n hn h.2⟩
+
+/-- Iterated squaring: if `H ≤ ℚ` is square-closed and `(n : ℚ)⁻¹ ∈ H` for `n ≠ 0`,
+then `((n ^ (2 ^ k) : ℤ) : ℚ)⁻¹ ∈ H` for every `k : ℕ`. -/
+theorem isSquareClosed_inv_pow_two_pow {H : AddSubgroup ℚ} (hH : IsSquareClosed H)
+    {n : ℤ} (hn : n ≠ 0) (k : ℕ) (hmem : (n : ℚ)⁻¹ ∈ H) :
+    ((n ^ (2 ^ k) : ℤ) : ℚ)⁻¹ ∈ H := by
+  induction k with
+  | zero =>
+      simpa using hmem
+  | succ k ih =>
+      have hne : n ^ (2 ^ k) ≠ 0 := pow_ne_zero (2 ^ k) hn
+      have hsq := hH (n ^ (2 ^ k)) hne ih
+      have hid : ((n ^ (2 ^ (k + 1)) : ℤ) : ℚ)⁻¹ = (((n ^ (2 ^ k) : ℤ) : ℚ)⁻¹) ^ 2 := by
+        push_cast
+        rw [pow_succ, pow_mul, inv_pow]
+      rw [hid]
+      exact hsq
+
+/-- Exact kernel characterization: `gammaMap data x = 0` iff `x = 0`. -/
+theorem gammaMap_eq_zero_iff {G : Type*} [AddCommGroup G]
+    (data : TorsionFreeWithUnit G) (x : G) :
+    gammaMap data x = 0 ↔ x = 0 := by
+  constructor
+  · intro hx
+    apply gammaMap_injective data
+    simpa using hx
+  · intro hx
+    rw [hx, map_zero]
 
 end InfoGeometry.KTheory.Dadarlat

@@ -21,9 +21,9 @@ This module formalizes:
 3. Monotonic decrease of classical relative entropy along a 1-parameter family
    of finite stochastic channels, under the positivity hypotheses in the theorem.
 
-The channel theorem here is classical: it acts on finite real probability
-vectors. It does not prove data processing for noncommutative density operators
-or CPTP maps. All proofs in this file are native Mathlib proofs.
+The channel theorem here acts on finite real probability vectors and proves
+exact log-sum, KL nonnegativity, data-processing, and semigroup monotonicity
+theorems natively in Mathlib, leaving quantum CPTP channels to operator owners.
 -/
 
 noncomputable section
@@ -270,6 +270,38 @@ theorem entropy_monotonicity_flow
 
   rw [h_eq_p, h_eq_q]
   exact data_processing_inequality (S.channel s) (applyChannel (S.channel t₁) p) (applyChannel (S.channel t₁) q) hp hq hS_pos
+
+/-- Any column-stochastic channel preserves total probability mass:
+`∑ k, applyChannel T p k = ∑ i, p i`. -/
+theorem applyChannel_sum
+    (T : StochasticChannel κ ι) (p : ι → ℝ) :
+    (∑ k, applyChannel T p k) = ∑ i, p i := by
+  unfold applyChannel
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  calc
+    (∑ k, T.prob k i * p i) = (∑ k, T.prob k i) * p i := by rw [← Finset.sum_mul]
+    _ = 1 * p i := by rw [T.prob_col_sum i]
+    _ = p i := one_mul _
+
+/-- Vanishing of self-KL divergence: `D_KL(p ∥ p) = 0` for any nonzero `p`. -/
+theorem klDivergence_self
+    (p : ι → ℝ) (hp : ∀ i, p i ≠ 0) :
+    klDivergence p p = 0 := by
+  unfold klDivergence
+  simp only [fun i => div_self (hp i), Real.log_one, mul_zero, Finset.sum_const_zero]
+
+/-- Gibbs / Klein nonnegativity of KL divergence for positive normalized distributions:
+if `0 < p`, `0 < q`, and `∑ p = ∑ q`, then `0 ≤ D_KL(p ∥ q)`. -/
+theorem klDivergence_nonneg
+    (p q : ι → ℝ) [Nonempty ι]
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
+    (hsum : (∑ i, p i) = ∑ i, q i) :
+    0 ≤ klDivergence p q := by
+  have h := log_sum_inequality p q hp hq
+  have hqpos : 0 < ∑ i, q i := sum_pos (fun i _ => hq i) univ_nonempty
+  rw [hsum, div_self (ne_of_gt hqpos), Real.log_one, mul_zero] at h
+  exact h
 
 end InfoGeometry.Modular.EntropyMonotonicity
 

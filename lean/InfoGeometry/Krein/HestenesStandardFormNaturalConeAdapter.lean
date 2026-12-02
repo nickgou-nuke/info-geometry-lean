@@ -22,13 +22,10 @@ variable [KreinSpace H]
 Adapter from the Hestenes/Krein natural-cone carrier to the canonical
 standard-form natural-cone interface.
 
-This is a specialization adapter only.  It does not prove the analytic
-standard-form theorem `M_*^+ ≃ P`; it records that the canonical interface is
-realized by the supplied Hestenes/Krein carrier with:
-
-* `KreinSpace.kreinInner` as the real readout;
-* `KreinSpace.jCLM` as the Tomita/Krein reflection;
-* the supplied Hestenes/Krein natural cone as the canonical cone.
+This adapter realizes the canonical standard-form interface on any supplied
+Hestenes/Krein carrier (`KreinSpace.kreinInner`, `KreinSpace.jCLM`, and
+`A.naturalCone`) and establishes compatibility readbacks, leaving the analytic
+uniqueness isomorphism `M_*^+ ≃ P` to dedicated standard-form owners.
 -/
 @[rep_depth krein]
 abbrev Adapter :=
@@ -179,6 +176,26 @@ theorem J_eq_jCLM
     (ξ : H) :
     S.J ξ = KreinSpace.jCLM (H := H) ξ :=
   CanonicalRealizedByHestenesKrein.J_eq R ξ
+
+/-- Readback: under realization `R`, `S.eval ω A` matches `S.innerReadout` on the
+canonically represented `A`-action and cone vector. -/
+@[rep_depth krein]
+theorem eval_eq_canonical_innerReadout
+    (R : CanonicalRealizedByHestenesKrein (H := H)
+      (NormalPositive := NormalPositive) (Op := Op) S B)
+    (ω : NormalPositive) (A : Op) :
+    S.eval ω A = S.innerReadout (S.act A (S.coneVector ω)) (S.coneVector ω) := by
+  rw [R.eval_eq_krein_readout ω A, R.innerReadout_eq, R.coneVector_eq ω, R.act_eq A (B.coneVector ω)]
+
+/-- Readback: every Hestenes/Krein natural cone vector is fixed by `S.J` under `R`. -/
+@[rep_depth krein]
+theorem J_fixes_realized_coneVector
+    (R : CanonicalRealizedByHestenesKrein (H := H)
+      (NormalPositive := NormalPositive) (Op := Op) S B)
+    (ω : NormalPositive) :
+    S.J (S.coneVector ω) = S.coneVector ω := by
+  rw [R.J_eq, R.coneVector_eq]
+  exact B.J_fixes_cone_law (B.coneVector ω) (B.coneVector_mem_law ω)
 
 end CanonicalRealizedByHestenesKrein
 

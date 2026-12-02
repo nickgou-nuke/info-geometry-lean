@@ -38,8 +38,8 @@ audited Kasparov roadmap:
      $F := \frac12 D_H$.
    - With the concrete choice $\eta=\Gamma$, the file proves
      $D_H^\times=-D_H$ and $F^\times=-F$, together with the square, oddness,
-     and finite matrix commutation laws. It does not prove an analytic
-     bounded transform of an unbounded regular self-adjoint operator.
+     and finite matrix commutation laws, leaving unbounded regular self-adjoint
+     operator theory and `KKO`-class analysis to separate analytic owners.
 
 The firewalls are intentional: no standard `KKO` class, regular
 self-adjointness theorem, group integration, topology, or Kasparov product is
@@ -341,5 +341,37 @@ theorem masterBoundedTransform_chiral_transitions :
     rw [smul_mul_assoc, mul_smul_comm]
     congr 1
     exact masterHodgeDirac_comp_projectorMinus
+
+/-- Algebraic spectral polynomial and resolvent identity for `masterBoundedTransform`:
+`(F - r I)(F + r I) = (3/4 - r^2) I`, yielding an explicit two-sided inverse whenever
+`r^2 ≠ 3/4`. -/
+theorem masterBoundedTransform_resolvent_identity (r : ℝ) :
+    (masterBoundedTransform - r • (1 : Mat32)) *
+        (masterBoundedTransform + r • (1 : Mat32)) =
+      ((3 / 4 : ℝ) - r ^ 2) • (1 : Mat32) := by
+  calc
+    (masterBoundedTransform - r • (1 : Mat32)) *
+        (masterBoundedTransform + r • (1 : Mat32))
+        = (masterBoundedTransform - r • (1 : Mat32)) * masterBoundedTransform +
+            (masterBoundedTransform - r • (1 : Mat32)) * (r • (1 : Mat32)) := mul_add _ _ _
+    _ = (masterBoundedTransform * masterBoundedTransform - (r • (1 : Mat32)) * masterBoundedTransform) +
+          (masterBoundedTransform * (r • (1 : Mat32)) - (r • (1 : Mat32)) * (r • (1 : Mat32))) := by
+          rw [sub_mul, sub_mul]
+    _ = ((3 / 4 : ℝ) • (1 : Mat32) - r • masterBoundedTransform) +
+          (r • masterBoundedTransform - (r ^ 2) • (1 : Mat32)) := by
+          rw [masterBoundedTransform_sq, smul_mul_assoc, one_mul, mul_smul_comm, mul_one,
+            smul_mul_assoc, one_mul, smul_smul, ← sq r]
+    _ = ((3 / 4 : ℝ) - r ^ 2) • (1 : Mat32) := by
+          rw [sub_smul]
+          abel
+
+/-- Explicit two-sided resolvent inverse of `masterBoundedTransform - r • 1` off `r^2 = 3/4`. -/
+theorem masterBoundedTransform_sub_smul_inv {r : ℝ} (hr : r ^ 2 ≠ (3 / 4 : ℝ)) :
+    (masterBoundedTransform - r • (1 : Mat32)) *
+        (((3 / 4 : ℝ) - r ^ 2)⁻¹ • (masterBoundedTransform + r • (1 : Mat32))) =
+      (1 : Mat32) := by
+  have hne : (3 / 4 : ℝ) - r ^ 2 ≠ 0 := sub_ne_zero.mpr hr.symm
+  rw [mul_smul_comm, masterBoundedTransform_resolvent_identity r, smul_smul,
+    inv_mul_cancel₀ hne, one_smul]
 
 end InfoGeometry.Canonical.RealSplitKreinHilbertizationBridge

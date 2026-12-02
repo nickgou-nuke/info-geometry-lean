@@ -18,9 +18,9 @@ It formalizes the metric-signature part of the prose:
 * the finite `D₄` / `Spin(4,4)` character shadow has eight even and eight odd
   half-spinor weights.
 
-It does not prove an eta-invariant theorem, an `E₈` representation theorem, or
-the uniqueness of spacetime signature.  Those claims require separate analytic
-and representation-theoretic owners.
+Scope: this module proves exact arithmetic count-level balance, index/dimension
+reconstruction identities, and finite `D₄` half-spinor weight counts for
+`(4,4) → (3,1)`, leaving analytic eta invariants to separate owners.
 -/
 
 namespace InfoGeometry.Clifford.Cl44SignatureResidue
@@ -151,5 +151,28 @@ theorem spin44_balanced_half_spinor_total_count :
     (Finset.univ.filter fun eps : Fin 4 → Bool => EvenMinus eps).card
       + (Finset.univ.filter fun eps : Fin 4 → Bool => OddMinus eps).card = 16 := by
   rw [spin44_even_half_spinor_weight_count, spin44_odd_half_spinor_weight_count]
+
+/-- Exact algebraic reconstruction of positive and negative signature counts
+from total dimension `total S` and signed index `index S`. -/
+theorem signature_count_reconstruction (S : SignatureCount) :
+    (total S : Int) + index S = 2 * Int.ofNat (signaturePositive S) ∧
+      (total S : Int) - index S = 2 * Int.ofNat (signatureNegative S) := by
+  unfold total index signaturePositive signatureNegative
+  constructor <;> simp <;> ring
+
+/-- Index additivity under orthogonal direct-sum signature composition. -/
+theorem signature_total_and_index_add (S₁ S₂ : SignatureCount) :
+    total (S₁.1 + S₂.1, S₁.2 + S₂.2) = total S₁ + total S₂ ∧
+      index (S₁.1 + S₂.1, S₁.2 + S₂.2) = index S₁ + index S₂ := by
+  unfold total index signaturePositive signatureNegative
+  constructor
+  · ring
+  · simp <;> ring
+
+/-- Exact index balance for the `(4,4) = (3,1) + (1,3)` splitting. -/
+theorem split44_to_lorentz31_index_balance :
+    index split44_to_lorentz31_residue + index split44_to_lorentz31_discarded =
+      index split44_to_lorentz31_ambient := by
+  rfl
 
 end InfoGeometry.Clifford.Cl44SignatureResidue

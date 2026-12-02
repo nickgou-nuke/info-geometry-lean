@@ -17,11 +17,9 @@ import InfoGeometry.Krein.DoubledSpace
 Records finite Hestenes--Krein readouts inspired by Erlangen/Langlands/Connes
 language.
 
-The file proves only the displayed owner-backed finite statements: preservation
-of the declared Hestenes null-cone predicate and a delegated `2 × 2` anomaly /
-Dikin readout.  It does not prove the Langlands correspondence, a zeta
-functional equation, an automorphic trace formula, or any Riemann-hypothesis
-consequence.
+The file proves the displayed owner-backed finite Hestenes null-cone invariance,
+`2 × 2` anomaly/Dikin readout, and `Re(β) > 1` bosonic Euler-product zeta
+equality, keeping global Langlands and RH outside this finite capstone.
 
 Zero axioms. Zero sorries. All mathematical content is delegated to owner files.
 -/
@@ -90,5 +88,35 @@ Recorded capstone obligation string for downstream owner work.
 -/
 def erlangen_langlands_capstone_obligation : String :=
   "Use ErlangenLanglandsConnesCapstone.trinity_capstone_unified for the owner-backed finite capstone; the zeta/Fredholm-style readout remains a Hestenes--Krein categorical-colimit owner obligation."
+
+/-- Multi-step invariance of the Hestenes null cone under arbitrary finite
+iterations of `o55VectorAction`. -/
+theorem erlangen_light_cone_invariant_iterate
+    (B : _root_.InfoGeometry.Krein.HestenesAffineO55ClosureBridge.Bridge (E := ℝ))
+    (v : DoubledSpace ℝ)
+    (hv : v ∈ HestenesNullCone B.duality.arithmetic.moebius.wilson.kmsPacket)
+    (k : ℕ) :
+    (B.o55VectorAction^[k]) v ∈
+      HestenesNullCone B.duality.arithmetic.moebius.wilson.kmsPacket := by
+  induction k generalizing v with
+  | zero => simpa using hv
+  | succ k ih =>
+      rw [Function.iterate_succ_apply]
+      exact ih (B.o55VectorAction v) (erlangen_light_cone_is_invariant B v hv)
+
+/-- Combined Euler-product / Hestenes null-cone theorem: on `Re(β) > 1`,
+`infiniteComplexBosonicEulerProduct β` coincides with `riemannZeta β` while the
+`O(5,5)` vector action preserves the finite null cone along all iterates. -/
+theorem erlangen_euler_product_and_cone_stability
+    (B : _root_.InfoGeometry.Krein.HestenesAffineO55ClosureBridge.Bridge (E := ℝ))
+    (v : DoubledSpace ℝ)
+    (hv : v ∈ HestenesNullCone B.duality.arithmetic.moebius.wilson.kmsPacket)
+    (k : ℕ) {β : ℂ} (hRe : 1 < β.re) :
+    InfoGeometry.Arithmetic.PrimeSuperalgebra.infiniteComplexBosonicEulerProduct β =
+        riemannZeta β ∧
+      (B.o55VectorAction^[k]) v ∈
+        HestenesNullCone B.duality.arithmetic.moebius.wilson.kmsPacket :=
+  ⟨langlands_lfunction_euler_product_eq_riemannZeta hRe,
+    erlangen_light_cone_invariant_iterate B v hv k⟩
 
 end InfoGeometry.Capstone.ErlangenLanglandsUnification

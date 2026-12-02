@@ -11,10 +11,9 @@ import Mathlib.Tactic.Ring
 
 Finite `2 × 2` Pauli-matrix owner for the matrix quantum-geometry notes.
 
-This file deliberately proves only the algebraic matrix facts that close in the
-Lean kernel.  It does not prove a continuum spacetime theory, diffeomorphism
-invariance, Einstein equations from density matrices, an entanglement/holonomy
-limit theorem, or a physical quantum-gravity model.
+This file formalizes the finite `2 × 2` Pauli, Minkowski determinant, Bloch
+density-matrix, and von Neumann precession algebraic identities that close in
+the Lean kernel, keeping continuum spacetime geometry and dynamics out of scope.
 
 It also records a sign correction: the map
 `i ↦ Complex.I • σ₁`, `j ↦ Complex.I • σ₂`, `k ↦ Complex.I • σ₃`
@@ -264,6 +263,36 @@ theorem vonNeumannRHS_eq_bloch_precession (ω1 ω2 ω3 n1 n2 n3 : ℂ) :
     <;> ring_nf
     <;> rw [complex_I_sq]
     <;> ring_nf
+
+/-- Unit trace law for the Bloch density matrix: `Tr(ρ(n)) = 1`. -/
+theorem densityMatrix_trace (n1 n2 n3 : ℂ) :
+    (densityMatrix n1 n2 n3).trace = 1 := by
+  simp [densityMatrix, Matrix.trace, Fin.sum_univ_two]
+  ring
+
+/-- Tracelessness of the Pauli Hamiltonian: `Tr(H) = 0`. -/
+theorem pauliHamiltonian_trace (ω1 ω2 ω3 : ℂ) :
+    (pauliHamiltonian ω1 ω2 ω3).trace = 0 := by
+  simp [pauliHamiltonian, Matrix.trace, Fin.sum_univ_two]
+  ring
+
+/-- Exact trace preservation of the finite von Neumann commutator flow: `Tr(-i[H, ρ]) = 0`. -/
+theorem vonNeumannRHS_trace (ω1 ω2 ω3 n1 n2 n3 : ℂ) :
+    (vonNeumannRHS ω1 ω2 ω3 n1 n2 n3).trace = 0 := by
+  unfold vonNeumannRHS
+  rw [Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_mul_comm, sub_self, smul_zero]
+
+/-- Orthogonality of Bloch precession velocity `(ω × n)` to both `n` and `ω`
+(infinitesimal conservation of Bloch radius `|n|²`). -/
+theorem blochCross_orthogonal (ω1 ω2 ω3 n1 n2 n3 : ℂ) :
+    (n1 * blochCross1 ω1 ω2 ω3 n1 n2 n3 +
+      n2 * blochCross2 ω1 ω2 ω3 n1 n2 n3 +
+      n3 * blochCross3 ω1 ω2 ω3 n1 n2 n3 = 0) ∧
+    (ω1 * blochCross1 ω1 ω2 ω3 n1 n2 n3 +
+      ω2 * blochCross2 ω1 ω2 ω3 n1 n2 n3 +
+      ω3 * blochCross3 ω1 ω2 ω3 n1 n2 n3 = 0) := by
+  unfold blochCross1 blochCross2 blochCross3
+  constructor <;> ring
 
 end
 

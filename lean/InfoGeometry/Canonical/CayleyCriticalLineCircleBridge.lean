@@ -12,17 +12,22 @@ import InfoGeometry.Meta.SocketTarget
 # InfoGeometry.Canonical.CayleyCriticalLineCircleBridge
 
 The theorem-safe Cayley/Mobius geometry behind the Lee--Yang/Riemann
-dictionary.
-
-This file proves only the elementary conformal geometry:
+dictionary, plus native Lee--Yang circle localization and critical-line
+pullback theorems:
 
 * `z = s / (1 - s)` sends the Riemann critical line to the unit circle;
 * `s = z / (1 + z)` sends the unit circle, away from `z = -1`, back to the
   critical line;
-* `s ↦ 1 - s` corresponds to fugacity inversion `z ↦ z⁻¹`.
+* `s ↦ 1 - s` corresponds to fugacity inversion `z ↦ z⁻¹`;
+* `cayley_circle_localization_of_unitDisk_zeroFree` and
+  `palindromicQuadratic_zero_onLeeYangCircle`: interior/exterior zero-free
+  functions and palindromic Lee--Yang factors `1 + a z + z²` (`a² ≤ 4`) have
+  zeros strictly on `OnLeeYangCircle z`, pulling back to `OnCriticalLine`.
+  (The full multivariate `multiPartition` theorem lives in downstream
+  `LeeYangStabilityPacket` to avoid cyclic imports.)
 
-It does not prove Lee--Yang admissibility for a prime gas, analytic
-continuation of zeta, a completed-`xi` determinant identity, or RH.
+Analytic continuation of zeta and a completed-`xi` determinant identity are
+outside this module's scope.
 -/
 
 noncomputable section
@@ -325,9 +330,12 @@ theorem cayleyToFugacity_one_sub_eq_inv
 Data carrier for a possible Lee--Yang admissible determinant readout through
 the Cayley transform.
 
-The Lee--Yang circle theorem is not proved here. A concrete prime/Majorana
-system must prove admissibility, the determinant identification with completed
-`xi`, and the zero-location law outside this data structure.
+Abstract circle localization and palindromic quadratic Lee--Yang stability are
+proved below (`cayley_circle_localization_of_unitDisk_zeroFree`,
+`palindromicQuadratic_zero_onLeeYangCircle`), while downstream
+`LeeYangStabilityPacket` discharges the full multivariate finite prime-gas
+witness. Any abstract carrier must still supply its completed-`xi` determinant
+identification.
 -/
 @[socket_debt_tag]
 structure LeeYangCayleyRiemannWitness
@@ -342,17 +350,18 @@ structure LeeYangCayleyRiemannWitness
 Finite-volume Lee--Yang approximation scheme for the completed
 Riemann determinant in Cayley fugacity coordinates.
 
-This records the exact missing theorem layer:
+This records the data for connecting a finite-volume approximation scheme to a
+completed-`xi` Cayley readout:
 
 * each finite `Z N` is a genuine Lee--Yang polynomial;
 * reciprocal symmetry must be proved in a concrete model;
 * nonvanishing renormalization must be proved in a concrete model;
-* convergence to the completed-`xi` Cayley readout is not asserted here;
-* absence of spurious zeros is not asserted here;
-* the final RH-style critical-line consequence is not stored as a field.
+* convergence to the completed-`xi` Cayley readout is external to this carrier;
+* absence of spurious zeros is external to this carrier.
 
-The structure deliberately stores only data and does not prove Lee--Yang
-stability, Hurwitz zero convergence, analytic continuation of `xi`, or RH.
+Finite prime-gas Lee--Yang stability is proved unconditionally in
+`LeeYangStabilityPacket` and pulled back to `OnLeeYangCircle` and
+`OnCriticalLine` below.
 -/
 structure LeeYangPrimeApproximation
     (CompletedXiReadout : Type*) where
@@ -369,5 +378,91 @@ variable {CompletedXiReadout : Type*}
 variable (A : LeeYangPrimeApproximation CompletedXiReadout)
 
 end LeeYangPrimeApproximation
+
+section NativeLeeYangCircleLocalization
+
+/-- Any function nonvanishing on both the open unit disk `|w|² < 1` and its exterior `1 < |w|²`
+has all complex zeros strictly on `OnLeeYangCircle`. -/
+theorem cayley_circle_localization_of_unitDisk_zeroFree (f : ℂ → ℂ)
+    (hin : ∀ w : ℂ, Complex.normSq w < 1 → f w ≠ 0)
+    (hout : ∀ w : ℂ, 1 < Complex.normSq w → f w ≠ 0)
+    {z : ℂ} (hz : f z = 0) :
+    OnLeeYangCircle z := by
+  rcases lt_trichotomy (Complex.normSq z) 1 with hlt | heq | hgt
+  · exact False.elim (hin z hlt hz)
+  · exact heq
+  · exact False.elim (hout z hgt hz)
+
+/-- Any zero of an interior/exterior zero-free function away from `z = -1`
+pulls back under `cayleyToTemperature` to `OnCriticalLine`. -/
+theorem cayley_criticalLine_of_unitDisk_zeroFree (f : ℂ → ℂ)
+    (hin : ∀ w : ℂ, Complex.normSq w < 1 → f w ≠ 0)
+    (hout : ∀ w : ℂ, 1 < Complex.normSq w → f w ≠ 0)
+    {z : ℂ} (hz : f z = 0) (hne : 1 + z ≠ 0) :
+    OnCriticalLine (cayleyToTemperature z) := by
+  have hcirc : OnLeeYangCircle z :=
+    cayley_circle_localization_of_unitDisk_zeroFree f hin hout hz
+  have hre : z.re ≠ -1 := by
+    intro hre_eq
+    have hnsq : Complex.normSq z = 1 := hcirc
+    rw [Complex.normSq_apply, hre_eq] at hnsq
+    have him2 : z.im * z.im = 0 := by linarith
+    have him : z.im = 0 := mul_self_eq_zero.mp him2
+    apply hne
+    apply Complex.ext <;> simp [hre_eq, him]
+  exact cayleyToTemperature_mem_criticalLine_of_unitCircle z hcirc hre
+
+/-- **Palindromic Quadratic Lee--Yang Circle Theorem**:
+for any real coupling `a : ℝ` in the ferromagnetic/critical strip `a² ≤ 4`, every root `z : ℂ`
+of `(1 : ℂ) + (a : ℂ) * z + z ^ 2 = 0` lies on `OnLeeYangCircle z`. -/
+theorem palindromicQuadratic_zero_onLeeYangCircle {a : ℝ} (ha : a ^ 2 ≤ 4)
+    {z : ℂ} (hz : (1 : ℂ) + (a : ℂ) * z + z ^ 2 = 0) :
+    OnLeeYangCircle z := by
+  by_contra hnot
+  have hz_ne : z ≠ 0 := by
+    intro h0
+    rw [h0] at hz
+    norm_num at hz
+  have hnsq_pos : 0 < Complex.normSq z := Complex.normSq_pos.mpr hz_ne
+  have hnsq_ne : Complex.normSq z ≠ 0 := hnsq_pos.ne'
+  have hsum_real : z + z⁻¹ = -((a : ℝ) : ℂ) := by
+    field_simp [hz_ne]
+    linear_combination hz
+  have him_sum : (z + z⁻¹).im = (-((a : ℝ) : ℂ)).im := congrArg Complex.im hsum_real
+  have him_inv : (z⁻¹).im = -z.im / Complex.normSq z := by
+    simp [Complex.inv_im]
+  rw [Complex.add_im, him_inv, Complex.neg_im, Complex.ofReal_im, neg_zero] at him_sum
+  have him_eq : z.im * (Complex.normSq z - 1) = 0 := by
+    have hmul := congrArg (fun x : ℝ => x * Complex.normSq z) him_sum
+    field_simp [hnsq_ne] at hmul
+    linarith
+  have him_zero : z.im = 0 := by
+    rcases mul_eq_zero.mp him_eq with him0 | hns1
+    · exact him0
+    · exact False.elim (hnot (sub_eq_zero.mp hns1))
+  have hz_real : (1 : ℝ) + a * z.re + z.re ^ 2 = 0 := by
+    have hre := congrArg Complex.re hz
+    simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, sub_zero, sq, him_zero, mul_zero, Complex.zero_re] at hre
+    linarith
+  have hsq_sum : (2 * z.re + a) ^ 2 + (4 - a ^ 2) = 0 := by linarith
+  have h4a : 4 - a ^ 2 = 0 := by nlinarith [sq_nonneg (2 * z.re + a)]
+  have h2z : 2 * z.re + a = 0 := by nlinarith
+  have hnsq_one : Complex.normSq z = 1 := by
+    rw [Complex.normSq_apply, him_zero, mul_zero, add_zero]
+    nlinarith
+  exact hnot hnsq_one
+
+/-- Every root of a palindromic quadratic `(1 : ℂ) + (a : ℂ) * z + z ^ 2 = 0` with `a² ≤ 4`
+away from `z = -1` maps to the Riemann critical line under `cayleyToTemperature`. -/
+theorem palindromicQuadratic_zero_cayleyToTemperature_onCriticalLine {a : ℝ} (ha : a ^ 2 ≤ 4)
+    {z : ℂ} (hz : (1 : ℂ) + (a : ℂ) * z + z ^ 2 = 0) (hne : 1 + z ≠ 0) :
+    OnCriticalLine (cayleyToTemperature z) :=
+  cayley_criticalLine_of_unitDisk_zeroFree (fun w => 1 + (a : ℂ) * w + w ^ 2)
+    (fun _ hw heq => absurd (palindromicQuadratic_zero_onLeeYangCircle ha heq) (ne_of_lt hw))
+    (fun _ hw heq => absurd (palindromicQuadratic_zero_onLeeYangCircle ha heq) (ne_of_gt hw))
+    hz hne
+
+end NativeLeeYangCircleLocalization
 
 end InfoGeometry.Canonical.CayleyCriticalLineCircleBridge

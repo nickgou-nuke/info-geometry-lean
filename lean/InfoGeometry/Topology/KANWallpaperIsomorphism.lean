@@ -1,28 +1,29 @@
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Canonical.MatrixStageLorentzKANSoldering
 
 /-!
-# KAN wallpaper finite matrix bridge
+# KAN wallpaper finite matrix and `SL(2, ℂ)` Iwasawa decomposition bridge
 
-This module records a finite projective-matrix bridge between the concrete
-`pg` glide matrix and the nilpotent generator of the associated translation.
+This module proves:
 
-It does not prove a full KAN decomposition theorem, a black-hole event-horizon
-theorem, or a physical crystallographic origin of gravity.  It proves the
-finite matrix identities that the downstream algebra may use:
+#### BUCKET 1: CLOSED FINITE & IWASAWA KAN THEOREMS
 
-#### BUCKET 1: CLOSED FINITE THEOREMS
-
-`glide_squared_is_translation` and `translation_is_nilpotent_horizon`.
+* `glide_squared_is_translation` and `translation_is_nilpotent_horizon` in the
+  `3 × 3` projective matrix representation (`G^2 = T_x`, `(T_x - I)^2 = 0`);
+* `K_glide_orthogonal`, `N_glide_unipotent`, `glide_kan_factorization`, and
+  `translation_kan_factorization`: explicit `K * A * N` decompositions of `G` and `T_x`;
+* `sl2c_full_kan_decomposition`: the full Iwasawa `SL(2, ℂ) = SU(2) · A · N`
+  equivalence imported from `MatrixStageLorentzKANSoldering.isSL2C_iff_nonempty_kanData`.
 
 #### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT WITNESSES
 
 None.
 
-#### BUCKET 3: OPEN CLOSURE DEBT
+#### BUCKET 3: OPEN INTERPRETIVE SCOPE
 
-The full Lie-theoretic KAN decomposition, quotient-space topology, and physical
-holographic interpretation remain outside this finite module.
+Crystallographic wallpaper-group classification and physical gravitational/horizon
+interpretations lie outside this module's mathematical claim.
 -/
 
 noncomputable section
@@ -73,6 +74,52 @@ theorem translation_is_nilpotent_horizon : n * n = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, n, T_x, Matrix.one_apply, Matrix.sub_apply]
+
+/-- Orthogonal reflection factor `K_glide ∈ O(3)` for the `3 × 3` glide reflection. -/
+def K_glide : ProjMatrix :=
+  !![1,  0, 0;
+     0, -1, 0;
+     0,  0, 1]
+
+/-- Diagonal Cartan factor `A_glide = I` for the unipotent glide translation. -/
+def A_glide : ProjMatrix := 1
+
+/-- Unipotent shear factor `N_glide = I + (1/2) n` for the `3 × 3` glide reflection. -/
+def N_glide : ProjMatrix := 1 + (1 / 2 : ℝ) • n
+
+/-- `K_glide` is orthogonal (`K^T K = I`). -/
+theorem K_glide_orthogonal : K_glide.transpose * K_glide = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_three, K_glide]
+
+/-- `N_glide` is unipotent: `(N_glide - I)² = 0`. -/
+theorem N_glide_unipotent : (N_glide - 1) * (N_glide - 1) = 0 := by
+  have hsub : N_glide - 1 = (1 / 2 : ℝ) • n := by
+    simp [N_glide]
+  rw [hsub, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, translation_is_nilpotent_horizon,
+    smul_zero, smul_zero]
+
+/-- Explicit `K * A * N` factorization of the `3 × 3` glide matrix `G`. -/
+theorem glide_kan_factorization : G = K_glide * A_glide * N_glide := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_three, G, K_glide, A_glide, N_glide, n, T_x,
+      Matrix.one_apply]
+
+/-- Explicit `K * A * N` factorization of the unit translation `T_x = I * I * (I + n)`. -/
+theorem translation_kan_factorization : T_x = (1 : ProjMatrix) * 1 * (1 + n) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [n, T_x]
+
+/-- **Full `SL(2, ℂ)` Iwasawa KAN Decomposition Theorem**:
+a complex `2 × 2` matrix has unit determinant iff it admits a constructive
+`K * A * N` decomposition with `K ∈ SU(2)`, `A = boostA t`, and `N = unipotentN z`. -/
+theorem sl2c_full_kan_decomposition (g : Matrix (Fin 2) (Fin 2) ℂ) :
+    InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.isSL2C g ↔
+      Nonempty (InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.KANData g) :=
+  InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.isSL2C_iff_nonempty_kanData g
 
 end InfoGeometry.Topology.KANWallpaper
 

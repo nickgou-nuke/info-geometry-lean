@@ -87,7 +87,7 @@ theorem levyLeblondBlock_scalar_square
         (S * S - (2 * mass) • T) := by
   rw [levyLeblondBlock_square]
   simp only [two_mul, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
-    add_smul, hST.eq, sub_self, mul_zero]
+    add_smul, smul_add, hST.eq, sub_self, mul_zero]
 
 end ScalarMass
 
@@ -102,7 +102,7 @@ theorem opposite_scalar_mass_product (A : Matrix n n ℝ) (mass : ℝ) :
         (A + mass • (1 : Matrix n n ℝ)) =
       A * A - mass ^ 2 • (1 : Matrix n n ℝ) := by
   simp only [sub_mul, mul_add, mul_smul_comm, smul_mul_assoc,
-    mul_one, one_mul, smul_smul, pow_two]
+    mul_one, one_mul, smul_sub, smul_smul, pow_two]
   abel
 
 /-- Squaring a single massive factor retains a term linear in the original
@@ -112,7 +112,7 @@ theorem scalar_mass_shift_square (A : Matrix n n ℝ) (mass : ℝ) :
         (A - mass • (1 : Matrix n n ℝ)) =
       A * A - (2 * mass) • A + mass ^ 2 • (1 : Matrix n n ℝ) := by
   simp only [sub_mul, mul_sub, mul_smul_comm, smul_mul_assoc,
-    mul_one, one_mul, smul_smul, pow_two, two_mul, add_smul]
+    mul_one, one_mul, smul_sub, smul_smul, pow_two, two_mul, add_smul]
   abel
 
 end RealScalarFactorization

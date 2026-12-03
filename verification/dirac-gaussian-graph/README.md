@@ -14,7 +14,9 @@ The contract retains `pending_kernel_acceptance` until those checks finish.
 | First current native source-closure attempt | Failed in unchanged `Cl3ComplexMatrixProduct`, before any new owner; no compiler diagnostic was emitted |
 | Current single-thread native continuation | Queued behind the shared build lock |
 | Installed Git pre-commit gate | Attempted through `git commit`; the Python gate process was killed by the environment, and no commit was created |
-| Dedicated GitHub Actions verification | Configured for a fresh remote run; no success claimed before its result |
+| First dedicated GitHub Actions verification | Seven unchanged dependencies compiled freshly; three scalar proof failures in the Dirac owner; axiom audit not reached |
+| First remote staged-hook replay | Failed before invoking hook because the disposable clone lacked the comparison base |
+| First CI repair | Three scalar distributivity rewrites and explicit replay-ref fetch reviewed; fresh execution pending |
 | Current whole-repository build / push gate | Not certified |
 
 The numeric return code from the first Lean child was not exposed by the
@@ -65,6 +67,14 @@ it is not a native compilation of all of `All.lean`.
 
 The YAML, shell syntax and four embedded Python blocks were checked locally.
 Those syntax checks are not a successful execution of the workflow.
+
+The first remote run is recorded in `ci-first-run.json`. It established that
+the seven unchanged Dirac dependencies compile in a fresh pinned environment.
+It also disproved the earlier source-review assumption that the disposable
+clone automatically retains the shallow comparison-base object. The repair
+fetches and validates both refs explicitly. If the main native step fails,
+sequential Gaussian and Graph diagnostic builds now expose remaining errors;
+those probes cannot change the failing main result and are not axiom audits.
 
 ## Prior artifacts prepared for a local continuation
 

@@ -120,6 +120,37 @@
         "No whole-All native build.",
         "Intentionally rejects an empty changed-Lean delta."
       ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean",
+      "author": "fmd_math_audit",
+      "reviewer": "fmd_literature_audit",
+      "verdict": "PASS_FOR_FRESH_CI",
+      "review_type": "independent source/semantic review of first CI repair; no reviewer execution",
+      "reviewed_current_sha256": "f58dd8c3eaea6c57fa6dcfbe74253e222b9787b72c7c6adb553845fa9811f3d9",
+      "findings": [
+        "Adds only smul_add to scalar block specialization and smul_sub to both scalar factorization proofs, matching observed Lean goals.",
+        "No change to theorem statements, hypotheses, imports, or linter settings."
+      ],
+      "scope_boundaries": [
+        "Compiler and hook acceptance remain pending actual execution."
+      ]
+    },
+    {
+      "artifact": ".github/workflows/dirac-gaussian-graph.yml",
+      "author": "root",
+      "reviewer": "fmd_literature_audit",
+      "verdict": "PASS_FOR_FRESH_CI",
+      "review_type": "independent source/semantic review of first CI repair; no reviewer execution",
+      "reviewed_current_sha256": "09a0da4e8883aa537b94a76901f7053c15d4a6039ce676254945466a7a8474a2",
+      "findings": [
+        "Explicitly fetches and checks both source and base refs in the disposable replay clone; fixes observed missing-base failure.",
+        "Failure-only Gaussian and Graph probes are sequential and preserve main job failure; no axiom acceptance inferred from diagnostic probes.",
+        "No proof gate, warning policy, axiom audit, or credential protection is weakened."
+      ],
+      "scope_boundaries": [
+        "Compiler and hook acceptance remain pending actual execution."
+      ]
     }
   ],
   "kernel_acceptance": "separate, pending"

@@ -48,9 +48,11 @@
     "run_id": 47150397384,
     "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47150397384",
     "job_id": 144409930834,
-    "last_observed_status": "queued",
-    "observation_utc": "2026-12-03 16:37:04 UTC",
-    "verified_source_commit": "94a1739ecf868dea6d131bf719635dce9d3f3290"
+    "last_observed_status": "completed",
+    "observation_utc": "2026-12-03 17:01:29 UTC",
+    "verified_source_commit": "94a1739ecf868dea6d131bf719635dce9d3f3290",
+    "conclusion": "failure",
+    "details": "ci-first-run.json"
   },
   "parallel_draft": {
     "pr": 495,
@@ -59,5 +61,12 @@
     "comparison": "Pinned source reviewed; complementary free real8 spectral/analytic content, axial squeeze overlap; no integration or kernel acceptance inferred."
   },
   "local_git_commit_created": false,
-  "note": "The first publication used the exact staged tree through the GitHub connector to enable independent CI. It is an explicitly unaccepted draft. Later documentation-only changes do not claim new Lean acceptance."
+  "note": "The first publication used the exact staged tree through the GitHub connector to enable independent CI. It is an explicitly unaccepted draft. Later documentation-only changes do not claim new Lean acceptance.",
+  "documentation_followup": {
+    "head_sha": "8117f51154a3fb7c4001326d0818f50d284151ce",
+    "tree_sha": "1035e175265db6f8bc3cbe1fe7d1566bacd0eb7a",
+    "staged_tree_exact_match": true,
+    "proof_auditor_and_workflow_unchanged": true
+  },
+  "repair": "Three scalar proof rewrites and explicit replay-base fetch independently source-reviewed; native execution pending."
 }

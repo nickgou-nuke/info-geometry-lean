@@ -1,0 +1,40 @@
+{
+  "run_id": 47150397384,
+  "job_id": 144409930834,
+  "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47150397384",
+  "source_sha": "94a1739ecf868dea6d131bf719635dce9d3f3290",
+  "conclusion": "failure",
+  "source_pins_and_targeted_native_cache": "PASS",
+  "unchanged_dependencies_fresh_compilation": "PASS",
+  "unchanged_dependencies": [
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching",
+    "InfoGeometry.Canonical.MajoranaPfaffian4",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel",
+    "InfoGeometry.Canonical.RealDiracLinearLift"
+  ],
+  "first_failed_owner": "InfoGeometry.Canonical.DiracFactorizationContracts",
+  "compiler_return_code": 1,
+  "native_findings": [
+    "levyLeblondBlock_scalar_square: distribute scalar multiplication over T + T.",
+    "opposite_scalar_mass_product: distribute scalar multiplication over subtraction before combining nested scalar products.",
+    "scalar_mass_shift_square: same missing scalar subtraction rewrite.",
+    "Two unused smul_smul arguments are errors under the owner warning policy."
+  ],
+  "unreached_owners": [
+    "InfoGeometry.Geometry.RealGaussianSqueeze",
+    "InfoGeometry.OperatorAlgebra.RealGraphNormalization"
+  ],
+  "axiom_audit": "not reached",
+  "staged_replay": "failed before hook invocation: disposable clone lacked base commit",
+  "review_correction": "Prior source-review inference that cloning retained the comparison base was disproved by this execution; explicit fetch and SHA checks added.",
+  "artifact": {
+    "id": 15749727231,
+    "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47150397384/artifacts/15749727231",
+    "zip_sha256": "977bfca7441c79b176a3386b6d6200b11bb633f189ac8071ed22f5abb5050044"
+  },
+  "decoded_job_log_sha256": "10d97b5762f5e656c89c3916e2e43b77c65f14a70cfba94ba42451a0405de2c3",
+  "repair_status": "source reviewed; fresh native and staged-hook execution pending"
+}

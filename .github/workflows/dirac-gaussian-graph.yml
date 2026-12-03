@@ -199,6 +199,7 @@ jobs:
           fi
 
       - name: Compile all selected owners and audit their declarations
+        id: native
         shell: bash
         run: |
           set -euo pipefail
@@ -213,6 +214,29 @@ jobs:
             2>&1 | tee verification/native-check.log
           python3 project/tools/quality/operator_geometry_dependency_order.py \
             verification/native/declaration-audit.jsonl verification/native/dependency-order.json
+
+      - name: Collect remaining owner diagnostics after a native failure
+        if: failure() && steps.native.outcome == 'failure'
+        shell: bash
+        run: |
+          set -euo pipefail
+          diagnostic_failure=0
+          for diagnostic_owner in \
+            InfoGeometry.Geometry.RealGaussianSqueeze \
+            InfoGeometry.OperatorAlgebra.RealGraphNormalization
+          do
+            if python3 project/tools/quality/check_operator_geometry.py \
+              --repo project --mathlib pinned-mathlib \
+              --work-dir "verification/diagnostics/$diagnostic_owner" \
+              --owner "$diagnostic_owner" --owner-warnings-as-errors --lean-threads 1 \
+              2>&1 | tee "verification/diagnostics-$diagnostic_owner.log"
+            then
+              :
+            else
+              diagnostic_failure=1
+            fi
+          done
+          exit "$diagnostic_failure"
 
       - name: Replay the actual staged hook on the complete base to head delta
         if: always() && steps.source.outcome == 'success'
@@ -229,6 +253,11 @@ jobs:
               return subprocess.check_output(['git', *args], cwd=replay, text=True).strip()
           subprocess.run(['git', 'clone', '--no-hardlinks', '--no-checkout',
                           str(root / 'project'), str(replay)], check=True)
+          for rev, ref in ((head, 'source'), (base, 'base')):
+              git('fetch', '--no-tags', '--depth=1', 'origin',
+                  'refs/ci/' + ref + ':refs/ci/' + ref)
+              if git('rev-parse', 'refs/ci/' + ref) != rev:
+                  raise RuntimeError('Replay fetch did not preserve the requested commit')
           git('config', 'core.autocrlf', 'false')
           git('config', 'core.quotePath', 'false')
           git('config', 'diff.renames', 'false')
@@ -304,3 +333,7 @@ jobs:
             verification/native/*.jsonl
             verification/native/*.txt
             verification/native/lean
+            verification/diagnostics/**/*.log
+            verification/diagnostics/**/*.json
+            verification/diagnostics/**/*.txt
+            verification/diagnostics/**/lean

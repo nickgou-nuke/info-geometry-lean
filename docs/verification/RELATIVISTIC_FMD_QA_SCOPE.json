@@ -154,16 +154,17 @@
     "InfoGeometry.QuantumContext.MassAsCommutantCoupling": "lean/InfoGeometry/QuantumContext/MassAsCommutantCoupling.lean"
   },
   "source_review": {
-    "baseline_local_head": "243dc5a25df87188d9a0e1936aebe97b3861d183",
-    "baseline_local_tree": "4e5884a21ebe33c26e455a032ec60c0a22a5d041",
+    "baseline_local_head": "a1b7110156a4736362aa56dedc621c8ed47ab668",
+    "baseline_local_tree": "84f94e20da5fda17b97a7e76d691a23435b9a637",
+    "candidate_integration_sha256_verified": "95fda7d5e2d68f231834edbf79f86969a97f795dc1201a67fb2ee06b27a61183",
     "contract_unchanged_from_previous_review": true,
     "native_disposition_at_binding": "PENDING",
-    "previous_complete_review_receipt_sha256": "eca32221d32aa5c4bbfa5cf5c05ad4c255fb3ad9bde3a7cdff55459dd62d04fc",
-    "receipt_sha256": "54c15c1466b05898c596818a7c8ee780f92b2ecc56c1807ee7b5462432bf3ffc",
+    "previous_complete_review_receipt_sha256": "54c15c1466b05898c596818a7c8ee780f92b2ecc56c1807ee7b5462432bf3ffc",
+    "receipt_sha256": "69218ceeab71726f0bb59c38904acf40e50d4a9bc7882162d57cd2f17f879a38",
     "reviewed_contract_sha256": "7c791867c2f861e6a5282d748099761ff873e38ff838651be4046bb64b94789c",
     "reviewer_agent": "/root/paper_audit/qa_runner_review",
     "reviewer_role": "Independent A-A source/API reviewer; no Lean owner authorship.",
-    "source_snapshot_kind": "Reviewed one-line worktree API-name repair plus four byte-identical previously reviewed owners.",
+    "source_snapshot_kind": "Byte-identical integration of independently reviewed Bridge candidate, with four other owners and contract unchanged. Integration condition independently verified by /root/paper_audit.",
     "status": "PASS"
   },
   "source_sha256": {
@@ -185,7 +186,7 @@
     "InfoGeometry.OperatorAlgebra.KreinIsotropicCone": "375912c2aff80d00e75db6f9ce7b2bfc12c9bc28a4c392ba226e834463cbc512",
     "InfoGeometry.OperatorAlgebra.TomitaCartanSplit": "9c832929e919f3793d8886fca7b3725539204b6333a36d564f3e5d7c3f99a0dd",
     "InfoGeometry.Physics.AxialGaussianWidth": "c482873a56488df446353ee45b641571237b6bbb74142e677acaaaafa9dd8501",
-    "InfoGeometry.Physics.RealDiracGaussianMatrixElements": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements": "95fda7d5e2d68f231834edbf79f86969a97f795dc1201a67fb2ee06b27a61183",
     "InfoGeometry.Physics.RealDiracHamiltonian": "8287dd6f2670ec9b0420b626701d9e3439e1231cadc9076cad341556fca7d0d3",
     "InfoGeometry.QuantumContext.MassAsCommutantCoupling": "0687752dd9549bba8752b9e05965be52e46362916eab155e6b2edff28b43552b"
   },

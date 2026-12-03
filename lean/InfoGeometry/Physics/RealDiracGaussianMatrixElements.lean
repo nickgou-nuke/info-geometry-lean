@@ -80,8 +80,7 @@ theorem packet_pairing_pointwise (a b r t : Position) (u v : Spinor)
           kineticPairing i u v) +
       (m * c ^ 2) * (productEnvelope a r x * productEnvelope b t x) * massPairing u v := by
   simp only [diracAction_packet, packet, dotProduct_add, dotProduct_sum,
-    smul_dotProduct, dotProduct_smul, smul_eq_mul, kineticPairing, massPairing,
-    Finset.mul_sum]
+    smul_dotProduct, dotProduct_smul, smul_eq_mul, kineticPairing, massPairing]
   congr 1
   · apply Finset.sum_congr rfl
     intro i _
@@ -183,7 +182,9 @@ theorem mixed_matrixElement_negative (u : Spinor) (hu : u ≠ 0) :
     (fun _ => by norm_num) (fun _ => by norm_num)]
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, one_mul, sub_zero, zero_mul, one_pow, mul_one,
-    zero_sub, zero_div, mul_zero, add_zero, kineticPairing_rotated]
+    zero_sub, zero_div, add_zero, kineticPairing_rotated]
+  have hzero : Matrix.vecHead (Matrix.vecTail ![(0 : ℝ), 0]) = 0 := rfl
+  rw [hzero, zero_div, zero_mul, add_zero]
   have hS := productOverlap_pos (a := fun _ => 1) (b := fun _ => 1)
     (fun _ : Fin 3 => by norm_num)
     (fun _ : Fin 3 => by norm_num) (fun _ => 0) ![1, 0, 0]

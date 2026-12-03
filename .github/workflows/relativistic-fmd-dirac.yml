@@ -25,16 +25,21 @@ on:
       - 'lean/InfoGeometry/Physics/RealDiracHamiltonian.lean'
       - 'lean/InfoGeometry/QuantumContext/MassAsCommutantCoupling.lean'
       - 'tools/quality/check_clifford_dirac.py'
+      - 'tools/quality/check_relativistic_fmd_acceptance.py'
       - 'tools/quality/check_reviewed_prs.py'
       - 'tools/quality/reviewed_audit_source.py'
       - 'tools/quality/placeholder_audit.py'
       - 'tools/quality/audit_constructivity.py'
       - 'tools/quality/semantic_vacuity_gate.py'
       - 'tools/quality/semantic_vacuity_patterns.json'
+      - 'tools/quality/common.py'
+      - 'tools/quality/__init__.py'
+      - 'tools/__init__.py'
       - 'tools/pathing.py'
       - 'tools/build_lock.py'
       - 'lean-toolchain'
       - 'lake-manifest.json'
+      - 'docs/verification/RELATIVISTIC_FMD_QA_SCOPE.json'
       - '.github/workflows/relativistic-fmd-dirac.yml'
   workflow_dispatch:
 
@@ -162,6 +167,14 @@ jobs:
             python3 tools/quality/placeholder_audit.py --root "$owner" --strict
           done
           python3 tools/quality/semantic_vacuity_gate.py "${owners[@]}" --fail-on error
+      - name: Independently reconcile and rerun owned declaration audit
+        shell: bash
+        run: |
+          python3 project/tools/quality/check_relativistic_fmd_acceptance.py \
+            --repo project --report real-dirac-gaussian-report --mathlib-root mathlib \
+            --lean "$GITHUB_WORKSPACE/lean-runtime/bin/lean" \
+            --lean-archive "$GITHUB_WORKSPACE/lean-archives/lean-4.34.1-linux.tar.zst" \
+            --output real-dirac-gaussian-qa
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -173,4 +186,10 @@ jobs:
             real-dirac-gaussian-report/lib
             real-dirac-gaussian-report/environment.json
             real-dirac-gaussian-report/*.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-dirac-gaussian-independent-qa
+          path: real-dirac-gaussian-qa
           if-no-files-found: warn

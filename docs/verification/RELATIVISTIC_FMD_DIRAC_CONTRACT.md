@@ -151,9 +151,13 @@ first derivative → real-spinor differential matrix element. Unit-direction
 outer product → complementary projections → certified axial covariance inverse.
 These are proof dependencies, not narrative causal claims about nuclear physics.
 
-Generation: root and the assigned Dirac construction agent. Independent
-semantic audit: repository audit agent. Independent native acceptance: paper
-audit agent after its source investigation, without authoring accepted code.
+Generation: root and the assigned Dirac construction agent. The repository
+audit agent supplied an initial independent semantic review, then contributed
+a width proof repair after the first native diagnostics. Final independent
+semantic and native acceptance therefore belongs to the paper audit agent,
+which authored none of the five Lean owners. Its separate acceptance runner
+binds reviewed source hashes, checks the compiled evidence, and reruns the
+owned-declaration audit; a successful author run alone is not acceptance.
 All Lean compilation is serialized under `/tmp/info-geometry-build.lock`.
 Use pinned Lean 4.34.1 and Mathlib
 `d13f23b723b8a846827a245b89c10fc7d3f11612`, with exact source copies,

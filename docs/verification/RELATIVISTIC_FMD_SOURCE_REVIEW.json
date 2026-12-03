@@ -1,0 +1,74 @@
+{
+  "all_five_sources_clean_at_head": true,
+  "all_five_sources_match_requested_snapshot": true,
+  "blockers": [],
+  "consumer_search_scope": "Bounded import search under lean/InfoGeometry: PairIntegrals -> ProductDerivatives; Hamiltonian plus ProductDerivatives -> MatrixElements. AxialGaussianWidth remains a separate algebra owner in this increment.",
+  "contract_disposition": "PASS for the exact recorded worktree bytes",
+  "contract_path": "docs/verification/RELATIVISTIC_FMD_DIRAC_CONTRACT.md",
+  "contract_provenance_note": "Contract matches the supplied review snapshot, but is modified relative to HEAD. This receipt does not assert those contract bytes are already in the remote commit.",
+  "contract_sha256": "7c791867c2f861e6a5282d748099761ff873e38ff838651be4046bb64b94789c",
+  "contract_worktree_modified_relative_to_head": true,
+  "local_head": "53fd4a3e86246987da1658a5fb99d69ab71b31f1",
+  "local_tree": "bb90e5a0eb60c135e264a087e047bc7115cd1f4e",
+  "native_api_source_checks": [
+    "Mathlib integral_fintype_prod_volume_eq_prod and HasDerivAt.congr_deriv signatures inspected.",
+    "Existing energySignInvolution and scaledHamiltonian_inverse definitions inspected: their square premises are proved for this Hamiltonian, not assumed as a desired result.",
+    "Existing Mat8R carrier and concrete gammaR_anticomm/commutant declarations inspected."
+  ],
+  "native_disposition": "PENDING",
+  "native_invocations": 0,
+  "owner_reviews": {
+    "AxialGaussianWidth": {
+      "carrier": "Finite real matrices built from the actual outer product n n transpose and its complement.",
+      "findings": "Both inverse products are certified before identifying Mathlib matrix inverse. Positivity follows the transverse/longitudinal quadratic decomposition and is promoted to native Matrix.PosDef. Scalar coefficient commutations do not commute arbitrary matrix factors. This is a specified amplitude-width matrix, with no spacetime transformation claim.",
+      "hypotheses": "Unit n for projection and inverse laws; nonzero w and gamma for inverse; positive w and gamma for positive definiteness; gamma at least one for contraction comparison."
+    },
+    "RealDiracGaussianMatrixElements": {
+      "carrier": "Actual functions (Fin3 -> R) -> (Fin8 -> R), real bilinear dot pairings, and Lebesgue integrals.",
+      "findings": "Actual componentwise derivatives feed the first-order differential expression with ordered alpha_i J. Integrability is established before integral linearity. Matrix-element symmetry uses derivative and spinor sign reversals. The mixed-spinor negative matrix element is a nonzero off-diagonal witness, not a positive-energy expectation or stability statement.",
+      "hypotheses": "Real fixed spinors, real centers, positive precision in all three coordinates; m, c and hbar are arbitrary real coefficients for the algebraic integral identities."
+    },
+    "RealDiracHamiltonian": {
+      "carrier": "The existing full real 8x8 Daviau matrix algebra on Fin8 real spinor coordinates; Fin3 real momentum.",
+      "findings": "Concrete beta and alpha matrices satisfy actual noncommutative Clifford relations; scalar normalization follows a proved H squared identity. Native energySignInvolution is instantiated with derived premises. Complementary symmetric projections, trace four, nonzero positive range, native range/kernel equality, energy positivity and signed rest bound are derived. Ordered W transpose H W compression returns sqrt(dispersion) times W transpose W. The fixed-spinor obstruction is valid pointwise at opposite nonzero momenta.",
+      "hypotheses": "Positive dispersion for normalized projectors and their energy sector; p nonzero and c nonzero for the common-eigenvector obstruction. Frame compression assumes actual positive projected columns, with a separate Gram identity only for the orthonormal specialization."
+    },
+    "RealGaussianPairIntegrals": {
+      "carrier": "Real-valued functions on R and finite products of R, with native Lebesgue volume.",
+      "findings": "Actual Real.exp, Integrable, HasDerivAt/deriv and Bochner/Lebesgue integrals are used. Completion of squares and the derivative sign ab(t-r)/(a+b) are correct. Every substantive finite Gaussian consumer proves integrability. The all-real odd-integral helper explicitly distinguishes totalized integration from convergence.",
+      "hypotheses": "Positive real precisions for integrability, evaluated overlaps and derivative integrals; nonzero a+b for the algebraic completion of squares."
+    },
+    "RealGaussianProductDerivatives": {
+      "carrier": "A finite Cartesian real coordinate product, using Function.update coordinate lines.",
+      "findings": "The coordinate derivative is actual Mathlib deriv, obtained from a native HasDerivAt proof. The first-derivative integral factors into one differentiated one-dimensional coordinate and ordinary overlap factors. Fubini/product-volume theorem is explicitly instantiated.",
+      "hypotheses": "Finite index type and coordinate equality machinery where differentiation selects a coordinate; positive precision in every coordinate for integral claims."
+    }
+  },
+  "rebinding_rule": "This PASS is valid only for the five exact source hashes and contract bytes above. Future source changes require independent re-review before updating the acceptance allowlist.",
+  "remote_head_from_parent_not_independently_refetched": "f5a12dbca7e7c5191be3ceeffc1b41ce839bdeb4",
+  "reviewed_at_utc": "2026-12-03T16:49:03.030579+00:00",
+  "reviewer": "/root/paper_audit/qa_runner_review",
+  "role": "Independent A-A source/API reviewer; no authorship of any of the five Lean owners.",
+  "round2_delta": "Compared all five owners to cfa9710446bf4a3014f886802ee7da24695a7484. Changes repair explicit translation/Fubini arguments, function extensionality, derivative congruence, conditional simplification, scalar coefficient order, definitional unfolding, and precision inference; unused Fintype/DecidableEq parameters are removed or omitted. No physical target formula, substantive hypothesis, or noncommutative carrier is replaced.",
+  "scope_limits": [
+    "No compilation success, zero-warning result, or axiom acceptance is inferred from this source review.",
+    "Gaussian envelopes are unnormalized and real, with common Cartesian axes. No oscillatory-phase integral, complex-width integral, or general rotated SPD Gaussian formula is proved.",
+    "The finite matrix adjoint/projection statements do not construct an unbounded continuum Dirac operator domain or prove essential self-adjointness.",
+    "Trace four is not advertised as a separately proved rank-four theorem; an orthonormal positive-energy frame is not constructed.",
+    "The opposite-momentum theorem is pointwise. An L2 exclusion requires Fourier and continuity/almost-everywhere arguments beyond two measure-zero points.",
+    "Probability variance/covariance factors in docstrings describe the Gaussian convention; these owners do not separately prove normalized second moments.",
+    "Axial width algebra is not a Lorentz transformation of an evolving packet and is not connected here to a general non-axis-aligned Gaussian integral.",
+    "No interacting relativistic FMD, nuclear spin-orbit mechanism, AV18/UCOM equivalence, many-body TDVP, X2C/FW construction, or continuum no-pair stability is established."
+  ],
+  "source_disposition": "PASS",
+  "source_sha256": {
+    "lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean": "0908c7243723b708854a6628627eba09ad5d03567b246de72311b9b39d18803b",
+    "lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean": "c6e599f3d1d0086f19b1329082551fd17b218a9f2e5900e0d4bb6fd5e2b3556a",
+    "lean/InfoGeometry/Physics/AxialGaussianWidth.lean": "c482873a56488df446353ee45b641571237b6bbb74142e677acaaaafa9dd8501",
+    "lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
+    "lean/InfoGeometry/Physics/RealDiracHamiltonian.lean": "8287dd6f2670ec9b0420b626701d9e3439e1231cadc9076cad341556fca7d0d3"
+  },
+  "source_snapshot_file": "/tmp/fmd-candidates/round2-source-review-snapshot.json",
+  "source_snapshot_sha256": "b52bec9286bcce1a3c841fb008a36e0ef002fefdaf8707190de0d2d6a6022578",
+  "tracked_edits": 0
+}

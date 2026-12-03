@@ -1,0 +1,192 @@
+{
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "binding_note": "All five selected source digests are explicitly bound to independent source/API review. This is not native acceptance: the runner separately requires a successful native report, exact artifact reconciliation, independent static reruns and its own native axiom audit. Any selected-source change requires independent re-review and explicit rebinding.",
+  "binding_state": "independently_reviewed",
+  "closure_modules": [
+    "InfoGeometry.Analysis.RealGaussianPairIntegrals",
+    "InfoGeometry.Analysis.RealGaussianProductDerivatives",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra",
+    "InfoGeometry.Canonical.KreinMajoranaBlockInvariance",
+    "InfoGeometry.Clifford.DaviauRealDirac8x8",
+    "InfoGeometry.OperatorAlgebra.ChiralPolarization",
+    "InfoGeometry.Geometry.KreinIsotropicCone",
+    "InfoGeometry.Meta.OwnerTarget",
+    "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit",
+    "InfoGeometry.OperatorAlgebra.KreinIsotropicCone",
+    "InfoGeometry.OperatorAlgebra.TomitaCartanSplit",
+    "InfoGeometry.OperatorAlgebra.ChiralProjectorFromInvolution",
+    "InfoGeometry.Core.IdempotencyDefect",
+    "InfoGeometry.Core.PeirceDecomposition",
+    "InfoGeometry.QuantumContext.MassAsCommutantCoupling",
+    "InfoGeometry.Algebra.IdempotentCornerCommutant",
+    "InfoGeometry.CliffordWeyl.ChiralIdeals",
+    "InfoGeometry.OperatorAlgebra.EnergySignInvolution",
+    "InfoGeometry.Physics.RealDiracHamiltonian",
+    "InfoGeometry.Physics.AxialGaussianWidth",
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements"
+  ],
+  "fingerprint_version": 2,
+  "helper_sha256": {
+    "tools/__init__.py": "0eab4315890b1782380002f9fa49995cbb468a8d22dfab4b7f005de00518ab4b",
+    "tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "tools/pathing.py": "6827aaa8f308a9d56bde4cb07fce439293d861f12388df2d611eca5617fba2cb",
+    "tools/quality/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tools/quality/audit_constructivity.py": "e723f1a6e20603f0f6ba4e3000987e8b0db0e95a7d2c40ba824d5870ce48da11",
+    "tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+    "tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+    "tools/quality/common.py": "71f539f28be5fc4a1db8fbabfc19915de76542c81719f602904e1102615c2a80",
+    "tools/quality/placeholder_audit.py": "bf59f9a9098116da9af20c358c5daa471ef9acc17d3e90e5f8c9e647d847692b",
+    "tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+    "tools/quality/semantic_vacuity_gate.py": "cfd9a8e4108610a8221a74a28330849b02c064536f245fb411bc989eba2ac27f",
+    "tools/quality/semantic_vacuity_patterns.json": "01cd14be0fdb966fbe93e93d2729d6822dc375c85f6338a7d67b70758fd87082"
+  },
+  "lean_archive_sha256": "47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4",
+  "mathlib_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "owners": [
+    "InfoGeometry.Analysis.RealGaussianPairIntegrals",
+    "InfoGeometry.Analysis.RealGaussianProductDerivatives",
+    "InfoGeometry.Physics.RealDiracHamiltonian",
+    "InfoGeometry.Physics.AxialGaussianWidth",
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements"
+  ],
+  "qa_runner_sha256": "8c39c7329e3f0fa03f7f8390d8d8e91211ee7ed5b66d6b2bbb5ceae81ed2bbf6",
+  "repository_import_dependencies": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": [],
+    "InfoGeometry.Algebra.IdempotentCornerCommutant": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Analysis.RealGaussianPairIntegrals": [],
+    "InfoGeometry.Analysis.RealGaussianProductDerivatives": [
+      "InfoGeometry.Analysis.RealGaussianPairIntegrals"
+    ],
+    "InfoGeometry.Canonical.KreinMajoranaBlockInvariance": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.DaviauRealDirac8x8": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Canonical.KreinMajoranaBlockInvariance"
+    ],
+    "InfoGeometry.CliffordWeyl.ChiralIdeals": [
+      "InfoGeometry.OperatorAlgebra.ChiralProjectorFromInvolution",
+      "InfoGeometry.QuantumContext.MassAsCommutantCoupling",
+      "InfoGeometry.Algebra.IdempotentCornerCommutant"
+    ],
+    "InfoGeometry.Core.IdempotencyDefect": [],
+    "InfoGeometry.Core.PeirceDecomposition": [
+      "InfoGeometry.Core.IdempotencyDefect",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Geometry.KreinIsotropicCone": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Meta.OwnerTarget": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.OperatorAlgebra.ChiralPolarization": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.OperatorAlgebra.ChiralProjectorFromInvolution": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.OperatorAlgebra.ChiralPolarization",
+      "InfoGeometry.OperatorAlgebra.TomitaCartanSplit",
+      "InfoGeometry.Meta.OwnerTarget"
+    ],
+    "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.OperatorAlgebra.ChiralPolarization",
+      "InfoGeometry.Meta.OwnerTarget"
+    ],
+    "InfoGeometry.OperatorAlgebra.EnergySignInvolution": [
+      "InfoGeometry.CliffordWeyl.ChiralIdeals"
+    ],
+    "InfoGeometry.OperatorAlgebra.KreinIsotropicCone": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.OperatorAlgebra.ChiralPolarization",
+      "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit"
+    ],
+    "InfoGeometry.OperatorAlgebra.TomitaCartanSplit": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Geometry.KreinIsotropicCone",
+      "InfoGeometry.OperatorAlgebra.KreinIsotropicCone",
+      "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit"
+    ],
+    "InfoGeometry.Physics.AxialGaussianWidth": [],
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements": [
+      "InfoGeometry.Physics.RealDiracHamiltonian",
+      "InfoGeometry.Analysis.RealGaussianProductDerivatives"
+    ],
+    "InfoGeometry.Physics.RealDiracHamiltonian": [
+      "InfoGeometry.Clifford.DaviauRealDirac8x8",
+      "InfoGeometry.OperatorAlgebra.EnergySignInvolution"
+    ],
+    "InfoGeometry.QuantumContext.MassAsCommutantCoupling": [
+      "InfoGeometry.Core.PeirceDecomposition"
+    ]
+  },
+  "require_fresh_compilation": true,
+  "schema_version": 1,
+  "scope_limit": "Real finite Dirac fibers, real Gaussian integral forms and specified axial width; no full relativistic FMD, interacting nuclear-model equivalence or continuum no-pair stability claim.",
+  "source_paths": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+    "InfoGeometry.Algebra.IdempotentCornerCommutant": "lean/InfoGeometry/Algebra/IdempotentCornerCommutant.lean",
+    "InfoGeometry.Analysis.RealGaussianPairIntegrals": "lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean",
+    "InfoGeometry.Analysis.RealGaussianProductDerivatives": "lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean",
+    "InfoGeometry.Canonical.KreinMajoranaBlockInvariance": "lean/InfoGeometry/Canonical/KreinMajoranaBlockInvariance.lean",
+    "InfoGeometry.Clifford.DaviauRealDirac8x8": "lean/InfoGeometry/Clifford/DaviauRealDirac8x8.lean",
+    "InfoGeometry.CliffordWeyl.ChiralIdeals": "lean/InfoGeometry/CliffordWeyl/ChiralIdeals.lean",
+    "InfoGeometry.Core.IdempotencyDefect": "lean/InfoGeometry/Core/IdempotencyDefect.lean",
+    "InfoGeometry.Core.PeirceDecomposition": "lean/InfoGeometry/Core/PeirceDecomposition.lean",
+    "InfoGeometry.Geometry.KreinIsotropicCone": "lean/InfoGeometry/Geometry/KreinIsotropicCone.lean",
+    "InfoGeometry.Meta.OwnerTarget": "lean/InfoGeometry/Meta/OwnerTarget.lean",
+    "InfoGeometry.OperatorAlgebra.ChiralPolarization": "lean/InfoGeometry/OperatorAlgebra/ChiralPolarization.lean",
+    "InfoGeometry.OperatorAlgebra.ChiralProjectorFromInvolution": "lean/InfoGeometry/OperatorAlgebra/ChiralProjectorFromInvolution.lean",
+    "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit": "lean/InfoGeometry/OperatorAlgebra/DrazinRepresentedSplit.lean",
+    "InfoGeometry.OperatorAlgebra.EnergySignInvolution": "lean/InfoGeometry/OperatorAlgebra/EnergySignInvolution.lean",
+    "InfoGeometry.OperatorAlgebra.KreinIsotropicCone": "lean/InfoGeometry/OperatorAlgebra/KreinIsotropicCone.lean",
+    "InfoGeometry.OperatorAlgebra.TomitaCartanSplit": "lean/InfoGeometry/OperatorAlgebra/TomitaCartanSplit.lean",
+    "InfoGeometry.Physics.AxialGaussianWidth": "lean/InfoGeometry/Physics/AxialGaussianWidth.lean",
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements": "lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean",
+    "InfoGeometry.Physics.RealDiracHamiltonian": "lean/InfoGeometry/Physics/RealDiracHamiltonian.lean",
+    "InfoGeometry.QuantumContext.MassAsCommutantCoupling": "lean/InfoGeometry/QuantumContext/MassAsCommutantCoupling.lean"
+  },
+  "source_review": {
+    "contract_was_worktree_modified_relative_to_reviewed_head": true,
+    "native_disposition_at_binding": "PENDING",
+    "receipt_sha256": "d43d6e1648dae47ac647547067d8cd9cfb2d38462cb179719b88a56ce4977988",
+    "remote_head_reported_by_coordinator": "f5a12dbca7e7c5191be3ceeffc1b41ce839bdeb4",
+    "reviewed_contract_sha256": "7c791867c2f861e6a5282d748099761ff873e38ff838651be4046bb64b94789c",
+    "reviewed_local_head": "53fd4a3e86246987da1658a5fb99d69ab71b31f1",
+    "reviewed_tree": "bb90e5a0eb60c135e264a087e047bc7115cd1f4e",
+    "reviewer_agent": "/root/paper_audit/qa_runner_review",
+    "reviewer_role": "Independent A-A source/API reviewer; no authorship of any of the five Lean owners.",
+    "status": "PASS"
+  },
+  "source_sha256": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Algebra.IdempotentCornerCommutant": "b43051dd00a9c576b08ad9b17f5f8b2de09118895e6d80d2fe010fa9fad7c491",
+    "InfoGeometry.Analysis.RealGaussianPairIntegrals": "0908c7243723b708854a6628627eba09ad5d03567b246de72311b9b39d18803b",
+    "InfoGeometry.Analysis.RealGaussianProductDerivatives": "c6e599f3d1d0086f19b1329082551fd17b218a9f2e5900e0d4bb6fd5e2b3556a",
+    "InfoGeometry.Canonical.KreinMajoranaBlockInvariance": "074fafd38e9826b7cb8bb66bee70626abef2329678a8e215f2e1d328405290ce",
+    "InfoGeometry.Clifford.DaviauRealDirac8x8": "16954eb94f32778b58787ef0cd5526936a49089fd9d166a52f4b38b5fa4e2019",
+    "InfoGeometry.CliffordWeyl.ChiralIdeals": "923aaf55a17eae481fa330d45aa024cafb70abc45a0e5be1daea265b4097afe5",
+    "InfoGeometry.Core.IdempotencyDefect": "2d7b8fa580abe148fc70a39f8e1831b5505fb7f6a3920f3a79a0ba35bfee5590",
+    "InfoGeometry.Core.PeirceDecomposition": "730c62df5afa789d6195f4e67aa565d14bfc194410e23725a57d0f15c4b2da16",
+    "InfoGeometry.Geometry.KreinIsotropicCone": "1607668cf3175e3a1f6dfe86de12343037167134e0be94818048c0d16412fbaf",
+    "InfoGeometry.Meta.OwnerTarget": "824ac23fa5a0f002b220a4547d7e26bb98fb4ddbe4b82f76f027aee02e3c6dab",
+    "InfoGeometry.OperatorAlgebra.ChiralPolarization": "40707ffc7df11e1740574b9100f50430774e2f2e56c5834ab110237f02b65a02",
+    "InfoGeometry.OperatorAlgebra.ChiralProjectorFromInvolution": "220ce4a54c802b829034f0acf4534a7ce255d03a872256f1445cdc7223a6da55",
+    "InfoGeometry.OperatorAlgebra.DrazinRepresentedSplit": "847927f952b0253e1f6588f898e465678869371f1e91e26896607c7592571e7b",
+    "InfoGeometry.OperatorAlgebra.EnergySignInvolution": "d665e4d665744aa0f908af4469acf24ae7fd6e6d7f719159bc67e060756f9f35",
+    "InfoGeometry.OperatorAlgebra.KreinIsotropicCone": "375912c2aff80d00e75db6f9ce7b2bfc12c9bc28a4c392ba226e834463cbc512",
+    "InfoGeometry.OperatorAlgebra.TomitaCartanSplit": "9c832929e919f3793d8886fca7b3725539204b6333a36d564f3e5d7c3f99a0dd",
+    "InfoGeometry.Physics.AxialGaussianWidth": "c482873a56488df446353ee45b641571237b6bbb74142e677acaaaafa9dd8501",
+    "InfoGeometry.Physics.RealDiracGaussianMatrixElements": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
+    "InfoGeometry.Physics.RealDiracHamiltonian": "8287dd6f2670ec9b0420b626701d9e3439e1231cadc9076cad341556fca7d0d3",
+    "InfoGeometry.QuantumContext.MassAsCommutantCoupling": "0687752dd9549bba8752b9e05965be52e46362916eab155e6b2edff28b43552b"
+  },
+  "toolchain": "leanprover/lean4:v4.34.1"
+}

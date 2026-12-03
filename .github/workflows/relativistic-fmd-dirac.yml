@@ -1,0 +1,174 @@
+name: Real Dirac Gaussian kernel check
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Algebra/IdempotentCornerCommutant.lean'
+      - 'lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean'
+      - 'lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean'
+      - 'lean/InfoGeometry/Canonical/KreinMajoranaBlockInvariance.lean'
+      - 'lean/InfoGeometry/Clifford/DaviauRealDirac8x8.lean'
+      - 'lean/InfoGeometry/CliffordWeyl/ChiralIdeals.lean'
+      - 'lean/InfoGeometry/Core/IdempotencyDefect.lean'
+      - 'lean/InfoGeometry/Core/PeirceDecomposition.lean'
+      - 'lean/InfoGeometry/Geometry/KreinIsotropicCone.lean'
+      - 'lean/InfoGeometry/Meta/OwnerTarget.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/ChiralPolarization.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/ChiralProjectorFromInvolution.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/DrazinRepresentedSplit.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/EnergySignInvolution.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/KreinIsotropicCone.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/TomitaCartanSplit.lean'
+      - 'lean/InfoGeometry/Physics/AxialGaussianWidth.lean'
+      - 'lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean'
+      - 'lean/InfoGeometry/Physics/RealDiracHamiltonian.lean'
+      - 'lean/InfoGeometry/QuantumContext/MassAsCommutantCoupling.lean'
+      - 'tools/quality/check_clifford_dirac.py'
+      - 'tools/quality/check_reviewed_prs.py'
+      - 'tools/quality/reviewed_audit_source.py'
+      - 'tools/quality/placeholder_audit.py'
+      - 'tools/quality/audit_constructivity.py'
+      - 'tools/quality/semantic_vacuity_gate.py'
+      - 'tools/quality/semantic_vacuity_patterns.json'
+      - 'tools/pathing.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/relativistic-fmd-dirac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-dirac-gaussian-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-and-axioms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Fetch exact source head without unrelated submodules
+        shell: bash
+        run: |
+          git init project
+          git -C project remote add origin "https://github.com/${{ github.repository }}.git"
+          git -C project fetch --no-recurse-submodules --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --no-recurse-submodules --detach FETCH_HEAD
+          test "$(git -C project rev-parse HEAD)" = "$SOURCE_REV"
+      - name: Read exact dependency pin
+        id: pins
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path('project/lake-manifest.json').read_text())
+          revision = next(p['rev'] for p in manifest['packages'] if p['name'] == 'mathlib')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'mathlib={revision}\n')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: ${{ steps.pins.outputs.mathlib }}
+          path: mathlib
+          persist-credentials: false
+      - name: Restore pinned Mathlib dependency artifacts
+        uses: actions/cache@v4
+        with:
+          path: mathlib/.lake
+          key: real-dirac-gaussian-${{ runner.os }}-${{ hashFiles('project/lean-toolchain', 'project/lake-manifest.json') }}
+      - name: Restore checksum-pinned Lean distribution
+        uses: actions/cache@v4
+        with:
+          path: lean-runtime
+          key: real-dirac-lean-4.34.1-linux-47bf4bbd78f70c2e-v1
+      - name: Install checksum-verified Lean distribution
+        shell: bash
+        run: |
+          if [ ! -x lean-runtime/bin/lean ]; then
+            curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 \
+              'https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst' \
+              -o "$RUNNER_TEMP/lean-4.34.1-linux.tar.zst"
+            echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  '"$RUNNER_TEMP/lean-4.34.1-linux.tar.zst" | sha256sum -c -
+            mkdir -p lean-runtime
+            tar --zstd -xf "$RUNNER_TEMP/lean-4.34.1-linux.tar.zst" --strip-components=1 -C lean-runtime
+          fi
+          echo "$PWD/lean-runtime/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned native import closure
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('project').resolve()))
+          from tools.build_lock import BuildLock, DEFAULT_BUILD_LOCK_PATH
+          from tools.quality.check_reviewed_prs import closure
+          targets = [
+              'InfoGeometry.Analysis.RealGaussianPairIntegrals',
+              'InfoGeometry.Analysis.RealGaussianProductDerivatives',
+              'InfoGeometry.Physics.RealDiracHamiltonian',
+              'InfoGeometry.Physics.AxialGaussianWidth',
+              'InfoGeometry.Physics.RealDiracGaussianMatrixElements',
+          ]
+          _, _, native = closure(Path('project'), targets)
+          with BuildLock(DEFAULT_BUILD_LOCK_PATH, 'real-dirac-gaussian-cache') as lock:
+              subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(native)],
+                  cwd='mathlib', check=True, pass_fds=(lock.fileno(),))
+          PY
+      - name: Check exact source closure and declaration axioms
+        working-directory: project
+        run: |
+          python3 tools/quality/check_clifford_dirac.py \
+            --mathlib-root ../mathlib --output ../real-dirac-gaussian-report \
+            --lean "$GITHUB_WORKSPACE/lean-runtime/bin/lean" \
+            --target InfoGeometry.Analysis.RealGaussianPairIntegrals \
+            --target InfoGeometry.Analysis.RealGaussianProductDerivatives \
+            --target InfoGeometry.Physics.RealDiracHamiltonian \
+            --target InfoGeometry.Physics.AxialGaussianWidth \
+            --target InfoGeometry.Physics.RealDiracGaussianMatrixElements
+      - name: Reject warnings in all selected owners
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path('real-dirac-gaussian-report/report.json').read_text())
+          assert report['status'] == 'passed', report['status']
+          assert report['local_revision'] == os.environ['SOURCE_REV']
+          selected = set(report['targets'])
+          owners = [m for m in report['modules'] if m['module'] in selected]
+          assert len(owners) == len(selected)
+          assert all(m['returncode'] == 0 and m['warnings'] == 0 for m in owners), owners
+          PY
+      - name: Check placeholders and semantic vacuity
+        working-directory: project
+        shell: bash
+        run: |
+          owners=(
+            lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean
+            lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean
+            lean/InfoGeometry/Physics/RealDiracHamiltonian.lean
+            lean/InfoGeometry/Physics/AxialGaussianWidth.lean
+            lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean
+          )
+          for owner in "${owners[@]}"; do
+            python3 tools/quality/placeholder_audit.py --root "$owner" --strict
+          done
+          python3 tools/quality/semantic_vacuity_gate.py "${owners[@]}" --fail-on error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-dirac-gaussian-kernel-evidence
+          path: |
+            real-dirac-gaussian-report/report.json
+            real-dirac-gaussian-report/evidence-sha256.json
+            real-dirac-gaussian-report/src
+            real-dirac-gaussian-report/environment.json
+            real-dirac-gaussian-report/*.log
+          if-no-files-found: warn

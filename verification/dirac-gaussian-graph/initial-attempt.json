@@ -1,0 +1,19 @@
+{
+  "attempt": 1,
+  "result": "failed_before_any_new_owner",
+  "failed_module": "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+  "module_source_modified": false,
+  "lean_diagnostic_bytes": 0,
+  "child_returncode": "not exposed by the original checker diagnostic",
+  "confirmed_cause": null,
+  "next_action": "single-threaded pinned compiler; record explicit child return code",
+  "accepted_modules": {},
+  "staged_gate_attempt": {
+    "invocation": "git commit with installed .githooks/pre-commit",
+    "result": "failed; Python process killed by environment",
+    "shell_exit_code": 1,
+    "observed_output": ".githooks/pre-commit: line 7: 47 Killed python3 tools/quality/proof_proxy_staged_gate.py",
+    "commit_created": false,
+    "mathematical_diagnostic": null
+  }
+}

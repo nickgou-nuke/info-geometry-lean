@@ -1,0 +1,126 @@
+{
+  "task_id": "relativistic-fmd-real-contracts-20261203",
+  "reviews": [
+    {
+      "artifact": "lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean",
+      "author": "fmd_math_audit",
+      "reviewer": "fmd_literature_audit",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "9aff650376c598b6f125d7d1665d8323e54476a0a79dd9c872414718d048ef86",
+      "findings": [
+        "Preserves both noncommuting commutator defects and distinct MT/TM order.",
+        "Reuses the native negative-interval real Dirac owner.",
+        "Constructs positive diag(1,3) counterexample with nonzero normalization denominator.",
+        "Removed Only and replaced deprecated square-root forwarding import; final integrated source reviewed and matched candidate."
+      ],
+      "scope_boundaries": [
+        "No PDE, Lorentz representation, no-pair spectrum or unbounded-domain theorem."
+      ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean",
+      "author": "fmd_literature_audit",
+      "reviewer": "fmd_math_audit",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "5885de96078012141e4ccf30d568bb8bbba417b59aee57b2008a0eff0eb01088",
+      "findings": [
+        "Constructed native inverse and derived injectivity/positivity.",
+        "Correct covariance versus precision and inverse-map pullback order.",
+        "Actual map on existing real Siegel carrier."
+      ],
+      "scope_boundaries": [
+        "No strict anisotropy theorem for degenerate projectors or beta=0.",
+        "No physical Lorentz closure, metaplectic action, complex wavefunction or normalized integral."
+      ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean",
+      "author": "fmd_repo_inventory",
+      "reviewer": "fmd_literature_audit",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "80f3b9812af8667940b8480ea574acef453b87a4b1587c5ec6b75c01a4a45fc6",
+      "findings": [
+        "Actual CFC square root, native inverse, rectangular dimensions and whole-graph range.",
+        "Orthogonal projector is distinct from existing oblique SuperGrassmannian graph projector.",
+        "Ordered Riccati iff actual Set.MapsTo graph invariance.",
+        "Reviewed added intertwining, both cross-H-block vanishings and orthogonal block diagonalization.",
+        "Lower bound is assumed on the selected actual graph and transported."
+      ],
+      "scope_boundaries": [
+        "No Riccati solution existence, positive-energy branch selection, or continuum many-body stability."
+      ]
+    },
+    {
+      "artifact": "verification/dirac-gaussian-graph/check_intake_poset.py",
+      "author": "fmd_math_audit",
+      "reviewer": "fmd_repo_inventory",
+      "verdict": "PASS_AFTER_GUARD_CORRECTION",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "4490a4968b5bfd07fb3d002c9d3c233a28e080c1302b06f11185ec4e2268aee8",
+      "findings": [
+        "Exact finite enumeration and independent chain-cover certificate.",
+        "Undirected K3,3 subdivision/minor paths and disjoint interiors valid.",
+        "Original assert __debug__ was replaced by a non-assertion RuntimeError guard."
+      ],
+      "scope_boundaries": [
+        "Computational witness, not a Lean theorem or physical causal implication."
+      ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean",
+      "author": "root",
+      "reviewer": "fmd_math_audit",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "d1ce884087aeae937fe3f2f32fc5627cb3056810ab60514fd2c500e60da69022",
+      "findings": [
+        "Selects all loaded constants by actual module ownership, including generated/private constants.",
+        "Per-owner nonempty coverage is checked.",
+        "Uses pinned Lean CollectAxioms and FoldConsts inspected by reviewer.",
+        "Rejects unsafe/partial/local-axiom declarations and unapproved transitive axioms."
+      ],
+      "scope_boundaries": [
+        "Requires separate exact-source compilation and semantic scope review."
+      ]
+    },
+    {
+      "artifact": "tools/quality/check_operator_geometry.py",
+      "author": "root",
+      "reviewer": "fmd_math_audit",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_current_sha256": "384dceaf45c0feb4927214e4448ed254c2ad32f55381d677c2d0932d8c4ec08d",
+      "findings": [
+        "Explicit positive optional thread setting is recorded and forwarded to owners and declaration audit.",
+        "Unset compiler command behavior remains unchanged.",
+        "Numeric child return code improves diagnostics without inferring OOM.",
+        "Source pin, warning, lock, owner, hash and axiom checks remain unchanged."
+      ]
+    },
+    {
+      "artifact": ".github/workflows/dirac-gaussian-graph.yml",
+      "author": "fmd_math_audit; integration adjustments root",
+      "reviewer": "fmd_literature_audit",
+      "verdict": "PASS_AFTER_TRIGGER_COVERAGE_FIX",
+      "review_type": "independent source/semantic review; no reviewer execution",
+      "reviewed_sha256_before_trigger_fix": "aff79ab7a965e91d252f26212db0bfef02b0c00acd2461d9e9810d5d5cc26daf",
+      "current_sha256_after_root_confirmed_trigger_fix": "7984f44e5b057290601d481aafdec58e121b506aeef726a7ec9b0af981195a86",
+      "findings": [
+        "Exact head/base trees and fixed compiler/Mathlib pins.",
+        "Fresh exact selected native closure and full declaration audit with warnings as errors.",
+        "Genuine complete staged-hook replay, including All, in disposable clone.",
+        "Read-only permissions, no secrets or credential-bearing artifact paths.",
+        "Added all three requested executed verifier trigger dependencies."
+      ],
+      "scope_boundaries": [
+        "Unexecuted workflow; source review is not remote acceptance.",
+        "No whole-All native build.",
+        "Intentionally rejects an empty changed-Lean delta."
+      ]
+    }
+  ],
+  "kernel_acceptance": "separate, pending"
+}

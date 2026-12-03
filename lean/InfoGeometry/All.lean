@@ -902,6 +902,7 @@ import InfoGeometry.Canonical.D6CyclotomicProjectorGaloisBridge
 import InfoGeometry.Canonical.DahmFanoLinePeirceBridge
 import InfoGeometry.Canonical.DaviauLochakChiralDiracBridge
 import InfoGeometry.Canonical.DiracBipartitePairing
+import InfoGeometry.Canonical.DiracFactorizationContracts
 import InfoGeometry.Canonical.DiracPlabicCoarseAll
 import InfoGeometry.Canonical.DiracPlabicCoarseAudit
 import InfoGeometry.Canonical.DoubledMinkowskiBdgDirectLimit
@@ -1183,6 +1184,7 @@ import InfoGeometry.Geometry.DualFlatKreinLegendreSubmodules
 import InfoGeometry.Geometry.FiniteCotangentInvariants
 import InfoGeometry.Geometry.LegendreGraphGeometry
 import InfoGeometry.Geometry.MatrixOverlapDirac
+import InfoGeometry.Geometry.RealGaussianSqueeze
 import InfoGeometry.Geometry.MixedPairingNondegeneracy
 import InfoGeometry.Geometry.OperatorDeWittAmplification
 import InfoGeometry.Geometry.PlabicDeclarationAudit
@@ -1308,6 +1310,7 @@ import InfoGeometry.OperatorAlgebra.MatrixCommutatorHodge
 import InfoGeometry.OperatorAlgebra.MatrixGaussianComposition
 import InfoGeometry.OperatorAlgebra.MatrixGaussianExamples
 import InfoGeometry.OperatorAlgebra.MatrixGaussianKernel
+import InfoGeometry.OperatorAlgebra.RealGraphNormalization
 import InfoGeometry.OperatorAlgebra.NonabelianSylvesterHolonomy
 import InfoGeometry.OperatorAlgebra.NoncommutativeAttentionPeirce
 import InfoGeometry.OperatorAlgebra.NoncommutativeGaborFUP

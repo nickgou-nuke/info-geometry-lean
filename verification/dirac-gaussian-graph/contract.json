@@ -1,0 +1,112 @@
+{
+  "task_id": "relativistic-fmd-real-contracts-20261203",
+  "concept_id": "noncommutative-factorization-normalized-graph-real-gaussian-squeeze",
+  "source_text": "docs/intake/20261203-relativistic-fmd.txt",
+  "source_sha256": "d2d61e3e28d549df4f4551b768e5cd9997021359d798cb520d67f483c86cb0c5",
+  "intake_classification": "theorem-bearing mixed with conjectural-scaffold",
+  "classification": "finite matrix construction and real inner-product theorem",
+  "mathematical_domain": [
+    "noncommutative matrix algebra",
+    "continuous functional calculus",
+    "positive definite matrices",
+    "graph subspaces",
+    "real Gaussian envelopes"
+  ],
+  "target_status": "theorem-backed",
+  "risk_level": "R4",
+  "baseline_commit": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "owners": [
+    "InfoGeometry.Canonical.DiracFactorizationContracts",
+    "InfoGeometry.Geometry.RealGaussianSqueeze",
+    "InfoGeometry.OperatorAlgebra.RealGraphNormalization"
+  ],
+  "existing_owner_imports": [
+    "InfoGeometry.Canonical.RealDiracLinearLift",
+    "InfoGeometry.Geometry.RealSiegelSpace",
+    "InfoGeometry.Architecture.MatrixSymmetricConeFisherRao"
+  ],
+  "allowed_imports": [
+    "native Mathlib matrix, CFC, real inner product, square root, exponential and tactic modules",
+    "existing owners listed above and their exact source dependency closure"
+  ],
+  "formal_objects": [
+    "levyLeblondBlock",
+    "diracLift",
+    "graphGram",
+    "graphRoot",
+    "graphNormalizer",
+    "graphEmbedding",
+    "columnGraph",
+    "graphProjector",
+    "orthogonalCompletion",
+    "effectiveHamiltonian",
+    "squeeze",
+    "envelope",
+    "squeezeSiegel"
+  ],
+  "acceptance_theorems": [
+    "levyLeblondBlock_square",
+    "levyLeblondBlock_scalar_square",
+    "diracLift_opposite_mass_product",
+    "diracLift_mass_shift_square",
+    "energy_variance_identity",
+    "twoLevel_rms_ne_mean",
+    "graphEmbedding_gram",
+    "graphProjector_fixed_iff",
+    "orthogonalCompletion_transpose_mul",
+    "orthogonalCompletion_mul_transpose",
+    "columnGraph_invariant_iff",
+    "effectiveHamiltonian_lower_bound",
+    "squeeze_inv",
+    "squeeze_congruence_posDef",
+    "squeeze_envelope_pullback",
+    "beta_covariance",
+    "beta_precision",
+    "squeezeSiegel_envelope",
+    "graphEmbedding_intertwines_effective",
+    "orthogonalCompletion_block_diagonal_of_riccati"
+  ],
+  "non_theorem_claims": [
+    "physical Lorentz closure of Gaussians",
+    "nonlinear UCOM closure in one Gaussian family",
+    "a continuum Dirac Hamiltonian and domains",
+    "existence of a Riccati solution selecting a positive-energy spectral graph",
+    "unconditional no-pair stability or Brown-Ravenhall exclusion",
+    "Poincare-covariant interacting many-body representation",
+    "fixed-mass conformal dilation symmetry",
+    "parameter-free nuclear saturation or spin-orbit predictions",
+    "preservation of Hoyle/halo predictions",
+    "all two-body integrals have closed forms",
+    "the combinatorial poset implies physical consistency"
+  ],
+  "finite_poset_evidence": {
+    "status": "computational-witness",
+    "implementation": "verification/dirac-gaussian-graph/check_intake_poset.py",
+    "lean_claim": false,
+    "physics_implication": false
+  },
+  "validation_required": [
+    "fresh pinned compilation of every new owner and remaining dependencies; exact-source prior-artifact provenance for six unchanged dependencies",
+    "warnings as errors for all three owners",
+    "audit every owned declaration and transitive axiom dependencies",
+    "independent source/semantic review",
+    "source and verification-tool hashes",
+    "staged proof gate",
+    "honest separate root build/push-gate status"
+  ],
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roles": {
+    "generation_dirac": "fmd_math_audit",
+    "audit_dirac": "fmd_literature_audit",
+    "generation_gaussian": "fmd_literature_audit",
+    "audit_gaussian": "fmd_math_audit",
+    "generation_graph": "fmd_repo_inventory",
+    "audit_graph": "fmd_literature_audit",
+    "acceptance": "root"
+  },
+  "status": "pending_kernel_acceptance"
+}

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "review_role": "Independent QA-A; no source or checker authorship",
+  "verified_utc": "2026-12-03T13:03:06.169718+00:00",
+  "frozen_source_commit": "debc9d7bf34b3f1ce2a0b774d4f8b7653caf7af2",
+  "repository_head_after_run": "debc9d7bf34b3f1ce2a0b774d4f8b7653caf7af2",
+  "scope": "complete selected source closure of 18 local modules; not a whole-repository build",
+  "fresh_nonincremental_run": true,
+  "compiled_modules": 18,
+  "all_source_hashes_match_frozen_commit_and_live_source": true,
+  "all_verification_tool_hashes_match_frozen_commit_and_live_source": true,
+  "owner_warning_logs_empty": true,
+  "owned_declarations": 193,
+  "owner_declaration_counts": {
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": 45,
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": 64,
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": 84
+  },
+  "declaration_kind_counts": {
+    "definition": 22,
+    "theorem": 171
+  },
+  "observed_transitive_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "unsafe_declarations": 0,
+  "partial_declarations": 0,
+  "local_axioms": 0,
+  "generated_declaration_examples": [
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz.celestialLift._proof_1",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz.exchangeLorentz._proof_1",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.causalPartialOrder._proof_1",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.futureRay._proof_1",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.spatialPart._proof_1",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.spatialPart._proof_2",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.spatialPart._proof_3",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder.spatialPart._proof_4"
+  ],
+  "inherited_warning_counts": {
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": 2,
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": 3,
+    "InfoGeometry.Clifford.Clifford55": 2,
+    "InfoGeometry.Krein.KreinSpace": 1
+  },
+  "native_compiler": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "mathlib_pin": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "mathlib_package_pins": {
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "artifact_sha256": {
+    "command.json": "35f528fe9b875a113a092e856ef666815b21dbe99b4a2bb1cc5156b3215dac8c",
+    "run.log": "3e9a70fc920b894ecc56896fb915fdd871baa816b3abe52d9e80fe7c2b884cf1",
+    "result.json": "2713a9d54e04ebc6523487aa366667b9adb29f4078d528b7932de61b3971c92b",
+    "source-manifest.json": "b5a6fea546b5673c7afe3b5348847b714793d03076325697f1c8517df416fc3e",
+    "checked-hashes.json": "85125446437dddb1f738373f2c89afd7ce1a8c319522a4844b5de8a6501e9d12",
+    "compiler-version.txt": "355a9a028f81641782d75d6e6b58dec70f29d2f61238a9e271690259d9bf5680",
+    "declaration-audit.jsonl": "bd3ce0a1b14eb2bf5349831aa0aa49024e0cbd6d6e30c642e1f28983b0b965aa"
+  },
+  "command_file": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/command.json",
+  "raw_audit_file": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/declaration-audit.jsonl",
+  "run_log": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/run.log"
+}

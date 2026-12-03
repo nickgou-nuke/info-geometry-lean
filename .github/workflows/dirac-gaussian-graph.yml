@@ -1,0 +1,306 @@
+name: Dirac Gaussian graph (exact source)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean'
+      - 'lean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean'
+      - 'lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean'
+      - 'lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Clifford/GullDoranPseudoscalarBridge.lean'
+      - 'lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean'
+      - 'lean/InfoGeometry/Canonical/MajoranaPfaffian4.lean'
+      - 'lean/InfoGeometry/Canonical/RealPauliPfaffianKernel.lean'
+      - 'lean/InfoGeometry/Canonical/RealDiracLinearLift.lean'
+      - 'lean/InfoGeometry/Geometry/RealSiegelSpace.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/RealMatrixSplit.lean'
+      - 'lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/quality/proof_proxy_staged_gate.py'
+      - 'tools/infra/opengauss_screener.py'
+      - 'tools/infra/run_locked_lean.py'
+      - 'tools/infra/build.py'
+      - 'tools/pathing.py'
+      - 'tools/build_lock.py'
+      - '.githooks/pre-commit'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/dirac-gaussian-graph.yml'
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact source commit (40 hexadecimal characters)
+        required: true
+        type: string
+      base_sha:
+        description: Exact comparison base commit (40 hexadecimal characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dirac-gaussian-graph-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  exact-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SOURCE_REV: ${{ github.event.pull_request.head.sha || inputs.source_sha }}
+      BASE_REV: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+      SOURCE_REPOSITORY: ${{ github.repository }}
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.34.1
+    steps:
+      - name: Fetch exact source and pinned Mathlib without submodules
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verification
+          python3 - <<'PY' 2>&1 | tee verification/fetch.log
+          import json, os, pathlib, re, subprocess
+          def run(*args):
+              return subprocess.run(args, check=True)
+          def out(*args):
+              return subprocess.check_output(args, text=True).strip()
+          head, base = os.environ['SOURCE_REV'], os.environ['BASE_REV']
+          for rev in (head, base):
+              if re.fullmatch(r'[0-9a-f]{40}', rev) is None:
+                  raise RuntimeError('A full lowercase commit SHA is required')
+          repository = os.environ['SOURCE_REPOSITORY']
+          if re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository) is None:
+              raise RuntimeError('Invalid repository name')
+          run('git', 'init', 'project')
+          run('git', '-C', 'project', 'remote', 'add', 'origin', 'https://github.com/' + repository + '.git')
+          for rev, ref in ((head, 'source'), (base, 'base')):
+              run('git', '-C', 'project', 'fetch', '--no-tags', '--depth=1', 'origin', rev + ':refs/ci/' + ref)
+              if out('git', '-C', 'project', 'rev-parse', 'refs/ci/' + ref) != rev:
+                  raise RuntimeError('Fetched source revision mismatch')
+          run('git', '-C', 'project', 'checkout', '--detach', head)
+          spec = json.loads(pathlib.Path('project/lake-manifest.json').read_text())
+          pins = [p for p in spec['packages'] if p['name'] == 'mathlib']
+          if len(pins) != 1:
+              raise RuntimeError('Expected exactly one Mathlib pin')
+          pin = pins[0]
+          if (pin.get('type'), pin.get('url'), pin.get('rev')) != (
+              'git', 'https://github.com/leanprover-community/mathlib4.git',
+              'd13f23b723b8a846827a245b89c10fc7d3f11612'):
+              raise RuntimeError('The reviewed Mathlib pin changed')
+          if pathlib.Path('project/lean-toolchain').read_text().strip() != os.environ['ELAN_TOOLCHAIN']:
+              raise RuntimeError('The reviewed Lean pin changed')
+          run('git', 'init', 'pinned-mathlib')
+          run('git', '-C', 'pinned-mathlib', 'remote', 'add', 'origin', pin['url'])
+          run('git', '-C', 'pinned-mathlib', 'fetch', '--no-tags', '--depth=1', 'origin', pin['rev'])
+          run('git', '-C', 'pinned-mathlib', 'checkout', '--detach', 'FETCH_HEAD')
+          if out('git', '-C', 'pinned-mathlib', 'rev-parse', 'HEAD') != pin['rev']:
+              raise RuntimeError('Fetched Mathlib revision mismatch')
+          if pathlib.Path('pinned-mathlib/lean-toolchain').read_text().strip() != os.environ['ELAN_TOOLCHAIN']:
+              raise RuntimeError('Mathlib toolchain mismatch')
+          record = dict(source_sha=head, base_sha=base, mathlib_sha=pin['rev'],
+                        lean_toolchain=os.environ['ELAN_TOOLCHAIN'],
+                        head_tree=out('git', '-C', 'project', 'rev-parse', head + '^{tree}'))
+          pathlib.Path('verification/revisions.json').write_text(json.dumps(record, indent=2) + '\n')
+          PY
+
+      - name: Derive bounded Mathlib cache roots from the selected closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re
+          owners = [
+              'InfoGeometry.Canonical.DiracFactorizationContracts',
+              'InfoGeometry.Geometry.RealGaussianSqueeze',
+              'InfoGeometry.OperatorAlgebra.RealGraphNormalization',
+          ]
+          expected = set(owners + [
+              'InfoGeometry.Clifford.Cl3ComplexMatrixProduct',
+              'InfoGeometry.Algebra.FiniteSpinAlgebra',
+              'InfoGeometry.Clifford.GullDoranPseudoscalarBridge',
+              'InfoGeometry.Canonical.OrientedPfaffianMatching',
+              'InfoGeometry.Canonical.MajoranaPfaffian4',
+              'InfoGeometry.Canonical.RealPauliPfaffianKernel',
+              'InfoGeometry.Canonical.RealDiracLinearLift',
+              'InfoGeometry.Geometry.RealSiegelSpace',
+              'InfoGeometry.OperatorAlgebra.RealMatrixSplit',
+              'InfoGeometry.Architecture.MatrixSymmetricConeFisherRao',
+          ])
+          imports = re.compile(r'^\s*(?:public\s+)?import\s+([^\n]+)', re.MULTILINE)
+          seen, active, roots, hashes = set(), set(), set(), {}
+          def visit(module):
+              if module in active:
+                  raise RuntimeError('Local import cycle: ' + module)
+              if module in seen:
+                  return
+              if module not in expected:
+                  raise RuntimeError('Selected local closure changed: ' + module)
+              data = (pathlib.Path('project/lean').joinpath(*module.split('.')).with_suffix('.lean')).read_bytes()
+              hashes[module] = hashlib.sha256(data).hexdigest()
+              active.add(module)
+              for line in imports.findall(data.decode()):
+                  for dep in line.split('--', 1)[0].split():
+                      if dep.startswith(('InfoGeometry.', 'InfoGeometryCore.', 'DAG.')):
+                          visit(dep)
+                      elif dep.startswith('Mathlib.'):
+                          if re.fullmatch(r'Mathlib(?:\.[A-Za-z_][A-Za-z0-9_]*)+', dep) is None:
+                              raise RuntimeError('Invalid cache root: ' + dep)
+                          roots.add(dep)
+                      elif dep.split('.')[0] not in {'Lean', 'Std', 'Init', 'Batteries', 'Aesop', 'Qq'}:
+                          raise RuntimeError('Unsupported import: ' + dep)
+              active.remove(module)
+              seen.add(module)
+          for owner in owners:
+              visit(owner)
+          if seen != expected or not roots or 'Mathlib.Data.Matrix.ColumnRowPartitioned' not in roots:
+              raise RuntimeError('The reviewed 13-module closure or required cache root changed')
+          pathlib.Path('verification/mathlib-cache-roots.txt').write_text('\n'.join(sorted(roots)) + '\n')
+          pathlib.Path('verification/cache-scope.json').write_text(json.dumps(
+              dict(owners=owners, local_sources=hashes, mathlib_roots=sorted(roots)), indent=2) + '\n')
+          PY
+
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$ELAN_TOOLCHAIN"
+
+      - name: Obtain only the selected native dependency artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t roots < verification/mathlib-cache-roots.txt
+          test "${#roots[@]}" -gt 0
+          cd pinned-mathlib
+          lake exe cache get "${roots[@]}" 2>&1 | tee ../verification/mathlib-cache.log
+          matrix_module=Mathlib/Data/Matrix/ColumnRowPartitioned
+          if test ! -f ".lake/build/lib/lean/$matrix_module.olean"; then
+            python3 - <<'PY' 2>&1 | tee ../verification/matrix-column-row-native.log
+          import pathlib, sys
+          mathlib = pathlib.Path.cwd()
+          sys.path.insert(0, str(mathlib.parent / 'project'))
+          from tools.infra.run_locked_lean import execute_locked_lean
+          relative = pathlib.Path('Mathlib/Data/Matrix/ColumnRowPartitioned.lean')
+          output = mathlib / '.lake/build/lib/lean' / relative.with_suffix('.olean')
+          output.parent.mkdir(parents=True, exist_ok=True)
+          result = execute_locked_lean(mathlib / relative,
+              ['--threads=1', '--root=.', '-o', str(output)], root=mathlib,
+              use_env_cache=False, shared_lock=False, verbose=True)
+          sys.exit(result.returncode)
+          PY
+          fi
+
+      - name: Compile all selected owners and audit their declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/check_operator_geometry.py \
+            --repo project --mathlib pinned-mathlib --work-dir verification/native \
+            --owner InfoGeometry.Canonical.DiracFactorizationContracts \
+            --owner InfoGeometry.Geometry.RealGaussianSqueeze \
+            --owner InfoGeometry.OperatorAlgebra.RealGraphNormalization \
+            --audit \
+            --audit-source project/lean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean \
+            --owner-warnings-as-errors --lean-threads 1 \
+            2>&1 | tee verification/native-check.log
+          python3 project/tools/quality/operator_geometry_dependency_order.py \
+            verification/native/declaration-audit.jsonl verification/native/dependency-order.json
+
+      - name: Replay the actual staged hook on the complete base to head delta
+        if: always() && steps.source.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, signal, subprocess
+          root = pathlib.Path.cwd()
+          replay = root / 'staged-replay'
+          evidence = root / 'verification'
+          head, base = os.environ['SOURCE_REV'], os.environ['BASE_REV']
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=replay, text=True).strip()
+          subprocess.run(['git', 'clone', '--no-hardlinks', '--no-checkout',
+                          str(root / 'project'), str(replay)], check=True)
+          git('config', 'core.autocrlf', 'false')
+          git('config', 'core.quotePath', 'false')
+          git('config', 'diff.renames', 'false')
+          git('checkout', '--detach', head)
+          head_tree = git('rev-parse', head + '^{tree}')
+          raw = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', '-z', base, head], cwd=replay)
+          changed = [p.decode('utf-8') for p in raw.split(b'\0') if p]
+          lean_paths = [p for p in changed if p.endswith('.lean')]
+          if not lean_paths:
+              raise RuntimeError('No changed Lean files: refusing an empty staged-hook success')
+          if any(p.startswith('scratch/') or any(c in p for c in '\n\r\t"\\') for p in lean_paths):
+              raise RuntimeError('Changed Lean paths exceed the installed hook replay coverage')
+          record = dict(source_sha=head, base_sha=base, head_tree=head_tree,
+                        changed_lean_paths=lean_paths,
+                        changed_all_files=[p for p in lean_paths if p.endswith('/All.lean')],
+                        hook_command=['bash', '.githooks/pre-commit'], status='PREPARED')
+          record_path = evidence / 'staged-replay.json'
+          record_path.write_text(json.dumps(record, indent=2) + '\n')
+          git('reset', '--soft', base)
+          try:
+              if git('write-tree') != head_tree or git('rev-parse', 'HEAD') != base:
+                  raise RuntimeError('Replay did not preserve the exact head index over the base commit')
+              staged = subprocess.check_output(['git', 'diff', '--cached', '--no-renames', '--name-only', '-z'], cwd=replay)
+              if staged != raw:
+                  raise RuntimeError('Staged replay differs from the full base-to-head delta')
+              subprocess.run(['git', 'diff', '--exit-code', '--quiet'], cwd=replay, check=True)
+              record['index_tree_before'] = git('write-tree')
+              record['stage_zero_entries'] = git('ls-files', '-s', '--', *lean_paths)
+              record['status'] = 'RUNNING'
+              record_path.write_text(json.dumps(record, indent=2) + '\n')
+              with (evidence / 'staged-hook.log').open('w') as log:
+                  process = subprocess.Popen(['bash', '.githooks/pre-commit'], cwd=replay,
+                                             stdout=log, stderr=subprocess.STDOUT,
+                                             start_new_session=True)
+                  try:
+                      record['return_code'] = process.wait(timeout=1200)
+                  except subprocess.TimeoutExpired:
+                      try:
+                          os.killpg(process.pid, signal.SIGKILL)
+                      except ProcessLookupError:
+                          pass
+                      record['return_code'] = process.wait()
+                      raise
+              record['index_tree_after'] = git('write-tree')
+              if record['index_tree_after'] != head_tree or git('rev-parse', 'HEAD') != base:
+                  raise RuntimeError('Replay snapshot changed during the hook')
+              subprocess.run(['git', 'diff', '--exit-code', '--quiet'], cwd=replay, check=True)
+              if record['return_code'] != 0:
+                  raise subprocess.CalledProcessError(record['return_code'], record['hook_command'])
+              record['status'] = 'PASS'
+          except BaseException as error:
+              record['status'] = 'FAIL'
+              record['error'] = repr(error)
+              raise
+          finally:
+              git('reset', '--soft', head)
+              record['restored_head'] = git('rev-parse', 'HEAD')
+              record_path.write_text(json.dumps(record, indent=2) + '\n')
+              print(json.dumps(record, indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dirac-gaussian-graph-${{ github.run_id }}
+          if-no-files-found: error
+          path: |
+            verification/*.log
+            verification/*.json
+            verification/*.txt
+            verification/native/*.log
+            verification/native/*.json
+            verification/native/*.jsonl
+            verification/native/*.txt
+            verification/native/lean

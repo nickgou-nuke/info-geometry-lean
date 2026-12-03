@@ -55,11 +55,17 @@ jobs:
   kernel-and-axioms:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: project
-          persist-credentials: false
+      - name: Fetch exact source head without unrelated submodules
+        shell: bash
+        run: |
+          git init project
+          git -C project remote add origin "https://github.com/${{ github.repository }}.git"
+          git -C project fetch --no-recurse-submodules --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --no-recurse-submodules --detach FETCH_HEAD
+          test "$(git -C project rev-parse HEAD)" = "$SOURCE_REV"
       - name: Read exact dependency pin
         id: pins
         shell: bash

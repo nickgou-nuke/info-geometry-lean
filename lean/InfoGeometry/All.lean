@@ -991,6 +991,9 @@ import InfoGeometry.Canonical.RealDoubledSpinCasimirBridge
 import InfoGeometry.Canonical.RealGradedTensorSuperGrassmannianBridgeAudit
 import InfoGeometry.Canonical.RealHelicalFourierBridge
 import InfoGeometry.Canonical.RealPauliPfaffianKernel
+import InfoGeometry.Canonical.RealCelestialPunctureLorentz
+import InfoGeometry.Geometry.RealMinkowskiCausalOrder
+import InfoGeometry.Twistor.RealPuncturedCelestialCone
 import InfoGeometry.Canonical.RealPhaseRayProjector
 import InfoGeometry.Canonical.RealPhaseRayProjectorDoubled
 import InfoGeometry.Canonical.RealSpinorGramBridge

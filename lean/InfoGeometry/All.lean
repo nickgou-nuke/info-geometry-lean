@@ -995,6 +995,7 @@ import InfoGeometry.Canonical.RealPhaseRayProjector
 import InfoGeometry.Canonical.RealPhaseRayProjectorDoubled
 import InfoGeometry.Canonical.RealSpinorGramBridge
 import InfoGeometry.Canonical.RelativeDikinCoarseGraining
+import InfoGeometry.Canonical.ResidueMatrixExactness
 import InfoGeometry.Canonical.RoadToGravityFromSpinning
 import InfoGeometry.Canonical.SchurCoarseGrainingFisherRGBridge
 import InfoGeometry.Canonical.SelfConcordantLogGeneratingLyapunovDiagnostics

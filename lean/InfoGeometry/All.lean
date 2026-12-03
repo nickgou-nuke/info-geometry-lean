@@ -3,6 +3,14 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import InfoGeometry.Analysis.RegularResidueCongruence
+import InfoGeometry.LinearAlgebra.CompleteSourceParametrization
+import InfoGeometry.Physics.MaxwellSourceReduction
+import InfoGeometry.Singular.GaugeSaturatedPropagator
+import InfoGeometry.Canonical.RealCelestialPunctureLorentz
+import InfoGeometry.Geometry.RealMinkowskiCausalOrder
+import InfoGeometry.Twistor.RealPuncturedCelestialCone
+import InfoGeometry.Physics.CelestialWardSourceTransport
 import InfoGeometry.Physics.InformationEnergy.TraceErasure
 import InfoGeometry.Physics.InformationEnergy.ThermalSpectrum
 import InfoGeometry.Physics.InformationEnergy.EnergyAccounting

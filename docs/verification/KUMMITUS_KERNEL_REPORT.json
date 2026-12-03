@@ -1,0 +1,140 @@
+{
+  "status": "passed",
+  "scope": "Exact repository source closure and native axiom audit",
+  "targets": [
+    "InfoGeometry.Singular.GaugeSaturatedPropagator",
+    "InfoGeometry.Analysis.RegularResidueCongruence",
+    "InfoGeometry.Physics.MaxwellSourceReduction",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization"
+  ],
+  "modules": [
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Algebra/FiniteSpinAlgebra.olean": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Singular.MoorePenrose",
+      "returncode": 0,
+      "warnings": 14,
+      "artifacts": {
+        "lib/InfoGeometry/Singular/MoorePenrose.olean": "c95e15d3f6734fabb48f0f7c0fc4f7ae543f995755c2e6a30b667d90acb83146"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Singular.GaugeSaturatedPropagator",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Singular/GaugeSaturatedPropagator.olean": "af50aa045ec1b01b119f11735f6fd3355925c078979da49180f845093cc42970"
+      },
+      "reused": false
+    },
+    {
+      "module": "InfoGeometry.Analysis.RegularResidueCongruence",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Analysis/RegularResidueCongruence.olean": "e297a462376b846122724322cb9567e9abf3f3a87e72813fff8fcb9ea76f79b8"
+      },
+      "reused": false
+    },
+    {
+      "module": "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov",
+      "returncode": 0,
+      "warnings": 2,
+      "artifacts": {
+        "lib/InfoGeometry/Physics/SolderingSpinConnectionBogoliubov.olean": "2627b6af78e424d05e0bb27881c3bef4759629d1b60d255730635e2d8015a472"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Physics.MaxwellSourceReduction",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Physics/MaxwellSourceReduction.olean": "753051044e05ada01597e807b982e1395205e53a023590e22d39f550b5598627"
+      },
+      "reused": false
+    },
+    {
+      "module": "InfoGeometry.LinearAlgebra.CompleteSourceParametrization",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.olean": "f0fa23d53b7c4f414df46b514c13a6478edc3cb316b18d715ea6f4df9ec7a963"
+      },
+      "reused": false
+    }
+  ],
+  "audit_required": true,
+  "verification_source_sha256": {
+    "tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+    "tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+    "tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+    "tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45"
+  },
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "source_sha256": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Singular.MoorePenrose": "a2b9f006df7fc1bbc9ce107aeab98048464d70724e88c224f5dd828a2d7ebfe6",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "77d40625f57def0a2434c131d0e68acba12c13ba2722a41bd0a314dbeb35cd78",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "a8c620946d20691ec06315369cd99ea0bc7c9903d93cc954f8a536b90fc1584b",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "cd31aafb1ec2be4171b3c893169cf7db7314527d4e95d49461c8635409fe4c98",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "25a0eda3f4000d300ecc209c0ffd21a06b91eb0d00dca8b6469a3da423b72dbc",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "eb75d6b1d4b46f6a9918c79196566cc4bc057846152fe05946749b4e039f8027"
+  },
+  "fingerprints": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "de3e32659d79945e0d8f7e0300c7435b80d457e0366103f05bfffb7c0c5f0a11",
+    "InfoGeometry.Singular.MoorePenrose": "8d293c6f55700cb1429090f439ae318361933aaf593ac2d4cb168040043dbe83",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "764525400154caa89a28a390b3cb0e0b5a4fe9176765f607ded3afde9fc5cf46",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "510a7332b66517f310e3e94ac1fad76cf026cfc51410d77350cf5d7b6c245e9d",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "4cc8bbec03741e694006d542c5b1ae1e9e2eb88e296feb84cdbd3db1adf10849",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "b44f0c11dc159257bc1231e874fe77f6954baadd626612482fd971196d704534",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "327d4bb1089c964a8582ec95bbe8f0e76de8088b331cffd370f14064d751067a"
+  },
+  "source_paths": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+    "InfoGeometry.Singular.MoorePenrose": "lean/InfoGeometry/Singular/MoorePenrose.lean",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "lean/InfoGeometry/Singular/GaugeSaturatedPropagator.lean",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "lean/InfoGeometry/Analysis/RegularResidueCongruence.lean",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "lean/InfoGeometry/Physics/SolderingSpinConnectionBogoliubov.lean",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "lean/InfoGeometry/Physics/MaxwellSourceReduction.lean",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "lean/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.lean"
+  },
+  "fingerprint_version": 2,
+  "repository_import_dependencies": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": [],
+    "InfoGeometry.Singular.MoorePenrose": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": [
+      "InfoGeometry.Singular.MoorePenrose"
+    ],
+    "InfoGeometry.Analysis.RegularResidueCongruence": [],
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Physics.MaxwellSourceReduction": [
+      "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov"
+    ],
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": []
+  },
+  "local_revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "declaration_counts": {
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": 16,
+    "InfoGeometry.Analysis.RegularResidueCongruence": 13,
+    "InfoGeometry.Physics.MaxwellSourceReduction": 59,
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": 18
+  },
+  "axioms": [
+    "[propext, Classical.choice, Quot.sound]"
+  ]
+}

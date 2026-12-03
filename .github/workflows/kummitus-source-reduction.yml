@@ -1,0 +1,173 @@
+name: Celestial Ward source reduction kernel check
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/All.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Analysis/RegularResidueCongruence.lean'
+      - 'lean/InfoGeometry/Canonical/MajoranaPfaffian4.lean'
+      - 'lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean'
+      - 'lean/InfoGeometry/Canonical/RealCelestialPunctureLorentz.lean'
+      - 'lean/InfoGeometry/Canonical/RealPauliPfaffianKernel.lean'
+      - 'lean/InfoGeometry/Cartan/Involution.lean'
+      - 'lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean'
+      - 'lean/InfoGeometry/Clifford/Clifford55.lean'
+      - 'lean/InfoGeometry/Clifford/GullDoranPseudoscalarBridge.lean'
+      - 'lean/InfoGeometry/Convex/ProjectiveRays.lean'
+      - 'lean/InfoGeometry/Geometry/RealMinkowskiCausalOrder.lean'
+      - 'lean/InfoGeometry/GrandUnification/ArchetypeDictionary.lean'
+      - 'lean/InfoGeometry/Krein/DoubledSpace.lean'
+      - 'lean/InfoGeometry/Krein/InvolutiveSelfDualCarrier.lean'
+      - 'lean/InfoGeometry/Krein/KreinSpace.lean'
+      - 'lean/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.lean'
+      - 'lean/InfoGeometry/LinearAlgebra/PositiveRadicalQuotient.lean'
+      - 'lean/InfoGeometry/Physics/CelestialWardSourceTransport.lean'
+      - 'lean/InfoGeometry/Physics/MaxwellSourceReduction.lean'
+      - 'lean/InfoGeometry/Physics/SolderingSpinConnectionBogoliubov.lean'
+      - 'lean/InfoGeometry/Singular/GaugeSaturatedPropagator.lean'
+      - 'lean/InfoGeometry/Singular/MoorePenrose.lean'
+      - 'lean/InfoGeometry/Twistor/Cl55MinkowskiCelestialSlice.lean'
+      - 'lean/InfoGeometry/Twistor/NullProjective.lean'
+      - 'lean/InfoGeometry/Twistor/RealPuncturedCelestialCone.lean'
+      - 'tools/quality/check_clifford_dirac.py'
+      - 'tools/quality/check_reviewed_prs.py'
+      - 'tools/quality/reviewed_audit_source.py'
+      - 'tools/quality/placeholder_audit.py'
+      - 'tools/quality/audit_constructivity.py'
+      - 'tools/quality/semantic_vacuity_gate.py'
+      - 'tools/quality/semantic_vacuity_patterns.json'
+      - 'tools/pathing.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/kummitus-source-reduction.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: celestial-ward-source-reduction-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-and-axioms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+      - name: Read exact dependency pin
+        id: pins
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path('project/lake-manifest.json').read_text())
+          revision = next(p['rev'] for p in manifest['packages'] if p['name'] == 'mathlib')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'mathlib={revision}\n')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: ${{ steps.pins.outputs.mathlib }}
+          path: mathlib
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            mathlib/.lake
+          key: kummitus-${{ runner.os }}-${{ hashFiles('project/lean-toolchain', 'project/lake-manifest.json') }}
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+            sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < project/lean-toolchain)"
+      - name: Fetch pinned native import closure
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('project').resolve()))
+          from tools.build_lock import BuildLock, DEFAULT_BUILD_LOCK_PATH
+          from tools.quality.check_reviewed_prs import closure
+          targets = [
+              'InfoGeometry.Analysis.RegularResidueCongruence',
+              'InfoGeometry.LinearAlgebra.CompleteSourceParametrization',
+              'InfoGeometry.Physics.MaxwellSourceReduction',
+              'InfoGeometry.Singular.GaugeSaturatedPropagator',
+              'InfoGeometry.Canonical.RealCelestialPunctureLorentz',
+              'InfoGeometry.Geometry.RealMinkowskiCausalOrder',
+              'InfoGeometry.Twistor.RealPuncturedCelestialCone',
+              'InfoGeometry.Physics.CelestialWardSourceTransport',
+          ]
+          _, _, native = closure(Path('project'), targets)
+          with BuildLock(DEFAULT_BUILD_LOCK_PATH, 'kummitus-cache') as lock:
+              subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(native)],
+                  cwd='mathlib', check=True, pass_fds=(lock.fileno(),))
+          PY
+      - name: Check exact source closure and declaration axioms
+        working-directory: project
+        run: |
+          python3 tools/quality/check_clifford_dirac.py \
+            --mathlib-root ../mathlib --output ../kummitus-report \
+            --target InfoGeometry.Analysis.RegularResidueCongruence \
+            --target InfoGeometry.LinearAlgebra.CompleteSourceParametrization \
+            --target InfoGeometry.Physics.MaxwellSourceReduction \
+            --target InfoGeometry.Singular.GaugeSaturatedPropagator \
+            --target InfoGeometry.Canonical.RealCelestialPunctureLorentz \
+            --target InfoGeometry.Geometry.RealMinkowskiCausalOrder \
+            --target InfoGeometry.Twistor.RealPuncturedCelestialCone \
+            --target InfoGeometry.Physics.CelestialWardSourceTransport
+      - name: Reject warnings in all eight selected owners
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('kummitus-report/report.json').read_text())
+          assert report['status'] == 'passed', report['status']
+          selected = set(report['targets'])
+          owners = [m for m in report['modules'] if m['module'] in selected]
+          assert len(owners) == len(selected)
+          assert all(m['returncode'] == 0 and m['warnings'] == 0 for m in owners), owners
+          PY
+      - name: Check placeholders and semantic vacuity
+        working-directory: project
+        shell: bash
+        run: |
+          owners=(
+            lean/InfoGeometry/Analysis/RegularResidueCongruence.lean
+            lean/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.lean
+            lean/InfoGeometry/Physics/MaxwellSourceReduction.lean
+            lean/InfoGeometry/Singular/GaugeSaturatedPropagator.lean
+            lean/InfoGeometry/Canonical/RealCelestialPunctureLorentz.lean
+            lean/InfoGeometry/Geometry/RealMinkowskiCausalOrder.lean
+            lean/InfoGeometry/Twistor/RealPuncturedCelestialCone.lean
+            lean/InfoGeometry/Physics/CelestialWardSourceTransport.lean
+          )
+          for owner in "${owners[@]}"; do
+            python3 tools/quality/placeholder_audit.py --root "$owner" --strict
+          done
+          python3 tools/quality/semantic_vacuity_gate.py "${owners[@]}" --fail-on error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: celestial-ward-kernel-evidence
+          path: |
+            kummitus-report/report.json
+            kummitus-report/evidence-sha256.json
+            kummitus-report/src/CliffordDiracAudit.lean
+            kummitus-report/*.log
+          if-no-files-found: warn

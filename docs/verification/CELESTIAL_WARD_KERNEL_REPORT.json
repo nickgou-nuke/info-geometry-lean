@@ -1,0 +1,443 @@
+{
+  "status": "passed",
+  "scope": "Exact repository source closure and native axiom audit",
+  "targets": [
+    "InfoGeometry.Singular.GaugeSaturatedPropagator",
+    "InfoGeometry.Analysis.RegularResidueCongruence",
+    "InfoGeometry.Physics.MaxwellSourceReduction",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone",
+    "InfoGeometry.Physics.CelestialWardSourceTransport"
+  ],
+  "modules": [
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Algebra/FiniteSpinAlgebra.olean": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Singular.MoorePenrose",
+      "returncode": 0,
+      "warnings": 14,
+      "artifacts": {
+        "lib/InfoGeometry/Singular/MoorePenrose.olean": "34e8afe9a68b45871b8dfbd92d639641f7274505094fa02d95b357e5526efe46"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Singular.GaugeSaturatedPropagator",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Singular/GaugeSaturatedPropagator.olean": "af50aa045ec1b01b119f11735f6fd3355925c078979da49180f845093cc42970"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Analysis.RegularResidueCongruence",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Analysis/RegularResidueCongruence.olean": "e297a462376b846122724322cb9567e9abf3f3a87e72813fff8fcb9ea76f79b8"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov",
+      "returncode": 0,
+      "warnings": 2,
+      "artifacts": {
+        "lib/InfoGeometry/Physics/SolderingSpinConnectionBogoliubov.olean": "d84c9d47a5e03a09d65db9cd1ea93aeb03a8654a720fda1fd41d66c98f2bc2e7"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Physics.MaxwellSourceReduction",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Physics/MaxwellSourceReduction.olean": "753051044e05ada01597e807b982e1395205e53a023590e22d39f550b5598627"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.LinearAlgebra.CompleteSourceParametrization",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.olean": "f0fa23d53b7c4f414df46b514c13a6478edc3cb316b18d715ea6f4df9ec7a963"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+      "returncode": 0,
+      "warnings": 2,
+      "artifacts": {
+        "lib/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.olean": "83e1df97f7f7a4772fa3363add01176f7c7f12d6c8058c56e5b30165c4242a39"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Clifford/GullDoranPseudoscalarBridge.olean": "59c862dbc6122c4b43fe3960550bba460e2f7f886232ae5ae0bc36f51f16d1aa"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Canonical.OrientedPfaffianMatching",
+      "returncode": 0,
+      "warnings": 3,
+      "artifacts": {
+        "lib/InfoGeometry/Canonical/OrientedPfaffianMatching.olean": "7b08de68c81dee5d08ecd9aaaacf158c7a9e37bdabaad388ac00a4e49c0b55c3"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Canonical.MajoranaPfaffian4",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Canonical/MajoranaPfaffian4.olean": "022f6a9d14ccc232bd6a84d8abd46dcb0423e19fc850fb183c010c74d02debf1"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Canonical.RealPauliPfaffianKernel",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Canonical/RealPauliPfaffianKernel.olean": "d61b8c77012c9efc24025049e722424800adedf23dc567901fc631a8ffbf8cca"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Canonical/RealCelestialPunctureLorentz.olean": "7e8dbff77368b678f0cf20dd9fbe3559bf83b3f7775c5f0782aa0d59df9b82f3"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Geometry/RealMinkowskiCausalOrder.olean": "af41ef95954a9ad40e2d7a9a297ecb385e532522bbafca40c659a37fd56829f0"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Clifford.Clifford55",
+      "returncode": 0,
+      "warnings": 2,
+      "artifacts": {
+        "lib/InfoGeometry/Clifford/Clifford55.olean": "4dcbb7ccb0fcd49ab495c688909fca14ea76c179538caf345c49c81b3a615dc2"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.GrandUnification.ArchetypeDictionary",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/GrandUnification/ArchetypeDictionary.olean": "357fba4010181db9ef8241c4a897b195be4c3d0c85b27cdea0901ed548a48b03"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Krein.KreinSpace",
+      "returncode": 0,
+      "warnings": 1,
+      "artifacts": {
+        "lib/InfoGeometry/Krein/KreinSpace.olean": "8c1d39da10c107ae9654d1d9e3f59340efec05ddc45ae68a8dda9d993a6503a6"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Cartan.Involution",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Cartan/Involution.olean": "6902e09ed212a3071d54a0f4dcbf8c7ba52f14b0538ae3eb28364d084c1747ce"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Krein.InvolutiveSelfDualCarrier",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Krein/InvolutiveSelfDualCarrier.olean": "32d31fd4daa45776e0dff358ad688d397c5899c573d97bc49b19de0936920642"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Krein.DoubledSpace",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Krein/DoubledSpace.olean": "59a5993557c30bd40c65ce5c495ef3bc03392f7dcea0d28a10a08b71112842a1"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Convex.ProjectiveRays",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Convex/ProjectiveRays.olean": "4c6e0f54465865a5a9c490189fe08c7e96be79cbd5f0f1d40732392a6c0038a1"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Twistor.NullProjective",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Twistor/NullProjective.olean": "f90c0c278f34b52002a1719e3f5174a8ef5a1bb5b8d1d7b407ea5136e72b7d44"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Twistor/Cl55MinkowskiCelestialSlice.olean": "f0b3bdeccda56695231bb21a2d59a0334c12b8f79ee0bf8a42f087ebf9ba4b17"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Twistor.RealPuncturedCelestialCone",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Twistor/RealPuncturedCelestialCone.olean": "d21a9b5bcf5d87f8cafdd2f8c26b89921d108ed0e1f2e68010347c9008c69233"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/LinearAlgebra/PositiveRadicalQuotient.olean": "37dbceee427ed50e12c388d98be0799aec25c712e33f990eef68078aca16e07c"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Physics.CelestialWardSourceTransport",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Physics/CelestialWardSourceTransport.olean": "fb14db0c3ef52466d15e83f9f9e2d34bde812d008059922c301c805b3b785ce1"
+      },
+      "reused": false
+    }
+  ],
+  "audit_required": true,
+  "verification_source_sha256": {
+    "tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+    "tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+    "tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+    "tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45"
+  },
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "source_sha256": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Singular.MoorePenrose": "a2b9f006df7fc1bbc9ce107aeab98048464d70724e88c224f5dd828a2d7ebfe6",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "77d40625f57def0a2434c131d0e68acba12c13ba2722a41bd0a314dbeb35cd78",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "a8c620946d20691ec06315369cd99ea0bc7c9903d93cc954f8a536b90fc1584b",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "cd31aafb1ec2be4171b3c893169cf7db7314527d4e95d49461c8635409fe4c98",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "25a0eda3f4000d300ecc209c0ffd21a06b91eb0d00dca8b6469a3da423b72dbc",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "eb75d6b1d4b46f6a9918c79196566cc4bc057846152fe05946749b4e039f8027",
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+    "InfoGeometry.Canonical.MajoranaPfaffian4": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": "a4572bf56fc45b9504b846acfb55d899a5aad6a5c61109d59779ca6a2385a4b8",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": "a3f7145760fa10783d1adc903c74a4f9639714cca7d2c2982fd2cc0187394a26",
+    "InfoGeometry.Clifford.Clifford55": "5b48356bb6ec82699c15865b40fdb4a00b36e43bcd8dcc941cf966c202444aa2",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "56e89f5d9d2eeab72457d1870cd65fb50284e79a7e88f700256bd6866f9d5b67",
+    "InfoGeometry.Krein.KreinSpace": "07642db17ce86fdd1bc67d226dd0c7c75fc07033c8610a3da200bfdbda06cdab",
+    "InfoGeometry.Cartan.Involution": "d407100337b0684f5dac751bc5372155fb1a86315395a05347419f26d855729c",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "71a2dcad64a19921e86d5297a7039ad64af7aa1b7cf762f950861a26fa1fecd6",
+    "InfoGeometry.Krein.DoubledSpace": "538cf13cbf7d6de1146821a8feae4f4b5c53bd594feb4fc17dcc6199f82dcab8",
+    "InfoGeometry.Convex.ProjectiveRays": "954c88a31177f673221773066efb2224ed68e6bf2a456d7d0d25931d6fef17fd",
+    "InfoGeometry.Twistor.NullProjective": "2f706ac6e568051885eae7da812f6acebcf09b3c0971363f92821cde6583670b",
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": "17bdf4d523f2d614ad07ad346b0ae56af4913036e5dfde9074f100ee5933c3ea",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": "45aa9659550f4814b69c2a73478931b3195f71a7fef1568f3ce52875ea25c36c",
+    "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient": "5dd6b67a938791e872161f062c24a510e6786e83e73ae22f3d39ce8f03248b82",
+    "InfoGeometry.Physics.CelestialWardSourceTransport": "f1c79b857558fea91c77f930c4b990498bb2f3c0f5fa310a4b612bfac015dccc"
+  },
+  "fingerprints": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "de3e32659d79945e0d8f7e0300c7435b80d457e0366103f05bfffb7c0c5f0a11",
+    "InfoGeometry.Singular.MoorePenrose": "8d293c6f55700cb1429090f439ae318361933aaf593ac2d4cb168040043dbe83",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "764525400154caa89a28a390b3cb0e0b5a4fe9176765f607ded3afde9fc5cf46",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "510a7332b66517f310e3e94ac1fad76cf026cfc51410d77350cf5d7b6c245e9d",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "4cc8bbec03741e694006d542c5b1ae1e9e2eb88e296feb84cdbd3db1adf10849",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "b44f0c11dc159257bc1231e874fe77f6954baadd626612482fd971196d704534",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "327d4bb1089c964a8582ec95bbe8f0e76de8088b331cffd370f14064d751067a",
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "fd7a315cb1cc3879ab33491b8cda7a381ccc7ad1549f3ec4f715d5d5d162f338",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "42cd0033b3f41b36493a6b49d49bf24a4972071828fdd2bf904f77ef9fe85a81",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": "b9bf71018c5be016358b5d6c5b4e2a111884991d73dea2375f7c67e0573ef600",
+    "InfoGeometry.Canonical.MajoranaPfaffian4": "5555bdb1266a79dd78b9a24a5d3519368554c091ebe15f5ba207b0c55f433240",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": "a36aab82a6fb8714ec82088f9f0cd0d2c9f9d79ac96ca952a5ca5317b0287d48",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": "5bb10a7753b586429e59d102b5cfe305fba27368ba5ee2dea0256e6550ce8fd3",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": "ef3ac34a50b16559be350fba4fc5f0d0a4c9c2fc9ea8d5d8aca602b5cd2eb938",
+    "InfoGeometry.Clifford.Clifford55": "c52602c83b801c4e19c198dd74f70b552755b6aecf49c50e188a4e66a4f1eaa0",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "88065bdf7c5553c5dc3e06f8ba1a2b41628dcd242e34e1dacf43ea76e070d728",
+    "InfoGeometry.Krein.KreinSpace": "0bacf6a4d67745723814685ac7daa1ec6e035392ae25b3cb628f1035586e17df",
+    "InfoGeometry.Cartan.Involution": "96c8463a6d78560ba7908b100a31bcdaa7fd2de82196ffc4dd186fa86391f72f",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "2b9f4ff8a67afa4f332715488dec2efeaedefca37e5485e7a73d07be87f05456",
+    "InfoGeometry.Krein.DoubledSpace": "c2153d85ad0ec851d6db60dba67be2d204cfcf0ac17e14255934a815d2c8dacb",
+    "InfoGeometry.Convex.ProjectiveRays": "5e9cde60da7570978e0f9b3063e683b18c7ada18a04f7f1efcd31cf08863ab3c",
+    "InfoGeometry.Twistor.NullProjective": "5e6162ea930a8257aab61adc91c36390f2c217b11d2cea053180610cf0946509",
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": "941737de65db030b8bb61a842371097b63d683b54ce62f2d50359ce54a0b8bcb",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": "8258a58ed65dec3315c7fc9f822f0c391db6d45b8214d60e4d97cde0da3cba86",
+    "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient": "665927a08e7f373f6d75f7f4954b379fb087af3d46dbd0ab03f985442971ffa5",
+    "InfoGeometry.Physics.CelestialWardSourceTransport": "c3452a49bb53101c0bc9b9d0553edceae4d1500a496d3596d0ba67e8f18a7f79"
+  },
+  "source_paths": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+    "InfoGeometry.Singular.MoorePenrose": "lean/InfoGeometry/Singular/MoorePenrose.lean",
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": "lean/InfoGeometry/Singular/GaugeSaturatedPropagator.lean",
+    "InfoGeometry.Analysis.RegularResidueCongruence": "lean/InfoGeometry/Analysis/RegularResidueCongruence.lean",
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": "lean/InfoGeometry/Physics/SolderingSpinConnectionBogoliubov.lean",
+    "InfoGeometry.Physics.MaxwellSourceReduction": "lean/InfoGeometry/Physics/MaxwellSourceReduction.lean",
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": "lean/InfoGeometry/LinearAlgebra/CompleteSourceParametrization.lean",
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "lean/InfoGeometry/Clifford/GullDoranPseudoscalarBridge.lean",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": "lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean",
+    "InfoGeometry.Canonical.MajoranaPfaffian4": "lean/InfoGeometry/Canonical/MajoranaPfaffian4.lean",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": "lean/InfoGeometry/Canonical/RealPauliPfaffianKernel.lean",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": "lean/InfoGeometry/Canonical/RealCelestialPunctureLorentz.lean",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": "lean/InfoGeometry/Geometry/RealMinkowskiCausalOrder.lean",
+    "InfoGeometry.Clifford.Clifford55": "lean/InfoGeometry/Clifford/Clifford55.lean",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "lean/InfoGeometry/GrandUnification/ArchetypeDictionary.lean",
+    "InfoGeometry.Krein.KreinSpace": "lean/InfoGeometry/Krein/KreinSpace.lean",
+    "InfoGeometry.Cartan.Involution": "lean/InfoGeometry/Cartan/Involution.lean",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "lean/InfoGeometry/Krein/InvolutiveSelfDualCarrier.lean",
+    "InfoGeometry.Krein.DoubledSpace": "lean/InfoGeometry/Krein/DoubledSpace.lean",
+    "InfoGeometry.Convex.ProjectiveRays": "lean/InfoGeometry/Convex/ProjectiveRays.lean",
+    "InfoGeometry.Twistor.NullProjective": "lean/InfoGeometry/Twistor/NullProjective.lean",
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": "lean/InfoGeometry/Twistor/Cl55MinkowskiCelestialSlice.lean",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": "lean/InfoGeometry/Twistor/RealPuncturedCelestialCone.lean",
+    "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient": "lean/InfoGeometry/LinearAlgebra/PositiveRadicalQuotient.lean",
+    "InfoGeometry.Physics.CelestialWardSourceTransport": "lean/InfoGeometry/Physics/CelestialWardSourceTransport.lean"
+  },
+  "fingerprint_version": 2,
+  "repository_import_dependencies": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": [],
+    "InfoGeometry.Singular.MoorePenrose": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": [
+      "InfoGeometry.Singular.MoorePenrose"
+    ],
+    "InfoGeometry.Analysis.RegularResidueCongruence": [],
+    "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Physics.MaxwellSourceReduction": [
+      "InfoGeometry.Physics.SolderingSpinConnectionBogoliubov"
+    ],
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": [],
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": [],
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": [
+      "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Canonical.MajoranaPfaffian4": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Canonical.OrientedPfaffianMatching"
+    ],
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": [
+      "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+      "InfoGeometry.Canonical.MajoranaPfaffian4"
+    ],
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": [
+      "InfoGeometry.Canonical.RealPauliPfaffianKernel"
+    ],
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": [
+      "InfoGeometry.Canonical.RealCelestialPunctureLorentz"
+    ],
+    "InfoGeometry.Clifford.Clifford55": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": [],
+    "InfoGeometry.Krein.KreinSpace": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.GrandUnification.ArchetypeDictionary"
+    ],
+    "InfoGeometry.Cartan.Involution": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Cartan.Involution"
+    ],
+    "InfoGeometry.Krein.DoubledSpace": [
+      "InfoGeometry.Krein.KreinSpace",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Krein.InvolutiveSelfDualCarrier",
+      "InfoGeometry.Cartan.Involution"
+    ],
+    "InfoGeometry.Convex.ProjectiveRays": [
+      "InfoGeometry.Krein.DoubledSpace",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Twistor.NullProjective": [
+      "InfoGeometry.Convex.ProjectiveRays",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Krein.DoubledSpace"
+    ],
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": [
+      "InfoGeometry.Clifford.Clifford55",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Twistor.NullProjective"
+    ],
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": [
+      "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+      "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice"
+    ],
+    "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient": [],
+    "InfoGeometry.Physics.CelestialWardSourceTransport": [
+      "InfoGeometry.Physics.MaxwellSourceReduction",
+      "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+      "InfoGeometry.LinearAlgebra.PositiveRadicalQuotient"
+    ]
+  },
+  "local_revision": "3af75649cab0b14c960cc3309ebf8fa8a8f6ffeb",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "declaration_counts": {
+    "InfoGeometry.Singular.GaugeSaturatedPropagator": 16,
+    "InfoGeometry.Analysis.RegularResidueCongruence": 13,
+    "InfoGeometry.Physics.MaxwellSourceReduction": 59,
+    "InfoGeometry.LinearAlgebra.CompleteSourceParametrization": 18,
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": 45,
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": 64,
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": 84,
+    "InfoGeometry.Physics.CelestialWardSourceTransport": 63
+  },
+  "axioms": [
+    "[propext, Classical.choice, Quot.sound]"
+  ]
+}

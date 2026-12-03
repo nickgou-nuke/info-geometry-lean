@@ -1,30 +1,19 @@
 {
-  "acceptance_boundary": "Source/API closure only. This does not claim the repaired proof elaborates, that all five owners compile, that warnings are zero, or that the axiom audit passes. The independent native QA lane remains required.",
-  "baseline_local_head": "88f0fda2989d54743846889cbc4a0d8be805a076",
-  "baseline_local_tree": "fd9cb4113e83377ce779547e4c9ad4902d815c5e",
+  "acceptance_boundary": "Source/API closure of exact worktree bytes only. No native success, zero-warning result for the repaired owner, or complete axiom audit is claimed.",
+  "baseline_local_head": "243dc5a25df87188d9a0e1936aebe97b3861d183",
   "blockers": [],
+  "contract_and_four_other_owners_unchanged": true,
   "contract_path": "docs/verification/RELATIVISTIC_FMD_DIRAC_CONTRACT.md",
   "contract_sha256": "7c791867c2f861e6a5282d748099761ff873e38ff838651be4046bb64b94789c",
-  "contract_unchanged_from_previous_review": true,
-  "delta_review": [
-    {
-      "change": "Insert rw [div_div_eq_mul_div] immediately before the final ring proof.",
-      "declaration": "integral_pair",
-      "diagnostic_status": "Actual repair for the reported lone round-two native failure in this owner.",
-      "mathematical_effect": "Normalizes pi / ((a+b)/2) to pi*2/(a+b); commutative real scalar normalization then gives 2*pi/(a+b). No theorem statement, hypothesis, Gaussian definition or integration convention changes.",
-      "owner": "RealGaussianPairIntegrals",
-      "pinned_api": "Mathlib.Algebra.Group.Basic.div_div_eq_mul_div: a / (b / c) = a * c / b."
-    },
-    {
-      "change": "Explicitly instantiate Integrable.fintype_prod with the existing if-coordinate one-dimensional integrand.",
-      "declaration": "integrable_product_pair_derivative",
-      "diagnostic_status": "Anticipated API/elaboration repair only; no actual Product diagnostic is asserted.",
-      "mathematical_effect": "The supplied family is exactly the integrand in product_pair_derivative_factorization. The existing per-coordinate positive-precision integrability obligations remain unchanged. No target, hypothesis or formula changes.",
-      "owner": "RealGaussianProductDerivatives",
-      "pinned_api": "Mathlib.MeasureTheory.Integral.Pi.Integrable.fintype_prod has implicit f : iota -> E -> k and premise forall i, Integrable (f i) (mu i), yielding integrability of the actual finite product against Measure.pi mu."
-    }
-  ],
-  "diff_sha256": "9d835b699ddbea9de6538520360341240319e746a39bf77b1d17b0f78de7913a",
+  "delta": {
+    "declaration": "productEnvelope_update",
+    "diagnostic_provenance": "Parent reports run47158915415 failed this owner only on unknown Function.update_same, with downstream Bridge blocked. This reviewer checked the actual source delta and pinned declaration, but did not independently rerun or certify that CI.",
+    "owner": "RealGaussianProductDerivatives",
+    "pinned_api": "Mathlib.Logic.Function.Basic.Function.update_self (a) (v) (f): update f a v a = v; tagged simp.",
+    "replacement": "simp only [Function.update_same] -> simp only [Function.update_self]",
+    "semantic_assessment": "The native lemma simplifies precisely the selected i-coordinate after Finset.mul_prod_erase. The unchanged update_of_ne proof still handles every j in univ.erase i. No statement, definition, hypothesis, measure, derivative or physical interpretation changes."
+  },
+  "diff_sha256": "2171213fe46a64a73f67687a836216094e6712f4b963091dfae1b4d96666a7ec",
   "native_disposition": "PENDING",
   "native_invocations": 0,
   "preserved_scope": [
@@ -37,26 +26,21 @@
     "Axial width algebra is not a Lorentz transformation of an evolving packet and is not connected here to a general non-axis-aligned Gaussian integral.",
     "No interacting relativistic FMD, nuclear spin-orbit mechanism, AV18/UCOM equivalence, many-body TDVP, X2C/FW construction, or continuum no-pair stability is established."
   ],
-  "previous_source_review": "/tmp/fmd-candidates/round2-independent-source-review.json",
-  "previous_source_review_sha256": "d43d6e1648dae47ac647547067d8cd9cfb2d38462cb179719b88a56ce4977988",
-  "publication_note": "The two reviewed proof changes are currently worktree modifications. This receipt binds their exact bytes; it does not claim publication or a new commit identity.",
-  "rebinding_rule": "Only these five exact source hashes may be rebound from this review; further source changes require independent re-review.",
-  "review_scope": "Bounded two-file proof-delta review against the recorded baseline HEAD, carrying forward prior complete review for the three byte-identical owners and byte-identical contract.",
-  "reviewed_at_utc": "2026-12-03T17:05:35.637254+00:00",
+  "previous_source_review": "/tmp/fmd-candidates/round3-independent-source-review.json",
+  "previous_source_review_sha256": "eca32221d32aa5c4bbfa5cf5c05ad4c255fb3ad9bde3a7cdff55459dd62d04fc",
+  "qa_runner_sha256": "8c39c7329e3f0fa03f7f8390d8d8e91211ee7ed5b66d6b2bbb5ceae81ed2bbf6",
+  "qa_runner_worktree_unchanged_from_baseline": true,
+  "rebinding_rule": "Only the five recorded source hashes are covered. Further source changes require independent re-review.",
+  "reviewed_at_utc": "2026-12-03T17:30:18.430592+00:00",
   "reviewer": "/root/paper_audit/qa_runner_review",
   "role": "Independent A-A source/API reviewer; no Lean owner authorship.",
   "source_disposition": "PASS",
   "source_sha256": {
     "lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean": "4ecd59b34c6d59e70197454b677766723646b663cdb22d2c0c4983389a54364a",
-    "lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean": "4524a51268da60dac5916217d9e1f5f7102165b45ef12fea7bc300bd72bbc490",
+    "lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean": "6c284411237d7d89579b15c54bcc21f1efee9c3c35ccb35cbdd80d5f9692529c",
     "lean/InfoGeometry/Physics/AxialGaussianWidth.lean": "c482873a56488df446353ee45b641571237b6bbb74142e677acaaaafa9dd8501",
     "lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
     "lean/InfoGeometry/Physics/RealDiracHamiltonian.lean": "8287dd6f2670ec9b0420b626701d9e3439e1231cadc9076cad341556fca7d0d3"
   },
-  "three_other_owners_unchanged_from_previous_review": true,
-  "tracked_edits": 0,
-  "worktree_status": [
-    " M lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean",
-    " M lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean"
-  ]
+  "tracked_edits": 0
 }

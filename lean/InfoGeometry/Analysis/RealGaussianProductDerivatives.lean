@@ -41,7 +41,7 @@ theorem productEnvelope_update (a r x : ι → ℝ) (i : ι) (s : ℝ) :
         ∏ j ∈ Finset.univ.erase i, envelope (a j) (r j) (x j) := by
   unfold productEnvelope
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  simp only [Function.update_same]
+  simp only [Function.update_self]
   congr 1
   apply Finset.prod_congr rfl
   intro j hj

@@ -1,0 +1,44 @@
+{
+  "acceptance_boundary": "No compilation or zero-warning result for the candidate is claimed. The mixed negative matrix element remains an off-diagonal massless witness, not a positive-energy expectation or stability theorem. Independent native QA remains required.",
+  "actual_native_diagnostic_path": "/tmp/fmd-qa/remote-evidence-47163797846/InfoGeometry.Physics.RealDiracGaussianMatrixElements.log",
+  "actual_native_diagnostic_sha256": "ea7d87d1a462dda99dcb21ec54cfe04bc359fb891b287ec79fb9617269a92767",
+  "baseline_local_head": "a1b7110156a4736362aa56dedc621c8ed47ab668",
+  "baseline_owner_sha256": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
+  "blockers": [],
+  "candidate_full_source_set_sha256": {
+    "lean/InfoGeometry/Analysis/RealGaussianPairIntegrals.lean": "4ecd59b34c6d59e70197454b677766723646b663cdb22d2c0c4983389a54364a",
+    "lean/InfoGeometry/Analysis/RealGaussianProductDerivatives.lean": "6c284411237d7d89579b15c54bcc21f1efee9c3c35ccb35cbdd80d5f9692529c",
+    "lean/InfoGeometry/Physics/AxialGaussianWidth.lean": "c482873a56488df446353ee45b641571237b6bbb74142e677acaaaafa9dd8501",
+    "lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean": "95fda7d5e2d68f231834edbf79f86969a97f795dc1201a67fb2ee06b27a61183",
+    "lean/InfoGeometry/Physics/RealDiracHamiltonian.lean": "8287dd6f2670ec9b0420b626701d9e3439e1231cadc9076cad341556fca7d0d3"
+  },
+  "candidate_path": "/tmp/fmd-candidates/RealDiracGaussianMatrixElements.native-repair.lean",
+  "candidate_sha256": "95fda7d5e2d68f231834edbf79f86969a97f795dc1201a67fb2ee06b27a61183",
+  "contract_path": "docs/verification/RELATIVISTIC_FMD_DIRAC_CONTRACT.md",
+  "contract_sha256": "7c791867c2f861e6a5282d748099761ff873e38ff838651be4046bb64b94789c",
+  "current_worktree_owner_sha256": "c56bf984842c3a55819803f69866d5723a62d779fbd47c8617f5cc7b71e16110",
+  "delta_assessment": [
+    "Removed Finset.mul_sum from packet_pairing_pointwise and mul_zero from mixed_matrixElement_negative; the exact compiler log reports both arguments unused.",
+    "Added a local unconditional rfl proof that Matrix.vecHead (Matrix.vecTail ![(0:R),0]) = 0. Pinned vecHead is evaluation at zero; vecTail is composition with Fin.succ; vector notation is nested vecCons = Fin.cons. This is native definitional reduction of the displayed finite vector.",
+    "Rewriting that scalar zero with zero_div, zero_mul and add_zero removes the residual third-coordinate kinetic contribution shown in the diagnostic. The remaining target is S*(-((1/(1+1))*N)) < 0, with S=productOverlap>0 and N=u dot u>0. The existing mul_pos hS hnorm supplies S*N>0 for the final real arithmetic step.",
+    "No theorem statement, hypothesis, matrix-factor order, derivative, integral convention, or physical scope changes."
+  ],
+  "four_other_owners_and_contract_unchanged": true,
+  "integration_condition": "This receipt covers the isolated candidate. Update the main-source acceptance allowlist only after verifying byte-identical integration of candidate SHA95fda7d5e2d68f231834edbf79f86969a97f795dc1201a67fb2ee06b27a61183 and unchanged other owner hashes.",
+  "native_disposition": "PENDING",
+  "native_invocations": 0,
+  "owner_path": "lean/InfoGeometry/Physics/RealDiracGaussianMatrixElements.lean",
+  "pinned_api_sources": [
+    "Mathlib.Data.Fin.VecNotation.vecCons",
+    "Mathlib.Data.Fin.VecNotation.vecHead",
+    "Mathlib.Data.Fin.VecNotation.vecTail",
+    "Mathlib.Data.Fin.VecNotation.cons_val_two"
+  ],
+  "previous_source_review": "/tmp/fmd-candidates/round4-independent-source-review.json",
+  "previous_source_review_sha256": "54c15c1466b05898c596818a7c8ee780f92b2ecc56c1807ee7b5462432bf3ffc",
+  "reviewed_at_utc": "2026-12-03T17:42:57.094200+00:00",
+  "reviewer": "/root/paper_audit/qa_runner_review",
+  "role": "Independent A-A source/API reviewer; no Lean owner authorship.",
+  "source_disposition": "PASS_CANDIDATE",
+  "tracked_edits": 0
+}

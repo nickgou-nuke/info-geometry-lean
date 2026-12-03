@@ -179,11 +179,13 @@ The massless differential example is not a positive-energy packet assertion. -/
 theorem mixed_matrixElement_negative (u : Spinor) (hu : u ≠ 0) :
     matrixElement (fun _ => 1) (fun _ => 1) (fun _ => 0) ![1, 0, 0]
       u (-((alpha 0 * phase) *ᵥ u)) 0 1 1 < 0 := by
-  rw [matrixElement_eq (fun _ => by norm_num) (fun _ => by norm_num)]
+  rw [matrixElement_eq (a := fun _ => 1) (b := fun _ => 1)
+    (fun _ => by norm_num) (fun _ => by norm_num)]
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, one_mul, sub_zero, zero_mul, one_pow, mul_one,
     zero_sub, zero_div, mul_zero, add_zero, kineticPairing_rotated]
-  have hS := productOverlap_pos (fun _ : Fin 3 => by norm_num : ∀ _ : Fin 3, 0 < (1 : ℝ))
+  have hS := productOverlap_pos (a := fun _ => 1) (b := fun _ => 1)
+    (fun _ : Fin 3 => by norm_num)
     (fun _ : Fin 3 => by norm_num) (fun _ => 0) ![1, 0, 0]
   have hnorm : 0 < u ⬝ᵥ u := lt_of_le_of_ne
     (Finset.sum_nonneg (fun i _ => mul_self_nonneg (u i)))

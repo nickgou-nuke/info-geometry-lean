@@ -105,8 +105,8 @@ theorem alpha_anticomm (i j : Fin 3) :
       (if i = j then (2 : ℝ) else 0) • (1 : Mat8R) := by
   by_cases hij : i = j
   · subst j
-    simp only [alpha_sq, if_pos rfl, two_smul]
-  · simp only [hij, if_false, zero_smul]
+    simp only [alpha_sq, ite_true, two_smul]
+  · simp only [hij, ite_false, zero_smul]
     exact alpha_anticomm_of_ne i j hij
 
 /-- A fixed real complex structure from the concrete quaternionic commutant. -/
@@ -406,6 +406,7 @@ theorem hamiltonian_mul_negative (p : Fin 3 → ℝ) (m c : ℝ)
   change energy p m c •
       ((energyInvolution p m c hgap).chi * (energyInvolution p m c hgap).Pright) = _
   rw [(energyInvolution p m c hgap).chi_mul_Pright, smul_neg, neg_smul]
+  rfl
 
 theorem positive_mul_hamiltonian (p : Fin 3 → ℝ) (m c : ℝ)
     (hgap : 0 < dispersion p m c) :

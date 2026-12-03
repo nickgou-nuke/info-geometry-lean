@@ -37,12 +37,15 @@ def parallel (n : ι → ℝ) : Matrix ι ι ℝ := vecMulVec n n
 /-- Complementary transverse matrix. -/
 def transverse (n : ι → ℝ) : Matrix ι ι ℝ := 1 - parallel n
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem parallel_transpose (n : ι → ℝ) : (parallel n)ᵀ = parallel n := by
   exact transpose_vecMulVec n n
 
+omit [Fintype ι] in
 theorem transverse_transpose (n : ι → ℝ) : (transverse n)ᵀ = transverse n := by
   simp only [transverse, transpose_sub, transpose_one, parallel_transpose]
 
+omit [DecidableEq ι] in
 theorem parallel_sq (n : ι → ℝ) (hn : n ⬝ᵥ n = 1) :
     parallel n * parallel n = parallel n := by
   simp only [parallel, vecMulVec_mul_vecMulVec, hn, one_smul]
@@ -60,6 +63,7 @@ theorem transverse_mul_parallel (n : ι → ℝ) (hn : n ⬝ᵥ n = 1) :
     transverse n * parallel n = 0 := by
   rw [transverse, sub_mul, one_mul, parallel_sq n hn, sub_self]
 
+omit [Fintype ι] in
 theorem transverse_add_parallel (n : ι → ℝ) : transverse n + parallel n = 1 :=
   sub_add_cancel _ _
 
@@ -71,9 +75,11 @@ def width (n : ι → ℝ) (w γ : ℝ) : Matrix ι ι ℝ :=
 def precision (n : ι → ℝ) (w γ : ℝ) : Matrix ι ι ℝ :=
   w⁻¹ • transverse n + (γ ^ 2 / w) • parallel n
 
+omit [Fintype ι] in
 theorem width_transpose (n : ι → ℝ) (w γ : ℝ) : (width n w γ)ᵀ = width n w γ := by
   simp only [width, transpose_add, transpose_smul, transverse_transpose, parallel_transpose]
 
+omit [Fintype ι] in
 theorem precision_transpose (n : ι → ℝ) (w γ : ℝ) :
     (precision n w γ)ᵀ = precision n w γ := by
   simp only [precision, transpose_add, transpose_smul, transverse_transpose, parallel_transpose]
@@ -85,6 +91,7 @@ theorem axial_product (n : ι → ℝ) (hn : n ⬝ᵥ n = 1) (a b u v : ℝ) :
   simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
     transverse_sq n hn, parallel_sq n hn, transverse_mul_parallel n hn,
     parallel_mul_transverse n hn, smul_zero, add_zero, zero_add, smul_smul]
+  rw [mul_comm u a, mul_comm v b]
 
 theorem width_mul_precision (n : ι → ℝ) (hn : n ⬝ᵥ n = 1)
     {w γ : ℝ} (hw : w ≠ 0) (hγ : γ ≠ 0) :
@@ -106,6 +113,7 @@ theorem width_inv (n : ι → ℝ) (hn : n ⬝ᵥ n = 1)
     (width n w γ)⁻¹ = precision n w γ :=
   Matrix.inv_eq_left_inv (precision_mul_width n hn hw hγ)
 
+omit [DecidableEq ι] in
 theorem parallel_mulVec (n x : ι → ℝ) :
     parallel n *ᵥ x = (n ⬝ᵥ x) • n := by
   ext i
@@ -145,9 +153,11 @@ theorem precision_quadratic (n x : ι → ℝ) (w γ : ℝ) :
   rw [dotProduct_comm x n]
   ring
 
+omit [DecidableEq ι] in
 private theorem self_dot_nonneg (x : ι → ℝ) : 0 ≤ x ⬝ᵥ x :=
   Finset.sum_nonneg (fun i _ => mul_self_nonneg (x i))
 
+omit [DecidableEq ι] in
 private theorem self_dot_pos {x : ι → ℝ} (hx : x ≠ 0) : 0 < x ⬝ᵥ x := by
   exact lt_of_le_of_ne (self_dot_nonneg x) (Ne.symm (dotProduct_self_eq_zero.not.mpr hx))
 

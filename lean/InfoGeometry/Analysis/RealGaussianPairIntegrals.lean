@@ -50,7 +50,7 @@ theorem completed_square (a b r t x : ℝ) (hs : a + b ≠ 0) :
         -((a + b) / 2) * (x - pairCenter a b r t) ^ 2 := by
   unfold pairCenter
   field_simp
-  <;> ring
+  ring
 
 theorem envelope_mul_envelope (a b r t x : ℝ) (hs : a + b ≠ 0) :
     envelope a r x * envelope b t x =
@@ -70,7 +70,10 @@ theorem integrable_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
 theorem integral_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
     (∫ x : ℝ, envelope a r x * envelope b t x) = overlapValue a b r t := by
   simp_rw [envelope_mul_envelope a b r t _ (ne_of_gt (add_pos ha hb))]
-  rw [integral_const_mul, integral_sub_right_eq_self, integral_gaussian]
+  rw [integral_const_mul,
+    integral_sub_right_eq_self
+      (fun x : ℝ => Real.exp (-((a + b) / 2) * x ^ 2)) (pairCenter a b r t),
+    integral_gaussian]
   unfold overlapValue
   congr 2
   ring
@@ -94,7 +97,11 @@ theorem integral_centered_linear_gaussian (s : ℝ) :
     (∫ x : ℝ, x * Real.exp (-s * x ^ 2)) = 0 := by
   have h := integral_neg_eq_self (fun x : ℝ => x * Real.exp (-s * x ^ 2))
     (volume : Measure ℝ)
-  simp only [neg_sq, neg_mul, integral_neg] at h
+  have hneg : (fun x : ℝ => (-x) * Real.exp (-s * (-x) ^ 2)) =
+      (fun x : ℝ => -(x * Real.exp (-s * x ^ 2))) := by
+    funext x
+    rw [neg_sq, neg_mul]
+  rw [hneg, integral_neg] at h
   linarith
 
 theorem integrable_centered_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
@@ -118,7 +125,9 @@ theorem integral_centered_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ)
     funext x
     rw [envelope_mul_envelope a b r t x (ne_of_gt (add_pos ha hb))]
     ring
-  rw [hf, integral_const_mul, integral_sub_right_eq_self,
+  rw [hf, integral_const_mul,
+    integral_sub_right_eq_self
+      (fun x : ℝ => x * Real.exp (-((a + b) / 2) * x ^ 2)) (pairCenter a b r t),
     integral_centered_linear_gaussian, mul_zero]
 
 theorem integrable_linear_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t u : ℝ) :
@@ -127,6 +136,7 @@ theorem integrable_linear_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t u : �
     ((integrable_pair ha hb r t).const_mul (pairCenter a b r t - u))
   convert h using 1
   funext x
+  simp only [Pi.add_apply]
   ring
 
 theorem integral_linear_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t u : ℝ) :
@@ -146,7 +156,9 @@ theorem hasDerivAt_envelope (a r x : ℝ) :
     HasDerivAt (envelope a r) (-a * (x - r) * envelope a r x) x := by
   have h := (((hasDerivAt_id x).sub_const r).pow 2).const_mul (-a)
   have h' := (h.div_const 2).exp
-  convert h' using 1 <;> dsimp [envelope] <;> ring
+  refine h'.congr_deriv ?_
+  dsimp [envelope]
+  ring
 
 theorem deriv_envelope (a r x : ℝ) :
     deriv (envelope a r) x = -a * (x - r) * envelope a r x :=
@@ -171,7 +183,7 @@ theorem integral_pair_deriv {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
   have hcoeff : -b * (pairCenter a b r t - t) = a * b * (t - r) / (a + b) := by
     unfold pairCenter
     field_simp
-    <;> ring
+    ring
   rw [← mul_assoc, hcoeff]
 
 theorem integral_pair_deriv_skew {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
@@ -183,7 +195,7 @@ theorem integral_pair_deriv_skew {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : �
 
 section FiniteCoordinates
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {ι : Type*} [Fintype ι]
 
 /-- An anisotropic real amplitude in fixed Cartesian coordinates. -/
 def productEnvelope (a r x : ι → ℝ) : ℝ := ∏ i, envelope (a i) (r i) (x i)
@@ -208,7 +220,8 @@ theorem integral_product_pair {a b : ι → ℝ}
     (∫ x : ι → ℝ, productEnvelope a r x * productEnvelope b t x) =
       productOverlap a b r t := by
   simp_rw [productEnvelope_mul]
-  rw [integral_fintype_prod_volume_eq_prod]
+  rw [integral_fintype_prod_volume_eq_prod
+    (fun i (x : ℝ) => envelope (a i) (r i) x * envelope (b i) (t i) x)]
   exact Finset.prod_congr rfl (fun i _ => integral_pair (ha i) (hb i) (r i) (t i))
 
 theorem productOverlap_pos {a b : ι → ℝ}

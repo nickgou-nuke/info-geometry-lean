@@ -92,7 +92,9 @@ theorem integrable_product_pair_derivative {a b : ι → ℝ}
     Integrable (fun x : ι → ℝ =>
       productEnvelope a r x * coordinateDerivative (productEnvelope b t) i x) := by
   simp_rw [product_pair_derivative_factorization]
-  apply Integrable.fintype_prod
+  apply Integrable.fintype_prod (f := fun j (x : ℝ) =>
+    if j = i then envelope (a j) (r j) x * deriv (envelope (b j) (t j)) x
+    else envelope (a j) (r j) x * envelope (b j) (t j) x)
   intro j
   by_cases h : j = i
   · simp only [h, ite_true]

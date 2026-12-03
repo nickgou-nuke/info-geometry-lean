@@ -76,6 +76,7 @@ theorem integral_pair {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :
     integral_gaussian]
   unfold overlapValue
   congr 2
+  rw [div_div_eq_mul_div]
   ring
 
 theorem overlapValue_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (r t : ℝ) :

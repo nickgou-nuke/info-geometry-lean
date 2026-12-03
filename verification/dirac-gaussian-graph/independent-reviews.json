@@ -151,6 +151,37 @@
       "scope_boundaries": [
         "Compiler and hook acceptance remain pending actual execution."
       ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean",
+      "author": "fmd_literature_audit",
+      "reviewer": "fmd_math_audit",
+      "verdict": "PASS_FOR_FRESH_CI",
+      "review_type": "independent source/semantic review of preventive proof elaboration repair; no reviewer execution",
+      "reviewed_current_sha256": "1d0ad2a0055009c8d45c82355ab0565c05bd495c2e8cf06f1132ac86e23872e5",
+      "findings": [
+        "Adds smul_add only, exposing nested scalar products before the entrywise ring proof.",
+        "Preventive normalization based on pinned source review, not an observed Gaussian CI error."
+      ],
+      "scope_boundaries": [
+        "No Gaussian or Graph CI failure has yet been observed; native and axiom acceptance remain pending."
+      ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean",
+      "author": "fmd_repo_inventory",
+      "reviewer": "fmd_math_audit",
+      "verdict": "PASS_FOR_FRESH_CI",
+      "review_type": "independent source/semantic review of preventive proof elaboration repair; no reviewer execution",
+      "reviewed_current_sha256": "566e0199171e185b1cf77d62497633827659a6721c23c1a02a19badd552485ce",
+      "findings": [
+        "Explicitly selects the inner graphNormalizer/graphRoot pair in the matrix-vector rewrite.",
+        "Thirty declaration-local omit scopes remove unused section instances; no linter suppression.",
+        "Elaborated signatures lose redundant instance binders. The two unnormalized membership lemmas no longer require finite q because their sums are over finite p; normalized graph and completion results retain finite dimensions."
+      ],
+      "scope_boundaries": [
+        "No Gaussian or Graph CI failure has yet been observed; native and axiom acceptance remain pending."
+      ]
     }
   ],
   "kernel_acceptance": "separate, pending"

@@ -39,11 +39,13 @@ def graphColumn (R : Matrix q p ℝ) : Matrix (p ⊕ q) p ℝ :=
 def graphGram (R : Matrix q p ℝ) : Matrix p p ℝ :=
   1 + Rᵀ * R
 
+omit [DecidableEq q] in
 theorem graphColumn_gram (R : Matrix q p ℝ) :
     (graphColumn R)ᵀ * graphColumn R = graphGram R := by
   simp [graphColumn, graphGram, Matrix.transpose_fromRows,
     Matrix.fromCols_mul_fromRows]
 
+omit [DecidableEq q] in
 theorem graphGram_posDef (R : Matrix q p ℝ) : (graphGram R).PosDef := by
   have hR : (Rᵀ * R).PosSemidef := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
@@ -54,16 +56,19 @@ theorem graphGram_posDef (R : Matrix q p ℝ) : (graphGram R).PosDef := by
 def graphRoot (R : Matrix q p ℝ) : Matrix p p ℝ :=
   CFC.sqrt (graphGram R)
 
+omit [DecidableEq q] in
 theorem graphRoot_mul_self (R : Matrix q p ℝ) :
     graphRoot R * graphRoot R = graphGram R :=
   CFC.sqrt_mul_sqrt_self _ (graphGram_posDef R).posSemidef.nonneg
 
+omit [DecidableEq q] in
 theorem graphRoot_posDef (R : Matrix q p ℝ) : (graphRoot R).PosDef := by
   have hs : (graphRoot R).PosSemidef := (CFC.sqrt_nonneg (graphGram R)).posSemidef
   apply hs.posDef_iff_isUnit.mpr
   exact (CFC.isUnit_sqrt_iff (graphGram R)
     (graphGram_posDef R).posSemidef.nonneg).mpr (graphGram_posDef R).isUnit
 
+omit [DecidableEq q] in
 @[simp] theorem graphRoot_transpose (R : Matrix q p ℝ) :
     (graphRoot R)ᵀ = graphRoot R := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
@@ -73,29 +78,35 @@ theorem graphRoot_posDef (R : Matrix q p ℝ) : (graphRoot R).PosDef := by
 def graphNormalizer (R : Matrix q p ℝ) : Matrix p p ℝ :=
   (graphRoot R)⁻¹
 
+omit [DecidableEq q] in
 theorem graphNormalizer_eq_sqrt_inverse (R : Matrix q p ℝ) :
     graphNormalizer R = CFC.sqrt (graphGram R)⁻¹ :=
   (graphGram_posDef R).posSemidef.inv_sqrt
 
+omit [DecidableEq q] in
 theorem graphNormalizer_posDef (R : Matrix q p ℝ) :
     (graphNormalizer R).PosDef :=
   (graphRoot_posDef R).inv
 
+omit [DecidableEq q] in
 @[simp] theorem graphNormalizer_transpose (R : Matrix q p ℝ) :
     (graphNormalizer R)ᵀ = graphNormalizer R := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     (graphNormalizer_posDef R).isHermitian.eq
 
+omit [DecidableEq q] in
 @[simp] theorem graphRoot_mul_normalizer (R : Matrix q p ℝ) :
     graphRoot R * graphNormalizer R = 1 := by
   letI := (graphRoot_posDef R).isUnit.invertible
   exact Matrix.mul_inv_of_invertible (graphRoot R)
 
+omit [DecidableEq q] in
 @[simp] theorem graphNormalizer_mul_root (R : Matrix q p ℝ) :
     graphNormalizer R * graphRoot R = 1 := by
   letI := (graphRoot_posDef R).isUnit.invertible
   exact Matrix.inv_mul_of_invertible (graphRoot R)
 
+omit [DecidableEq q] in
 theorem graphNormalizer_gram_normalizer (R : Matrix q p ℝ) :
     graphNormalizer R * graphGram R * graphNormalizer R = 1 := by
   calc
@@ -110,6 +121,7 @@ theorem graphNormalizer_gram_normalizer (R : Matrix q p ℝ) :
 def graphEmbedding (R : Matrix q p ℝ) : Matrix (p ⊕ q) p ℝ :=
   graphColumn R * graphNormalizer R
 
+omit [DecidableEq q] in
 /-- The normalized column graph is an isometry for the real dot product. -/
 theorem graphEmbedding_gram (R : Matrix q p ℝ) :
     (graphEmbedding R)ᵀ * graphEmbedding R = 1 := by
@@ -126,10 +138,12 @@ theorem graphEmbedding_gram (R : Matrix q p ℝ) :
 def columnGraph (R : Matrix q p ℝ) : Set ((p ⊕ q) → ℝ) :=
   {z | z ∘ Sum.inr = R *ᵥ (z ∘ Sum.inl)}
 
+omit [Fintype q] [DecidableEq q] in
 theorem graphColumn_mem (R : Matrix q p ℝ) (x : p → ℝ) :
     graphColumn R *ᵥ x ∈ columnGraph R := by
   simp [columnGraph, graphColumn, Matrix.fromRows_mulVec, Function.comp_def]
 
+omit [Fintype q] [DecidableEq q] in
 theorem mem_columnGraph_iff_exists (R : Matrix q p ℝ) (z : (p ⊕ q) → ℝ) :
     z ∈ columnGraph R ↔ ∃ x : p → ℝ, graphColumn R *ᵥ x = z := by
   constructor
@@ -145,6 +159,7 @@ theorem mem_columnGraph_iff_exists (R : Matrix q p ℝ) (z : (p ⊕ q) → ℝ) 
   · rintro ⟨x, rfl⟩
     exact graphColumn_mem R x
 
+omit [DecidableEq q] in
 /-- Normalization preserves the entire column graph, not just individual norms. -/
 theorem mem_columnGraph_iff_embedding (R : Matrix q p ℝ) (z : (p ⊕ q) → ℝ) :
     z ∈ columnGraph R ↔ ∃ x : p → ℝ, graphEmbedding R *ᵥ x = z := by
@@ -157,11 +172,13 @@ theorem mem_columnGraph_iff_embedding (R : Matrix q p ℝ) (z : (p ⊕ q) → �
           graphColumn R *ᵥ (graphNormalizer R *ᵥ (graphRoot R *ᵥ x)) := by
         rw [graphEmbedding, ← Matrix.mulVec_mulVec]
       _ = graphColumn R *ᵥ x := by
-        rw [Matrix.mulVec_mulVec, graphNormalizer_mul_root, Matrix.one_mulVec]
+        rw [Matrix.mulVec_mulVec x (graphNormalizer R) (graphRoot R),
+          graphNormalizer_mul_root, Matrix.one_mulVec]
   · rintro ⟨x, rfl⟩
     refine ⟨graphNormalizer R *ᵥ x, ?_⟩
     exact Matrix.mulVec_mulVec x (graphColumn R) (graphNormalizer R)
 
+omit [DecidableEq q] in
 theorem graphEmbedding_mem (R : Matrix q p ℝ) (x : p → ℝ) :
     graphEmbedding R *ᵥ x ∈ columnGraph R :=
   (mem_columnGraph_iff_embedding R _).mpr ⟨x, rfl⟩
@@ -170,10 +187,12 @@ theorem graphEmbedding_mem (R : Matrix q p ℝ) (x : p → ℝ) :
 def graphProjector (R : Matrix q p ℝ) : Matrix (p ⊕ q) (p ⊕ q) ℝ :=
   graphEmbedding R * (graphEmbedding R)ᵀ
 
+omit [DecidableEq q] in
 @[simp] theorem graphProjector_transpose (R : Matrix q p ℝ) :
     (graphProjector R)ᵀ = graphProjector R := by
   simp only [graphProjector, Matrix.transpose_mul, Matrix.transpose_transpose]
 
+omit [DecidableEq q] in
 theorem graphProjector_idempotent (R : Matrix q p ℝ) :
     graphProjector R * graphProjector R = graphProjector R := by
   calc
@@ -182,10 +201,12 @@ theorem graphProjector_idempotent (R : Matrix q p ℝ) :
           (graphEmbedding R)ᵀ := by simp only [graphProjector, Matrix.mul_assoc]
     _ = graphProjector R := by rw [graphEmbedding_gram, Matrix.mul_one]; rfl
 
+omit [DecidableEq q] in
 theorem graphProjector_mul_embedding (R : Matrix q p ℝ) :
     graphProjector R * graphEmbedding R = graphEmbedding R := by
   rw [graphProjector, Matrix.mul_assoc, graphEmbedding_gram, Matrix.mul_one]
 
+omit [DecidableEq q] in
 theorem graphProjector_fixed_iff (R : Matrix q p ℝ) (z : (p ⊕ q) → ℝ) :
     graphProjector R *ᵥ z = z ↔ z ∈ columnGraph R := by
   rw [mem_columnGraph_iff_embedding]
@@ -201,6 +222,7 @@ theorem graphProjector_fixed_iff (R : Matrix q p ℝ) (z : (p ⊕ q) → ℝ) :
 def complementColumn (R : Matrix q p ℝ) : Matrix (p ⊕ q) q ℝ :=
   Matrix.fromRows (-Rᵀ) 1
 
+omit [DecidableEq p] in
 theorem complementColumn_gram (R : Matrix q p ℝ) :
     (complementColumn R)ᵀ * complementColumn R = graphGram Rᵀ := by
   simp [complementColumn, graphGram, Matrix.transpose_fromRows,
@@ -215,6 +237,7 @@ theorem graphColumn_transpose_mul_complement (R : Matrix q p ℝ) :
 def complementEmbedding (R : Matrix q p ℝ) : Matrix (p ⊕ q) q ℝ :=
   complementColumn R * graphNormalizer Rᵀ
 
+omit [DecidableEq p] in
 theorem complementEmbedding_gram (R : Matrix q p ℝ) :
     (complementEmbedding R)ᵀ * complementEmbedding R = 1 := by
   unfold complementEmbedding
@@ -259,6 +282,7 @@ theorem orthogonalCompletion_mul_transpose (R : Matrix q p ℝ) :
 
 /-! ## Ordered column Riccati equation and actual graph invariance -/
 
+omit [DecidableEq q] in
 theorem block_mul_graphColumn (R : Matrix q p ℝ)
     (A : Matrix p p ℝ) (B : Matrix p q ℝ)
     (C : Matrix q p ℝ) (D : Matrix q q ℝ) :
@@ -266,6 +290,7 @@ theorem block_mul_graphColumn (R : Matrix q p ℝ)
       Matrix.fromRows (A + B * R) (C + D * R) := by
   simp only [graphColumn, Matrix.fromBlocks_mul_fromRows, Matrix.mul_one]
 
+omit [DecidableEq q] in
 /-- The exact intertwining identity for a column graph is the ordered Riccati equation. -/
 theorem graphColumn_intertwining_iff (R : Matrix q p ℝ)
     (A : Matrix p p ℝ) (B : Matrix p q ℝ)
@@ -276,6 +301,7 @@ theorem graphColumn_intertwining_iff (R : Matrix q p ℝ)
   simp only [graphColumn, Matrix.fromRows_mul, Matrix.one_mul,
     Matrix.fromRows_ext_iff, true_and]
 
+omit [DecidableEq q] in
 /-- This is invariance of the actual graph as a set of ambient vectors. -/
 theorem columnGraph_invariant_iff (R : Matrix q p ℝ)
     (A : Matrix p p ℝ) (B : Matrix p q ℝ)
@@ -305,12 +331,14 @@ def effectiveHamiltonian (R : Matrix q p ℝ)
     (H : Matrix (p ⊕ q) (p ⊕ q) ℝ) : Matrix p p ℝ :=
   (graphEmbedding R)ᵀ * H * graphEmbedding R
 
+omit [DecidableEq q] in
 theorem effectiveHamiltonian_transpose (R : Matrix q p ℝ)
     (H : Matrix (p ⊕ q) (p ⊕ q) ℝ) (hH : Hᵀ = H) :
     (effectiveHamiltonian R H)ᵀ = effectiveHamiltonian R H := by
   simp only [effectiveHamiltonian, Matrix.transpose_mul, Matrix.transpose_transpose,
     hH, Matrix.mul_assoc]
 
+omit [DecidableEq q] in
 /-- Invariance makes compression an exact intertwining on the normalized graph. -/
 theorem graphEmbedding_intertwines_effective (R : Matrix q p ℝ)
     (H : Matrix (p ⊕ q) (p ⊕ q) ℝ)
@@ -383,6 +411,7 @@ private theorem dotProduct_transpose_apply {a b : Type*} [Fintype a] [Fintype b]
     x ⬝ᵥ (Tᵀ *ᵥ y) = (T *ᵥ x) ⬝ᵥ y := by
   rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
 
+omit [DecidableEq q] in
 theorem graphEmbedding_dotProduct (R : Matrix q p ℝ) (x y : p → ℝ) :
     (graphEmbedding R *ᵥ x) ⬝ᵥ (graphEmbedding R *ᵥ y) = x ⬝ᵥ y := by
   calc
@@ -392,6 +421,7 @@ theorem graphEmbedding_dotProduct (R : Matrix q p ℝ) (x y : p → ℝ) :
     _ = x ⬝ᵥ y := by
       rw [Matrix.mulVec_mulVec, graphEmbedding_gram, Matrix.one_mulVec]
 
+omit [DecidableEq q] in
 theorem effectiveHamiltonian_quadratic (R : Matrix q p ℝ)
     (H : Matrix (p ⊕ q) (p ⊕ q) ℝ) (x : p → ℝ) :
     x ⬝ᵥ (effectiveHamiltonian R H *ᵥ x) =
@@ -400,6 +430,7 @@ theorem effectiveHamiltonian_quadratic (R : Matrix q p ℝ)
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     dotProduct_transpose_apply]
 
+omit [DecidableEq q] in
 /-- A lower bound must be established on the selected graph. Normalization
 transfers it exactly; it does not manufacture positivity or spectral selection. -/
 theorem effectiveHamiltonian_lower_bound (R : Matrix q p ℝ)

@@ -46,7 +46,7 @@ theorem squeeze_isSymm {E : Matrix n n ℝ} (hE : E.IsSymm) (s : ℝ) :
 theorem squeeze_mul (E : Matrix n n ℝ) (hE : E * E = E) (s t : ℝ) :
     squeeze E s * squeeze E t = squeeze E (s * t) := by
   simp only [squeeze, add_mul, mul_add, one_mul, mul_one,
-    smul_mul_assoc, mul_smul_comm, smul_smul, hE]
+    smul_mul_assoc, mul_smul_comm, smul_add, smul_smul, hE]
   ext i j
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   ring

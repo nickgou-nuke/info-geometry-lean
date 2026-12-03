@@ -17,6 +17,7 @@ The contract retains `pending_kernel_acceptance` until those checks finish.
 | First dedicated GitHub Actions verification | Seven unchanged dependencies compiled freshly; three scalar proof failures in the Dirac owner; axiom audit not reached |
 | First remote staged-hook replay | Failed before invoking hook because the disposable clone lacked the comparison base |
 | First CI repair | Three scalar distributivity rewrites and explicit replay-ref fetch reviewed; fresh execution pending |
+| Further source review | Preventive Gaussian scalar normalization and graph rewrite/instance repairs reviewed; native execution pending |
 | Current whole-repository build / push gate | Not certified |
 
 The numeric return code from the first Lean child was not exposed by the
@@ -75,6 +76,14 @@ clone automatically retains the shallow comparison-base object. The repair
 fetches and validates both refs explicitly. If the main native step fails,
 sequential Gaussian and Graph diagnostic builds now expose remaining errors;
 those probes cannot change the failing main result and are not axiom audits.
+
+While the next CI run remained queued, a pinned-source review identified an
+ambiguous inner graph matrix-vector rewrite and unused section instances. The
+reviewed repair specifies that inner pair and uses declaration-local `omit`
+scopes. Only the two unnormalized membership statements drop the unnecessary
+finiteness of `q`; the normalized graph and orthogonal completion remain finite.
+A single `smul_add` was also added to Gaussian product normalization. These
+are preventive source repairs, not claims of observed Gaussian/Graph CI errors.
 
 ## Prior artifacts prepared for a local continuation
 

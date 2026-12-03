@@ -68,5 +68,21 @@
     "staged_tree_exact_match": true,
     "proof_auditor_and_workflow_unchanged": true
   },
-  "repair": "Three scalar proof rewrites and explicit replay-base fetch independently source-reviewed; native execution pending."
+  "repair": "Three scalar proof rewrites and explicit replay-base fetch independently source-reviewed; native execution pending.",
+  "first_ci_repair_publication": {
+    "head_sha": "fc6fcd01486a8654307d4d761971eae307224407",
+    "tree_sha": "0d919d7bc65cee861410e95079d82bc54837814f",
+    "staged_tree_exact_match": true,
+    "exact_code_workflow_remote_readback": true,
+    "dedicated_run_id": 47157925351,
+    "last_observed_status": "pending",
+    "observation_utc": "2026-12-03 17:11:24 UTC"
+  },
+  "preventive_source_repairs": {
+    "reviewer": "fmd_math_audit",
+    "gaussian_sha256": "1d0ad2a0055009c8d45c82355ab0565c05bd495c2e8cf06f1132ac86e23872e5",
+    "graph_sha256": "566e0199171e185b1cf77d62497633827659a6721c23c1a02a19badd552485ce",
+    "scope": "Scalar distributivity, explicit nested matrix-vector rewrite, and declaration-local omission of unused instances; independent source review only.",
+    "native_status": "pending"
+  }
 }

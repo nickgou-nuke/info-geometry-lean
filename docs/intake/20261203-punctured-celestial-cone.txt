@@ -1,0 +1,621 @@
+**Да — посочената от теб алгебрична основа действително присъства в хранилището, и е по-силна от отделни матрични аналогии.** Намерих конструкции за логаритмична кохомология и монодромия, истинско пространство \(V\oplus V^*\), запазване на неговите неутрална и симплектична форми, обща теорема за комутанта на регулярното действие, Peirce–DeWitt факторизация, цветна суперскоба и възстановяване на оператори от гранични данни.
+
+Най-продуктивната връзка с работата на Васил според мен е следната:
+
+> **Да използваме вече формализираните двусекторни конструкции като точен език за слепването, източниците и отклиците, симетриите и възстановимите наблюдаеми на конкретен супергравитационен модел.**
+
+Това дава няколко различни, но свързваеми значения на „две сфери“, „две страни“ и „двойна граница“. Именно отображенията между тях са интересната изследователска задача.
+
+## 1. Двете риманови сфери имат конкретна връзка с Grassmannian
+
+Първо можем да подредим геометричните носители:
+
+| Конструкция | Математически обект | Реална размерност |
+|---|---|---:|
+| Една сфера с две отстранени точки | \(\mathbb{CP}^{1}\setminus\{0,\infty\}\cong\mathbb C^\times\) | \(2\) |
+| Произведение на две такива сфери | \((\mathbb C^\times)^2\subset\mathbb{CP}^{1}\times\mathbb{CP}^{1}\) | \(4\) |
+| Два означени листа над едно пространство \(X\) | \(\{+,-\}\times X\) | Същата локална размерност като \(X\) |
+
+В кода има точна алгебрична следа за втория ред. В [ErlangenProgramTransferHesseAndBodies.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Erlangen/ErlangenProgramTransferHesseAndBodies.lean) е дефинирана картата
+
+\[
+(z,w)\longmapsto (1,z,w,zw),
+\]
+
+с теорема
+
+\[
+x_0x_3-x_1x_2=0
+\]
+
+и обратна проективна параметризация върху картата \(x_0\ne0\). Това е афинната карта на **Segre квадриката**. Глобалният геометричен модел е
+
+\[
+\mathbb{CP}^{1}\times\mathbb{CP}^{1}
+\hookrightarrow \mathbb{CP}^{3}.
+\]
+
+Файлът формализира полиномиалната карта и нейната обратимост в съответната карта; глобалният комплексен многообразен прочит е следващото геометрично ниво.
+
+### Оттук към \(\mathrm{Gr}(2,4)\)
+
+Има съвсем конкретно отображение, което обяснява твоята връзка с Grassmannian. Разлагаме
+
+\[
+W=V_+\oplus V_-,
+\qquad \dim_{\mathbb C}V_\pm=2.
+\]
+
+Двойка прави \(\ell_+\subset V_+\), \(\ell_-\subset V_-\) задава двумерна равнина:
+
+\[
+(\ell_+,\ell_-)\longmapsto \ell_+\oplus\ell_-
+\in\mathrm{Gr}(2,W).
+\]
+
+Следователно
+
+\[
+\mathbb{CP}^{1}\times\mathbb{CP}^{1}
+\hookrightarrow \mathrm{Gr}(2,4).
+\]
+
+В локални координати можем да вземем
+
+\[
+v=(1,z,0,0),\qquad u=(0,0,1,w).
+\]
+
+Техните Plücker координати са
+
+\[
+(p_{12},p_{13},p_{14},p_{23},p_{24},p_{34})
+=(0,1,w,z,zw,0),
+\]
+
+и удовлетворяват Plücker отношението. Така двете сфери образуват специално подмногообразие на Grassmannian: равнините, които се разлагат спрямо избраните два сектора.
+
+**Това вече обяснява ролята на смесващите блокове.** Общите деформации в Grassmannian могат да напуснат този разложен локус. При избор на допълнително подпространство те се описват чрез графики на линейни отображения. В хранилището [ProjectorGraphChart.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/SuperGrassmannian/ProjectorGraphChart.lean) вече конструира такива проектори и доказва точните им образи и ядра.
+
+Във физическата литература има и друг конкретен смисъл на „две пунктурирани сфери“: при class \(\mathcal S\) дегенерация една пунктурирана повърхнина може да се разпадне на две сфери, свързани през възел или дълга тръба. Слепването съответства на калибриране на подходящи flavor симетрии. Това е естествен литературен съсед на нашите конструкции; пунктурите там носят допълнителни дефектни данни. [arxiv.org](https://arxiv.org/html/0904.2715v1?utm_source=chatgpt.com)
+
+## 2. Логаритъмът, монодромията и изотропната двойка вече имат точни носители
+
+### Логаритмичният клас
+
+В [PuncturedAffineLogDeRhamBridge.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Projective/PuncturedAffineLogDeRhamBridge.lean) се работи с Laurent полиноми
+
+\[
+\mathbb C[T,T^{-1}]
+\]
+
+и логаритмичния диференциален оператор
+
+\[
+D=T\frac{d}{dT}.
+\]
+
+Основното разлагане е
+
+\[
+f=\operatorname{const}(f)+D(\operatorname{primitive}f).
+\]
+
+Всеки ненулев Laurent мод има примитив; постоянният мод остава като кохомологичен клас. Файлът конструира действителна линейна еквивалентност
+
+\[
+H^1_{\mathrm{alg\,dR}}(\mathbb G_m)\simeq\mathbb C,
+\]
+
+с избран генератор `dlogClass`, както и инективна целочислена решетка на winding класове. Инверсията \(T\mapsto T^{-1}\) сменя знака на този клас.
+
+Това е добро канонично ядро за мисълта „пунктурата оставя логаритмичен остатък, който локалната интеграция не премахва“.
+
+### Jordan монодромията
+
+В [LogCftMonodromy.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Clifford/LogCftMonodromy.lean) имаме
+
+\[
+L_0=hI+N,\qquad N^2=0,
+\]
+
+и конкретна матрица
+
+\[
+M(h)=e^{-2\pi ih}(I-2\pi iN).
+\]
+
+Теоремата `hadjiivanovMonodromy_pow_winding` дава
+
+\[
+M(h)^n=e^{-2\pi ihn}(I-2\pi inN),
+\qquad n\in\mathbb N.
+\]
+
+Тук фазата се натрупва мултипликативно, а нилпотентното срязване — линейно с броя обиколки. Литературният фундамент е работата на Gurarie за логаритмичните оператори: логаритмичните корелационни функции са свързани с Jordan клетки на \(L_0\). [arxiv.org](https://arxiv.org/abs/hep-th/9303160?utm_source=chatgpt.com)
+
+### Истинското дуално удвояване
+
+Особено важната находка е [RealDualTwistor.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Twistor/RealDualTwistor.lean). Носителят е действително
+
+\[
+\mathcal W=V\oplus V^*,
+\]
+
+с формите
+
+\[
+\eta((v,\alpha),(w,\beta))
+=\alpha(w)+\beta(v),
+\]
+
+\[
+\Omega((v,\alpha),(w,\beta))
+=\beta(v)-\alpha(w).
+\]
+
+Кодът доказва недегенеративността им. Двата сектора \(V\) и \(V^*\) са изотропни за \(\eta\), а за всяка линейна еквивалентност \(g\) е конструирано действието
+
+\[
+\widehat g(v,\alpha)
+=
+\bigl(gv,\alpha\circ g^{-1}\bigr).
+\]
+
+То запазва и двете форми. Запазва също инцидентността \(\alpha(v)=0\), а съответният оператор от ранг едно се преобразува чрез спрягане.
+
+Допълнително [RealTwistorGlideDual.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Twistor/RealTwistorGlideDual.lean) съдържа
+
+\[
+\widehat{gh}=\widehat g\,\widehat h
+\]
+
+и конкретно приложение към Klein deck действие.
+
+**Следователно преходът от линейно действие към запазена изотропна двойка вече е реализиран.** За конкретна физическа задача трябва да подадем правилното действие. При плоска връзка това може да бъде монодромно представяне; при магнитен twist с ненулева кривина естественият вход са преходните функции и свързаността.
+
+## 3. Peirce–DeWitt и суперструктурите описват взаимодействието между секторите
+
+За идемпотент \(p\) в асоциативна алгебра поставяме \(q=1-p\). Всеки оператор се разлага:
+
+\[
+X=pXp+pXq+qXp+qXq.
+\]
+
+Двата диагонални блока описват вътрешните действия във всеки сектор; другите два описват преноса между тях. Градиращият оператор е
+
+\[
+\Gamma=p-q,\qquad \Gamma^2=1.
+\]
+
+Тази обща конструкция е развита в [PeirceDeWittChiralSplit.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Algebra/PeirceDeWittChiralSplit.lean), върху произволен асоциативен `Ring`.
+
+Файлът съдържа и действителна некомутативна LDU факторизация. Нейната блокова форма е
+
+\[
+\begin{pmatrix}
+1&B\\
+C&D
+\end{pmatrix}
+=
+\begin{pmatrix}
+1&0\\
+C&1
+\end{pmatrix}
+\begin{pmatrix}
+1&0\\
+0&D-CB
+\end{pmatrix}
+\begin{pmatrix}
+1&B\\
+0&1
+\end{pmatrix}.
+\]
+
+Редът \(CB\) е съществен. Така елиминирането на междусекторните части оставя точна Schur корекция в ефективния диагонален оператор.
+
+Това позволява да разграничим двете свързани употреби:
+
+- **Witt разлагането** задава изотропните подпространства и двойственото им сдвояване.
+- **Peirce–DeWitt разлагането** организира операторите, преноса и факторизацията спрямо избрания проектор.
+
+### Суперскобата вече има съдържание
+
+В [SuperGrassmannianFiveGradedColorSupersymmetrySynthesis.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Synthesis/SuperGrassmannianFiveGradedColorSupersymmetrySynthesis.lean) е дефинирана \(\mathbb Z_2\times\mathbb Z_2\) знакова скоба
+
+\[
+[X,Y]_\varepsilon
+=
+XY-\varepsilon(a,b)YX,
+\]
+
+и са доказани цветната антисиметрия и Jacobi тъждествеността в асоциативна реална алгебра.
+
+Същият файл съдържа и равенство на двете Schur форми на Berezinian, както и неговата мултипликативност за конструираните \((2|3)\) суперматрици над алгебра с два Grassmann генератора, при явни условия за обратимост на телесните блокове.
+
+Това е сериозна основа за супергеометрия. Супергравитационната специализация трябва да посочи конкретните суперзаряди, тяхното представяне и BPS отношението, което те удовлетворяват.
+
+Има и пълна алгебрична еквивалентност
+
+\[
+\mathrm{Cl}(5,5)\simeq M_{32}(\mathbb R)
+\]
+
+в [Cl55WittCalibratedRepresentation.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Clifford/Cl55WittCalibratedRepresentation.lean). Свързаното [петстепенно разлагане](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Clifford/Cl55NativeInternalFiveGrading.lean) е за конкретна \(55\)-мерна породена Lie алгебра. Физическите пет пространствено-времеви измерения трябва да влязат чрез отделно определено представяне и динамика.
+
+## 4. За AdS\(_5\)/CFT\(_4\) най-пряката двойка е „източник — отклик“
+
+Това е според мен най-силната физическа интерпретация на твоята интуиция за двойно гранично кодиране.
+
+В стандартното Fefferman–Graham разложение за петмерна Einstein–AdS геометрия,
+
+\[
+g(x,\rho)
+=
+g_{(0)}
++\rho g_{(2)}
++\rho^2\bigl[g_{(4)}+\log\rho\,h_{(4)}\bigr]
++\cdots.
+\]
+
+Граничната метрика \(g_{(0)}\) определя локалните коефициенти и ограниченията върху \(g_{(4)}\), но остава информация за състоянието, кодирана чрез \(\langle T_{ij}\rangle\). Логаритмичният коефициент \(h_{(4)}\) е локално свързан с конформната аномалия. Това е централният резултат в *Holographic Reconstruction of Spacetime and Renormalization in the AdS/CFT Correspondence*. [arxiv.org](https://arxiv.org/pdf/hep-th/0002230?utm_source=chatgpt.com)
+
+При включени калибровъчни полета естествените двойки са
+
+\[
+(g_{(0)},\langle T\rangle),
+\qquad
+(A_{(0)},\langle J\rangle).
+\]
+
+С конвенция, зададена чрез вариацията на ренормализираното действие,
+
+\[
+\delta S_{\mathrm{ren}}
+=
+\int_{\partial M}\sqrt{|g_{(0)}|}
+\left(
+\frac12\langle T^{ij}\rangle\,\delta g_{(0)ij}
++
+\langle J^i\rangle\,\delta A_{(0)i}
++\cdots
+\right).
+\]
+
+Източниците и отклиците са двете независими части на подходящите радиални данни; взаимодействията и Chern–Simons членовете определят съответните локални поправки и Ward тъждества. [arxiv.org](https://arxiv.org/pdf/hep-th/0209067?utm_source=chatgpt.com)
+
+**Нашият предложен математически прочит** е да разгледаме локални вариации на източниците като \(V\), а спрегнатите им импулсни плътности като \(V^*\). Тогава получаваме именно
+
+\[
+V\oplus V^*,\qquad \Omega,\qquad \eta,\qquad \Gamma,
+\]
+
+които вече имат носители в `RealDualTwistor`.
+
+За тази връзка трябва да се уточнят поляризацията, ограниченията и quotient-ът по gauge преобразуванията. Това е конкретна задача по изграждане на речник между две формални структури.
+
+Има начален граничен модел и в [HolographicBoundarySeibergWitten.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Holography/HolographicBoundarySeibergWitten.lean): четири операторни блока, тяхната gauge ковариантност и запазен симплектичен Wronskian за профили \(\Phi(z)=J+zO\). Прегледаното съдържание там е този краен алгебричен модел; пълната радиална PDE система остава допълнителна стъпка.
+
+### Кои „логаритмични аномалии“ свързваме?
+
+Тук има четири отделни обекта:
+
+| Обект | Какво измерва |
+|---|---|
+| \(d\log z\) и неговият период | Топологичен winding или препятствие пред глобален логаритъм |
+| Jordan частта на \(L_0\) | Несемисимплен оператор и логаритмична монодромия |
+| Централният член на Virasoro | Кохомологично разширение на алгебрата на конформните модове |
+| \(h_{(4)}\log\rho\) в граничното разложение | Аномално мащабиране в холографната ренормализация |
+
+За третия ред хранилището има повече от наименование: [CurrentSugawaraBridge.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Canonical/CurrentSugawaraBridge.lean) конструира Sugawara модове от Heisenberg представяне с условие за локално отсичане и доказва
+
+\[
+[L_m,L_n]
+=
+(m-n)L_{m+n}
++
+\frac{m^3-m}{12}\delta_{m+n,0}I.
+\]
+
+Това е представяне с \(c=1\). Холографният централен заряд трябва да бъде получен от конкретната теория и нейното аномално съдържание.
+
+За специалния \(\mathcal N=2\) клон има и пряка литературна връзка между четиримерната теория и двумерна хирална алгебра: конструкцията на Beem и съавтори извлича защитен сектор чрез суперсиметрична кохомология. Тя предлага точна цел за избран нилпотентен суперзаряд и неговата кохомология. [arxiv.org](https://arxiv.org/abs/1312.5344?utm_source=chatgpt.com)
+
+## 5. Конкретният мост към черните струни: магнитно слепване и пренос на аномалии
+
+В работата на Bobev–Dimitrov–Martelli разглежданата петмерна фамилия използва \(\Sigma_g\) с \(g>1\), а евклидовата конформна граница е \(T^2\times\Sigma_g\). Class \(\mathcal S\) примерите въвеждат друга повърхнина \(\Sigma_h\) чрез компактификацията \(6d\to4d\); последващият twist върху \(\Sigma_g\) води към \(2d\). Обсъжда се и седеммерно обобщение с произведение на две риманови повърхнини. [arxiv.org](https://arxiv.org/html/2608.11299v1?utm_source=chatgpt.com)
+
+Особено близко до нашия код е слепването в Appendix A:
+
+\[
+\omega_N-\omega_S=d\lambda_{NS},
+\]
+
+\[
+\lambda_{NS}
+=
+-\eta_\Sigma\phi+\text{еднозначна част},
+\qquad
+\oint d\lambda_{NS}=-2\pi\eta_\Sigma,
+\]
+
+\[
+\frac1{2\pi}\int_{\Sigma_g}\Omega_\Sigma
+=
+\eta_\Sigma=2(g-1).
+\]
+
+Това са локални представители на връзка с целочислен клас. [arxiv.org](https://arxiv.org/html/2608.11299v1?utm_source=chatgpt.com)
+
+Локално \(\phi=\operatorname{Im}\log z\), така че тук имаме съвсем конкретно приложение на логаритмични периоди и преходни функции. Глобално използваме кръгово-стойностното слепване; \(\lambda_{NS}\) е негов локален логаритмичен представител.
+
+Следващият мост е преносът на аномалния полином. В подходяща конвенция,
+
+\[
+I_6
+=
+\frac{k_{RRR}}6x^3
+-\frac{k_R}{24}x\,p_1(T_4)
++\cdots.
+\]
+
+При универсален twist с R-поток \(n=g-1\),
+
+\[
+I_4=\int_{\Sigma_g}I_6
+=
+\frac{n\,k_{RRR}}2x^2
+-\frac{n\,k_R}{24}p_1(T_2)
++\cdots.
+\]
+
+Оттук, при условията за съответния суперконформен R-ток,
+
+\[
+c_R=\frac{16}{3}(g-1)(5a-3c),
+\qquad
+c_L=\frac{32}{3}(g-1)a.
+\]
+
+Точната универсална формула има условия върху flavor аномалиите и R-смесването; при много теории те се изпълняват на водещ ред при голямо \(N\). Това е разработено в *Universal RG Flows Across Dimensions and Holography*. [arxiv.org](https://arxiv.org/pdf/1708.05052?utm_source=chatgpt.com)
+
+За пунктурирани повърхнини трябва да се добавят съответните дефектни приноси. Така „пунктурата“ получава проверима физическа роля: тя променя данните, които влизат в аномалния пренос и индекса.
+
+## 6. Алгебрата и комутантът дават точен смисъл на двойното действие
+
+Един от най-силните намерени резултати е в [RegularBimoduleCommutant.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Physics/RegularBimoduleCommutant.lean).
+
+За
+
+\[
+L_a(x)=ax,\qquad R_b(x)=xb
+\]
+
+файлът доказва
+
+\[
+L(A)'=R(A)
+\]
+
+в съответната алгебра от линейни ендоморфизми. Доказателството възстановява десния множител от \(T(1)\):
+
+\[
+T(a)=T(L_a1)=L_aT(1)=aT(1).
+\]
+
+Освен това
+
+\[
+R_{ab}=R_b\circ R_a,
+\]
+
+така че противоположната алгебра влиза с точния ред на умножение.
+
+В матричния случай [BipartiteOperatorSectors.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Quantum/BipartiteOperatorSectors.lean) конструира пълна еквивалентност между матрици и ендоморфизми, включително действието
+
+\[
+\operatorname{operatorEquiv}(A\otimes B^T)(X)=AXB.
+\]
+
+Има и разлагане на скаларен, ляв, десен и смесен сектор. **Смесеният сектор е съществен за пълното операторно съдържание.**
+
+Това уточнява идеята „две граници кодират вътрешността“: освен двете страни трябва да имаме правилните отношения и корелации между тях. Само диагонални прочити могат да пропуснат например
+
+\[
+X=
+\begin{pmatrix}
+0&1\\
+1&0
+\end{pmatrix}.
+\]
+
+Общият принцип за загуба на смесващи данни е развит и в [OperatorZornFourfoldPeirce.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Canonical/OperatorZornFourfoldPeirce.lean).
+
+### Възстановяването вече има точен критерий
+
+В [BoundaryReconstruction.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/Holographic/BoundaryReconstruction.lean) са дадени линейни отображения
+
+\[
+E:B\to\partial B,\qquad D:\partial B\to B,
+\qquad ED=I.
+\]
+
+От тях се извеждат
+
+\[
+P=DE,\qquad P^2=P,
+\]
+
+и конструктивното разлагане
+
+\[
+B\simeq \partial B\times\ker E,
+\]
+
+\[
+x\longmapsto(Ex,\;x-DEx).
+\]
+
+Граничен оператор \(A\) се пренася чрез
+
+\[
+A\longmapsto DAE.
+\]
+
+Преносът е верен и запазва умножението; образът му е точно
+
+\[
+P\,\operatorname{End}(B)\,P.
+\]
+
+Единицата на този образ е \(P\). Пълното възстановяване има ясен критерий:
+
+\[
+DE=I
+\quad\Longleftrightarrow\quad
+E\text{ е инективно}.
+\]
+
+Това е отлична формална задача за конкретния супергравитационен модел: да се конструира \(E\) от избраните гранични данни и да се изследва ядрото му след подходящия gauge quotient.
+
+### Къде влиза хоризонтът?
+
+[UnitaryCornerCompression.lean](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean/InfoGeometry/OperatorAlgebra/UnitaryCornerCompression.lean) дава точен операторен модел на ограничено наблюдение. За самоспрегнат проектор \(p\),
+
+\[
+\Phi_u(x)=puxu^*p,
+\qquad
+B_u(x)=(1-p)uxu^*p,
+\]
+
+се доказва
+
+\[
+\Phi_u(x^*y)-\Phi_u(x)^*\Phi_u(y)
+=
+B_u(x)^*B_u(y).
+\]
+
+Дефектът на умножението е точно произведение на междусекторните преноси. Физическият хоризонт влиза, когато свържем избраните операторни алгебри с причинни области и състояние.
+
+Тук има две полезни литературни посоки:
+
+- **Rehren:** съпоставяне на алгебри в AdS клинове с алгебри в гранични двойни конуси — конкретна рамка за локализация и причинни допълнения. [arxiv.org](https://arxiv.org/abs/hep-th/9905179?utm_source=chatgpt.com)
+- **Maldacena, *Eternal Black Holes in AdS*:** две CFT копия в заплетено състояние описват максимално продължената геометрия. Това е прекият пример, когато действително искаме две физически гранични теории. [arxiv.org](https://arxiv.org/abs/hep-th/0106112?utm_source=chatgpt.com)
+
+## 7. Конкретна Lean 4 синтеза: LCFT монодромията върху истинския дуален носител
+
+Една полезна интеграционна стъпка е да свържем **съществуващата** Hadjiivanov матрица със **съществуващото** контрагредиентно действие. Това не изисква нова дефиниция на Jordan клетка или на неутрална форма.
+
+Следващият код е прегледан спрямо наличните декларации и фиксирания mathlib API. **Той е предложение за адаптер и още не е компилиран.**
+
+```lean
+import InfoGeometry.Clifford.LogCftMonodromy
+import InfoGeometry.Twistor.RealDualTwistor
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+
+noncomputable section
+
+namespace InfoGeometry.Projective.LCFTCotangentBridge
+
+open InfoGeometry.Clifford.LogCftMonodromy
+open InfoGeometry.Twistor.RealDualTwistor
+
+abbrev LogSpace := LogCftModule ℂ
+
+theorem monodromy_det_unit (h : ℂ) :
+    IsUnit (hadjiivanovMonodromy h).det := by
+  rw [monodromy_is_parabolic, isUnit_iff_ne_zero]
+  exact pow_ne_zero 2 (Complex.exp_ne_zero _)
+
+def monodromyRealEquiv (h : ℂ) :
+    LogSpace ≃ₗ[ℝ] LogSpace :=
+  (Matrix.toLinearEquiv (Pi.basisFun ℂ (Fin 2))
+    (hadjiivanovMonodromy h)
+    (monodromy_det_unit h)).restrictScalars ℝ
+
+def cotangentMonodromy (h : ℂ) :
+    Carrier LogSpace ≃ₗ[ℝ] Carrier LogSpace :=
+  frameAction (monodromyRealEquiv h)
+
+theorem cotangentMonodromy_primal
+    (h : ℂ) (z : Carrier LogSpace) :
+    (cotangentMonodromy h z).1 =
+      (hadjiivanovMonodromy h).mulVec z.1 := rfl
+
+theorem cotangentMonodromy_neutral
+    (h : ℂ) (x y : Carrier LogSpace) :
+    neutralForm
+      (cotangentMonodromy h x)
+      (cotangentMonodromy h y) =
+      neutralForm x y :=
+  neutralForm_frameAction (monodromyRealEquiv h) x y
+
+theorem cotangentMonodromy_symplectic
+    (h : ℂ) (x y : Carrier LogSpace) :
+    symplecticForm
+      (cotangentMonodromy h x)
+      (cotangentMonodromy h y) =
+      symplecticForm x y :=
+  symplecticForm_frameAction (monodromyRealEquiv h) x y
+
+theorem cotangentMonodromy_para
+    (h : ℂ) (z : Carrier LogSpace) :
+    cotangentMonodromy h (para z) =
+      para (cotangentMonodromy h z) := by
+  apply Prod.ext
+  · rfl
+  · apply LinearMap.ext
+    intro w
+    rfl
+
+end InfoGeometry.Projective.LCFTCotangentBridge
+
+end
+```
+
+Математическото съдържание е:
+
+\[
+M(h)\ \longmapsto\
+\widehat M(h)=M(h)\oplus M(h)^{-T},
+\]
+
+\[
+\widehat M(h)^T\eta\,\widehat M(h)=\eta,
+\qquad
+[\widehat M(h),\Gamma]=0.
+\]
+
+Следователно действието е съвместимо с проекторите
+
+\[
+P_\pm=\frac{I\pm\Gamma}{2}.
+\]
+
+Размерностите тук са определени: \(\mathbb C^2\), разгледано като реално пространство, има размерност \(4\); неговото реално дуално удвояване има размерност \(8\) и неутрална сигнатура \((4,4)\). Двете направления в първоначалната Jordan клетка са вътре в първичния носител; адаптерът добавя истинския дуален носител.
+
+Така получаваме проверима връзка между логаритмичната монодромия и изотропното удвояване, без да смесваме размерностите на носителите.
+
+## 8. Как бих организирал първата съвместна задача с Васил
+
+Бих избрал **един конкретен магнитно зареден BPS сектор на черната струна** и бих подредил работата по зависимости:
+
+1. **Физически данни.** Да се фиксират действието, gauge конвенциите, магнитният поток, граничните източници, отклиците и условията на хоризонта.
+
+2. **Слепване.** Преходните функции от двете карти да се свържат с логаритмичния период и целочисления клас; после да се пренесат през готовото действие върху \(V\oplus V^*\).
+
+3. **Суперсиметрия и гранични оператори.** Да се построи представянето на избраните суперзаряди и да се проверят съвместимостите с Peirce секторите и граничното отображение, например
+   \[
+   E\,\rho_{\mathrm{bulk}}(a)
+   =
+   \rho_{\partial}(a)\,E.
+   \]
+
+4. **Изчислим наблюдаем резултат.** Да се възпроизведе конкретен аномален коефициент или член от индекса, като се проследят потокът, нормировките и необходимите допускания.
+
+Това би използвало LLM за извличане на точни определения от литературата, намиране на вече съществуващите носители и съставяне на доказателствени задължения. Супергравитационната компетентност на Васил ще е най-ценна при избора на физическите данни и идентифицирането на правилния наблюдаем резултат.
+
+**Първият научен резултат, който бих търсил, е затворена диаграма между магнитното слепване, дуалното действие и граничния source–response сектор на конкретно решение.** След нея връзките към Berezinian, аномалния полином и топологично усукания индекс ще имат определени входове и проверими изходи.
+
+*Обхват на проверката: прегледах изходните декларации и доказателства в ревизия [e2aa23c](https://github.com/nickgou-nuke/info-geometry-lean/tree/e2aa23c786c63c8992e8936346ed5f7782e4e164). Не е изпълнявана нова Lean компилация и няма промени в хранилището. За част от операторните сектори самият [Hodge commutant contract](https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/docs/HODGE_COMMUTANT_CONTRACT.md) отбелязва очаквана повторна native проверка след поправки.*

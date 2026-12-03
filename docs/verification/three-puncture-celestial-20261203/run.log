@@ -1,0 +1,78 @@
+COMMAND /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/check_operator_geometry.py --repo /workspace/scratch/c234ebbea610/info-geometry-lean --work-dir /workspace/scratch/c234ebbea610/verification/independent-celestial-qa --owner InfoGeometry.Canonical.RealCelestialPunctureLorentz --owner InfoGeometry.Geometry.RealMinkowskiCausalOrder --owner InfoGeometry.Twistor.RealPuncturedCelestialCone --mathlib /workspace/scratch/882633407e39/runtime-support-20261203/mathlib --lean /workspace/scratch/882633407e39/runtime-support-20261203/lean-4.34.1-linux/bin/lean --owner-warnings-as-errors --audit --audit-source /workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/ThreePunctureCelestialDeclarationAudit.lean
+Source snapshot: 18 modules at /workspace/scratch/c234ebbea610/verification/independent-celestial-qa
+Waiting for the shared repository build lock
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+CHECK InfoGeometry.Clifford.Cl3ComplexMatrixProduct
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:436:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:454:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+CHECK InfoGeometry.Algebra.FiniteSpinAlgebra
+CHECK InfoGeometry.Clifford.GullDoranPseudoscalarBridge
+CHECK InfoGeometry.Canonical.OrientedPfaffianMatching
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:38:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inl`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:41:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inr`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:46:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.partner_injective`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+CHECK InfoGeometry.Canonical.MajoranaPfaffian4
+CHECK InfoGeometry.Canonical.RealPauliPfaffianKernel
+CHECK InfoGeometry.Canonical.RealCelestialPunctureLorentz
+CHECK InfoGeometry.Geometry.RealMinkowskiCausalOrder
+CHECK InfoGeometry.Clifford.Clifford55
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Clifford/Clifford55.lean:6:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Clifford/Clifford55.lean:138:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+CHECK InfoGeometry.GrandUnification.ArchetypeDictionary
+CHECK InfoGeometry.Krein.KreinSpace
+/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/lean/InfoGeometry/Krein/KreinSpace.lean:7:0: warning: 
+'Mathlib.Topology.Algebra.Module.StrongTopology' has been deprecated: please replace this import by
+
+import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+import Mathlib.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
+CHECK InfoGeometry.Cartan.Involution
+CHECK InfoGeometry.Krein.InvolutiveSelfDualCarrier
+CHECK InfoGeometry.Krein.DoubledSpace
+CHECK InfoGeometry.Convex.ProjectiveRays
+CHECK InfoGeometry.Twistor.NullProjective
+CHECK InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice
+CHECK InfoGeometry.Twistor.RealPuncturedCelestialCone
+{"axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"], "declarations": 193, "modules": ["InfoGeometry.Canonical.RealCelestialPunctureLorentz", "InfoGeometry.Geometry.RealMinkowskiCausalOrder", "InfoGeometry.Twistor.RealPuncturedCelestialCone"], "record": "summary", "status": "PASS"}
+PASS: exact selected source closure

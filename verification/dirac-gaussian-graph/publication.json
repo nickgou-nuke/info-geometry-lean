@@ -1,0 +1,63 @@
+{
+  "initial_publication": {
+    "url": "https://github.com/nickgou-nuke/info-geometry-lean/pull/496",
+    "number": 496,
+    "draft": true,
+    "branch": "feat/dirac-gaussian-graph-contracts",
+    "base_sha": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+    "head_sha": "94a1739ecf868dea6d131bf719635dce9d3f3290",
+    "tree_sha": "b2abb1aae9083bec5000937a00b7ca03531b4c04",
+    "staged_tree_exact_match": true
+  },
+  "exact_remote_readbacks": [
+    {
+      "path": "lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean",
+      "git_blob_sha": "28fa7e1d1248b8ceab360127209597d633a85695",
+      "exact_content_match": true
+    },
+    {
+      "path": "lean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean",
+      "git_blob_sha": "89ccac19bc508c013c1482d36a7829fe0d8269d2",
+      "exact_content_match": true
+    },
+    {
+      "path": "lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean",
+      "git_blob_sha": "93bfc63dee3dad02182017f4eaabe311a79d66c6",
+      "exact_content_match": true
+    },
+    {
+      "path": "lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean",
+      "git_blob_sha": "0fb7480cbb93250229e6cd8f8f7d732b979d0e92",
+      "exact_content_match": true
+    },
+    {
+      "path": ".github/workflows/dirac-gaussian-graph.yml",
+      "git_blob_sha": "01b81913036e29f9c6d9317df85d4f6931b58fc3",
+      "exact_content_match": true
+    }
+  ],
+  "acceptance": {
+    "semantic_review": "PASS with recorded corrections",
+    "finite_poset": "PASS",
+    "new_owner_kernel_acceptance": "pending",
+    "declaration_axiom_acceptance": "pending",
+    "local_installed_precommit": "attempted; process killed; no pass",
+    "whole_repository": "not certified"
+  },
+  "dedicated_workflow": {
+    "run_id": 47150397384,
+    "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47150397384",
+    "job_id": 144409930834,
+    "last_observed_status": "queued",
+    "observation_utc": "2026-12-03 16:37:04 UTC",
+    "verified_source_commit": "94a1739ecf868dea6d131bf719635dce9d3f3290"
+  },
+  "parallel_draft": {
+    "pr": 495,
+    "head_sha": "fe65500a50599e5b4987d37e6eb7db10d5b67c9d",
+    "created_utc": "2026-12-03T16:09:26Z",
+    "comparison": "Pinned source reviewed; complementary free real8 spectral/analytic content, axial squeeze overlap; no integration or kernel acceptance inferred."
+  },
+  "local_git_commit_created": false,
+  "note": "The first publication used the exact staged tree through the GitHub connector to enable independent CI. It is an explicitly unaccepted draft. Later documentation-only changes do not claim new Lean acceptance."
+}

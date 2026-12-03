@@ -257,6 +257,13 @@ transported by the proved injectivity of the squeeze. This yields an actual
 map on `Geometry.RealSiegelSpace`, whose carrier is the real pair \((X,Y)\)
 with symmetric components and positive definite \(Y\).
 
+If \(f_R\) is interpreted as a quantum amplitude, its normalized squared
+modulus has covariance \(\tfrac12 R^{-1}\), under the usual positive-definite
+Gaussian hypotheses. The amplitude width \(R^{-1}\) and that probability
+covariance must not be identified. The matrix covariance lemmas above concern
+linear images of a specified initial covariance; the pointwise envelope
+theorems do not assert a normalized quantum probability calculation.
+
 Standard Siegel coordinates are \(Z=X+iY\), \(Y>0\). For an invertible complex
 symmetric width \(A\) with \(\operatorname{Re}(A^{-1})>0\), write the Gaussian
 as \(\exp(-x^\top A^{-1}x/2)\). The corresponding phase convention is
@@ -406,12 +413,84 @@ owners, rather than treating filenames as mathematical authority:
 - Existing Lorentz/four-vector/Pauli–Lubanski owners: finite covariance and
   conditional representation data, not a completed interacting FMD theory.
 
-A bounded text and GitHub inventory found no existing FMD/UCOM/Okubo graph
-normalization owner or overlapping open FMD/Okubo PR. This is not a proof of
-global absence. An attempted configured DAG query failed with
+A bounded text and GitHub inventory initially found no existing FMD/UCOM/Okubo
+graph-normalization owner or overlapping open FMD/Okubo PR. This was an
+observation at the time of that search, not a proof of global absence. A later
+check at approximately 16:29 UTC on 2026-12-03 identified the parallel draft
+[PR495](https://github.com/nickgou-nuke/info-geometry-lean/pull/495), created at
+16:09:26 UTC. Its relationship to this change is recorded below. An attempted
+configured DAG query failed with
 `ModuleNotFoundError: igf`; no fresh or complete DAG index is claimed. Existing
 source owners outside the selected compilation closure are source-reviewed,
 not newly certified by this change.
+
+### Parallel PR495: complementary carriers and an overlapping squeeze
+
+This comparison is pinned to PR495 commit
+`fe65500a50599e5b4987d37e6eb7db10d5b67c9d`. Both changes are unverified drafts
+at the time of comparison. No source review of either proposal is promoted to
+native kernel acceptance, and no unmerged PR495 owner is imported here.
+
+| PR495 owner | Relationship to this change |
+|---|---|
+| `Physics.RealDiracHamiltonian` | A concrete symmetric real 8-by-8 free Hamiltonian and constructed positive/negative energy projectors. This differs from the existing real 4-by-4 lift used in our scalar-mass factorization. Its spectral compression interface can consume a graph frame once spectral selection and carrier compatibility are proved. |
+| `Analysis.RealGaussianPairIntegrals` | Actual Lebesgue Gaussian overlaps and derivative integrals. These are additional analytic targets beyond our pointwise envelope identities. |
+| `Analysis.RealGaussianProductDerivatives` | Coordinate derivatives, `HasDerivAt`, and product-envelope integral formulas. These require explicit bridges to a general matrix envelope. |
+| `Physics.RealDiracGaussianMatrixElements` | An actual differential real Dirac pairing and integral matrix elements, with the matrix product order retained. Our module does not claim that analytic realization. |
+| `Physics.AxialGaussianWidth` | Rank-one direction, width, precision and contraction interfaces. Its inverse/positivity corridor overlaps our more general symmetric-idempotent squeeze and can be specialized from it after acceptance. |
+
+The real8 Hamiltonian has a mass term \(mc^2\beta\), with anticommutation
+relations essential to its square. Our generic massive factor uses a central
+scalar \(mI\), and its existing real4 specialization preserves the negative
+Minkowski-interval convention. Identifying these objects by renaming would be
+incorrect; a carrier map and compatibility theorems are required.
+
+The most useful proposed graph bridge is precise. PR495's candidate
+`positive_compression` has the hypothesis \(P_+W=W\) and conclusion
+
+\[
+W^\top H W=E(W^\top W).
+\]
+
+Our graph construction supplies \(W_R^\top W_R=I\). To combine them, first
+identify the real8 carrier with an appropriate four-plus-four decomposition,
+construct a graph chart of the positive range, and prove
+\(P_+W_R=W_R\). Only then does the displayed compression become \(EI\).
+An arbitrary normalized graph does not supply spectral selection. A trace-four
+projector theorem also is not already a constructed rank-four graph chart.
+This bridge is a proposed integration obligation, not a theorem added here.
+
+For the overlapping axial algebra, put \(P=nn^\top\), \(n^\top n=1\),
+\(w>0\), and \(\gamma>0\). PR495's definitions have the exact mathematical
+dictionary
+
+\[
+\begin{aligned}
+A&=w(I-P)+\frac{w}{\gamma^2}P
+  =w\,S(P,\gamma^{-1})S(P,\gamma^{-1})^\top,\\
+A_{\rm prec}&=w^{-1}(I-P)+\frac{\gamma^2}{w}P
+  =w^{-1}S(P,\gamma)S(P,\gamma)^\top.
+\end{aligned}
+\]
+
+This suggests keeping the unit-direction and scalar-width interface while
+reusing the general squeeze identities. The stronger contraction comparison
+needs \(\gamma\ge1\), and strict contraction needs \(\gamma>1\). No such
+unmerged-owner bridge is claimed as a compiled declaration in this PR.
+
+The smallest proposed Gaussian bridge is
+
+\[
+\operatorname{productEnvelope}(a,r,x)
+=f_{\operatorname{diag}(a)}(x-r).
+\]
+
+Its pointwise exponent convention matches our envelope. Transporting PR495's
+fixed-coordinate integrals through a general squeeze still requires an actual
+change-of-variables theorem, the determinant/Jacobian factor and the derivative
+chain rule. The current pullback theorem alone does not establish those
+integral transformations. The combined eight-owner source closure must be
+verified at the eventual integrated bytes before any joint acceptance claim.
 
 ## 10. Primary literature
 

@@ -794,6 +794,7 @@ import InfoGeometry.Algebra.Sp4ContactPoles
 import InfoGeometry.Algebra.UHFPowersModularState
 import InfoGeometry.Algebra.WallpaperZornDualLatticeBridge
 import InfoGeometry.Algebra.Zorn.CircularSpinBridge
+import InfoGeometry.Algebra.Zorn.CochainTwistGroupCohomology
 import InfoGeometry.Algebra.Zorn.ConcreteAkivisBridge
 import InfoGeometry.Algebra.Zorn.ConcreteAkivisBridgeAudit
 import InfoGeometry.Algebra.Zorn.G2AlignmentPackageCollisionAudit

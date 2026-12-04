@@ -196,6 +196,28 @@ theorem hopfTrace
     negativeBoundaryTrace_eq_range]
   ring
 
+/-- A nonzero supertrace of a chain endomorphism is detected by an actual
+cohomology class. At least one of the induced maps on the two native cycle
+quotients has a nonzero value. -/
+theorem exists_cohomology_image_ne_zero_of_carrierSupertrace_ne_zero
+    (f : Hom C C)
+    [FiniteDimensional ℝ Vplus]
+    [FiniteDimensional ℝ Vminus]
+    (htrace : f.carrierSupertrace ≠ 0) :
+    (∃ x : C.PositiveCohomology, f.positiveCohomologyMap x ≠ 0) ∨
+      (∃ x : C.NegativeCohomology, f.negativeCohomologyMap x ≠ 0) := by
+  classical
+  by_contra h
+  push_neg at h
+  have hplus : f.positiveCohomologyMap = 0 := by
+    ext x
+    exact h.1 x
+  have hminus : f.negativeCohomologyMap = 0 := by
+    ext x
+    exact h.2 x
+  apply htrace
+  rw [hopfTrace, cohomologySupertrace, hplus, hminus, map_zero, map_zero, sub_self]
+
 /-- The finite Hopf trace identity applies to every iterate of a chain
 endomorphism. Its terms are the actual traces of the iterated carrier and
 induced cohomology maps. -/

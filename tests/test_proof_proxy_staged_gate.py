@@ -1,6 +1,8 @@
 import os
 import subprocess
 
+import pytest
+
 from tools.quality.proof_proxy_staged_gate import (
     ActiveIndexCache,
     REQUIRED_LEAN_COPYRIGHT_HEADER,
@@ -386,3 +388,84 @@ def test_precommit_gate_detects_multiline_block_comment_debt_burial_and_quote_by
     err = capsys.readouterr().err
     assert "staged deletion of Lean declarations with natural-language debt comments" in err
     assert "staged forbidden placeholder" in err
+
+
+def test_active_index_import_cache_bounds_retention_and_preserves_results(
+    tmp_path, monkeypatch
+):
+    _init_hook_repo(tmp_path, monkeypatch)
+    cache = ActiveIndexCache(tmp_path)
+    source = (
+        "-- Unicode λ: import Fixture.LineComment\n"
+        "/- import Fixture.BlockComment\n"
+        "   /- import Fixture.NestedComment -/\n"
+        "-/\n"
+        'def ignored := "\nimport Fixture.StringLiteral\n"\n'
+        "import Fixture.First Fixture.Second -- import Fixture.TrailingComment\n"
+        "import Fixture.First\n"
+    )
+    expected = ["Fixture.First", "Fixture.Second", "Fixture.First"]
+    first = cache.imports(source)
+    second = cache.imports(source)
+    assert first == second == expected
+    assert first is not second
+    first.pop()
+    second.clear()
+    assert cache.imports(source) == expected
+
+    for number in range(129):
+        module = f"Fixture.Filler{number}"
+        assert cache.imports(f"import {module} {module}\n") == [module, module]
+        assert len(cache._imports) <= 128
+
+    assert source not in cache._imports
+    after_eviction = cache.imports(source)
+    assert after_eviction == expected
+    after_eviction.clear()
+    assert cache.imports(source) == expected
+    assert len(cache._imports) <= 128
+
+
+@pytest.mark.parametrize(
+    ("leaf_state", "reason"),
+    [
+        ("modified", "worktree differs from active index"),
+        ("missing", "present in active index but missing from worktree"),
+    ],
+)
+def test_precommit_gate_rejects_bad_leaf_after_import_cache_eviction(
+    tmp_path, monkeypatch, capsys, leaf_state, reason
+):
+    git = _init_hook_repo(tmp_path, monkeypatch)
+    fixture = tmp_path / "lean" / "Fixture"
+    fixture.mkdir(parents=True)
+    for number in range(130):
+        next_module = f"Fixture.Node{number + 1}" if number < 129 else "Fixture.Leaf"
+        (fixture / f"Node{number}.lean").write_text(f"import {next_module}\n")
+    leaf = fixture / "Leaf.lean"
+    leaf.write_text("theorem imported_leaf : True := trivial\n")
+    git("add", "lean/Fixture")
+    git("commit", "-qm", "add import chain larger than the memo")
+    if leaf_state == "modified":
+        leaf.write_text("theorem imported_leaf : True := by exact True.intro\n")
+    else:
+        leaf.unlink()
+
+    source = (
+        EXPECTED_LEAN_COPYRIGHT_HEADER
+        + "import Fixture.Node0\n"
+        + "theorem local_owner : True := trivial\n"
+    )
+    (tmp_path / "Owner.lean").write_text(source)
+    git("add", "Owner.lean")
+
+    cache = ActiveIndexCache(tmp_path)
+    mismatches = imported_source_index_mismatches(source, tmp_path, cache)
+    assert mismatches == [f"lean/Fixture/Leaf.lean ({reason})"]
+    assert source not in cache._imports
+    assert len(cache._imports) <= 128
+
+    assert main() == 1
+    stderr = capsys.readouterr().err
+    assert "imported Lean source is not a consistent active-index snapshot" in stderr
+    assert f"lean/Fixture/Leaf.lean ({reason})" in stderr

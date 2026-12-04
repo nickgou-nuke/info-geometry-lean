@@ -324,6 +324,8 @@ import InfoGeometry.OperatorAlgebra.PeirceSpine.TripotentMoritaD39Synthesis
 import InfoGeometry.OperatorAlgebra.PeirceDefectBoundaryAll
 import InfoGeometry.OperatorAlgebra.RealSkewDomainResidual
 import InfoGeometry.OperatorAlgebra.UnboundedHilbertResidual
+import InfoGeometry.OperatorAlgebra.DeformedFrameForms
+import InfoGeometry.OperatorAlgebra.WeightedFrameCommutator
 
 namespace InfoGeometry.OperatorAlgebra
 

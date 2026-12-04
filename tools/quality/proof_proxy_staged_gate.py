@@ -10,6 +10,7 @@ import hashlib
 import subprocess
 import sys
 import tempfile
+from collections import OrderedDict
 from pathlib import Path
 from typing import Sequence
 
@@ -52,6 +53,7 @@ EXECUTED_GATE_SOURCES = (
     "tools/quality/proof_proxy_staged_gate.py",
     "tools/infra/opengauss_screener.py",
 )
+_IMPORT_CACHE_MAX_ENTRIES = 128
 
 
 class ActiveIndexCache:
@@ -72,7 +74,7 @@ class ActiveIndexCache:
         self._tracked: dict[str, bool] = {}
         self._matches: dict[str, bool] = {}
         self._blobs: dict[str, tuple[int, bytes, str]] = {}
-        self._imports: dict[str, list[str]] = {}
+        self._imports: OrderedDict[str, list[str]] = OrderedDict()
         self.checked_clean_imports: set[str] = set()
         self.materialized_imports: set[str] = set()
         self.t17_taint_memo: dict[str, tuple[set[str], set[str], set[str]]] = {}
@@ -321,6 +323,11 @@ class ActiveIndexCache:
             self._imports[source] = [
                 module for line in import_pattern.findall(clean) for module in line.split()
             ]
+            # Bound retained source text; eviction only causes reparsing.
+            if len(self._imports) > _IMPORT_CACHE_MAX_ENTRIES:
+                self._imports.popitem(last=False)
+        else:
+            self._imports.move_to_end(source)
         # Callers consume their pending worklists with ``pop``. Return a copy
         # so one traversal cannot empty the memoized imports for another.
         return list(self._imports[source])

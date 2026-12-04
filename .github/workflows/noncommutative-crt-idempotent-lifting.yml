@@ -1,0 +1,306 @@
+name: Noncommutative CRT and idempotent lifting (scoped)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Core/IdempotentGraphReflectionOrder.lean'
+      - 'lean/InfoGeometry/Core/IdempotencyDefect.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Core/PeirceDecomposition.lean'
+      - 'lean/InfoGeometry/Core/IdempotentCartan.lean'
+      - 'lean/InfoGeometry/Core/IdempotentTangent.lean'
+      - 'lean/InfoGeometry/Core/IdempotentGraphGrassmannian.lean'
+      - 'lean/InfoGeometry/Core/IdempotentDefectIteration.lean'
+      - 'lean/InfoGeometry/Core/NewtonIdempotentCorrection.lean'
+      - 'lean/InfoGeometry/Core/IdempotentIdealLifting.lean'
+      - 'lean/InfoGeometry/Algebra/NoncommutativeCRT.lean'
+      - 'lean/InfoGeometry/Algebra/NoncommutativeCRTIdempotentLifting.lean'
+      - 'lean/InfoGeometry/Algebra/MatrixIdempotentIdealLifting.lean'
+      - 'lean/InfoGeometry/Algebra/NoncommutativeCRTExamples.lean'
+      - 'lean/InfoGeometry/Core/IdempotentAdicLifting.lean'
+      - 'lean/InfoGeometry/Canonical/ReductiveShearCausalPoset.lean'
+      - 'lean/InfoGeometry/Canonical/ReductiveShearCausalPosetInvariants.lean'
+      - 'tools/quality/NoncommutativeCRTDeclarationAudit.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/noncommutative-crt-idempotent-lifting.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noncommutative-crt-idempotent-lifting-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  GIT_TERMINAL_PROMPT: '0'
+  SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+  SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+  NC_CRT_OWNERS: >-
+    InfoGeometry.Algebra.NoncommutativeCRT
+    InfoGeometry.Core.IdempotentIdealLifting
+    InfoGeometry.Algebra.NoncommutativeCRTIdempotentLifting
+    InfoGeometry.Algebra.MatrixIdempotentIdealLifting
+    InfoGeometry.Algebra.NoncommutativeCRTExamples
+    InfoGeometry.Core.IdempotentAdicLifting
+    InfoGeometry.Canonical.ReductiveShearCausalPosetInvariants
+  # Compile the shared lifting dependencies before the independent CRT owner.
+  NC_CRT_TARGETS: >-
+    InfoGeometry.Core.IdempotentIdealLifting
+    InfoGeometry.Algebra.NoncommutativeCRT
+    InfoGeometry.Algebra.NoncommutativeCRTIdempotentLifting
+    InfoGeometry.Algebra.MatrixIdempotentIdealLifting
+    InfoGeometry.Algebra.NoncommutativeCRTExamples
+    InfoGeometry.Core.IdempotentAdicLifting
+    InfoGeometry.Canonical.ReductiveShearCausalPosetInvariants
+
+jobs:
+  scoped-kernel-and-axioms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact PR source without submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verification
+          {
+            [[ "$SOURCE_REV" =~ ^[0-9a-f]{40}$ ]]
+            test ! -e project
+            git init project
+            git -C project remote add origin "https://github.com/${SOURCE_REPOSITORY}.git"
+            git -C project sparse-checkout init --no-cone
+            git -C project sparse-checkout set --no-cone --stdin <<'SPARSE'
+          /lean/
+          /tools/
+          /lib/InfoGeometryCore/
+          /lean-toolchain
+          /lake-manifest.json
+          /lakefile.lean
+          /AGENTS.md
+          /LICENSE
+          /.github/workflows/noncommutative-crt-idempotent-lifting.yml
+          SPARSE
+            git -C project fetch --no-recurse-submodules --no-tags --depth=1 origin "$SOURCE_REV"
+            git -C project checkout --detach --no-recurse-submodules FETCH_HEAD
+            test "$(git -C project rev-parse HEAD)" = "$SOURCE_REV"
+          } 2>&1 | tee verification/source-checkout.log
+
+      - name: Resolve the selected source closure and fetch exact dependency pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee verification/dependency-setup.log
+          import hashlib, json, os, re, subprocess, sys
+          from pathlib import Path
+          root = Path('project').resolve()
+          out = Path('verification').resolve()
+          sys.path.insert(0, str(root))
+          from tools.quality.check_operator_geometry import IMPORT
+          owners = os.environ['NC_CRT_OWNERS'].split()
+          targets = os.environ['NC_CRT_TARGETS'].split()
+          assert len(owners) == len(set(owners)) == 7
+          assert set(targets) == set(owners) and len(targets) == 7
+          assert targets[0] == 'InfoGeometry.Core.IdempotentIdealLifting'
+          digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          def source_relative(module):
+              relative = Path(*module.split('.')).with_suffix('.lean')
+              return (Path('lib/InfoGeometryCore') if module.startswith('InfoGeometryCore.') else Path('lean')) / relative
+          sources, order, native, active = {}, [], set(), set()
+          def visit(module):
+              assert module not in active, f'Import cycle: {module}'
+              if module in sources:
+                  return
+              source = root / source_relative(module)
+              sources[module] = digest(source)
+              active.add(module)
+              for line in IMPORT.findall(source.read_text()):
+                  for dependency in line.split('--', 1)[0].split():
+                      if dependency.startswith(('InfoGeometry.', 'InfoGeometryCore.', 'DAG.')):
+                          visit(dependency)
+                      elif dependency.startswith('Mathlib.'):
+                          native.add(dependency.replace('.', '/') + '.lean')
+                      else:
+                          assert dependency.split('.')[0] in {'Lean', 'Std', 'Init', 'Batteries', 'Aesop', 'Qq'}, dependency
+              active.remove(module)
+              order.append(module)
+          for target in targets:
+              visit(target)
+          assert native, 'Refusing an unqualified Mathlib cache download'
+          workflow = '.github/workflows/noncommutative-crt-idempotent-lifting.yml'
+          inputs = [workflow, 'lean-toolchain', 'lake-manifest.json',
+              'tools/quality/check_operator_geometry.py', 'tools/build_lock.py',
+              'tools/quality/NoncommutativeCRTDeclarationAudit.lean',
+              'tools/quality/operator_geometry_dependency_order.py']
+          triggered = set(re.findall(r"^\s*- '([^']+)'$", (root / workflow).read_text(), re.MULTILINE))
+          required_paths = {source_relative(module).as_posix() for module in order} | set(inputs)
+          assert required_paths <= triggered, 'Path triggers omit a verification input'
+          audit_text = (root / 'tools/quality/NoncommutativeCRTDeclarationAudit.lean').read_text()
+          audit_imports = [dep for line in IMPORT.findall(audit_text)
+              for dep in line.split('--', 1)[0].split() if dep.startswith('InfoGeometry.')]
+          assert audit_imports == owners, 'Audit imports and requested owner order differ'
+          toolchain = (root / 'lean-toolchain').read_text().strip()
+          assert re.fullmatch(r'leanprover/lean4:v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', toolchain), toolchain
+          package = next(p for p in json.loads((root / 'lake-manifest.json').read_text())['packages'] if p['name'] == 'mathlib')
+          def checkout_pin(pin, destination):
+              assert pin['type'] == 'git' and pin.get('subDir') is None, pin['name']
+              assert re.fullmatch(r'[0-9a-f]{40}', pin['rev']), pin['name']
+              assert re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', pin['url']), pin['url']
+              assert not destination.exists(), f'Pinned checkout must be fresh: {destination}'
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              subprocess.run(['git', 'init', str(destination)], check=True)
+              subprocess.run(['git', '-C', str(destination), 'remote', 'add', 'origin', pin['url']], check=True)
+              subprocess.run(['git', '-C', str(destination), 'fetch', '--no-recurse-submodules', '--no-tags', '--depth=1', 'origin', pin['rev']], check=True)
+              subprocess.run(['git', '-C', str(destination), 'checkout', '--detach', '--no-recurse-submodules', 'FETCH_HEAD'], check=True)
+              actual = subprocess.check_output(['git', '-C', str(destination), 'rev-parse', 'HEAD'], text=True).strip()
+              assert actual == pin['rev'], f'Pin mismatch for {pin["name"]}'
+          mathlib = Path('pinned-mathlib').resolve()
+          checkout_pin(package, mathlib)
+          assert (mathlib / 'lean-toolchain').read_text().strip() == toolchain
+          child_pins = json.loads((mathlib / 'lake-manifest.json').read_text())['packages']
+          assert len({p['name'] for p in child_pins}) == len(child_pins)
+          for child in child_pins:
+              assert re.fullmatch(r'[A-Za-z0-9_-]+', child['name']), child['name']
+              checkout_pin(child, mathlib / '.lake/packages' / child['name'])
+          pinned_roots = [mathlib] + [mathlib / '.lake/packages' / p['name'] for p in child_pins]
+          pin_files = {str(path): digest(path) for directory in pinned_roots
+              for name in ('lake-manifest.json', 'lean-toolchain')
+              if (path := directory / name).is_file()}
+          plan = {
+              'source_revision': os.environ['SOURCE_REV'],
+              'toolchain': toolchain, 'mathlib_revision': package['rev'],
+              'mathlib_package_pins': {p['name']: p['rev'] for p in child_pins},
+              'pin_file_sha256': pin_files, 'owners': owners, 'targets': targets,
+              'compile_order': order, 'sources': sources, 'native_cache_roots': sorted(native),
+              'verification_input_sha256': {path: digest(root / path) for path in inputs},
+              'scope': 'complete selected source closure, not a whole-repository build',
+          }
+          (out / 'workflow-plan.json').write_text(json.dumps(plan, indent=2) + '\n')
+          print(f'Selected {len(order)} repository modules, {len(owners)} audited owners, and {len(native)} native cache roots')
+          PY
+
+      - name: Install the exact Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+            sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+            "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < project/lean-toolchain)"
+          } 2>&1 | tee verification/toolchain-install.log
+
+      - name: Hydrate only the pinned native import closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee verification/native-cache.log
+          import hashlib, json, subprocess, sys
+          from pathlib import Path
+          root = Path('project').resolve()
+          mathlib = Path('pinned-mathlib').resolve()
+          plan = json.loads(Path('verification/workflow-plan.json').read_text())
+          sys.path.insert(0, str(root))
+          from tools.build_lock import BuildLock, DEFAULT_BUILD_LOCK_PATH
+          native = plan['native_cache_roots']
+          assert native and all((mathlib / path).is_file() for path in native)
+          with BuildLock(DEFAULT_BUILD_LOCK_PATH, 'noncommutative-crt-native-cache') as lock:
+              subprocess.run(['elan', 'run', plan['toolchain'], 'lake', 'exe', 'cache', 'get', *native],
+                  cwd=mathlib, check=True, pass_fds=(lock.fileno(),))
+          for path, expected in plan['pin_file_sha256'].items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == expected, f'Pin changed during cache hydration: {path}'
+          PY
+
+      - name: Kernel check the exact closure and audit every owner declaration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee verification/kernel-check.log
+          import hashlib, json, subprocess, sys
+          from collections import Counter
+          from pathlib import Path
+          root = Path('project').resolve()
+          out = Path('verification').resolve()
+          work = out / 'kernel'
+          assert not work.exists(), 'Kernel evidence must be generated from a fresh source snapshot'
+          plan = json.loads((out / 'workflow-plan.json').read_text())
+          lean = subprocess.check_output(['elan', 'which', 'lean'], cwd=root, text=True).strip()
+          command = [sys.executable, str(root / 'tools/quality/check_operator_geometry.py'),
+              '--repo', str(root), '--mathlib', str(Path('pinned-mathlib').resolve()),
+              '--lean', lean, '--lean-threads', '1', '--work-dir', str(work),
+              '--source-lane', 'lean', '--owner-warnings-as-errors',
+              '--audit',
+              '--audit-source', str(root / 'tools/quality/NoncommutativeCRTDeclarationAudit.lean')]
+          command += [arg for target in plan['targets'] for arg in ('--target', target)]
+          command += [arg for owner in plan['owners'] for arg in ('--owner', owner)]
+          (out / 'checker-command.json').write_text(json.dumps(command, indent=2) + '\n')
+          subprocess.run(command, cwd=root, check=True)
+          sys.path.insert(0, str(root))
+          from tools.quality.check_operator_geometry import validate_audit_output
+          result = json.loads((work / 'result.json').read_text())
+          assert result['status'] == 'PASS' and result['audit_requested'] is True
+          assert result['repository_head'] == plan['source_revision']
+          assert result['toolchain'] == plan['toolchain']
+          assert result['mathlib'] == plan['mathlib_revision']
+          assert result['mathlib_package_pins'] == plan['mathlib_package_pins']
+          assert result['compile_order'] == plan['compile_order']
+          assert result['sources'] == plan['sources']
+          for key in ('owners', 'requested_owners', 'compiled_owners', 'audited_owners'):
+              assert result[key] == plan['owners'], key
+          assert result['lean_worker_threads'] == 1 and result['owner_warnings_as_errors'] is True
+          assert result['source_lane'] == 'lean' and result['scope'] == plan['scope']
+          digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          def source_relative(module):
+              relative = Path(*module.split('.')).with_suffix('.lean')
+              return (Path('lib/InfoGeometryCore') if module.startswith('InfoGeometryCore.') else Path('lean')) / relative
+          for module, expected in plan['sources'].items():
+              relative = Path(*module.split('.')).with_suffix('.lean')
+              assert digest(root / source_relative(module)) == digest(work / 'lean' / relative) == expected
+          assert digest(work / 'lean/OperatorGeometryDeclarationAudit.lean') == digest(root / 'tools/quality/NoncommutativeCRTDeclarationAudit.lean')
+          for path, expected in plan['verification_input_sha256'].items():
+              assert digest(root / path) == expected, f'Verification input changed: {path}'
+          for path, expected in plan['pin_file_sha256'].items():
+              assert digest(path) == expected, f'Dependency pin changed: {path}'
+          for path, expected in result['verification_tool_sha256'].items():
+              relative = str(Path(path).relative_to(root))
+              assert plan['verification_input_sha256'][relative] == expected
+          audit = (work / 'declaration-audit.jsonl').read_text()
+          summary = validate_audit_output(audit, plan['owners'])
+          records = [json.loads(line) for line in audit.splitlines() if line.startswith('{')]
+          counts = Counter(record['module'] for record in records if record['record'] == 'declaration')
+          assert all(counts[owner] > 0 for owner in plan['owners'])
+          subprocess.run([sys.executable, str(root / 'tools/quality/operator_geometry_dependency_order.py'),
+              str(work / 'declaration-audit.jsonl'), str(out / 'declaration-dependency-order.json')], check=True)
+          scope = {
+              'status': 'PASS', 'source_revision': plan['source_revision'],
+              'scope': plan['scope'], 'repository_module_count': len(plan['compile_order']),
+              'audited_owners': plan['owners'], 'owner_declaration_counts': dict(counts),
+              'audited_declaration_count': summary['declarations'],
+              'native_cache_root_count': len(plan['native_cache_roots']),
+              'lean_worker_threads': 1, 'owner_warnings_as_errors': True,
+              'kernel_result_sha256': digest(work / 'result.json'),
+              'source_manifest_sha256': digest(work / 'source-manifest.json'),
+              'declaration_audit_sha256': digest(work / 'declaration-audit.jsonl'),
+          }
+          (out / 'scope-summary.json').write_text(json.dumps(scope, indent=2) + '\n')
+          print(json.dumps(scope, indent=2))
+          PY
+
+      - name: Preserve scoped source, kernel, pin and declaration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noncommutative-crt-idempotent-lifting-${{ github.event.pull_request.head.sha || github.sha }}
+          if-no-files-found: warn
+          path: |
+            verification/**/*.log
+            verification/**/*.json
+            verification/**/*.jsonl
+            verification/**/*.txt
+            verification/kernel/lean

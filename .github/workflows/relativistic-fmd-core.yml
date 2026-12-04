@@ -1,0 +1,274 @@
+name: Relativistic FMD finite core (scoped)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/OperatorAlgebra/FirstOrderFactorizationDefects.lean'
+      - 'lean/InfoGeometry/Geometry/RealGaussianWorldtube.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean'
+      - 'lean/InfoGeometry/Canonical/ReductiveShearCausalPosetCertificates.lean'
+      - 'lean/InfoGeometry/Clifford/SplitQ11PhaseFlip.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Geometry/RealSiegelSpace.lean'
+      - 'lean/InfoGeometry/Canonical/ReductiveShearCausalPoset.lean'
+      - 'lean/InfoGeometry/Clifford/SplitQ11.lean'
+      - 'lean/InfoGeometry/Meta/Architecture.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'tools/build_lock.py'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/RelativisticFMDDeclarationAudit.lean'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/quality/semantic_vacuity_gate.py'
+      - 'tools/quality/semantic_vacuity_patterns.json'
+      - 'docs/RELATIVISTIC_FMD_CONTRACT.md'
+      - 'docs/RELATIVISTIC_FMD_VALIDATION.md'
+      - 'docs/intake/relativistic-fmd-20261203/**'
+      - '.github/workflows/relativistic-fmd-core.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relativistic-fmd-core-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - name: Fetch exact source and pinned Mathlib without submodule recursion
+        shell: bash
+        env:
+          SOURCE_REV: ${{ github.sha }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          source = os.environ['SOURCE_REV']
+          base = os.environ['BASE_REV']
+          for revision in (source, base):
+              if re.fullmatch(r'[0-9a-f]{40}', revision) is None:
+                  raise SystemExit('Expected an exact Git commit SHA')
+
+          clean_env = dict(os.environ)
+          token = clean_env.pop('SOURCE_READ_TOKEN')
+          clean_env['GIT_TERMINAL_PROMPT'] = '0'
+          auth_env = dict(clean_env)
+          auth_env.update({
+              'GIT_CONFIG_COUNT': '1',
+              'GIT_CONFIG_KEY_0': 'http.https://github.com/.extraheader',
+              'GIT_CONFIG_VALUE_0': 'AUTHORIZATION: basic ' +
+                  base64.b64encode(('x-access-token:' + token).encode()).decode(),
+          })
+
+          def git(path, *args, env=clean_env):
+              subprocess.run(['git', '-C', str(path), '-c', 'submodule.recurse=false',
+                              *args], env=env, check=True)
+
+          subprocess.run(['git', 'init', 'project'], env=clean_env, check=True)
+          git('project', 'remote', 'add', 'origin',
+              'https://github.com/' + os.environ['SOURCE_REPOSITORY'] + '.git')
+          git('project', 'fetch', '--no-recurse-submodules', '--depth=1',
+              'origin', source, env=auth_env)
+          git('project', 'checkout', '--no-recurse-submodules', '--detach', 'FETCH_HEAD')
+          git('project', 'fetch', '--no-recurse-submodules', '--depth=1',
+              'origin', base, env=auth_env)
+
+          manifest = json.loads(pathlib.Path('project/lake-manifest.json').read_text())
+          pin = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
+          subprocess.run(['git', 'init', 'pinned-mathlib'], env=clean_env, check=True)
+          git('pinned-mathlib', 'remote', 'add', 'origin', pin['url'])
+          git('pinned-mathlib', 'fetch', '--no-recurse-submodules', '--depth=1',
+              'origin', pin['rev'])
+          git('pinned-mathlib', 'checkout', '--no-recurse-submodules', '--detach', 'FETCH_HEAD')
+          if (pathlib.Path('project/lean-toolchain').read_text().strip() !=
+                  pathlib.Path('pinned-mathlib/lean-toolchain').read_text().strip()):
+              raise SystemExit('Repository and pinned Mathlib toolchains differ')
+          PY
+
+      - name: Install the exact Lean release from lean-toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          toolchain = pathlib.Path('project/lean-toolchain').read_text().strip()
+          match = re.fullmatch(r'leanprover/lean4:v(\d+\.\d+\.\d+)', toolchain)
+          if match is None:
+              raise SystemExit('Expected a pinned stable Lean release')
+          version = match.group(1)
+          archive_checksums = {
+              '4.34.1': '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4',
+          }
+          if version not in archive_checksums:
+              raise SystemExit('Lean release has no reviewed archive checksum in this workflow')
+          runtime = pathlib.Path(os.environ['RUNNER_TEMP']) / 'relativistic-fmd-runtime'
+          runtime.mkdir(parents=True, exist_ok=True)
+          archive = runtime / ('lean-' + version + '-linux.tar.zst')
+          url = ('https://github.com/leanprover/lean4/releases/download/v' + version +
+                 '/' + archive.name)
+          subprocess.run(['curl', '--fail', '--location', '--retry', '3',
+                          '--output', str(archive), url], check=True)
+          archive_digest = hashlib.sha256()
+          with archive.open('rb') as source:
+              for chunk in iter(lambda: source.read(1024 * 1024), b''):
+                  archive_digest.update(chunk)
+          actual_checksum = archive_digest.hexdigest()
+          if actual_checksum != archive_checksums[version]:
+              raise SystemExit('Lean release archive checksum mismatch')
+          verification = pathlib.Path('verification')
+          verification.mkdir(parents=True, exist_ok=True)
+          (verification / 'runtime-provenance.json').write_text(json.dumps({
+              'toolchain': toolchain,
+              'archive_url': url,
+              'archive_sha256': actual_checksum,
+          }, indent=2) + '\n')
+          subprocess.run(['tar', '--zstd', '--extract', '--file', str(archive),
+                          '--directory', str(runtime)], check=True)
+          lean_bin = runtime / ('lean-' + version + '-linux') / 'bin'
+          with open(os.environ['GITHUB_PATH'], 'a') as output:
+              output.write(str(lean_bin) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              output.write('RELATIVISTIC_LEAN=' + str(lean_bin / 'lean') + '\n')
+          PY
+
+      - name: Obtain artifacts for the pinned Mathlib dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import subprocess
+          import sys
+
+          project = pathlib.Path('project').resolve()
+          sys.path.insert(0, str(project))
+          from tools.build_lock import acquire_build_lock
+          from tools.quality.check_operator_geometry import IMPORT
+
+          owners = [
+              'InfoGeometry.OperatorAlgebra.FirstOrderFactorizationDefects',
+              'InfoGeometry.Geometry.RealGaussianWorldtube',
+              'InfoGeometry.OperatorAlgebra.RealGraphNormalization',
+              'InfoGeometry.Canonical.ReductiveShearCausalPosetCertificates',
+              'InfoGeometry.Clifford.SplitQ11PhaseFlip',
+          ]
+          active = set()
+          seen = set()
+          seeds = set()
+
+          def visit(module):
+              if module in active:
+                  raise RuntimeError('Import cycle at ' + module)
+              if module in seen:
+                  return
+              relative = pathlib.Path('lean', *module.split('.')).with_suffix('.lean')
+              if module.startswith('InfoGeometryCore.'):
+                  relative = pathlib.Path('lib', 'InfoGeometryCore',
+                                          *module.split('.')).with_suffix('.lean')
+              source = project / relative
+              active.add(module)
+              for line in IMPORT.findall(source.read_text()):
+                  for dependency in line.split('--', 1)[0].split():
+                      if dependency == 'Mathlib' or dependency.startswith('Mathlib.'):
+                          seeds.add(dependency)
+                      elif dependency.startswith(('InfoGeometry.', 'InfoGeometryCore.', 'DAG.')):
+                          visit(dependency)
+                      elif dependency.split('.')[0] not in {'Lean', 'Std', 'Init',
+                                                            'Batteries', 'Aesop', 'Qq'}:
+                          raise RuntimeError('Unsupported import ' + dependency)
+              active.remove(module)
+              seen.add(module)
+
+          for owner in owners:
+              visit(owner)
+          if not seeds:
+              raise SystemExit('No Mathlib cache seeds were discovered')
+          verification = pathlib.Path('verification')
+          verification.mkdir(parents=True, exist_ok=True)
+          (verification / 'mathlib-cache-seeds.json').write_text(
+              json.dumps(sorted(seeds), indent=2) + '\n')
+
+          lake = pathlib.Path(os.environ['RELATIVISTIC_LEAN']).with_name('lake')
+          with acquire_build_lock(None, 'relativistic-fmd-cache', block=True):
+              subprocess.run([str(lake), 'exe', 'cache', 'get', *sorted(seeds)],
+                             cwd='pinned-mathlib', check=True)
+          PY
+
+      - name: Check the finite source closure and every owned declaration
+        shell: bash
+        working-directory: project
+        run: |
+          set -euo pipefail
+          mkdir -p ../verification
+          python3 tools/quality/semantic_vacuity_gate.py \
+            --json-out ../verification/semantic-vacuity.json --top 20 \
+            lean/InfoGeometry/OperatorAlgebra/FirstOrderFactorizationDefects.lean \
+            lean/InfoGeometry/Geometry/RealGaussianWorldtube.lean \
+            lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean \
+            lean/InfoGeometry/Canonical/ReductiveShearCausalPosetCertificates.lean
+          python3 tools/quality/check_operator_geometry.py \
+            --repo . --mathlib ../pinned-mathlib --lean "$RELATIVISTIC_LEAN" \
+            --work-dir ../verification --base-ref "$BASE_REV" \
+            --owner InfoGeometry.OperatorAlgebra.FirstOrderFactorizationDefects \
+            --owner InfoGeometry.Geometry.RealGaussianWorldtube \
+            --owner InfoGeometry.OperatorAlgebra.RealGraphNormalization \
+            --owner InfoGeometry.Canonical.ReductiveShearCausalPosetCertificates \
+            --owner InfoGeometry.Clifford.SplitQ11PhaseFlip \
+            --owner-warnings-as-errors --audit \
+            --audit-source tools/quality/RelativisticFMDDeclarationAudit.lean
+          python3 tools/quality/operator_geometry_dependency_order.py \
+            ../verification/declaration-audit.jsonl ../verification/dependency-order.json
+          python3 - <<'PY'
+          import json
+          import pathlib
+
+          expected = {
+              'InfoGeometry.OperatorAlgebra.FirstOrderFactorizationDefects',
+              'InfoGeometry.Geometry.RealGaussianWorldtube',
+              'InfoGeometry.OperatorAlgebra.RealGraphNormalization',
+              'InfoGeometry.Canonical.ReductiveShearCausalPosetCertificates',
+              'InfoGeometry.Clifford.SplitQ11PhaseFlip',
+              'InfoGeometry.Algebra.FiniteSpinAlgebra',
+              'InfoGeometry.Geometry.RealSiegelSpace',
+              'InfoGeometry.Canonical.ReductiveShearCausalPoset',
+              'InfoGeometry.Clifford.SplitQ11',
+              'InfoGeometry.Meta.Architecture',
+          }
+          result = json.loads(pathlib.Path('../verification/result.json').read_text())
+          if result['status'] != 'PASS' or set(result['sources']) != expected:
+              raise SystemExit('Expected the exact ten-module finite-core source closure')
+          print('PASS: selected ten-module closure; not a whole-repository build')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relativistic-fmd-core-verification
+          path: |
+            verification/*.log
+            verification/*.json
+            verification/*.jsonl
+            verification/*.txt
+            verification/lean

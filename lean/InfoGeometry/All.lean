@@ -3,6 +3,10 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import InfoGeometry.Categorical.SplitQuaternionDoubledHopf
+import InfoGeometry.Projective.SplitQuaternionNativeBridge
+import InfoGeometry.Projective.HopfQuadraticMap
+import InfoGeometry.Canonical.SplitOctonionHopfNullCone
 import InfoGeometry.Physics.InformationEnergy.TraceErasure
 import InfoGeometry.Physics.InformationEnergy.ThermalSpectrum
 import InfoGeometry.Physics.InformationEnergy.EnergyAccounting

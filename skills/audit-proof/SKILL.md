@@ -65,3 +65,10 @@ Validation:
 GEPA optimization target:
 - Prefer prompt variants that improve first-pass theorem ownership, shrink the number of failed tactic branches, and preserve explicit debt boundaries.
 - Reject any mutation that improves apparent success by shifting proof content into a wrapper, field projection, certificate record, or theorem-shaped alias.
+
+## Evolution Pipeline
+
+This skill participates in the autonomous evolution pipeline. GEPA/DSPy
+proposers mutate the proof-search policy during real evaluation; they must not
+relax the zero-cheat rule. See
+[PRODUCTION_EVOLUTION_SYSTEM.md](../../docs/PRODUCTION_EVOLUTION_SYSTEM.md).

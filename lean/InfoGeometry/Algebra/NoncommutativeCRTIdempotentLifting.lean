@@ -83,7 +83,7 @@ theorem finite_idempotent_lift
   have hres (i : ι) : x - a i ∈ F i :=
     (Submodule.Quotient.eq (F i)).mp (congr_fun hq i)
   have hseed : idempotencyDefect x ∈ ⨅ i, F i := by
-    apply Submodule.mem_iInf.mpr
+    apply (Submodule.mem_iInf F).mpr
     intro i
     have hd := sq_sub_congr (F i) (hres i)
     simpa only [idempotencyDefect, sub_add_cancel] using (F i).add_mem hd (ha i)

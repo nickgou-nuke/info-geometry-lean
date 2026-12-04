@@ -1308,6 +1308,10 @@ import InfoGeometry.OperatorAlgebra.MatrixCommutatorHodge
 import InfoGeometry.OperatorAlgebra.MatrixGaussianComposition
 import InfoGeometry.OperatorAlgebra.MatrixGaussianExamples
 import InfoGeometry.OperatorAlgebra.MatrixGaussianKernel
+import InfoGeometry.Physics.FMDDiracFactorization
+import InfoGeometry.Physics.FMDVariationalEnergy
+import InfoGeometry.Physics.FMDGaussianWidth
+import InfoGeometry.Physics.FMDExamples
 import InfoGeometry.OperatorAlgebra.NonabelianSylvesterHolonomy
 import InfoGeometry.OperatorAlgebra.NoncommutativeAttentionPeirce
 import InfoGeometry.OperatorAlgebra.NoncommutativeGaborFUP

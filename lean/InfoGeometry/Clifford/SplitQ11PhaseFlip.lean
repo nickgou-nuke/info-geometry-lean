@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
@@ -116,7 +122,7 @@ noncomputable def nullPlus : Alg :=
 /-- Linear involution fixing the `J`-axis and negating the `K`-axis. -/
 @[rep_depth krein]
 noncomputable def phaseFlipLinearEquiv : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     { toFun := fun x => (x.1, -x.2)
       map_add' := by
         intro x y

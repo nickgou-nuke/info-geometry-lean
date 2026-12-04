@@ -52,6 +52,7 @@ Responsibilities implemented today:
 - finds real evaluation tasks from the repository
 - runs GEPA evolution
 - persists evolved skill variants under `quarantine/hermes_skills/evolved/`
+  with content-hash dedupe and bounded per-skill history
 - records lineage / archive information
 - invokes proof-seeking and critic passes on non-perfect results
 
@@ -60,6 +61,7 @@ Important implementation constants in `evolution_worker.py`:
 - `LEASE_SECONDS = 1800`
 - `WORKER_ID = "evolution-worker-autonomous"`
 - `EVOLUTION_QUEUE = "skill-evolution"`
+- `EVOLVED_HISTORY_LIMIT = 20` (override with `INFOGEOMETRY_EVOLVED_HISTORY_LIMIT`)
 
 The worker entrypoint is disabled in this checkout. Treat any systemd or daemon
 instructions here as historical only unless the entrypoint is re-enabled and
@@ -201,10 +203,27 @@ The worker reads from:
 The worker writes to:
 - `quarantine/hermes_skills/evolved/<skill-name>/autoevolved_<timestamp>.md`
 
+Writes are content-hashed. If the evolved body is byte-identical to the latest
+snapshot, the worker returns that snapshot instead of writing another copy. Each
+skill keeps at most `EVOLVED_HISTORY_LIMIT` snapshots (default `20`). This
+bounds the tree; the earlier unbounded loop produced over 167,000 duplicate
+files.
+
 ### Archive / Lineage Output
 
 GEPA archives rollback candidates under:
 - `quarantine/hermes_skills/archive/<skill-name>/`
+
+### Dequarantine Ledger
+
+Reviewed unique variants are preserved under:
+- `docs/quarantine/representatives/`
+- `docs/quarantine/manifest.json`
+- `docs/quarantine/README.md`
+
+The manifest records the source hash, duplicate count, merge/supersede decision,
+and canonical skill for each unique variant. Representatives are archival
+evidence, not active skills; active skills remain under `skills/`.
 
 ### Evaluation Cache
 

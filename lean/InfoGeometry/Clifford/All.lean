@@ -171,6 +171,7 @@ import InfoGeometry.Clifford.Cl55TKKGradeReversalDirectSum
 import InfoGeometry.Clifford.Cl55ContactTKKVacuumIdeal
 import InfoGeometry.Clifford.Cl55ContactTKKKreinBridge
 import InfoGeometry.Clifford.Cl55RightIdealSupertrace
+import InfoGeometry.Clifford.CoefficientBivectorChannels
 
 namespace InfoGeometry
 

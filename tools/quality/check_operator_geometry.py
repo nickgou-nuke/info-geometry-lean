@@ -91,6 +91,8 @@ def main() -> None:
     parser.add_argument("--overlay", type=Path)
     parser.add_argument("--mathlib", type=Path)
     parser.add_argument("--lean", default="lean")
+    parser.add_argument("--lean-threads", type=int, default=1,
+                        help="Number of Lean worker threads (default: 1)")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--target", action="append")
     parser.add_argument("--owner", action="append", help="Exact audit owner; repeat in audit order")
@@ -103,6 +105,8 @@ def main() -> None:
     parser.add_argument("--incremental", action="store_true")
     parser.add_argument("--base-ref", help="Require unchanged dependency sources to match this Git ref")
     args = parser.parse_args()
+    if args.lean_threads < 1:
+        parser.error("--lean-threads must be positive")
     if args.audit_source and not args.audit:
         parser.error("--audit-source requires --audit")
     root = args.repo.resolve()
@@ -164,8 +168,9 @@ def main() -> None:
         if not source.is_file():
             source = root / source_relative
         data = source.read_bytes()
-        if args.base_ref and module not in OWNERS:
+        if args.base_ref and module not in owners:
             expected = subprocess.check_output(["git", "rev-parse", f"{args.base_ref}:{source_relative}"],
+                                               cwd=root, text=True).strip()
             actual_blob = subprocess.check_output(["git", "hash-object", "--stdin"],
                                                   cwd=root, input=data).decode().strip()
             if actual_blob != expected:
@@ -211,6 +216,7 @@ def main() -> None:
         "requested_owners": owners, "compiled_owners": compiled_owners,
         "audited_owners": owners if args.audit else [], "audit_requested": args.audit,
         "owner_warnings_as_errors": args.owner_warnings_as_errors,
+        "lean_worker_threads": args.lean_threads,
         "mathlib_package_pins": package_pins,
         "baseline_ref": args.base_ref, "baseline_git_blobs": baseline_blobs,
         "verification_tool_sha256": tool_hashes,
@@ -259,7 +265,7 @@ def main() -> None:
                 checked_now[module] = hashes[module]
                 continue
             out.parent.mkdir(parents=True, exist_ok=True)
-            command = [args.lean]
+            command = [args.lean, "-j", str(args.lean_threads)]
             if args.owner_warnings_as_errors and module in owners:
                 command += ["-DwarningAsError=true"]
             command += ["--root=" + str(work / "lean"), "-o", str(out),
@@ -270,11 +276,11 @@ def main() -> None:
             (work / (module + ".log")).write_text(result.stdout)
             print(result.stdout, end="", flush=True)
             if result.returncode:
-                raise RuntimeError(f"Lean failed: {module}")
+                raise RuntimeError(f"Lean failed: {module} (exit {result.returncode})")
             checked_now[module] = hashes[module]
             checked_file.write_text(json.dumps(checked_now, indent=2) + "\n")
         if args.audit:
-            command = [args.lean]
+            command = [args.lean, "-j", str(args.lean_threads)]
             if args.owner_warnings_as_errors:
                 command += ["-DwarningAsError=true"]
             command += ["--root=" + str(work / "lean"),

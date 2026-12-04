@@ -1482,3 +1482,11 @@ import InfoGeometry.External.Auto.BraidInductiveColimitCategory
 import InfoGeometry.External.Auto.BraidInductiveColimitComplement
 import InfoGeometry.Physics.BdGColimitGapTransport
 import InfoGeometry.Sandbox.scratch_colim_test
+import InfoGeometry.OperatorAlgebra.CliffordDirac.CoefficientTensor
+import InfoGeometry.OperatorAlgebra.CliffordDirac.RealSpinObstruction
+import InfoGeometry.Clifford.CoefficientBivectorChannels
+import InfoGeometry.OperatorAlgebra.DeformedFrameForms
+import InfoGeometry.OperatorAlgebra.WeightedFrameCommutator
+import InfoGeometry.Algebra.NilpotentFrameInverse
+import InfoGeometry.LinearAlgebra.RadialProjectorFrame
+import InfoGeometry.Geometry.DeformedConnectionTorsion

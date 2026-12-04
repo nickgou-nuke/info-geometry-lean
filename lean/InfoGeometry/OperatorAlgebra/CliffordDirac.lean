@@ -7,6 +7,8 @@ import InfoGeometry.OperatorAlgebra.CliffordDirac.Operators
 import InfoGeometry.OperatorAlgebra.CliffordDirac.Rectangular
 import InfoGeometry.OperatorAlgebra.CliffordDirac.MatrixModel
 import InfoGeometry.OperatorAlgebra.CliffordDirac.Spectators
+import InfoGeometry.OperatorAlgebra.CliffordDirac.CoefficientTensor
+import InfoGeometry.OperatorAlgebra.CliffordDirac.RealSpinObstruction
 
 /-!
 # Noncommutative Clifford–Dirac operator algebra

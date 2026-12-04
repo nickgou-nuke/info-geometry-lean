@@ -1,0 +1,158 @@
+[pre-push] running quality gate for fdffdeeb85f827f608f185fa7d31b30f45ac312a..4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39
+═══════════════════════════════════════════════════
+  POST-BUILD QUALITY GATE (incremental mode)
+═══════════════════════════════════════════════════
+Root: /workspace/scratch/b077ec2e4715/info-geometry-lean
+Time: 2026-12-04 09:24:27Z
+
+▶ Incremental diff analysis: fdffdeeb85f827f608f185fa7d31b30f45ac312a..4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39
+  Modified Lean files:
+    - lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean
+    - lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean
+    - lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean
+▶ Locked Lake build (incremental targets)
+[locked-lake-build] requesting lock for InfoGeometry.Canonical.DiracFactorizationContracts InfoGeometry.Geometry.RealGaussianSqueeze InfoGeometry.OperatorAlgebra.RealGraphNormalization
+[locked-lake-build] acquired /tmp/info-geometry-build.lock
+[locked-lake-build] executing: lake build InfoGeometry.Canonical.DiracFactorizationContracts InfoGeometry.Geometry.RealGaussianSqueeze InfoGeometry.OperatorAlgebra.RealGraphNormalization
+info: [root]: lakefile.lean and lakefile.toml are both present; using lakefile.lean
+info: LeanCopilot: cloning https://github.com/lean-dojo/LeanCopilot.git
+info: LeanCopilot: checking out revision 'c360b5df5d8a67ed8f1a8769aa157f6adca7dd53'
+info: doc-gen4: cloning https://github.com/leanprover/doc-gen4.git
+info: doc-gen4: checking out revision '953c8992d174b4e56955e01e101d46668c68f2bb'
+info: LeanArchitect: cloning https://github.com/hanwenzhu/LeanArchitect.git
+info: LeanArchitect: checking out revision '54d3fb249685db8e5a564e0b3f331cff77991607'
+info: paranoia: cloning https://github.com/oOo0oOo/LeanParanoia.git
+info: paranoia: checking out revision '11c2385ade3cc417d69ce837bfda9d2c5b1d61ab'
+info: Paperproof: cloning https://github.com/Paper-Proof/paperproof.git
+info: Paperproof: checking out revision 'c85fb0b45ce9ebaaa4715c7d043aadda80306c46'
+info: leansqlite: cloning https://github.com/leanprover/leansqlite
+info: leansqlite: checking out revision 'f9cdb9eacb5c8b8ecc02ee9fd9e568d7d28c1416'
+info: UnicodeBasic: cloning https://github.com/fgdorais/lean4-unicode-basic
+info: UnicodeBasic: checking out revision 'ff04f5c424e50e23476d3539c7c0cc4956e971ad'
+info: BibtexQuery: cloning https://github.com/dupuisf/BibtexQuery
+info: BibtexQuery: checking out revision '058ada3acad7dd0d55657476bf292c8e02a2f650'
+info: MD4Lean: cloning https://github.com/acmepjz/md4lean
+info: MD4Lean: checking out revision '7e097e9a076d5fbe48aa39aceee871af0d011101'
+info: lean4checker: cloning https://github.com/leanprover/lean4checker.git
+info: lean4checker: checking out revision 'b1efea26e138821953e43dfb8fe63770ccb766d1'
+✔ [3346/3358] Built InfoGeometry.OperatorAlgebra.RealMatrixSplit (11s)
+✔ [3347/3358] Built InfoGeometry.Algebra.FiniteSpinAlgebra (14s)
+✔ [3348/3358] Built InfoGeometry.OperatorAlgebra.RealGraphNormalization (14s)
+✔ [3349/3358] Built InfoGeometry.Geometry.RealSiegelSpace (4.7s)
+⚠ [3350/3358] Built InfoGeometry.Canonical.OrientedPfaffianMatching (5.9s)
+warning: lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:38:8: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inl`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:41:8: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inr`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:46:0: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.partner_injective`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3351/3358] Built InfoGeometry.Architecture.MatrixSymmetricConeFisherRao (6.4s)
+warning: lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:12:0: 'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+warning: lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:51:0: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.congruenceAction_apply`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:55:0: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.congruenceAction_transpose`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:71:0: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.fisherRaoMetric_symm`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:121:0: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.trace_mul_self_eq_sum_sq`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3352/3358] Built InfoGeometry.Clifford.Cl3ComplexMatrixProduct (23s)
+warning: lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:436:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:454:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3353/3358] Built InfoGeometry.Geometry.RealGaussianSqueeze (3.8s)
+✔ [3354/3358] Built InfoGeometry.Canonical.MajoranaPfaffian4 (4.0s)
+✔ [3355/3358] Built InfoGeometry.Clifford.GullDoranPseudoscalarBridge (8.2s)
+✔ [3356/3358] Built InfoGeometry.Canonical.RealPauliPfaffianKernel (17s)
+✔ [3357/3358] Built InfoGeometry.Canonical.RealDiracLinearLift (4.5s)
+✔ [3358/3358] Built InfoGeometry.Canonical.DiracFactorizationContracts (3.5s)
+Build completed successfully (3358 jobs).
+[locked-lake-build] lake build exited with code 0
+[locked-lake-build] released /tmp/info-geometry-build.lock
+  ✅ Locked Lake build (incremental targets)
+▶ Axiom & Debt Audit (incremental)
+🔍 Running info-geometry-lean Axiom & Debt Audit...
+✅ Audit complete!
+   Total Lean Files: 3
+   Clean Files (0 sorries): 3
+   Files with Debt: 0
+   Total Open Gaps (sorry/axiom/admit): 0
+   Report saved to: (skipped for scoped scan; pass --output or --write-report)
+  ✅ Axiom & Debt Audit (incremental)
+▶ Semantic Content Audit (incremental)
+{
+  "blocking_finding_count": 0,
+  "category_counts": {},
+  "finding_count": 0,
+  "manifest_only_module_count": 0,
+  "manifested_without_current_findings": 0,
+  "modules_reported": 0,
+  "modules_with_current_findings": 0,
+  "modules_with_findings": 0,
+  "review_finding_count": 0,
+  "selected_file_count": 3,
+  "semantic_status_counts": {}
+}
+  ✅ Semantic Content Audit (incremental) (no issues found)
+▶ Tracked Lean Scope Audit (incremental)
+Tracked Lean scope audit
+=========================
+tracked Lean files: 3
+debt files: 0
+debt findings: 0
+lake_package: 0
+forensic_or_fixture: 0
+unclassified_nonpackage: 0
+  ✅ Tracked Lean Scope Audit (incremental)
+  ℹ No changed .lean.disabled files for incremental quarantine audit.
+
+═══════════════════════════════════════════════════
+  ✅ ALL CHECKS PASSED
+═══════════════════════════════════════════════════
+[pre-push] quality gate passed

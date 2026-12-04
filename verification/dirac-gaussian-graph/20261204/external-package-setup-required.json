@@ -1,0 +1,89 @@
+{
+  "utc": "2026-12-04T09:23:27.165055+00:00",
+  "records": [
+    {
+      "path": "external_refs/Stacks",
+      "url": "https://github.com/AxiomMath/Stacks.git",
+      "requested_sha": "012108f61d7f92a6ffc35ec3f263b6da5d438125",
+      "commands": [
+        [
+          "git",
+          "init",
+          "-q",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/Stacks"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/Stacks",
+          "remote",
+          "add",
+          "origin",
+          "https://github.com/AxiomMath/Stacks.git"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/Stacks",
+          "fetch",
+          "--no-tags",
+          "--depth=1",
+          "origin",
+          "012108f61d7f92a6ffc35ec3f263b6da5d438125"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/Stacks",
+          "checkout",
+          "--detach",
+          "FETCH_HEAD"
+        ]
+      ],
+      "status": "PASS",
+      "actual_sha": "012108f61d7f92a6ffc35ec3f263b6da5d438125"
+    },
+    {
+      "path": "external_refs/homotopy-hypothesis-lean4",
+      "url": "https://github.com/cadamcat/homotopy-hypothesis-lean4.git",
+      "requested_sha": "6766fc567cfbf82a49843c698826c0d6aa47f7b5",
+      "commands": [
+        [
+          "git",
+          "init",
+          "-q",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/homotopy-hypothesis-lean4"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/homotopy-hypothesis-lean4",
+          "remote",
+          "add",
+          "origin",
+          "https://github.com/cadamcat/homotopy-hypothesis-lean4.git"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/homotopy-hypothesis-lean4",
+          "fetch",
+          "--no-tags",
+          "--depth=1",
+          "origin",
+          "6766fc567cfbf82a49843c698826c0d6aa47f7b5"
+        ],
+        [
+          "git",
+          "-C",
+          "/workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/homotopy-hypothesis-lean4",
+          "checkout",
+          "--detach",
+          "FETCH_HEAD"
+        ]
+      ],
+      "status": "PASS",
+      "actual_sha": "6766fc567cfbf82a49843c698826c0d6aa47f7b5"
+    }
+  ]
+}

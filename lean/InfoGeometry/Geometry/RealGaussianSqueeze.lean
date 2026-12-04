@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Geometry.RealSiegelSpace
 import InfoGeometry.Architecture.MatrixSymmetricConeFisherRao
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -35,9 +36,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def squeeze (E : Matrix n n ℝ) (s : ℝ) : Matrix n n ℝ :=
   1 + (s - 1) • E
 
+omit [Fintype n] in
 @[simp] theorem squeeze_one (E : Matrix n n ℝ) : squeeze E 1 = 1 := by
   simp [squeeze]
 
+omit [Fintype n] in
 theorem squeeze_isSymm {E : Matrix n n ℝ} (hE : E.IsSymm) (s : ℝ) :
     (squeeze E s).IsSymm :=
   Matrix.isSymm_one.add (hE.smul (s - 1))
@@ -101,12 +104,13 @@ theorem squeeze_covariance_inv (E : Matrix n n ℝ) (hS : E.IsSymm)
       squeeze E s⁻¹ * (squeeze E s⁻¹)ᵀ := by
   rw [(squeeze_isSymm hS s).eq, (squeeze_isSymm hS s⁻¹).eq,
     squeeze_mul E hE, squeeze_inv E hE (mul_ne_zero hs hs), squeeze_mul E hE]
-  simp only [mul_inv_rev]
+  simp only [_root_.mul_inv_rev]
 
 /-- An unnormalized envelope, with a matrix precision parameter. -/
 def envelope (R : Matrix n n ℝ) (x : n → ℝ) : ℝ :=
   Real.exp (-(x ⬝ᵥ R *ᵥ x) / 2)
 
+omit [DecidableEq n] in
 /-- The covariance congruence expression acts on precision by transpose pullback. -/
 theorem envelope_congruence (A R : Matrix n n ℝ) (x : n → ℝ) :
     envelope (congruenceAction A R) x = envelope R (Aᵀ *ᵥ x) := by

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python3",
+    "tools/quality/operator_geometry_dependency_order.py",
+    "/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/declaration-audit.jsonl",
+    "/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/dependency-order.json"
+  ],
+  "cwd": "/workspace/scratch/b077ec2e4715/info-geometry-lean",
+  "started_utc": "2026-12-04T09:14:09.512933+00:00",
+  "return_code": 0,
+  "finished_utc": "2026-12-04T09:14:09.568557+00:00",
+  "status": "PASS"
+}

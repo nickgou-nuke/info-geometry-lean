@@ -1,0 +1,3 @@
+proof_proxy_staged_gate: ok
+[feat/dirac-gaussian-graph-contracts 4d040539] fix: verify real Dirac, Gaussian and graph contracts against pinned mathlib
+ 3 files changed, 20 insertions(+), 3 deletions(-)

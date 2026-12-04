@@ -182,7 +182,50 @@
       "scope_boundaries": [
         "No Gaussian or Graph CI failure has yet been observed; native and axiom acceptance remain pending."
       ]
+    },
+    {
+      "artifact": "lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean",
+      "author": "fmd_gate_repair",
+      "reviewer": "fmd_gaussian_repair",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review of observed CI repair; reviewer ran no compilation",
+      "reviewed_current_sha256": "9c23a214ff468508642539181a6a042d85dae7f3b29ba970b1a7611109d7197e",
+      "findings": [
+        "Only adds a concrete real2 swap matrix and closed noncommutativity proof.",
+        "HX and XH have (0,1) entries 1 and 3; existing declarations are byte-identical outside insertion."
+      ],
+      "subsequent_root_verification": "fresh native compilation and complete owner axiom audit PASS; see 20261204/"
+    },
+    {
+      "artifact": "lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean",
+      "author": "fmd_gaussian_repair",
+      "reviewer": "fmd_graph_repair",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review of observed CI repair; reviewer ran no compilation",
+      "reviewed_current_sha256": "f3fab57810ae225f066f81de1540680831e8edb04435bf83768ab73c7ba95fd1",
+      "findings": [
+        "Native real StarOrderedRing instance imported from its pinned owner.",
+        "Scalar mul_inv_rev is qualified; only redundant declaration-local instances omitted.",
+        "No explicit hypothesis, mathematical conclusion or linter is weakened."
+      ],
+      "subsequent_root_verification": "fresh native compilation and complete owner axiom audit PASS; see 20261204/"
+    },
+    {
+      "artifact": "lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean",
+      "author": "fmd_graph_repair",
+      "reviewer": "fmd_gaussian_repair",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "review_type": "independent source/semantic review of observed CI repair; reviewer ran no compilation",
+      "reviewed_current_sha256": "19cac66902e7122930a8754f285a158f14800d624e1ce972c192cd628a7b2158",
+      "findings": [
+        "Two letI declarations become let to satisfy the pinned linter.",
+        "Explicit change exposes the existing beta-reduced matrix-vector goal; statement, assumptions and multiplication order are unchanged."
+      ],
+      "subsequent_root_verification": "fresh native compilation and complete owner axiom audit PASS; see 20261204/"
     }
   ],
-  "kernel_acceptance": "separate, pending"
+  "kernel_acceptance": "PASS for exact selected source hashes in 20261204/native/result.json; not whole-repository acceptance"
 }

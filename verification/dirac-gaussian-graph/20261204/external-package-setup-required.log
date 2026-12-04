@@ -1,0 +1,6 @@
+From https://github.com/AxiomMath/Stacks
+ * branch                012108f61d7f92a6ffc35ec3f263b6da5d438125 -> FETCH_HEAD
+HEAD is now at 012108f61 Fix Germ.lean and DenseOpen.lean so that lake build succeeds
+From https://github.com/cadamcat/homotopy-hypothesis-lean4
+ * branch            6766fc567cfbf82a49843c698826c0d6aa47f7b5 -> FETCH_HEAD
+HEAD is now at 6766fc5 Shorten the AI assistance note

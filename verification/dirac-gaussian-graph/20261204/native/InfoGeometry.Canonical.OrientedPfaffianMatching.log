@@ -1,0 +1,21 @@
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:38:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inl`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:41:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inr`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:46:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.partner_injective`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`

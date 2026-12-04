@@ -1,0 +1,83 @@
+Source snapshot: 13 modules at /workspace/scratch/b077ec2e4715/fmd-dec4-verification/native
+Waiting for the shared repository build lock
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+CHECK InfoGeometry.Clifford.Cl3ComplexMatrixProduct
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:436:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.lean:454:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+CHECK InfoGeometry.Algebra.FiniteSpinAlgebra
+CHECK InfoGeometry.Clifford.GullDoranPseudoscalarBridge
+CHECK InfoGeometry.Canonical.OrientedPfaffianMatching
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:38:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inl`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:41:8: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.doubled_partner_inr`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Canonical/OrientedPfaffianMatching.lean:46:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Canonical.OrientedPfaffianMatching.PerfectMatching.partner_injective`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+CHECK InfoGeometry.Canonical.MajoranaPfaffian4
+CHECK InfoGeometry.Canonical.RealPauliPfaffianKernel
+CHECK InfoGeometry.Canonical.RealDiracLinearLift
+CHECK InfoGeometry.Canonical.DiracFactorizationContracts
+CHECK InfoGeometry.Geometry.RealSiegelSpace
+CHECK InfoGeometry.OperatorAlgebra.RealMatrixSplit
+CHECK InfoGeometry.Architecture.MatrixSymmetricConeFisherRao
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:12:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:51:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.congruenceAction_apply`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:55:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.congruenceAction_transpose`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:71:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.fisherRaoMetric_symm`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/workspace/scratch/b077ec2e4715/fmd-dec4-verification/native/lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean:121:0: warning: automatically included section variable(s) unused in theorem `InfoGeometry.Architecture.MatrixSymmetricCone.trace_mul_self_eq_sum_sq`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+CHECK InfoGeometry.Geometry.RealGaussianSqueeze
+CHECK InfoGeometry.OperatorAlgebra.RealGraphNormalization
+{"axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"], "declarations": 132, "modules": ["InfoGeometry.Canonical.DiracFactorizationContracts", "InfoGeometry.Geometry.RealGaussianSqueeze", "InfoGeometry.OperatorAlgebra.RealGraphNormalization"], "record": "summary", "status": "PASS"}
+PASS: exact selected source closure

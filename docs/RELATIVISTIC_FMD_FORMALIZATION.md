@@ -2,10 +2,14 @@
 
 Date: 2026-12-03. Source baseline: `e2aa23c786c63c8992e8936346ed5f7782e4e164`.
 
-**Acceptance status: independent semantic source review completed; current
-Lean kernel compilation and declaration-axiom acceptance are pending.**
-See the live verification record before treating the declarations below as
-accepted compiled results.
+**Acceptance updated 2026-12-04: fresh native compilation of the selected
+13-module closure and the complete 132-declaration owner axiom audit PASS.**
+The three new owners are warning-free with warnings treated as errors. The
+full base-to-head staged proof gate also passes, including `All.lean`.
+See the [verification record](../verification/dirac-gaussian-graph/README.md)
+for exact source hashes, commands, logs and separate root-build/push-gate status.
+These results certify the finite constructions and conditional theorems below;
+they do not certify every tracked repository module.
 
 The useful mathematical content of the supplied proposal is a combination of
 noncommutative factorization, graph normalization, and Gaussian precision

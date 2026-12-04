@@ -39,10 +39,11 @@
   "acceptance": {
     "semantic_review": "PASS with recorded corrections",
     "finite_poset": "PASS",
-    "new_owner_kernel_acceptance": "pending",
-    "declaration_axiom_acceptance": "pending",
-    "local_installed_precommit": "attempted; process killed; no pass",
-    "whole_repository": "not certified"
+    "new_owner_kernel_acceptance": "PASS: fresh selected 13-module closure; 20261204/native/result.json",
+    "declaration_axiom_acceptance": "PASS: all 132 owned declarations; only propext, Classical.choice, Quot.sound",
+    "local_installed_precommit": "PASS: current source delta, normal git commit, and complete baseline-to-source staged replay including All.lean",
+    "whole_repository": "not certified",
+    "pre_push": "PASS: actual hook for fdffdeeb..4d040539, root Lake owner targets and scoped audits"
   },
   "dedicated_workflow": {
     "run_id": 47150397384,
@@ -60,7 +61,7 @@
     "created_utc": "2026-12-03T16:09:26Z",
     "comparison": "Pinned source reviewed; complementary free real8 spectral/analytic content, axial squeeze overlap; no integration or kernel acceptance inferred."
   },
-  "local_git_commit_created": false,
+  "local_git_commit_created": true,
   "note": "The first publication used the exact staged tree through the GitHub connector to enable independent CI. It is an explicitly unaccepted draft. Later documentation-only changes do not claim new Lean acceptance.",
   "documentation_followup": {
     "head_sha": "8117f51154a3fb7c4001326d0818f50d284151ce",
@@ -68,7 +69,7 @@
     "staged_tree_exact_match": true,
     "proof_auditor_and_workflow_unchanged": true
   },
-  "repair": "Three scalar proof rewrites and explicit replay-base fetch independently source-reviewed; native execution pending.",
+  "repair": "Observed December 3 CI failures corrected; fresh native, complete owner axiom, DAG, staged and actual pre-push checks PASS on December 4.",
   "first_ci_repair_publication": {
     "head_sha": "fc6fcd01486a8654307d4d761971eae307224407",
     "tree_sha": "0d919d7bc65cee861410e95079d82bc54837814f",
@@ -84,5 +85,38 @@
     "graph_sha256": "566e0199171e185b1cf77d62497633827659a6721c23c1a02a19badd552485ce",
     "scope": "Scalar distributivity, explicit nested matrix-vector rewrite, and declaration-local omission of unused instances; independent source review only.",
     "native_status": "pending"
+  },
+  "initial_local_git_commit_created": false,
+  "latest_observed_ci": {
+    "run_id": 47160626998,
+    "job_id": 144465811731,
+    "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47160626998",
+    "source_sha": "fdffdeeb85f827f608f185fa7d31b30f45ac312a",
+    "conclusion": "failure",
+    "artifact_id": 15757138878,
+    "artifact_sha256": "b2f09f5e8d8b89dbce08013df3a8b69e0fe77f5687002a98026eee3840fec495",
+    "artifact_download_sha256_verified": true,
+    "dirac_native": "PASS at old source bytes",
+    "gaussian_native": "FAIL: missing real StarOrderedRing instance, ambiguous mul_inv_rev, unused section instances",
+    "graph_diagnostic": "FAIL: two letI style warnings and beta-redex blocking Matrix.mulVec_mulVec rewrite",
+    "staged_hook": "FAIL: T16 missing noncommutativity witness on concrete real 2x2 carrier",
+    "axiom_audit": "not reached"
+  },
+  "current_verification": {
+    "date": "2026-12-04",
+    "local_source_commit": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+    "local_source_tree": "2e84ce9abce40ca498ca6c6aad48bc64d2ade363",
+    "published_parent_sha": "fdffdeeb85f827f608f185fa7d31b30f45ac312a",
+    "native_manifest_repository_head": "fdffdeeb85f827f608f185fa7d31b30f45ac312a",
+    "source_binding": "The fresh native run preceded the local source commit; exact source hashes bind the repaired files. The authenticated GitHub publication commit may have a different commit ID while preserving the reviewed staged tree.",
+    "evidence": "20261204/",
+    "declarations": 132,
+    "theorems": 113,
+    "definitions": 19,
+    "closure_sources": 13,
+    "native_incremental_reuse": false,
+    "pre_push_return_code": 0,
+    "remote_ci_for_current_sources": "not yet observed at evidence capture; see PR496 for current head/run",
+    "whole_repository": "not certified"
   }
 }

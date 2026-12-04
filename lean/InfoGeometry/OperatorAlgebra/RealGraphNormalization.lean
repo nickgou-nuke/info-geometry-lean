@@ -97,13 +97,13 @@ omit [DecidableEq q] in
 omit [DecidableEq q] in
 @[simp] theorem graphRoot_mul_normalizer (R : Matrix q p ℝ) :
     graphRoot R * graphNormalizer R = 1 := by
-  letI := (graphRoot_posDef R).isUnit.invertible
+  let := (graphRoot_posDef R).isUnit.invertible
   exact Matrix.mul_inv_of_invertible (graphRoot R)
 
 omit [DecidableEq q] in
 @[simp] theorem graphNormalizer_mul_root (R : Matrix q p ℝ) :
     graphNormalizer R * graphRoot R = 1 := by
-  letI := (graphRoot_posDef R).isUnit.invertible
+  let := (graphRoot_posDef R).isUnit.invertible
   exact Matrix.inv_mul_of_invertible (graphRoot R)
 
 omit [DecidableEq q] in
@@ -321,6 +321,7 @@ theorem columnGraph_invariant_iff (R : Matrix q p ℝ)
   · intro h z hz
     rcases (mem_columnGraph_iff_exists R z).mp hz with ⟨x, rfl⟩
     have hJ := (graphColumn_intertwining_iff R A B C D).mpr h
+    change Matrix.fromBlocks A B C D *ᵥ (graphColumn R *ᵥ x) ∈ columnGraph R
     rw [Matrix.mulVec_mulVec, hJ, ← Matrix.mulVec_mulVec]
     exact graphColumn_mem R ((A + B * R) *ᵥ x)
 

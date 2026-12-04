@@ -1,0 +1,15 @@
+{
+  "run_id": 47160626998,
+  "job_id": 144465811731,
+  "url": "https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47160626998",
+  "source_sha": "fdffdeeb85f827f608f185fa7d31b30f45ac312a",
+  "conclusion": "failure",
+  "artifact_id": 15757138878,
+  "artifact_sha256": "b2f09f5e8d8b89dbce08013df3a8b69e0fe77f5687002a98026eee3840fec495",
+  "artifact_download_sha256_verified": true,
+  "dirac_native": "PASS at old source bytes",
+  "gaussian_native": "FAIL: missing real StarOrderedRing instance, ambiguous mul_inv_rev, unused section instances",
+  "graph_diagnostic": "FAIL: two letI style warnings and beta-redex blocking Matrix.mulVec_mulVec rewrite",
+  "staged_hook": "FAIL: T16 missing noncommutativity witness on concrete real 2x2 carrier",
+  "axiom_audit": "not reached"
+}

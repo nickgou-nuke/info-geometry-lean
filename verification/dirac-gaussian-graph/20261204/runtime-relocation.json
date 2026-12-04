@@ -1,0 +1,42 @@
+{
+  "utc": "2026-12-04T09:19:17.105096+00:00",
+  "reason": "Reuse the exact pinned native Mathlib source, packages and caches in the root Lake workspace without duplicating them on the constrained disk. No dependency revisions, source files or cache artifacts changed.",
+  "moves": [
+    {
+      "from": "/workspace/scratch/b077ec2e4715/fmd-dec4-runtime/mathlib",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/Cli",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/Cli"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/LeanSearchClient",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/LeanSearchClient"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/Qq",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/Qq"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/aesop",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/aesop"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/batteries",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/batteries"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/importGraph",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/importGraph"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/plausible",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/plausible"
+    },
+    {
+      "from": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/mathlib/.lake/packages/proofwidgets",
+      "to": "/workspace/scratch/b077ec2e4715/info-geometry-lean/.lake/packages/proofwidgets"
+    }
+  ]
+}

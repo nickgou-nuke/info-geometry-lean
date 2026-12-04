@@ -86,7 +86,7 @@
     "physics_implication": false
   },
   "validation_required": [
-    "fresh pinned compilation of every new owner and remaining dependencies; exact-source prior-artifact provenance for six unchanged dependencies",
+    "fresh pinned nonincremental compilation of every source in the complete selected 13-module closure",
     "warnings as errors for all three owners",
     "audit every owned declaration and transitive axiom dependencies",
     "independent source/semantic review",
@@ -108,5 +108,16 @@
     "audit_graph": "fmd_literature_audit",
     "acceptance": "root"
   },
-  "status": "pending_kernel_acceptance"
+  "status": "accepted_selected_scope",
+  "current_acceptance": {
+    "date": "2026-12-04",
+    "local_source_commit": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+    "native_closure": "PASS: 13 modules",
+    "owner_axiom_audit": "PASS: 132 declarations, 113 theorems, 19 definitions",
+    "declaration_dependency_dag": "PASS",
+    "full_base_staged_hook": "PASS",
+    "pre_push_gate": "PASS for fdffdeeb..4d040539 source delta, including root Lake owner targets and scoped audits",
+    "whole_repository": "not certified",
+    "evidence": "20261204/"
+  }
 }

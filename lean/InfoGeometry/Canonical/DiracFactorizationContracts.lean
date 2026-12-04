@@ -191,6 +191,18 @@ section TwoDimensionalCounterexample
 /-- A concrete positive real Hamiltonian with two distinct energies. -/
 def twoLevelHamiltonian : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 3]
 
+/-- Exchanges the two energy coordinates in the concrete two-level example. -/
+def twoLevelSwap : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
+
+/-- Exchanging the two distinct energy levels does not commute with the
+Hamiltonian, giving a concrete witness in the full real matrix algebra. -/
+theorem twoLevelHamiltonian_swap_noncommute :
+    twoLevelHamiltonian * twoLevelSwap ≠ twoLevelSwap * twoLevelHamiltonian := by
+  intro h
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
+  norm_num [twoLevelHamiltonian, twoLevelSwap, Matrix.mul_apply,
+    Fin.sum_univ_two] at h01
+
 /-- Equal components, normalized by the denominator in each quadratic
 quotient. Its squared Euclidean norm is `2`. -/
 def equalComponentVector : Fin 2 → ℝ := ![1, 1]

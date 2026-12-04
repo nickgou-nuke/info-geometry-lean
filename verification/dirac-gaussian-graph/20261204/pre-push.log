@@ -1,0 +1,60 @@
+[pre-push] running quality gate for fdffdeeb85f827f608f185fa7d31b30f45ac312a..4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39
+═══════════════════════════════════════════════════
+  POST-BUILD QUALITY GATE (incremental mode)
+═══════════════════════════════════════════════════
+Root: /workspace/scratch/b077ec2e4715/info-geometry-lean
+Time: 2026-12-04 09:19:17Z
+
+▶ Incremental diff analysis: fdffdeeb85f827f608f185fa7d31b30f45ac312a..4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39
+  Modified Lean files:
+    - lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean
+    - lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean
+    - lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean
+▶ Locked Lake build (incremental targets)
+[locked-lake-build] requesting lock for InfoGeometry.Canonical.DiracFactorizationContracts InfoGeometry.Geometry.RealGaussianSqueeze InfoGeometry.OperatorAlgebra.RealGraphNormalization
+[locked-lake-build] acquired /tmp/info-geometry-build.lock
+[locked-lake-build] executing: lake build InfoGeometry.Canonical.DiracFactorizationContracts InfoGeometry.Geometry.RealGaussianSqueeze InfoGeometry.OperatorAlgebra.RealGraphNormalization
+info: [root]: lakefile.lean and lakefile.toml are both present; using lakefile.lean
+error: Stacks: configuration file not found: /workspace/scratch/b077ec2e4715/info-geometry-lean/external_refs/Stacks/lakefile.toml
+[locked-lake-build] lake build exited with code 1
+[locked-lake-build] released /tmp/info-geometry-build.lock
+  ❌ Locked Lake build (incremental targets) (exit code: 1)
+▶ Axiom & Debt Audit (incremental)
+🔍 Running info-geometry-lean Axiom & Debt Audit...
+✅ Audit complete!
+   Total Lean Files: 3
+   Clean Files (0 sorries): 3
+   Files with Debt: 0
+   Total Open Gaps (sorry/axiom/admit): 0
+   Report saved to: (skipped for scoped scan; pass --output or --write-report)
+  ✅ Axiom & Debt Audit (incremental)
+▶ Semantic Content Audit (incremental)
+{
+  "blocking_finding_count": 0,
+  "category_counts": {},
+  "finding_count": 0,
+  "manifest_only_module_count": 0,
+  "manifested_without_current_findings": 0,
+  "modules_reported": 0,
+  "modules_with_current_findings": 0,
+  "modules_with_findings": 0,
+  "review_finding_count": 0,
+  "selected_file_count": 3,
+  "semantic_status_counts": {}
+}
+  ✅ Semantic Content Audit (incremental) (no issues found)
+▶ Tracked Lean Scope Audit (incremental)
+Tracked Lean scope audit
+=========================
+tracked Lean files: 3
+debt files: 0
+debt findings: 0
+lake_package: 0
+forensic_or_fixture: 0
+unclassified_nonpackage: 0
+  ✅ Tracked Lean Scope Audit (incremental)
+  ℹ No changed .lean.disabled files for incremental quarantine audit.
+
+═══════════════════════════════════════════════════
+  ❌ SOME CHECKS FAILED / GATES FOUND ISSUES
+═══════════════════════════════════════════════════

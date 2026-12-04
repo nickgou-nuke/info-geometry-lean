@@ -1,0 +1,58 @@
+{
+  "status": "exact-source prior-artifact reuse",
+  "origin": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa",
+  "prior_nonincremental_pass": true,
+  "new_owners_reused": false,
+  "reused_prefix": [
+    {
+      "module": "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+      "source_sha256": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Clifford/Cl3ComplexMatrixProduct.olean",
+      "copied_artifact_sha256": "7afdde968fc82b32690e15a04a10541f23306acb3944935b5bacc7ec64130b00",
+      "size_bytes": 3242416,
+      "current_run_compilation": "reused prior accepted artifact"
+    },
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Algebra/FiniteSpinAlgebra.olean",
+      "copied_artifact_sha256": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6",
+      "size_bytes": 677888,
+      "current_run_compilation": "reused prior accepted artifact"
+    },
+    {
+      "module": "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+      "source_sha256": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Clifford/GullDoranPseudoscalarBridge.olean",
+      "copied_artifact_sha256": "59c862dbc6122c4b43fe3960550bba460e2f7f886232ae5ae0bc36f51f16d1aa",
+      "size_bytes": 1971984,
+      "current_run_compilation": "reused prior accepted artifact"
+    },
+    {
+      "module": "InfoGeometry.Canonical.OrientedPfaffianMatching",
+      "source_sha256": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Canonical/OrientedPfaffianMatching.olean",
+      "copied_artifact_sha256": "c0e62d6cc51700c244f9003c4df5984f0753f9261ec628f0bdc4d4228c5e70dd",
+      "size_bytes": 105128,
+      "current_run_compilation": "reused prior accepted artifact"
+    },
+    {
+      "module": "InfoGeometry.Canonical.MajoranaPfaffian4",
+      "source_sha256": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Canonical/MajoranaPfaffian4.olean",
+      "copied_artifact_sha256": "022f6a9d14ccc232bd6a84d8abd46dcb0423e19fc850fb183c010c74d02debf1",
+      "size_bytes": 996112,
+      "current_run_compilation": "reused prior accepted artifact"
+    },
+    {
+      "module": "InfoGeometry.Canonical.RealPauliPfaffianKernel",
+      "source_sha256": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+      "prior_artifact": "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa/oleans/InfoGeometry/Canonical/RealPauliPfaffianKernel.olean",
+      "copied_artifact_sha256": "d61b8c77012c9efc24025049e722424800adedf23dc567901fc631a8ffbf8cca",
+      "size_bytes": 7424976,
+      "current_run_compilation": "reused prior accepted artifact"
+    }
+  ],
+  "copied_incremental_record_sha256": "85125446437dddb1f738373f2c89afd7ce1a8c319522a4844b5de8a6501e9d12",
+  "limitation": "The original QA evidence binds sources and successful run records; its olean byte hashes were measured at reuse time. This is not a fresh compilation of these six dependencies."
+}

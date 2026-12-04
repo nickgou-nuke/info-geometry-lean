@@ -1,0 +1,1 @@
+{"is_dag": true, "declaration_count": 132, "theorem_count": 113, "axioms": ["Classical.choice", "Quot.sound", "propext"]}

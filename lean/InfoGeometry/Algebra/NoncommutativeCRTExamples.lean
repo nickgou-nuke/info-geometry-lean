@@ -30,6 +30,9 @@ def triangular : Subring (Matrix (Fin 2) (Fin 2) A) where
   add_mem' hx hy := by simpa using congrArg₂ (· + ·) hx hy
   neg_mem' hx := by simpa using congrArg Neg.neg hx
   mul_mem' {x y} hx hy := by
+    change x 1 0 = 0 at hx
+    change y 1 0 = 0 at hy
+    change (x * y) 1 0 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_two, hx, hy]
 
 /-- The first diagonal entry is a ring homomorphism on this subring. -/
@@ -40,7 +43,8 @@ def diagonal₀ : triangular A →+* A where
   map_add' _ _ := rfl
   map_mul' x y := by
     change (x.1 * y.1) 0 0 = _
-    simp [Matrix.mul_apply, Fin.sum_univ_two, y.2]
+    have hy : y.1 1 0 = 0 := y.2
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hy]
 
 /-- The second diagonal entry is also a ring homomorphism. -/
 def diagonal₁ : triangular A →+* A where
@@ -50,7 +54,8 @@ def diagonal₁ : triangular A →+* A where
   map_add' _ _ := rfl
   map_mul' x y := by
     change (x.1 * y.1) 1 1 = _
-    simp [Matrix.mul_apply, Fin.sum_univ_two, x.2]
+    have hx : x.1 1 0 = 0 := x.2
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hx]
 
 def firstKernel : Ideal (triangular A) := RingHom.ker (diagonal₀ A)
 def secondKernel : Ideal (triangular A) := RingHom.ker (diagonal₁ A)
@@ -64,12 +69,12 @@ instance : (secondKernel A).IsTwoSided := inferInstanceAs (RingHom.ker _).IsTwoS
 @[simp] theorem mem_secondKernel (x : triangular A) :
     x ∈ secondKernel A ↔ x.1 1 1 = 0 := Iff.rfl
 
-def e₀₀ : triangular A := ⟨!![1, 0; 0, 0], by simp⟩
-def e₀₁ : triangular A := ⟨!![0, 1; 0, 0], by simp⟩
-def e₁₁ : triangular A := ⟨!![0, 0; 0, 1], by simp⟩
+def e₀₀ : triangular A := ⟨!![1, 0; 0, 0], rfl⟩
+def e₀₁ : triangular A := ⟨!![0, 1; 0, 0], rfl⟩
+def e₁₁ : triangular A := ⟨!![0, 0; 0, 1], rfl⟩
 
 theorem triangular_comaximal : firstKernel A ⊔ secondKernel A = ⊤ := by
-  apply Ideal.eq_top_iff_one.mpr
+  apply (Ideal.eq_top_iff_one _).mpr
   have h := (firstKernel A ⊔ secondKernel A).add_mem
     (show e₁₁ A ∈ firstKernel A ⊔ secondKernel A from
       le_sup_left (by simp [e₁₁]))
@@ -91,8 +96,10 @@ theorem first_mul_second_eq_bot : firstKernel A * secondKernel A = ⊥ := by
   ext i j
   have hx₀ : x.1 0 0 = 0 := hx
   have hy₁ : y.1 1 1 = 0 := hy
+  have hx₁₀ : x.1 1 0 = 0 := x.2
+  have hy₁₀ : y.1 1 0 = 0 := y.2
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, hx₀, hy₁, x.2, y.2]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hx₀, hy₁, hx₁₀, hy₁₀]
 
 /-- Reversing the product recovers the intersection. -/
 theorem second_mul_first_eq_inf :
@@ -104,8 +111,9 @@ theorem second_mul_first_eq_inf :
       apply Subtype.ext
       ext i j
       have hx₁ : x.1 1 1 = 0 := hx.2
+      have hx₁₀ : x.1 1 0 = 0 := x.2
       fin_cases i <;> fin_cases j <;>
-        simp [e₀₀, Matrix.mul_apply, Fin.sum_univ_two, x.2, hx₁]
+        simp [e₀₀, Matrix.mul_apply, Fin.sum_univ_two, hx₁₀, hx₁]
     rw [← he]
     exact Ideal.mul_mem_mul (by simp [e₀₀]) hx.1
 
@@ -125,7 +133,8 @@ theorem e₀₁_mem_inf : e₀₁ A ∈ firstKernel A ⊓ secondKernel A := by
 theorem e₀₁_ne_zero [Nontrivial A] : e₀₁ A ≠ 0 := by
   intro h
   have hh := congrArg (fun x : triangular A => x.1 0 1) h
-  exact one_ne_zero (by simpa [e₀₁] using hh)
+  change (1 : A) = 0 at hh
+  exact one_ne_zero hh
 
 theorem ordered_products_ne [Nontrivial A] :
     firstKernel A * secondKernel A ≠ secondKernel A * firstKernel A := by
@@ -140,16 +149,19 @@ theorem corrected_bezout_product :
     (e₀₀ A + e₀₁ A) * (e₁₁ A - e₀₁ A) = 0 := by
   apply Subtype.ext
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [e₀₀, e₀₁, e₁₁, Matrix.mul_apply, Fin.sum_univ_two]
+  change (((e₀₀ A).1 + (e₀₁ A).1) * ((e₁₁ A).1 - (e₀₁ A).1)) i j = 0
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [e₀₀, e₀₁, e₁₁]
 
 /-- Left and right raw representatives can nevertheless differ. -/
 theorem triangular_sided_discrepancy :
     e₀₁ A * e₁₁ A - e₁₁ A * e₀₁ A = e₀₁ A := by
   apply Subtype.ext
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [e₀₁, e₁₁, Matrix.mul_apply, Fin.sum_univ_two]
+  change ((e₀₁ A).1 * (e₁₁ A).1) i j -
+    ((e₁₁ A).1 * (e₀₁ A).1) i j = (e₀₁ A).1 i j
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [e₀₁, e₁₁]
 
 /-- The native triangular ring is noncommutative when its
 coefficient ring is nontrivial. -/
@@ -174,10 +186,11 @@ theorem triangular_one_step_correction : newtonPeirceStep (e₀₁ A) = 0 := by
   have hsq : e₀₁ A * e₀₁ A = 0 := by
     apply Subtype.ext
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [e₀₁, Matrix.mul_apply, Fin.sum_univ_two]
+    change ((e₀₁ A).1 * (e₀₁ A).1) i j = 0
+    rw [Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [e₀₁]
   unfold newtonPeirceStep
-  simp [mul_assoc, ← mul_assoc (3 : triangular A), ← mul_assoc (2 : triangular A), hsq]
+  simp [mul_assoc, hsq]
 
 /-- The modular idempotent `4 mod 6` has no integral idempotent lift. -/
 theorem integer_mod_six_no_idempotent_lift :

@@ -13,9 +13,10 @@ quarantine/hermes_skills/archive/
 quarantine/hermes_skills/generated/
 ```
 
-It does not touch `hermes_memory`, `proof_seeker`, `oracle_prompt_gepa`, or
-`agent_message_reviews`. Those are caches, prompt archives, reviews, or
-already-tracked research packets, not skill documents.
+It does not touch `hermes_memory`, `proof_seeker`, or `oracle_prompt_gepa`.
+Those are caches, prompt archives, or already-tracked research packets, not
+skill documents. The `agent_message_reviews` lane was handled separately; see
+[`docs/agent_message_reviews/`](../agent_message_reviews/README.md).
 
 ## Result
 
@@ -61,6 +62,13 @@ they are not active skills. Active skills remain under `skills/`.
 
 `1db85fe698b3` contributed its `Evolution Pipeline` section to
 `skills/audit-proof/SKILL.md` before the duplicate removal.
+
+## Follow-up artifacts
+
+| Artifact | SHA-256 | Decision |
+|---|---|---|
+| `docs/agent_message_reviews/20260607T053037Z_message_review.md` | `f084c7955000` | moved to review-only docs |
+| `docs/agent_message_reviews/20260808T172052Z_message_review.md` | `08108403a4f7` | moved to review-only docs |
 
 ## Regeneration
 

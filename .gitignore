@@ -40,6 +40,9 @@ docs/auto/**
 !docs/quarantine/representatives/
 !docs/quarantine/representatives/**/
 !docs/quarantine/representatives/**/*.md
+# Review-only agent message evidence promoted from quarantine.
+!docs/agent_message_reviews/
+!docs/agent_message_reviews/*.md
 !docs/NameEquivalenceRegistry.json
 !docs/README.md
 !docs/ModuleMap.md

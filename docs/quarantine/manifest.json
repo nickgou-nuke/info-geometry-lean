@@ -1,0 +1,370 @@
+{
+  "schema": "info_geometry.dequarantine_manifest.v1",
+  "generated_at": "2026-12-04T05:21:34+00:00",
+  "source_root": "quarantine/hermes_skills",
+  "lanes": [
+    "evolved",
+    "archive",
+    "generated"
+  ],
+  "totals": {
+    "files": 167097,
+    "unique_documents": 15,
+    "duplicate_files": 167082,
+    "duplicate_bytes": 717390555
+  },
+  "items": [
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "audit-proof"
+      ],
+      "family": "audit-proof",
+      "sha256": "1db85fe698b3df15a21e53eff8a8e3c599035e3f056ff7673442f157a6895748",
+      "count": 9,
+      "bytes_each": 4188,
+      "duplicate_bytes": 33504,
+      "representative_source": "quarantine/hermes_skills/archive/audit-proof/gen_0005_fitness_0.0000_1db85fe698b3.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/audit-proof/1db85fe698b3_gen_0005_fitness_0.0000_1db85fe698b3.md",
+      "canonical": "skills/audit-proof/SKILL.md",
+      "decision": "merged",
+      "unique_headings": [
+        "Evolution Pipeline"
+      ],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/audit-proof/autoevolved_20260604_072322.md",
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260604_072621.md",
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260604_071405.md"
+      ],
+      "merged_into": "skills/audit-proof/SKILL.md"
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "closure-debt-proof"
+      ],
+      "family": "closure-debt-proof",
+      "sha256": "2793dae21d5ce473d8a47f70c29af7ad996a16577ba52fae1d0279e367b198c8",
+      "count": 8,
+      "bytes_each": 1933,
+      "duplicate_bytes": 13531,
+      "representative_source": "quarantine/hermes_skills/archive/closure-debt-proof/gen_0010_fitness_1.0000_2793dae21d5c.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/closure-debt-proof/2793dae21d5c_gen_0010_fitness_1.0000_2793dae21d5c.md",
+      "canonical": "skills/closure-debt-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/closure-debt-proof/gepa_evolved_20260603_063235.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/gepa_evolved_20260603_063514.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/gepa_evolved_20260603_063733.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "lean-proof"
+      ],
+      "family": "lean-proof",
+      "sha256": "28ae1e0cd1e445bf94630fa9d780e5a7defcf3d9c992e8fa981e8d5976b511ef",
+      "count": 4,
+      "bytes_each": 5085,
+      "duplicate_bytes": 15255,
+      "representative_source": "quarantine/hermes_skills/evolved/lean-proof/gepa_evolved_20260603_061403.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/lean-proof/28ae1e0cd1e4_gepa_evolved_20260603_061403.md",
+      "canonical": "skills/lean-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/lean-proof/gepa_evolved_20260603_061403.md",
+        "quarantine/hermes_skills/evolved/lean-proof/gen_000.md",
+        "quarantine/hermes_skills/evolved/lean-proof/gepa_evolved.md"
+      ]
+    },
+    {
+      "lanes": [
+        "generated"
+      ],
+      "families": [
+        "socratic-hypotheses"
+      ],
+      "family": "socratic-hypotheses",
+      "sha256": "3fbf294b83c2668d07a6926f4975f7f1e4640248f677d002e5e30e01ba762005",
+      "count": 1,
+      "bytes_each": 1447,
+      "duplicate_bytes": 0,
+      "representative_source": "quarantine/hermes_skills/generated/20260420T175613Z-socratic-002-NegLogRectifier-map_mul.md",
+      "representative_archive": "docs/quarantine/representatives/generated/socratic-hypotheses/3fbf294b83c2_20260420T175613Z-socratic-002-NegLogRectifier-map_mul.md",
+      "canonical": null,
+      "decision": "pending-classification",
+      "unique_headings": [
+        "Generated Lean Hypothesis Skill"
+      ],
+      "sample_paths": [
+        "quarantine/hermes_skills/generated/20260420T175613Z-socratic-002-NegLogRectifier-map_mul.md"
+      ]
+    },
+    {
+      "lanes": [
+        "generated"
+      ],
+      "families": [
+        "socratic-hypotheses"
+      ],
+      "family": "socratic-hypotheses",
+      "sha256": "4880d08025d763b57623034976a40f1ce90d201b0c0e2b2b25d3603971714f93",
+      "count": 1,
+      "bytes_each": 1419,
+      "duplicate_bytes": 0,
+      "representative_source": "quarantine/hermes_skills/generated/20260420T175613Z-socratic-003-AdditivePotentialAction.md",
+      "representative_archive": "docs/quarantine/representatives/generated/socratic-hypotheses/4880d08025d7_20260420T175613Z-socratic-003-AdditivePotentialAction.md",
+      "canonical": null,
+      "decision": "pending-classification",
+      "unique_headings": [
+        "Generated Lean Hypothesis Skill"
+      ],
+      "sample_paths": [
+        "quarantine/hermes_skills/generated/20260420T175613Z-socratic-003-AdditivePotentialAction.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "closure-debt-proof"
+      ],
+      "family": "closure-debt-proof",
+      "sha256": "6fc3a143c3be703f2d3b4c222dbc3d8ae0d98a49e31cf519e9a2353e1feb48ea",
+      "count": 166994,
+      "bytes_each": 4294,
+      "duplicate_bytes": 717067942,
+      "representative_source": "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260629_012824.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/closure-debt-proof/6fc3a143c3be_autoevolved_20260629_012824.md",
+      "canonical": "skills/closure-debt-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260621_000003.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260620_181607.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260627_055930.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "closure-debt-proof"
+      ],
+      "family": "closure-debt-proof",
+      "sha256": "8cdfbb6482a4a295edc2a252e7c36fdf0965ab67c62fcaa11d11a72b4ded1369",
+      "count": 28,
+      "bytes_each": 4009,
+      "duplicate_bytes": 108243,
+      "representative_source": "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260604_211238.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/closure-debt-proof/8cdfbb6482a4_autoevolved_20260604_211238.md",
+      "canonical": "skills/closure-debt-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260604_204235.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260604_201709.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260604_202342.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "closure-debt-proof"
+      ],
+      "family": "closure-debt-proof",
+      "sha256": "92aefbc970d7a244c0034c4bac11bc49221f89152310324318a889c6413c1f58",
+      "count": 30,
+      "bytes_each": 3103,
+      "duplicate_bytes": 89987,
+      "representative_source": "quarantine/hermes_skills/archive/closure-debt-proof/gen_0003_fitness_1.0000_92aefbc970d7.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/closure-debt-proof/92aefbc970d7_gen_0003_fitness_1.0000_92aefbc970d7.md",
+      "canonical": "skills/closure-debt-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260603_080348.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260603_074411.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260603_082533.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "audit-proof"
+      ],
+      "family": "audit-proof",
+      "sha256": "a71d34d6c316fe9aede2dfb3ce717b6be03ff16dbec3288559e857f1afe03e40",
+      "count": 5,
+      "bytes_each": 3228,
+      "duplicate_bytes": 12912,
+      "representative_source": "quarantine/hermes_skills/evolved/audit-proof/autoevolved_20260603_233013.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/audit-proof/a71d34d6c316_autoevolved_20260603_233013.md",
+      "canonical": "skills/audit-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260603_224206.md",
+        "quarantine/hermes_skills/evolved/audit-proof/autoevolved_20260603_233013.md",
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260603_192330.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "categorical-infrastructure-projection"
+      ],
+      "family": "categorical-infrastructure-projection",
+      "sha256": "af330dc6fab59e158266b25281ccc36c28932464f17ebfa385ad221a97bd5c2d",
+      "count": 2,
+      "bytes_each": 2777,
+      "duplicate_bytes": 2777,
+      "representative_source": "quarantine/hermes_skills/archive/categorical-infrastructure-projection/gen_0010_fitness_0.6111_af330dc6fab5.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/categorical-infrastructure-projection/af330dc6fab5_gen_0010_fitness_0.6111_af330dc6fab5.md",
+      "canonical": "skills/categorical-infrastructure-projection/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/categorical-infrastructure-projection/gepa_evolved_20260604_214218.md",
+        "quarantine/hermes_skills/archive/categorical-infrastructure-projection/gen_0010_fitness_0.6111_af330dc6fab5.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "lean-proof"
+      ],
+      "family": "lean-proof",
+      "sha256": "b5e1cb68bbd33f9b70f67e618d191347745527061a49af26f0f50556ff764447",
+      "count": 2,
+      "bytes_each": 30415,
+      "duplicate_bytes": 30415,
+      "representative_source": "quarantine/hermes_skills/evolved/lean-proof/gen_001.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/lean-proof/b5e1cb68bbd3_gen_001.md",
+      "canonical": "skills/lean-proof/SKILL.md",
+      "decision": "transcript",
+      "unique_headings": [
+        "Task"
+      ],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/lean-proof/gen_001.md",
+        "quarantine/hermes_skills/evolved/lean-proof/gen_001/SKILL.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "audit-proof"
+      ],
+      "family": "audit-proof",
+      "sha256": "b980683ba91b4465ae729817574c2c2cfb436a4f08c36368c698fd3c92066bdd",
+      "count": 1,
+      "bytes_each": 3681,
+      "duplicate_bytes": 0,
+      "representative_source": "quarantine/hermes_skills/evolved/audit-proof/autoevolved_20260604_225459.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/audit-proof/b980683ba91b_autoevolved_20260604_225459.md",
+      "canonical": "skills/audit-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/audit-proof/autoevolved_20260604_225459.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "audit-proof"
+      ],
+      "family": "audit-proof",
+      "sha256": "c751e4a9bc0e56ca806d0daac9030e9d8d1d26cd8ab6d23e2ef42155da30ea11",
+      "count": 5,
+      "bytes_each": 2930,
+      "duplicate_bytes": 11720,
+      "representative_source": "quarantine/hermes_skills/archive/audit-proof/gen_0005_fitness_1.0000_c751e4a9bc0e.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/audit-proof/c751e4a9bc0e_gen_0005_fitness_1.0000_c751e4a9bc0e.md",
+      "canonical": "skills/audit-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260604_081601.md",
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260604_075455.md",
+        "quarantine/hermes_skills/evolved/audit-proof/gepa_evolved_20260604_083433.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved"
+      ],
+      "families": [
+        "closure-debt-proof"
+      ],
+      "family": "closure-debt-proof",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "count": 5,
+      "bytes_each": 0,
+      "duplicate_bytes": 0,
+      "representative_source": "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260629_012854.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/closure-debt-proof/e3b0c44298fc_autoevolved_20260629_012854.md",
+      "canonical": "skills/closure-debt-proof/SKILL.md",
+      "decision": "empty",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260629_012854.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260629_012844.md",
+        "quarantine/hermes_skills/evolved/closure-debt-proof/autoevolved_20260629_012849.md"
+      ]
+    },
+    {
+      "lanes": [
+        "evolved",
+        "archive"
+      ],
+      "families": [
+        "lean-proof"
+      ],
+      "family": "lean-proof",
+      "sha256": "f665f348b903d9b4bc8722a9d954d427b3e5339647ec58318b5bcccb01a80ba0",
+      "count": 2,
+      "bytes_each": 4269,
+      "duplicate_bytes": 4269,
+      "representative_source": "quarantine/hermes_skills/archive/lean-proof/gen_0003_fitness_0.3333_f665f348b903.md",
+      "representative_archive": "docs/quarantine/representatives/evolved/lean-proof/f665f348b903_gen_0003_fitness_0.3333_f665f348b903.md",
+      "canonical": "skills/lean-proof/SKILL.md",
+      "decision": "superseded",
+      "unique_headings": [],
+      "sample_paths": [
+        "quarantine/hermes_skills/evolved/lean-proof/gepa_evolved_20260603_062447.md",
+        "quarantine/hermes_skills/archive/lean-proof/gen_0003_fitness_0.3333_f665f348b903.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "task_id": "fmd-real-dirac-gaussian",
+  "record_date": "2026-12-04",
+  "status": "qa_blocked",
+  "base_revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "publication": {
+    "mode": "authorized_draft_pull_request",
+    "authorization": "User requested publish after disclosure that native verification had not completed.",
+    "kernel_acceptance_claimed": false,
+    "release_ready": false,
+    "merge_authorized": false,
+    "route": "GitHub API publication of explicitly authorized unaccepted draft; no hook success claimed"
+  },
+  "source_sha256": {
+    "lean/InfoGeometry/Physics/FMDDiracFactorization.lean": "18dc667257a5edc56691377a8549901f6b28466a824ac6c89e514c14c5490df4",
+    "lean/InfoGeometry/Physics/FMDVariationalEnergy.lean": "7a0bfceaaa8f6c869de40ae431851898d32c123dd8d4b1d16aeac90440a594a6",
+    "lean/InfoGeometry/Physics/FMDGaussianWidth.lean": "11af8c5d6c3423e0a4cdf94a00c4a8f24bb2732ba576374faf71b546f610cdf4",
+    "lean/InfoGeometry/Physics/FMDExamples.lean": "e2abd868a9a2a2f5018e0742173305edb9862e18c2a80cac3233a230b572abe7"
+  },
+  "intake": {
+    "path": "docs/intake/FMD_DIRAC_GAUSSIAN_20261203.txt",
+    "bytes": 28080,
+    "sha256": "d2d61e3e28d549df4f4551b768e5cd9997021359d798cb520d67f483c86cb0c5",
+    "recovery": "exact digest match to original attachment record"
+  },
+  "independent_semantic_review": {
+    "role": "A-A",
+    "status": "PASS_SOURCE_SCOPE_ONLY",
+    "report": "docs/contracts/fmd-real-dirac-gaussian-audit.md",
+    "report_sha256": "255c4decce9d871fcdf219e6d8c544b696fc948b45a4b77504a347d90719ff25",
+    "source_theorem_declarations": 59,
+    "private_helpers_included": 5,
+    "kernel_declaration_count": null,
+    "publication_repairs_reviewed": true,
+    "rejected_spelling_reverted": true
+  },
+  "independent_qa": {
+    "role": "QA-A",
+    "status": "qa_blocked",
+    "report": "docs/contracts/fmd-real-dirac-gaussian-qa.md",
+    "report_sha256": "1eefc9e8f39d0c8a6575d1700ed289c8920239e714bc555deb5c6d7bfae5ceee",
+    "final_owner_hashes_checked": true,
+    "source_metadata_and_workflow_syntax": "PASS at recorded scope; not native validation",
+    "staged_source_gate": "FAIL; one carrier-recognition limitation",
+    "regression_tests_executed": false,
+    "native_compiler_executed": false
+  },
+  "staged_proof_gate": {
+    "status": "FAIL",
+    "remaining_findings": 1,
+    "finding": "T16 missing recognized noncommutativity witness in FMDDiracFactorization",
+    "source_diagnosis": "The detector sees Module.End products but infers an empty matrix-carrier set; its imported-witness search therefore cannot recognize the actually imported and used matrix-unit witness.",
+    "resolved_findings": [
+      "Unchanged tracked proof imports materialized from HEAD.",
+      "Existing scalar helper type joined onto one line for correct scalar-scope recognition."
+    ],
+    "unsupported_spelling": "Matrix.mul proposal rejected on pinned API inspection and reverted; no PASS at that rejected source is accepted.",
+    "gate_modified": false,
+    "native_acceptance_claimed": false
+  },
+  "native_verification": {
+    "status": "not_run_for_recovered_owners",
+    "successful_owner_compilations": 0,
+    "transitive_axiom_audit": "not_run",
+    "compiler_derived_dependency_order": "not_generated",
+    "expected_repository_modules": 24,
+    "owner_warnings_as_errors": true,
+    "runtime_identity_checked": {
+      "lean_executable_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "mathlib_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "mathlib_and_eight_subpackages_clean_at_pins": true
+    },
+    "blockers": [
+      "Maintained global build lock was busy during bounded acquisition check.",
+      "Local caches lack three direct native import roots."
+    ],
+    "missing_local_artifacts": [
+      "Mathlib/Analysis/InnerProductSpace/Positive.olean",
+      "Mathlib/InformationTheory/KullbackLeibler/DataProcessing.olean",
+      "Mathlib/Probability/Distributions/Gaussian/Multivariate.olean"
+    ],
+    "ci_workflow": ".github/workflows/fmd-real-dirac-gaussian.yml",
+    "ci_run_status_at_record": "not_yet_published"
+  },
+  "audit_scope_regression_tests": {
+    "status": "blocked_shared_build_lock; not_executed",
+    "expected_tests": 10
+  },
+  "intake_poset_check": {
+    "status": "blocked_shared_build_lock; not_executed",
+    "scope": "finite Python computational evidence; not Lean proof"
+  },
+  "root_integration": {
+    "InfoGeometry_All_build": "not_run",
+    "pre_push_gate": "not_run",
+    "standalone_audit_routing": "FMDDeclarationAudit.lean is not routed by current root post-build gate"
+  },
+  "acceptance_requirement": "Keep draft until exact published owners and complete declaration audit pass native validation and independent QA; selected-closure success alone is not root umbrella acceptance.",
+  "source_recovery_sha256": {
+    "lean/InfoGeometry/Physics/FMDDiracFactorization.lean": "56b5eae75d59bb6668ce320dd2a2dcdc5585b3f219fc58e0203dc3aa46038ca6",
+    "lean/InfoGeometry/Physics/FMDVariationalEnergy.lean": "7a0bfceaaa8f6c869de40ae431851898d32c123dd8d4b1d16aeac90440a594a6",
+    "lean/InfoGeometry/Physics/FMDGaussianWidth.lean": "11af8c5d6c3423e0a4cdf94a00c4a8f24bb2732ba576374faf71b546f610cdf4",
+    "lean/InfoGeometry/Physics/FMDExamples.lean": "1062cc827196f22fc10b8a4a19d726fbba5d8a7391f53088e6df9c1a4e7adf41"
+  },
+  "publication_adjustments": [
+    {
+      "path": "lean/InfoGeometry/Physics/FMDDiracFactorization.lean",
+      "change": "Direct import of the already-used FiniteMatrixNoncommutativeWitness; no theorem-body or statement change."
+    },
+    {
+      "path": "lean/InfoGeometry/Physics/FMDExamples.lean",
+      "change": "Existing scalar helper type joined onto one physical line for source-screener scope recognition; Lean tokens unchanged."
+    }
+  ],
+  "local_commit_pre_commit_hook": "not_run; staged source gate has one recorded blocker"
+}

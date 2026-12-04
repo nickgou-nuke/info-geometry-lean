@@ -1,0 +1,246 @@
+name: FMD real Dirac and Gaussian native QA
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Physics/FMDDiracFactorization.lean'
+      - 'lean/InfoGeometry/Physics/FMDVariationalEnergy.lean'
+      - 'lean/InfoGeometry/Physics/FMDGaussianWidth.lean'
+      - 'lean/InfoGeometry/Physics/FMDExamples.lean'
+      - 'lean/InfoGeometry/Analysis/RealOperatorGapCentering.lean'
+      - 'lean/InfoGeometry/Core/IdempotencyDefect.lean'
+      - 'lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean'
+      - 'lean/InfoGeometry/Core/PeirceDecomposition.lean'
+      - 'lean/InfoGeometry/Core/PeirceCompressionDefect.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/IsometricCompression.lean'
+      - 'lean/InfoGeometry/Geometry/RealSiegelSpace.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/PositiveCoarseGraining.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/MatrixGaussianKernel.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/RealMatrixSplit.lean'
+      - 'lean/InfoGeometry/Architecture/MatrixSymmetricConeFisherRao.lean'
+      - 'lean/InfoGeometry/Canonical/KreinMajoranaBlockInvariance.lean'
+      - 'lean/InfoGeometry/Clifford/DaviauRealDirac8x8.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/FiniteMatrixNoncommutativeWitness.lean'
+      - 'lean/InfoGeometry/Algebra/SupermatrixKoszul.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Supercharge.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Tetraktys.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/PeirceSpine/GradedTraceMoments.lean'
+      - 'lean/InfoGeometry/OperatorAlgebra/FreedGradedCalculus.lean'
+      - 'tools/quality/FMDDeclarationAudit.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/check_reviewed_prs.py'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/build_lock.py'
+      - 'tests/test_operator_geometry_audit_scope.py'
+      - 'scripts/check_fmd_intake_poset.py'
+      - 'docs/contracts/fmd-real-dirac-gaussian*.json'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/fmd-real-dirac-gaussian.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fmd-real-dirac-gaussian-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-and-owned-declarations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - name: Fetch exact source head and comparison base
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verification
+          git init project
+          git -C project remote add origin "https://github.com/${{ github.repository }}.git"
+          git -C project fetch --no-recurse-submodules --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --no-recurse-submodules --detach FETCH_HEAD
+          test "$(git -C project rev-parse HEAD)" = "$SOURCE_REV"
+          git -C project fetch --no-recurse-submodules --depth=1 origin "$BASE_REV"
+          test "$(git -C project rev-parse "$BASE_REV^{commit}")" = "$BASE_REV"
+
+      - name: Read and preserve exact dependency pins
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          project = Path('project')
+          toolchain = (project / 'lean-toolchain').read_text().strip()
+          assert toolchain == 'leanprover/lean4:v4.34.1', toolchain
+          manifest = json.loads((project / 'lake-manifest.json').read_text())
+          pin = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
+          assert pin['rev'] == 'd13f23b723b8a846827a245b89c10fc7d3f11612', pin
+          subprocess.run(['git', 'init', 'pinned-mathlib'], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'remote', 'add', 'origin', pin['url']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'fetch', '--depth=1', 'origin', pin['rev']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'checkout', '--detach', 'FETCH_HEAD'], check=True)
+          Path('verification/pins.json').write_text(json.dumps({
+              'source_revision': os.environ['SOURCE_REV'],
+              'base_revision': os.environ['BASE_REV'],
+              'toolchain': toolchain, 'mathlib': pin['rev'],
+          }, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"mathlib={pin['rev']}\n")
+          PY
+
+      - name: Restore pinned Mathlib dependency artifacts
+        uses: actions/cache@v4
+        with:
+          path: pinned-mathlib/.lake
+          key: fmd-real-dirac-gaussian-${{ runner.os }}-${{ steps.pins.outputs.mathlib }}-lean-4.34.1-v1
+
+      - name: Restore checksum-pinned Lean archive
+        uses: actions/cache@v4
+        with:
+          path: lean-archives/lean-4.34.1-linux.tar.zst
+          key: fmd-real-dirac-lean-archive-4.34.1-linux-47bf4bbd78f70c2e-v1
+
+      - name: Install checksum-verified native Lean distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lean-archives lean-runtime
+          if [ ! -f lean-archives/lean-4.34.1-linux.tar.zst ]; then
+            curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 \
+              'https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst' \
+              -o lean-archives/lean-4.34.1-linux.tar.zst
+          fi
+          echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean-archives/lean-4.34.1-linux.tar.zst' \
+            | sha256sum -c - | tee verification/lean-archive-check.log
+          tar --zstd -xf lean-archives/lean-4.34.1-linux.tar.zst --strip-components=1 -C lean-runtime
+          sha256sum lean-runtime/bin/lean > verification/lean-executable-sha256.txt
+          echo "$PWD/lean-runtime/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch pinned native imports under the shared build lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee verification/mathlib-cache.log
+          import json, subprocess, sys
+          from pathlib import Path
+          project = Path('project').resolve()
+          sys.path.insert(0, str(project))
+          from tools.build_lock import BuildLock, DEFAULT_BUILD_LOCK_PATH
+          from tools.quality.check_reviewed_prs import closure
+          owners = ['InfoGeometry.Physics.' + name for name in (
+              'FMDDiracFactorization', 'FMDVariationalEnergy',
+              'FMDGaussianWidth', 'FMDExamples',
+          )]
+          ordered, _, native = closure(project, owners)
+          assert len(ordered) == 24, ordered
+          Path('verification/native-import-roots.json').write_text(json.dumps({
+              'owners': owners, 'repository_modules': ordered,
+              'native_import_roots': sorted(native),
+          }, indent=2) + '\n')
+          with BuildLock(DEFAULT_BUILD_LOCK_PATH, 'fmd-native-mathlib-cache') as lock:
+              subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(native)],
+                  cwd='pinned-mathlib', check=True, pass_fds=(lock.fileno(),))
+          PY
+
+      - name: Check audit scope and the finite intake graph under the shared build lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee verification/audit-scope-regressions.log
+          import subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('project').resolve()))
+          from tools.build_lock import BuildLock, DEFAULT_BUILD_LOCK_PATH
+          with BuildLock(DEFAULT_BUILD_LOCK_PATH, 'fmd-audit-scope-regressions') as lock:
+              subprocess.run([sys.executable, '-m', 'unittest', 'discover',
+                  '-s', 'tests', '-p', 'test_operator_geometry_audit_scope.py', '-v'],
+                  cwd='project', check=True, pass_fds=(lock.fileno(),))
+              with open('verification/intake-poset.json', 'w') as output:
+                  subprocess.run([sys.executable, 'scripts/check_fmd_intake_poset.py'],
+                      cwd='project', check=True, stdout=output, pass_fds=(lock.fileno(),))
+          PY
+
+      - name: Compile the exact 24-module closure and audit every owned declaration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/check_operator_geometry.py \
+            --repo project --mathlib pinned-mathlib \
+            --lean "$GITHUB_WORKSPACE/lean-runtime/bin/lean" \
+            --work-dir verification --base-ref "$BASE_REV" \
+            --owner-warnings-as-errors --audit \
+            --audit-source "$GITHUB_WORKSPACE/project/tools/quality/FMDDeclarationAudit.lean" \
+            --owner InfoGeometry.Physics.FMDDiracFactorization \
+            --owner InfoGeometry.Physics.FMDVariationalEnergy \
+            --owner InfoGeometry.Physics.FMDGaussianWidth \
+            --owner InfoGeometry.Physics.FMDExamples \
+            --target InfoGeometry.Analysis.RealOperatorGapCentering \
+            --target InfoGeometry.Core.IdempotencyDefect \
+            --target InfoGeometry.Algebra.FiniteSpinAlgebra \
+            --target InfoGeometry.Core.PeirceDecomposition \
+            --target InfoGeometry.Core.PeirceCompressionDefect \
+            --target InfoGeometry.OperatorAlgebra.IsometricCompression \
+            --target InfoGeometry.Geometry.RealSiegelSpace \
+            --target InfoGeometry.OperatorAlgebra.PositiveCoarseGraining \
+            --target InfoGeometry.OperatorAlgebra.MatrixGaussianKernel \
+            --target InfoGeometry.OperatorAlgebra.RealMatrixSplit \
+            --target InfoGeometry.Architecture.MatrixSymmetricConeFisherRao \
+            --target InfoGeometry.Canonical.KreinMajoranaBlockInvariance \
+            --target InfoGeometry.Clifford.DaviauRealDirac8x8 \
+            --target InfoGeometry.OperatorAlgebra.FiniteMatrixNoncommutativeWitness \
+            --target InfoGeometry.Algebra.SupermatrixKoszul \
+            --target InfoGeometry.OperatorAlgebra.PeirceSpine.Basic \
+            --target InfoGeometry.OperatorAlgebra.PeirceSpine.Supercharge \
+            --target InfoGeometry.OperatorAlgebra.PeirceSpine.Tetraktys \
+            --target InfoGeometry.OperatorAlgebra.PeirceSpine.GradedTraceMoments \
+            --target InfoGeometry.OperatorAlgebra.FreedGradedCalculus \
+            --target InfoGeometry.Physics.FMDDiracFactorization \
+            --target InfoGeometry.Physics.FMDVariationalEnergy \
+            --target InfoGeometry.Physics.FMDGaussianWidth \
+            --target InfoGeometry.Physics.FMDExamples \
+            2>&1 | tee verification/native-check.log
+
+      - name: Extract dependencies from the passing kernel declaration audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/operator_geometry_dependency_order.py \
+            verification/declaration-audit.jsonl verification/dependency-order.json \
+            2>&1 | tee verification/dependency-order.log
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path('verification/result.json').read_text())
+          assert report['status'] == 'PASS', report
+          assert report['repository_head'] == os.environ['SOURCE_REV'], report
+          assert report['baseline_ref'] == os.environ['BASE_REV'], report
+          assert len(report['compile_order']) == 24, report['compile_order']
+          assert report['owner_warnings_as_errors'] is True, report
+          owners = ['InfoGeometry.Physics.' + name for name in (
+              'FMDDiracFactorization', 'FMDVariationalEnergy',
+              'FMDGaussianWidth', 'FMDExamples',
+          )]
+          assert report['compiled_owners'] == owners, report
+          assert report['audited_owners'] == owners, report
+          PY
+
+      - name: Preserve exact native verification evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fmd-real-dirac-gaussian-native-evidence
+          path: |
+            verification/*.log
+            verification/*.json
+            verification/*.jsonl
+            verification/*.txt
+            verification/lean
+          if-no-files-found: warn

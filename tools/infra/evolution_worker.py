@@ -117,6 +117,8 @@ def _write_evolved_skill(skill_name: str, content: str) -> Path:
     if snapshots:
         latest = snapshots[0]
         if hashlib.sha256(latest.read_bytes()).hexdigest() == digest:
+            for old in snapshots[EVOLVED_HISTORY_LIMIT:]:
+                old.unlink(missing_ok=True)
             logger.info("Skipping duplicate evolved snapshot for %s", skill_name)
             return latest
 

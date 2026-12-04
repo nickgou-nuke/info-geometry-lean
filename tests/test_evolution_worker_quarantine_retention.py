@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -40,3 +41,19 @@ def test_history_is_bounded(evolved_dir: Path) -> None:
     retained = {path.read_text() for path in snapshots}
     assert "content-19" in retained
     assert "content-0" not in retained
+
+
+def test_duplicate_write_prunes_legacy_overflow(evolved_dir: Path) -> None:
+    skill_dir = evolved_dir / "demo"
+    skill_dir.mkdir(parents=True)
+    for index in range(8):
+        path = skill_dir / f"autoevolved_20260101_00000{index}.md"
+        path.write_text(f"content-{index}")
+        os.utime(path, (index, index))
+
+    latest = evolution_worker._write_evolved_skill("demo", "content-7")
+
+    snapshots = sorted(skill_dir.glob("autoevolved_*.md"))
+    assert latest.read_text() == "content-7"
+    assert len(snapshots) == evolution_worker.EVOLVED_HISTORY_LIMIT
+    assert "content-0" not in {path.read_text() for path in snapshots}

@@ -45,6 +45,9 @@ LEASE_SECONDS = 1800  # 30 min lease per task
 WORKER_ID = "evolution-worker-autonomous"
 EVOLUTION_QUEUE = "skill-evolution"
 EVOLVED_SKILL_DIR = _REPO / "quarantine" / "hermes_skills" / "evolved"
+EVOLVED_HISTORY_LIMIT = max(
+    1, int(os.environ.get("INFOGEOMETRY_EVOLVED_HISTORY_LIMIT", "20"))
+)
 
 
 def ensure_evolution_queue() -> None:
@@ -92,6 +95,41 @@ def enqueue_evolution_task(
     )
     logger.info("Enqueued evolution task: %s", target)
     return result
+
+
+def _write_evolved_skill(skill_name: str, content: str) -> Path:
+    """Persist one evolved snapshot without duplicating identical content.
+
+    The evolution loop used to write a timestamped file on every run, including
+    runs whose output was byte-identical to the previous one. That produced
+    hundreds of thousands of redundant files under ``quarantine/``. This helper
+    skips identical writes and keeps a bounded history per skill.
+    """
+    target_dir = EVOLVED_SKILL_DIR / skill_name
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    snapshots = sorted(
+        target_dir.glob("autoevolved_*.md"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    if snapshots:
+        latest = snapshots[0]
+        if hashlib.sha256(latest.read_bytes()).hexdigest() == digest:
+            logger.info("Skipping duplicate evolved snapshot for %s", skill_name)
+            return latest
+
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    out_path = target_dir / f"autoevolved_{ts}.md"
+    if out_path.exists():
+        out_path = target_dir / f"autoevolved_{ts}_{digest[:8]}.md"
+    out_path.write_text(content, encoding="utf-8")
+
+    # Keep the newest (limit - 1) previous snapshots plus the one just written.
+    for old in snapshots[EVOLVED_HISTORY_LIMIT - 1:]:
+        old.unlink(missing_ok=True)
+    return out_path
 
 
 def run_evolution_cycle(skill_name: str, generations: int = 10) -> float:
@@ -171,11 +209,7 @@ def run_evolution_cycle(skill_name: str, generations: int = 10) -> float:
 
     # Reassemble and save
     evolved_full = f"---\n{frontmatter}\n---\n\n{evolved_body}\n"
-    EVOLVED_SKILL_DIR.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_path = EVOLVED_SKILL_DIR / skill_name / f"autoevolved_{ts}.md"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(evolved_full, encoding="utf-8")
+    out_path = _write_evolved_skill(skill_name, evolved_full)
     _save_evolution_record(skill_name, best_score, out_path, evolved_full)
 
     # Get per-task results with a FRESH evaluator (not the GEPA-corrupted one)

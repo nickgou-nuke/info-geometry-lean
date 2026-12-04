@@ -62,7 +62,7 @@ theorem newtonPeirceStep_iterates_sub_mem
     (hx : idempotencyDefect x ∈ K) (n : ℕ) :
     newtonPeirceStep^[n] x - x ∈ K := by
   induction n with
-  | zero => simpa using K.zero_mem
+  | zero => simp
   | succ n ih =>
       have hstep : newtonPeirceStep^[n + 1] x - newtonPeirceStep^[n] x ∈ K :=
         Ideal.pow_le_self (by positivity)

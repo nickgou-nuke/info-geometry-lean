@@ -22,9 +22,15 @@ import InfoGeometry.Clifford.ParaKreinObstructions
 import InfoGeometry.Clifford.NeutralCotangentHamiltonian
 import InfoGeometry.Geometry.ParaPotentialPullback
 import InfoGeometry.Prequantum.GNSQuotientStrictPositivity
+import InfoGeometry.Canonical.CertifiedObliqueAnomalyBridge
 import InfoGeometry.Canonical.Cl11DiracGeneratorCore
 import InfoGeometry.Canonical.BisognanoPeirceProjectionCore
 import InfoGeometry.Canonical.ConnesInfimumDistance
+import InfoGeometry.Canonical.DrazinGeneralizedKernelIndex
+import InfoGeometry.Canonical.EndpointAssociatorObstruction
+import InfoGeometry.Canonical.FinitePolarizationExactness
+import InfoGeometry.Canonical.ProjectorCompressionCurvature
+import InfoGeometry.Canonical.ProjectorFiniteRankCocycle
 import InfoGeometry.Canonical.UHFTracialStateCore
 import InfoGeometry.Canonical.HestenesCartanPhaseTransport
 import InfoGeometry.Canonical.Cl11LorentzCornerBounds
@@ -63,6 +69,7 @@ import InfoGeometry.Clifford.RealChiralCurvatureExample
 import InfoGeometry.AllExhaustive
 import Experimental.Sandbox.Topology.KleinBieberbachWeyl
 import InfoGeometry.Exceptional.CFSGPort.All
+import InfoGeometry.Algebra.FiniteRankTrace
 import InfoGeometry.Algebra.Zorn.G2CorrectedCellCoordinates
 import InfoGeometry.Cantor.All
 import InfoGeometry.Exceptional.CoxeterPort.G2CoxeterRepresentation
@@ -392,6 +399,7 @@ import InfoGeometry.Canonical.PauliHestenesSpinMomentum
 import InfoGeometry.Canonical.RadialQuantizationFiveGradedCylinder
 import InfoGeometry.Canonical.SuperGrassmannianFiveGradedEightByEight
 import InfoGeometry.Canonical.TomitaCliffordJordanLieBridge
+import InfoGeometry.Canonical.WittFiniteRankCocycleBridge
 import InfoGeometry.Canonical.ZornSplitOctonionFin8Bridge
 import InfoGeometry.Categorical.CFTBlocks
 import InfoGeometry.Categorical.CFTBootstrap
@@ -1360,9 +1368,11 @@ import InfoGeometry.OperatorAlgebra.TripotentExponentialBounds
 import InfoGeometry.OperatorAlgebra.TripotentSpinCumulants
 import InfoGeometry.OperatorAlgebra.TwistedCrossedProduct
 import InfoGeometry.OperatorAlgebra.UniversalParabolicBlockMonodromy
+import InfoGeometry.OperatorAlgebra.WittHalfDensitySea
 import InfoGeometry.OperatorAlgebra.WittenMöbiusBraidBridge
 import InfoGeometry.Optics.NOperatorFormLinearization
 import InfoGeometry.Optics.NOperatorFormLinearizationAudit
+import InfoGeometry.Order.AnomalyBridgeDependencyPoset
 import InfoGeometry.Order.ContactDependencyPoset
 import InfoGeometry.Order.KreinOctonionDependencyPoset
 import InfoGeometry.Physics.BdGPairingZeroDivisorCounterexample

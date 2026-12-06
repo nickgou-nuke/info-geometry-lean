@@ -1,6 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.SpinorialCore.MixingInvariant
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+
+set_option autoImplicit false
 
 noncomputable section
 
@@ -227,36 +235,71 @@ inductive Concept where
   | Aeon_Three_Colimit | CKM_Matrix | SU3_Color | SU2_Weak | U1_Hypercharge | Three_Generation_SM | Anomaly_Cancelled
   deriving DecidableEq, Repr
 
-inductive Edge where
-  | generates | mixes | carries | cancels
-  deriving DecidableEq, Repr
+def Edge (a b : Concept) : Prop :=
+  (a = Concept.Aeon_Three_Colimit ∧ b = Concept.CKM_Matrix) ∨
+  (a = Concept.CKM_Matrix ∧ b = Concept.Three_Generation_SM) ∨
+  (a = Concept.Three_Generation_SM ∧ b = Concept.SU3_Color) ∨
+  (a = Concept.Three_Generation_SM ∧ b = Concept.SU2_Weak) ∨
+  (a = Concept.Three_Generation_SM ∧ b = Concept.U1_Hypercharge) ∨
+  (a = Concept.Three_Generation_SM ∧ b = Concept.Anomaly_Cancelled)
 
-def edgeHolds : Concept → Edge → Concept → Bool
-  | Concept.Aeon_Three_Colimit, Edge.generates, Concept.CKM_Matrix => true
-  | Concept.CKM_Matrix, Edge.mixes, Concept.Three_Generation_SM => true
-  | Concept.Three_Generation_SM, Edge.carries, Concept.SU3_Color => true
-  | Concept.Three_Generation_SM, Edge.carries, Concept.SU2_Weak => true
-  | Concept.Three_Generation_SM, Edge.carries, Concept.U1_Hypercharge => true
-  | Concept.Three_Generation_SM, Edge.cancels, Concept.Anomaly_Cancelled => true
-  | _, _, _ => false
+def conceptRank : Concept → ℕ
+  | Concept.Aeon_Three_Colimit => 0
+  | Concept.CKM_Matrix => 1
+  | Concept.Three_Generation_SM => 2
+  | Concept.SU3_Color => 3
+  | Concept.SU2_Weak => 3
+  | Concept.U1_Hypercharge => 3
+  | Concept.Anomaly_Cancelled => 3
+
+theorem edge_rank_strict {a b : Concept} (h : Edge a b) : conceptRank a < conceptRank b := by
+  rcases h with h | h | h | h | h | h
+  · rcases h with ⟨rfl, rfl⟩; decide
+  · rcases h with ⟨rfl, rfl⟩; decide
+  · rcases h with ⟨rfl, rfl⟩; decide
+  · rcases h with ⟨rfl, rfl⟩; decide
+  · rcases h with ⟨rfl, rfl⟩; decide
+  · rcases h with ⟨rfl, rfl⟩; decide
+
+theorem transGen_rank_strict {a b : Concept} (h : Relation.TransGen Edge a b) :
+    conceptRank a < conceptRank b := by
+  induction h with
+  | single hab => exact edge_rank_strict hab
+  | tail _ hbc ih => exact Nat.lt_trans ih (edge_rank_strict hbc)
+
+theorem edge_acyclic (a : Concept) : ¬ Relation.TransGen Edge a a := by
+  intro h
+  exact (Nat.lt_irrefl (conceptRank a)) (transGen_rank_strict h)
 
 theorem edge_aeon_generates_ckm :
-    edgeHolds Concept.Aeon_Three_Colimit Edge.generates Concept.CKM_Matrix = true := rfl
+    Edge Concept.Aeon_Three_Colimit Concept.CKM_Matrix := by
+  exact Or.inl ⟨rfl, rfl⟩
 
 theorem edge_ckm_mixes_three_generation_sm :
-    edgeHolds Concept.CKM_Matrix Edge.mixes Concept.Three_Generation_SM = true := rfl
+    Edge Concept.CKM_Matrix Concept.Three_Generation_SM := by
+  exact Or.inr (Or.inl ⟨rfl, rfl⟩)
 
 theorem edge_three_generation_sm_carries_su3_color :
-    edgeHolds Concept.Three_Generation_SM Edge.carries Concept.SU3_Color = true := rfl
+    Edge Concept.Three_Generation_SM Concept.SU3_Color := by
+  exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
 
 theorem edge_three_generation_sm_carries_su2_weak :
-    edgeHolds Concept.Three_Generation_SM Edge.carries Concept.SU2_Weak = true := rfl
+    Edge Concept.Three_Generation_SM Concept.SU2_Weak := by
+  exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
 
 theorem edge_three_generation_sm_carries_u1_hypercharge :
-    edgeHolds Concept.Three_Generation_SM Edge.carries Concept.U1_Hypercharge = true := rfl
+    Edge Concept.Three_Generation_SM Concept.U1_Hypercharge := by
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
 
 theorem edge_three_generation_sm_cancels_anomaly :
-    edgeHolds Concept.Three_Generation_SM Edge.cancels Concept.Anomaly_Cancelled = true := rfl
+    Edge Concept.Three_Generation_SM Concept.Anomaly_Cancelled := by
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))))
+
+theorem gauge_and_anomaly_nodes_incomparable :
+    ¬ Relation.TransGen Edge Concept.SU3_Color Concept.Anomaly_Cancelled ∧
+      ¬ Relation.TransGen Edge Concept.Anomaly_Cancelled Concept.SU3_Color := by
+  constructor <;> intro h <;> have hrank := transGen_rank_strict h <;>
+    norm_num [conceptRank] at hrank
 
 end CKMAeonColimit
 

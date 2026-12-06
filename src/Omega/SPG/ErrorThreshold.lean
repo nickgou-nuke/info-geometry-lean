@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
-import Omega.SPG.DyadicOuterApproxStokesGainMinkowskiReadout
+
+set_option autoImplicit false
 
 /-! ### Relative error threshold sharpness
 
@@ -12,60 +18,59 @@ noncomputable def kappa (ε : ℝ) : ℝ := (1 + ε) / (1 - ε)
 
 /-- When ε ≥ (p-1)/(p+1), κ(ε) ≥ p.
     prop:spg-relative-error-threshold-sharpness -/
-theorem kappa_ge_of_eps_ge {p ε : ℝ} (hp : 1 < p) (hε_pos : 0 < ε) (hε_lt : ε < 1)
+theorem kappa_ge_of_eps_ge {p ε : ℝ} (hp : 1 < p) (hε_lt : ε < 1)
     (heps : (p - 1) / (p + 1) ≤ ε) :
     p ≤ kappa ε := by
   unfold kappa
-  rw [le_div_iff₀ (by linarith)]
-  have hp1 : 0 < p + 1 := by linarith
+  rw [le_div_iff₀ (by linarith [hε_lt])]
+  have hp1 : 0 < p + 1 := by linarith [hp]
   have := div_le_iff₀ hp1 |>.mp heps
-  nlinarith
+  nlinarith [hp, hε_lt, heps]
 
 /-- Converse: κ(ε) < p implies ε < (p-1)/(p+1).
     prop:spg-relative-error-threshold-sharpness -/
-theorem eps_lt_of_kappa_lt {p ε : ℝ} (hp : 1 < p) (hε_pos : 0 < ε) (hε_lt : ε < 1)
+theorem eps_lt_of_kappa_lt {p ε : ℝ} (hp : 1 < p) (hε_lt : ε < 1)
     (hkappa : kappa ε < p) :
     ε < (p - 1) / (p + 1) := by
   unfold kappa at hkappa
-  have h1ε : 0 < 1 - ε := by linarith
+  have h1ε : 0 < 1 - ε := by linarith [hε_lt]
   rw [div_lt_iff₀ h1ε] at hkappa
-  rw [lt_div_iff₀ (by linarith : (0 : ℝ) < p + 1)]
-  nlinarith
+  rw [lt_div_iff₀ (by linarith [hp] : (0 : ℝ) < p + 1)]
+  nlinarith [hp, hε_lt, hkappa]
 
 /-- Exact threshold criterion for `κ(ε) < p`.
     prop:spg-relative-error-threshold-sharpness -/
 theorem kappa_lt_iff_eps_lt {p ε : ℝ}
-    (hp : 1 < p) (hε_pos : 0 < ε) (hε_lt : ε < 1) :
+    (hp : 1 < p) (hε_lt : ε < 1) :
     kappa ε < p ↔ ε < (p - 1) / (p + 1) := by
   constructor
-  · exact eps_lt_of_kappa_lt hp hε_pos hε_lt
+  · exact eps_lt_of_kappa_lt hp hε_lt
   · intro hε
     unfold kappa
-    have h1ε : 0 < 1 - ε := by linarith
-    have hp1 : 0 < p + 1 := by linarith
+    have h1ε : 0 < 1 - ε := by linarith [hε_lt]
+    have hp1 : 0 < p + 1 := by linarith [hp]
     rw [div_lt_iff₀ h1ε]
     have hε' := (lt_div_iff₀ hp1).mp hε
-    nlinarith
+    nlinarith [hp, hε_lt, hε']
 
-/-- The kappa function is strictly monotone on (0, 1).
+/-- The kappa function is strictly monotone whenever `a < b < 1`.
     prop:spg-relative-error-threshold-sharpness -/
-theorem kappa_strict_mono_on {a b : ℝ} (_ha : 0 < a) (_ha1 : a < 1) (_hb : 0 < b)
-    (hb1 : b < 1) (hab : a < b) :
+theorem kappa_strict_mono_on {a b : ℝ} (hb1 : b < 1) (hab : a < b) :
     kappa a < kappa b := by
   unfold kappa
-  have h1a : (0 : ℝ) < 1 - a := by linarith
-  have h1b : (0 : ℝ) < 1 - b := by linarith
+  have h1a : (0 : ℝ) < 1 - a := by linarith [hab, hb1]
+  have h1b : (0 : ℝ) < 1 - b := by linarith [hb1]
   rw [div_lt_div_iff₀ h1a h1b]
-  nlinarith
+  nlinarith [hb1, hab]
 
-/-- The kappa function is injective on (0, 1).
+/-- The kappa function is injective on the half-line `(-∞, 1)`.
     prop:spg-relative-error-threshold-sharpness -/
-theorem kappa_injective_on {a b : ℝ} (ha : 0 < a) (ha1 : a < 1) (hb : 0 < b) (hb1 : b < 1)
+theorem kappa_injective_on {a b : ℝ} (ha1 : a < 1) (hb1 : b < 1)
     (heq : kappa a = kappa b) : a = b := by
   rcases lt_trichotomy a b with hab | rfl | hba
-  · exact absurd heq (ne_of_lt (kappa_strict_mono_on ha ha1 hb hb1 hab))
+  · exact absurd heq (ne_of_lt (kappa_strict_mono_on hb1 hab))
   · rfl
-  · exact absurd heq (ne_of_gt (kappa_strict_mono_on hb hb1 ha ha1 hba))
+  · exact absurd heq (ne_of_gt (kappa_strict_mono_on ha1 hba))
 
 -- ══════════════════════════════════════════════════════════════
 -- Phase R251: kappa inverse and concrete values
@@ -80,13 +85,13 @@ noncomputable def kappaInv (p : ℝ) : ℝ := (p - 1) / (p + 1)
 theorem kappa_kappaInv {p : ℝ} (hp : 1 < p) :
     kappa (kappaInv p) = p := by
   unfold kappa kappaInv
-  have hp1 : p + 1 ≠ 0 := by linarith
+  have hp1 : p + 1 ≠ 0 := by linarith [hp]
   have h : 1 - (p - 1) / (p + 1) ≠ 0 := by
     have : 0 < 1 - (p - 1) / (p + 1) := by
       rw [sub_pos, div_lt_one (by linarith : (0 : ℝ) < p + 1)]
       linarith
     linarith
-  field_simp
+  field_simp [hp1, h]
   ring
 
 /-- kappaInv ∘ kappa = id on (0, 1).
@@ -94,11 +99,11 @@ theorem kappa_kappaInv {p : ℝ} (hp : 1 < p) :
 theorem kappaInv_kappa {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
     kappaInv (kappa ε) = ε := by
   unfold kappa kappaInv
-  have h1 : (1 : ℝ) - ε ≠ 0 := by linarith
+  have h1 : (1 : ℝ) - ε ≠ 0 := by linarith [hε1]
   have h2 : (1 + ε) / (1 - ε) + 1 ≠ 0 := by
-    have : 0 < (1 + ε) / (1 - ε) := div_pos (by linarith) (by linarith)
-    linarith
-  field_simp
+    have : 0 < (1 + ε) / (1 - ε) := div_pos (by linarith [hε]) (by linarith [hε1])
+    linarith [this]
+  field_simp [h1, h2]
   ring
 
 /-- kappa(1/2) = 3.
@@ -116,21 +121,22 @@ theorem kappa_zero : kappa 0 = 1 := by unfold kappa; norm_num
 /-- kappa(ε) > 1 for 0 < ε < 1. prop:spg-relative-error-threshold-sharpness -/
 theorem kappa_gt_one {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) : 1 < kappa ε := by
   unfold kappa
-  rw [one_lt_div (by linarith)]
-  linarith
+  rw [one_lt_div (by linarith [hε_lt])]
+  linarith [hε_pos, hε_lt]
 
 /-- kappa(1/3) = 2. prop:spg-relative-error-threshold-sharpness -/
 theorem kappa_third : kappa (1 / 3 : ℝ) = 2 := by unfold kappa; norm_num
 
 /-- kappaInv(p) > 0 for p > 1. prop:spg-relative-error-threshold-sharpness -/
 theorem kappaInv_pos {p : ℝ} (hp : 1 < p) : 0 < kappaInv p := by
-  unfold kappaInv; apply div_pos <;> linarith
+  unfold kappaInv
+  exact div_pos (by linarith [hp]) (by linarith [hp])
 
 /-- kappaInv(p) < 1 for p > 1. prop:spg-relative-error-threshold-sharpness -/
 theorem kappaInv_lt_one {p : ℝ} (hp : 1 < p) : kappaInv p < 1 := by
   unfold kappaInv
-  rw [div_lt_one (by linarith : (0 : ℝ) < p + 1)]
-  linarith
+  rw [div_lt_one (by linarith [hp] : (0 : ℝ) < p + 1)]
+  linarith [hp]
 
 /-- Special values package for kappa and kappaInv.
     prop:spg-relative-error-threshold-sharpness -/
@@ -146,12 +152,12 @@ theorem paper_kappa_special_values_package :
 /-- Relative error threshold sharpness.
     prop:spg-relative-error-threshold-sharpness -/
 theorem paper_kappa_threshold_criterion :
-    (∀ p ε : ℝ, 1 < p → 0 < ε → ε < 1 →
+    (∀ p ε : ℝ, 1 < p → ε < 1 →
       (kappa ε < p ↔ ε < (p - 1) / (p + 1))) ∧
-    (∀ p ε : ℝ, 1 < p → 0 < ε → ε < 1 →
+    (∀ p ε : ℝ, 1 < p → ε < 1 →
       (p - 1) / (p + 1) ≤ ε → p ≤ kappa ε) :=
-  ⟨fun _ _ hp hε hε1 => kappa_lt_iff_eps_lt hp hε hε1,
-   fun _ _ hp hε hε1 heps => kappa_ge_of_eps_ge hp hε hε1 heps⟩
+  ⟨fun _ _ hp hε1 => kappa_lt_iff_eps_lt hp hε1,
+   fun _ _ hp hε1 heps => kappa_ge_of_eps_ge hp hε1 heps⟩
 
 /-- Sharpness of the relative-error threshold: once the threshold is met, the two adjacent
     exponent ratios `r` and `p^2 r` admit overlapping admissible observation intervals, and
@@ -167,7 +173,7 @@ theorem paper_spg_relative_error_threshold_sharpness :
   intro p ε hp hε_pos hε_lt
   constructor
   · intro hε
-    have hkappa : p ≤ kappa ε := kappa_ge_of_eps_ge hp hε_pos hε_lt hε
+    have hkappa : p ≤ kappa ε := kappa_ge_of_eps_ge hp hε_lt hε
     have hkappa_pos : 0 < kappa ε := by
       unfold kappa
       exact div_pos (by linarith) (by linarith)
@@ -194,7 +200,7 @@ theorem paper_spg_relative_error_threshold_sharpness :
       nlinarith [hsq, hkappa_pos.le, hp_pos.le]
     have hnot_lt : ¬ ε < (p - 1) / (p + 1) := by
       intro hlt
-      exact not_lt_of_ge hkappa_ge ((kappa_lt_iff_eps_lt hp hε_pos hε_lt).2 hlt)
+      exact not_lt_of_ge hkappa_ge ((kappa_lt_iff_eps_lt hp hε_lt).2 hlt)
     exact le_of_not_gt hnot_lt
 
 /-- Kappa-Fibonacci crosspoint verification.
@@ -223,8 +229,9 @@ theorem kappa_two_thirds : kappa (2 / 3 : ℝ) = 5 := by unfold kappa; norm_num
 theorem kappaInv_strict_mono {a b : ℝ} (ha : 1 < a) (_hb : 1 < b) (hab : a < b) :
     kappaInv a < kappaInv b := by
   simp only [kappaInv]
-  rw [div_lt_div_iff₀ (by linarith : (0 : ℝ) < a + 1) (by linarith : (0 : ℝ) < b + 1)]
-  nlinarith
+  rw [div_lt_div_iff₀ (by linarith [ha] : (0 : ℝ) < a + 1)
+    (by linarith [_hb] : (0 : ℝ) < b + 1)]
+  nlinarith [ha, hab, _hb]
 
 /-- kappaInv is injective on (1,∞). prop:spg-relative-error-threshold-sharpness -/
 theorem kappaInv_injective {a b : ℝ} (ha : 1 < a) (hb : 1 < b) (heq : kappaInv a = kappaInv b) :
@@ -292,36 +299,25 @@ theorem paper_kappaInv_values :
 theorem kappa_pos {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     0 < kappa ε := by
   unfold kappa
-  exact div_pos (by linarith) (by linarith)
+  exact div_pos (by linarith [hε_pos]) (by linarith [hε_lt])
 
 /-- kappa(ε) > 1 for 0 < ε < 1.
     prop:spg-relative-error-threshold-sharpness -/
 theorem kappa_one_lt {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     1 < kappa ε := by
   unfold kappa
-  rw [one_lt_div (by linarith : (0 : ℝ) < 1 - ε)]
-  linarith
-
-/-- kappa is strictly monotone on (-1, 1).
-    prop:spg-relative-error-threshold-sharpness -/
-theorem kappa_strictMono {ε₁ ε₂ : ℝ}
-    (_h1 : -1 < ε₁) (h2 : ε₁ < ε₂) (h3 : ε₂ < 1) :
-    kappa ε₁ < kappa ε₂ := by
-  unfold kappa
-  have hd1 : (0 : ℝ) < 1 - ε₁ := by linarith
-  have hd2 : (0 : ℝ) < 1 - ε₂ := by linarith
-  rw [div_lt_div_iff₀ hd1 hd2]
-  nlinarith
+  rw [one_lt_div (by linarith [hε_lt] : (0 : ℝ) < 1 - ε)]
+  linarith [hε_pos]
 
 /-- Paper package for kappa monotonicity.
     prop:spg-relative-error-threshold-sharpness -/
 theorem paper_kappa_strictMono_package :
     (∀ ε : ℝ, 0 < ε → ε < 1 → 0 < kappa ε) ∧
     (∀ ε : ℝ, 0 < ε → ε < 1 → 1 < kappa ε) ∧
-    (∀ ε₁ ε₂ : ℝ, -1 < ε₁ → ε₁ < ε₂ → ε₂ < 1 → kappa ε₁ < kappa ε₂) :=
+    (∀ ε₁ ε₂ : ℝ, ε₁ < ε₂ → ε₂ < 1 → kappa ε₁ < kappa ε₂) :=
   ⟨fun _ h1 h2 => kappa_pos h1 h2,
    fun _ h1 h2 => kappa_one_lt h1 h2,
-   fun _ _ h1 h2 h3 => kappa_strictMono h1 h2 h3⟩
+   fun _ _ h2 h3 => kappa_strict_mono_on h3 h2⟩
 
 -- ══════════════════════════════════════════════════════════════
 -- Phase R327: kappa negation and inversion
@@ -332,10 +328,10 @@ theorem paper_kappa_strictMono_package :
 theorem kappa_mul_neg_eq_one {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     kappa ε * kappa (-ε) = 1 := by
   unfold kappa
-  have h1 : (1 : ℝ) - ε ≠ 0 := by linarith
-  have h2 : (1 : ℝ) + ε ≠ 0 := by linarith
+  have h1 : (1 : ℝ) - ε ≠ 0 := by linarith [hε_lt]
+  have h2 : (1 : ℝ) + ε ≠ 0 := by linarith [hε_pos]
   rw [show 1 + -ε = 1 - ε from by ring, show 1 - -ε = 1 + ε from by ring]
-  field_simp
+  field_simp [h1, h2]
 
 /-- κ(-ε) = 1 / κ(ε) for 0 < ε < 1.
     prop:spg-relative-error-threshold-sharpness -/
@@ -354,7 +350,7 @@ theorem kappa_neg_lt_one {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
   have hprod := kappa_mul_neg_eq_one hε_pos hε_lt
   have hkn_pos : 0 < kappa (-ε) := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith
   nlinarith [mul_lt_mul_of_pos_right hk1 hkn_pos]
 
@@ -369,17 +365,17 @@ theorem kappa_mul_eq {a b : ℝ}
     (hab : 1 + a * b ≠ 0) :
     kappa a * kappa b = kappa ((a + b) / (1 + a * b)) := by
   unfold kappa
-  have h1a : (1 : ℝ) - a ≠ 0 := by linarith
-  have h1b : (1 : ℝ) - b ≠ 0 := by linarith
-  have h2a : (1 : ℝ) + a ≠ 0 := by linarith
-  have h2b : (1 : ℝ) + b ≠ 0 := by linarith
-  have h_denom_pos : 0 < (1 - a) * (1 - b) := by nlinarith
+  have h1a : (1 : ℝ) - a ≠ 0 := by linarith [ha']
+  have h1b : (1 : ℝ) - b ≠ 0 := by linarith [hb']
+  have h2a : (1 : ℝ) + a ≠ 0 := by linarith [ha]
+  have h2b : (1 : ℝ) + b ≠ 0 := by linarith [hb]
+  have h_denom_pos : 0 < (1 - a) * (1 - b) := by nlinarith [ha', hb']
   have h_num : 1 - (a + b) / (1 + a * b) = (1 - a) * (1 - b) / (1 + a * b) := by
-    field_simp; ring
+    field_simp [hab]; ring
   have h_num2 : 1 + (a + b) / (1 + a * b) = (1 + a) * (1 + b) / (1 + a * b) := by
-    field_simp; ring
+    field_simp [hab]; ring
   rw [h_num, h_num2]
-  field_simp
+  field_simp [h1a, h1b, h2a, h2b, hab]
 
 -- ══════════════════════════════════════════════════════════════
 -- Phase R335: kappa concrete values and squaring
@@ -415,16 +411,16 @@ theorem paper_kappa_sq_package :
 theorem kappa_sub_one_eq {ε : ℝ} (hε : ε < 1) :
     kappa ε - 1 = 2 * ε / (1 - ε) := by
   unfold kappa
-  have h : (1 : ℝ) - ε ≠ 0 := by linarith
-  field_simp; ring
+  have h : (1 : ℝ) - ε ≠ 0 := by linarith [hε]
+  field_simp [h]; ring
 
 /-- κ(ε) + 1 = 2/(1-ε).
     prop:spg-relative-error-threshold-sharpness -/
 theorem kappa_add_one_eq {ε : ℝ} (hε : ε < 1) :
     kappa ε + 1 = 2 / (1 - ε) := by
   unfold kappa
-  have h : (1 : ℝ) - ε ≠ 0 := by linarith
-  field_simp; ring
+  have h : (1 : ℝ) - ε ≠ 0 := by linarith [hε]
+  field_simp [h]; ring
 
 /-- κ(ε)⁻¹ = κ(-ε).
     prop:spg-relative-error-threshold-sharpness -/
@@ -462,18 +458,3 @@ theorem paper_kappa_extended_values_package :
   · exact kappa_kappaInv (by norm_num : (1 : ℝ) < 9)
 
 end Omega.SPG
-
-
-/-
-The cited paper item is a conjecture, not an available theorem.  The Lean
-owner exposed here is therefore the proved finite dyadic Stokes precursor;
-the conjectural automorphic continuation is not silently promoted.
--/
-/-- Imported finite Stokes-gain owner corresponding to the conjectural source interface. -/
-abbrev stokesFluxCurrentAutomorphicSpectralModularity :=
-  Omega.SPG.paper_spg_dyadic_outer_approx_stokes_gain_minkowski_readout
-
-
-/-- Second legacy spelling of the same imported finite owner. -/
-abbrev stokesFluxCurrentAutomorphicSpectralModularity' :=
-  Omega.SPG.paper_spg_dyadic_outer_approx_stokes_gain_minkowski_readout

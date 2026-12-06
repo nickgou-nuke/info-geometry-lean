@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Omega.SPG.GodelBoundaryDecodingRelativeErrorThreshold
 import Omega.SPG.SingleParamLogReadoutPigeonhole
 import Mathlib.Tactic
@@ -223,7 +228,7 @@ relative-error decoding wrapper.
     thm:spg-single-parameter-log-readout-vs-diagonal-multichannel-bifurcation -/
 theorem paper_spg_single_parameter_log_readout_vs_diagonal_multichannel_bifurcation {k : ℕ}
     (hk : 1 ≤ k) (p : Fin k → ℝ) (hp : ∀ i, 1 < p i) (ε pmin : ℝ) (exactDecoding : Prop)
-    (hε : 0 < ε) (hpmin : 1 < pmin) (hThreshold : ε < (pmin - 1) / (pmin + 1))
+    (hpmin : 1 < pmin) (hThreshold : ε < (pmin - 1) / (pmin + 1))
     (hDecode : ε < (pmin - 1) / (pmin + 1) → exactDecoding) :
     (∃ b b' : Fin k → Bool, b ≠ b' ∧
       |weightedSum (fun i => Real.log (p i)) b - weightedSum (fun i => Real.log (p i)) b'| ≤
@@ -232,7 +237,7 @@ theorem paper_spg_single_parameter_log_readout_vs_diagonal_multichannel_bifurcat
   · apply exists_close_weighted_sums hk (fun i => Real.log (p i))
     intro i
     exact Real.log_pos (hp i)
-  · exact paper_spg_godel_boundary_decoding_relative_error_threshold ε pmin exactDecoding hε hpmin
-      hThreshold hDecode
+  · exact (paper_spg_godel_boundary_decoding_relative_error_threshold ε pmin exactDecoding hpmin
+      hThreshold hDecode).2
 
 end Omega.SPG

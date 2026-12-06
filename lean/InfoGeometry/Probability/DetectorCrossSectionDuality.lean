@@ -1,6 +1,12 @@
-import Mathlib.Data.Real.Basic
-import InfoGeometry.Algebra.FiniteSpinAlgebra
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 /-!
 # Detector Cross-Section Duality and Peak-to-Total Recovery
@@ -66,7 +72,7 @@ theorem activity_coincidence_relation (C_i C_j P_i P_j P_ij W_0 : ℝ)
     (hPi : P_i ≠ 0) (hPj : P_j ≠ 0) (hPij : P_ij ≠ 0) (hW0 : W_0 ≠ 0) :
     (derivedActivity C_i C_j P_i P_j P_ij W_0) * P_i * P_j / (P_ij * W_0) = C_i * C_j := by
   dsimp [derivedActivity]
-  field_simp
+  field_simp [hPi, hPj, hPij, hW0]
 
 /-! ### 4. Restored Photopeak Area and Activity Independence -/
 
@@ -85,7 +91,7 @@ theorem photopeakArea_eq_activityFree (C_i C_j P_i P_j P_ij W_0 a : ℝ)
       photopeakAreaActivityFree C_j P_j P_ij W_0 a := by
   dsimp [photopeakArea, photopeakAreaActivityFree, derivedActivity]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hCi, hPi, hPj, hPij, hW0, ha]
 
 /-! ### 5. Virtual Coincidence Loss Area -/
 
@@ -105,7 +111,7 @@ theorem cross_quotient_parameter_form (C_j B_j P_j P_ij W_0 a : ℝ)
       P_j / (B_j * P_ij * W_0) := by
   dsimp [crossQuotient, photopeakAreaActivityFree, virtualSummingArea]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hCj, hBj, hPij, hW0, ha]
 
 /-- **Theorem**: Restored photopeak area evaluates to $\frac{4\pi \epsilon_{p, i}}{a^2}$ under microscopic decomposition. -/
 theorem photopeakArea_microscopic (A P_i C_i eps_pi a : ℝ)
@@ -113,7 +119,7 @@ theorem photopeakArea_microscopic (A P_i C_i eps_pi a : ℝ)
     photopeakArea C_i A P_i a = (4 * Real.pi * eps_pi) / a ^ 2 := by
   dsimp [photopeakArea]
   rw [hCi]
-  field_simp
+  field_simp [hA, hPi, ha]
 
 /-- Angular response is absorbed in `eps_ti` (or set to unity) in this
 decomposition. For a bare total efficiency use the explicit angular theorem below. -/
@@ -124,7 +130,7 @@ theorem virtualSummingArea_microscopic (A P_j P_ij eps_pj eps_ti a C_j B_j : ℝ
     virtualSummingArea B_j C_j a = (4 * Real.pi * (P_ij / P_j) * eps_ti) / a ^ 2 := by
   dsimp [virtualSummingArea]
   rw [hCj, hBj]
-  field_simp
+  field_simp [hA, hPj, heps_pj, ha]
 
 /-- **Theorem**: The cross-quotient of microscopic cross-sections recovers the intrinsic Peak-to-Total ratio. -/
 theorem crossQuotient_microscopic (eps_pi eps_ti a P_j P_ij : ℝ)
@@ -134,7 +140,7 @@ theorem crossQuotient_microscopic (eps_pi eps_ti a P_j P_ij : ℝ)
       (P_j / P_ij) * (eps_pi / eps_ti) := by
   dsimp [crossQuotient]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hPj, hPij, heps_ti, ha]
 
 /-- **Theorem**: In the unit branching limit ($P_j = P_{ij} = 1$), the cross-quotient is strictly $(P/T)_i$. -/
 theorem unit_branching_peak_to_total (eps_pi eps_ti a : ℝ)
@@ -144,7 +150,7 @@ theorem unit_branching_peak_to_total (eps_pi eps_ti a : ℝ)
       eps_pi / eps_ti := by
   dsimp [crossQuotient]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [heps_ti, ha]
 
 /-! ### 7. General Angular Factor Consistency (Peak-Peak vs Peak-Total) -/
 
@@ -157,7 +163,7 @@ theorem virtualSummingArea_microscopic_angular (A P_j P_ij eps_pj eps_ti a C_j B
     virtualSummingArea B_j C_j a = (4 * Real.pi * (P_ij / P_j) * W_pt * eps_ti) / a ^ 2 := by
   dsimp [virtualSummingArea]
   rw [hCj, hBj]
-  field_simp
+  field_simp [hA, hPj, heps_pj, ha]
 
 /-- **Theorem**: Cross-quotient with peak-total angular correlation $W_{pt}$. -/
 theorem crossQuotient_microscopic_angular (eps_pi eps_ti a P_j P_ij W_pt : ℝ)
@@ -167,7 +173,7 @@ theorem crossQuotient_microscopic_angular (eps_pi eps_ti a P_j P_ij W_pt : ℝ)
       (P_j / (P_ij * W_pt)) * (eps_pi / eps_ti) := by
   dsimp [crossQuotient]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hPj, hPij, hWpt, heps_ti, ha]
 
 /-- **Theorem**: Multiplying by conditional branching $P(i\mid j) = P_{ij}/P_j$ and $W_{pt}$
     recovers the intrinsic peak-to-total ratio $(P/T)_i = \epsilon_{p, i} / \epsilon_{t, i}$. -/
@@ -178,7 +184,7 @@ theorem peak_to_total_recovery_general (eps_pi eps_ti a P_j P_ij W_pt : ℝ)
       eps_pi / eps_ti := by
   dsimp [crossQuotient]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hPj, hPij, hWpt, heps_ti, ha]
 
 /-- **Theorem**: General parameter-form $(P/T)_i$ extraction using both peak-peak ($W_{pp}$)
     and peak-total ($W_{pt}$) angular factors. -/
@@ -188,7 +194,7 @@ theorem peak_to_total_parameter_form (C_j B_j P_j P_ij W_pp W_pt a : ℝ)
       W_pt / (B_j * W_pp) := by
   dsimp [crossQuotient, photopeakAreaActivityFree, virtualSummingArea]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hCj, hBj, hPj, hPij, hWpp, ha]
 
 /-- **Theorem**: When peak-total and peak-peak angular factors coincide ($W_{pt} = W_{pp}$),
     the recovered peak-to-total ratio is simply $1 / B_j$. -/
@@ -198,7 +204,7 @@ theorem peak_to_total_parameter_concordant_angular (C_j B_j P_j P_ij W a : ℝ)
       1 / B_j := by
   dsimp [crossQuotient, photopeakAreaActivityFree, virtualSummingArea]
   have _hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+  field_simp [hCj, hBj, hPj, hPij, hW, ha]
 
 /-! ### 8. Theoretical On-Axis Angular Correlation Expansion W(0) -/
 
@@ -277,7 +283,7 @@ theorem effectiveAngularFactor_eq_reciprocal (A_ref Q L1 L2 P1 P2 P12 : ℝ)
     effectiveAngularFactor A_ref Q L1 L2 P1 P2 P12 =
       ((L1 * L2 / (A_ref * Q)) * (P12 / (P1 * P2)))⁻¹ := by
   dsimp [effectiveAngularFactor]
-  field_simp
+  field_simp [hA, hQ, hL1, hL2, hP1, hP2, hP12]
 
 /-- **Theorem**: When count rates follow coincidence scaling with geometric efficiencies $\varepsilon_1, \varepsilon_2$,
     the effective angular factor identically recovers the underlying geometric factor $W(d)$. -/
@@ -286,7 +292,7 @@ theorem effectiveAngularFactor_recovers_W (A_ref eps1 eps2 W_d P1 P2 P12 : ℝ)
     effectiveAngularFactor A_ref (A_ref * P12 * eps1 * eps2 * W_d)
       (A_ref * P1 * eps1) (A_ref * P2 * eps2) P1 P2 P12 = W_d := by
   dsimp [effectiveAngularFactor]
-  field_simp
+  field_simp [hA, heps1, heps2, hP1, hP2, hP12]
 
 /-! ### 10. Fast Subchain Secular Equilibrium and Coincidence Anchor -/
 
@@ -314,7 +320,7 @@ theorem coincidence_anchored_daughter_cancellation (L A_daughter b I_gamma : ℝ
     coincidenceAnchoredEfficiency L A_daughter b (b * I_gamma) =
       L / (A_daughter * I_gamma) := by
   dsimp [coincidenceAnchoredEfficiency, subchainParentActivity]
-  field_simp
+  field_simp [hb, hA, hI]
 
 /-- **Theorem**: For an intermediate transition in the fast chain (with 100% feeding through that stage,
     so $Y_i^{(\mathrm{parent})} = I_{\gamma, i}$), the efficiency connects to the coincidence anchor
@@ -325,7 +331,7 @@ theorem coincidence_anchored_intermediate_link (L A_daughter b I_gamma : ℝ)
     coincidenceAnchoredEfficiency L A_daughter b I_gamma =
       (L * b) / (A_daughter * I_gamma) := by
   dsimp [coincidenceAnchoredEfficiency, subchainParentActivity]
-  field_simp
+  field_simp [hb, hA, hI]
 
 /-- **Theorem**: Rescaling 20-year chain yields by $f_{\mathrm{lower}}$ produces the exact
     calibrated efficiency without requiring primordial parent age or Ra-228 bottleneck modeling. -/
@@ -334,7 +340,7 @@ theorem coincidence_anchored_ingrowth_equivalence (L A_daughter b Y_20y f_lower 
     coincidenceAnchoredEfficiency L A_daughter b (yieldPerParentDecay Y_20y f_lower) =
       (L * b * f_lower) / (A_daughter * Y_20y) := by
   dsimp [coincidenceAnchoredEfficiency, subchainParentActivity, yieldPerParentDecay]
-  field_simp
+  field_simp [hb, hf, hA, hY]
 
 /-- **Theorem**: Relative efficiency ratio between any two fast-chain lines is completely
     invariant to the absolute activity anchor, the branching fraction, and the ingrowth factor. -/
@@ -344,7 +350,7 @@ theorem coincidence_anchored_relative_efficiency_invariant (L1 L2 Y1 Y2 A_daught
     coincidenceAnchoredEfficiency L2 A_daughter b Y2 =
       (L1 / Y1) / (L2 / Y2) := by
   dsimp [coincidenceAnchoredEfficiency, subchainParentActivity]
-  field_simp
+  field_simp [hL2, hY2, hA, hb, hY1]
 
 end
 

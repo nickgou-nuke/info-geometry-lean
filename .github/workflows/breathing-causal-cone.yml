@@ -1,0 +1,112 @@
+name: Breathing causal cone (scoped)
+
+on:
+  pull_request:
+    paths:
+      - 'lean/InfoGeometry/Canonical/LoxodromicHorizonThreeProjectorFlow.lean'
+      - 'lean/InfoGeometry/Canonical/RealBreathingCone.lean'
+      - 'lean/InfoGeometry/Analysis/DyadicRefinement.lean'
+      - 'lean/InfoGeometry/Canonical/DirectedBlockEncoding.lean'
+      - 'lean/InfoGeometry/Canonical/OperatorContentNetwork/DependencyPoset.lean'
+      - 'lean/InfoGeometry/Canonical/OperatorContentNetwork/DependencyArchetypePoset.lean'
+      - 'tools/quality/check_operator_geometry.py'
+      - 'tools/quality/check_reviewed_prs.py'
+      - 'tools/quality/reviewed_audit_source.py'
+      - 'tools/quality/BreathingConeDeclarationAudit.lean'
+      - 'tools/quality/operator_geometry_dependency_order.py'
+      - 'tools/build_lock.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/breathing-causal-cone.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: breathing-causal-cone-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  kernel-and-axioms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact source and pinned Mathlib
+        shell: bash
+        env:
+          SOURCE_REV: ${{ github.sha }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git init project
+          git -C project remote add origin "https://github.com/${SOURCE_REPOSITORY}.git"
+          git -C project fetch --depth=1 origin "$SOURCE_REV"
+          git -C project checkout --detach FETCH_HEAD
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          manifest = json.loads(pathlib.Path('project/lake-manifest.json').read_text())
+          pin = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
+          subprocess.run(['git', 'init', 'pinned-mathlib'], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'remote', 'add', 'origin', pin['url']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'fetch', '--depth=1', 'origin', pin['rev']], check=True)
+          subprocess.run(['git', '-C', 'pinned-mathlib', 'checkout', '--detach', 'FETCH_HEAD'], check=True)
+          PY
+      - name: Install exact Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < project/lean-toolchain)"
+      - name: Obtain exact native import artifacts under the build lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          sys.path.insert(0, str(pathlib.Path('project').resolve()))
+          from tools.build_lock import acquire_build_lock
+          from tools.quality.check_reviewed_prs import closure
+          targets = [
+              'InfoGeometry.Canonical.RealBreathingCone',
+              'InfoGeometry.Analysis.DyadicRefinement',
+              'InfoGeometry.Canonical.DirectedBlockEncoding',
+              'InfoGeometry.Canonical.OperatorContentNetwork.DependencyArchetypePoset',
+          ]
+          _, _, imports = closure(pathlib.Path('project'), targets)
+          with acquire_build_lock(None, 'breathing-cone-cache') as lock:
+              subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(imports)],
+                  cwd='pinned-mathlib', check=True, pass_fds=(lock.fileno(),))
+          PY
+      - name: Compile exact source closure and audit every selected declaration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project/tools/quality/check_operator_geometry.py \
+            --repo project --mathlib pinned-mathlib --work-dir verification \
+            --owner InfoGeometry.Canonical.LoxodromicHorizonThreeProjectorFlow \
+            --owner InfoGeometry.Canonical.RealBreathingCone \
+            --owner InfoGeometry.Analysis.DyadicRefinement \
+            --owner InfoGeometry.Canonical.DirectedBlockEncoding \
+            --owner InfoGeometry.Canonical.OperatorContentNetwork.DependencyPoset \
+            --owner InfoGeometry.Canonical.OperatorContentNetwork.DependencyArchetypePoset \
+            --owner-warnings-as-errors --audit \
+            --audit-source project/tools/quality/BreathingConeDeclarationAudit.lean
+          python3 project/tools/quality/operator_geometry_dependency_order.py \
+            verification/declaration-audit.jsonl verification/dependency-order.json
+      - name: Verify the declaration audit rejects incomplete scopes
+        working-directory: project
+        run: python3 -m unittest tests.test_operator_geometry_audit_scope -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breathing-causal-cone-verification
+          path: |
+            verification/*.log
+            verification/*.json
+            verification/*.jsonl
+            verification/*.txt
+            verification/lean
+          if-no-files-found: warn

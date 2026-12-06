@@ -1,17 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Topology.Instances.Complex
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 namespace InfoGeometry.Spectral.RiemannWeilTrace
 
 open Complex Real
 
 noncomputable section
-
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
 
 def primeOrbitWeight (p : ℕ) (m : ℕ) : ℝ :=
   Real.log (p : ℝ) / (Real.rpow (p : ℝ) ((m : ℝ) / 2))
@@ -22,7 +27,7 @@ def primePhaseHolonomy (p : ℕ) (m : ℕ) (γ : ℝ) : ℂ :=
 def monochromaticSpectralMode (γ τ : ℝ) : ℝ :=
   2 * Real.cos (γ * τ)
 
-theorem prime_orbit_weight_pos (p : ℕ) (m : ℕ) (hp : 2 ≤ p) (hm : 1 ≤ m) :
+theorem prime_orbit_weight_pos (p : ℕ) (m : ℕ) (hp : 2 ≤ p) :
     0 < primeOrbitWeight p m := by
   unfold primeOrbitWeight
   have hp_pos : 0 < (p : ℝ) := by positivity

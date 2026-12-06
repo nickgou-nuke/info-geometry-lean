@@ -1,17 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Topology.Instances.Complex
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 namespace InfoGeometry.Spectral.SelbergRiemannTrace
 
 open Complex Real
 
 noncomputable section
-
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
 
 def primitiveGeodesicLength (p : ℝ) : ℝ :=
   Real.log p
@@ -28,15 +33,15 @@ def spectralHarmonicTerm (γ p : ℝ) : ℝ :=
 theorem primitive_geodesic_length_pos (p : ℝ) (hp : 2 ≤ p) :
     0 < primitiveGeodesicLength p := by
   unfold primitiveGeodesicLength
-  have : 1 < p := by linarith
-  exact Real.log_pos this
+  have hp' : 1 < p := lt_of_lt_of_le one_lt_two hp
+  exact Real.log_pos hp'
 
 theorem selberg_hyperbolic_weight_pos (p : ℝ) (k : ℕ) (hp : 2 ≤ p) (hk : 1 ≤ k) :
     0 < selbergHyperbolicWeight p k := by
   unfold selbergHyperbolicWeight
   have h_ln_pos : 0 < Real.log p := by
-    have : 1 < p := by linarith
-    exact Real.log_pos this
+    have hp' : 1 < p := lt_of_lt_of_le one_lt_two hp
+    exact Real.log_pos hp'
   have h_k_pos : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
   have h_arg_pos : 0 < (k : ℝ) * Real.log p / 2 := by
     have : 0 < (k : ℝ) * Real.log p := mul_pos h_k_pos h_ln_pos
@@ -49,7 +54,7 @@ theorem selberg_hyperbolic_weight_pos (p : ℝ) (k : ℕ) (hp : 2 ≤ p) (hk : 1
   have h_den_pos : 0 < 2 * Real.sinh ((k : ℝ) * Real.log p / 2) := by linarith
   exact div_pos h_ln_pos h_den_pos
 
-theorem prime_power_exponential_identity (p : ℝ) (k : ℕ) (hp : 0 < p) :
+theorem prime_power_exponential_identity (p : ℝ) (k : ℕ) :
     Real.exp ((k : ℝ) * Real.log p / 2) = (Real.exp (Real.log p)) ^ ((k : ℝ) / 2) := by
   rw [← Real.exp_mul]
   have : Real.log p * ((k : ℝ) / 2) = (k : ℝ) * Real.log p / 2 := by ring

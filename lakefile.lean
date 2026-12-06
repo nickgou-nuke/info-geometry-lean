@@ -958,6 +958,7 @@ lean_lib InfoGeometryTestSuite where
   roots := #[]
   globs := #[
     .one `BalabanOperatorTests,
+    .one `WikiArithmeticBridgesAudit,
     .one `MatrixPeirceZornAxiomAudit,
     .one `OperatorGaugeConnectionsAxiomAudit,
     .one `OperatorContentNetworkAxiomAudit,

@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 namespace Omega.Zeta
 
@@ -50,13 +57,11 @@ private lemma two_le_eps_mul_nat (eps : Real) (heps : 0 < eps) :
 /-- Under an RH-style squeeze and exponential residue-scale lower bound, the finite-part residue
 drift is eventually bounded by any linear `ε q` tail. -/
 theorem paper_finite_part_residue_drift_trichotomy (rho d C : Nat → Real) (c : Real)
-    (hc : 1 < c) (hrho_pos : ∃ N, ∀ q ≥ N, 0 < rho q) (hC_pos : ∃ N, ∀ q ≥ N, 0 < C q)
+    (hc : 1 < c)
     (hrho : ∃ N, ∀ q ≥ N, c ^ q ≤ rho q)
     (hd : ∀ eps > 0, ∃ N, ∀ q ≥ N, d q ≤ Real.exp (eps * (q : Real)))
     (hsqueeze : ∃ N, ∀ q ≥ N, |Real.log (C q)| ≤ 2 * d q / Real.sqrt (rho q)) :
     ∀ eps > 0, ∃ N, ∀ q ≥ N, |Real.log (C q)| ≤ eps * (q : Real) := by
-  let _ := hrho_pos
-  let _ := hC_pos
   intro eps heps
   have hc_pos : 0 < c := lt_trans zero_lt_one hc
   have hlogc_pos : 0 < Real.log c := Real.log_pos hc

@@ -1,15 +1,24 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Tactic
 import Omega.Zeta.HankelMaximalMinorSyndromeNormalFormUniqueness
+
+set_option autoImplicit false
 
 namespace Omega.Zeta
 
 open Matrix
 open scoped BigOperators
 
-/-- Pad a degree-`r` coefficient vector to length `d` by extending it with zeros. -/
-def hankelPadCoeffs {k : Type*} [Field k] {r d : ℕ} (_hr : r < d) (q : Fin (r + 1) → k) :
+/-- Extend a degree-`r` coefficient vector by zero outside its coordinate range.
+When `r < d` this is zero padding to length `d`; for arbitrary dimensions the
+same coordinate formula remains a well-defined truncation or extension. -/
+def hankelPadCoeffs {k : Type*} [Field k] {r d : ℕ} (q : Fin (r + 1) → k) :
     Fin d → k :=
   fun i =>
     if hi : i.1 < r + 1 then
@@ -17,25 +26,25 @@ def hankelPadCoeffs {k : Type*} [Field k] {r d : ℕ} (_hr : r < d) (q : Fin (r 
     else
       0
 
-private lemma hankelPadCoeffs_eq_zero_tail {k : Type*} [Field k] {r d : ℕ} (hr : r < d)
+private lemma hankelPadCoeffs_eq_zero_tail {k : Type*} [Field k] {r d : ℕ}
     (q : Fin (r + 1) → k) {j : ℕ} (hj₁ : r + 1 ≤ j) (hj₂ : j < d) :
-    hankelPadCoeffs hr q ⟨j, hj₂⟩ = 0 := by
+    hankelPadCoeffs q ⟨j, hj₂⟩ = 0 := by
   simp [hankelPadCoeffs, Nat.not_lt.mpr hj₁]
 
 private lemma hankelPrincipal_mulVec_pad_eq_zero {p d r : ℕ} [Fact p.Prime]
     (a : ℕ → ZMod p) (hr : r < d) (q : Fin (r + 1) → ZMod p)
     (hqrec : hankelRecurrence a q) :
-    (hankelPrincipal a d).mulVec (hankelPadCoeffs hr q) = 0 := by
+    (hankelPrincipal a d).mulVec (hankelPadCoeffs q) = 0 := by
   ext i
-  change ((hankelPrincipal a d).mulVec (hankelPadCoeffs hr q)) i = 0
-  change ∑ j : Fin d, a (i.1 + j.1) * hankelPadCoeffs hr q j = 0
+  change ((hankelPrincipal a d).mulVec (hankelPadCoeffs q)) i = 0
+  change ∑ j : Fin d, a (i.1 + j.1) * hankelPadCoeffs q j = 0
   let g : ℕ → ZMod p := fun j =>
     if hj : j < d then
-      a (i.1 + j) * hankelPadCoeffs hr q ⟨j, hj⟩
+      a (i.1 + j) * hankelPadCoeffs q ⟨j, hj⟩
     else
       0
   have hsum :
-      (∑ j : Fin d, a (i.1 + j.1) * hankelPadCoeffs hr q j) =
+        (∑ j : Fin d, a (i.1 + j.1) * hankelPadCoeffs q j) =
         ∑ j ∈ Finset.range d, g j := by
     simpa [g] using (Fin.sum_univ_eq_sum_range g d)
   rw [hsum]
@@ -48,8 +57,8 @@ private lemma hankelPrincipal_mulVec_pad_eq_zero {p d r : ℕ} [Fact p.Prime]
         apply Finset.sum_eq_zero
         intro j hj
         rcases Finset.mem_Ico.mp hj with ⟨hj₁, hj₂⟩
-        have htail : hankelPadCoeffs hr q ⟨j, hj₂⟩ = 0 :=
-          hankelPadCoeffs_eq_zero_tail hr q hj₁ hj₂
+        have htail : hankelPadCoeffs q ⟨j, hj₂⟩ = 0 :=
+          hankelPadCoeffs_eq_zero_tail q hj₁ hj₂
         simp [g, hj₂, htail]
       rw [htailsum, add_zero]
     _ = 0 := by
@@ -84,18 +93,18 @@ private lemma hankelPadCoeffs_eq_zero_of_principal_det_ne_zero {p d r : ℕ} [Fa
     (a : ℕ → ZMod p) (hr : r < d) (q : Fin (r + 1) → ZMod p)
     (hqrec : hankelRecurrence a q)
     (hdet : (hankelPrincipal a d).det ≠ 0) :
-    hankelPadCoeffs hr q = 0 := by
+    hankelPadCoeffs q = (0 : Fin d → ZMod p) := by
   let M := hankelPrincipal a d
-  have hker : M.mulVec (hankelPadCoeffs hr q) = 0 :=
+  have hker : M.mulVec (hankelPadCoeffs q) = 0 :=
     hankelPrincipal_mulVec_pad_eq_zero a hr q hqrec
-  have hsmul : M.det • hankelPadCoeffs hr q = 0 := by
+  have hsmul : M.det • (hankelPadCoeffs q : Fin d → ZMod p) = 0 := by
     calc
-      M.det • hankelPadCoeffs hr q = (M.det • (1 : Matrix (Fin d) (Fin d) (ZMod p))).mulVec
-          (hankelPadCoeffs hr q) := by
+      M.det • hankelPadCoeffs q = (M.det • (1 : Matrix (Fin d) (Fin d) (ZMod p))).mulVec
+          (hankelPadCoeffs q) := by
             simp [Matrix.smul_mulVec, Matrix.one_mulVec]
-      _ = (M.adjugate * M).mulVec (hankelPadCoeffs hr q) := by
+      _ = (M.adjugate * M).mulVec (hankelPadCoeffs q) := by
             rw [Matrix.adjugate_mul]
-      _ = M.adjugate.mulVec (M.mulVec (hankelPadCoeffs hr q)) := by
+      _ = M.adjugate.mulVec (M.mulVec (hankelPadCoeffs q)) := by
             rw [Matrix.mulVec_mulVec]
       _ = 0 := by simp [hker]
   ext i
@@ -138,15 +147,17 @@ theorem paper_xi_hankel_minimal_recurrence_good_prime_preservation
   refine ⟨hqbar_rec, hqbar_monic, ?_⟩
   intro r hr q hqmonic hqrec
   have hpad_zero :
-      hankelPadCoeffs hr q = 0 :=
+      hankelPadCoeffs q = 0 :=
     hankelPadCoeffs_eq_zero_of_principal_det_ne_zero abar hr q hqrec hdet
-  have hlast_zero : hankelPadCoeffs hr q ⟨r, hr⟩ = 0 := by
+  have hlast_zero : hankelPadCoeffs q ⟨r, hr⟩ = 0 := by
     have h := congrFun hpad_zero ⟨r, hr⟩
     simpa using h
-  have hlast_one : hankelPadCoeffs hr q ⟨r, hr⟩ = 1 := by
+  have hlast_one : hankelPadCoeffs q ⟨r, hr⟩ = 1 := by
     dsimp [hankelPadCoeffs]
-    rw [dif_pos (Nat.lt_succ_self r)]
-    exact hqmonic
+    split
+    · rw [show (⟨r, by omega⟩ : Fin (r + 1)) = Fin.last r from Fin.ext rfl]
+      exact hqmonic
+    · omega
   have hcontr : (0 : ZMod p) = 1 := hlast_zero.symm.trans hlast_one
   exact zero_ne_one hcontr
 

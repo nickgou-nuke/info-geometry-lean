@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -18,6 +23,8 @@ it reverses modular time / scale and identifies an excitation with its inverse.
 
 namespace GlideModularJ
 
+set_option autoImplicit false
+
 variable {G : Type*} [Group G]
 
 /-- `J` is an involutive modular conjugation. -/
@@ -26,8 +33,10 @@ def IsModularJ (J : G) : Prop := J * J = 1
 /-- `J` inverts the modular operator `Δ`. -/
 def ModularJInverts (J Δ : G) : Prop := J * Δ * J⁻¹ = Δ⁻¹
 
-/-- Klein/glide relation: the glide sends a charge/operator to its inverse. -/
-def GlideInverts (g a : G) : Prop := g * a * g⁻¹ = a⁻¹
+/-- Involutive Klein/glide relation: conjugation by an involution sends the
+charge/operator to its inverse. Unlike `ModularJInverts`, this records the
+involutive representative `g` on both sides of the conjugation. -/
+def GlideInverts (g a : G) : Prop := g * a * g = a⁻¹
 
 /-- If `J²=1`, then using `J⁻¹` or `J` in the conjugation is equivalent. -/
 theorem inv_eq_self_of_modularJ {J : G} (hJ : IsModularJ J) : J⁻¹ = J := by
@@ -36,8 +45,14 @@ theorem inv_eq_self_of_modularJ {J : G} (hJ : IsModularJ J) : J⁻¹ = J := by
     J⁻¹ = J⁻¹ * (J * J) := by rw [hJ]; simp
     _ = J := by group
 
-/-- Modular conjugation is literally a glide-inversion relation. -/
-theorem modularJ_is_glide {J Δ : G} (h : ModularJInverts J Δ) : GlideInverts J Δ := h
+/-- An involutive modular conjugation gives the corresponding involutive
+glide relation. The proof uses `J⁻¹ = J`; the two predicates are not identified
+by definition. -/
+theorem modularJ_is_glide {J Δ : G} (hJ : IsModularJ J)
+    (hInv : ModularJInverts J Δ) : GlideInverts J Δ := by
+  unfold GlideInverts ModularJInverts at *
+  rw [inv_eq_self_of_modularJ hJ] at hInv
+  exact hInv
 
 /-- With `J²=1`, the Tomita form `J Δ J = Δ⁻¹` follows. -/
 theorem modularJ_tomita_form {J Δ : G} (hJ : IsModularJ J) (hInv : ModularJInverts J Δ) :
@@ -89,7 +104,7 @@ theorem glide_modular_j_synthesis (J Δ : G)
   · constructor
     · exact modularJ_tomita_form hJ hInv
     · constructor
-      · exact modularJ_is_glide hInv
+      · exact modularJ_is_glide hJ hInv
       · constructor
         · exact modularJ_klein_word hJ hInv
         · exact modularJ_reverses_zpow hJ hInv

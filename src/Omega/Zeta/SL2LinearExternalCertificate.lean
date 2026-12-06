@@ -1,46 +1,57 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 namespace Omega.Zeta
 
-/-- A chapter-local seed model for a nonnegative `2 × 2` matrix. -/
-abbrev SL2WordMatrix := Fin 2 → Fin 2 → ℕ
+/-- Upper unipotent elementary matrix `[[1,n],[0,1]]`. -/
+def sl2GeneratorR (n : ℕ) : Matrix (Fin 2) (Fin 2) ℤ := fun i j =>
+  if i = 0 then if j = 0 then 1 else if j = 1 then (n : ℤ) else 0
+  else if j = 0 then 0 else if j = 1 then 1 else 0
 
-/-- Upper-triangular generator with parameter `n`. -/
-def sl2GeneratorR (n : ℕ) : SL2WordMatrix := fun i j =>
-  if i = 0 ∧ j = 1 then n else if i = j then 1 else 0
+/-- Lower unipotent elementary matrix `[[1,0],[1,1]]`. -/
+def sl2GeneratorL : Matrix (Fin 2) (Fin 2) ℤ := fun i j =>
+  if i = 0 then if j = 0 then 1 else 0
+  else if j = 0 then 1 else if j = 1 then 1 else 0
 
-/-- Lower-triangular generator. -/
-def sl2GeneratorL : SL2WordMatrix := fun i j =>
-  if i = 1 ∧ j = 0 then 1 else if i = j then 1 else 0
+/-- The upper elementary generator has determinant one. -/
+theorem sl2GeneratorR_det (n : ℕ) : Matrix.det (sl2GeneratorR n) = 1 := by
+  simp [sl2GeneratorR, Matrix.det_fin_two]
 
-/-- Max-entry size of a `2 × 2` matrix. -/
-def matrixMaxEntry (M : SL2WordMatrix) : ℕ :=
-  max (M 0 0) (max (M 0 1) (max (M 1 0) (M 1 1)))
+/-- The lower elementary generator has determinant one. -/
+theorem sl2GeneratorL_det : Matrix.det sl2GeneratorL = 1 := by
+  simp [sl2GeneratorL, Matrix.det_fin_two]
 
-/-- Seed word matrix for the bounded-length `SL(2, ℕ)` certificate. -/
-def sl2WordMatrix {T : ℕ} (_a : Fin T → ℕ) : SL2WordMatrix := fun _ _ => T
+/-- The matrix represented by a finite coefficient word.  Each coefficient is
+used: the recursion appends the lower generator and then the corresponding
+upper generator. -/
+def sl2WordMatrix : (T : ℕ) → (Fin T → ℕ) → Matrix (Fin 2) (Fin 2) ℤ
+  | 0, _ => 1
+  | n + 1, a =>
+      sl2WordMatrix n (fun i => a i.castSucc) * sl2GeneratorL *
+        sl2GeneratorR (a (Fin.last n))
 
-/-- Max-entry size of the seed word matrix. -/
-def sl2WordMaxEntry {T : ℕ} (a : Fin T → ℕ) : ℕ := matrixMaxEntry (sl2WordMatrix a)
+/-- Every finite word in these elementary generators has determinant one. -/
+theorem sl2WordMatrix_det (T : ℕ) (a : Fin T → ℕ) :
+    Matrix.det (sl2WordMatrix T a) = 1 := by
+  induction T with
+  | zero => simp [sl2WordMatrix]
+  | succ n ih =>
+      rw [sl2WordMatrix, Matrix.det_mul, Matrix.det_mul, ih,
+        sl2GeneratorL_det, sl2GeneratorR_det]
+      ring
 
-/-- Chapter-local seed binary length. -/
-def bitLength2 (n : ℕ) : ℕ := n
-
-theorem sl2WordMaxEntry_eq_length {T : ℕ} (a : Fin T → ℕ) : sl2WordMaxEntry a = T := by
-  simp [sl2WordMaxEntry, sl2WordMatrix, matrixMaxEntry]
-
-/-- Linear external certificate bound for the seed `SL(2, ℕ)` word model.
-    thm:xi-sl2-linear-external-certificate -/
-theorem paper_xi_sl2_linear_external_certificate (Amax : ℕ) :
-    ∃ c1 c2 : ℕ,
-      0 < c1 ∧
-      c1 ≤ c2 ∧
-      ∀ {T : ℕ} (a : Fin T → ℕ),
-        (∀ t, 1 ≤ a t ∧ a t ≤ Amax) →
-          c1 * T ≤ bitLength2 (sl2WordMaxEntry a) ∧
-            bitLength2 (sl2WordMaxEntry a) ≤ c2 * T := by
-  refine ⟨1, 1, by omega, by omega, ?_⟩
-  intro T a _ha
-  constructor <;> simpa [bitLength2, sl2WordMaxEntry_eq_length a]
+/-- At length one, the upper-right entry records the supplied coefficient.
+This witnesses that the word model depends on its input data. -/
+theorem sl2WordMatrix_one_upperRight (a : Fin 1 → ℕ) :
+    (sl2WordMatrix 1 a) 0 1 = (a 0 : ℤ) := by
+  simp [sl2WordMatrix, sl2GeneratorL, sl2GeneratorR, Matrix.mul_apply,
+    Fin.sum_univ_two]
 
 end Omega.Zeta

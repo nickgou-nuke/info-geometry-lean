@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Clifford.NeutralPhaseSpaceCore
 import InfoGeometry.Lie.SplitOctonionChiralWittSolderingDecomposition
 
 /-!
@@ -9,6 +15,12 @@ This owner packages the already-proved coordinate projectors as explicit
 linear equivalences.  It proves the finite-dimensional statement
 `VMinus ≃ₗ[ℝ] Module.Dual ℝ VPlus`; it does not introduce a bundle or a
 global `TM ⊕ T*M` identification.
+
+The equivalence uses the fixed and anti-fixed spaces of the sheet exchange.
+It does not preserve the original Witt quadratic form as the canonical
+neutral evaluation form: the fixed temporal section supplies an explicit
+obstruction. Quadratic isometries built from the isotropic Witt coordinate
+halves are separate constructions.
 -/
 
 noncomputable section
@@ -17,6 +29,7 @@ namespace InfoGeometry.Lie.SplitOctonionWittChiralDualityBridge
 
 open InfoGeometry.Lie.SplitOctonionChiralWittSolderingDecomposition
 open InfoGeometry.Lie.SplitOctonionChiralMinkowskiFixedSectionBridge
+open InfoGeometry.Clifford.NeutralPhaseSpaceCore
 
 abbrev Coord := InfoGeometry.Algebra.FiniteSpin.Vec8R
 abbrev Four := InfoGeometry.Algebra.FiniteSpin.Vec4R
@@ -269,5 +282,36 @@ def generalizedWittCarrierEquiv :
     Coord ≃ₗ[ℝ] VPlus × Module.Dual ℝ VPlus :=
   chiralDecompositionEquiv.trans
     (LinearEquiv.prodCongr (LinearEquiv.refl ℝ VPlus) wittChiralDuality)
+
+/-- The existing equivalence sends every fixed-section vector to its pure
+vector coordinate. This follows from the actual inverse of the chiral
+decomposition equivalence. -/
+@[simp] theorem generalizedWittCarrierEquiv_apply_fixed (X : VPlus) :
+    generalizedWittCarrierEquiv X.1 = (X, 0) := by
+  have hdecomp : chiralDecompositionEquiv X.1 = (X, (0 : VMinus)) := by
+    have h := chiralDecompositionEquiv.apply_symm_apply (X, (0 : VMinus))
+    change chiralDecompositionEquiv (X.1 + 0) = (X, (0 : VMinus)) at h
+    simpa only [add_zero] using h
+  change
+    (LinearEquiv.prodCongr (LinearEquiv.refl ℝ VPlus) wittChiralDuality)
+      (chiralDecompositionEquiv X.1) = (X, 0)
+  rw [hdecomp]
+  change (X, wittChiralDuality (0 : VMinus)) = (X, 0)
+  rw [map_zero]
+
+/-- The linear chiral duality equivalence is not a quadratic isometry from
+the original Witt norm to the neutral evaluation form. The existing fixed
+temporal section gives target value zero and source value one. -/
+theorem generalizedWittCarrierEquiv_not_preserves_wittNorm :
+    ¬ (∀ X : Coord,
+      canonicalNeutralFormUnscaled (generalizedWittCarrierEquiv X) =
+        wittNorm X) := by
+  intro h
+  have he := h ((plusSectionMap (![1, 0, 0, 0] : Four)).1)
+  rw [generalizedWittCarrierEquiv_apply_fixed,
+    canonicalNeutralFormUnscaled_snd_zero] at he
+  change (0 : ℝ) = wittNorm (symmSection 1 0 0 0) at he
+  rw [wittNorm_symmSection] at he
+  norm_num at he
 
 end InfoGeometry.Lie.SplitOctonionWittChiralDualityBridge

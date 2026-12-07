@@ -1,4 +1,10 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Add
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 import Mathlib.Analysis.Convex.Function
@@ -83,7 +89,40 @@ def fenchelGap
     (η : Θ →L[ℝ] ℝ) : ℝ :=
   ψ θ + ψStar η - η θ
 
-/-- Fenchel-Young inequality from conjugacy. -/
+/-- Differentiating the Fenchel gap in its primal variable subtracts the
+chosen dual covector from the potential differential. The dual potential
+is constant during this derivative and needs no regularity assumption. -/
+theorem hasFDerivAt_fenchelGap_primal
+    {ψ : Θ → ℝ} (ψStar : (Θ →L[ℝ] ℝ) → ℝ)
+    {θ : Θ} {dψ : Θ →L[ℝ] ℝ}
+    (hψ : HasFDerivAt ψ dψ θ) (η : Θ →L[ℝ] ℝ) :
+    HasFDerivAt (fun x => fenchelGap ψ ψStar x η) (dψ - η) θ := by
+  apply HasFDerivAt.of_isLittleOTVS
+  refine (HasFDerivAt.isLittleOTVS hψ).congr_left ?_
+  intro x
+  simp only [fenchelGap, _root_.sub_apply, map_sub]
+  ring
+
+/-- The derivative in the dual coordinate of the actual primal differential
+of the Fenchel gap is the negative identity on the continuous dual. Thus its
+mixed block is the negative evaluation pairing and is independent of both
+potentials; it is not the state-dependent statistical Hessian. -/
+theorem hasFDerivAt_fderiv_fenchelGap_primal
+    {ψ : Θ → ℝ} (ψStar : (Θ →L[ℝ] ℝ) → ℝ)
+    {θ : Θ} {dψ : Θ →L[ℝ] ℝ}
+    (hψ : HasFDerivAt ψ dψ θ) (η : Θ →L[ℝ] ℝ) :
+    HasFDerivAt
+      (fun ξ : Θ →L[ℝ] ℝ => fderiv ℝ (fun x => fenchelGap ψ ψStar x ξ) θ)
+      (-ContinuousLinearMap.id ℝ (Θ →L[ℝ] ℝ)) η := by
+  have hprimal :
+      (fun ξ : Θ →L[ℝ] ℝ => fderiv ℝ (fun x => fenchelGap ψ ψStar x ξ) θ) =
+        (fun ξ : Θ →L[ℝ] ℝ => dψ - ξ) := by
+    funext ξ
+    exact (hasFDerivAt_fenchelGap_primal ψStar hψ ξ).fderiv
+  rw [hprimal]
+  exact (hasFDerivAt_id η).const_sub dψ
+
+/-- Fenchel-Young inequality from Fenchel majorization. -/
 lemma fenchelYoung_ineq
     {ψ : Θ → ℝ}
     {ψStar : (Θ →L[ℝ] ℝ) → ℝ}
@@ -94,7 +133,7 @@ lemma fenchelYoung_ineq
   have h := hConj η θ
   linarith
 
-/-- Nonnegativity of the Fenchel gap under conjugacy. -/
+/-- Nonnegativity of the Fenchel gap under Fenchel majorization. -/
 lemma fenchelGap_nonneg
     {ψ : Θ → ℝ}
     {ψStar : (Θ →L[ℝ] ℝ) → ℝ}
@@ -160,15 +199,17 @@ lemma primal_value_of_fenchelYoungEquality
   unfold FenchelYoungEquality at hEq
   linarith
 
-/-- Explicit involution interface from inverse gradient maps. -/
+/-- The primal–dual exchange induced by mutually inverse maps is an
+involution on the product of the primal space and its continuous dual. -/
 theorem legendre_involution_of_inverse_maps
     (grad : Θ → (Θ →L[ℝ] ℝ))
     (gradStar : (Θ →L[ℝ] ℝ) → Θ)
     (hLeft : Function.LeftInverse gradStar grad)
     (hRight : Function.RightInverse gradStar grad) :
-    Function.LeftInverse gradStar grad ∧
-      Function.RightInverse gradStar grad := by
-  exact ⟨hLeft, hRight⟩
+    Function.Involutive
+      (fun p : Θ × (Θ →L[ℝ] ℝ) => (gradStar p.2, grad p.1)) := by
+  intro p
+  exact Prod.ext (hLeft p.1) (hRight p.2)
 
 /-- Explicit Fenchel-Young equality along `grad` implies zero Fenchel gap along `grad`. -/
 theorem fenchelGap_zero_along_grad_of_fenchelYoung

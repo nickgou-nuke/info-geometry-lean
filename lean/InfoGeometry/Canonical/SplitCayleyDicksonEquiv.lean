@@ -28,7 +28,7 @@ exact algebraic invariants:
 - `det (Φ q) = q.re² + q.imI² - q.imJ² - q.imK²` and `trace (Φ q) = 2 * q.re`,
 - quaternion conjugation `star q` maps to `Matrix.adjugate (Φ q) = J * (Φ q)ᵀ * (-J)`
   and **explicitly does NOT commute with matrix transpose `Mᵀ`** (witnessed on `j`),
-- sharp zero-divisor criterion: for `q ≠ 0`, `(∃ r ≠ 0, q * r = 0) ↔ det (Φ q) = 0`,
+- right-annihilator criterion `(∃ r ≠ 0, q * r = 0) ↔ det (Φ q) = 0`, including `q = 0`,
 - purely algebraic unit-norm characterization: `q * star q = 1 ↔ det (Φ q) = 1`.
 
 These are purely algebraic statements about these carriers; they do not by
@@ -158,9 +158,10 @@ theorem star_mul_eq_det_smul_one (q : SplitQuaternion) :
       Matrix.adjugate_mul,
       splitQuaternionToMatrix_smul_one]
 
-/-- **Sharp Zero-Divisor Criterion:**
-A non-zero split quaternion `q` is a zero divisor IF AND ONLY IF `det (Φ q) = 0`. -/
-theorem splitQuaternion_zero_divisor_iff (q : SplitQuaternion) (hq : q ≠ 0) :
+/-- **Zero-Divisor Criterion:** A split quaternion has a nonzero right
+annihilator exactly when its matrix determinant vanishes. The zero quaternion
+is included: its right annihilator contains `1`. -/
+theorem splitQuaternion_zero_divisor_iff (q : SplitQuaternion) :
     (∃ r : SplitQuaternion, r ≠ 0 ∧ q * r = 0) ↔
       Matrix.det (splitQuaternionToMatrix q) = 0 := by
   constructor
@@ -174,8 +175,11 @@ theorem splitQuaternion_zero_divisor_iff (q : SplitQuaternion) (hq : q ≠ 0) :
         _ = 0 := by rw [hqr, mul_zero]
     exact (smul_eq_zero.mp h).resolve_right hr
   · intro hdet
-    refine ⟨star q, fun h => hq (by rw [← star_star q, h, star_zero]), ?_⟩
-    rw [mul_star_eq_det_smul_one, hdet, zero_smul]
+    by_cases hq : q = 0
+    · subst q
+      exact ⟨1, one_ne_zero, by simp⟩
+    · refine ⟨star q, fun h => hq (by rw [← star_star q, h, star_zero]), ?_⟩
+      rw [mul_star_eq_det_smul_one, hdet, zero_smul]
 
 /-- Purely algebraic unit-norm characterization: `q * star q = 1 ↔ det (Φ q) = 1`. -/
 theorem mul_star_eq_one_iff_det_eq_one (q : SplitQuaternion) :

@@ -361,4 +361,81 @@ theorem exponentialDerivative_eq_duhamelDerivative (a : A) :
   ext h
   exact exponentialDerivative_apply_eq_duhamelDerivative a h
 
+/-- Fundamental Theorem of Calculus identity in any real Banach algebra:
+`∫₀¹ exp(s H) [H, A] exp((1 - s) H) ds = [exp H, A]`. -/
+theorem integral_exp_smul_commutator_eq
+    (H X : A) :
+    (∫ s in (0 : ℝ)..1,
+      NormedSpace.exp (s • H) * (H * X - X * H) * NormedSpace.exp ((1 - s) • H)) =
+      NormedSpace.exp H * X - X * NormedSpace.exp H := by
+  let : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℝ A
+  let F : ℝ → A := fun s =>
+    NormedSpace.exp (s • H) * X * NormedSpace.exp ((1 - s) • H)
+  have hderiv :
+      ∀ s ∈ Set.uIcc (0 : ℝ) 1,
+        HasDerivAt F
+          (NormedSpace.exp (s • H) * (H * X - X * H) *
+            NormedSpace.exp ((1 - s) • H)) s := by
+    intro s _
+    have h1 :
+        HasDerivAt (fun u : ℝ => NormedSpace.exp (u • H))
+          (NormedSpace.exp (s • H) * H) s :=
+      (hasStrictDerivAt_exp_smul_const H s).hasDerivAt
+    have h2_0 :
+        HasDerivAt (fun u : ℝ => NormedSpace.exp (u • H))
+          (H * NormedSpace.exp ((1 - s) • H)) (1 - s) :=
+      (hasStrictDerivAt_exp_smul_const' H (1 - s)).hasDerivAt
+    have hu : HasDerivAt (fun u : ℝ => 1 - u) (-1) s := by
+      have hsub := (hasDerivAt_const s (1 : ℝ)).fun_sub (hasDerivAt_id s)
+      rw [zero_sub] at hsub
+      exact hsub
+    have h2 :
+        HasDerivAt (fun u : ℝ => NormedSpace.exp ((1 - u) • H))
+          (-(H * NormedSpace.exp ((1 - s) • H))) s := by
+      simpa [Function.comp_def] using h2_0.scomp s hu
+    have hprod := (h1.mul_const X).mul h2
+    have heq :
+        ((NormedSpace.exp (s • H) * H * X) * NormedSpace.exp ((1 - s) • H) +
+          (NormedSpace.exp (s • H) * X) * (-(H * NormedSpace.exp ((1 - s) • H)))) =
+          NormedSpace.exp (s • H) * (H * X - X * H) *
+            NormedSpace.exp ((1 - s) • H) := by
+      noncomm_ring
+    rw [heq] at hprod
+    exact hprod
+  have hint :
+      IntervalIntegrable
+        (fun s : ℝ =>
+          NormedSpace.exp (s • H) * (H * X - X * H) *
+            NormedSpace.exp ((1 - s) • H)) volume 0 1 := by
+    have hcont :
+        Continuous (fun s : ℝ =>
+          NormedSpace.exp (s • H) * (H * X - X * H) *
+            NormedSpace.exp ((1 - s) • H)) := by
+      fun_prop
+    exact hcont.intervalIntegrable 0 1
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+  simpa [F] using hftc
+
+/-- The noncommutative exponential differential intertwines an inner
+commutator with the exponential of its generator. -/
+theorem exponentialDerivative_apply_commutator (a x : A) :
+    exponentialDerivative (𝕜 := ℝ) a (a * x - x * a) =
+      NormedSpace.exp a * x - x * NormedSpace.exp a := by
+  rw [exponentialDerivative_apply_eq_duhamelDerivative,
+    duhamelDerivative_apply_integral]
+  have hreflect :
+      (∫ s in (0 : ℝ)..1,
+        NormedSpace.exp ((1 - s) • a) * (a * x - x * a) *
+          NormedSpace.exp (s • a)) =
+      ∫ s in (0 : ℝ)..1,
+        NormedSpace.exp (s • a) * (a * x - x * a) *
+          NormedSpace.exp ((1 - s) • a) := by
+    simpa only [sub_sub_cancel, sub_self, sub_zero] using
+      (intervalIntegral.integral_comp_sub_left
+        (f := fun s : ℝ =>
+          NormedSpace.exp (s • a) * (a * x - x * a) *
+            NormedSpace.exp ((1 - s) • a))
+        (a := (0 : ℝ)) (b := 1) 1)
+  rw [hreflect, integral_exp_smul_commutator_eq]
+
 end InfoGeometry.OperatorAlgebra

@@ -936,7 +936,9 @@ import InfoGeometry.Canonical.GrothendieckElementaryExpansionOperatorCalculusAud
 import InfoGeometry.Canonical.HestenesCurrentAlgebra
 import InfoGeometry.Canonical.HestenesCurrentGeometry
 import InfoGeometry.Canonical.HestenesCurrentReadout
+import InfoGeometry.Canonical.HestenesMaxwellRealHodge
 import InfoGeometry.Canonical.HestenesNativeSpinorFrame
+import InfoGeometry.Canonical.HestenesPeirceBridge
 import InfoGeometry.Canonical.HestenesRightPhaseUncertainty
 import InfoGeometry.Canonical.HestenesSpectralCorners
 import InfoGeometry.Canonical.HestenesSpinorCurrentBridge
@@ -1050,6 +1052,7 @@ import InfoGeometry.Canonical.ZornCl44TrialityBoost
 import InfoGeometry.Canonical.ZornCl44TrialityDerivation
 import InfoGeometry.Canonical.ZornCl44TrialityOrthogonal
 import InfoGeometry.Canonical.ZornCliffordFaithful
+import InfoGeometry.Canonical.ZornDualMaxwellContinuity
 import InfoGeometry.Canonical.ZornInfinitesimalTriality
 import InfoGeometry.Canonical.ZornSignedConvention
 import InfoGeometry.Canonical.ZornSouriauIntakeChecks
@@ -1452,8 +1455,13 @@ import InfoGeometry.Thermo.RealMatrixCarnot
 import InfoGeometry.Thermo.RealMatrixCarnotHolonomy
 import InfoGeometry.Thermo.RealMatrixCarnotStateLoop
 import InfoGeometry.Thermo.RealMatrixGibbs
+import InfoGeometry.Thermo.RealMatrixGibbsMobility
+import InfoGeometry.Thermo.RealMatrixGibbsMobilityPositivity
+import InfoGeometry.Thermo.RealMatrixGibbsOnsager
+import InfoGeometry.Thermo.RealMatrixGibbsOnsagerEntropy
 import InfoGeometry.Thermo.RealMatrixGibbsOrbit
 import InfoGeometry.Thermo.RealMatrixGibbsRadialChart
+import InfoGeometry.Thermo.RealMatrixGibbsSurprisal
 import InfoGeometry.Thermo.RealMatrixWorkConnection
 import InfoGeometry.Thermo.ZornEntropyExtension
 import InfoGeometry.Topology.ContinuousPeirceSections

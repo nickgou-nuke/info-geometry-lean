@@ -1,4 +1,9 @@
-import InfoGeometry.Canonical.HestenesCircularCARTransport
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.HestenesKreinMatrixBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
 /-! # Finite standard-form Tomita bridge for the Hestenes algebra
@@ -98,7 +103,8 @@ theorem cliffordTomita_left_to_right (a x : ClPlus14) :
   simp [cliffordLeftAction, cliffordRightAction]
 
 theorem pauli1_selfAdjoint : Matrix.conjTranspose pauli1 = pauli1 := by
-  ext i j <;> fin_cases i <;> fin_cases j <;>
+  ext i j
+  fin_cases i <;> fin_cases j <;>
     simp [pauli1, Matrix.conjTranspose_apply]
 
 @[simp] theorem cliffordTomita_beta :

@@ -153,6 +153,8 @@ def gradedJacobiator
       (nativeChiralSuperBracket (chiralCell x) (chiralCell y)))
   addCell (addCell a b) c
 
+-- The complete basis has 8³ triples; keep the larger reduction budget local.
+set_option maxHeartbeats 2000000 in
 theorem nativeChiralSuperBracket_graded_jacobi
     (x y z : ChiralBasisElement) :
     gradedJacobiator x y z = zeroCell := by

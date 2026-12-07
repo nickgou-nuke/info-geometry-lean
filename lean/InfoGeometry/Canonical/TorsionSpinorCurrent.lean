@@ -148,7 +148,7 @@ def spinCurrentEval (Phi : Vec8R) (u v w : Fin 4 → ℝ) : ℝ :=
 
 /-- Rows are ordered `(u,v,w,sigma)`, fixing the orientation convention. -/
 def spinCurrentFrame (sigma u v w : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  ![u, v, w, sigma]
+  Matrix.of ![u, v, w, sigma]
 
 /-- The frame transformations use the full noncommutative real matrix
 algebra. Its two opposite matrix units have different ordered products. -/
@@ -166,10 +166,11 @@ theorem spinCurrentEval_eq_det (Phi : Vec8R) (u v w : Fin 4 → ℝ) :
     spinCurrentEval Phi u v w =
       (spinCurrentFrame (axialCurrentSigma Phi) u v w).det := by
   rw [Matrix.det_succ_row_zero]
-  simp [spinCurrentEval, realSpinCurrent, rodichevTorsion, leviCivita4,
-    spinCurrentFrame, Fin.sum_univ_succ, Matrix.det_fin_three,
-    Matrix.submatrix_apply, Fin.succAbove, Fin.castSucc, Fin.succ, Fin.lt_def]
-  <;> ring
+  simp only [spinCurrentEval, realSpinCurrent, rodichevTorsion,
+    spinCurrentFrame, Fin.sum_univ_succ, Fin.sum_univ_zero,
+    Matrix.det_fin_three, Matrix.submatrix_apply, Matrix.of_apply,
+    Fin.succAbove, Fin.castSucc, Fin.succ]
+  norm_num [leviCivita4, Fin.lt_def, -Fin.val_fin_lt] <;> ring
 
 theorem spinCurrentEval_add_left (Phi : Vec8R) (u u' v w : Fin 4 → ℝ) :
     spinCurrentEval Phi (u + u') v w =
@@ -195,8 +196,9 @@ theorem spinCurrentFrame_transform (R : Matrix (Fin 4) (Fin 4) ℝ)
     spinCurrentFrame (R *ᵥ sigma) (R *ᵥ u) (R *ᵥ v) (R *ᵥ w) =
       spinCurrentFrame sigma u v w * R.transpose := by
   ext i j
+  rw [Matrix.mul_apply]
   fin_cases i <;>
-    simp [spinCurrentFrame, Matrix.mul_apply, Matrix.mulVec, dotProduct,
+    simp [spinCurrentFrame, Matrix.of_apply, Matrix.mulVec, dotProduct,
       Matrix.transpose_apply, mul_comm]
 
 /-- The full matrix-spinor action gives the volume-density transformation

@@ -6,6 +6,13 @@
 pending. Publication for review does not certify kernel acceptance or merge
 readiness.**
 
+[Draft PR #509](https://github.com/nickgou-nuke/info-geometry-lean/pull/509)
+contains this work. Its initial published commit
+`ea53b6a99a86e7b5d23dae1edc62893bd7a31c13` had tree
+`4290b259082e73c26166d4c86d98d6072d0a856c`, independently read back from
+GitHub and matched exactly to the reviewed local source tree. The subsequent
+repair snapshot remains subject to fresh compilation and axiom checks.
+
 The source changes have undergone independent mathematical and API review.
 The staged proof gate passed for the first integrated source snapshot,
 including the two focused Spin-rotor and Weyl-equivariance extensions. Ten
@@ -62,13 +69,32 @@ The initial per-module run used the maintained `execute_locked_lean` API
 and the shared repository build lock. Its first owner,
 `Core.BilinearFormScaling`, completed. The waiting checker was then stopped
 through its own command session, with no second owner counted as checked.
-The independently reviewed final batch has restarted after the earlier
+The independently reviewed expanded batch restarted after the earlier
 queued session ended without completing the scope. It acquired the maintained
-exclusive build lock and is checking the exact frozen sources. The current
-`nativeChiralSuperBracket_graded_jacobi` proof exhausted the default 200,000
-heartbeats; a theorem-local bounded-budget repair has been prepared for
-integration after this run. No final acceptance is claimed for this failed
-attempt. The batch retains one maintained
+exclusive build lock and checked 178 modules before a requested, clean pause
+at a module boundary: **170 passed, four failed, and four were blocked**.
+No compiler was interrupted. The result and logs were archived; the axiom
+audit correctly remained blocked. This was an incomplete failed attempt,
+not acceptance of the 228-module scope.
+
+Four paired source repairs were then integrated:
+
+- a theorem-local `maxHeartbeats 2000000` for the same kernel-checked
+  eight-basis-element Jacobi proof;
+- a direct `Mathlib.LinearAlgebra.Matrix.Unique` import in
+  `Cl55SpinorRepresentationGeneration`, where `Matrix.uniqueEquiv` was
+  absent from the imported environment;
+- explicit `Matrix.of` construction and multiplication expansion for the
+  spin-current frame, plus removal of the opposing Fin comparison rewrites
+  from its determinant normalization;
+- moving the existing bounded `set_option` wrapper above its theorem doc
+  comment in `DiracTripleReality` so that the declaration parses.
+
+The statements and intended carriers are retained. The next exact-source
+pass has been started and must complete before these repairs are accepted.
+It may reuse only unchanged source/dependency/artifact certificates; no
+failed record or source-only comparison is treated as a checked proof.
+The batch retains one maintained
 exclusive lock through the enlarged closure, the fresh 203-declaration
 axiom audit, and the final freshness sweep. It uses the repository's source
 resolution, workspace-integrity checks, cached environment, and compiler
@@ -120,19 +146,21 @@ acceptance and a fresh audit with unchanged inputs and output log.
 | Statistical comment correction | Independently reviewed in both source lanes; only comments and the required leading license header were added or changed. |
 | Forbidden proof-token scan of initial 224-module scope | No `sorry`, `admit`, custom `axiom`, `native_decide`, or `unsafe` tokens outside comments. |
 | Initial 224-module exact-source compilation | First owner passed; checker stopped while queued; no completed overall run. |
-| Final 228-module exact-source compilation and axiom audit | Running as one serialized batch; graded Jacobi hit the default heartbeat limit, so overall acceptance is pending. |
+| Expanded exact-source attempt before repairs | Cleanly paused after 178 modules: 170 passed, four failed, four blocked; axiom audit blocked. |
+| Repaired 228-module exact-source compilation and axiom audit | Started; complete closure and fresh 203-declaration acceptance remain pending. |
 | Additional four-module closure extension | Source-reviewed; final elaboration pending. |
 | Public-theorem axiom audit | Prepared for 203 declarations, including both focused extensions; not yet executed. |
 | Canonical root build | Initial attempt stopped before elaboration at missing Stacks; three exact path dependencies have since been restored. No subsequent root-build result yet. |
 | Independent `src/` lane build | Import graph repaired; elaboration remains pending, with the exact GIFT dependency unavailable. |
-| Upstream publication | Prepared as a review draft with incomplete verification disclosed; applicable integration gates remain outstanding. |
+| Upstream publication | Draft PR #509 is open with incomplete verification disclosed; applicable integration gates remain outstanding. |
 
 An earlier preliminary compilation passed the generic bilinear-scaling
 owner and an earlier revision of the Clifford-readout owner. Its ordinary
 `decide` Jacobi attempt hit the default heartbeat limit. The current proof
-uses `decide +kernel`, whose final elaboration and axiom footprint still
-require verification. Preliminary results are not counted as a completed
-final run.
+uses `decide +kernel` with a finite theorem-local budget after the expanded
+attempt reached the default limit. Its repaired elaboration and axiom
+footprint still require verification. Preliminary results are not counted
+as a completed final run.
 
 ## Canonical and source-lane boundaries
 
@@ -194,6 +222,31 @@ The local Stacks checkout materializes its root configuration and
 sparse; the exact pinned Git objects are retained. The inspected
 InfoGeometry owners import neither Stacks nor GRR. No complete Stacks or
 GRR build is claimed here.
+
+## Initial GitHub CI observations
+
+These observations refer to the initial published head `ea53b6a9` and do
+not certify a subsequent repair commit. The inspected failures occurred
+before native proof checking:
+
+- [Finite arithmetic/colimit screening](https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47879723444)
+  reported six T17 structure-screen findings in the unchanged
+  `CompletedZetaSouriauDInfinityThermodynamics` owner.
+- [The Hestenes scoped workflow](https://github.com/nickgou-nuke/info-geometry-lean/actions/runs/47879723690)
+  stopped during closure resolution on `JordanKKTData -> Architect`. The
+  same unresolved edge was reproduced on the base tree; the relevant source,
+  scope manifest, workflow, and resolver blobs were unchanged.
+- A Post-Build Quality Gate failed during setup because GitHub could not
+  resolve `leanprover/lean4-action`.
+- Sorry Gate reported 878 findings in 91 forensic/fixture files, with zero
+  Lake-package and zero unclassified findings. This is a tracked-debt screen,
+  not a kernel verdict on this change.
+- Reviewed PR Integration failed recursive checkout at the unavailable
+  `math-inc/OpenGauss` repository, before installing or running Lean.
+
+These are outstanding CI failures. No gate was weakened, no missing external
+dependency was replaced by a stub, and no unrelated historical owner was
+rewritten to conceal them.
 
 ## Mathematical interpretation
 

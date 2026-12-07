@@ -200,10 +200,10 @@ theorem imaginarySpinCurrent_first_index_changes :
 
 /-! ## Existing three-index condensate convention -/
 
+set_option maxHeartbeats 8000000 in
 /-- The existing `gamma^a Sigma^{bc}` current already contains a phase.
 Its real part is exactly `-1/2` times this imaginary grade-three current;
 the factor comes from `Sigma^{bc}=(i/4)[gamma^b,gamma^c]`. -/
-set_option maxHeartbeats 8000000 in
 theorem condensateTorsionBilinear_realPart (psi : DiracSpinor) (a b c : Fin 4) :
     (InfoGeometry.Canonical.EmergentGravity.condensateTorsionBilinear
       a b c psi).re = -(1 / 2 : ℝ) * imaginarySpinCurrent psi a b c := by

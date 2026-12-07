@@ -1,4 +1,10 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option autoImplicit false
 
@@ -67,6 +73,40 @@ def norm (q : SplitQuaternion) : ℝ :=
 def toMatrix (q : SplitQuaternion) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![ q.w + q.z, q.x + q.y ;
      -q.x + q.y, q.w - q.z ]
+
+/-- The concrete split-quaternion carrier is noncommutative: its standard `i`
+and `j` basis elements have distinct `k` coordinates in the two products. -/
+theorem splitQuaternion_mul_noncommute :
+    (⟨0, 1, 0, 0⟩ : SplitQuaternion) * ⟨0, 0, 1, 0⟩ ≠
+      (⟨0, 0, 1, 0⟩ : SplitQuaternion) * ⟨0, 1, 0, 0⟩ := by
+  intro h
+  have hz := congrArg (fun q : SplitQuaternion => q.z) h
+  norm_num [mul_def] at hz
+
+/-- The represented basis elements are also noncommuting in the actual
+two-by-two matrix carrier, so the matrix representation retains the product
+order of the split-quaternion algebra. -/
+theorem toMatrix_basis_noncommute :
+    toMatrix (⟨0, 1, 0, 0⟩ : SplitQuaternion) *
+        toMatrix (⟨0, 0, 1, 0⟩ : SplitQuaternion) ≠
+      toMatrix (⟨0, 0, 1, 0⟩ : SplitQuaternion) *
+        toMatrix (⟨0, 1, 0, 0⟩ : SplitQuaternion) := by
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  norm_num [toMatrix, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+def splitMatI : Matrix (Fin 2) (Fin 2) ℝ :=
+  toMatrix (⟨0, 1, 0, 0⟩ : SplitQuaternion)
+
+def splitMatJ : Matrix (Fin 2) (Fin 2) ℝ :=
+  toMatrix (⟨0, 0, 1, 0⟩ : SplitQuaternion)
+
+/-- Noncommutativity in the declared matrix carrier, stated on two named
+matrix elements so downstream audits can match the exact carrier. -/
+theorem splitMatI_mul_splitMatJ_ne : splitMatI * splitMatJ ≠ splitMatJ * splitMatI := by
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  norm_num [splitMatI, splitMatJ, toMatrix, Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 /-- Inverse of `toMatrix`: reconstruct split-quaternion from any 2×2 matrix.
     Solves w+z = a₁₁, w-z = a₂₂, x+y = a₁₂, -x+y = a₂₁. -/
@@ -262,11 +302,34 @@ noncomputable def splitQuaternionGL2Equiv :
     simp only [IsUnit.unit_spec]
     exact toMatrix_mul_matrix a.1 b.1
 
-/- #### BUCKET 2: CONDITIONAL THEOREMS FROM EXPLICIT WITNESSES -/
+/- #### BUCKET 2: REPRESENTATIONS FROM NORM-ONE MULTIPLICATIVE MAPS -/
 
-class SpecialLinearEquivalence (G : Type*) [Group G] where
-  embed : G → SplitQuaternion
-  norm_one : ∀ g : G, norm (embed g) = 1
+/-- A multiplicative norm-one map into split quaternions induces a genuine
+group homomorphism into `SL₂(ℝ)`. The hypotheses expose the exact algebraic
+content needed for the construction; no bundled embedding or equivalence is
+assumed. -/
+def normOneMapToSpecialLinear {G : Type*} [Monoid G]
+    (ρ : G → SplitQuaternion)
+    (hρ_one : ρ 1 = 1)
+    (hρ_mul : ∀ a b, ρ (a * b) = ρ a * ρ b)
+    (hρ_norm : ∀ g, norm (ρ g) = 1) :
+    G →* Matrix.SpecialLinearGroup (Fin 2) ℝ where
+  toFun g := ⟨toMatrix (ρ g), by
+    rw [← det_2x2_eq_det, ← norm_eq_det, hρ_norm g]⟩
+  map_one' := by
+    apply Matrix.SpecialLinearGroup.ext
+    intro i j
+    change toMatrix (ρ 1) i j = (1 : Matrix (Fin 2) (Fin 2) ℝ) i j
+    have hmat : toMatrix (ρ 1) = (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+      calc
+        toMatrix (ρ 1) = toMatrix (1 : SplitQuaternion) := congrArg toMatrix hρ_one
+        _ = 1 := by rw [toMatrix_one]; ext i j; fin_cases i <;> fin_cases j <;> simp
+    exact congrFun (congrFun hmat i) j
+  map_mul' a b := by
+    apply Subtype.ext
+    calc
+      toMatrix (ρ (a * b)) = toMatrix (ρ a * ρ b) := congrArg toMatrix (hρ_mul a b)
+      _ = toMatrix (ρ a) * toMatrix (ρ b) := toMatrix_mul_matrix (ρ a) (ρ b)
 
 
 /- #### BUCKET 3: OPEN CLOSURE DEBT -/

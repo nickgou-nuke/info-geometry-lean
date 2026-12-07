@@ -194,6 +194,23 @@ theorem tangent_generator_iff_difference_commutes {p x : R}
     apply sub_eq_zero.mp
     rw [← hdefect, ha, sub_self]
 
+/-- A finite difference of idempotents satisfies the first-order idempotent
+equation exactly when that difference is square-zero. This algebraic criterion
+does not assume self-adjointness, positivity, or a restriction on characteristic. -/
+theorem sub_idempotents_tangent_iff_sq_eq_zero {p q : R}
+    (hp : p * p = p) (hq : q * q = q) :
+    p * (q - p) + (q - p) * p = q - p ↔ (q - p) * (q - p) = 0 := by
+  have hdefect :
+      p * (q - p) + (q - p) * p - (q - p) = -((q - p) * (q - p)) := by
+    noncomm_ring [hp, hq]
+  constructor
+  · intro htangent
+    rw [htangent, sub_self] at hdefect
+    exact neg_eq_zero.mp hdefect.symm
+  · intro hsquare
+    apply sub_eq_zero.mp
+    rw [hdefect, hsquare, neg_zero]
+
 variable [StarRing R]
 
 /-- Self-adjoint tangent directions at a self-adjoint projection are precisely

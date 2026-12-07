@@ -26,6 +26,7 @@ Authors: Nikolay Goutev, Dimitar Tonev
 import InfoGeometry.Analysis.FixedGroundHamiltonianFiber
 import InfoGeometry.Analysis.FixedGroundHamiltonianSpectrum
 import InfoGeometry.Analysis.RealOperatorGapCentering
+import InfoGeometry.Geometry.RealGrassmannTangent
 import InfoGeometry.OperatorAlgebra.FinitePropagationCompression
 import InfoGeometry.OperatorAlgebra.KitaevDoubledRotor
 import InfoGeometry.OperatorAlgebra.SkewCompressionCounterexample

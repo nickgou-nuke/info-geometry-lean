@@ -21,6 +21,7 @@ import InfoGeometry.Clifford.ChevalleyNeutralCompatibility
 import InfoGeometry.Clifford.ParaKreinObstructions
 import InfoGeometry.Clifford.NeutralCotangentHamiltonian
 import InfoGeometry.Geometry.ParaPotentialPullback
+import InfoGeometry.Geometry.RealGrassmannTangent
 import InfoGeometry.Prequantum.GNSQuotientStrictPositivity
 import InfoGeometry.Canonical.Cl11DiracGeneratorCore
 import InfoGeometry.Canonical.BisognanoPeirceProjectionCore

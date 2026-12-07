@@ -2471,6 +2471,15 @@ import InfoGeometry.Canonical.NativeTitsE8Carrier
 import InfoGeometry.Canonical.ArnoldKohnoJordanDefect
 import InfoGeometry.Canonical.ReductiveShearCausalPoset
 
+import InfoGeometry.Canonical.DiracTripleReality
+import InfoGeometry.Canonical.HestenesPeirceBridge
+import InfoGeometry.Canonical.HestenesNullRotationPolynomial
+import InfoGeometry.Canonical.HestenesPolynomialCurrentTransport
+import InfoGeometry.Canonical.LorentzianSolderingObstructions
+import InfoGeometry.Canonical.LorentzianVectorSolderingEquivariance
+import InfoGeometry.Canonical.TorsionSpinorCurrent
+import InfoGeometry.Canonical.ZornDualMaxwellDifferential
+
 namespace InfoGeometry
 
 /-!

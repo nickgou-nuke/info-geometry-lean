@@ -130,3 +130,11 @@
 [submodule "external_refs/riemann-masullo"]
 	path = external_refs/riemann-masullo
 	url = https://github.com/mccorvie/riemann-masullo
+
+[submodule "external_refs/Stacks"]
+	path = external_refs/Stacks
+	url = https://github.com/AxiomMath/Stacks
+
+[submodule "external_refs/atlas-lean"]
+	path = external_refs/atlas-lean
+	url = https://github.com/facebookresearch/atlas-lean.git

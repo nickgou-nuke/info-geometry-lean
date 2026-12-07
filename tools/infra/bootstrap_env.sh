@@ -20,7 +20,7 @@ ci_mode="${1:-}"
 if [[ "${ci_mode}" == "--ci" ]]; then
   mkdir -p "${repo_root}/external_refs"
 
-  if [[ ! -d "${repo_root}/external_refs/atlas-lean/.git" ]]; then
+  if [[ ! -e "${repo_root}/external_refs/atlas-lean/.git" ]]; then
     echo "[sandbox-bootstrap] hydrating pinned Atlas external dependency"
     git clone --no-checkout https://github.com/facebookresearch/atlas-lean.git \
       "${repo_root}/external_refs/atlas-lean"

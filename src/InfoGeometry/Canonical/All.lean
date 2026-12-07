@@ -2470,6 +2470,15 @@ import InfoGeometry.Algebra.Pin55SplitJordanSpinorEquivarianceSynthesis
 import InfoGeometry.Topology.RohozhkinDelaunayPureBraidUnitsSynthesis
 import InfoGeometry.Canonical.DoubledMinkowskiCircularPeirceYangMills
 
+import InfoGeometry.Canonical.DiracTripleReality
+import InfoGeometry.Canonical.HestenesPeirceBridge
+import InfoGeometry.Canonical.HestenesNullRotationPolynomial
+import InfoGeometry.Canonical.HestenesPolynomialCurrentTransport
+import InfoGeometry.Canonical.LorentzianSolderingObstructions
+import InfoGeometry.Canonical.LorentzianVectorSolderingEquivariance
+import InfoGeometry.Canonical.TorsionSpinorCurrent
+import InfoGeometry.Canonical.ZornDualMaxwellDifferential
+
 namespace InfoGeometry
 
 /-!

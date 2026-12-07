@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Algebra.Zorn.ThreeColorNativeBracketTable
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.Zorn.SplitCayleyStabilizer
@@ -151,7 +156,7 @@ def gradedJacobiator
 theorem nativeChiralSuperBracket_graded_jacobi
     (x y z : ChiralBasisElement) :
     gradedJacobiator x y z = zeroCell := by
-  cases x <;> cases y <;> cases z <;> native_decide
+  cases x <;> cases y <;> cases z <;> decide +kernel
 
 /-! ## Channelwise coefficient carrier
 

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -31,12 +37,16 @@ linking the macroscopic detector 4-volume to the nuclear source multipole invari
 6. **Aperture 4-Volume Holographic Accumulation**:
    Integrating over spacetime detector 4-volume `V_4 = V × Δt` along the backward null cone
    accumulates Fisher information linearly: `I_accum(V_4) = V_4 * I_0`.
-7. **Asymptotic Variance Contraction (Holographic Inversion)**:
-   The retrodicted parameter variance bound `1 / (V_4 * I_0)` contracts strictly below any `ε > 0`
-   for large exposure `V_4 > V_{4,crit}`.
-8. **Nuclear Multipole Area Scaling**:
-   For the two-parameter nuclear invariant bundle `θ = (λ, Q_0)`, the covariance area
-   contracts as `O(V_4⁻²)`.
+7. **Asymptotic Contraction of a Reciprocal Information Expression**:
+   For `I_0 > 0`, `1 / (V_4 * I_0)` becomes smaller than any `ε > 0`
+   for sufficiently large positive exposure. Under statistical assumptions for a
+   Cramér-Rao bound this expression bounds variance from below; its contraction
+   does not establish a variance upper bound or attainment.
+8. **Two-Parameter Inverse-Information Determinant Scaling**:
+   The expression `1 / (V_4² * det(I_0))` has `V_4⁻²` scaling.
+   For positive exposure and a positive definite two-parameter model `I(V_4) = V_4 I_0`,
+   this is the determinant scale of inverse information. If covariance is identified
+   with that inverse, fixed-radius ellipse area has its square-root scale `V_4⁻¹`.
 9. **Master Certified Synthesis**:
    Unified conjunction `certified_quantum_retrodiction_synthesis` with zero debt and standard axioms.
 -/
@@ -105,9 +115,10 @@ theorem directionalSLD_transpose {m : ℕ} (v : Fin m → ℝ) (L : Fin m → Ma
   rw [Matrix.transpose_smul, hL i]
 
 /-- **Theorem (Directional Quantum Cramér-Rao Bound)**:
-    Along any parameter direction `v`, the observable variance is bounded below
-    by the directional SLD Fisher information:
-    `(d⟨O⟩/dv)² ≤ Var_ρ(O) * g_SLD(ρ, L_v)`. -/
+    Along any parameter direction `v`, the observable variance and directional
+    SLD Fisher information satisfy
+    `(d⟨O⟩/dv)² ≤ Var_ρ(O) * g_SLD(ρ, L_v)`.
+    For positive Fisher information, division gives a variance lower bound. -/
 theorem directional_qcrb {m : ℕ}
     (R : Matrix n n ℝ)
     (v : Fin m → ℝ) (L : Fin m → Matrix n n ℝ)
@@ -150,17 +161,22 @@ theorem accumulated_fisher_scaling (V4 I0 : ℝ) :
 noncomputable def cramerRaoVarianceBound (V4 I0 : ℝ) : ℝ :=
   1 / (accumulatedFisherInfo V4 I0)
 
-/-- **Theorem (Variance Bound Formula)**:
-    `Var(θ) ≤ 1 / (V_4 * I_0)`. -/
+/-- **Theorem (Reciprocal Information Formula)**:
+    `cramerRaoVarianceBound V4 I0 = 1 / (V_4 * I_0)`.
+    This is an identity for the defined reciprocal expression. Under the statistical
+    hypotheses for a Cramér-Rao bound and positive accumulated information, the
+    corresponding inequality is `Var(θ̂) ≥ 1 / (V_4 * I_0)`; that estimator inequality
+    and its attainment are not assertions of this theorem. -/
 theorem variance_bound_contraction (V4 I0 : ℝ) :
     cramerRaoVarianceBound V4 I0 = 1 / (V4 * I0) := by
   dsimp [cramerRaoVarianceBound, accumulatedFisherInfo]
 
-/-- **Main Theorem (Asymptotic Holographic Variance Contraction)**:
-    For any target variance tolerance `ε > 0`, there exists a critical detector 4-volume
+/-- **Main Theorem (Asymptotic Reciprocal Information Contraction)**:
+    For `I_0 > 0` and any `ε > 0`, there exists a positive critical exposure
     `V_{4,crit} = 1 / (ε * I_0)` such that for all `V_4 > V_{4,crit}`,
-    the Cramér-Rao retrodiction variance bound is strictly less than `ε`:
-    `1 / (V_4 * I_0) < ε`. -/
+    the reciprocal expression satisfies `1 / (V_4 * I_0) < ε`.
+    This contracts the expression used for a variance lower bound under appropriate
+    statistical hypotheses; it does not prove that an estimator variance is below `ε`. -/
 theorem variance_bound_arbitrary_precision (I0 eps : ℝ) (hI : 0 < I0) (heps : 0 < eps) :
     ∃ V4_crit : ℝ, 0 < V4_crit ∧ ∀ V4, V4_crit < V4 → cramerRaoVarianceBound V4 I0 < eps := by
   use (1 / (eps * I0))
@@ -180,13 +196,21 @@ theorem variance_bound_arbitrary_precision (I0 eps : ℝ) (hI : 0 < I0) (heps : 
            _ = eps * (V4 * I0) := by ring
     exact (div_lt_iff₀ h_denom_pos).mpr h_rearr
 
-/-- Covariance ellipse area bound for the 2-parameter nuclear invariant bundle `θ = (λ, Q_0)`:
-    `Area ∝ 1 / (V_4² * det(I_0))`. -/
+/-- Reciprocal determinant-scale expression for two parameters:
+    `1 / (V_4² * det(I_0))`.
+    For positive exposure and a positive definite information model `I(V_4) = V_4 I_0`,
+    this is the determinant of inverse information. If covariance is additionally
+    identified with that inverse, fixed-radius ellipse area is proportional to the
+    square root of this expression. No covariance identification or ellipse-area
+    theorem is asserted by this definition; its public name is retained. -/
 noncomputable def nuclearMultipoleAreaBound (V4 det_I0 : ℝ) : ℝ :=
   1 / (V4 ^ 2 * det_I0)
 
-/-- **Theorem (Holographic Quadric Area Scaling)**:
-    The uncertainty area in the nuclear multipole plane contracts as `O(V_4⁻²)`. -/
+/-- **Theorem (Reciprocal Determinant Factorization)**:
+    The defined expression factors as `(1 / V_4²) * (1 / det(I_0))`.
+    For fixed positive `det(I_0)` and positive exposure, this is determinant-scale
+    `V_4⁻²` behavior; the corresponding inverse-information ellipse-area scale would
+    be `V_4⁻¹` under the additional covariance interpretation. -/
 theorem nuclear_multipole_area_scaling (V4 det_I0 : ℝ) :
     nuclearMultipoleAreaBound V4 det_I0 = (1 / V4 ^ 2) * (1 / det_I0) := by
   dsimp [nuclearMultipoleAreaBound]

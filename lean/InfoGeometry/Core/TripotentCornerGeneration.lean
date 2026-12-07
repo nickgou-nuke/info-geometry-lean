@@ -33,6 +33,7 @@ def anticommutatorSpan (U : Submodule ℝ A) : Submodule ℝ A :=
 def middleCornerSpan (p q r : A) : Submodule ℝ A :=
   Submodule.span ℝ {Z : A | ∃ X Y : A, Z = p * X * q * Y * r}
 
+omit [Algebra ℝ A] in
 private theorem mul_eq_middle_of_two_corner
     {p q r X Y : A} (hqq : q * q = q) (hqp : q * p = 0)
     (hrp : r * p = 0) (hrq : r * q = 0)
@@ -48,6 +49,7 @@ private theorem mul_eq_middle_of_two_corner
     _ = p * X * q * Y * r := by simp only [hqq, hqp, hrp, hrq,
       mul_zero, zero_mul, add_zero, zero_add]
 
+omit [Algebra ℝ A] in
 private theorem adjacent_corner_anticommutator
     {p q r : A} (hqq : q * q = q) (hrp : r * p = 0) (X Y : A) :
     (p * X * q) * (q * Y * r) + (q * Y * r) * (p * X * q) =

@@ -20,6 +20,8 @@ An actual real linear isometry `J` with square `-1` determines a skew form
 `⟪J u,v⟫`. The block `[[C,-K],[K,C]]` is the native real Gram matrix of the
 vectors `(v_a,J v_a)`. Its positivity and the two-vector uncertainty bound
 follow from native Gram positivity and finite Bessel, respectively.
+For a unit reference vector, an explicit phase-plane residual computes the
+deficit in that bound and characterizes saturation by native span membership.
 
 For actual symmetric real linear operators commuting with `J`, the phase
 entry of the fluctuation Gram matrix equals minus one half of the phase-twisted
@@ -146,6 +148,61 @@ theorem inner_sq_add_phase_inner_sq_le (u v : H) :
     field_simp [pow_two, hNormNe]
   rw [hLhs] at hScaled
   exact hScaled
+
+include hJ in
+/-- The two real phase quadratures exhaust exactly the component in the
+orthogonal plane spanned by the unit vector and its phase partner. -/
+theorem phase_projection_residual_norm_sq (u v : H) (hu : ‖u‖ = 1) :
+    ‖v - (⟪u, v⟫_ℝ • u + ⟪J u, v⟫_ℝ • J u)‖ ^ 2 =
+      ‖v‖ ^ 2 - ⟪u, v⟫_ℝ ^ 2 - ⟪J u, v⟫_ℝ ^ 2 := by
+  have huu : ⟪u, u⟫_ℝ = 1 := by
+    rw [real_inner_self_eq_norm_sq, hu]
+    norm_num
+  rw [← real_inner_self_eq_norm_sq
+    (v - (⟪u, v⟫_ℝ • u + ⟪J u, v⟫_ℝ • J u))]
+  simp only [inner_sub_left, inner_sub_right, inner_add_left, inner_add_right,
+    real_inner_smul_left, real_inner_smul_right, J.inner_map_map,
+    inner_self_phase J hJ, inner_phase_self J hJ, huu,
+    real_inner_comm v u, real_inner_comm v (J u), real_inner_self_eq_norm_sq v]
+  ring
+
+include hJ in
+/-- Equality in the two-quadrature bound holds exactly when the explicit
+orthogonal phase-plane projection recovers the second vector. -/
+theorem phase_overlap_eq_norm_sq_iff_projection (u v : H) (hu : ‖u‖ = 1) :
+    ⟪u, v⟫_ℝ ^ 2 + ⟪J u, v⟫_ℝ ^ 2 = ‖v‖ ^ 2 ↔
+      v = ⟪u, v⟫_ℝ • u + ⟪J u, v⟫_ℝ • J u := by
+  have hres := phase_projection_residual_norm_sq J hJ u v hu
+  constructor
+  · intro h
+    have hn : ‖v - (⟪u, v⟫_ℝ • u + ⟪J u, v⟫_ℝ • J u)‖ ^ 2 = 0 := by
+      linarith
+    exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hn))
+  · intro h
+    have hz : v - (⟪u, v⟫_ℝ • u + ⟪J u, v⟫_ℝ • J u) = 0 :=
+      sub_eq_zero.mpr h
+    simp only [hz, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)] at hres
+    linarith
+
+include hJ in
+/-- The saturation condition is membership in the native real span of the
+reference vector and its phase partner. This span need not be all of `H`. -/
+theorem phase_overlap_eq_norm_sq_iff_mem_span (u v : H) (hu : ‖u‖ = 1) :
+    ⟪u, v⟫_ℝ ^ 2 + ⟪J u, v⟫_ℝ ^ 2 = ‖v‖ ^ 2 ↔
+      v ∈ Submodule.span ℝ ({u, J u} : Set H) := by
+  rw [phase_overlap_eq_norm_sq_iff_projection J hJ u v hu,
+    Submodule.mem_span_pair]
+  constructor
+  · intro h
+    exact ⟨⟪u, v⟫_ℝ, ⟪J u, v⟫_ℝ, h.symm⟩
+  · rintro ⟨a, b, rfl⟩
+    have huu : ⟪u, u⟫_ℝ = 1 := by
+      rw [real_inner_self_eq_norm_sq, hu]
+      norm_num
+    simp only [inner_add_right, real_inner_smul_right, J.inner_map_map,
+      inner_self_phase J hJ, inner_phase_self J hJ, huu,
+      mul_one, mul_zero, add_zero, zero_add]
+
 
 /-- The fluctuation vector in the unit-state convention; it is centered when
 `⟪ψ,ψ⟫ = 1`. -/

@@ -22,6 +22,10 @@ native polynomial multiplication and differentiation.  For a nonempty
 coordinate set, the representation is infinite dimensional.  The number
 operator identities below are algebraic degree identities, not a claim about
 physical helicity, a Hilbert completion, or a Penrose transform.
+
+For two modes, real mixing gives an exact commutator with coefficient
+`r^2 + s^2`. On the kernel of an auxiliary annihilation operator, every
+power of the mixed annihilator reduces to a scaled source-mode power.
 -/
 
 noncomputable section
@@ -224,6 +228,60 @@ theorem annihilate_commute (i j : ι) :
   intro p
   have hp := Derivation.congr_fun hij p
   exact sub_eq_zero.mp (by simpa [Derivation.commutator_apply] using hp)
+
+/-- Mixing two distinct polynomial CCR modes multiplies the commutator by
+the squared Euclidean norm of the real mixing coefficients. -/
+theorem mixed_annihilate_create_commutator (i j : ι) (hij : i ≠ j) (r s : ℝ) :
+    (r • annihilate i + s • annihilate j) * (r • create i + s • create j) -
+        (r • create i + s • create j) * (r • annihilate i + s • annihilate j) =
+      (r ^ 2 + s ^ 2) • (1 : Operator ι) := by
+  have hexpand :
+      (r • annihilate i + s • annihilate j) * (r • create i + s • create j) -
+          (r • create i + s • create j) * (r • annihilate i + s • annihilate j) =
+        (r * r) • (annihilate i * create i - create i * annihilate i) +
+        (r * s) • (annihilate i * create j - create j * annihilate i) +
+        (s * r) • (annihilate j * create i - create i * annihilate j) +
+        (s * s) • (annihilate j * create j - create j * annihilate j) := by
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_smul, smul_sub]
+    module
+  rw [hexpand]
+  simp only [annihilate_create_commutator, hij, Ne.symm hij, ↓reduceIte,
+    one_smul, zero_smul, smul_zero, add_zero, pow_two, add_smul]
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- On a state with a vacant second input mode, every power of the mixed
+annihilator agrees with the scaled corresponding power of the first mode. -/
+theorem mixed_annihilate_pow_apply_of_vacuum
+    (i j : ι) (r s : ℝ) (p : WavePolynomial ι)
+    (hvac : annihilate j p = 0) (k : ℕ) :
+    ((r • annihilate i + s • annihilate j) ^ k) p =
+      r ^ k • ((annihilate i) ^ k) p := by
+  let a : Operator ι := annihilate i
+  let b : Operator ι := annihilate j
+  have hab : Commute b a := annihilate_commute j i
+  have hvac' : b p = 0 := hvac
+  have hzero (n : ℕ) : b ((a ^ n) p) = 0 := by
+    calc
+      b ((a ^ n) p) = (a ^ n) (b p) :=
+        congrArg (fun T : Operator ι => T p) (hab.pow_right n).eq
+      _ = 0 := by rw [hvac']; exact map_zero _
+  change ((r • a + s • b) ^ k) p = r ^ k • ((a ^ k) p)
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      calc
+        ((r • a + s • b) ^ (k + 1)) p =
+            (r • a + s • b) (((r • a + s • b) ^ k) p) := by
+          rw [pow_succ']
+          rfl
+        _ = (r • a + s • b) (r ^ k • ((a ^ k) p)) := by rw [ih]
+        _ = (r ^ k * r) • a ((a ^ k) p) := by
+          rw [map_smul]
+          simp only [LinearMap.add_apply, LinearMap.smul_apply, hzero k,
+            smul_zero, add_zero, smul_smul]
+        _ = r ^ (k + 1) • ((a ^ (k + 1)) p) := by
+          rw [pow_succ r k, pow_succ' a k]
+          rfl
 
 /-- Each occupation operator is an actual composition of the polynomial operators. -/
 def number (i : ι) : Operator ι := create i * annihilate i

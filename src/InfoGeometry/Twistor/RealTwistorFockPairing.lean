@@ -14,6 +14,11 @@ The factorial pairing is constructed on the actual polynomial carrier.  It is
 positive definite, has unit vacuum norm, and makes polynomial creation and
 annihilation algebraic adjoints.  All sums are finite coefficient sums; this
 file asserts no Hilbert completion or self-adjointness of unbounded operators.
+
+Mixed-mode creation and annihilation remain adjoint. A vacant auxiliary mode
+gives exact scaling of normally ordered moments; the second-order correlation
+is invariant on states with positive transmitted mean. These are algebraic
+identities, without a detector dynamics or noise model.
 -/
 
 noncomputable section
@@ -210,5 +215,110 @@ theorem number_symmetric (i : ι) (p q : WavePolynomial ι) :
   change fockPairing (create i (annihilate i p)) q =
     fockPairing p (create i (annihilate i q))
   rw [create_annihilate_adjoint, annihilate_create_adjoint]
+
+/-- Arbitrary powers of mixed polynomial creation and annihilation remain
+adjoint for the actual positive algebraic Fock pairing. -/
+theorem mixed_create_pow_annihilate_pow_adjoint
+    (i j : ι) (r s : ℝ) (k : ℕ) (p q : WavePolynomial ι) :
+    fockPairing (((r • create i + s • create j) ^ k) p) q =
+      fockPairing p (((r • annihilate i + s • annihilate j) ^ k) q) := by
+  let C : Operator ι := r • create i + s • create j
+  let A : Operator ι := r • annihilate i + s • annihilate j
+  have hadj (x y : WavePolynomial ι) : fockPairing (C x) y = fockPairing x (A y) := by
+    simp only [C, A, LinearMap.add_apply, LinearMap.smul_apply,
+      fockPairing_add_left, fockPairing_add_right, fockPairing_smul_left,
+      fockPairing_smul_right, create_annihilate_adjoint]
+  change fockPairing ((C ^ k) p) q = fockPairing p ((A ^ k) q)
+  induction k generalizing p q with
+  | zero => simp
+  | succ k ih =>
+      calc
+        fockPairing ((C ^ (k + 1)) p) q = fockPairing (C ((C ^ k) p)) q := by
+          rw [pow_succ']
+          rfl
+        _ = fockPairing ((C ^ k) p) (A q) := hadj _ _
+        _ = fockPairing p ((A ^ k) (A q)) := ih _ _
+        _ = fockPairing p ((A ^ (k + 1)) q) := by
+          rw [pow_succ]
+          rfl
+
+/-- The twice-annihilated Fock norm is the unnormalized second factorial moment of the
+actual polynomial occupation operator: `N² - N = C² A²` follows from the
+CCR, and creation/annihilation adjointness evaluates its expectation. -/
+theorem number_second_factorial_fockPairing (i : ι) (p : WavePolynomial ι) :
+    fockPairing p (((number i) ^ 2 - number i) p) =
+      fockPairing (((annihilate i) ^ 2) p) (((annihilate i) ^ 2) p) := by
+  have hca : annihilate i * create i = 1 + create i * annihilate i := by
+    have h := annihilate_create_commutator i i
+    simp only [↓reduceIte, one_smul] at h
+    exact (sub_eq_iff_eq_add).mp h
+  have hdefect : (number i) ^ 2 - number i =
+      (create i) ^ 2 * (annihilate i) ^ 2 := by
+    dsimp only [number]
+    calc
+      (create i * annihilate i) ^ 2 - create i * annihilate i =
+          create i * (annihilate i * create i) * annihilate i -
+            create i * annihilate i := by noncomm_ring
+      _ = create i * (1 + create i * annihilate i) * annihilate i -
+            create i * annihilate i := by rw [hca]
+      _ = (create i) ^ 2 * (annihilate i) ^ 2 := by noncomm_ring
+  rw [hdefect]
+  simp only [pow_two, Module.End.mul_apply]
+  rw [← annihilate_create_adjoint, ← annihilate_create_adjoint]
+
+omit [DecidableEq ι] in
+/-- Every annihilation-power norm scales by the corresponding power
+of the intensity coefficient when the auxiliary mode is in its vacuum. -/
+theorem mixed_annihilate_pow_fockPairing_of_vacuum
+    (i j : ι) (r s : ℝ) (p : WavePolynomial ι)
+    (hvac : annihilate j p = 0) (k : ℕ) :
+    fockPairing (((r • annihilate i + s • annihilate j) ^ k) p)
+        (((r • annihilate i + s • annihilate j) ^ k) p) =
+      (r ^ 2) ^ k * fockPairing (((annihilate i) ^ k) p)
+        (((annihilate i) ^ k) p) := by
+  simp only [mixed_annihilate_pow_apply_of_vacuum i j r s p hvac k,
+    fockPairing_smul_left, fockPairing_smul_right]
+  simp only [pow_two, mul_pow]
+  ring
+
+/-- The scaling law is an unnormalized expectation identity for an actual normally
+ordered noncommutative operator, not an assumed scalar scaling rule. -/
+theorem mixed_normalOrdered_fockPairing_of_vacuum
+    (i j : ι) (r s : ℝ) (p : WavePolynomial ι)
+    (hvac : annihilate j p = 0) (k : ℕ) :
+    fockPairing p
+        ((((r • create i + s • create j) ^ k) *
+          ((r • annihilate i + s • annihilate j) ^ k)) p) =
+      (r ^ 2) ^ k * fockPairing (((annihilate i) ^ k) p)
+        (((annihilate i) ^ k) p) := by
+  rw [Module.End.mul_apply, fockPairing_symmetric,
+    mixed_create_pow_annihilate_pow_adjoint]
+  exact mixed_annihilate_pow_fockPairing_of_vacuum i j r s p hvac k
+
+omit [DecidableEq ι] in
+/-- The normalized second-order correlation is invariant under mixing with
+a vacant input mode, when the transmitted signal and its mean are nonzero.
+The extra factor `fockPairing p p` permits states with arbitrary normalization. -/
+theorem mixed_annihilate_second_correlation_of_vacuum
+    (i j : ι) (r s : ℝ) (p : WavePolynomial ι)
+    (hvac : annihilate j p = 0) (hr : r ≠ 0)
+    (hsignal : annihilate i p ≠ 0) :
+    0 < fockPairing ((r • annihilate i + s • annihilate j) p)
+        ((r • annihilate i + s • annihilate j) p) ∧
+    (fockPairing (((r • annihilate i + s • annihilate j) ^ 2) p)
+        (((r • annihilate i + s • annihilate j) ^ 2) p) * fockPairing p p) /
+        (fockPairing ((r • annihilate i + s • annihilate j) p)
+          ((r • annihilate i + s • annihilate j) p)) ^ 2 =
+      (fockPairing (((annihilate i) ^ 2) p) (((annihilate i) ^ 2) p) *
+        fockPairing p p) / (fockPairing (annihilate i p) (annihilate i p)) ^ 2 := by
+  have hfirst := mixed_annihilate_pow_fockPairing_of_vacuum i j r s p hvac 1
+  simp only [pow_one] at hfirst
+  have hmean := fockPairing_self_pos hsignal
+  constructor
+  · rw [hfirst]
+    exact mul_pos (sq_pos_of_ne_zero hr) hmean
+  · rw [mixed_annihilate_pow_fockPairing_of_vacuum i j r s p hvac 2, hfirst]
+    have hmean_ne := ne_of_gt hmean
+    field_simp [hr, hmean_ne] <;> ring
 
 end InfoGeometry.Twistor.RealPolynomialCCR

@@ -1,11 +1,24 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- SPDX-License-Identifier: Apache-2.0 -/
+
 import Omega.GU.CongruenceM6IdempotentsFour
+
+set_option autoImplicit false
 
 namespace Omega.GU
 
-/-- Paper-facing registration wrapper for the four idempotents of `ZMod 21`.
-    prop:congruence-m6-idempotents-four -/
-theorem paper_congruence_m6_idempotents_four_registered_seeds :
-    Omega.GU.CongruenceM6IdempotentsFour.idem21.card = 4 :=
-  Omega.GU.CongruenceM6IdempotentsFour.paper_congruence_m6_idempotents_four_seeds
+def nontrivialIdempotentsZMod21 : Finset (ZMod 21) :=
+  Finset.univ.filter (fun e => e * e = e ∧ e ≠ 0 ∧ e ≠ 1)
+
+/-- Exact classification of nontrivial idempotents modulo 21, complementing
+the full four-element classification in the arithmetic owner. -/
+theorem nontrivialIdempotentsZMod21_eq_seven_and_fifteen :
+    nontrivialIdempotentsZMod21 = ({7, 15} : Finset (ZMod 21)) := by
+  decide
 
 end Omega.GU

@@ -1,45 +1,37 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- SPDX-License-Identifier: Apache-2.0 -/
+
 import Omega.GU.CongruenceM6IdempotentsFourRegistered
 import Omega.GU.Window6LowrankNeedsObservableCompression
+
+set_option autoImplicit false
 
 namespace Omega.GU
 
 open Submodule
 
-/-- Concrete window-6 rational observable-compression data. The ambient observable envelope is a
-`ℚ`-submodule, and the existing low-rank rigidity theorem forces it to be top. -/
-structure TerminalWindow6RationalObservableCompressionData where
-  V : Type*
-  instAddCommGroup : AddCommGroup V
-  instModule : Module ℚ V
-  bracket : V → V → V
-  generators : Submodule ℚ V
-  ambient : Submodule ℚ V
-  generators_le_ambient : generators ≤ ambient
-  ambient_bracketClosed : BracketClosed bracket ambient
-  lieClosure_top :
-    ∀ lieClosure : Submodule ℚ V,
+/-- The finite arithmetic classification and the conditional observable-envelope conclusion.
+The carrier, bracket, generators, and closure hypotheses are explicit theorem parameters. -/
+theorem paper_terminal_window6_rational_observable_compression_triviality
+    {V : Type*} [AddCommGroup V] [Module ℚ V]
+    (bracket : V → V → V) (generators ambient : Submodule ℚ V)
+    (generators_le_ambient : generators ≤ ambient)
+    (ambient_bracketClosed : BracketClosed bracket ambient)
+    (lieClosure_top : ∀ lieClosure : Submodule ℚ V,
       generators ≤ lieClosure → BracketClosed bracket lieClosure →
         (∀ W : Submodule ℚ V,
           generators ≤ W → BracketClosed bracket W → lieClosure ≤ W) →
-          lieClosure = ⊤
-
-namespace TerminalWindow6RationalObservableCompressionData
-
-/-- Window 6 has exactly four rational idempotents, and any low-rank observable compression
-compatible with the bracket closure is forced to be trivial. -/
-def observableCompressionTriviality (D : TerminalWindow6RationalObservableCompressionData) : Prop :=
-  Omega.GU.CongruenceM6IdempotentsFour.idem21.card = 4 ∧ D.ambient = ⊤
-
-end TerminalWindow6RationalObservableCompressionData
-
-open TerminalWindow6RationalObservableCompressionData
-
-theorem paper_terminal_window6_rational_observable_compression_triviality
-    (D : TerminalWindow6RationalObservableCompressionData) : D.observableCompressionTriviality := by
-  letI := D.instAddCommGroup
-  letI := D.instModule
-  refine ⟨paper_congruence_m6_idempotents_four_registered_seeds, ?_⟩
-  exact paper_window6_lowrank_needs_observable_compression D.bracket D.generators D.ambient
-    D.generators_le_ambient D.ambient_bracketClosed D.lieClosure_top
+            lieClosure = ⊤) :
+    Omega.GU.CongruenceM6IdempotentsFour.idem21.card = 4 ∧
+      nontrivialIdempotentsZMod21 = ({7, 15} : Finset (ZMod 21)) ∧ ambient = ⊤ := by
+  refine ⟨Omega.GU.CongruenceM6IdempotentsFour.paper_congruence_m6_idempotents_four.1,
+    nontrivialIdempotentsZMod21_eq_seven_and_fifteen, ?_⟩
+  exact paper_window6_lowrank_needs_observable_compression bracket generators ambient
+    generators_le_ambient ambient_bracketClosed lieClosure_top
 
 end Omega.GU

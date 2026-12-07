@@ -1,7 +1,24 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- SPDX-License-Identifier: Apache-2.0 -/
+
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 import Omega.Folding.BinFold
 import Omega.Folding.FiberArithmetic
+
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- SPDX-License-Identifier: Apache-2.0 -/
+
 import Omega.GU.CongruenceM6IdempotentsFour
 
 namespace Omega.Zeta
@@ -19,7 +36,7 @@ theorem paper_xi_window6_resolution_arithmetic_split_separation :
     Omega.cBinFiberHist 6 4 = 9 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [ZMod.card]
-  · exact Omega.GU.CongruenceM6IdempotentsFour.paper_congruence_m6_idempotents_four
+  · exact Omega.GU.CongruenceM6IdempotentsFour.paper_congruence_m6_idempotents_four.1
   · decide
   · exact X.card_X_six
   · exact Omega.cBinFiberHist_6_2

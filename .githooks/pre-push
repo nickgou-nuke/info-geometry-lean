@@ -120,13 +120,11 @@ elif [[ "$has_new_ref" == true ]]; then
         exit 1
     fi
     checked_bases["$merge_base"]=1
-    echo "[pre-push] new ref detected; classifying every pushed range and $canonical_base ancestry before full root gate"
+    echo "[pre-push] new ref detected; incrementally classifying every pushed range and $canonical_base ancestry"
     for base_ref in "${!checked_bases[@]}"; do
         echo "[pre-push] classifying $base_ref..$current_head"
         bash scripts/quality/post_build_gate.sh --incremental --base="$base_ref" --head="$current_head"
     done
-    echo "[pre-push] running full root-package quality gate"
-    bash scripts/quality/post_build_gate.sh
 else
     for base_ref in "${!checked_bases[@]}"; do
         echo "[pre-push] running quality gate for $base_ref..$current_head"

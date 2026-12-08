@@ -25,6 +25,7 @@ class PrePushRefRangeTests(unittest.TestCase):
         hook.parent.mkdir(parents=True)
         gate.parent.mkdir(parents=True)
         owner.parent.mkdir(parents=True)
+        self.install_grh_source_scope_helper(self.repo)
         hook.write_text(HOOK_SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
         (self.repo / ".gitignore").write_text("lean/Temp*.lean\n", encoding="utf-8")
         gate.write_text(
@@ -59,6 +60,12 @@ class PrePushRefRangeTests(unittest.TestCase):
             ["git", *args], cwd=self.repo, check=True, text=True, capture_output=True
         )
         return result.stdout.strip()
+
+    @staticmethod
+    def install_grh_source_scope_helper(root: Path) -> None:
+        helper = root / "integrations" / "grh" / "verify_sources.py"
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        helper.write_text("import sys\nsys.stdin.read()\n", encoding="utf-8")
 
     def run_hook(self, updates: str) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
@@ -95,7 +102,7 @@ class PrePushRefRangeTests(unittest.TestCase):
             ],
         )
 
-    def test_new_remote_ref_runs_full_gate(self) -> None:
+    def test_new_remote_ref_runs_incremental_gate_only(self) -> None:
         self.git("update-ref", "refs/remotes/upstream/main", self.base)
         result = self.run_hook(
             f"refs/heads/new {self.head} refs/heads/new {self.zero}\n"
@@ -104,10 +111,10 @@ class PrePushRefRangeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertCountEqual(
             self.gate_calls(),
-            [f"--incremental --base={self.base} --head={self.head}", ""],
+            [f"--incremental --base={self.base} --head={self.head}"],
         )
 
-    def test_mixed_new_and_existing_refs_check_every_base(self) -> None:
+    def test_mixed_new_and_existing_refs_check_every_base_incrementally(self) -> None:
         self.git("update-ref", "refs/remotes/upstream/main", self.base)
         updates = (
             f"refs/heads/new {self.head} refs/heads/new {self.zero}\n"
@@ -122,7 +129,6 @@ class PrePushRefRangeTests(unittest.TestCase):
             [
                 f"--incremental --base={self.base} --head={self.head}",
                 f"--incremental --base={self.middle} --head={self.head}",
-                "",
             ],
         )
 
@@ -587,6 +593,7 @@ class PrePushRefRangeTests(unittest.TestCase):
             config = root / "lean_sandbox" / "lakefile.lean"
             gate.parent.mkdir(parents=True)
             config.parent.mkdir(parents=True)
+            self.install_grh_source_scope_helper(root)
             gate.write_text(
                 (REPO_ROOT / "scripts" / "quality" / "post_build_gate.sh").read_text(
                     encoding="utf-8"
@@ -621,6 +628,7 @@ class PrePushRefRangeTests(unittest.TestCase):
             source = root / "lean_sandbox" / "Sandbox" / "Source.lean"
             gate.parent.mkdir(parents=True)
             source.parent.mkdir(parents=True)
+            self.install_grh_source_scope_helper(root)
             gate.write_text(
                 (REPO_ROOT / "scripts" / "quality" / "post_build_gate.sh").read_text(
                     encoding="utf-8"

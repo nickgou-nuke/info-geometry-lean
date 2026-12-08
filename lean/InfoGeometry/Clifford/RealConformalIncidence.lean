@@ -50,13 +50,14 @@ def blockAction (a : Cl24) : Carrier →ₗ[ℝ] Carrier where
     (matrixEquiv a 1 1 * z.1 + matrixEquiv a 1 0 * z.2,
      matrixEquiv a 0 1 * z.1 + matrixEquiv a 0 0 * z.2)
   map_add' z w := by
-    apply Prod.ext <;> simp [mul_add] <;> noncomm_ring
+    apply Prod.ext <;> simp [mul_add] <;> abel
   map_smul' c z := by
-    apply Prod.ext <;> simp [mul_smul_comm, smul_add]
+    apply Prod.ext <;> simp [smul_add]
 
 theorem blockAction_one : blockAction 1 = LinearMap.id := by
-  ext z
-  simp [blockAction]
+  apply LinearMap.ext
+  intro z
+  apply Prod.ext <;> simp [blockAction]
 
 /-- Multiplication of actual Clifford elements acts by composition. -/
 theorem blockAction_mul (a b : Cl24) :
@@ -93,6 +94,34 @@ theorem pointAction_eq_zero_iff (x : V14) (z : Carrier) :
     · change ι14 x * z.2 - z.1 = 0
       rw [h, sub_self]
 
+/-- The null Clifford representative acts by a square-zero endomorphism. -/
+theorem pointAction_comp_self (x : V14) :
+    (pointAction x).comp (pointAction x) = 0 := by
+  change (blockAction (pointVector x)).comp (blockAction (pointVector x)) = 0
+  rw [← blockAction_mul, pointVector_sq]
+  apply LinearMap.ext
+  intro z
+  apply Prod.ext <;> simp [blockAction]
+
+/-- The square-zero point action is exact on the doubled regular module. -/
+theorem pointAction_range_eq_ker (x : V14) :
+    LinearMap.range (pointAction x) = LinearMap.ker (pointAction x) := by
+  apply le_antisymm
+  · intro z hz
+    obtain ⟨w, rfl⟩ := LinearMap.mem_range.mp hz
+    rw [LinearMap.mem_ker]
+    exact LinearMap.congr_fun (pointAction_comp_self x) w
+  · intro z hz
+    have h : z.1 = ι14 x * z.2 :=
+      (pointAction_eq_zero_iff x z).mp (LinearMap.mem_ker.mp hz)
+    refine LinearMap.mem_range.mpr ⟨(-z.2, 0), ?_⟩
+    rw [pointAction_apply]
+    apply Prod.ext
+    · change algebraMap ℝ Cl14 (Q14 x) * 0 - ι14 x * (-z.2) = z.1
+      simpa only [mul_zero, mul_neg, zero_sub, neg_neg] using h.symm
+    · change ι14 x * 0 - -z.2 = z.2
+      simp only [mul_zero, sub_neg_eq_add, zero_add]
+
 /-- The conformal Clifford kernel is the repository's native real incidence submodule. -/
 theorem pointAction_ker_eq_incidenceSpace (x : V14) :
     LinearMap.ker (pointAction x) = incidenceSpace (solder x) := by
@@ -101,7 +130,7 @@ theorem pointAction_ker_eq_incidenceSpace (x : V14) :
     solder_apply]
 
 theorem carrier_finrank : Module.finrank ℝ Carrier = 32 := by
-  rw [Module.finrank_prod, HestenesEvenPauliEquiv.cliffordAlgebra14_finrank] <;> norm_num
+  rw [Module.finrank_prod, HestenesEvenPauliEquiv.cliffordAlgebra14_finrank]
 
 /-- The kernel dimension refers to the regular module, not a minimal ideal. -/
 theorem pointAction_ker_finrank (x : V14) :
@@ -134,7 +163,7 @@ theorem exists_nonzero_solder_kernel_iff (v : V14) :
       calc
         (Q14 v) • π = algebraMap ℝ Cl14 (Q14 v) * π := Algebra.smul_def _ _
         _ = (ι14 v * ι14 v) * π := by rw [CliffordAlgebra.ι_sq_scalar]
-        _ = ι14 v * (solder v π) := by simp [solder, mul_assoc]
+        _ = ι14 v * (solder v π) := mul_assoc _ _ _
         _ = 0 := by rw [h, mul_zero]
     exact (smul_eq_zero.mp hs).resolve_right hπ
   · intro hv

@@ -911,6 +911,9 @@ lean_lib GRR where
 lean_lib OAI where
   srcDir := "../external_refs/openai-math/lean"
   roots := #[
+    `OAI.LinearAlgebra.SpectralBooks.CutSpectrum,
+    `OAI.LinearAlgebra.SpectralBooks.RawLogPrice,
+    `OAI.LinearAlgebra.SpectralBooks.TriangleWidth,
     `OAI.GroupTheory.BooneHigman.Main,
     `OAI.GroupTheory.BooneHigman.TwistedSimplicity,
     `OAI.GroupTheory.FiniteType.TwistedBrinSeparated,
@@ -918,6 +921,34 @@ lean_lib OAI where
     `OAI.GroupTheory.SimpleAmenable.Main
   ]
   globs := #[
+    .one `OAI.LinearAlgebra.SpectralBooks.Crossing,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteFlattening,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef,
+    .one `OAI.LinearAlgebra.SpectralBooks.BlockDiagRank,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations,
+    .one `OAI.LinearAlgebra.SpectralBooks.KroneckerRank,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib,
+    .one `OAI.LinearAlgebra.SpectralBooks.TensorSemiring,
+    .one `OAI.LinearAlgebra.SpectralBooks.Spectrum,
+    .one `OAI.LinearAlgebra.SpectralBooks.CutSpectrum,
+    .one `OAI.LinearAlgebra.SpectralBooks.Doubling,
+    .one `OAI.LinearAlgebra.SpectralBooks.StrictComparison,
+    .one `OAI.LinearAlgebra.SpectralBooks.PriceSelection,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteSpectrum,
+    .one `OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero,
+    .one `OAI.LinearAlgebra.SpectralBooks.RawLogPrice,
+    .one `OAI.LinearAlgebra.SpectralBooks.Width,
+    .one `OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute,
+    .one `OAI.LinearAlgebra.SpectralBooks.TriangleWidth,
     .submodules `OAI.Analysis.Cuntz,
     .submodules `OAI.Analysis.Quasitrace,
     .submodules `OAI.Algebra.OrderedStates,
@@ -928,12 +959,12 @@ lean_lib OAI where
     .submodules `OAI.Computability,
     .submodules `OAI.Combinatorics.PerfectMatching,
     .submodules `OAI.GroupTheory.SimpleAmenable,
-    `OAI.GroupTheory.SimpleAmenable.Arithmetic.PolygonArithmetic,
-    `OAI.GroupTheory.SimpleAmenable.Configurations.TrackPoint,
-    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.PolygonAction,
-    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.TupleChartDomain,
-    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.Supported,
-    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.ShiftedSlots
+    Glob.one `OAI.GroupTheory.SimpleAmenable.Arithmetic.PolygonArithmetic,
+    Glob.one `OAI.GroupTheory.SimpleAmenable.Configurations.TrackPoint,
+    Glob.one `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.PolygonAction,
+    Glob.one `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.TupleChartDomain,
+    Glob.one `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.Supported,
+    Glob.one `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.ShiftedSlots
   ]
 
 -- The external Coxeter reference is compiled against the same root Mathlib

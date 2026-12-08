@@ -130,3 +130,6 @@
 [submodule "external_refs/riemann-masullo"]
 	path = external_refs/riemann-masullo
 	url = https://github.com/mccorvie/riemann-masullo
+[submodule "external_refs/openai-math"]
+	path = external_refs/openai-math
+	url = https://github.com/openai/math.git

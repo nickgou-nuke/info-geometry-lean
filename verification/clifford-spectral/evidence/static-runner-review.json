@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "Independent bounded source review of a task-specific static QA runner; no execution or mathematical-owner edits",
+  "reviewer": "/root/conformal_owner_reuse",
+  "runner": "/workspace/scratch/02ef46b52a97/candidates/clifford-spectral/run_static_qa.py",
+  "runner_sha256": "8e7405601a83d9f265d7682ae77098ade485712753d88af8e5b29748b5ea2253",
+  "reviewer_statement": "Bounded source review PASS for run_static_qa.py SHA256 8e7405601a83d9f265d7682ae77098ade485712753d88af8e5b29748b5ea2253. The semantic-vacuity policy JSON is now included in the initial and final control hashes. Native/source/index provenance checks, command flags, serial lock scope, static-versus-kernel labeling, and fail-on-nonzero/finding logic are coherent for this task-specific runner. No execution/tests/owner edits by this reviewer."
+}

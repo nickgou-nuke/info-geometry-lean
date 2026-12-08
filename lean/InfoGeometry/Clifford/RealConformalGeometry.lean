@@ -48,11 +48,13 @@ def quaternionMatrixEquiv :
 
 theorem cl24_finrank : Module.finrank ℝ Cl24 = 64 := by
   rw [matrixEquiv.toLinearEquiv.finrank_eq, Module.finrank_matrix,
-    HestenesEvenPauliEquiv.cliffordAlgebra14_finrank] <;> norm_num
+    HestenesEvenPauliEquiv.cliffordAlgebra14_finrank]
+  norm_num
 
 theorem Q14_coordinates (x : V14) :
     Q14 x = x 0 ^ 2 - x 1 ^ 2 - x 2 ^ 2 - x 3 ^ 2 := by
-  simp [Q14_apply, qCoeff, Fin.sum_univ_succ] <;> ring
+  simp [Q14_apply, qCoeff, Fin.sum_univ_succ]
+  ring
 
 @[simp] theorem Q24_apply (X : V24) :
     Q24 X = X.1.1 ^ 2 - X.1.2 ^ 2 + Q14 X.2 := by
@@ -114,16 +116,35 @@ theorem conformalPoint_eq_of_normalized_null (X : V24)
 theorem polar_conformalPoint (x y : V14) :
     QuadraticMap.polar Q24 (conformalPoint x) (conformalPoint y) =
       -Q14 (x - y) := by
-  simp [QuadraticMap.polar, Q24_apply, conformalPoint, Q14_coordinates] <;> ring
+  simp only [QuadraticMap.polar, conformalPoint_isNull, sub_zero]
+  rw [Q24_apply]
+  change ((Q14 x - 1) / 2 + (Q14 y - 1) / 2) ^ 2 -
+      ((Q14 x + 1) / 2 + (Q14 y + 1) / 2) ^ 2 + Q14 (x + y) =
+        -Q14 (x - y)
+  simp only [Q14_coordinates, Pi.add_apply, Pi.sub_apply]
+  ring
 
 /-- The precise quadratic defect when interpolating two affine events. -/
 theorem conformalPoint_affine_defect (x y : V14) (t : ℝ) :
     conformalPoint ((1 - t) • x + t • y) =
       (1 - t) • conformalPoint x + t • conformalPoint y -
         (t * (1 - t) * Q14 (x - y) / 2) • infinity := by
+  have hq : Q14 ((1 - t) • x + t • y) =
+      (1 - t) * Q14 x + t * Q14 y - t * (1 - t) * Q14 (x - y) := by
+    simp only [Q14_coordinates, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    ring
   apply Prod.ext
-  · apply Prod.ext <;>
-      simp [conformalPoint, infinity, Q14_coordinates] <;> ring
+  · apply Prod.ext
+    · change (Q14 ((1 - t) • x + t • y) - 1) / 2 =
+        (1 - t) * ((Q14 x - 1) / 2) + t * ((Q14 y - 1) / 2) -
+          (t * (1 - t) * Q14 (x - y) / 2) * 1
+      rw [hq]
+      ring
+    · change (Q14 ((1 - t) • x + t • y) + 1) / 2 =
+        (1 - t) * ((Q14 x + 1) / 2) + t * ((Q14 y + 1) / 2) -
+          (t * (1 - t) * Q14 (x - y) / 2) * 1
+      rw [hq]
+      ring
   · simp [conformalPoint, infinity]
 
 /-- Null separation makes affine interpolation linear in conformal coordinates. -/
@@ -138,7 +159,9 @@ theorem conformalPoint_affine_of_null (x y : V14) (t : ℝ)
 def pointVector (x : V14) : Cl24 := CliffordAlgebra.ι Q24 (conformalPoint x)
 
 @[simp] theorem pointVector_sq (x : V14) : pointVector x * pointVector x = 0 := by
-  simp [pointVector, CliffordAlgebra.ι_sq_scalar]
+  change CliffordAlgebra.ι Q24 (conformalPoint x) *
+    CliffordAlgebra.ι Q24 (conformalPoint x) = 0
+  rw [CliffordAlgebra.ι_sq_scalar, conformalPoint_isNull, map_zero]
 
 theorem pointVector_anticommutator (x y : V14) :
     pointVector x * pointVector y + pointVector y * pointVector x =
@@ -152,8 +175,10 @@ theorem matrixEquiv_iota (v : V24) :
       !![ι14 v.2, algebraMap ℝ Cl14 (v.1.1 - v.1.2);
          algebraMap ℝ Cl14 (v.1.1 + v.1.2), -ι14 v.2] := by
   rcases v with ⟨⟨p, m⟩, x⟩
-  simp only [matrixEquiv, splitCliffordEquivMatrix, AlgEquiv.trans_apply,
-    CliffordAlgebra.prodEquiv_apply, CliffordAlgebra.ofProd_ι_mk,
+  change untwistEquiv Q14
+    (CliffordAlgebra.prodEquiv Cl11Matrix.q11 Q14
+      (CliffordAlgebra.ι (Cl11Matrix.q11.prod Q14) ((p, m), x))) = _
+  simp only [CliffordAlgebra.prodEquiv_apply, CliffordAlgebra.ofProd_ι_mk,
     map_add, untwistEquiv_tmul, map_one, mul_one, one_mul]
   ext i j
   fin_cases i <;> fin_cases j <;>

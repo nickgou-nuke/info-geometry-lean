@@ -91,18 +91,25 @@ def main() -> None:
     parser.add_argument("--overlay", type=Path)
     parser.add_argument("--mathlib", type=Path)
     parser.add_argument("--lean", default="lean")
+    parser.add_argument("--threads", type=int, default=1,
+                        help="Lean worker threads per serial compiler invocation")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--target", action="append")
     parser.add_argument("--owner", action="append", help="Exact audit owner; repeat in audit order")
     parser.add_argument("--allow-empty-owner", action="append", default=[],
                         help="Explicit import-only owner; never inferred from its filename")
     parser.add_argument("--source-lane", choices=("lean", "src"), default="lean")
+    parser.add_argument("--external-source", action="append", default=[],
+                        metavar="NAMESPACE=SUBMODULE",
+                        help="Compile a namespace from a clean pinned submodule's lean/ directory")
     parser.add_argument("--audit-source", type=Path)
     parser.add_argument("--owner-warnings-as-errors", action="store_true")
     parser.add_argument("--audit", action="store_true")
     parser.add_argument("--incremental", action="store_true")
     parser.add_argument("--base-ref", help="Require unchanged dependency sources to match this Git ref")
     args = parser.parse_args()
+    if args.threads < 1:
+        parser.error("--threads must be positive")
     if args.audit_source and not args.audit:
         parser.error("--audit-source requires --audit")
     root = args.repo.resolve()
@@ -129,6 +136,37 @@ def main() -> None:
                                cwd=mathlib, text=True).strip():
         raise RuntimeError("Mathlib has tracked source changes")
     toolchain = (root / "lean-toolchain").read_text().strip()
+    external_sources: dict[str, Path] = {}
+    external_records: dict[str, dict] = {}
+    for specification in args.external_source:
+        namespace, separator, relative = specification.partition("=")
+        if (not separator or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", namespace)
+                or namespace in external_sources
+                or namespace in {"InfoGeometry", "InfoGeometryCore", "DAG", "Mathlib",
+                                  "Lean", "Std", "Init", "Batteries", "Aesop", "Qq"}):
+            parser.error("Invalid or conflicting --external-source")
+        checkout = (root / relative).resolve()
+        relative = checkout.relative_to(root).as_posix()
+        entry = subprocess.check_output(["git", "ls-files", "--stage", "--", relative],
+                                        cwd=root, text=True).strip().split()
+        if len(entry) != 4 or entry[0] != "160000" or entry[2] != "0":
+            raise RuntimeError("External source is not one pinned stage-zero gitlink: " + relative)
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                       cwd=checkout, text=True).strip()
+        if head != entry[1]:
+            raise RuntimeError("External source revision differs from gitlink: " + relative)
+        if subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--"],
+                                   cwd=checkout, text=True).strip():
+            raise RuntimeError("External source has tracked changes: " + relative)
+        if (checkout / "lean/lean-toolchain").read_text().strip() != toolchain:
+            raise RuntimeError("External source toolchain differs: " + relative)
+        upstream = json.loads((checkout / "lean/lake-manifest.json").read_text())
+        upstream_mathlib = next(p["rev"] for p in upstream["packages"] if p["name"] == "mathlib")
+        if upstream_mathlib != pin:
+            raise RuntimeError("External source Mathlib pin differs: " + relative)
+        external_sources[namespace] = checkout / "lean"
+        external_records[namespace] = {"path": relative, "revision": head,
+                                       "autoImplicit": False}
     package_pins = {}
     for package in json.loads((mathlib / "lake-manifest.json").read_text())["packages"]:
         if package.get("type") != "git":
@@ -145,6 +183,7 @@ def main() -> None:
     paths: dict[str, Path] = {}
     hashes: dict[str, str] = {}
     baseline_blobs: dict[str, str] = {}
+    external_blobs: dict[str, str] = {}
     order: list[str] = []
     active: set[str] = set()
 
@@ -160,12 +199,31 @@ def main() -> None:
             Path("lib", "InfoGeometryCore", *module.split(".")).with_suffix(".lean")
             if module.startswith("InfoGeometryCore.") else relative
         )
-        source = overlay / source_relative
-        if not source.is_file():
-            source = root / source_relative
+        external = external_sources.get(module.split(".")[0])
+        if external is not None:
+            source = external.joinpath(*module.split(".")).with_suffix(".lean")
+            source_relative = source.relative_to(root)
+        else:
+            source = overlay / source_relative
+            if not source.is_file():
+                source = root / source_relative
         data = source.read_bytes()
-        if args.base_ref and module not in OWNERS:
+        if external is not None:
+            if source.is_symlink() or not source.resolve().is_relative_to(external):
+                raise RuntimeError("External source is not an ordinary in-tree file: " + module)
+            checkout = external.parent
+            upstream_path = source.relative_to(checkout).as_posix()
+            entry = subprocess.check_output(["git", "ls-tree", "HEAD", "--", upstream_path],
+                                            cwd=checkout, text=True).strip().split()
+            actual_blob = subprocess.check_output(["git", "hash-object", "--stdin"],
+                                                  cwd=checkout, input=data).decode().strip()
+            if (len(entry) != 4 or entry[0] not in {"100644", "100755"}
+                    or entry[1] != "blob" or entry[2] != actual_blob):
+                raise RuntimeError("External module bytes differ from pinned source: " + module)
+            external_blobs[module] = actual_blob
+        if args.base_ref and module not in OWNERS and external is None:
             expected = subprocess.check_output(["git", "rev-parse", f"{args.base_ref}:{source_relative}"],
+                                               cwd=root, text=True).strip()
             actual_blob = subprocess.check_output(["git", "hash-object", "--stdin"],
                                                   cwd=root, input=data).decode().strip()
             if actual_blob != expected:
@@ -179,7 +237,8 @@ def main() -> None:
         active.add(module)
         for line in IMPORT.findall(data.decode()):
             for dep in line.split("--", 1)[0].split():
-                if dep.startswith(("InfoGeometry.", "InfoGeometryCore.", "DAG.")):
+                if (dep.startswith(("InfoGeometry.", "InfoGeometryCore.", "DAG."))
+                        or dep.split(".")[0] in external_sources):
                     stage(dep)
                 elif dep.split(".")[0] not in {"Mathlib", "Lean", "Std", "Init", "Batteries", "Aesop", "Qq"}:
                     raise RuntimeError(f"Unsupported import {dep}; no stub will be generated")
@@ -212,6 +271,8 @@ def main() -> None:
         "audited_owners": owners if args.audit else [], "audit_requested": args.audit,
         "owner_warnings_as_errors": args.owner_warnings_as_errors,
         "mathlib_package_pins": package_pins,
+        "external_sources": external_records, "compiler_threads": args.threads,
+        "external_source_blobs": external_blobs,
         "baseline_ref": args.base_ref, "baseline_git_blobs": baseline_blobs,
         "verification_tool_sha256": tool_hashes,
         "scope": "complete selected source closure, not a whole-repository build",
@@ -248,6 +309,17 @@ def main() -> None:
             raise RuntimeError(f"Compiler mismatch: {version}")
         print(version, flush=True)
         (work / "compiler-version.txt").write_text(version + "\n")
+        reuse_policy = {"compiler": version, "toolchain": toolchain,
+                        "mathlib": pin, "packages": package_pins,
+                        "source_lane": args.source_lane, "external_sources": external_records,
+                        "owner_warnings_as_errors": args.owner_warnings_as_errors,
+                        "warning_owners": owners if args.owner_warnings_as_errors else []}
+        policy_file = work / "checked-policy.json"
+        previous_policy = json.loads(policy_file.read_text()) if policy_file.exists() else None
+        if previous_policy != reuse_policy:
+            checked = {}
+            checked_file.write_text("{}\n")
+        policy_file.write_text(json.dumps(reuse_policy, indent=2) + "\n")
         changed = False
         for module in order:
             relative = Path(*module.split("."))
@@ -259,7 +331,9 @@ def main() -> None:
                 checked_now[module] = hashes[module]
                 continue
             out.parent.mkdir(parents=True, exist_ok=True)
-            command = [args.lean]
+            command = [args.lean, f"-j{args.threads}"]
+            if module.split(".")[0] in external_sources:
+                command += ["-DautoImplicit=false"]
             if args.owner_warnings_as_errors and module in owners:
                 command += ["-DwarningAsError=true"]
             command += ["--root=" + str(work / "lean"), "-o", str(out),
@@ -274,7 +348,7 @@ def main() -> None:
             checked_now[module] = hashes[module]
             checked_file.write_text(json.dumps(checked_now, indent=2) + "\n")
         if args.audit:
-            command = [args.lean]
+            command = [args.lean, f"-j{args.threads}"]
             if args.owner_warnings_as_errors:
                 command += ["-DwarningAsError=true"]
             command += ["--root=" + str(work / "lean"),
@@ -298,6 +372,18 @@ def main() -> None:
         for path, expected_hash in tool_hashes.items():
             if digest(Path(path)) != expected_hash:
                 raise RuntimeError("Verification tool changed during the run: " + path)
+        for record in external_records.values():
+            checkout = root / record["path"]
+            head = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                           cwd=checkout, text=True).strip()
+            entry = subprocess.check_output(["git", "ls-files", "--stage", "--", record["path"]],
+                                            cwd=root, text=True).strip().split()
+            if (head != record["revision"] or len(entry) != 4
+                    or entry[0] != "160000" or entry[1] != head or entry[2] != "0"):
+                raise RuntimeError("External source revision changed during validation")
+            if subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--"],
+                                       cwd=checkout, text=True).strip():
+                raise RuntimeError("External source changed during validation")
         (work / "result.json").write_text(json.dumps({"status": "PASS", **source_record}, indent=2) + "\n")
         print("PASS: exact selected source closure", flush=True)
     finally:

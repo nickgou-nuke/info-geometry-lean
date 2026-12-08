@@ -1,0 +1,10 @@
+/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair/lean/InfoGeometry/Spectral/ConformalCutPrice.lean:155:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  (LinearMap.toMatrix actionBasis actionBasis) (pointAction 0) *
+      (LinearMap.toMatrix actionBasis actionBasis) (pointAction (basisVec 0)) =
+    (LinearMap.toMatrix actionBasis actionBasis) (pointAction (basisVec 0)) *
+      (LinearMap.toMatrix actionBasis actionBasis) (pointAction 0)
+but is expected to have type
+  (LinearMap.toMatrix actionBasis actionBasis) (pointAction 0 ∘ₗ pointAction (basisVec 0)) =
+    (LinearMap.toMatrix actionBasis actionBasis) (pointAction (basisVec 0) ∘ₗ pointAction 0)

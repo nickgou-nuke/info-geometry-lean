@@ -122,14 +122,14 @@ def pseudoscalarHalfMinus : Cl24 := (1 / 2 : ℝ) • (1 - I6)
 theorem pseudoscalarHalfPlus_defect :
     pseudoscalarHalfPlus * pseudoscalarHalfPlus - pseudoscalarHalfPlus =
       (-1 / 2 : ℝ) • (1 : Cl24) := by
-  simpa [pseudoscalarHalfPlus] using
+  simpa only [pseudoscalarHalfPlus, neg_div] using
     Algebra.AntilinearSquare.half_average_defect_of_negative_square I6 I6_sq
 
 /-- The other sign has the same nonzero idempotence defect. -/
 theorem pseudoscalarHalfMinus_defect :
     pseudoscalarHalfMinus * pseudoscalarHalfMinus - pseudoscalarHalfMinus =
       (-1 / 2 : ℝ) • (1 : Cl24) := by
-  simpa [pseudoscalarHalfMinus, sub_eq_add_neg] using
+  simpa only [pseudoscalarHalfMinus, sub_eq_add_neg, neg_div] using
     Algebra.AntilinearSquare.half_average_defect_of_negative_square (-I6)
       (by simpa using I6_sq)
 
@@ -147,7 +147,7 @@ no commutation of the two algebra elements is assumed. -/
 def chirality : Cl24 →ₗ[ℝ] Cl24 where
   toFun ψ := I6 * ψ * J
   map_add' ψ φ := by simp [mul_add, add_mul]
-  map_smul' r ψ := by simp [mul_smul_comm, smul_mul_assoc]
+  map_smul' r ψ := by simp
 
 @[simp] theorem chirality_apply (ψ : Cl24) : chirality ψ = I6 * ψ * J := rfl
 

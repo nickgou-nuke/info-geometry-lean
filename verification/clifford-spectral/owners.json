@@ -1,0 +1,12 @@
+[
+  "InfoGeometry.Clifford.RealConformalGeometry",
+  "InfoGeometry.Clifford.RealConformalIncidence",
+  "InfoGeometry.Clifford.RealConformalChirality",
+  "InfoGeometry.Clifford.RealConformalWitt",
+  "InfoGeometry.Twistor.RealConformalPlucker",
+  "OAI.LinearAlgebra.SpectralBooks.CutSpectrum",
+  "OAI.LinearAlgebra.SpectralBooks.RawLogPrice",
+  "OAI.LinearAlgebra.SpectralBooks.TriangleWidth",
+  "InfoGeometry.Spectral.MatrixCutPrice",
+  "InfoGeometry.Spectral.ConformalCutPrice"
+]

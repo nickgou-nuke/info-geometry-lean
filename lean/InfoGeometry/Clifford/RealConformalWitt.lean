@@ -32,6 +32,7 @@ def E : Cl24 := ePlus * eMinus
 @[simp] theorem matrixEquiv_infinityVector :
     matrixEquiv infinityVector = !![0, 0; 2, 0] := by
   simp [infinityVector, matrixEquiv_iota, infinity]
+  exact one_add_one_eq_two
 
 @[simp] theorem matrixEquiv_E : matrixEquiv E = !![1, 0; 0, -1] := by
   simp only [E, map_mul, matrixEquiv_ePlus, matrixEquiv_eMinus]
@@ -78,7 +79,8 @@ def wittProjector : Cl24 := (1 / 2 : ℝ) • (1 + E)
     matrixEquiv wittProjector = !![1, 0; 0, 0] := by
   simp only [wittProjector, map_smul, map_add, map_one, matrixEquiv_E]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply] <;> module
+  fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply]
+  module
 
 theorem wittProjector_idempotent : wittProjector * wittProjector = wittProjector := by
   apply matrixEquiv.injective
@@ -107,11 +109,11 @@ def translation (x : V14) : Cl24 :=
   simp only [translation, map_sub, map_one, map_smul, map_mul,
     matrixEquiv_iota, matrixEquiv_infinityVector]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, mul_two] <;> module
+  fin_cases i <;> fin_cases j <;> simp [mul_two]
+  module
 
 theorem translation_zero : translation 0 = 1 := by
-  simp [translation]
+  simp only [translation, Prod.mk_zero_zero, map_zero, zero_mul, smul_zero, sub_zero]
 
 theorem translation_mul (x y : V14) : translation x * translation y = translation (x + y) := by
   apply matrixEquiv.injective

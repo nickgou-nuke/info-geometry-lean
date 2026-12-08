@@ -986,17 +986,30 @@ def _typeclass_binder_supplies_noncommutativity(
     class_name: str,
     required_carriers: set[tuple[str, str, str]] | None = None,
 ) -> bool:
+    carrier_key = tuple(sorted(required_carriers)) if required_carriers is not None else None
+    return _typeclass_binder_supplies_noncommutativity_cached(
+        source, class_name, carrier_key
+    )
+
+
+@functools.lru_cache(maxsize=512)
+def _typeclass_binder_supplies_noncommutativity_cached(
+    source: str,
+    class_name: str,
+    carrier_key: tuple[tuple[str, str, str], ...] | None,
+) -> bool:
     """Reject a local class that packages the very T16 witness being audited."""
+    required_carriers = set(carrier_key) if carrier_key is not None else None
     clean = _strip_lean_comments_and_strings(source)
     match = re.search(
-        rf"^\s*(?:(?:private|protected|noncomputable|unsafe)\s+)*class\s+{re.escape(class_name)}\b",
+        rf"^[ \t]*(?:(?:private|protected|noncomputable|unsafe)[ \t]+)*class[ \t]+{re.escape(class_name)}\b",
         clean,
         re.MULTILINE,
     )
     if match is None:
         return False
     following = re.search(
-        r"^\s*(?:(?:private|protected|noncomputable|unsafe)\s+)*(?:class|structure|def|abbrev|theorem|lemma|instance|inductive|namespace|section|end)\b",
+        r"^[ \t]*(?:(?:private|protected|noncomputable|unsafe)[ \t]+)*(?:class|structure|def|abbrev|theorem|lemma|instance|inductive|namespace|section|end)\b",
         clean[match.end():],
         re.MULTILINE,
     )
@@ -1101,6 +1114,16 @@ def _matrix_carrier_at(text: str, start: int = 0) -> tuple[str, str, str] | None
 
 
 def _matrix_carrier_signature(text: str) -> tuple[str, str, str] | None:
+    # Prefer the declared result type when a matrix carrier is nested inside
+    # its coefficient type (for example `Matrix (Fin 3) (Fin 3)
+    # (Matrix (Fin 2) (Fin 2) ℤ)`).  The occurrence scan sees both the outer
+    # operator matrix and its coefficient matrix, but the outer matrix is the
+    # carrier whose product the declaration proves.
+    parsed = _top_level_result_type(text)
+    if parsed is not None and re.match(r"\s*Matrix\b", parsed[1]):
+        declared = _matrix_carrier_at(parsed[1])
+        if declared is not None:
+            return declared
     signatures = _matrix_carrier_signatures(text)
     return next(iter(signatures)) if len(signatures) == 1 else None
 

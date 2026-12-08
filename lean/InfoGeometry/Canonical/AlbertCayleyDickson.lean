@@ -11,6 +11,8 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic
 
+set_option autoImplicit false
+
 /-!
 # Albert-Cayley-Dickson doubling
 
@@ -2179,6 +2181,33 @@ end OpZornMatrix
 /-- Trilinear associator $[X, Y, Z] = (X Y) Z - X (Y Z)$ in $\mathrm{Zorn}(A)$. -/
 def opAssociator (X Y Z : OpZornMatrix A) : OpZornMatrix A :=
   (X * Y) * Z - X * (Y * Z)
+
+/-- Repeated associator on the standard operator-valued test vectors.
+
+For this carrier the multiplication uses `skewCross`, so the repeated
+cross-product itself vanishes.  The remaining defect is the doubled ordered
+commutator in the scalar `a` corner. -/
+theorem opAssociator_repeated_a_corner (a₁ a₂ : A) :
+    (opAssociator
+      (⟨0, ⟨a₁, a₂, 0⟩, 0, 0⟩ : OpZornMatrix A)
+      (⟨0, ⟨a₁, a₂, 0⟩, 0, 0⟩ : OpZornMatrix A)
+      (⟨0, ⟨0, 0, 1⟩, 0, 0⟩ : OpZornMatrix A)).a =
+      2 * (a₁ * a₂ - a₂ * a₁) := by
+  simp [opAssociator, OpVec3.dot,
+    OpVec3.leftScale, OpVec3.rightScale, OpVec3.skewCross,
+    OpVec3.naiveCross] <;> noncomm_ring
+
+/-- A nonzero doubled commutator in the coefficient ring gives a genuine
+repeated-associator defect in the operator-valued Zorn carrier. -/
+theorem opAssociator_repeated_ne_zero_of_corner_ne_zero (a₁ a₂ : A)
+    (hcorner : 2 * (a₁ * a₂ - a₂ * a₁) ≠ 0) :
+    opAssociator
+      (⟨0, ⟨a₁, a₂, 0⟩, 0, 0⟩ : OpZornMatrix A)
+      (⟨0, ⟨a₁, a₂, 0⟩, 0, 0⟩ : OpZornMatrix A)
+      (⟨0, ⟨0, 0, 1⟩, 0, 0⟩ : OpZornMatrix A) ≠ 0 := by
+  intro h
+  apply hcorner
+  simpa [opAssociator_repeated_a_corner] using congrArg OpZornMatrix.a h
 
 /-- Grading involution $\Gamma = \langle 1, 0, 0, -1 \rangle \in \mathrm{Zorn}(A)$. -/
 def opZornGamma : OpZornMatrix A := ⟨1, 0, 0, -1⟩
@@ -8242,11 +8271,8 @@ theorem opCyclotomic3_ring_laws_and_galois_automorphism
 def OpVec3.trialityPerm (u : OpVec3 A) : OpVec3 A :=
   ⟨u.y, u.z, u.x⟩
 
-omit [Ring A] in
 @[simp] theorem OpVec3.trialityPerm_x (u : OpVec3 A) : (OpVec3.trialityPerm u).x = u.y := rfl
-omit [Ring A] in
 @[simp] theorem OpVec3.trialityPerm_y (u : OpVec3 A) : (OpVec3.trialityPerm u).y = u.z := rfl
-omit [Ring A] in
 @[simp] theorem OpVec3.trialityPerm_z (u : OpVec3 A) : (OpVec3.trialityPerm u).z = u.x := rfl
 
 /-- The order-2 5-grading parity vector involution $\pi_5(x, y, z) := (x, -y, -z)$ on `OpVec3 A`,
@@ -8604,11 +8630,8 @@ theorem opCyclotomic_galois_norm_commutator_and_jordan_norm (a b : A) :
 /-- Diagonal singlet 3-vector $\mathbf{1}(c) = \langle c, c, c \rangle \in \mathrm{OpVec3}\;A$ (`Archetype CVI`). -/
 def OpVec3.diagVec (c : A) : OpVec3 A := ⟨c, c, c⟩
 
-omit [Ring A] in
 @[simp] theorem OpVec3.diagVec_x (c : A) : (OpVec3.diagVec c).x = c := rfl
-omit [Ring A] in
 @[simp] theorem OpVec3.diagVec_y (c : A) : (OpVec3.diagVec c).y = c := rfl
-omit [Ring A] in
 @[simp] theorem OpVec3.diagVec_z (c : A) : (OpVec3.diagVec c).z = c := rfl
 
 /-- $\mathbb{Z}_3$-Galois Invariant Singlet Element `zornSinglet a c d b := ⟨a, ⟨c, c, c⟩, ⟨d, d, d⟩, b⟩`

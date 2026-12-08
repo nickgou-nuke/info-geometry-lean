@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Measure.Normalized
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.MeasureTheory.Measure.MutuallySingular
@@ -16,7 +21,6 @@ open scoped ENNReal
 
 variable {α : Type*} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
 
-omit [Countable α] in
 lemma set_lintegral_singleton (ν : Measure α) (f : α → ℝ≥0∞) (x : α) :
     ∫⁻ y in ({x} : Set α), f y ∂ν = f x * ν ({x} : Set α) := by
   let s : Set α := {x}
@@ -34,7 +38,6 @@ lemma set_lintegral_singleton (ν : Measure α) (f : α → ℝ≥0∞) (x : α)
       rw [MeasureTheory.lintegral_const]
       simp [s]
 
-omit [Countable α] in
 /--
 On a discrete space, the Radon–Nikodym derivative at a point of positive measure
 is exactly the ratio of the singleton measures.
@@ -59,7 +62,6 @@ theorem rnDeriv_eq_div_of_singleton
     simpa [mul_comm] using hsingleton.symm
   exact (ENNReal.eq_div_iff hνx hνx_top).2 hsingleton'
 
-omit [Countable α] in
 /--
 For probability mass functions, the abstract Radon–Nikodym derivative
 coincides with the discrete coordinate ratio almost everywhere.

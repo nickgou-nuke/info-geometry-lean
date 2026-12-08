@@ -1,0 +1,1019 @@
+{
+  "schema": "info_geometry.lean_federation_catalog.v1",
+  "observed_on": "2026-12-08",
+  "repositories": [
+    {
+      "id": "infogeometry",
+      "url": "https://github.com/nickgou-nuke/info-geometry-lean",
+      "commit": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "root_package": "infogeometry",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+          "inputRev": "v4.34.1",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "Stacks",
+          "type": "path",
+          "url": null,
+          "rev": null,
+          "dir": "external_refs/Stacks",
+          "resolution": "unresolved_path_dependency",
+          "inherited": false
+        },
+        {
+          "name": "LeanCopilot",
+          "type": "git",
+          "url": "https://github.com/lean-dojo/LeanCopilot",
+          "rev": "c360b5df5d8a67ed8f1a8769aa157f6adca7dd53",
+          "inputRev": "c360b5df5d8a67ed8f1a8769aa157f6adca7dd53",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "HomotopyHypothesis",
+          "type": "path",
+          "url": null,
+          "rev": null,
+          "dir": "external_refs/homotopy-hypothesis-lean4",
+          "resolution": "unresolved_path_dependency",
+          "inherited": false
+        },
+        {
+          "name": "Atlas",
+          "type": "path",
+          "url": null,
+          "rev": null,
+          "dir": "external_refs/atlas-lean",
+          "resolution": "unresolved_path_dependency",
+          "inherited": false
+        },
+        {
+          "name": "GIFT",
+          "type": "path",
+          "url": null,
+          "rev": null,
+          "dir": "external_refs/gift-framework-core",
+          "resolution": "unresolved_path_dependency",
+          "inherited": false
+        },
+        {
+          "name": "«doc-gen4»",
+          "type": "git",
+          "url": "https://github.com/leanprover/doc-gen4",
+          "rev": "953c8992d174b4e56955e01e101d46668c68f2bb",
+          "inputRev": "v4.34.1",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "LeanArchitect",
+          "type": "git",
+          "url": "https://github.com/hanwenzhu/LeanArchitect",
+          "rev": "54d3fb249685db8e5a564e0b3f331cff77991607",
+          "inputRev": "54d3fb249685db8e5a564e0b3f331cff77991607",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "paranoia",
+          "type": "git",
+          "url": "https://github.com/oOo0oOo/LeanParanoia",
+          "rev": "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab",
+          "inputRev": "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "Paperproof",
+          "type": "git",
+          "url": "https://github.com/Paper-Proof/paperproof",
+          "rev": "c85fb0b45ce9ebaaa4715c7d043aadda80306c46",
+          "subDir": "lean",
+          "inputRev": "c85fb0b45ce9ebaaa4715c7d043aadda80306c46",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "InfoGeometryCore",
+          "type": "path",
+          "url": null,
+          "rev": null,
+          "dir": "lib/InfoGeometryCore",
+          "resolution": "unresolved_path_dependency",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "e928b72544873815af278d38681b31c0293588e3",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "355695d523e41d0554926416cba2a2b3544fbbc9",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "checkdecls",
+          "type": "git",
+          "url": "https://github.com/PatrickMassot/checkdecls",
+          "rev": "3d425859e73fcfbef85b9638c2a91708ef4a22d4",
+          "inputRev": "3d425859e73fcfbef85b9638c2a91708ef4a22d4",
+          "scope": "",
+          "inherited": true
+        },
+        {
+          "name": "leansqlite",
+          "type": "git",
+          "url": "https://github.com/leanprover/leansqlite",
+          "rev": "f9cdb9eacb5c8b8ecc02ee9fd9e568d7d28c1416",
+          "inputRev": "main",
+          "scope": "",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+          "inputRev": "v4.34.0",
+          "scope": "leanprover",
+          "inherited": true
+        },
+        {
+          "name": "UnicodeBasic",
+          "type": "git",
+          "url": "https://github.com/fgdorais/lean4-unicode-basic",
+          "rev": "ff04f5c424e50e23476d3539c7c0cc4956e971ad",
+          "inputRev": "ff04f5c424e50e23476d3539c7c0cc4956e971ad",
+          "scope": "",
+          "inherited": true
+        },
+        {
+          "name": "BibtexQuery",
+          "type": "git",
+          "url": "https://github.com/dupuisf/BibtexQuery",
+          "rev": "058ada3acad7dd0d55657476bf292c8e02a2f650",
+          "inputRev": "058ada3acad7dd0d55657476bf292c8e02a2f650",
+          "scope": "",
+          "inherited": true
+        },
+        {
+          "name": "MD4Lean",
+          "type": "git",
+          "url": "https://github.com/acmepjz/md4lean",
+          "rev": "7e097e9a076d5fbe48aa39aceee871af0d011101",
+          "inputRev": "7e097e9a076d5fbe48aa39aceee871af0d011101",
+          "scope": "",
+          "inherited": true
+        },
+        {
+          "name": "lean4checker",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4checker",
+          "rev": "b1efea26e138821953e43dfb8fe63770ccb766d1",
+          "inputRev": "master",
+          "scope": "",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lean-toolchain",
+        "https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lake-manifest.json"
+      ],
+      "role": "Existing source repository; audit and export baseline, not a migrated build.",
+      "notes": [
+        "The manifest includes unresolved local path packages. Their paths are recorded, not converted to fabricated Git revisions.",
+        "This pinned upstream snapshot is distinct from any local checkout or uncommitted changes."
+      ],
+      "manifest_version": "1.2.0",
+      "manifest_blob_sha": "80eae1c965481089bde8c82292a4676bc6d2e96e",
+      "toolchain_blob_sha": "ba8ebf2dbaf6a668cd2a0e086186d6d569b69ff5"
+    },
+    {
+      "id": "paperlib",
+      "url": "https://github.com/google-deepmind/formal-papers",
+      "commit": "e40841e338ca701766205118b02a9f4339ceef94",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "root_package": "FormalPapers",
+      "dependencies": [
+        {
+          "name": "TauCeti",
+          "type": "git",
+          "url": "https://github.com/TauCetiProject/TauCeti",
+          "rev": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+          "inputRev": "v4.36.0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "«cslib-frontier»",
+          "type": "git",
+          "url": "https://github.com/cslib-community/cslib-frontier",
+          "rev": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+          "inputRev": "release-v4.36.0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "cslib",
+          "type": "git",
+          "url": "https://github.com/leanprover/cslib",
+          "rev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+          "inputRev": "v4.36.0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+          "inputRev": "v4.36.0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+          "inputRev": "v4.36.0",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/google-deepmind/formal-papers/blob/e40841e338ca701766205118b02a9f4339ceef94/lean-toolchain",
+        "https://github.com/google-deepmind/formal-papers/blob/e40841e338ca701766205118b02a9f4339ceef94/lake-manifest.json"
+      ],
+      "role": "Stable paper formalization reference and tooling; conditional axioms require explicit debt classification.",
+      "notes": [
+        "The root Lake package is FormalPapers and the shared Lean library is PaperLib.",
+        "The manifest resolves input release tags to immutable commits. Conditional megatheorem dependencies are not standard-axiom proofs."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "e479ef2b019d18bfda3b7efaea7d97f769c189a6",
+      "toolchain_blob_sha": "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+    },
+    {
+      "id": "tauceti-stable",
+      "url": "https://github.com/TauCetiProject/TauCeti",
+      "commit": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "root_package": "TauCeti",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+          "inputRev": "master",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+          "inputRev": "v4.36.0",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/lean-toolchain",
+        "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/lake-manifest.json"
+      ],
+      "role": "Stable 4.36 mathematical library snapshot already resolved by PaperLib.",
+      "notes": [
+        "The manifest's Mathlib inputRev is master, but its resolved rev matches the stable v4.36.0 cohort exactly."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "3651e6c9ef275b1f3199e34509122f714fee7100",
+      "toolchain_blob_sha": "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+    },
+    {
+      "id": "physlib",
+      "url": "https://github.com/leanprover-community/physlib",
+      "commit": "a710980296f52359659be8abd30a2b1b3b254713",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "root_package": "Physlib",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+          "inputRev": "v4.36.0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+          "inputRev": "v4.36.0",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/leanprover-community/physlib/blob/a710980296f52359659be8abd30a2b1b3b254713/lean-toolchain",
+        "https://github.com/leanprover-community/physlib/blob/a710980296f52359659be8abd30a2b1b3b254713/lake-manifest.json"
+      ],
+      "role": "Stable physics contribution/reference target; Physlib, PhyslibAlpha, and QuantumInfo are separate targets.",
+      "notes": [
+        "The README's old version badge is not authoritative. This snapshot's lean-toolchain and manifest determine the recorded environment."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "eceff334b0ab96364a63d80ac469112b0162b1bd",
+      "toolchain_blob_sha": "4800b002448f22363c31f37380989ef44aa152ef"
+    },
+    {
+      "id": "tauceti-current",
+      "url": "https://github.com/TauCetiProject/TauCeti",
+      "commit": "f98bd9c3c208db35fc8f57a4d28b8c152fb83008",
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "root_package": "TauCeti",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52",
+          "inputRev": "master",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "0d8633efc105d6b15b59a8103614ae0291ee8827",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "146200e1ecbf7397e361475b5c0905adc5fe0670",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "cf947504529b8e2ee114e852133d13e4ac923e9b",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "197b8bdfd8bbfea6dff6ac04170a710b231c3aaa",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "637fdbb8689a3387a82568b07355231f892144d7",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "ad0c9f87cfe7b41b93446472004724a1646a22f4",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "3b21c69529339a002bf23da058d8b9b541d0a785",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "c830de39b67d5d447d854a4e390fff9bb0a9c897",
+          "inputRev": "v4.37.0-rc1",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/TauCetiProject/TauCeti/blob/f98bd9c3c208db35fc8f57a4d28b8c152fb83008/lean-toolchain",
+        "https://github.com/TauCetiProject/TauCeti/blob/f98bd9c3c208db35fc8f57a4d28b8c152fb83008/lake-manifest.json"
+      ],
+      "role": "Upstream contribution snapshot; current observed toolchain differs from the stable cohort.",
+      "notes": [
+        "The id means current when this exact revision was inspected, not a floating branch or promise of continuing freshness."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "e90e1dd6cc34cd53b0ce55f868a2e7ed84d6989e",
+      "toolchain_blob_sha": "0e037f58f9a1aa2d5139277bcc4be0061ebeeb05"
+    },
+    {
+      "id": "cslib-current",
+      "url": "https://github.com/leanprover/cslib",
+      "commit": "dbd650f23646d1be49110c87a54e1f882eefb1c7",
+      "toolchain": "leanprover/lean4:v4.37.0-rc2",
+      "root_package": "cslib",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "0c200c9b54fe785fbaeea52be8f47c60245788bc",
+          "inputRev": "v4.37.0-rc2",
+          "scope": "leanprover-community",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "10a034bc597af9a00d9a375e525ec4a2cc927a07",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "ea7f49dfb79d83c4be55752d361cac9a90586fb4",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "8ed31b1765ebc5b43f2076e6c166c578db04cc12",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "5ba14dbfd751c6cabd0e00ec7e483dbb058a4d1a",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "b6c08e4ab3d2e53692e6ff1d59c05756b30633a7",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "7a1919c71246628c549c802b971212a21af77eb3",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "e8e5cbcdeaa844fd93d3b5cab6b64b05f16d633b",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "ede83ee5d3be8ccd213d851768a67f53536c52b1",
+          "inputRev": "v4.37.0-rc2",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/leanprover/cslib/blob/dbd650f23646d1be49110c87a54e1f882eefb1c7/lean-toolchain",
+        "https://github.com/leanprover/cslib/blob/dbd650f23646d1be49110c87a54e1f882eefb1c7/lake-manifest.json"
+      ],
+      "role": "Computer science upstream reference; current observed toolchain differs from the stable cohort.",
+      "notes": [
+        "The root commit differs from the CSLib revision locked by frontier-current; selecting both requires detecting this root-versus-dependency conflict."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "ce1b9740aa4b76460432a292ffa15cc25a63b7ec",
+      "toolchain_blob_sha": "59d793d54fbdeb8e69a34756319f6e8c5555398f"
+    },
+    {
+      "id": "frontier-current",
+      "url": "https://github.com/cslib-community/cslib-frontier",
+      "commit": "44d4173bff3a4e8eb532cd6cde0a1b7fbebaeb73",
+      "toolchain": "leanprover/lean4:v4.37.0-rc2",
+      "root_package": "«cslib-frontier»",
+      "dependencies": [
+        {
+          "name": "cslib",
+          "type": "git",
+          "url": "https://github.com/leanprover/cslib",
+          "rev": "25276c4f91decbefca686493af028a1319b293a0",
+          "inputRev": "25276c4f91decbefca686493af028a1319b293a0",
+          "scope": "",
+          "inherited": false
+        },
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "0c200c9b54fe785fbaeea52be8f47c60245788bc",
+          "inputRev": "v4.37.0-rc2",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "10a034bc597af9a00d9a375e525ec4a2cc927a07",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "ea7f49dfb79d83c4be55752d361cac9a90586fb4",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "8ed31b1765ebc5b43f2076e6c166c578db04cc12",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "5ba14dbfd751c6cabd0e00ec7e483dbb058a4d1a",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "b6c08e4ab3d2e53692e6ff1d59c05756b30633a7",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "7a1919c71246628c549c802b971212a21af77eb3",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "e8e5cbcdeaa844fd93d3b5cab6b64b05f16d633b",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "ede83ee5d3be8ccd213d851768a67f53536c52b1",
+          "inputRev": "v4.37.0-rc2",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/cslib-community/cslib-frontier/blob/44d4173bff3a4e8eb532cd6cde0a1b7fbebaeb73/lean-toolchain",
+        "https://github.com/cslib-community/cslib-frontier/blob/44d4173bff3a4e8eb532cd6cde0a1b7fbebaeb73/lake-manifest.json"
+      ],
+      "role": "CSLib downstream development reference; follows its own exact CSLib lock.",
+      "notes": [
+        "The manifest locks CSLib at 25276c4f91decbefca686493af028a1319b293a0, not at the separately observed cslib-current head."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "27d77eadf9745a10b9c424899133f13183be4976",
+      "toolchain_blob_sha": "59d793d54fbdeb8e69a34756319f6e8c5555398f"
+    },
+    {
+      "id": "lean-pool-fork",
+      "url": "https://github.com/Vilin97/lean-pool",
+      "commit": "01db1d7049cf9668bda1e9e106875ee1278b43e6",
+      "toolchain": "leanprover/lean4:v4.35.0-rc3",
+      "root_package": "«lean-pool»",
+      "dependencies": [
+        {
+          "name": "mathlib",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "c55e6e786f49471c72fbddbec5415808896aec1e",
+          "inputRev": "v4.35.0-rc3",
+          "scope": "leanprover-community",
+          "inherited": false
+        },
+        {
+          "name": "plausible",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/plausible",
+          "rev": "fb13df72ecefd8ddbf9291021d7f33a8673eb57b",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "LeanSearchClient",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/LeanSearchClient",
+          "rev": "29ff470276c725ae01505d55b17148c18fc7dfd3",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "importGraph",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/import-graph",
+          "rev": "7e81a29bda33a6b257bd37557a6aa6aebe175d96",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "proofwidgets",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/ProofWidgets4",
+          "rev": "c643bbb3c24f8a25f9c14e3a6b1ceb13d01f3de1",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "aesop",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/aesop",
+          "rev": "a90fbf7b02ff06a0deebf74088dff9e5fe02c9ea",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Qq",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/quote4",
+          "rev": "37b0ba0b26109cf9f9c541f0f9557e50cfa1a3b9",
+          "inputRev": "master",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "batteries",
+          "type": "git",
+          "url": "https://github.com/leanprover-community/batteries",
+          "rev": "3b7c8101932390d60e92a3f3d917901d5b5a773b",
+          "inputRev": "main",
+          "scope": "leanprover-community",
+          "inherited": true
+        },
+        {
+          "name": "Cli",
+          "type": "git",
+          "url": "https://github.com/leanprover/lean4-cli",
+          "rev": "843844fa601dd56767b1eb22b7ada5b64d5e567a",
+          "inputRev": "v4.35.0-rc3",
+          "scope": "leanprover",
+          "inherited": true
+        }
+      ],
+      "sources": [
+        "https://github.com/Vilin97/lean-pool/blob/01db1d7049cf9668bda1e9e106875ee1278b43e6/lean-toolchain",
+        "https://github.com/Vilin97/lean-pool/blob/01db1d7049cf9668bda1e9e106875ee1278b43e6/lake-manifest.json"
+      ],
+      "role": "User-requested historical fork; canonical LeanPool/lean-pool is a distinct repository and is not substituted.",
+      "notes": [
+        "The requested Vilin97 fork uses Lean v4.35.0-rc3. The canonical LeanPool repository had a different 4.36 configuration when separately inspected."
+      ],
+      "manifest_version": "1.3.0",
+      "manifest_blob_sha": "574e50e3abd2204272aa9378c9e81f000967e57b",
+      "toolchain_blob_sha": "f0e00b3338bac0d6f050d9a64e277314a9f7830f"
+    }
+  ],
+  "profiles": {
+    "stable-4.36": [
+      "paperlib",
+      "tauceti-stable",
+      "physlib"
+    ],
+    "upstream-tauceti": [
+      "tauceti-current"
+    ],
+    "source": [
+      "infogeometry"
+    ]
+  },
+  "notes": [
+    "Catalog entries are source observations at immutable Git commits, not build or semantic certification.",
+    "Every package entry from each retrieved lake-manifest.json is included. Package names retain Lean's quoted-name syntax where present.",
+    "Git URLs are credential-free HTTPS repository identities with optional .git suffix normalized away. rev is the resolved 40-hex commit; inputRev records the manifest's requested tag or branch without making it an immutable identity.",
+    "Local path packages remain explicitly unresolved. Reproducing them requires a separate content identity; this catalog does not claim their source closure is portable.",
+    "Identical Lean versions and manifest identities establish a compatibility candidate. Actual imports, namespace collisions, native artifacts and axiom policies still require validation.",
+    "Profiles specify independent repository snapshots for a local federation. They do not update a Lake manifest or combine incompatible package identities automatically.",
+    "Current repository ids are observed snapshots dated above, not moving targets. Re-observe before selecting a later contribution base."
+  ]
+}

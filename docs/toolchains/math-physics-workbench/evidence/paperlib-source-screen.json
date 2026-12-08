@@ -1,0 +1,1254 @@
+{
+  "audit_date": "2026-12-08",
+  "method": "GitHub source inspection only; no Lean compilation, elaboration or kernel axiom-footprint audit",
+  "repository": "google-deepmind/formal-papers",
+  "current_ref": "e40841e338ca701766205118b02a9f4339ceef94",
+  "release_ref": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+  "release_tag": "v4.36.0",
+  "roots": [
+    {
+      "mod": "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+      "closure": [
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin"
+      ]
+    },
+    {
+      "mod": "PaperLib.RingTheory.CoreInverse.DrazinMoorePenrose",
+      "closure": [
+        "PaperLib.Algebra.Group.InverseSemigroup",
+        "PaperLib.RingTheory.CoreInverse.DrazinMoorePenrose",
+        "PaperLib.RingTheory.CoreInverse.StarPenrose",
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent"
+      ]
+    },
+    {
+      "mod": "PaperLib.LinearAlgebra.Matrix.Drazin",
+      "closure": [
+        "PaperLib.Algebra.Group.InverseSemigroup",
+        "PaperLib.Algebra.Module.AscentDescent",
+        "PaperLib.LinearAlgebra.Endomorphism.AscentDescent",
+        "PaperLib.LinearAlgebra.Matrix.Drazin",
+        "PaperLib.LinearAlgebra.Matrix.GeneralizedInverse",
+        "PaperLib.LinearAlgebra.Matrix.MoorePenrose",
+        "PaperLib.RingTheory.GeneralizedInverse.Cline",
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent",
+        "PaperLib.RingTheory.SimpleModule.DuoModule"
+      ]
+    },
+    {
+      "mod": "PaperLib.Analysis.Fredholm.BFredholmDrazin",
+      "closure": [
+        "PaperLib.Algebra.Field.Basic",
+        "PaperLib.Algebra.Field.JordanHom",
+        "PaperLib.Algebra.Group.InverseSemigroup",
+        "PaperLib.Algebra.Module.AscentDescent",
+        "PaperLib.Analysis.Fredholm.BFredholm",
+        "PaperLib.Analysis.Fredholm.BFredholmAtkinson",
+        "PaperLib.Analysis.Fredholm.BFredholmDecomposition",
+        "PaperLib.Analysis.Fredholm.BFredholmDrazin",
+        "PaperLib.Analysis.Fredholm.BFredholmQuotient",
+        "PaperLib.Analysis.Fredholm.BFredholmRight",
+        "PaperLib.Analysis.Fredholm.SemiFredholm",
+        "PaperLib.Analysis.OperatorIdeal.FiniteRank",
+        "PaperLib.RingTheory.Artinian.StronglyPiRegular",
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "PaperLib.RingTheory.GeneralizedInverse.OneSidedDrazin",
+        "PaperLib.RingTheory.SimpleModule.DuoModule",
+        "PaperLib.RingTheory.SimpleRing.Centroid",
+        "PaperLib.RingTheory.SimpleRing.Herstein",
+        "PaperLib.RingTheory.SimpleRing.JordanPrime",
+        "PaperLib.RingTheory.SimpleRing.NonUnitalHerstein",
+        "PaperLib.RingTheory.SimpleRing.Primitive",
+        "PaperLib.RingTheory.TwoSidedIdeal.Isomorphism",
+        "PaperLib.RingTheory.TwoSidedIdeal.Mul",
+        "PaperLib.RingTheory.TwoSidedIdeal.Prime"
+      ]
+    },
+    {
+      "mod": "PaperLib.Analysis.Matrix.GrassmannMultiplier",
+      "closure": [
+        "PaperLib.Analysis.Matrix.GrassmannMultiplier",
+        "PaperLib.Analysis.Matrix.MetricProjection",
+        "PaperLib.Analysis.Matrix.SingularSubspacePerturbation",
+        "PaperLib.Analysis.Normed.BestApproximation",
+        "PaperLib.LinearAlgebra.Matrix.Kronecker",
+        "PaperLib.LinearAlgebra.TensorProduct.ModeProduct",
+        "PaperLib.LinearAlgebra.TensorProduct.OuterProduct",
+        "PaperLib.Optimization.SparseSphere.Basic",
+        "PaperLib.Optimization.VariationalAnalysis.InfimalConvolution",
+        "PaperLib.Statistics.HighDimensional.SoftThresholding",
+        "PaperLib.Statistics.HighDimensional.SubgaussianProcess"
+      ]
+    },
+    {
+      "mod": "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularTheory",
+      "closure": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaConj",
+        "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaRes",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularTheory",
+        "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating"
+      ]
+    },
+    {
+      "mod": "PaperLib.Analysis.OperatorAlgebraClassification.TomitaConjugation",
+      "closure": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaAmplification",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaConjugation",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaLyapunov",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularGroup",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaResolvent",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaSubspace",
+        "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating"
+      ]
+    },
+    {
+      "mod": "PaperLib.Analysis.OperatorAlgebraClassification.TomitaSubspace",
+      "closure": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaSubspace",
+        "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating"
+      ]
+    }
+  ],
+  "paperlib_modules_checked": 54,
+  "current_graph": {
+    "PaperLib.RingTheory.GeneralizedInverse.Drazin": {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/Drazin.lean",
+      "sha": "65b2997b4e8119fc022505cde014ed8af9feb191",
+      "imports": [
+        "Mathlib.Algebra.Algebra.Spectrum.Basic",
+        "Mathlib.LinearAlgebra.Prod"
+      ],
+      "hits": [],
+      "lines": 885
+    },
+    "PaperLib.RingTheory.CoreInverse.DrazinMoorePenrose": {
+      "path": "PaperLib/RingTheory/CoreInverse/DrazinMoorePenrose.lean",
+      "sha": "554208e6b6cf5966d2a2b94623ae451141e4fa45",
+      "imports": [
+        "PaperLib.RingTheory.CoreInverse.StarPenrose",
+        "PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent",
+        "TauCeti.Algebra.Star.PartialIsometry",
+        "Mathlib.Tactic.NoncommRing"
+      ],
+      "hits": [],
+      "lines": 561
+    },
+    "PaperLib.LinearAlgebra.Matrix.Drazin": {
+      "path": "PaperLib/LinearAlgebra/Matrix/Drazin.lean",
+      "sha": "8bab5e6b96848ee77f5959e1e8e918a4c9eef1ab",
+      "imports": [
+        "PaperLib.RingTheory.GeneralizedInverse.Cline",
+        "Mathlib.FieldTheory.Minpoly.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Permutation",
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "PaperLib.LinearAlgebra.Endomorphism.AscentDescent",
+        "PaperLib.LinearAlgebra.Matrix.MoorePenrose",
+        "Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly"
+      ],
+      "hits": [],
+      "lines": 946
+    },
+    "PaperLib.Analysis.Fredholm.BFredholmDrazin": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmDrazin.lean",
+      "sha": "4a16cc1c19cbc3673a38759f8b21005244b59891",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.BFredholmAtkinson",
+        "PaperLib.Analysis.Fredholm.BFredholmQuotient",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 385
+    },
+    "PaperLib.Analysis.Matrix.GrassmannMultiplier": {
+      "path": "PaperLib/Analysis/Matrix/GrassmannMultiplier.lean",
+      "sha": "4eeb6d4e07bde859022d317a3b3f43921470509f",
+      "imports": [
+        "PaperLib.Analysis.Matrix.MetricProjection",
+        "PaperLib.Analysis.Matrix.SingularSubspacePerturbation",
+        "Mathlib.Analysis.Matrix.Spectrum",
+        "TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm"
+      ],
+      "hits": [],
+      "lines": 1139
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularTheory": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaModularTheory.lean",
+      "sha": "493d2300f19188464a256d9c538753e0ca3a63e7",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaRes",
+        "Mathlib.Analysis.Complex.CauchyIntegral",
+        "Mathlib.Analysis.Fourier.Inversion",
+        "Mathlib.Analysis.SpecialFunctions.Exponential",
+        "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Series",
+        "TauCeti.Analysis.InnerProductSpace.ProjValMeasure.DominatedConvergence"
+      ],
+      "hits": [],
+      "lines": 1471
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaConjugation": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaConjugation.lean",
+      "sha": "0b4d775d0c79ef6bb3004445031fec7fed505cbe",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaLyapunov",
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaAmplification",
+        "Mathlib.Analysis.Fourier.Inversion"
+      ],
+      "hits": [],
+      "lines": 708
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaSubspace": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaSubspace.lean",
+      "sha": "c904ae6be9f17c42b9fedaed01cbdb79fcbf5017",
+      "imports": [
+        "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating",
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.Analysis.InnerProductSpace.Positive",
+        "Mathlib.Analysis.VonNeumannAlgebra.Basic",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order",
+        "Mathlib.Analysis.InnerProductSpace.Projection.Basic",
+        "TauCeti.Analysis.InnerProductSpace.Amplification",
+        "TauCeti.Analysis.InnerProductSpace.InvariantSubspace",
+        "TauCeti.Analysis.InnerProductSpace.Polar.Bounded"
+      ],
+      "hits": [],
+      "lines": 1386
+    },
+    "PaperLib.RingTheory.CoreInverse.StarPenrose": {
+      "path": "PaperLib/RingTheory/CoreInverse/StarPenrose.lean",
+      "sha": "89d1316ebfc43008f148fbe6d155f752105e7c56",
+      "imports": [
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "Mathlib.Algebra.Star.Prod",
+        "Mathlib.Algebra.Star.StarProjection"
+      ],
+      "hits": [],
+      "lines": 634
+    },
+    "PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent": {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/SpectralIdempotent.lean",
+      "sha": "86b5e4f3d41168b8837f77cd058e3af4701252c9",
+      "imports": [
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "Mathlib.Basic.Complex.Basic",
+        "TauCeti.RingTheory.Idempotents.Corner.Basic",
+        "Mathlib.RingTheory.Nilpotent.Basic",
+        "TauCeti.Algebra.Ring.SpectralIdempotent"
+      ],
+      "hits": [],
+      "lines": 889
+    },
+    "PaperLib.RingTheory.GeneralizedInverse.Cline": {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/Cline.lean",
+      "sha": "21fae3940d9099b98a26ac5612ce0590aa40e697",
+      "imports": [
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin"
+      ],
+      "hits": [],
+      "lines": 397
+    },
+    "PaperLib.LinearAlgebra.Endomorphism.AscentDescent": {
+      "path": "PaperLib/LinearAlgebra/Endomorphism/AscentDescent.lean",
+      "sha": "bcd44d3d0a5c2e80b4f8bb6400f9a0c22e509c49",
+      "imports": [
+        "PaperLib.Algebra.Module.AscentDescent",
+        "PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent"
+      ],
+      "hits": [],
+      "lines": 832
+    },
+    "PaperLib.LinearAlgebra.Matrix.MoorePenrose": {
+      "path": "PaperLib/LinearAlgebra/Matrix/MoorePenrose.lean",
+      "sha": "91323ee655b6a971e649c391dc86738c49da19ee",
+      "imports": [
+        "PaperLib.LinearAlgebra.Matrix.GeneralizedInverse",
+        "Mathlib.LinearAlgebra.Matrix.Permutation"
+      ],
+      "hits": [],
+      "lines": 936
+    },
+    "PaperLib.Analysis.Fredholm.BFredholmAtkinson": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmAtkinson.lean",
+      "sha": "0c3b775f7c4085d6fb3d8108f1562be917f98388",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.BFredholmDecomposition",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 1095
+    },
+    "PaperLib.Analysis.Fredholm.BFredholmQuotient": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmQuotient.lean",
+      "sha": "b0de3bc985052f075f9535c09a7a059e00b27d40",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.BFredholmRight",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 1241
+    },
+    "PaperLib.Analysis.Matrix.MetricProjection": {
+      "path": "PaperLib/Analysis/Matrix/MetricProjection.lean",
+      "sha": "7b0a72f25550ad0fc1dd78953d90f7a3205790f7",
+      "imports": [
+        "PaperLib.Analysis.Normed.BestApproximation",
+        "PaperLib.LinearAlgebra.TensorProduct.ModeProduct",
+        "PaperLib.Optimization.SparseSphere.Basic",
+        "PaperLib.Optimization.VariationalAnalysis.InfimalConvolution",
+        "Mathlib.Analysis.InnerProductSpace.SingularValues",
+        "TauCeti.Analysis.GradientFlow.MoreauYosida.Basic",
+        "TauCeti.Analysis.InnerProductSpace.Polar.Finite",
+        "TauCeti.Analysis.Matrix.Frobenius",
+        "TauCeti.Geometry.RealAlgebraic.Semialgebraic.Basic",
+        "TauCeti.Analysis.InnerProductSpace.SingularValues",
+        "TauCeti.Analysis.Matrix.EuclideanLin"
+      ],
+      "hits": [],
+      "lines": 1184
+    },
+    "PaperLib.Analysis.Matrix.SingularSubspacePerturbation": {
+      "path": "PaperLib/Analysis/Matrix/SingularSubspacePerturbation.lean",
+      "sha": "fc5d7bb2f0aa398a8a61ccfa0d42813269364cf5",
+      "imports": [
+        "PaperLib.LinearAlgebra.Matrix.Kronecker",
+        "PaperLib.LinearAlgebra.TensorProduct.ModeProduct",
+        "Mathlib.Analysis.Matrix.Normed",
+        "TauCeti.Analysis.InnerProductSpace.SingularValues",
+        "TauCeti.Analysis.Matrix.EuclideanLin",
+        "TauCeti.Analysis.Matrix.Frobenius",
+        "Mathlib.Analysis.Matrix.PosDef",
+        "Mathlib.Analysis.Matrix.Spectrum",
+        "TauCeti.Analysis.InnerProductSpace.Projection.Gap",
+        "TauCeti.Analysis.Matrix.SingularValues",
+        "TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung"
+      ],
+      "hits": [],
+      "lines": 1296
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaRes": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/KCETomitaRes.lean",
+      "sha": "768567c47e1fc160d5881748924779c999658425",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaConj",
+        "TauCeti.Analysis.InnerProductSpace.ProjValMeasure.DominatedConvergence"
+      ],
+      "hits": [],
+      "lines": 975
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaLyapunov": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaLyapunov.lean",
+      "sha": "c73b4205253e15ce82fb1b0d1ce75156a2d4abfd",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularGroup",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.MeanValue",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order",
+        "Mathlib.Analysis.InnerProductSpace.Dual",
+        "Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic"
+      ],
+      "hits": [],
+      "lines": 1146
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaAmplification": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaAmplification.lean",
+      "sha": "6faaa751ec5f34a82b31a9016cb4f2463b5060bc",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaLyapunov",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order",
+        "Mathlib.Analysis.Normed.Algebra.Exponential",
+        "Mathlib.Topology.ContinuousMap.Weierstrass"
+      ],
+      "hits": [],
+      "lines": 866
+    },
+    "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating": {
+      "path": "PaperLib/Analysis/VonNeumannAlgebra/CyclicSeparating.lean",
+      "sha": "044abb0eb6896a9e12fcbe2118ca414c4f362362",
+      "imports": [
+        "TauCeti.Analysis.InnerProductSpace.Polar.Bounded",
+        "TauCeti.Analysis.VonNeumannAlgebra.Lattice",
+        "Mathlib.Analysis.CStarAlgebra.Unitary.Span",
+        "TauCeti.Analysis.InnerProductSpace.InvariantSubspace"
+      ],
+      "hits": [],
+      "lines": 493
+    },
+    "PaperLib.RingTheory.GeneralizedInverse.InnerInverse": {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/InnerInverse.lean",
+      "sha": "38a1bdd030ba815e75355cde2982c8bf6f0eee86",
+      "imports": [
+        "PaperLib.Algebra.Group.InverseSemigroup",
+        "Mathlib.LinearAlgebra.Span.Basic",
+        "Mathlib.Algebra.Ring.Idempotent",
+        "Mathlib.Algebra.Ring.Prod"
+      ],
+      "hits": [],
+      "lines": 893
+    },
+    "PaperLib.Algebra.Module.AscentDescent": {
+      "path": "PaperLib/Algebra/Module/AscentDescent.lean",
+      "sha": "5ad0ea6e90752157419b1afa9e1e7eb9eb95db5d",
+      "imports": [
+        "PaperLib.RingTheory.SimpleModule.DuoModule",
+        "Mathlib.Algebra.Module.LinearMap.Index",
+        "TauCeti.Algebra.Module.LinearMap.Index"
+      ],
+      "hits": [],
+      "lines": 1003
+    },
+    "PaperLib.LinearAlgebra.Matrix.GeneralizedInverse": {
+      "path": "PaperLib/LinearAlgebra/Matrix/GeneralizedInverse.lean",
+      "sha": "3f0db4a9dc6e15af917e5e56a5311510172d12a0",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Hermitian",
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "TauCeti.LinearAlgebra.Matrix.Rank"
+      ],
+      "hits": [],
+      "lines": 1062
+    },
+    "PaperLib.Analysis.Fredholm.BFredholmDecomposition": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmDecomposition.lean",
+      "sha": "8fa707860994f671dcf536a384d979db4672c22b",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.BFredholm",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 1158
+    },
+    "PaperLib.Analysis.Fredholm.BFredholmRight": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmRight.lean",
+      "sha": "e74215870f6303a4fcc9fbcb956419280d4fab94",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.BFredholmDecomposition",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 820
+    },
+    "PaperLib.Analysis.Normed.BestApproximation": {
+      "path": "PaperLib/Analysis/Normed/BestApproximation.lean",
+      "sha": "f248753cdc449bfea7e5fbfc2c30cfcd577372dc",
+      "imports": [
+        "Mathlib.Analysis.Convex.StrictConvexSpace",
+        "Mathlib.Analysis.InnerProductSpace.PiL2",
+        "Mathlib.Analysis.Normed.Module.DoubleDual",
+        "TauCeti.Analysis.Normed.Module.DualitySet",
+        "TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete",
+        "Mathlib.Analysis.LocallyConvex.WeakSpace",
+        "TauCeti.Analysis.Normed.Module.Annihilator",
+        "TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact",
+        "TauCeti.Topology.ContinuousMap.ZeroAtInfty.Dual"
+      ],
+      "hits": [],
+      "lines": 942
+    },
+    "PaperLib.LinearAlgebra.TensorProduct.ModeProduct": {
+      "path": "PaperLib/LinearAlgebra/TensorProduct/ModeProduct.lean",
+      "sha": "97c0aac25fedc250ec1759c1c229f413c0c38c10",
+      "imports": [
+        "PaperLib.LinearAlgebra.TensorProduct.OuterProduct"
+      ],
+      "hits": [],
+      "lines": 934
+    },
+    "PaperLib.Optimization.SparseSphere.Basic": {
+      "path": "PaperLib/Optimization/SparseSphere/Basic.lean",
+      "sha": "58fbbc0ea76f1fe473908952137e96d45c0c9dd7",
+      "imports": [
+        "PaperLib.Statistics.HighDimensional.SoftThresholding",
+        "Mathlib.Analysis.Calculus.Deriv.Basic",
+        "Mathlib.Basic.Real.Sign",
+        "Mathlib.Analysis.Calculus.Deriv.MeanValue",
+        "Mathlib.Analysis.SpecialFunctions.Sqrt",
+        "TauCeti.Analysis.Normed.Lp.PiLp"
+      ],
+      "hits": [],
+      "lines": 921
+    },
+    "PaperLib.Optimization.VariationalAnalysis.InfimalConvolution": {
+      "path": "PaperLib/Optimization/VariationalAnalysis/InfimalConvolution.lean",
+      "sha": "22ddda7ef0bfaabb52f11d971518d3d8ce1312c8",
+      "imports": [
+        "Mathlib.Analysis.Complex.Exponential",
+        "TauCeti.Analysis.Convex.Subdifferential",
+        "TauCeti.Analysis.Convex.EffectiveDomain",
+        "TauCeti.Analysis.Convex.FenchelMoreau"
+      ],
+      "hits": [],
+      "lines": 951
+    },
+    "PaperLib.LinearAlgebra.Matrix.Kronecker": {
+      "path": "PaperLib/LinearAlgebra/Matrix/Kronecker.lean",
+      "sha": "a773e311a424c586039efdd429321357ec23298a",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Charpoly.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Hermitian",
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "Mathlib.LinearAlgebra.Matrix.Vec",
+        "TauCeti.LinearAlgebra.Matrix.Rank"
+      ],
+      "hits": [],
+      "lines": 960
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.KCETomitaConj": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/KCETomitaConj.lean",
+      "sha": "0893eb7545ee747599ab1a52f7e115c361a2aa47",
+      "imports": [
+        "PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating",
+        "Mathlib.Analysis.InnerProductSpace.ProdL2",
+        "TauCeti.Analysis.InnerProductSpace.BorelCalculus.Basic",
+        "TauCeti.Analysis.InnerProductSpace.ContinuousFunctionalCalculus",
+        "Mathlib.Analysis.InnerProductSpace.Projection.Submodule",
+        "Mathlib.Analysis.Normed.Operator.Extend",
+        "Mathlib.Topology.ContinuousMap.Weierstrass",
+        "TauCeti.Analysis.InnerProductSpace.ProjValMeasure.DominatedConvergence"
+      ],
+      "hits": [],
+      "lines": 1478
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaModularGroup": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaModularGroup.lean",
+      "sha": "0b54b92c8402ec8eef35189281daaef6882aad81",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaResolvent",
+        "Mathlib.MeasureTheory.Function.L1Space.Integrable",
+        "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+        "Mathlib.MeasureTheory.Measure.Lebesgue.Basic",
+        "Mathlib.Analysis.Complex.CauchyIntegral",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order",
+        "Mathlib.Analysis.InnerProductSpace.Dual",
+        "Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+        "Mathlib.MeasureTheory.Integral.IntegralEqImproper"
+      ],
+      "hits": [],
+      "lines": 1135
+    },
+    "PaperLib.Algebra.Group.InverseSemigroup": {
+      "path": "PaperLib/Algebra/Group/InverseSemigroup.lean",
+      "sha": "527e4e07276e37a2b4c4b87f20402ec6480f91eb",
+      "imports": [
+        "Mathlib.Algebra.Group.Idempotent",
+        "Mathlib.Algebra.Order.Quantale",
+        "Mathlib.Algebra.Star.Basic",
+        "Mathlib.Order.CompleteBooleanAlgebra"
+      ],
+      "hits": [],
+      "lines": 737
+    },
+    "PaperLib.RingTheory.SimpleModule.DuoModule": {
+      "path": "PaperLib/RingTheory/SimpleModule/DuoModule.lean",
+      "sha": "83c9b7dcdf1b9237ca8c6e3d60dd9988cd37a554",
+      "imports": [
+        "Mathlib.RingTheory.SimpleModule.Isotypic",
+        "TauCeti.LinearAlgebra.End.RangePow",
+        "TauCeti.RingTheory.KrullSchmidt.Indecomposable"
+      ],
+      "hits": [],
+      "lines": 462
+    },
+    "PaperLib.Analysis.Fredholm.BFredholm": {
+      "path": "PaperLib/Analysis/Fredholm/BFredholm.lean",
+      "sha": "2c2a813db96f227a299962bce1629d9e40b3377f",
+      "imports": [
+        "PaperLib.Analysis.Fredholm.SemiFredholm",
+        "PaperLib.Analysis.OperatorIdeal.FiniteRank",
+        "PaperLib.RingTheory.GeneralizedInverse.OneSidedDrazin",
+        "TauCeti.RingTheory.TwoSidedIdeal.Quotient",
+        "TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index",
+        "Mathlib.Analysis.Normed.Module.Complemented",
+        "Mathlib.Analysis.Normed.Operator.Banach",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 1387
+    },
+    "PaperLib.LinearAlgebra.TensorProduct.OuterProduct": {
+      "path": "PaperLib/LinearAlgebra/TensorProduct/OuterProduct.lean",
+      "sha": "9dc171f6b06bfe393b2f914844b27ed7aebddf3e",
+      "imports": [
+        "PaperLib.LinearAlgebra.Matrix.Kronecker",
+        "Mathlib.Analysis.InnerProductSpace.PiL2",
+        "Mathlib.MeasureTheory.Integral.Bochner.Basic"
+      ],
+      "hits": [],
+      "lines": 862
+    },
+    "PaperLib.Statistics.HighDimensional.SoftThresholding": {
+      "path": "PaperLib/Statistics/HighDimensional/SoftThresholding.lean",
+      "sha": "60f584fe782153897096aece82f7b3763a2e88d2",
+      "imports": [
+        "Mathlib.Probability.Moments.SubGaussian",
+        "PaperLib.Statistics.HighDimensional.SubgaussianProcess"
+      ],
+      "hits": [],
+      "lines": 848
+    },
+    "PaperLib.Analysis.OperatorAlgebraClassification.TomitaResolvent": {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaResolvent.lean",
+      "sha": "4686a9e9ef990415dc9fe71aab895458efa103a9",
+      "imports": [
+        "PaperLib.Analysis.OperatorAlgebraClassification.TomitaSubspace",
+        "Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order",
+        "Mathlib.Analysis.InnerProductSpace.Dual",
+        "Mathlib.Analysis.InnerProductSpace.EuclideanDist",
+        "Mathlib.Analysis.LocallyConvex.Separation",
+        "TauCeti.Analysis.InnerProductSpace.WeakOperatorTopology.Compact",
+        "TauCeti.Analysis.VonNeumannAlgebra.Bicommutant"
+      ],
+      "hits": [],
+      "lines": 748
+    },
+    "PaperLib.Analysis.Fredholm.SemiFredholm": {
+      "path": "PaperLib/Analysis/Fredholm/SemiFredholm.lean",
+      "sha": "88db53843cd64790accdfe08a29ffe77b1ba07d8",
+      "imports": [
+        "PaperLib.Algebra.Module.AscentDescent",
+        "Mathlib.Analysis.InnerProductSpace.l2Space",
+        "TauCeti.Analysis.Fredholm.Adjoint",
+        "TauCeti.Analysis.Fredholm.Schwartz",
+        "Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn",
+        "Mathlib.Topology.MetricSpace.Sequences",
+        "TauCeti.Analysis.Fredholm.ContinuousFamily",
+        "TauCeti.Analysis.Fredholm.Parametric",
+        "TauCeti.Analysis.Fredholm.Transpose",
+        "TauCeti.Analysis.Normed.Module.Dual.Functoriality",
+        "TauCeti.Analysis.Normed.Module.Dual.Quotient",
+        "TauCeti.Analysis.Normed.Operator.ClosedRange",
+        "TauCeti.Analysis.Normed.Operator.Compact.Estimate",
+        "TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank"
+      ],
+      "hits": [],
+      "lines": 1032
+    },
+    "PaperLib.Analysis.OperatorIdeal.FiniteRank": {
+      "path": "PaperLib/Analysis/OperatorIdeal/FiniteRank.lean",
+      "sha": "38a27a8ff77825f505e61ae7022c1ab520d3b3e4",
+      "imports": [
+        "PaperLib.RingTheory.SimpleRing.JordanPrime",
+        "Mathlib.Analysis.LocallyConvex.SeparatingDual",
+        "Mathlib.Analysis.Normed.Lp.lpSpace",
+        "Mathlib.RingTheory.TwoSidedIdeal.Basic",
+        "TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank",
+        "Mathlib.LinearAlgebra.Dimension.Finrank",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ],
+      "hits": [],
+      "lines": 954
+    },
+    "PaperLib.RingTheory.GeneralizedInverse.OneSidedDrazin": {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/OneSidedDrazin.lean",
+      "sha": "6f2347effae040dc9ca417044b60e0512e371148",
+      "imports": [
+        "PaperLib.RingTheory.GeneralizedInverse.Drazin",
+        "PaperLib.RingTheory.Artinian.StronglyPiRegular",
+        "Mathlib.Algebra.Ring.ULift"
+      ],
+      "hits": [],
+      "lines": 1323
+    },
+    "PaperLib.Statistics.HighDimensional.SubgaussianProcess": {
+      "path": "PaperLib/Statistics/HighDimensional/SubgaussianProcess.lean",
+      "sha": "4acaf8708dba22183f50dc0cdabe07e6b9179c79",
+      "imports": [
+        "Mathlib.Probability.Distributions.Bernoulli",
+        "Mathlib.Topology.MetricSpace.Cover",
+        "TauCeti.Probability.Moments.SubGaussian.Basic",
+        "TauCeti.Analysis.Normed.Group.Cover",
+        "TauCeti.Analysis.Normed.Module.CoveringNumber",
+        "TauCeti.MeasureTheory.Measure.Tail"
+      ],
+      "hits": [],
+      "lines": 911
+    },
+    "PaperLib.RingTheory.SimpleRing.JordanPrime": {
+      "path": "PaperLib/RingTheory/SimpleRing/JordanPrime.lean",
+      "sha": "e5d776bfb831ae18c69bc22fa3134c580543f9b9",
+      "imports": [
+        "PaperLib.Algebra.Field.JordanHom",
+        "PaperLib.RingTheory.GeneralizedInverse.InnerInverse",
+        "PaperLib.RingTheory.SimpleRing.NonUnitalHerstein",
+        "Mathlib.FieldTheory.RatFunc.Basic",
+        "Mathlib.Algebra.Polynomial.Basis",
+        "Mathlib.Tactic.NoncommRing"
+      ],
+      "hits": [],
+      "lines": 967
+    },
+    "PaperLib.RingTheory.Artinian.StronglyPiRegular": {
+      "path": "PaperLib/RingTheory/Artinian/StronglyPiRegular.lean",
+      "sha": "0477b0ae8f2fc7955862ac69e016e7a60e4713be",
+      "imports": [
+        "Mathlib.Algebra.Field.Defs",
+        "Mathlib.Algebra.Group.Idempotent",
+        "Mathlib.Algebra.Ring.Int.Defs",
+        "Mathlib.Algebra.Ring.Opposite",
+        "Mathlib.Algebra.Ring.Pi",
+        "Mathlib.Algebra.Ring.Prod",
+        "Mathlib.Basic.Finite.Defs",
+        "Mathlib.RingTheory.Artinian.Defs",
+        "Mathlib.RingTheory.Artinian.Module"
+      ],
+      "hits": [],
+      "lines": 982
+    },
+    "PaperLib.Algebra.Field.JordanHom": {
+      "path": "PaperLib/Algebra/Field/JordanHom.lean",
+      "sha": "d8e77d3be886b54caeb6c1662df8a532dadb9c57",
+      "imports": [
+        "Mathlib.Algebra.Quaternion",
+        "TauCeti.Algebra.Field.Equivariant",
+        "PaperLib.Algebra.Field.Basic"
+      ],
+      "hits": [],
+      "lines": 529
+    },
+    "PaperLib.RingTheory.SimpleRing.NonUnitalHerstein": {
+      "path": "PaperLib/RingTheory/SimpleRing/NonUnitalHerstein.lean",
+      "sha": "76cb01f5cf386cf361d9bfdc5724f02fa15e27f6",
+      "imports": [
+        "PaperLib.RingTheory.SimpleRing.Centroid",
+        "PaperLib.RingTheory.SimpleRing.Herstein",
+        "PaperLib.RingTheory.SimpleRing.Primitive",
+        "Mathlib.LinearAlgebra.Basis.VectorSpace",
+        "Mathlib.LinearAlgebra.Dimension.Finite"
+      ],
+      "hits": [],
+      "lines": 634
+    },
+    "PaperLib.Algebra.Field.Basic": {
+      "path": "PaperLib/Algebra/Field/Basic.lean",
+      "sha": "6c4f97e39cf6036d7cab6dc1bb077484efd0bbf9",
+      "imports": [
+        "Mathlib.Algebra.Group.Subgroup.Defs",
+        "Mathlib.Data.Rat.Defs",
+        "TauCeti.Algebra.Field.Basic",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "hits": [],
+      "lines": 241
+    },
+    "PaperLib.RingTheory.SimpleRing.Centroid": {
+      "path": "PaperLib/RingTheory/SimpleRing/Centroid.lean",
+      "sha": "2a026cd8c01dde8f61a003dfc9bf66753667a39b",
+      "imports": [
+        "PaperLib.RingTheory.TwoSidedIdeal.Prime",
+        "Mathlib.Algebra.Module.Equiv.Defs",
+        "Mathlib.Algebra.Ring.CentroidHom",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.GroupTheory.Subgroup.Simple",
+        "Mathlib.GroupTheory.SpecificGroups.Cyclic"
+      ],
+      "hits": [],
+      "lines": 1033
+    },
+    "PaperLib.RingTheory.SimpleRing.Herstein": {
+      "path": "PaperLib/RingTheory/SimpleRing/Herstein.lean",
+      "sha": "05bf7ffd614a8c18b13d5f23c48969c025100ba9",
+      "imports": [
+        "PaperLib.RingTheory.TwoSidedIdeal.Prime",
+        "Mathlib.Algebra.Field.ZMod",
+        "Mathlib.Algebra.Lie.Ideal",
+        "Mathlib.Algebra.Lie.OfAssociative",
+        "Mathlib.RingTheory.SimpleRing.Matrix",
+        "TauCeti.Algebra.Algebra.CyclicQuotient",
+        "Mathlib.RingTheory.SimpleRing.Field",
+        "Mathlib.Tactic.NoncommRing"
+      ],
+      "hits": [],
+      "lines": 964
+    },
+    "PaperLib.RingTheory.SimpleRing.Primitive": {
+      "path": "PaperLib/RingTheory/SimpleRing/Primitive.lean",
+      "sha": "e457683bad05f9e2977b3a7a8979174cb17263ad",
+      "imports": [
+        "PaperLib.RingTheory.TwoSidedIdeal.Prime",
+        "Mathlib.RingTheory.Artinian.Ring",
+        "Mathlib.RingTheory.SimpleRing.Field",
+        "Mathlib.LinearAlgebra.Matrix.Module",
+        "TauCeti.RingTheory.Jacobson.MulOpposite"
+      ],
+      "hits": [],
+      "lines": 654
+    },
+    "PaperLib.RingTheory.TwoSidedIdeal.Prime": {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Prime.lean",
+      "sha": "9fb41586083698b321480246bc6165bb36df6d33",
+      "imports": [
+        "PaperLib.RingTheory.TwoSidedIdeal.Isomorphism",
+        "PaperLib.RingTheory.TwoSidedIdeal.Mul",
+        "Mathlib.Algebra.Algebra.Subalgebra.Basic",
+        "Mathlib.Order.Irreducible",
+        "Mathlib.RingTheory.Ideal.Prime",
+        "TauCeti.RingTheory.Ideal.Primitive",
+        "Mathlib.Algebra.BigOperators.Fin"
+      ],
+      "hits": [],
+      "lines": 832
+    },
+    "PaperLib.RingTheory.TwoSidedIdeal.Isomorphism": {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Isomorphism.lean",
+      "sha": "b2c92aec78654bb8738485e516e17abe86200efd",
+      "imports": [
+        "Mathlib.Algebra.Field.Rat",
+        "Mathlib.LinearAlgebra.Matrix.Ideal",
+        "Mathlib.RingTheory.Ideal.Maximal",
+        "Mathlib.RingTheory.NonUnitalSubring.Basic",
+        "Mathlib.RingTheory.SimpleRing.Basic",
+        "TauCeti.RingTheory.TwoSidedIdeal.Quotient",
+        "PaperLib.RingTheory.TwoSidedIdeal.Mul"
+      ],
+      "hits": [],
+      "lines": 1020
+    },
+    "PaperLib.RingTheory.TwoSidedIdeal.Mul": {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Mul.lean",
+      "sha": "b9cd4a83bca1ff8e4e7f9cff5a16c7e79ec1e616",
+      "imports": [
+        "Mathlib.Algebra.Order.Kleene",
+        "Mathlib.Algebra.Order.Quantale",
+        "Mathlib.LinearAlgebra.Matrix.Ideal",
+        "Mathlib.RingTheory.Ideal.Operations",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.RingTheory.TwoSidedIdeal.BigOperators"
+      ],
+      "hits": [],
+      "lines": 979
+    }
+  },
+  "release_comparison": [
+    {
+      "path": "README.md",
+      "sha": "633fcd3a58d6be85c45244175faa72e39c34a9d7",
+      "sameAsCurrent": false,
+      "lines": 148,
+      "hit_count": 5
+    },
+    {
+      "path": "PaperLib/RingTheory/CoreInverse/DrazinMoorePenrose.lean",
+      "sha": "554208e6b6cf5966d2a2b94623ae451141e4fa45",
+      "sameAsCurrent": true,
+      "lines": 561,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/Matrix/MoorePenrose.lean",
+      "sha": "91323ee655b6a971e649c391dc86738c49da19ee",
+      "sameAsCurrent": true,
+      "lines": 936,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/Drazin.lean",
+      "sha": "65b2997b4e8119fc022505cde014ed8af9feb191",
+      "sameAsCurrent": true,
+      "lines": 885,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaSubspace.lean",
+      "sha": "766aab4e24c912a18750b3ac4c5a4558e0cb3f98",
+      "sameAsCurrent": false,
+      "lines": 1375,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/Endomorphism/AscentDescent.lean",
+      "sha": "bcd44d3d0a5c2e80b4f8bb6400f9a0c22e509c49",
+      "sameAsCurrent": true,
+      "lines": 832,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/Cline.lean",
+      "sha": "21fae3940d9099b98a26ac5612ce0590aa40e697",
+      "sameAsCurrent": true,
+      "lines": 397,
+      "hit_count": 0
+    },
+    {
+      "path": "AGENTS.md",
+      "sha": "4f1ccb11b9ebc005aa071bf79cc372e241929987",
+      "sameAsCurrent": false,
+      "lines": 53,
+      "hit_count": 5
+    },
+    {
+      "path": "PaperLib/RingTheory/CoreInverse/StarPenrose.lean",
+      "sha": "89d1316ebfc43008f148fbe6d155f752105e7c56",
+      "sameAsCurrent": true,
+      "lines": 634,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaModularTheory.lean",
+      "sha": "493d2300f19188464a256d9c538753e0ca3a63e7",
+      "sameAsCurrent": true,
+      "lines": 1471,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/SpectralIdempotent.lean",
+      "sha": "86b5e4f3d41168b8837f77cd058e3af4701252c9",
+      "sameAsCurrent": true,
+      "lines": 889,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmDrazin.lean",
+      "sha": "4a16cc1c19cbc3673a38759f8b21005244b59891",
+      "sameAsCurrent": true,
+      "lines": 385,
+      "hit_count": 0
+    },
+    {
+      "path": "scripts/Axioms.lean",
+      "sha": "162d0dd5c6c8f37107c0190188400e26ff01a5e4",
+      "sameAsCurrent": true,
+      "lines": 338,
+      "hit_count": 13
+    },
+    {
+      "path": "PaperLib/Analysis/Matrix/GrassmannMultiplier.lean",
+      "sha": "4eeb6d4e07bde859022d317a3b3f43921470509f",
+      "sameAsCurrent": true,
+      "lines": 1139,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaConjugation.lean",
+      "sha": "0b4d775d0c79ef6bb3004445031fec7fed505cbe",
+      "sameAsCurrent": true,
+      "lines": 708,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/Matrix/Drazin.lean",
+      "sha": "8bab5e6b96848ee77f5959e1e8e918a4c9eef1ab",
+      "sameAsCurrent": true,
+      "lines": 946,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaAmplification.lean",
+      "sha": "6faaa751ec5f34a82b31a9016cb4f2463b5060bc",
+      "sameAsCurrent": true,
+      "lines": 866,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/VonNeumannAlgebra/CyclicSeparating.lean",
+      "sha": "044abb0eb6896a9e12fcbe2118ca414c4f362362",
+      "sameAsCurrent": true,
+      "lines": 493,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Optimization/SparseSphere/Basic.lean",
+      "sha": "58fbbc0ea76f1fe473908952137e96d45c0c9dd7",
+      "sameAsCurrent": true,
+      "lines": 921,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/TensorProduct/ModeProduct.lean",
+      "sha": "97c0aac25fedc250ec1759c1c229f413c0c38c10",
+      "sameAsCurrent": true,
+      "lines": 934,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmQuotient.lean",
+      "sha": "b0de3bc985052f075f9535c09a7a059e00b27d40",
+      "sameAsCurrent": true,
+      "lines": 1241,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/InnerInverse.lean",
+      "sha": "38a1bdd030ba815e75355cde2982c8bf6f0eee86",
+      "sameAsCurrent": true,
+      "lines": 893,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmAtkinson.lean",
+      "sha": "0c3b775f7c4085d6fb3d8108f1562be917f98388",
+      "sameAsCurrent": true,
+      "lines": 1095,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaLyapunov.lean",
+      "sha": "c73b4205253e15ce82fb1b0d1ce75156a2d4abfd",
+      "sameAsCurrent": true,
+      "lines": 1146,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/KCETomitaRes.lean",
+      "sha": "768567c47e1fc160d5881748924779c999658425",
+      "sameAsCurrent": true,
+      "lines": 975,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmDecomposition.lean",
+      "sha": "8fa707860994f671dcf536a384d979db4672c22b",
+      "sameAsCurrent": true,
+      "lines": 1158,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Matrix/MetricProjection.lean",
+      "sha": "7b0a72f25550ad0fc1dd78953d90f7a3205790f7",
+      "sameAsCurrent": true,
+      "lines": 1184,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Normed/BestApproximation.lean",
+      "sha": "f248753cdc449bfea7e5fbfc2c30cfcd577372dc",
+      "sameAsCurrent": true,
+      "lines": 942,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholmRight.lean",
+      "sha": "e74215870f6303a4fcc9fbcb956419280d4fab94",
+      "sameAsCurrent": true,
+      "lines": 820,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Matrix/SingularSubspacePerturbation.lean",
+      "sha": "fc5d7bb2f0aa398a8a61ccfa0d42813269364cf5",
+      "sameAsCurrent": true,
+      "lines": 1296,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/Matrix/GeneralizedInverse.lean",
+      "sha": "11779be83987a313320a0d72f70f382c0295b8aa",
+      "sameAsCurrent": false,
+      "lines": 951,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Algebra/Module/AscentDescent.lean",
+      "sha": "66dac07a7ff101b0220e989480257810539b0fad",
+      "sameAsCurrent": false,
+      "lines": 961,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Algebra/Group/InverseSemigroup.lean",
+      "sha": "527e4e07276e37a2b4c4b87f20402ec6480f91eb",
+      "sameAsCurrent": true,
+      "lines": 737,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleModule/DuoModule.lean",
+      "sha": "83c9b7dcdf1b9237ca8c6e3d60dd9988cd37a554",
+      "sameAsCurrent": true,
+      "lines": 462,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/SemiFredholm.lean",
+      "sha": "2e6d1a5f8e83c5019e5833785574ee4f438b8cf4",
+      "sameAsCurrent": false,
+      "lines": 989,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorIdeal/FiniteRank.lean",
+      "sha": "38a27a8ff77825f505e61ae7022c1ab520d3b3e4",
+      "sameAsCurrent": true,
+      "lines": 954,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/TensorProduct/OuterProduct.lean",
+      "sha": "9dc171f6b06bfe393b2f914844b27ed7aebddf3e",
+      "sameAsCurrent": true,
+      "lines": 862,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/LinearAlgebra/Matrix/Kronecker.lean",
+      "sha": "a773e311a424c586039efdd429321357ec23298a",
+      "sameAsCurrent": true,
+      "lines": 960,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Statistics/HighDimensional/SoftThresholding.lean",
+      "sha": "60f584fe782153897096aece82f7b3763a2e88d2",
+      "sameAsCurrent": true,
+      "lines": 848,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaResolvent.lean",
+      "sha": "4686a9e9ef990415dc9fe71aab895458efa103a9",
+      "sameAsCurrent": true,
+      "lines": 748,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/KCETomitaConj.lean",
+      "sha": "0893eb7545ee747599ab1a52f7e115c361a2aa47",
+      "sameAsCurrent": true,
+      "lines": 1478,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleRing/JordanPrime.lean",
+      "sha": "e5d776bfb831ae18c69bc22fa3134c580543f9b9",
+      "sameAsCurrent": true,
+      "lines": 967,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Optimization/VariationalAnalysis/InfimalConvolution.lean",
+      "sha": "60c363954f45052a4a9e90d2237f9fe0b5f188c7",
+      "sameAsCurrent": false,
+      "lines": 948,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/Fredholm/BFredholm.lean",
+      "sha": "2c2a813db96f227a299962bce1629d9e40b3377f",
+      "sameAsCurrent": true,
+      "lines": 1387,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Analysis/OperatorAlgebraClassification/TomitaModularGroup.lean",
+      "sha": "0b54b92c8402ec8eef35189281daaef6882aad81",
+      "sameAsCurrent": true,
+      "lines": 1135,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Statistics/HighDimensional/SubgaussianProcess.lean",
+      "sha": "4acaf8708dba22183f50dc0cdabe07e6b9179c79",
+      "sameAsCurrent": true,
+      "lines": 911,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/GeneralizedInverse/OneSidedDrazin.lean",
+      "sha": "6f2347effae040dc9ca417044b60e0512e371148",
+      "sameAsCurrent": true,
+      "lines": 1323,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/Artinian/StronglyPiRegular.lean",
+      "sha": "0477b0ae8f2fc7955862ac69e016e7a60e4713be",
+      "sameAsCurrent": true,
+      "lines": 982,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleRing/Primitive.lean",
+      "sha": "e457683bad05f9e2977b3a7a8979174cb17263ad",
+      "sameAsCurrent": true,
+      "lines": 654,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Algebra/Field/JordanHom.lean",
+      "sha": "d8e77d3be886b54caeb6c1662df8a532dadb9c57",
+      "sameAsCurrent": true,
+      "lines": 529,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleRing/Centroid.lean",
+      "sha": "a3d09c85985d03b79628afb1c7d96d1bd98a7d33",
+      "sameAsCurrent": false,
+      "lines": 1024,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Mul.lean",
+      "sha": "b9cd4a83bca1ff8e4e7f9cff5a16c7e79ec1e616",
+      "sameAsCurrent": true,
+      "lines": 979,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Prime.lean",
+      "sha": "9fb41586083698b321480246bc6165bb36df6d33",
+      "sameAsCurrent": true,
+      "lines": 832,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/Algebra/Field/Basic.lean",
+      "sha": "6c4f97e39cf6036d7cab6dc1bb077484efd0bbf9",
+      "sameAsCurrent": true,
+      "lines": 241,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/TwoSidedIdeal/Isomorphism.lean",
+      "sha": "b2c92aec78654bb8738485e516e17abe86200efd",
+      "sameAsCurrent": true,
+      "lines": 1020,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleRing/NonUnitalHerstein.lean",
+      "sha": "76cb01f5cf386cf361d9bfdc5724f02fa15e27f6",
+      "sameAsCurrent": true,
+      "lines": 634,
+      "hit_count": 0
+    },
+    {
+      "path": "PaperLib/RingTheory/SimpleRing/Herstein.lean",
+      "sha": "05bf7ffd614a8c18b13d5f23c48969c025100ba9",
+      "sameAsCurrent": true,
+      "lines": 964,
+      "hit_count": 0
+    }
+  ],
+  "conclusions": [
+    "Complete reachable PaperLib-only source import subgraph has no axiom, megatheorem, megatheorem_corollary or sorryAx token occurrences in either snapshot.",
+    "No native_decide, unsafe, skipKernelTC, trustCompiler, ofReduceBool or implemented_by occurrences found in current PaperLib subgraph.",
+    "All source imports identical between the two snapshots for these 54 modules.",
+    "Mathlib and TauCeti source closures were not audited in this pass.",
+    "Actual elaborated declaration dependencies must still be audited after successful compilation.",
+    "PaperLib's built-in axioms executable permits validated private megatheorem axioms in addition to the three foundational Lean axioms."
+  ]
+}

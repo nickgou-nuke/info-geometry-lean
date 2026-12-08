@@ -9,6 +9,16 @@ The [root agent policy](../AGENTS.md) governs acceptance and changes.
 [RUNBOOK.md](../RUNBOOK.md) defines validation coverage. Use this page for
 command routing; treat archived transcripts as historical context.
 
+## Planned mathematics and physics integration
+
+The [Math–Physics Workbench plan](toolchains/math-physics-workbench/README.md)
+records the proposed TauCeti and paper-formalization workflow, stable Lean 4.36
+consumer, shared graph/InfoTree evidence, and offline planning starter. Its
+[validation scope](toolchains/math-physics-workbench/VALIDATION.md) distinguishes
+source inspection and Python checks from the compiler and deployment work still
+required. It is an integration proposal; the native command routing below remains
+the operational reference.
+
 ## Checkout and source authority
 
 Start in the current checkout root:

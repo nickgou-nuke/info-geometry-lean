@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "actual": "leanprover/lean4:v4.34.1",
+      "expected": "leanprover/lean4:v4.36.0",
+      "field": "lean_toolchain",
+      "match": false
+    },
+    {
+      "actual": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "expected": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "field": "mathlib_rev",
+      "match": false
+    }
+  ],
+  "combined_imports_compiled": false,
+  "compatible_baseline_pins": false,
+  "kind": "pin_check",
+  "revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "schema": "math_physics.workbench.v1",
+  "scope": "Lean/mathlib pin equality only; package coexistence and source migration require compilation"
+}

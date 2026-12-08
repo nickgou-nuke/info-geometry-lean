@@ -1,0 +1,282 @@
+{
+  "adapters": {
+    "agent_queue": {
+      "git_blob": "28be8fb12ced9d91507f16859e3e1f13a4d1c07f",
+      "path": "tools/infra/agent_orchestrator_queue.py",
+      "present": true
+    },
+    "compiler_session": {
+      "git_blob": "e425a098066211481378df41b2da12f318fedf05",
+      "path": "tools/frontier/proof_session.py",
+      "present": true
+    },
+    "context_preflight": {
+      "git_blob": "5dbee712627b5399fe0dfb2b9c67d223b093fdfa",
+      "path": "tools/infra/context_preflight.py",
+      "present": true
+    },
+    "file_build": {
+      "git_blob": "0c7a19bb16a8698cc6eef23ac77bfb7e667d4568",
+      "path": "tools/infra/run_locked_lean.py",
+      "present": true
+    },
+    "infotree_descent": {
+      "git_blob": "93e021ef812d0be0d0e73c1fa956400bceff8c67",
+      "path": "tools/infra/verify_raw_infotree_arango_descent.py",
+      "present": true
+    },
+    "infotree_export": {
+      "git_blob": "526326b95df582030c1a8f36d91426cca757e618",
+      "path": "tools/infra/batch_raw_infotree_export.py",
+      "present": true
+    },
+    "infotree_ingest": {
+      "git_blob": "73fbff4d1069e5e4e98248af16dc2a7f99cab45f",
+      "path": "tools/infra/arango_raw_infotree_ingest.py",
+      "present": true
+    },
+    "infotree_validate": {
+      "git_blob": "c9e2a5f2b24a125e781c41388b262dd66f9cda05",
+      "path": "tools/infra/validate_raw_infotree_export.py",
+      "present": true
+    },
+    "opengauss_adapter": {
+      "git_blob": "a6e45112cd1e928ad956f0b5ed6218f2fc24a551",
+      "path": "tools/infra/opengauss_cli.py",
+      "present": true
+    },
+    "owner_build": {
+      "git_blob": "1e4bf2d02f8e2ed1e908618a3901192fd8663d23",
+      "path": "tools/infra/run_locked_lake_build.py",
+      "present": true
+    },
+    "semantic_snapshot": {
+      "git_blob": "ca5fe699032824ae61cf443d4a5d29ea68dcd922",
+      "path": "tools/frontier/semantic_snapshot.py",
+      "present": true
+    }
+  },
+  "compiled": false,
+  "identity": {
+    "file_sha256": {
+      "lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59",
+      "lakefile.lean": "3c12b51c52a922e35ed28d1aac2a7de5e11e0a048deb72b5ac0e7e41fc412f68",
+      "lakefile.toml": "4b493ada108e662af1b2d213a2ff93746010e034e069a37b4c31041fd758213c",
+      "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+    },
+    "fingerprint_scope": "committed source identity; not a compiler or artifact receipt",
+    "lean_toolchain": "leanprover/lean4:v4.34.1",
+    "mathlib_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "package_pins": [
+      {
+        "inputRev": "v4.34.1",
+        "name": "mathlib",
+        "rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "type": "git"
+      },
+      {
+        "dir": "external_refs/Stacks",
+        "name": "Stacks",
+        "type": "path"
+      },
+      {
+        "inputRev": "c360b5df5d8a67ed8f1a8769aa157f6adca7dd53",
+        "name": "LeanCopilot",
+        "rev": "c360b5df5d8a67ed8f1a8769aa157f6adca7dd53",
+        "type": "git"
+      },
+      {
+        "dir": "external_refs/homotopy-hypothesis-lean4",
+        "name": "HomotopyHypothesis",
+        "type": "path"
+      },
+      {
+        "dir": "external_refs/atlas-lean",
+        "name": "Atlas",
+        "type": "path"
+      },
+      {
+        "dir": "external_refs/gift-framework-core",
+        "name": "GIFT",
+        "type": "path"
+      },
+      {
+        "inputRev": "v4.34.1",
+        "name": "«doc-gen4»",
+        "rev": "953c8992d174b4e56955e01e101d46668c68f2bb",
+        "type": "git"
+      },
+      {
+        "inputRev": "54d3fb249685db8e5a564e0b3f331cff77991607",
+        "name": "LeanArchitect",
+        "rev": "54d3fb249685db8e5a564e0b3f331cff77991607",
+        "type": "git"
+      },
+      {
+        "inputRev": "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab",
+        "name": "paranoia",
+        "rev": "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab",
+        "type": "git"
+      },
+      {
+        "inputRev": "c85fb0b45ce9ebaaa4715c7d043aadda80306c46",
+        "name": "Paperproof",
+        "rev": "c85fb0b45ce9ebaaa4715c7d043aadda80306c46",
+        "type": "git"
+      },
+      {
+        "dir": "lib/InfoGeometryCore",
+        "name": "InfoGeometryCore",
+        "type": "path"
+      },
+      {
+        "inputRev": "main",
+        "name": "plausible",
+        "rev": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+        "type": "git"
+      },
+      {
+        "inputRev": "main",
+        "name": "LeanSearchClient",
+        "rev": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+        "type": "git"
+      },
+      {
+        "inputRev": "main",
+        "name": "importGraph",
+        "rev": "e928b72544873815af278d38681b31c0293588e3",
+        "type": "git"
+      },
+      {
+        "inputRev": "main",
+        "name": "proofwidgets",
+        "rev": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+        "type": "git"
+      },
+      {
+        "inputRev": "master",
+        "name": "aesop",
+        "rev": "355695d523e41d0554926416cba2a2b3544fbbc9",
+        "type": "git"
+      },
+      {
+        "inputRev": "master",
+        "name": "Qq",
+        "rev": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+        "type": "git"
+      },
+      {
+        "inputRev": "main",
+        "name": "batteries",
+        "rev": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+        "type": "git"
+      },
+      {
+        "inputRev": "3d425859e73fcfbef85b9638c2a91708ef4a22d4",
+        "name": "checkdecls",
+        "rev": "3d425859e73fcfbef85b9638c2a91708ef4a22d4",
+        "type": "git"
+      },
+      {
+        "inputRev": "main",
+        "name": "leansqlite",
+        "rev": "f9cdb9eacb5c8b8ecc02ee9fd9e568d7d28c1416",
+        "type": "git"
+      },
+      {
+        "inputRev": "v4.34.0",
+        "name": "Cli",
+        "rev": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+        "type": "git"
+      },
+      {
+        "inputRev": "ff04f5c424e50e23476d3539c7c0cc4956e971ad",
+        "name": "UnicodeBasic",
+        "rev": "ff04f5c424e50e23476d3539c7c0cc4956e971ad",
+        "type": "git"
+      },
+      {
+        "inputRev": "058ada3acad7dd0d55657476bf292c8e02a2f650",
+        "name": "BibtexQuery",
+        "rev": "058ada3acad7dd0d55657476bf292c8e02a2f650",
+        "type": "git"
+      },
+      {
+        "inputRev": "7e097e9a076d5fbe48aa39aceee871af0d011101",
+        "name": "MD4Lean",
+        "rev": "7e097e9a076d5fbe48aa39aceee871af0d011101",
+        "type": "git"
+      },
+      {
+        "inputRev": "master",
+        "name": "lean4checker",
+        "rev": "b1efea26e138821953e43dfb8fe63770ccb766d1",
+        "type": "git"
+      }
+    ],
+    "revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+    "snapshot_fingerprint": "e7bed3571a5880d3651566522a53aa7eab41e4cfa07dd5e0b9f058d8ba6c739b"
+  },
+  "kind": "inventory",
+  "nonregular_lean_paths": [
+    "lean/B3PresentedGroup.lean",
+    "lean/PrimitiveSetsAboveX.lean",
+    "lean/SplitOctonionBraidSU3.lean",
+    "lean/YangBaxterQSwap.lean",
+    "lean/YangBaxterZornBridge.lean",
+    "lean/ZornScalingFlow.lean",
+    "src/B3PresentedGroup.lean",
+    "src/PrimitiveSetsAboveX.lean",
+    "src/SplitOctonionBraidSU3.lean",
+    "src/YangBaxterQSwap.lean",
+    "src/YangBaxterZornBridge.lean",
+    "src/ZornScalingFlow.lean"
+  ],
+  "root_comparisons": [
+    {
+      "different_blob": 1594,
+      "different_examples": [
+        "AQFT.Pin55Pullback",
+        "Albert.AlbertCubicDatum",
+        "Albert.F4Action",
+        "Albert.Generations",
+        "Algebra",
+        "Algebra.AiStudioNativeMathlibFindings",
+        "Algebra.AkivisIdentity",
+        "Algebra.AkivisLeftRegularBridge",
+        "Algebra.AlbertCD",
+        "Algebra.All",
+        "Algebra.AlternativeRing",
+        "Algebra.AnticommutingBalance",
+        "Algebra.AnyonFiniteSpinBraid",
+        "Algebra.AnyonFiniteSpinBraid.AnyonHomologicalStability",
+        "Algebra.BaezF4H3Zorn",
+        "Algebra.BdGSchurBerezinianCompatibility",
+        "Algebra.BerezinianPfaffianBott",
+        "Algebra.BostConnesAnalytic",
+        "Algebra.BostConnesKMSPhaseTransition",
+        "Algebra.CPTComplexStructure",
+        "Algebra.ChiralOperatorEnvelope",
+        "Algebra.ChiralOperatorSymbolProjection",
+        "Algebra.ChiralOperatorTopologicalBridge",
+        "Algebra.ChiralSuperchargeMultiplet",
+        "Algebra.Cl11Fermions"
+      ],
+      "left_only": 1650,
+      "matching_module_paths": 16658,
+      "right_only": 198,
+      "roots": [
+        "lean/InfoGeometry",
+        "src/InfoGeometry"
+      ],
+      "same_blob": 15064
+    }
+  ],
+  "schema": "math_physics.workbench.v1",
+  "scope": "Git source inventory, including files absent from sparse checkout",
+  "source_roots": {
+    "lean/InfoGeometry": 18308,
+    "src/InfoGeometry": 16856
+  },
+  "tracked_lean_paths": 58105
+}

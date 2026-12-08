@@ -1,0 +1,123 @@
+{
+  "schema": "math_physics.catalog.v1",
+  "observed_at": "2026-12-08",
+  "baseline": {
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "mathlib_tag": "v4.36.0",
+    "source_url": "https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "compatibility_status": "verified_pin_alignment; combined_consumer_build_not_performed"
+  },
+  "projects": [
+    {
+      "id": "info-geometry-native",
+      "repository": "nickgou-nuke/info-geometry-lean",
+      "tag": null,
+      "ref": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+      "expected_toolchain": "leanprover/lean4:v4.34.1",
+      "mathlib_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "lane": "native-source",
+      "role": "Published source baseline to inventory and port in bounded dependency closures; not yet migrated to the stable lane.",
+      "source_url": "https://github.com/nickgou-nuke/info-geometry-lean/blob/e2aa23c786c63c8992e8936346ed5f7782e4e164/lake-manifest.json"
+    },
+    {
+      "id": "tauceti",
+      "repository": "TauCetiProject/TauCeti",
+      "tag": "v4.36.0",
+      "ref": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+      "role": "Integrated reusable mathematics; stable downstream dependency and separate current-main contribution destination.",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "stable-dependency",
+      "source_url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/lake-manifest.json"
+    },
+    {
+      "id": "formal-papers",
+      "repository": "google-deepmind/formal-papers",
+      "tag": "v4.36.0",
+      "ref": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+      "role": "PaperLib reusable mathematics and agent-neutral paper formalization workflow; complete papers have separate period repositories.",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "stable-dependency",
+      "source_url": "https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/lake-manifest.json"
+    },
+    {
+      "id": "physlib",
+      "repository": "leanprover-community/physlib",
+      "tag": "v4.36.0",
+      "ref": "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2",
+      "role": "Physics mathematics, QuantumInfo and separately selected PhyslibAlpha staging material.",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "stable-dependency",
+      "source_url": "https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/lake-manifest.json"
+    },
+    {
+      "id": "cslib",
+      "repository": "leanprover/cslib",
+      "tag": "v4.36.0",
+      "ref": "22b39634cb3dc80d829683ad1f65c5680b722309",
+      "role": "Computer-science mathematics, semantics and algorithms.",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "stable-dependency",
+      "source_url": "https://github.com/leanprover/cslib/blob/22b39634cb3dc80d829683ad1f65c5680b722309/lake-manifest.json"
+    },
+    {
+      "id": "cslib-frontier",
+      "repository": "cslib-community/cslib-frontier",
+      "tag": "release-v4.36.0",
+      "ref": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+      "role": "Research and incubation downstream of CSLib.",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "stable-dependency",
+      "source_url": "https://github.com/cslib-community/cslib-frontier/blob/3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c/lake-manifest.json"
+    },
+    {
+      "id": "lean-pool",
+      "repository": "LeanPool/lean-pool",
+      "tag": null,
+      "ref": "0c7e575c1a520d407028923f4451271c026096f8",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lane": "optional-archive",
+      "optional": true,
+      "role": "Canonical archive of completed independent formalizations; an optional source/destination, not a required aggregate dependency. Supplied Vilin97/lean-pool is a fork.",
+      "source_url": "https://github.com/LeanPool/lean-pool/blob/0c7e575c1a520d407028923f4451271c026096f8/lake-manifest.json"
+    }
+  ],
+  "tool_pins_observed": [
+    {
+      "id": "tauceti-worker",
+      "repository": "TauCetiProject/TauCetiWorker",
+      "ref": "dfaf7d1f8399fe1899a595dc8b79bac1b7de9202",
+      "source_url": "https://github.com/TauCetiProject/TauCetiWorker/blob/dfaf7d1f8399fe1899a595dc8b79bac1b7de9202/pyproject.toml",
+      "role": "Worker orchestration and agent CLI adapters."
+    },
+    {
+      "id": "tauceti-tools",
+      "repository": "TauCetiProject/TauCetiTools",
+      "ref": "0294088292bc6454776752da87ad3d78b05d4f9a",
+      "source_url": "https://github.com/TauCetiProject/TauCetiTools/blob/0294088292bc6454776752da87ad3d78b05d4f9a/pyproject.toml",
+      "role": "Project configuration, CI, dependency and overlap tooling."
+    },
+    {
+      "id": "tauceti-review",
+      "repository": "TauCetiProject/TauCetiReview",
+      "ref": "4a15fa65c66f114125f964c0f1c0d0ffdd3aec5a",
+      "source_url": "https://github.com/TauCetiProject/TauCetiReview/blob/4a15fa65c66f114125f964c0f1c0d0ffdd3aec5a/pyproject.toml",
+      "role": "Adversarial review engine; default CLI mode prints without posting."
+    }
+  ],
+  "transitive_tools_locked": false,
+  "tooling_note": "Observed tool commits are not a validated jointly installed environment. Inspected Worker metadata pins Review 692f602ea622a137a6371c6aa6e392e020343503 and follows Tools main; resolve and lock transitive dependencies before reproducible installation.",
+  "validation": {
+    "upstream_pin_files_inspected": true,
+    "full_source_repository_port": false,
+    "aggregate_lean_build": false,
+    "agent_tools_installed": false,
+    "external_mathematical_contribution_submitted": false
+  }
+}

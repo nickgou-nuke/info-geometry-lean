@@ -1,0 +1,140 @@
+{
+  "schema": "math_physics.intake_review.v1",
+  "review_date": "2026-12-08",
+  "authority": "source_review_and_exact_finite_evaluation",
+  "source_revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "source_root": "lean",
+  "source_path": "lean/InfoGeometry/Canonical/AlbertCayleyDickson.lean",
+  "source_blob": "1ee205ae4ddb2963c1163b2668939c3223f8ddee",
+  "qualified_owner": "InfoGeometry.Canonical.AlbertCayleyDickson.SplitQuaternion",
+  "reported_intake_revision": "9f704dd529",
+  "reported_intake_revision_verified": false,
+  "intakes": [
+    {
+      "role": "bounded_search_report",
+      "name": "Pasted text(20261208-174055).txt",
+      "sha256": "a9d26a05e49fb9197891b0689d30f9d81c91bec1fbf69c0374cd76decc70761a"
+    },
+    {
+      "role": "generated_analysis",
+      "name": "Pasted text (2)(20261208-174123).txt",
+      "sha256": "e61f9ef9134ddea9bc9f5e3efe86a689aa61a0116e894e09f0345de2d36999ca"
+    },
+    {
+      "role": "generated_lean_candidate",
+      "name": "Pasted text (3)(20261208-174345).txt",
+      "sha256": "ef97a124cb07dee6434d8f0277ff4c00feedfdd981f45a239b296eb7b706e831",
+      "extracted_lean_block_lines": 992
+    }
+  ],
+  "checks": {
+    "exact_rational_examples": 6,
+    "native_lean_compiled": false,
+    "target_436_compiled": false,
+    "axiom_audit_performed": false,
+    "infotree_capture_performed": false,
+    "runtime_or_database_started": false
+  },
+  "claims": [
+    {
+      "id": "cd-01",
+      "claim": "Candidate sandwich operation agrees with native cdMul under plain coordinates",
+      "status": "countermodel_found",
+      "evidence": "cd-contract-counterexamples.json#different_crossing_conventions"
+    },
+    {
+      "id": "cd-02",
+      "claim": "T(p,q)=(p,star q) transports arbitrary self-adjoint twists without a defect",
+      "status": "countermodel_found",
+      "repair": "Native-minus-transported defect is ([Omega,star s]*q,0); centrality suffices.",
+      "evidence": "cd-contract-counterexamples.json#noncentral_coordinate_transport_defect"
+    },
+    {
+      "id": "cd-03",
+      "claim": "Sandwich left congruence lift can be reused directly on native cdMul",
+      "status": "countermodel_found",
+      "evidence": "cd-contract-counterexamples.json#left_lift_does_not_transfer_to_native_product"
+    },
+    {
+      "id": "cd-04",
+      "claim": "Congruence lift on the separately specified sandwich operation",
+      "status": "conditional_candidate",
+      "hypotheses": [
+        "Associative star-rings",
+        "phi preserves ring operations and star",
+        "star u * OmegaB * u = phi OmegaA",
+        "For equivalence: phi is an equivalence and u is a unit"
+      ],
+      "lean_status": "not_compiled"
+    },
+    {
+      "id": "cd-05",
+      "claim": "Unitary/Krein conditions are necessary for every raw chiral automorphism pair",
+      "status": "countermodel_found",
+      "repair": "They suffice and characterize the stated block-metric isometry; retain the specialized ell-squared iff scopes.",
+      "evidence": "cd-contract-counterexamples.json#central_chiral_scaling_is_identity"
+    },
+    {
+      "id": "cd-06",
+      "claim": "Existing SL2 congruence is a unital similarity/algebra automorphism",
+      "status": "countermodel_found",
+      "evidence": "cd-contract-counterexamples.json#sl2_congruence_is_not_unital_similarity"
+    },
+    {
+      "id": "cd-07",
+      "claim": "Noncommutative sandwich product embeds injectively into an associative semigroup",
+      "status": "countermodel_found",
+      "scope": "Recorded matrix example has a nonzero associator; the general obstruction requires its stated noncommutativity witness.",
+      "evidence": "cd-contract-counterexamples.json#sandwich_nonassociative_witness"
+    },
+    {
+      "id": "cd-08",
+      "claim": "Commutative block representation is onto all of M2(A)",
+      "status": "countermodel_found",
+      "reason": "For A=Q with trivial star its image has equal diagonal entries; diag(1,0) is outside the image."
+    },
+    {
+      "id": "cd-09",
+      "claim": "Four scalar-tower existential defect witnesses",
+      "status": "conditional_candidate",
+      "hypotheses": [
+        "Nonassociative star-ring base",
+        "integer scalar twist",
+        "2 != 0"
+      ],
+      "boundary": "No claim of first appearance, division, positivity, physical causality, or compiled recursive instances."
+    },
+    {
+      "id": "cd-10",
+      "claim": "Native componentwise covariance and conjugation-defect theorem",
+      "status": "open_debt",
+      "next_action": "Recheck owners; implement on existing SplitQuaternion.OpCayleyDickson; compile and audit exact declarations."
+    }
+  ],
+  "promotion_requirements": [
+    "Owner and operation identity",
+    "Native and target compiler receipts",
+    "Nonzero intended axiom coverage with foundational allowlist",
+    "Independent semantic review",
+    "Version-bound graph and InfoTree provenance"
+  ],
+  "notes": [
+    "JSON fragment suffixes identify check ids; they are logical references within JSON, not browser anchors.",
+    "The uploaded assertion of gap closure is not a compiler receipt."
+  ],
+  "source_search_scope": {
+    "roots": [
+      "lean",
+      "src",
+      "proofs"
+    ],
+    "available_lean_paths": 52364,
+    "available_unique_blobs": 27132,
+    "locally_unavailable_lean_paths": 4385,
+    "locally_unavailable_unique_blobs": 4323,
+    "targeted_github_reads_performed": true,
+    "repository_wide_absence_certified": false,
+    "compared_owner_blobs_unchanged": 10,
+    "compared_pr_head": "85e7d7a7f91673c614266cd95a2f92c3e73d4234"
+  }
+}

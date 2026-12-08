@@ -84,3 +84,24 @@ idempotent API in its example entrypoint and does not exercise all libraries.
 No database, provider session or agent worker was started. No mathematical port
 was submitted to TauCeti, Physlib or another external library during preparation.
 This PR publishes the discussion, integration plan and offline starter.
+
+## Cayley–Dickson intake addendum
+
+`python3 examples/check_cd_contracts.py` completed all six exact rational
+evaluations. Its deterministic JSON equals
+[evidence/cd-contract-counterexamples.json](evidence/cd-contract-counterexamples.json).
+The source formulas, signs and limitations received independent review. Optimized
+Python execution is rejected, so disabled assertions cannot emit a checked receipt.
+The rejection path was also checked. This script evaluates concrete inputs; it does not compile Lean or establish the
+universal candidate statements. The
+[intake ledger](evidence/cd-intake-ledger.json) records attachment hashes, the
+verified source baseline, countermodels and open proof obligations.
+
+## Additional ecosystem evidence
+
+The two new candidate catalogs record primary-source inspection of twelve
+library/corpus/registry snapshots and four tools. Full commits and source URLs
+are recorded; selected dependency anchors are not a reconciled lock. Every
+external candidate remains unbuilt and runtime integration unverified. No
+external proof, comparator, registry check, tool installation or service call
+was replayed. Candidate catalog paths are exposed by `workbench.py catalog`.

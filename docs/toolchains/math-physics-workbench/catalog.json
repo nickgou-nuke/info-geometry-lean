@@ -119,5 +119,15 @@
     "aggregate_lean_build": false,
     "agent_tools_installed": false,
     "external_mathematical_contribution_submitted": false
-  }
+  },
+  "candidate_catalogs": [
+    {
+      "path": "evidence/ecosystem-candidates.json",
+      "scope": "Twelve source-inspected library, corpus and registry snapshots; no new dependencies enabled."
+    },
+    {
+      "path": "evidence/tool-candidates.json",
+      "scope": "Four source-inspected optional interfaces; runtime integration unverified."
+    }
+  ]
 }

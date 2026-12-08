@@ -78,3 +78,27 @@ Detailed source links, contracts, limits and commands are in the
 [pilot contract](docs/PILOT_CONTRACT.md) and
 [TauCeti workflow](docs/TAUCETI_WORKFLOW.md).
 See [validation scope](VALIDATION.md) for completed and pending checks.
+
+## Subsequent Cayley–Dickson/chiral intake
+
+The [candidate audit](docs/CAYLEY_DICKSON_INTAKE.md) records the three later
+uploads as a subsequent workbench pilot. It identifies different native and
+proposed multiplication conventions, congruence versus similarity, and the
+conditions needed for transport. Six exact rational examples preserve the
+counterexamples. A small covariance/defect contract reuses the native owner;
+Lean implementation, compilation and axiom checks remain pending. The Peirce
+pilot remains the initial build/port milestone.
+
+## Expanded ecosystem and tooling review
+
+The [ecosystem addendum](docs/ECOSYSTEM_ADDITIONS.md) records twelve additional
+library, corpus and registry snapshots and four optional tool interfaces. Exact
+source commits, selected dependency pins, license boundaries and unperformed
+checks are retained in companion JSON catalogs. They extend discovery coverage;
+they do not add dependencies to the proposed stable consumer.
+
+Prioritize a Beam interface evaluation at native 4.34.1 and stable 4.36.0,
+followed by a bounded physics proof task. Treat specifications with holes,
+registry reports, paper claims, proof artifacts, extracted InfoTrees and
+independent semantic reviews as separate evidence. Preserve dependency patches
+and per-path licenses when moving a chosen result between environments.

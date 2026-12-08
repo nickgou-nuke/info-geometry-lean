@@ -1,0 +1,572 @@
+{
+  "schema": "math_physics.ecosystem_evidence.v1",
+  "observed_at": "2026-12-08",
+  "comparison_catalog": "../catalog.json",
+  "method": "Read-only GitHub connector repository metadata and immutable commit file reads; primary-site discovery and scope checks. No code execution/build/replay of these repositories.",
+  "combined_build_performed": false,
+  "dependencies_scope": "Only selected anchor dependencies recorded here; immutable upstream manifests retain the complete original per-project locks. No merged lock is asserted.",
+  "projects": [
+    {
+      "id": "anthropic-formal-math",
+      "repository": "anthropics/formal-math",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+      "head_committed_at": "2026-12-02T18:16:55Z",
+      "package_subdirectory": null,
+      "expected_toolchain": null,
+      "mathlib_rev": null,
+      "role": "corpus; separate pinned proof projects",
+      "license": "Apache-2.0; retain project NOTICE files",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [],
+      "manifest_package_count": null,
+      "evidence_urls": {
+        "repository": "https://github.com/anthropics/formal-math",
+        "commit": "https://github.com/anthropics/formal-math/commit/6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+        "readme": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/README.md",
+        "license": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/LICENSE"
+      },
+      "notes": [
+        "No single root Lake project.",
+        "Do not promote listed mathematical headlines from README to verified facts.",
+        "lattices manual-only CI and not submitted to Palomar at observed revision."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "subprojects": [
+        {
+          "path": "zeta23",
+          "expected_toolchain": "leanprover/lean4:v4.33.0-rc2",
+          "mathlib_rev": "51e6992efd06126df61a496bebf8f49482a4e129",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/lake-manifest.json"
+        },
+        {
+          "path": "3sum-apsp",
+          "expected_toolchain": "leanprover/lean4:v4.33.1",
+          "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/lake-manifest.json"
+        },
+        {
+          "path": "eth",
+          "expected_toolchain": "leanprover/lean4:v4.33.1",
+          "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/lake-manifest.json"
+        },
+        {
+          "path": "vp-vnp",
+          "expected_toolchain": "leanprover/lean4:v4.33.1",
+          "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/lake-manifest.json"
+        },
+        {
+          "path": "lattices",
+          "expected_toolchain": "leanprover/lean4:v4.34.1",
+          "mathlib_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/lake-manifest.json"
+        },
+        {
+          "path": "isp-hilbert-spaces",
+          "expected_toolchain": "leanprover/lean4:v4.34.1",
+          "mathlib_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+          "toolchain_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/lean-toolchain",
+          "manifest_url": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/lake-manifest.json"
+        }
+      ],
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "anthropic-flt",
+      "repository": "anthropics/fermats-last-theorem",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "6e837e75355538c7f80bab5b956861e86c4eacc2",
+      "head_committed_at": "2026-09-24T14:06:36Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.33.1",
+      "mathlib_rev": "db584cd6d46c92f209a44c0f1c829460d327499d",
+      "role": "archived proof artifact; source corpus",
+      "license": "Apache-2.0 with attribution/NOTICE",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4.git",
+          "rev": "db584cd6d46c92f209a44c0f1c829460d327499d",
+          "input_rev": "db584cd6d46c92f209a44c0f1c829460d327499d"
+        }
+      ],
+      "manifest_package_count": 9,
+      "evidence_urls": {
+        "repository": "https://github.com/anthropics/fermats-last-theorem",
+        "commit": "https://github.com/anthropics/fermats-last-theorem/commit/6e837e75355538c7f80bab5b956861e86c4eacc2",
+        "readme": "https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/README.md",
+        "license": "https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/LICENSE",
+        "toolchain": "https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/lean-toolchain",
+        "manifest": "https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/lake-manifest.json"
+      },
+      "notes": [
+        "README explicitly says not maintained and not accepting contributions.",
+        "Compiler v4.33.1 but mathlib commit from v4.33.0.",
+        "FinalCheck and comparator/independent-kernel verification are source-reported; not replayed here."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "formal-quantum-computation",
+      "repository": "google-deepmind/formal-quantum-computation",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "489edc7039aa4cdded53724b39ea90e33d2c88b4",
+      "head_committed_at": "2026-11-17T02:29:29Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "role": "optional compilation candidate in isolated 4.35 lane; benchmark/spec corpus",
+      "license": "Software Apache-2.0; other materials CC-BY-4.0 per README",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "physlib",
+          "repository_url": "https://github.com/leanprover-community/physlib",
+          "rev": "af04d60bcd7618af849ff511e0a19d77f709937e",
+          "input_rev": "v4.35.0"
+        },
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "input_rev": "v4.35.0"
+        }
+      ],
+      "manifest_package_count": 10,
+      "evidence_urls": {
+        "repository": "https://github.com/google-deepmind/formal-quantum-computation",
+        "commit": "https://github.com/google-deepmind/formal-quantum-computation/commit/489edc7039aa4cdded53724b39ea90e33d2c88b4",
+        "readme": "https://github.com/google-deepmind/formal-quantum-computation/blob/489edc7039aa4cdded53724b39ea90e33d2c88b4/README.md",
+        "license": "https://github.com/google-deepmind/formal-quantum-computation/blob/489edc7039aa4cdded53724b39ea90e33d2c88b4/LICENSE",
+        "toolchain": "https://github.com/google-deepmind/formal-quantum-computation/blob/489edc7039aa4cdded53724b39ea90e33d2c88b4/lean-toolchain",
+        "manifest": "https://github.com/google-deepmind/formal-quantum-computation/blob/489edc7039aa4cdded53724b39ea90e33d2c88b4/lake-manifest.json"
+      },
+      "notes": [
+        "QuantumComputationSpecs deliberately allows sorry; separate from proved core.",
+        "discoveries branch is separately versioned.",
+        "Classical computation/control-flow costing remains planned in README."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "additional_observed_refs": [
+        {
+          "ref": "discoveries",
+          "commit": "a88de8ff65d78af564b2373088ca369dc95f6547",
+          "toolchain_checked": false
+        }
+      ],
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "code-verification",
+      "repository": "google-deepmind/code-verification",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "4cdd81c5efb0751f32b1871545e1c4cb3158473e",
+      "head_committed_at": "2026-12-04T22:17:02Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "role": "specialized software-verification archive and verification-workflow reference",
+      "license": "Apache-2.0 code with third-party MIT/Apache/AGPL-3.0 components; see LICENSE and per-file notices",
+      "github_spdx_classifier": "NOASSERTION",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "input_rev": "v4.35.0"
+        },
+        {
+          "name": "cslib",
+          "repository_url": "https://github.com/leanprover/cslib",
+          "rev": "5b56df99362532c46e1175381fbbdd755bd56030",
+          "input_rev": "v4.35.0"
+        }
+      ],
+      "manifest_package_count": 20,
+      "evidence_urls": {
+        "repository": "https://github.com/google-deepmind/code-verification",
+        "commit": "https://github.com/google-deepmind/code-verification/commit/4cdd81c5efb0751f32b1871545e1c4cb3158473e",
+        "readme": "https://github.com/google-deepmind/code-verification/blob/4cdd81c5efb0751f32b1871545e1c4cb3158473e/README.md",
+        "license": "https://github.com/google-deepmind/code-verification/blob/4cdd81c5efb0751f32b1871545e1c4cb3158473e/LICENSE",
+        "toolchain": "https://github.com/google-deepmind/code-verification/blob/4cdd81c5efb0751f32b1871545e1c4cb3158473e/lean-toolchain",
+        "manifest": "https://github.com/google-deepmind/code-verification/blob/4cdd81c5efb0751f32b1871545e1c4cb3158473e/lake-manifest.json"
+      },
+      "notes": [
+        "Formal scope is pinned compiled AArch64 libsignal CLI harness under symbolic/computational models and stated deviations.",
+        "Not blanket deployed Signal security certification.",
+        "Imports invoke Rust/binary generation for GeneratedLean; non-Lean inputs are part of reproducibility."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "openai-math",
+      "repository": "openai/math",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+      "head_committed_at": "2026-12-05T01:03:54Z",
+      "package_subdirectory": "lean",
+      "expected_toolchain": "leanprover/lean4:v4.34.1",
+      "mathlib_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "role": "manuscript corpus plus isolated selected Lean proof projects",
+      "license": "Apache-2.0; inspect individual manuscript notices and dependency licenses",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4.git",
+          "rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+          "input_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612"
+        },
+        {
+          "name": "cslib",
+          "repository_url": "https://github.com/leanprover/cslib",
+          "rev": "254e30e6d4299c51323aaeaf5f51a4763b375d4a",
+          "input_rev": "254e30e6d4299c51323aaeaf5f51a4763b375d4a"
+        },
+        {
+          "name": "TauCeti",
+          "repository_url": "https://github.com/TauCetiProject/TauCeti.git",
+          "rev": "3bed7e37f3c504a99e8c07e9f309540812a7aa90",
+          "input_rev": "3bed7e37f3c504a99e8c07e9f309540812a7aa90"
+        }
+      ],
+      "manifest_package_count": 59,
+      "evidence_urls": {
+        "repository": "https://github.com/openai/math",
+        "commit": "https://github.com/openai/math/commit/231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "readme": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/README.md",
+        "license": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/LICENSE",
+        "toolchain": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/lean-toolchain",
+        "manifest": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/lake-manifest.json"
+      },
+      "notes": [
+        "Repository README describes raw research data at different verification stages.",
+        "lean/ is a single large library; upstream recommends compiling small portions.",
+        "Compiler/mathlib match native published InfoGeometry baseline, not stable4.36.",
+        "Lake code applies compatibility patches to pinned dependencies; manifest alone does not capture effective tree state."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "arealaw2d",
+      "repository": "AxiomMath/AreaLaw2D",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "7768136b2e90d736e5de25a6d857b2ea4fdea7b2",
+      "head_committed_at": "2026-11-09T19:04:49Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.33.0",
+      "mathlib_rev": "db584cd6d46c92f209a44c0f1c829460d327499d",
+      "role": "scoped physics proof artifact; corpus and port candidate",
+      "license": "Apache-2.0 plus NOTICE",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "Physlib",
+          "repository_url": "https://github.com/leanprover-community/physlib",
+          "rev": "a50684a1919e84dc1c761028ff4f77cd59e2de6b",
+          "input_rev": "a50684a1919e84dc1c761028ff4f77cd59e2de6b"
+        },
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "db584cd6d46c92f209a44c0f1c829460d327499d",
+          "input_rev": "v4.33.0"
+        }
+      ],
+      "manifest_package_count": 16,
+      "evidence_urls": {
+        "repository": "https://github.com/AxiomMath/AreaLaw2D",
+        "commit": "https://github.com/AxiomMath/AreaLaw2D/commit/7768136b2e90d736e5de25a6d857b2ea4fdea7b2",
+        "readme": "https://github.com/AxiomMath/AreaLaw2D/blob/7768136b2e90d736e5de25a6d857b2ea4fdea7b2/README.md",
+        "license": "https://github.com/AxiomMath/AreaLaw2D/blob/7768136b2e90d736e5de25a6d857b2ea4fdea7b2/LICENSE",
+        "toolchain": "https://github.com/AxiomMath/AreaLaw2D/blob/7768136b2e90d736e5de25a6d857b2ea4fdea7b2/lean-toolchain",
+        "manifest": "https://github.com/AxiomMath/AreaLaw2D/blob/7768136b2e90d736e5de25a6d857b2ea4fdea7b2/lake-manifest.json"
+      },
+      "notes": [
+        "Separate AxiomMath formalization of OpenAI manuscript family265.",
+        "Frozen statements, statement audit, comparison mappings, axiom checks available.",
+        "Challenge stubs are excluded from no-sorry proof claims.",
+        "Not independently built or mathematically audited here."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "yang-mills-assessment",
+      "repository": "yang-mills-group/YM",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "319ecd5274241200b27bb5b143a59133fd670ea6",
+      "head_committed_at": "2026-11-25T14:43:55Z",
+      "package_subdirectory": "submissions/openai-20261028/submission",
+      "expected_toolchain": "leanprover/lean4:v4.32.0",
+      "mathlib_rev": "81a5d257c8e410db227a6665ed08f64fea08e997",
+      "role": "dated assessment registry and October proof archive",
+      "license": "Apache-2.0 with preserved upstream notices",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4.git",
+          "rev": "81a5d257c8e410db227a6665ed08f64fea08e997",
+          "input_rev": "81a5d257c8e410db227a6665ed08f64fea08e997"
+        }
+      ],
+      "manifest_package_count": 9,
+      "evidence_urls": {
+        "repository": "https://github.com/yang-mills-group/YM",
+        "commit": "https://github.com/yang-mills-group/YM/commit/319ecd5274241200b27bb5b143a59133fd670ea6",
+        "readme": "https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/README.md",
+        "license": "https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/LICENSE",
+        "toolchain": "https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/submissions/openai-20261028/submission/lean-toolchain",
+        "manifest": "https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/submissions/openai-20261028/submission/lake-manifest.json"
+      },
+      "notes": [
+        "Group assessment concerns October27 submission preserved under October28 archive name.",
+        "README expressly excludes uniqueness and mass gap.",
+        "October checker caveats include macOS evidence without Linux/Landrun isolation."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "yang-mills-november",
+      "repository": "yang-mills-group/OpenAI-YM-20261104",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "c1bb5a5566b2bad9d593980d470439f815895317",
+      "head_committed_at": "2026-11-24T18:08:47Z",
+      "package_subdirectory": "lean",
+      "expected_toolchain": "leanprover/lean4:v4.32.0",
+      "mathlib_rev": "81a5d257c8e410db227a6665ed08f64fea08e997",
+      "role": "November standalone proof archive and comparator targets",
+      "license": "Apache-2.0",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4.git",
+          "rev": "81a5d257c8e410db227a6665ed08f64fea08e997",
+          "input_rev": "81a5d257c8e410db227a6665ed08f64fea08e997"
+        }
+      ],
+      "manifest_package_count": 9,
+      "evidence_urls": {
+        "repository": "https://github.com/yang-mills-group/OpenAI-YM-20261104",
+        "commit": "https://github.com/yang-mills-group/OpenAI-YM-20261104/commit/c1bb5a5566b2bad9d593980d470439f815895317",
+        "readme": "https://github.com/yang-mills-group/OpenAI-YM-20261104/blob/c1bb5a5566b2bad9d593980d470439f815895317/README.md",
+        "license": "https://github.com/yang-mills-group/OpenAI-YM-20261104/blob/c1bb5a5566b2bad9d593980d470439f815895317/LICENSE",
+        "toolchain": "https://github.com/yang-mills-group/OpenAI-YM-20261104/blob/c1bb5a5566b2bad9d593980d470439f815895317/lean/lean-toolchain",
+        "manifest": "https://github.com/yang-mills-group/OpenAI-YM-20261104/blob/c1bb5a5566b2bad9d593980d470439f815895317/lean/lake-manifest.json"
+      },
+      "notes": [
+        "Names YangMills.jointExistence and YangMills.perturbativeMatching.",
+        "README expressly excludes mass gap and uniqueness.",
+        "Source-reported mathematical interface and verification procedure; not independent assessment by this audit."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "source_reported_verification_tools": {
+        "comparator": "07bc4ea40f2266dcb861820a2ec1fa3244ed307f",
+        "lean4export": "4e7915201d3f9f04470d9eae002fa695f7cdc589",
+        "landrun": "5ed4a3db3a4ad930d577215c6b9abaa19df7f99f",
+        "source_url": "https://github.com/yang-mills-group/OpenAI-YM-20261104/blob/c1bb5a5566b2bad9d593980d470439f815895317/NOTES.md",
+        "installed_here": false
+      },
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "hex",
+      "repository": "leanprover/hex",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "7750a15d0c076fce443ffc84f855a7ecaca0aff7",
+      "head_committed_at": "2026-12-01T12:34:47Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.35.0-rc3",
+      "mathlib_rev": "6b7abb3c7686292736be2955bd3eb9ebf63b456a",
+      "role": "optional computational algebra library; component-by-component compile candidate",
+      "license": "Apache-2.0",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4.git",
+          "rev": "6b7abb3c7686292736be2955bd3eb9ebf63b456a",
+          "input_rev": "6b7abb3c7686292736be2955bd3eb9ebf63b456a"
+        },
+        {
+          "name": "TauCeti",
+          "repository_url": "https://github.com/TauCetiProject/TauCeti.git",
+          "rev": "1c497c347f615b3087cb605f8cf743e591376105",
+          "input_rev": "1c497c347f615b3087cb605f8cf743e591376105"
+        }
+      ],
+      "manifest_package_count": 73,
+      "evidence_urls": {
+        "repository": "https://github.com/leanprover/hex",
+        "commit": "https://github.com/leanprover/hex/commit/7750a15d0c076fce443ffc84f855a7ecaca0aff7",
+        "readme": "https://github.com/leanprover/hex/blob/7750a15d0c076fce443ffc84f855a7ecaca0aff7/README.md",
+        "license": "https://github.com/leanprover/hex/blob/7750a15d0c076fce443ffc84f855a7ecaca0aff7/LICENSE",
+        "toolchain": "https://github.com/leanprover/hex/blob/7750a15d0c076fce443ffc84f855a7ecaca0aff7/lean-toolchain",
+        "manifest": "https://github.com/leanprover/hex/blob/7750a15d0c076fce443ffc84f855a7ecaca0aff7/lake-manifest.json"
+      },
+      "notes": [
+        "Observed aggregator pins v0.12.0 components and Lean4.35.0-rc3.",
+        "Computational component libraries are Mathlib-free; theory libraries and full aggregator include Mathlib.",
+        "Choose minimal computational/theory component for a concrete task; no current4.36 compatibility claim."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "atlas",
+      "repository": "facebookresearch/atlas-lean",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "93a63289d84ab09def676712a05959ee40aec4a1",
+      "head_committed_at": "2026-12-08T16:32:28Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "role": "optional stable-lane compile candidate for proved root libraries; graph/workflow reference",
+      "license": "Root Apache-2.0 text prefaced by ML-development notice; archived v1 CC-BY-NC-4.0 with no-training rider",
+      "github_spdx_classifier": "NOASSERTION",
+      "selected_dependency_pins": [
+        {
+          "name": "Physlib",
+          "repository_url": "https://github.com/leanprover-community/physlib",
+          "rev": "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2",
+          "input_rev": "v4.36.0"
+        },
+        {
+          "name": "cslib",
+          "repository_url": "https://github.com/leanprover/cslib",
+          "rev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+          "input_rev": "v4.36.0"
+        },
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+          "input_rev": "v4.36.0"
+        }
+      ],
+      "manifest_package_count": 11,
+      "evidence_urls": {
+        "repository": "https://github.com/facebookresearch/atlas-lean",
+        "commit": "https://github.com/facebookresearch/atlas-lean/commit/93a63289d84ab09def676712a05959ee40aec4a1",
+        "readme": "https://github.com/facebookresearch/atlas-lean/blob/93a63289d84ab09def676712a05959ee40aec4a1/README.md",
+        "license": "https://github.com/facebookresearch/atlas-lean/blob/93a63289d84ab09def676712a05959ee40aec4a1/LICENSE",
+        "toolchain": "https://github.com/facebookresearch/atlas-lean/blob/93a63289d84ab09def676712a05959ee40aec4a1/lean-toolchain",
+        "manifest": "https://github.com/facebookresearch/atlas-lean/blob/93a63289d84ab09def676712a05959ee40aec4a1/lake-manifest.json"
+      },
+      "notes": [
+        "Root pins exactly align with existing4.36 baseline mathlib/CSLib/Physlib.",
+        "WantedExt stores targets, not proofs; exclude from proved results.",
+        "v1 uses Lean4.29.0 and distinct restrictive license.",
+        "Pin alignment is not evidence of combined build success or semantic review."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "stacks",
+      "repository": "AxiomMath/Stacks",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "0fda22615cc667db43a1f335ab21abba659c976e",
+      "head_committed_at": "2026-12-05T14:43:18Z",
+      "package_subdirectory": "",
+      "expected_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "mathlib_rev": "6b934b0b2183659763bd0716608b0d4dd9a81cb4",
+      "role": "large algebraic-geometry library; metadata/source corpus first, isolated future compile candidate",
+      "license": "Lean repository Apache-2.0; underlying Stacks text GNU FDL",
+      "github_spdx_classifier": "Apache-2.0",
+      "selected_dependency_pins": [
+        {
+          "name": "mathlib",
+          "repository_url": "https://github.com/leanprover-community/mathlib4",
+          "rev": "6b934b0b2183659763bd0716608b0d4dd9a81cb4",
+          "input_rev": "6b934b0b2183659763bd0716608b0d4dd9a81cb4"
+        }
+      ],
+      "manifest_package_count": 9,
+      "evidence_urls": {
+        "repository": "https://github.com/AxiomMath/Stacks",
+        "commit": "https://github.com/AxiomMath/Stacks/commit/0fda22615cc667db43a1f335ab21abba659c976e",
+        "readme": "https://github.com/AxiomMath/Stacks/blob/0fda22615cc667db43a1f335ab21abba659c976e/README.md",
+        "license": "https://github.com/AxiomMath/Stacks/blob/0fda22615cc667db43a1f335ab21abba659c976e/LICENSE",
+        "toolchain": "https://github.com/AxiomMath/Stacks/blob/0fda22615cc667db43a1f335ab21abba659c976e/lean-toolchain",
+        "manifest": "https://github.com/AxiomMath/Stacks/blob/0fda22615cc667db43a1f335ab21abba659c976e/lake-manifest.json"
+      },
+      "notes": [
+        "StacksCore human-reviewed; StacksFrontier awaits that review.",
+        "Permanent Stacks/EGA/SGA references are useful provenance model.",
+        "Current4.37.0-rc1 pin differs from stable4.36.",
+        "Upstream says roughly64000 modules and substantial build resources; no local build attempted."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    },
+    {
+      "id": "palomar-policy",
+      "repository": "PalomarRegistry/PalomarPolicy",
+      "default_branch": "main",
+      "observed_ref": "main",
+      "ref": "c01ec5db34b5b9be4a2ae9e610f3d2797665c1ec",
+      "head_committed_at": "2026-12-06T18:24:28Z",
+      "package_subdirectory": null,
+      "expected_toolchain": null,
+      "mathlib_rev": null,
+      "role": "registry/editorial policy and schemas; no Lake dependency",
+      "license": "CC0-1.0",
+      "github_spdx_classifier": "NOASSERTION",
+      "selected_dependency_pins": [],
+      "manifest_package_count": null,
+      "evidence_urls": {
+        "repository": "https://github.com/PalomarRegistry/PalomarPolicy",
+        "commit": "https://github.com/PalomarRegistry/PalomarPolicy/commit/c01ec5db34b5b9be4a2ae9e610f3d2797665c1ec",
+        "readme": "https://github.com/PalomarRegistry/PalomarPolicy/blob/c01ec5db34b5b9be4a2ae9e610f3d2797665c1ec/README.md",
+        "license": "https://github.com/PalomarRegistry/PalomarPolicy/blob/c01ec5db34b5b9be4a2ae9e610f3d2797665c1ec/LICENSE"
+      },
+      "notes": [
+        "Policy commit is separate from runtime verifier/reviewer/tool pins.",
+        "Mechanical checks plus automated semantic/editorial filter; no added human editorial step.",
+        "Registration is neither a broad endorsement nor proof of informal headline equivalence beyond documented check scope."
+      ],
+      "evidence_level": "source_metadata_verified_only",
+      "build_replayed": false,
+      "admitted_as_dependency": false
+    }
+  ],
+  "researched_upstream_repositories_modified": false,
+  "dependencies_enabled_by_this_addendum": false
+}

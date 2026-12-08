@@ -1,0 +1,122 @@
+{
+  "schema": "math_physics_workbench.tool_candidate_source_audit.v1",
+  "observed_date": "2026-12-08",
+  "scope": "Primary-source inspection only; no candidate tool installation or execution, Lean builds, tests, or runtime interoperability demonstrated.",
+  "native_baseline": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "roadmap": "https://lean-lang.org/fro/roadmap/y4-1/",
+  "candidates": [
+    {
+      "id": "lean-beam",
+      "repository": "https://github.com/leanprover/lean-beam",
+      "revision": "af3ebb9e7a45ce788762ce1739c5bd0ec165c647",
+      "license": "Apache-2.0",
+      "maturity_observed": "Experimental beta with existing CLI, MCP, language-server plugin and checkpoint interfaces; roadmap stabilization/distribution objectives remain future commitments.",
+      "role": "Agent-facing contextual tactic/command probes, goals, diagnostics, navigation and module checkpoints.",
+      "toolchain_observation": {
+        "repository_pin": "leanprover/lean4:v4.37.0-rc1",
+        "declared_ci_validated": [
+          "leanprover/lean4:v4.34.1",
+          "leanprover/lean4:v4.35.0",
+          "leanprover/lean4:v4.36.0",
+          "leanprover/lean4:v4.37.0-rc1"
+        ],
+        "other_variants": "Canonical RC/patch variants within admitted 4.34–4.37 lines need exact-fingerprint local plugin qualification.",
+        "runtime_verified": false
+      },
+      "integration_constraint": "Keep one workspace execution owner; reconcile Beam save/checkpoint writes with native build-lock and gate ownership. CLI daemon and MCP sessions have distinct lifetimes.",
+      "native_overlap": [
+        "tools/frontier/compiler_bridge_client.py",
+        "tools/frontier/proof_session.py"
+      ],
+      "sources": [
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/README.md",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/LICENSE",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/lean-toolchain",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/validated-lean-toolchains",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/compatible-lean-release-lines",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/docs/COMPATIBILITY.md",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/docs/STATUS.md",
+        "https://github.com/leanprover/lean-beam/blob/af3ebb9e7a45ce788762ce1739c5bd0ec165c647/docs/MCP.md"
+      ]
+    },
+    {
+      "id": "nerodia",
+      "repository": "https://github.com/leanprover/nerodia",
+      "revision": "2d8ed9f141a424055603b81673affef32a142eed",
+      "license": "Apache-2.0",
+      "maturity_observed": "Public work in progress / proof of concept with a limited API.",
+      "role": "Build Python extension modules implemented in Lean, with generated bindings, conversions and type stubs.",
+      "toolchain_observation": {
+        "repository_pin": "leanprover/lean4:v4.36.0",
+        "documented_minimum_lean": "4.36",
+        "documented_python": "CPython >= 3.14; shared; not free-threaded",
+        "native_build": "Compatible C compiler and Python development/linking components required.",
+        "runtime_verified": false
+      },
+      "integration_constraint": "Separate optional Lean 4.36 / CPython 3.14 FFI lane; not a direct dependency of the native Lean 4.34.1 repository.",
+      "native_overlap": "Python–Lean boundary overlaps at a high level, but this is callable-function FFI, not an already demonstrated proof-state or InfoTree backend.",
+      "sources": [
+        "https://github.com/leanprover/nerodia/blob/2d8ed9f141a424055603b81673affef32a142eed/README.md",
+        "https://github.com/leanprover/nerodia/blob/2d8ed9f141a424055603b81673affef32a142eed/LICENSE",
+        "https://github.com/leanprover/nerodia/blob/2d8ed9f141a424055603b81673affef32a142eed/lean-toolchain"
+      ]
+    },
+    {
+      "id": "lean-interact",
+      "repository": "https://github.com/augustepoiroux/LeanInteract",
+      "revision": "768e18ebcb5c7ec34d308768a785389eeac37798",
+      "license": "MIT",
+      "maturity_observed": "Published Python adapter with documented command, file, proof-step and structured extraction APIs.",
+      "role": "Alternative Python Lean REPL execution and extraction of declarations, tactics, root goals and structured InfoTrees.",
+      "toolchain_observation": {
+        "declared_supported_range": "v4.8.0-rc1 through v4.36.0-rc1",
+        "documented_python": ">= 3.10",
+        "documented_elan": ">= 4.0.0",
+        "stable_4_36_0_established": false,
+        "local_project_precondition": "Existing project must successfully build with lake build.",
+        "runtime_verified": false
+      },
+      "integration_constraint": "Do not replace an existing native session just to add another adapter; pin LocalProject/version explicitly and retain raw-export provenance/loss semantics.",
+      "native_overlap": [
+        "tools/infra/pantograph_environment.py",
+        "tools/frontier/compiler_bridge_client.py",
+        "lean/DAG/RawInfoTreeExport.lean"
+      ],
+      "sources": [
+        "https://github.com/augustepoiroux/LeanInteract/blob/768e18ebcb5c7ec34d308768a785389eeac37798/README.md",
+        "https://github.com/augustepoiroux/LeanInteract/blob/768e18ebcb5c7ec34d308768a785389eeac37798/LICENSE",
+        "https://github.com/augustepoiroux/LeanInteract/blob/768e18ebcb5c7ec34d308768a785389eeac37798/docs/user-guide/data-extraction.md"
+      ]
+    },
+    {
+      "id": "lean-explore",
+      "repository": "https://github.com/lean-explore/lean-explore",
+      "revision": "49fa8c12d3c37bec9407a933ba090765be9a6622",
+      "license": "Apache-2.0",
+      "maturity_observed": "Published remote API/MCP and optional local hybrid retrieval backend.",
+      "role": "Cross-library declaration and source retrieval; optional local BM25/FAISS/embedding/reranking search.",
+      "toolchain_observation": {
+        "extraction_mathlib_workspace": "leanprover/lean4:v4.30.0-rc2",
+        "extraction_physlean_workspace": "leanprover/lean4:v4.29.1",
+        "deployed_corpus_revision_verified": false,
+        "target_4_36_compatibility_established": false,
+        "runtime_verified": false
+      },
+      "integration_constraint": "Treat results as source leads; resolve names, statements and imports against the destination revision. Extraction-workspace pins are not proof of deployed-index freshness.",
+      "native_overlap": [
+        "tools/infra/leansearch_local.py",
+        "tools/infra/hive_loogle_bee_worker.py",
+        "Alexandria literature / retrieval lane"
+      ],
+      "sources": [
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/README.md",
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/LICENSE",
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/docs/local-backend.md",
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/docs/data-models.md",
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/lean/mathlib/lean-toolchain",
+        "https://github.com/lean-explore/lean-explore/blob/49fa8c12d3c37bec9407a933ba090765be9a6622/lean/physlean/lean-toolchain"
+      ]
+    }
+  ],
+  "tools_enabled_by_this_addendum": false
+}

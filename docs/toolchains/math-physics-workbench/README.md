@@ -50,6 +50,9 @@ external packages or another project source root. Its edges are labelled
 | `docs/MEMORY_AND_INFOTREE.md` | Existing InfoGeometry graph/export interfaces and proposed shared memory contract |
 | `docs/PILOT_CONTRACT.md` | Exact first contribution candidate: generic Peirce corners and grading |
 | `docs/INTEGRATION_PLAN.md` | Full architecture, migration priorities, limits and primary sources |
+| [Additional ecosystem projects](docs/ECOSYSTEM_ADDITIONS.md) | Twelve library/corpus/registry snapshots and four optional agent/tool interfaces |
+| [CD/chiral intake audit](docs/CAYLEY_DICKSON_INTAKE.md) | Convention defects, counterexamples and a subsequent native-owner pilot contract |
+| `examples/check_cd_contracts.py` | Six exact rational convention/counterexample evaluations; not Lean proofs |
 | `evidence/` | Generated inspection results and the PaperLib source-level axiom screen |
 | `tests/test_workbench.py` | Regression tests for provenance, ownership and failure boundaries |
 

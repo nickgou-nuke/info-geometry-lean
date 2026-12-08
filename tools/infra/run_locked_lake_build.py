@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -11,6 +12,8 @@ if __package__ in (None, ""):
     from tools.infra.build import run_locked_lake_build
 else:
     from tools.infra.build import run_locked_lake_build
+
+from tools.build_lock import read_build_queue
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -35,7 +38,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--wait-for-build-lock",
         action="store_true",
-        help="Block until the shared build lock is available instead of failing immediately.",
+        help="Join the shared FIFO build queue instead of failing immediately when busy.",
+    )
+    parser.add_argument(
+        "--queue-status",
+        action="store_true",
+        help="Show the recorded build owner and queued requests as JSON, without running Lake.",
     )
     parser.add_argument(
         "--wfail",
@@ -114,6 +122,12 @@ def normalize_lake_target(raw: str, *, source_lane: bool = False) -> str:
 
 def main() -> int:
     args = parse_args()
+    if args.queue_status:
+        if any(value for key, value in vars(args).items() if key != "queue_status"):
+            print("--queue-status must be used on its own", file=sys.stderr)
+            return 2
+        print(json.dumps(read_build_queue(), indent=2, ensure_ascii=False))
+        return 0
     if args.all_default_targets and (args.targets or args.changed or args.staged or args.source_lane or args.all_changed):
         print(
             "--all-default-targets cannot be combined with targets, --changed, --staged, --source-lane, or --all-changed",

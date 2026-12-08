@@ -3,17 +3,77 @@ from __future__ import annotations
 import subprocess
 import io
 import signal
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 from tools.infra import build, changed_verify, run_full_dag_toolchain
-from tools.build_lock import BuildLock, BuildLockBusyError
+from tools.build_lock import BuildLock, BuildLockBusyError, read_build_queue
 from tools.infra.run_locked_lake_build import normalize_lake_target, parse_args
 
 
 class LockedLakeBuildTests(unittest.TestCase):
+    def test_build_queue_orders_processes_and_recovers_abandoned_ticket(self):
+        worker = """
+import sys
+from pathlib import Path
+from tools.build_lock import BuildLock
+
+lock, output, owner, mode = sys.argv[1:]
+with BuildLock(Path(lock), owner, shared=(mode == 'shared')):
+    with Path(output).open('a', encoding='utf-8') as stream:
+        print(owner, file=stream)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            lock_path = Path(directory) / "build.lock"
+            output = Path(directory) / "admissions"
+            processes = []
+
+            def start(owner, mode):
+                child = subprocess.Popen(
+                    [sys.executable, "-c", worker, str(lock_path), str(output), owner, mode],
+                    cwd=Path(__file__).resolve().parents[1],
+                )
+                processes.append(child)
+                return child
+
+            def wait_for_queue(*owners):
+                deadline = time.monotonic() + 5
+                while True:
+                    waiting = [entry["owner"] for entry in read_build_queue(lock_path)["waiting"]]
+                    if waiting == list(owners):
+                        return
+                    if time.monotonic() >= deadline:
+                        self.assertEqual(waiting, list(owners))
+                    time.sleep(0.02)
+
+            try:
+                with BuildLock(lock_path, "active-reader", shared=True):
+                    abandoned = start("abandoned", "exclusive")
+                    wait_for_queue("abandoned")
+                    writer = start("first-live", "exclusive")
+                    wait_for_queue("abandoned", "first-live")
+                    reader = start("later-reader", "shared")
+                    wait_for_queue("abandoned", "first-live", "later-reader")
+                    with self.assertRaises(BuildLockBusyError):
+                        BuildLock(lock_path, "try-reader", block=False, shared=True).acquire()
+                    abandoned.kill()
+                    abandoned.wait(timeout=5)
+                    wait_for_queue("first-live", "later-reader")
+                    self.assertFalse(output.exists())
+                self.assertEqual(writer.wait(timeout=5), 0)
+                self.assertEqual(reader.wait(timeout=5), 0)
+                self.assertEqual(output.read_text().splitlines(), ["first-live", "later-reader"])
+                self.assertEqual(read_build_queue(lock_path)["waiting"], [])
+            finally:
+                for child in processes:
+                    if child.poll() is None:
+                        child.kill()
+                        child.wait(timeout=5)
+
     def test_build_runs_under_lock_without_implicit_cache_hydration(self):
         state = {"locked": False}
 

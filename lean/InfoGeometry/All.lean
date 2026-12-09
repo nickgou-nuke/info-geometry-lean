@@ -3,6 +3,12 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import InfoGeometry.Arithmetic.PrimeCircleSieve
+import InfoGeometry.Arithmetic.PrimeCircleSieveGeometry
+import InfoGeometry.Arithmetic.PrimeCircleSieveKernel
+import InfoGeometry.Arithmetic.PrimeCircleSieveInverse
+import InfoGeometry.Arithmetic.PrimeCircleSieveHilbert
+import InfoGeometry.Arithmetic.PrimeCircleSieveCompatibility
 import InfoGeometry.Physics.InformationEnergy.TraceErasure
 import InfoGeometry.Physics.InformationEnergy.ThermalSpectrum
 import InfoGeometry.Physics.InformationEnergy.EnergyAccounting

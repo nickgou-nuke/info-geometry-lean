@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.InverseKernelAlgebra
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Meta.Architecture
@@ -91,6 +97,30 @@ theorem pow_mul_complementaryProjection_eq_zero_of_le
       rw [power_le (h := h) hm]
     _ = 0 := sub_self (a ^ m)
 
+/-- A Drazin transient together with a period on the regular projector makes
+the operator powers periodic after the Drazin index. The period is an explicit
+additional hypothesis; it does not follow from the Drazin equations alone. -/
+theorem pow_add_eq_pow_of_projection_period
+    (h : IsDrazinInverse a b k) {r n : ℕ}
+    (hperiod : a ^ r * projection a b = projection a b) (hn : k ≤ n) :
+    a ^ (n + r) = a ^ n := by
+  have htail := pow_mul_complementaryProjection_eq_zero_of_le (h := h) hn
+  have hregular : a ^ n = a ^ n * projection a b := by
+    unfold complementaryProjection at htail
+    rw [mul_sub, mul_one] at htail
+    exact sub_eq_zero.mp htail
+  have htail' := pow_mul_complementaryProjection_eq_zero_of_le (h := h)
+    (Nat.le_trans hn (Nat.le_add_right n r))
+  have hregular' : a ^ (n + r) = a ^ (n + r) * projection a b := by
+    unfold complementaryProjection at htail'
+    rw [mul_sub, mul_one] at htail'
+    exact sub_eq_zero.mp htail'
+  calc
+    a ^ (n + r) = a ^ (n + r) * projection a b := hregular'
+    _ = a ^ n * (a ^ r * projection a b) := by rw [pow_add]; simp [mul_assoc]
+    _ = a ^ n * projection a b := by rw [hperiod]
+    _ = a ^ n := hregular.symm
+
 /-- Positive powers of the complementary projector stabilize to itself. -/
 theorem complementaryProjection_pow_succ
     (h : IsDrazinInverse a b k) (m : ℕ) :
@@ -128,7 +158,103 @@ theorem nilpotent_pow_succ_eq_zero_of_le
   rw [nilpotent_pow_succ_eq_pow_mul_complementaryProjection (h := h) m]
   exact pow_mul_complementaryProjection_eq_zero_of_le (h := h) hm
 
+/-- A Drazin core period implies the polynomial annihilation certificate `a^k * (a^r - 1) = 0`. -/
+@[rep_depth operator]
+theorem pow_mul_pow_sub_one_eq_zero_of_projection_period
+    (h : IsDrazinInverse a b k) {r : ℕ}
+    (hperiod : a ^ r * projection a b = projection a b) :
+    a ^ k * (a ^ r - 1) = 0 := by
+  rw [mul_sub, mul_one, ← pow_add,
+    pow_add_eq_pow_of_projection_period (h := h) hperiod le_rfl, sub_self]
+
 end Generic
+
+section PolynomialCertificate
+
+variable {R : Type*} [Ring R]
+
+/-- Reverse polynomial bridge: `a^k * (a^r - 1) = 0` yields operator periodicity `a^(n + r) = a^n`
+for all `n ≥ k` in any associative ring. -/
+@[rep_depth operator]
+theorem pow_add_eq_pow_of_pow_mul_pow_sub_one_eq_zero
+    {a : R} {k r : ℕ} (hpoly : a ^ k * (a ^ r - 1) = 0) {n : ℕ} (hn : k ≤ n) :
+    a ^ (n + r) = a ^ n := by
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hn
+  have hkr : a ^ (k + r) = a ^ k := by
+    simpa [pow_add, mul_sub, sub_eq_zero] using hpoly
+  calc
+    a ^ (k + t + r) = a ^ (k + r + t) := by rw [Nat.add_right_comm]
+    _ = a ^ (k + r) * a ^ t := pow_add a (k + r) t
+    _ = a ^ k * a ^ t := by rw [hkr]
+    _ = a ^ (k + t) := (pow_add a k t).symm
+
+/-- Iterated operator periodicity `a^(n + r * m) = a^n` for `n ≥ k`. -/
+@[rep_depth operator]
+theorem pow_add_mul_eq_pow_of_pow_mul_pow_sub_one_eq_zero
+    {a : R} {k r : ℕ} (hpoly : a ^ k * (a ^ r - 1) = 0) (m : ℕ) {n : ℕ} (hn : k ≤ n) :
+    a ^ (n + r * m) = a ^ n := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc,
+        pow_add_eq_pow_of_pow_mul_pow_sub_one_eq_zero hpoly
+          (Nat.le_trans hn (Nat.le_add_right n (r * m))), ih]
+
+/-- Constructive Drazin inverse from the polynomial certificate `a^k * (a^r - 1) = 0`:
+for any `m` with `k + 1 ≤ m * r`, `a ^ (m * r - 1)` is a genuine `IsDrazinInverse` of `a`
+with index `k` whose core projection has period `r`. -/
+@[rep_depth operator]
+theorem isDrazinInverse_of_pow_mul_pow_sub_one_eq_zero
+    {a : R} {k r m : ℕ} (hpoly : a ^ k * (a ^ r - 1) = 0) (hm : k + 1 ≤ m * r) :
+    IsDrazinInverse a (a ^ (m * r - 1)) k ∧
+      a ^ r * projection a (a ^ (m * r - 1)) = projection a (a ^ (m * r - 1)) := by
+  have hk_le : k ≤ m * r - 1 := Nat.le_sub_of_add_le hm
+  have h1_le : 1 ≤ m * r := le_trans (Nat.succ_le_succ (Nat.zero_le k)) hm
+  have hP : projection a (a ^ (m * r - 1)) = a ^ (m * r) := by
+    unfold projection
+    rw [← pow_succ', Nat.sub_add_cancel h1_le]
+  refine ⟨mk ?_ ?_ ?_, ?_⟩
+  · rw [← pow_succ', ← pow_succ]
+  · calc
+      a ^ (m * r - 1) * a * a ^ (m * r - 1)
+          = a ^ (m * r - 1) * (a * a ^ (m * r - 1)) := by rw [mul_assoc]
+      _ = a ^ (m * r - 1) * a ^ (m * r) := by
+          have hmul : a * a ^ (m * r - 1) = a ^ (m * r) := by
+            rw [← pow_succ', Nat.sub_add_cancel h1_le]
+          rw [hmul]
+      _ = a ^ ((m * r - 1) + r * m) := by rw [← pow_add, Nat.mul_comm]
+      _ = a ^ (m * r - 1) :=
+          pow_add_mul_eq_pow_of_pow_mul_pow_sub_one_eq_zero hpoly m hk_le
+  · calc
+      a ^ (k + 1) * a ^ (m * r - 1) = a ^ (k + 1 + (m * r - 1)) := by rw [← pow_add]
+      _ = a ^ (k + r * m) := by
+          have hexp : k + 1 + (m * r - 1) = k + r * m := by
+            calc
+              k + 1 + (m * r - 1) = k + (1 + (m * r - 1)) := by rw [Nat.add_assoc]
+              _ = k + ((m * r - 1) + 1) := by rw [Nat.add_comm 1]
+              _ = k + m * r := by rw [Nat.sub_add_cancel h1_le]
+              _ = k + r * m := by rw [Nat.mul_comm]
+          rw [hexp]
+      _ = a ^ k := pow_add_mul_eq_pow_of_pow_mul_pow_sub_one_eq_zero hpoly m le_rfl
+  · calc
+      a ^ r * projection a (a ^ (m * r - 1)) = a ^ r * a ^ (m * r) := by rw [hP]
+      _ = a ^ (m * r + r) := by rw [← pow_add, Nat.add_comm]
+      _ = a ^ (m * r) :=
+          pow_add_eq_pow_of_pow_mul_pow_sub_one_eq_zero hpoly (Nat.le_trans (Nat.le_succ k) hm)
+      _ = projection a (a ^ (m * r - 1)) := hP.symm
+
+/-- Direct specialization for `a * (a^24 - 1) = 0`: `a^23` is a certified Drazin inverse
+of `a` at index `1` with core period `24`. -/
+@[rep_depth operator]
+theorem isDrazinInverse_of_mul_pow24_sub_one_eq_zero
+    {a : R} (h25 : a * (a ^ 24 - 1) = 0) :
+    IsDrazinInverse a (a ^ 23) 1 ∧
+      a ^ 24 * projection a (a ^ 23) = projection a (a ^ 23) := by
+  have hpoly : a ^ 1 * (a ^ 24 - 1) = 0 := by simpa using h25
+  simpa using isDrazinInverse_of_pow_mul_pow_sub_one_eq_zero (k := 1) (r := 24) (m := 1) hpoly
+    (by omega)
+
+end PolynomialCertificate
 
 section LinearCore
 

@@ -27,6 +27,9 @@ This directory contains the maintained script surface around the Lean codebase.
   - compatibility wrapper: `tools/observability/lean_graph_overlay.py`
 - `tools/leantrail/`
   LeanTrail conformance, export, ingest, and path/failure tooling
+- `tools/infra/research_target_registry.py`
+  create-only, source-revisioned intake of Formal Conjectures statement metadata;
+  imported targets remain unreviewed and are not proof evidence
 - `tools/alexandria/`
   PDF-to-DAG-brain ingestion, arXiv/AutoMathText/txt2kg digestion, and GraphRAG retrieval (`retrieve_context.py` BM25 + DAG traversal, `graph_context_rank.py` Personalized PageRank);
   see [alexandria/README.md](alexandria/README.md), [docs/alexandria/README.md](../docs/alexandria/README.md), and [docs/DAGToolchainAndAlexandriaTrace.md](../docs/DAGToolchainAndAlexandriaTrace.md)

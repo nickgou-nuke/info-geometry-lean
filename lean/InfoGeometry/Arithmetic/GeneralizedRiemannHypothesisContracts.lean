@@ -49,4 +49,14 @@ def HeckeLZerosOnLine : Prop :=
           ∀ s : ℂ, 0 < s.re → s.re < 1 →
             0 < meromorphicOrderAt f s → s.re = 1 / 2
 
+/-- Unitary Hecke GRH specializes to Dedekind-zeta GRH via the trivial character `1`,
+using `heckeLSeries_one_eq_dedekindZeta` on `Re(s) > 1`. -/
+theorem heckeLZerosOnLine_implies_dedekindZetaZerosOnLine
+    (hHecke : HeckeLZerosOnLine) :
+    DedekindZetaZerosOnLine := by
+  intro K _ _ f hf hEq s hs0 hs1 hord
+  refine hHecke K (1 : HeckeCharacter (𝓞 K) K) (fun x => by simp) f hf ?_ s hs0 hs1 hord
+  intro w hw
+  rw [hEq w hw, heckeLSeries_one_eq_dedekindZeta hw]
+
 end InfoGeometry.Arithmetic.GeneralizedRiemannHypothesisContracts

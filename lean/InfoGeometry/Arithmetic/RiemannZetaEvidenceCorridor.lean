@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Arithmetic.PhysicsRiemannHypothesisFinite
@@ -120,7 +125,7 @@ unitary prime phase, multiplicativity in repetition number, and even spectral
 mode.  It does not identify this packet with the full Weil explicit formula. -/
 theorem finite_riemann_weil_trace_packet
     (p : ℕ) (m m₁ m₂ : ℕ) (γ τ : ℝ)
-    (hp : 2 ≤ p) (hm : 1 ≤ m) :
+    (hp : 2 ≤ p) :
     (0 < InfoGeometry.Spectral.RiemannWeilTrace.primeOrbitWeight p m) ∧
     (‖InfoGeometry.Spectral.RiemannWeilTrace.primePhaseHolonomy p m γ‖ = 1) ∧
     (InfoGeometry.Spectral.RiemannWeilTrace.primePhaseHolonomy p (m₁ + m₂) γ =
@@ -128,7 +133,7 @@ theorem finite_riemann_weil_trace_packet
         InfoGeometry.Spectral.RiemannWeilTrace.primePhaseHolonomy p m₂ γ) ∧
     (InfoGeometry.Spectral.RiemannWeilTrace.monochromaticSpectralMode (-γ) τ =
       InfoGeometry.Spectral.RiemannWeilTrace.monochromaticSpectralMode γ τ) :=
-  ⟨InfoGeometry.Spectral.RiemannWeilTrace.prime_orbit_weight_pos p m hp hm,
+  ⟨InfoGeometry.Spectral.RiemannWeilTrace.prime_orbit_weight_pos p m hp,
    InfoGeometry.Spectral.RiemannWeilTrace.prime_phase_holonomy_unitary p m γ,
    InfoGeometry.Spectral.RiemannWeilTrace.prime_phase_holonomy_multiplicative p m₁ m₂ γ,
    InfoGeometry.Spectral.RiemannWeilTrace.monochromatic_spectral_mode_even γ τ⟩

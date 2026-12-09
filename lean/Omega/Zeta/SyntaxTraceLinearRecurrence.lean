@@ -1,3 +1,10 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import Mathlib.Algebra.LinearRecurrence
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic
 
@@ -28,5 +35,28 @@ theorem paper_zeta_syntax_trace_linear_recurrence {d : Nat} (hd : 0 < d)
   have htrace := congrArg Matrix.trace hmul
   rw [← Fin.sum_univ_eq_sum_range] at htrace
   simpa using htrace
+
+/-- The Cayley–Hamilton trace recurrence is an actual solution of Mathlib's
+native `LinearRecurrence` API.  Its coefficients are the negatives of the
+characteristic-polynomial coefficients because the recurrence above is written
+as a sum equal to zero. -/
+theorem paper_zeta_syntax_trace_isLinearRecurrence {d : Nat} (hd : 0 < d)
+    (A : Matrix (Fin d) (Fin d) ℂ) :
+    ∃ E : LinearRecurrence ℂ, E.IsSolution (fun n : Nat => (A ^ n).trace) := by
+  obtain ⟨c, hc⟩ := paper_zeta_syntax_trace_linear_recurrence hd A
+  refine ⟨⟨d, fun i => -c i⟩, ?_⟩
+  intro n
+  change (A ^ (n + d)).trace =
+    ∑ i : Fin d, (-c i) * (A ^ (n + i.val)).trace
+  have h := eq_neg_of_add_eq_zero_left (hc n)
+  rw [h]
+  calc
+    -(∑ i : Fin d, c i * (A ^ (n + i.val)).trace) =
+        ∑ i : Fin d, -(c i * (A ^ (n + i.val)).trace) := by
+          rw [Finset.sum_neg_distrib]
+    _ = ∑ i : Fin d, (-c i) * (A ^ (n + i.val)).trace := by
+          congr 1
+          ext i
+          ring
 
 end Omega.Zeta

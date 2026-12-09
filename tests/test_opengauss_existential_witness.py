@@ -27,6 +27,16 @@ class ExistentialMatrixWitnessTests(unittest.TestCase):
     carrier = {("2", "2", "ℝ")}
     result = "∃ X Y : Matrix (Fin 2) (Fin 2) ℝ, X * Y ≠ Y * X"
 
+    def test_singleton_matrix_carrier_does_not_require_noncommutativity(self):
+        source = """
+def scalarProduct (X Y : Matrix (Fin 1) (Fin 1) R) := X * Y
+def matrixProduct (X Y : Matrix (Fin 2) (Fin 2) R) := X * Y
+"""
+        self.assertEqual(
+            screener._required_matrix_carriers(source),
+            {("2", "2", "R")},
+        )
+
     def closed(self, result, *, prefix="", binders="", proof="by exact checkedPair",
                required_carriers=None):
         source = prefix + f"\ntheorem witness {binders} : {result} := {proof}\n"

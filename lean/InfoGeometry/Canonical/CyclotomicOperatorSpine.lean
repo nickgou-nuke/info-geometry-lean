@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.KantorTripleFiveGrading
@@ -30,6 +36,58 @@ section OperatorPolynomial
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
 local notation "EndV" => Module.End ℂ V
+
+/-- Every value of an eventually periodic sequence occurs before `k + r`. -/
+theorem exists_lt_add_eq_of_eventually_periodic
+    {α : Type*} (s : ℕ → α) (k r : ℕ) (hr : 0 < r)
+    (hperiod : ∀ n, k ≤ n → s (n + r) = s n) (n : ℕ) :
+    ∃ m, m < k + r ∧ s n = s m := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+      by_cases hsmall : n < k + r
+      · exact ⟨n, hsmall, rfl⟩
+      · have hlarge : k + r ≤ n := Nat.le_of_not_gt hsmall
+        have hk : k ≤ n - r := by omega
+        have hn_pos : 0 < n := Nat.lt_of_lt_of_le hr (Nat.le_trans (Nat.le_add_left r k) hlarge)
+        have hlt : n - r < n := Nat.sub_lt hn_pos hr
+        obtain ⟨m, hm, hsm⟩ := ih (n - r) hlt
+        refine ⟨m, hm, ?_⟩
+        calc
+          s n = s ((n - r) + r) := by congr 1 <;> omega
+          _ = s (n - r) := hperiod (n - r) hk
+          _ = s m := hsm
+
+/-- Existence of an index satisfying any predicate reduces to the finite prefix. -/
+theorem exists_iff_exists_lt_add_of_eventually_periodic
+    {α : Type*} (s : ℕ → α) (k r : ℕ) {P : α → Prop} (hr : 0 < r)
+    (hperiod : ∀ n, k ≤ n → s (n + r) = s n) :
+    (∃ n, P (s n)) ↔ ∃ n, n < k + r ∧ P (s n) := by
+  constructor
+  · rintro ⟨n, hn⟩
+    obtain ⟨m, hm, hEq⟩ := exists_lt_add_eq_of_eventually_periodic s k r hr hperiod n
+    exact ⟨m, hm, hEq ▸ hn⟩
+  · rintro ⟨n, _, hn⟩
+    exact ⟨n, hn⟩
+
+/-- A universal predicate on an eventually periodic sequence reduces to its finite prefix. -/
+theorem forall_iff_forall_lt_add_of_eventually_periodic
+    {α : Type*} (s : ℕ → α) (k r : ℕ) {P : α → Prop} (hr : 0 < r)
+    (hperiod : ∀ n, k ≤ n → s (n + r) = s n) :
+    (∀ n, P (s n)) ↔ ∀ n, n < k + r → P (s n) := by
+  constructor
+  · intro h n _
+    exact h n
+  · intro h n
+    obtain ⟨m, hm, hEq⟩ := exists_lt_add_eq_of_eventually_periodic s k r hr hperiod n
+    rw [hEq]
+    exact h m hm
+
+/-- Zero detection is a specialization of the predicate-independent reduction. -/
+theorem exists_eq_zero_iff_exists_lt_of_eventually_periodic
+    {α : Type*} [Zero α] (s : ℕ → α) (k r : ℕ) (hr : 0 < r)
+    (hperiod : ∀ n, k ≤ n → s (n + r) = s n) :
+    (∃ n, s n = 0) ↔ ∃ n, n < k + r ∧ s n = 0 := by
+  exact exists_iff_exists_lt_add_of_eventually_periodic s k r (P := fun x => x = 0) hr hperiod
 
 /-- Evaluation of Phi_1 at an endomorphism. -/
 def phi1Eval (T : EndV) : EndV := T - 1
@@ -101,6 +159,52 @@ theorem masterP25_eq_zero_of_pow24_eq_one
     (T : EndV) (hT : T ^ 24 = 1) :
     masterP25 T = 0 := by
   simp [masterP25, hT]
+
+/-- The polynomial certificate `masterP25 T = 0` gives period 24 for positive
+powers, and therefore for every linear observation of those powers. -/
+theorem masterP25_observation_periodic
+    (T : EndV) (v : V) (observe : V →ₗ[ℂ] ℂ)
+    (hT : masterP25 T = 0) :
+    ∀ n, 1 ≤ n → observe ((T ^ (n + 24)) v) = observe ((T ^ n) v) := by
+  have hpow : T ^ 25 = T := by
+    have hfactor : T ^ 25 - T = T * (T ^ 24 - 1) := by noncomm_ring
+    have hzero : T ^ 25 - T = 0 := by
+      rw [hfactor]
+      simpa [masterP25] using hT
+    exact (sub_eq_zero.mp hzero)
+  have hperiod : ∀ n, 1 ≤ n → T ^ (n + 24) = T ^ n := by
+    intro n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+    calc
+      T ^ (m + 1 + 24) = T ^ (m + (24 + 1)) := by congr 1
+      _ = T ^ m * T ^ (24 + 1) := by rw [pow_add]
+      _ = T ^ m * T := by rw [hpow]
+      _ = T ^ (m + 1) := by rw [pow_succ]
+  intro n hn
+  rw [hperiod n hn]
+
+/-- A zero in a linear observation of an endomorphism annihilated by
+`masterP25` occurs among indices `0` through `24`. -/
+theorem masterP25_observation_eq_zero_iff_exists_lt_25
+    (T : EndV) (v : V) (observe : V →ₗ[ℂ] ℂ)
+    (hT : masterP25 T = 0) :
+    (∃ n, observe ((T ^ n) v) = 0) ↔
+      ∃ n, n < 25 ∧ observe ((T ^ n) v) = 0 := by
+  simpa using
+    (exists_eq_zero_iff_exists_lt_of_eventually_periodic
+      (fun n => observe ((T ^ n) v)) 1 24 (by norm_num)
+      (masterP25_observation_periodic T v observe hT))
+
+/-- Any predicate of a linear observation under a `masterP25` operator is
+decided by the first 25 terms. -/
+theorem masterP25_observation_forall_iff_lt_25
+    (T : EndV) (v : V) (observe : V →ₗ[ℂ] ℂ) (P : ℂ → Prop)
+    (hT : masterP25 T = 0) :
+    (∀ n, P (observe ((T ^ n) v))) ↔
+      ∀ n, n < 25 → P (observe ((T ^ n) v)) := by
+  exact forall_iff_forall_lt_add_of_eventually_periodic
+    (fun n => observe ((T ^ n) v)) 1 24 (P := P) (by norm_num)
+    (masterP25_observation_periodic T v observe hT)
 
 /-- Tripotency gives the exact factor `T Phi_1(T) Phi_2(T) = 0`. -/
 theorem tripotent_factor_zero
@@ -293,5 +397,173 @@ theorem g2_long_root_card : longRootIndices.card = 6 :=
   longRootIndices_card
 
 end G2Readout
+
+section OperatorRecurrenceAndPositivity
+
+set_option autoImplicit false
+
+/-- Recurrence associated with a polynomial `p ∈ R[X]`:
+`u (n + d) = ∑ i < d, (-p.coeff i) * u (n + i)`. -/
+def recurrenceOfPoly {R : Type*} [CommRing R] (p : R[X]) : LinearRecurrence R where
+  order := p.natDegree
+  coeffs i := -p.coeff i
+
+/-- Any monic annihilating polynomial `p ∈ R[X]` turns a linear observation
+`u n = ℓ ((A ^ n) v)` into a solution of Mathlib's `LinearRecurrence` over `[CommRing R]`,
+requiring neither a field nor finite dimensionality. -/
+theorem isSolution_of_aeval_monic_eq_zero
+    {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
+    {p : R[X]} (hp : p.Monic) (A : Module.End R V)
+    (hA : aeval A p = 0) (v : V) (ℓ : V →ₗ[R] R) :
+    (recurrenceOfPoly p).IsSolution (fun n => ℓ ((A ^ n) v)) := by
+  intro n
+  have hp_sum :
+      p = (∑ i ∈ Finset.range p.natDegree, C (p.coeff i) * X ^ i) + X ^ p.natDegree := by
+    have h := p.as_sum_range_C_mul_X_pow
+    rw [Finset.sum_range_succ, hp.coeff_natDegree, map_one, one_mul] at h
+    exact h
+  have hzero : ℓ (((A ^ n) * aeval A p) v) = 0 := by simp [hA]
+  rw [hp_sum, map_add, map_sum, mul_add, LinearMap.add_apply, map_add] at hzero
+  have hpow : (A ^ n * aeval A ((X : R[X]) ^ p.natDegree)) v =
+      (A ^ (n + p.natDegree)) v := by
+    calc
+      (A ^ n * aeval A ((X : R[X]) ^ p.natDegree)) v =
+          (A ^ n * A ^ p.natDegree) v := by rw [Polynomial.aeval_X_pow]
+      _ = (A ^ (n + p.natDegree)) v := by rw [← pow_add]
+  have hsum :
+      ℓ ((A ^ n * ∑ i ∈ Finset.range p.natDegree, aeval A (C (p.coeff i) * X ^ i)) v) =
+        ∑ i : Fin p.natDegree, p.coeff i * ℓ ((A ^ (n + i)) v) := by
+    rw [Finset.mul_sum, LinearMap.sum_apply, map_sum]
+    rw [Fin.sum_univ_eq_sum_range (fun k => p.coeff k * ℓ ((A ^ (n + k)) v))]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_mul, aeval_C, map_pow, aeval_X, ← mul_assoc, ← Algebra.commutes,
+      mul_assoc, ← pow_add, ← Algebra.smul_def, LinearMap.smul_apply, map_smul, smul_eq_mul]
+  rw [hsum, hpow] at hzero
+  dsimp [recurrenceOfPoly]
+  simp only [neg_mul, Finset.sum_neg_distrib]
+  exact eq_neg_of_add_eq_zero_right hzero
+
+/-- General associative-algebra readout: any monic annihilating polynomial `p ∈ R[X]`
+turns `u n = ℓ (a ^ n)` into a solution of `LinearRecurrence R`. -/
+theorem powerReadout_isSolution_of_aeval_monic_eq_zero
+    {R B : Type*} [CommRing R] [Ring B] [Algebra R B]
+    {p : R[X]} (hp : p.Monic) (a : B) (ha : aeval a p = 0) (ℓ : B →ₗ[R] R) :
+    (recurrenceOfPoly p).IsSolution (fun n => ℓ (a ^ n)) := by
+  have hL : aeval (Algebra.lmul R B a : Module.End R B) p = 0 := by
+    rw [Polynomial.aeval_algHom_apply (Algebra.lmul R B) a p, ha, map_zero]
+  have hsol := isSolution_of_aeval_monic_eq_zero hp (Algebra.lmul R B a : Module.End R B) hL (1 : B) ℓ
+  have hpow : ∀ n : ℕ, ((Algebra.lmul R B a : Module.End R B) ^ n) (1 : B) = a ^ n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        rw [pow_succ', Module.End.mul_apply, ih]
+        change a * a ^ n = a ^ (n + 1)
+        rw [← pow_succ']
+  refine (Eq.mp ?_ hsol)
+  simp only [hpow]
+
+/-- Every linear readout `ℓ (A ^ n)` (including trace and entries) of a finite matrix over any
+`CommRing` satisfies its Cayley–Hamilton `LinearRecurrence`. -/
+theorem matrix_powerReadout_isSolution
+    {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+    (A : Matrix n n R) (ℓ : Matrix n n R →ₗ[R] R) :
+    (recurrenceOfPoly A.charpoly).IsSolution (fun k => ℓ (A ^ k)) :=
+  powerReadout_isSolution_of_aeval_monic_eq_zero
+    (Matrix.charpoly_monic A) A (Matrix.aeval_self_charpoly A) ℓ
+
+/-- Matrix entry sequences `k ↦ (A ^ k) i j` satisfy the Cayley–Hamilton linear recurrence. -/
+theorem matrix_entry_isSolution
+    {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+    (A : Matrix n n R) (i j : n) :
+    (recurrenceOfPoly A.charpoly).IsSolution (fun k => (A ^ k) i j) :=
+  matrix_powerReadout_isSolution A
+    { toFun := fun M => M i j
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+
+/-- Mixed nilpotent-plus-rotation integer matrix witnessing genuine transient index `2` and
+period `4` (`A ^ 6 = A ^ 2`, `A ^ 5 ≠ A`). -/
+theorem nilpotent_rotation_block_pow_six_eq_pow_two :
+    let A : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![0, 1, 0, 0;
+         0, 0, 0, 0;
+         0, 0, 0, -1;
+         0, 0, 1, 0]
+    A ^ 6 = A ^ 2 ∧ A ^ 5 ≠ A := by
+  decide
+
+/-- Matrix units in the same `4 × 4` integer matrix carrier used above do not commute. -/
+def matI : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![(0 : ℤ), 1, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
+
+def matJ : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![(0 : ℤ), 0, 0, 0;
+     1, 0, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
+
+theorem matI_mul_matJ_ne_matJ_mul_matI : matI * matJ ≠ matJ * matI := by
+  intro h
+  have h00 := congr_fun (congr_fun h 0) 0
+  norm_num [matI, matJ, Matrix.mul_apply, Fin.sum_univ_four] at h00
+
+/-- Monic degree-25 annihilating polynomial `X * (X ^ 24 - 1)`. -/
+def masterP25Poly (R : Type*) [CommRing R] : R[X] :=
+  X * (X ^ 24 - 1)
+
+theorem masterP25Poly_monic (R : Type*) [CommRing R] : (masterP25Poly R).Monic :=
+  monic_X.mul (monic_X_pow_sub_C (1 : R) (by decide))
+
+/-- Ring-general periodicity from `A * (A ^ 24 - 1) = 0`: `A ^ (n + 24) = A ^ n` for `1 ≤ n`. -/
+theorem masterP25_pow_add_24_eq_pow
+    {R : Type*} [Ring R] {A : R} (h25 : A * (A ^ 24 - 1) = 0)
+    {n : ℕ} (hn : 1 ≤ n) :
+    A ^ (n + 24) = A ^ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  have hpow : A ^ 25 = A := by
+    have hfactor : A ^ 25 - A = A * (A ^ 24 - 1) := by noncomm_ring
+    exact sub_eq_zero.mp (hfactor.trans h25)
+  calc
+    A ^ (m + 1 + 24) = A ^ (m + 25) := by congr 1
+    _ = A ^ m * A ^ 25 := pow_add A m 25
+    _ = A ^ m * A := by rw [hpow]
+    _ = A ^ (m + 1) := by rw [pow_succ]
+
+/-- Linear observables of an operator annihilated by `X * (X ^ 24 - 1)` satisfy a
+`LinearRecurrence` over any commutative ring `R`. -/
+theorem masterP25_observation_isSolution
+    {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
+    {A : Module.End R V} (h25 : A * (A ^ 24 - 1) = 0) (v : V) (ℓ : V →ₗ[R] R) :
+    (recurrenceOfPoly (masterP25Poly R)).IsSolution (fun n => ℓ ((A ^ n) v)) := by
+  refine isSolution_of_aeval_monic_eq_zero (masterP25Poly_monic R) A ?_ v ℓ
+  simpa [masterP25Poly] using h25
+
+/-- Over any commutative ring `R`, zero detection of `ℓ ((A ^ n) v)` reduces to `n < 25`
+whenever `A * (A ^ 24 - 1) = 0`. -/
+theorem masterP25_observation_eq_zero_iff_exists_lt_25_of_commRing
+    {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
+    {A : Module.End R V} (h25 : A * (A ^ 24 - 1) = 0) (v : V) (ℓ : V →ₗ[R] R) :
+    (∃ n, ℓ ((A ^ n) v) = 0) ↔ ∃ n, n < 25 ∧ ℓ ((A ^ n) v) = 0 := by
+  refine exists_iff_exists_lt_add_of_eventually_periodic
+    (fun n => ℓ ((A ^ n) v)) 1 24 (P := fun x => x = 0) (by decide) ?_
+  intro n hn
+  rw [masterP25_pow_add_24_eq_pow h25 hn]
+
+/-- Over any preordered commutative ring `R` (e.g., `ℤ`, `ℚ`, `ℝ`), global nonnegativity of
+`ℓ ((A ^ n) v)` reduces to the first 25 terms whenever `A * (A ^ 24 - 1) = 0`. -/
+theorem masterP25_observation_nonneg_iff_forall_lt_25
+    {R V : Type*} [CommRing R] [LE R] [AddCommGroup V] [Module R V]
+    {A : Module.End R V} (h25 : A * (A ^ 24 - 1) = 0) (v : V) (ℓ : V →ₗ[R] R) :
+    (∀ n, 0 ≤ ℓ ((A ^ n) v)) ↔ ∀ n, n < 25 → 0 ≤ ℓ ((A ^ n) v) := by
+  refine forall_iff_forall_lt_add_of_eventually_periodic
+    (fun n => ℓ ((A ^ n) v)) 1 24 (P := fun x => 0 ≤ x) (by decide) ?_
+  intro n hn
+  rw [masterP25_pow_add_24_eq_pow h25 hn]
+
+end OperatorRecurrenceAndPositivity
 
 end InfoGeometry.Canonical.CyclotomicOperatorSpine

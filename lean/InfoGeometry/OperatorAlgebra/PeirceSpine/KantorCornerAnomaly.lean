@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.OperatorAlgebra.PeirceSpine.PositroidClusterTwistPoset
 import InfoGeometry.Core.IdempotentDefectIteration
+import Mathlib.Algebra.Lie.Killing
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! Skew associative triple products remain in their Peirce corners. -/
@@ -781,5 +782,303 @@ theorem matTwo_homotope_noncommute [Nontrivial B] :
   simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 end MatrixWitness
+
+section CubicDerivationCartanInvolution
+
+set_option autoImplicit false
+
+/-- Cartan involution `Θ = Q - P = 1 + 2 A²` associated with a cubic endomorphism `A³ = -A`. -/
+def cubicCartanTheta {R L : Type*} [Ring R] [AddCommGroup L] [Module R L]
+    (A : Module.End R L) : Module.End R L :=
+  anisotropicSupport A - quaternionSupport A
+
+theorem cubicCartanTheta_sq {R L : Type*} [Ring R] [AddCommGroup L] [Module R L]
+    (A : Module.End R L) (hA3 : A * A * A = -A) :
+    cubicCartanTheta A * cubicCartanTheta A = 1 := by
+  obtain ⟨hPP, hQQ, hPQ, hQP, hsum⟩ := skewTripotent_orthogonal_supports A hA3
+  unfold cubicCartanTheta
+  calc
+    (anisotropicSupport A - quaternionSupport A) *
+        (anisotropicSupport A - quaternionSupport A)
+        = anisotropicSupport A * anisotropicSupport A -
+            anisotropicSupport A * quaternionSupport A -
+            quaternionSupport A * anisotropicSupport A +
+            quaternionSupport A * quaternionSupport A := by noncomm_ring
+    _ = anisotropicSupport A + quaternionSupport A := by
+          rw [hQQ, hQP, hPQ, hPP, sub_zero, sub_zero]
+    _ = 1 := by rw [add_comm, hsum]
+
+theorem cubicCartanTheta_anisotropic_apply
+    {R L : Type*} [Ring R] [AddCommGroup L] [Module R L]
+    (A : Module.End R L) (hA3 : A * A * A = -A) (x : L) :
+    cubicCartanTheta A (anisotropicSupport A x) = anisotropicSupport A x := by
+  obtain ⟨_, hQQ, hPQ, _, _⟩ := skewTripotent_orthogonal_supports A hA3
+  unfold cubicCartanTheta
+  change (anisotropicSupport A - quaternionSupport A) (anisotropicSupport A x) = _
+  rw [LinearMap.sub_apply, ← Module.End.mul_apply (anisotropicSupport A),
+    ← Module.End.mul_apply (quaternionSupport A), hQQ, hPQ, LinearMap.zero_apply, sub_zero]
+
+theorem cubicCartanTheta_quaternion_apply
+    {R L : Type*} [Ring R] [AddCommGroup L] [Module R L]
+    (A : Module.End R L) (hA3 : A * A * A = -A) (x : L) :
+    cubicCartanTheta A (quaternionSupport A x) = -(quaternionSupport A x) := by
+  obtain ⟨hPP, _, _, hQP, _⟩ := skewTripotent_orthogonal_supports A hA3
+  unfold cubicCartanTheta
+  change (anisotropicSupport A - quaternionSupport A) (quaternionSupport A x) = _
+  rw [LinearMap.sub_apply, ← Module.End.mul_apply (anisotropicSupport A),
+    ← Module.End.mul_apply (quaternionSupport A), hQP, hPP, LinearMap.zero_apply, zero_sub]
+
+/-- Any Lie derivation `A` satisfying `A³ = -A` over a scalar ring with `3` invertible
+turns `Θ = I + 2A²` into a Lie algebra involution `L ≃ₗ⁅R⁆ L` (a Cartan decomposition
+`g = k ⊕ p` with `k = range Q = ker A` and `p = range P`). -/
+theorem cubicCartanTheta_map_lie
+    {R L : Type*} [CommRing R] [Invertible (3 : R)] [LieRing L] [LieAlgebra R L]
+    (A : Module.End R L) (hder : ∀ x y : L, A ⁅x, y⁆ = ⁅A x, y⁆ + ⁅x, A y⁆)
+    (hA3 : A * A * A = -A) (x y : L) :
+    cubicCartanTheta A ⁅x, y⁆ = ⁅cubicCartanTheta A x, cubicCartanTheta A y⁆ := by
+  let P := quaternionSupport A
+  let Q := anisotropicSupport A
+  have hPQ_sum : ∀ z : L, Q z + P z = z := by
+    intro z
+    obtain ⟨_, _, _, _, hsum⟩ := skewTripotent_orthogonal_supports A hA3
+    have hz := congrArg (fun f : Module.End R L => f z) hsum
+    simpa [P, Q, add_comm] using hz
+  have hAQ : ∀ z : L, A (Q z) = 0 := by
+    intro z
+    change A (z + (A * A) z) = 0
+    rw [map_add, ← Module.End.mul_apply A (A * A), ← mul_assoc A A A, hA3]
+    simp
+  have hA2P : ∀ z : L, (A * A) (P z) = -(P z) := by
+    intro z
+    obtain ⟨hPP, _, _, _, _⟩ := skewTripotent_orthogonal_supports A hA3
+    have hP_def : P = -(A * A) := rfl
+    calc
+      (A * A) (P z) = (-P) (P z) := by simp [P, quaternionSupport]
+      _ = -((P * P) z) := by simp [Module.End.mul_apply]
+      _ = -(P z) := by rw [hPP]
+  -- Bracket relations on `k = range Q` and `p = range P`
+  have hkk : ∀ u v : L, A u = 0 → A v = 0 → A ⁅u, v⁆ = 0 := by
+    intro u v hu hv
+    rw [hder u v, hu, hv, zero_lie, lie_zero, add_zero]
+  have hkp : ∀ u v : L, A u = 0 → (A * A) v = -v → (A * A) ⁅u, v⁆ = -⁅u, v⁆ := by
+    intro u v hu hv
+    have h1 : A ⁅u, v⁆ = ⁅u, A v⁆ := by rw [hder u v, hu, zero_lie, zero_add]
+    calc
+      (A * A) ⁅u, v⁆ = A (A ⁅u, v⁆) := rfl
+      _ = A ⁅u, A v⁆ := by rw [h1]
+      _ = ⁅A u, A v⁆ + ⁅u, (A * A) v⁆ := by rw [hder u (A v)]; rfl
+      _ = -⁅u, v⁆ := by rw [hu, hv, zero_lie, zero_add, lie_neg]
+  have hpk : ∀ u v : L, (A * A) u = -u → A v = 0 → (A * A) ⁅u, v⁆ = -⁅u, v⁆ := by
+    intro u v hu hv
+    calc
+      (A * A) ⁅u, v⁆ = (A * A) (-⁅v, u⁆) := by rw [← lie_skew u v]
+      _ = -((A * A) ⁅v, u⁆) := by rw [map_neg]
+      _ = -(-⁅v, u⁆) := by rw [hkp v u hv hu]
+      _ = ⁅v, u⁆ := neg_neg _
+      _ = -⁅u, v⁆ := by rw [← lie_skew v u]
+  have hpp : ∀ u v : L, (A * A) u = -u → (A * A) v = -v → A ⁅u, v⁆ = 0 := by
+    intro u v hu hv
+    have hAxy_sq : (A * A) ⁅u, v⁆ = -⁅u, v⁆ + (⁅A u, A v⁆ + ⁅A u, A v⁆) - ⁅u, v⁆ := by
+      calc
+        (A * A) ⁅u, v⁆ = A (A ⁅u, v⁆) := rfl
+        _ = A (⁅A u, v⁆ + ⁅u, A v⁆) := by rw [hder u v]
+        _ = (⁅(A * A) u, v⁆ + ⁅A u, A v⁆) + (⁅A u, A v⁆ + ⁅u, (A * A) v⁆) := by
+              rw [map_add, hder (A u) v, hder u (A v)]; rfl
+        _ = -⁅u, v⁆ + (⁅A u, A v⁆ + ⁅A u, A v⁆) - ⁅u, v⁆ := by
+              rw [hu, hv, neg_lie, lie_neg]; abel
+    have hAAuAv : A ⁅A u, A v⁆ = -A ⁅u, v⁆ := by
+      calc
+        A ⁅A u, A v⁆ = ⁅(A * A) u, A v⁆ + ⁅A u, (A * A) v⁆ := by rw [hder (A u) (A v)]; rfl
+        _ = ⁅-u, A v⁆ + ⁅A u, -v⁆ := by rw [hu, hv]
+        _ = -(⁅u, A v⁆ + ⁅A u, v⁆) := by rw [neg_lie, lie_neg]; abel
+        _ = -A ⁅u, v⁆ := by rw [hder u v, add_comm]
+    have hcube : A ((A * A) ⁅u, v⁆) = -A ⁅u, v⁆ := by
+      rw [← Module.End.mul_apply A (A * A), ← mul_assoc A A A, hA3]
+      rfl
+    have h4 : -A ⁅u, v⁆ = -(4 • A ⁅u, v⁆) := by
+      calc
+        -A ⁅u, v⁆ = A ((A * A) ⁅u, v⁆) := hcube.symm
+        _ = -A ⁅u, v⁆ + (A ⁅A u, A v⁆ + A ⁅A u, A v⁆) - A ⁅u, v⁆ := by
+              rw [hAxy_sq, map_sub, map_add, map_add, map_neg]
+        _ = -(4 • A ⁅u, v⁆) := by
+              rw [hAAuAv]
+              rw [show (4 : ℕ) = 1 + 1 + 1 + 1 by rfl, add_nsmul, add_nsmul, add_nsmul, one_nsmul]
+              abel
+    have h41 : 4 • A ⁅u, v⁆ = A ⁅u, v⁆ := neg_injective h4.symm
+    rw [show (4 : ℕ) = 3 + 1 by rfl, add_nsmul, one_nsmul] at h41
+    have h3 : 3 • A ⁅u, v⁆ = 0 := add_right_cancel (h41.trans (zero_add _).symm)
+    have h3R : (3 : R) • A ⁅u, v⁆ = 0 := by
+      simpa using (Nat.cast_smul_eq_nsmul R 3 (A ⁅u, v⁆)).trans h3
+    simpa [smul_smul] using congrArg (⅟(3 : R) • ·) h3R
+  -- Notice `Θ z = z` when `A z = 0` and `Θ z = -z` when `A² z = -z`
+  have hTheta_of_k : ∀ z : L, A z = 0 → cubicCartanTheta A z = z := by
+    intro z hz
+    have hQz : Q z = z := by
+      change z + (A * A) z = z
+      rw [Module.End.mul_apply, hz, map_zero, add_zero]
+    rw [← hQz]
+    exact cubicCartanTheta_anisotropic_apply A hA3 z
+  have hTheta_of_p : ∀ z : L, (A * A) z = -z → cubicCartanTheta A z = -z := by
+    intro z hz
+    have hPz : P z = z := by
+      change -((A * A) z) = z
+      rw [hz, neg_neg]
+    rw [← hPz]
+    exact cubicCartanTheta_quaternion_apply A hA3 z
+  -- Split `x = Q x + P x`, `y = Q y + P y`
+  have hTheta_Q : ∀ z : L, cubicCartanTheta A (Q z) = Q z :=
+    fun z => cubicCartanTheta_anisotropic_apply A hA3 z
+  have hTheta_P : ∀ z : L, cubicCartanTheta A (P z) = -(P z) :=
+    fun z => cubicCartanTheta_quaternion_apply A hA3 z
+  have hQxQy : cubicCartanTheta A ⁅Q x, Q y⁆ = ⁅Q x, Q y⁆ :=
+    hTheta_of_k _ (hkk _ _ (hAQ x) (hAQ y))
+  have hQxPy : cubicCartanTheta A ⁅Q x, P y⁆ = -⁅Q x, P y⁆ :=
+    hTheta_of_p _ (hkp _ _ (hAQ x) (hA2P y))
+  have hPxQy : cubicCartanTheta A ⁅P x, Q y⁆ = -⁅P x, Q y⁆ :=
+    hTheta_of_p _ (hpk _ _ (hA2P x) (hAQ y))
+  have hPxPy : cubicCartanTheta A ⁅P x, P y⁆ = ⁅P x, P y⁆ :=
+    hTheta_of_k _ (hpp _ _ (hA2P x) (hA2P y))
+  calc
+    cubicCartanTheta A ⁅x, y⁆
+        = cubicCartanTheta A ⁅Q x + P x, Q y + P y⁆ := by rw [hPQ_sum x, hPQ_sum y]
+    _ = cubicCartanTheta A ⁅Q x, Q y⁆ + cubicCartanTheta A ⁅Q x, P y⁆ +
+          cubicCartanTheta A ⁅P x, Q y⁆ + cubicCartanTheta A ⁅P x, P y⁆ := by
+          simp only [add_lie, lie_add, map_add]; abel
+    _ = ⁅Q x, Q y⁆ - ⁅Q x, P y⁆ - ⁅P x, Q y⁆ + ⁅P x, P y⁆ := by
+          rw [hQxQy, hQxPy, hPxQy, hPxPy]; abel
+    _ = ⁅Q x - P x, Q y - P y⁆ := by
+          simp only [sub_lie, lie_sub]; abel
+    _ = ⁅cubicCartanTheta A x, cubicCartanTheta A y⁆ := by
+          have hx : cubicCartanTheta A x = Q x - P x := by
+            conv_lhs => rw [← hPQ_sum x, map_add, hTheta_Q, hTheta_P, ← sub_eq_add_neg]
+          have hy : cubicCartanTheta A y = Q y - P y := by
+            conv_lhs => rw [← hPQ_sum y, map_add, hTheta_Q, hTheta_P, ← sub_eq_add_neg]
+          rw [hx, hy]
+
+/-- Package `Θ = I + 2 A²` as a Lie algebra automorphism `L ≃ₗ⁅R⁆ L`. -/
+def cubicCartanLieEquiv
+    {R L : Type*} [CommRing R] [Invertible (3 : R)] [LieRing L] [LieAlgebra R L]
+    (A : Module.End R L) (hder : ∀ x y : L, A ⁅x, y⁆ = ⁅A x, y⁆ + ⁅x, A y⁆)
+    (hA3 : A * A * A = -A) : L ≃ₗ⁅R⁆ L where
+  toLinearMap := cubicCartanTheta A
+  invFun := cubicCartanTheta A
+  left_inv x := by
+    have := congrArg (fun f : Module.End R L => f x) (cubicCartanTheta_sq A hA3)
+    simpa using this
+  right_inv x := by
+    have := congrArg (fun f : Module.End R L => f x) (cubicCartanTheta_sq A hA3)
+    simpa using this
+  map_lie' {x y} := cubicCartanTheta_map_lie A hder hA3 x y
+
+/-- The Cartan involution `Θ = I + 2 A²` preserves the Killing form and makes `-B(-, Θ -)`
+symmetric automatically. -/
+theorem killingForm_cubicCartanTheta_invariant_and_symm
+    {R L : Type*} [CommRing R] [Invertible (3 : R)] [LieRing L] [LieAlgebra R L]
+    [Module.Free R L] [Module.Finite R L]
+    (A : Module.End R L) (hder : ∀ x y : L, A ⁅x, y⁆ = ⁅A x, y⁆ + ⁅x, A y⁆)
+    (hA3 : A * A * A = -A) (x y : L) :
+    killingForm R L (cubicCartanTheta A x) (cubicCartanTheta A y) = killingForm R L x y ∧
+      -(killingForm R L x (cubicCartanTheta A y)) = -(killingForm R L y (cubicCartanTheta A x)) := by
+  let Θ := cubicCartanLieEquiv A hder hA3
+  have hinv_all : ∀ a b : L,
+      killingForm R L (cubicCartanTheta A a) (cubicCartanTheta A b) = killingForm R L a b :=
+    fun a b => LieAlgebra.killingForm_of_equiv_apply Θ a b
+  have hinv : killingForm R L (cubicCartanTheta A x) (cubicCartanTheta A y) =
+      killingForm R L x y :=
+    hinv_all x y
+  have hsymm : killingForm R L x (cubicCartanTheta A y) =
+      killingForm R L y (cubicCartanTheta A x) := by
+    calc
+      killingForm R L x (cubicCartanTheta A y)
+          = killingForm R L (cubicCartanTheta A x) (cubicCartanTheta A (cubicCartanTheta A y)) :=
+              (hinv_all x (cubicCartanTheta A y)).symm
+      _ = killingForm R L (cubicCartanTheta A x) y := by
+            have h2 := congrArg (fun f : Module.End R L => f y) (cubicCartanTheta_sq A hA3)
+            simpa using congrArg (killingForm R L (cubicCartanTheta A x)) h2
+      _ = killingForm R L y (cubicCartanTheta A x) := LieModule.traceForm_comm R L L _ _
+  exact ⟨hinv, congrArg Neg.neg hsymm⟩
+
+/-- Killing orthogonality of `k = range Q` and `p = range P` when `2` and `3` are invertible. -/
+theorem killingForm_anisotropicSupport_quaternionSupport_eq_zero
+    {R L : Type*} [CommRing R] [Invertible (2 : R)] [Invertible (3 : R)]
+    [LieRing L] [LieAlgebra R L] [Module.Free R L] [Module.Finite R L]
+    (A : Module.End R L) (hder : ∀ x y : L, A ⁅x, y⁆ = ⁅A x, y⁆ + ⁅x, A y⁆)
+    (hA3 : A * A * A = -A) (x y : L) :
+    killingForm R L (anisotropicSupport A x) (quaternionSupport A y) = 0 := by
+  have hinv :
+      killingForm R L (anisotropicSupport A x) (quaternionSupport A y) =
+        -(killingForm R L (anisotropicSupport A x) (quaternionSupport A y)) := by
+    calc
+      killingForm R L (anisotropicSupport A x) (quaternionSupport A y)
+          = killingForm R L (cubicCartanTheta A (anisotropicSupport A x))
+              (cubicCartanTheta A (quaternionSupport A y)) :=
+            (killingForm_cubicCartanTheta_invariant_and_symm A hder hA3 _ _).1.symm
+      _ = killingForm R L (anisotropicSupport A x) (-(quaternionSupport A y)) := by
+            rw [cubicCartanTheta_anisotropic_apply A hA3, cubicCartanTheta_quaternion_apply A hA3]
+      _ = -(killingForm R L (anisotropicSupport A x) (quaternionSupport A y)) := by
+            rw [map_neg]
+  have h2 :
+      (2 : R) * killingForm R L (anisotropicSupport A x) (quaternionSupport A y) = 0 := by
+    rw [two_mul]
+    exact add_eq_zero_iff_eq_neg.mpr hinv
+  calc
+    killingForm R L (anisotropicSupport A x) (quaternionSupport A y)
+        = ⅟(2 : R) * ((2 : R) * killingForm R L (anisotropicSupport A x) (quaternionSupport A y)) := by
+            rw [← mul_assoc, invOf_mul_self, one_mul]
+    _ = 0 := by rw [h2, mul_zero]
+
+/-- Specialization to the adjoint operator `ad R L J` whenever `(ad R L J)^3 = -ad R L J`. -/
+def adjointCubicCartanLieEquiv
+    {R L : Type*} [CommRing R] [Invertible (3 : R)] [LieRing L] [LieAlgebra R L]
+    (J : L) (hcubic : LieAlgebra.ad R L J ^ 3 = -LieAlgebra.ad R L J) :
+    L ≃ₗ⁅R⁆ L :=
+  cubicCartanLieEquiv (LieAlgebra.ad R L J)
+    (fun x y => by simpa only [LieAlgebra.ad_apply] using leibniz_lie J x y)
+    (by simpa [pow_succ', pow_two, mul_assoc] using hcubic)
+
+/-- For `A³ = -A`, `anisotropicSupport A` is a native `LinearMap.IsProj` onto `ker A`,
+and `quaternionSupport A` is a native `LinearMap.IsProj` onto `range A`, where `A` restricts
+to an almost-complex operator `A_act² = -1`. -/
+theorem cubic_supports_isProj_and_range_sq_neg_one
+    {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
+    (A : Module.End R V) (hA3 : A * A * A = -A) :
+    LinearMap.IsProj (LinearMap.ker A) (anisotropicSupport A) ∧
+      LinearMap.IsProj (LinearMap.range A) (quaternionSupport A) ∧
+      (A.restrict fun x (_ : x ∈ LinearMap.range A) =>
+          LinearMap.mem_range.mpr ⟨x, rfl⟩) ^ 2 = -1 := by
+  obtain ⟨hPP, hQQ, _, _, _⟩ := skewTripotent_orthogonal_supports A hA3
+  have hQ_range : LinearMap.range (anisotropicSupport A) = LinearMap.ker A := by
+    apply le_antisymm
+    · rintro y ⟨x, rfl⟩
+      rw [LinearMap.mem_ker]
+      change A (x + (A * A) x) = 0
+      rw [map_add, ← Module.End.mul_apply A (A * A), ← mul_assoc A A A, hA3]
+      simp
+    · intro y hy
+      refine ⟨y, ?_⟩
+      change y + (A * A) y = y
+      rw [Module.End.mul_apply, LinearMap.mem_ker.mp hy, map_zero, add_zero]
+  have hP_range : LinearMap.range (quaternionSupport A) = LinearMap.range A := by
+    apply le_antisymm
+    · rintro y ⟨x, rfl⟩
+      refine ⟨-(A x), ?_⟩
+      simp [quaternionSupport]
+    · rintro y ⟨x, rfl⟩
+      refine ⟨A x, ?_⟩
+      change -((A * A) (A x)) = A x
+      rw [← Module.End.mul_apply (A * A) A, hA3]
+      simp
+  have hprojQ : LinearMap.IsProj (LinearMap.ker A) (anisotropicSupport A) := by
+    rw [← hQ_range]
+    exact (LinearMap.isProj_range_iff_isIdempotentElem _).mpr hQQ
+  have hprojP : LinearMap.IsProj (LinearMap.range A) (quaternionSupport A) := by
+    rw [← hP_range]
+    exact (LinearMap.isProj_range_iff_isIdempotentElem _).mpr hPP
+  refine ⟨hprojQ, hprojP, ?_⟩
+  ext ⟨y, x, rfl⟩
+  change A (A (A x)) = -(A x)
+  rw [← Module.End.mul_apply A A, ← Module.End.mul_apply (A * A) A, hA3, LinearMap.neg_apply]
+
+end CubicDerivationCartanInvolution
 
 end InfoGeometry.OperatorAlgebra.PeirceSpine

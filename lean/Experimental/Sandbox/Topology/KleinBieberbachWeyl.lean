@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -34,8 +39,6 @@ This module formalizes Section 64:
    Conjugation by the glide differential $\eta$ on $\mathfrak{sl}(2, R)$.
    Elimination of gauge rotation $k$ and nilpotent shear $n$.
    Projection onto the Cartan subalgebra $\mathfrak{a}(\theta)$, selecting the radial Casimir invariant $2\theta^2$.
-5. **Master Verification Certificate**:
-   Bundled verification of all structural invariants.
 -/
 
 namespace Experimental.Sandbox.Topology.KleinBieberbachWeyl
@@ -326,8 +329,8 @@ $C_2(P(X)) = 2\theta^2$. -/
 theorem casimirTwo_crosscapProj (θ n k : R) [Invertible (2 : R)] :
     casimirTwo (crosscapProj !![θ, n - k; k, -θ]) = 2 * θ ^ 2 := by
   rw [crosscapProj_on_sl2]
-  simp [casimirTwo, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
+  simp [casimirTwo, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
+    pow_two, two_mul]
 
 /-! ### Section 5: Synthesis and Bridges to Canonical Repositories -/
 
@@ -379,8 +382,7 @@ theorem casimirTwo_iwasawa_filtered (k θ n : R) [Invertible (2 : R)] :
     2 * θ ^ 2 := by
   rw [crosscapProj_iwasawa_to_cartan]
   simp [casimirTwo, InfoGeometry.Lie.GlobalKANCasimirReduction.cartanA, Matrix.trace,
-        Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
+        Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two, pow_two, two_mul]
 
 /-- The split Krein metric $\eta$ is identically the 2x2 linear differential submatrix of the
 affine glide reflection matrix $F$ from `TitsBruhatBrillouinKlein`. -/
@@ -390,56 +392,5 @@ theorem kreinEta_eq_tits_glide_differential :
       (fun (j : Fin 2) => (⟨j.val, by omega⟩ : Fin 3)) : Matrix (Fin 2) (Fin 2) ℚ) = kreinEta := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
-
-/-! ### Section 6: Master Verification Certificate -/
-
-/-- Master Verification Certificate bundling all Section 64 mathematical invariants. -/
-structure KleinBieberbachWeylCertificate : Prop where
-  klein_relator_trivial :
-    toKlein kleinRelator = 1
-  klein_fundamental :
-    toKlein genA * toKlein genB * (toKlein genA)⁻¹ = (toKlein genB)⁻¹
-  dehn_twist_invariance :
-    ∀ k : ℤ, dehnTwistFree k kleinRelator ∈ KleinNormal
-  parity_flip_invariance :
-    parityFlipFree kleinRelator ∈ KleinNormal
-  krein_eta_involution :
-    (kreinEta (R := ℤ) * kreinEta) = 1
-  para_complex_involution :
-    (paraComplexK (R := ℤ) * paraComplexK) = 1
-  krein_clifford_anticommutation :
-    (kreinEta (R := ℤ) * paraComplexK + paraComplexK * kreinEta) = 0
-  crosscap_casimir_selection :
-    ∀ {R : Type*} [CommRing R] [Invertible (2 : R)] (θ n k : R),
-      casimirTwo (crosscapProj !![θ, n - k; k, -θ]) = 2 * θ ^ 2
-  affine_deck_faithful_factorization :
-    toAffineKleinGroup (toKlein genA) = KleinAffineDeckGroup.aGen ∧
-    toAffineKleinGroup (toKlein genB) = KleinAffineDeckGroup.bGen
-  iwasawa_casimir_reduction :
-    ∀ {R : Type*} [CommRing R] [Invertible (2 : R)] (k θ n : R),
-      casimirTwo (crosscapProj (InfoGeometry.Lie.GlobalKANCasimirReduction.compactK k +
-                               InfoGeometry.Lie.GlobalKANCasimirReduction.cartanA θ +
-                               InfoGeometry.Lie.GlobalKANCasimirReduction.nilpotentN n)) =
-      2 * θ ^ 2
-  glide_differential_krein_identification :
-    (submatrix TitsBruhatBrillouinKlein.F
-      (fun (i : Fin 2) => (⟨i.val, by omega⟩ : Fin 3))
-      (fun (j : Fin 2) => (⟨j.val, by omega⟩ : Fin 3)) : Matrix (Fin 2) (Fin 2) ℚ) = kreinEta
-
-/-- Verification theorem: Section 64 compiles with 100% axiomatic purity. -/
-theorem compile_klein_bieberbach_weyl : KleinBieberbachWeylCertificate := by
-  refine ⟨
-    kleinRelator_eq_one,
-    klein_fundamental_relation,
-    dehnTwistFree_preserves_relator,
-    parityFlipFree_preserves_relator,
-    kreinEta_sq,
-    paraComplexK_sq,
-    krein_paraComplex_anticomm,
-    fun {_} _ _ θ n k => casimirTwo_crosscapProj θ n k,
-    toAffineKleinGroup_generators,
-    fun {_} _ _ k θ n => casimirTwo_iwasawa_filtered k θ n,
-    kreinEta_eq_tits_glide_differential
-  ⟩
 
 end Experimental.Sandbox.Topology.KleinBieberbachWeyl

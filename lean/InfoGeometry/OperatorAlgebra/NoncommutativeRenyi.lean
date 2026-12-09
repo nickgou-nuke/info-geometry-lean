@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 /-!
 # Noncommutative Rényi operator kernels
@@ -138,6 +139,58 @@ theorem relativeLogDensity_self (ρ : A) :
 theorem umegakiKernel_apply (ρ σ : A) :
     umegakiKernel ρ σ = ρ * (cfc Real.log ρ - cfc Real.log σ) :=
   rfl
+
+/-- Exact three-state decomposition of the ordered Umegaki kernel. This is an
+algebraic identity in the ambient noncommutative algebra; it requires no
+commutativity, positivity, normalization, or trace assumptions. Any entropy
+or Pythagorean interpretation belongs to a later readout with its own
+hypotheses. -/
+theorem umegakiKernel_three_state (ρ σ τ : A) :
+    umegakiKernel ρ τ = umegakiKernel ρ σ + umegakiKernel σ τ +
+      (ρ - σ) * (cfc Real.log σ - cfc Real.log τ) := by
+  simp only [umegakiKernel_apply]
+  noncomm_ring
+
+/-- Three-state decomposition after applying an arbitrary positive linear
+functional. This remains an exact algebraic readout; positivity of the
+functional alone does not assert trace-one state hypotheses or a metric
+Pythagorean interpretation. -/
+theorem umegakiRelativeEntropy_three_state
+    (ω : A →ₚ[ℂ] ℂ) (ρ σ τ : A) :
+    umegakiRelativeEntropy ω ρ τ =
+      umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ +
+        ω ((ρ - σ) * (cfc Real.log σ - cfc Real.log τ)) := by
+  change ω (umegakiKernel ρ τ) =
+    ω (umegakiKernel ρ σ) + ω (umegakiKernel σ τ) +
+      ω ((ρ - σ) * (cfc Real.log σ - cfc Real.log τ))
+  rw [umegakiKernel_three_state ρ σ τ]
+  simp only [map_add]
+
+/-- The exact Umegaki Pythagorean equality is equivalent to vanishing of the
+ordered logarithmic cross readout. -/
+theorem umegakiRelativeEntropy_pythagorean_iff
+    (ω : A →ₚ[ℂ] ℂ) (ρ σ τ : A) :
+    umegakiRelativeEntropy ω ρ τ =
+        umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ ↔
+      ω ((ρ - σ) * (cfc Real.log σ - cfc Real.log τ)) = 0 := by
+  constructor
+  · intro h
+    have hthree := umegakiRelativeEntropy_three_state ω ρ σ τ
+    have h' := hthree.symm.trans h
+    have h'' :
+        (umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ) +
+            ω ((ρ - σ) * (cfc Real.log σ - cfc Real.log τ)) =
+          (umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ) + 0 := by
+      simpa using h'
+    exact add_left_cancel h''
+  · intro h
+    calc
+      umegakiRelativeEntropy ω ρ τ =
+          umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ +
+            ω ((ρ - σ) * (cfc Real.log σ - cfc Real.log τ)) :=
+        umegakiRelativeEntropy_three_state ω ρ σ τ
+      _ = umegakiRelativeEntropy ω ρ σ + umegakiRelativeEntropy ω σ τ := by
+        rw [h, add_zero]
 
 @[simp]
 theorem umegakiKernel_self (ρ : A) :

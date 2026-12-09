@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.OperatorAlgebra.NoncommutativeRenyi
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -162,7 +167,7 @@ theorem rho_commutes_relativeLogDensity_of_commuting_states
   unfold relativeLogDensity
   have hρlogρ : Commute ρ (cfc Real.log ρ) := by
     have h := cfc_commute_cfc (fun x : ℝ => x) Real.log ρ
-    have hid : cfc (fun x : ℝ => x) ρ = ρ := cfc_id' ℝ (a := ρ)
+    have hid : cfc (fun x : ℝ => x) ρ = ρ := cfc_id' ℝ (a := ρ) hρ.isSelfAdjoint
     rw [hid] at h
     exact h
   have hρlogσ : Commute ρ (cfc Real.log σ) := by

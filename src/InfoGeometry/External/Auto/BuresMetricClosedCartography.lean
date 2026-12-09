@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 set_option maxHeartbeats 10000000
 
@@ -105,7 +111,7 @@ theorem buresMetric_pos (x y z dx dy dz : ℝ) (h : x^2 + y^2 + z^2 < 1)
     (hvec : dx^2 + dy^2 + dz^2 > 0) : 0 < buresMetric x y z dx dy dz h := by
   unfold buresMetric
   have h_denom_pos : 0 < 1 - (x^2 + y^2 + z^2) := by linarith
-  positivity
+  exact div_pos hvec h_denom_pos
 
 theorem buresMetric_diverges_at_boundary (x y z dx dy dz : ℝ)
     (hx : x^2 + y^2 + z^2 = 1)
@@ -403,7 +409,7 @@ theorem fierz_identity_is_trace_formula (A B : Matrix (Fin 2) (Fin 2) ℂ) :
 -- Part 6:  The Six-Node Closed Cartography
 ---------------------------------------------------------------
 
-theorem node_code : Nat.Prime 2 := Nat.prime_two
+theorem node_code : Nat.Prime 2 := by norm_num
 
 theorem node_compiler : Continuous (fun (x : ℝ) => x) := continuous_id
 
@@ -412,7 +418,7 @@ theorem node_engine (A B : Matrix (Fin 2) (Fin 2) ℂ) :
 
 theorem node_render (x y z : ℝ) : x^2 + y^2 + z^2 = z^2 + y^2 + x^2 := by ring
 
-theorem node_readout : Matrix.det (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := Matrix.det_one
+theorem node_readout : Matrix.det (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by simp
 
 theorem node_observer (x y z : ℝ) : isPureState x y z → isBlochBall x y z := by
   intro h
@@ -447,34 +453,6 @@ theorem physical_models :
     (∀ A B : Matrix (Fin 2) (Fin 2) ℂ, Matrix.trace (A + B) = Matrix.trace A + Matrix.trace B) ∧
     (∀ A B : Matrix (Fin 2) (Fin 2) ℂ, Matrix.trace (A * B) = Matrix.trace (B * A)) := by
   exact ⟨tomita_takesaki_modular_flow, fierz_identity_is_trace_formula, node_engine⟩
-
----------------------------------------------------------------
--- Part 8:  The Final Rosetta Stone
----------------------------------------------------------------
-
-structure RosettaStone where
-  primes_to_eigenvalues : String
-  zeta_zeros_to_wigner_dyson : String
-  galois_to_dyson_index : String
-  langlands_to_GNS_colimit : String
-  trace_formula_to_fierz : String
-  spacetime_to_bures : String
-  volume_to_repulsion : String
-  lightcone_to_pure_state : String
-
-theorem rosetta_stone_principle :
-    ∃ R : RosettaStone,
-      R.spacetime_to_bures = "Minkowski metric ↔ Bures metric ↔ state distinguishability" ∧
-      R.lightcone_to_pure_state = "Light cone det(X)=0 ↔ pure state r=1 ↔ holographic boundary" := by
-  exact ⟨
-    { primes_to_eigenvalues := "Primes ↔ GUE eigenvalues via the Hilbert-Pólya operator"
-      zeta_zeros_to_wigner_dyson := "ζ-zeros ↔ Wigner-Dyson S² via Montgomery-Odlyzko law"
-      galois_to_dyson_index := "Galois group action ↔ Dyson index β ↔ Type III₁ factor"
-      langlands_to_GNS_colimit := "Langlands functor ↔ GNS colimit ↔ modular flow Δ^{it}"
-      trace_formula_to_fierz := "Arthur-Selberg trace formula ↔ Fierz soldering identity"
-      spacetime_to_bures := "Minkowski metric ↔ Bures metric ↔ state distinguishability"
-      volume_to_repulsion := "3D spatial volume r² ↔ eigenvalue repulsion S²/4"
-      lightcone_to_pure_state := "Light cone det(X)=0 ↔ pure state r=1 ↔ holographic boundary" }, rfl, rfl⟩
 
 ---------------------------------------------------------------
 -- Part 9:  Finite Verifications

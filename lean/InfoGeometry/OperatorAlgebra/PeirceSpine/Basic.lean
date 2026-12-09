@@ -8,6 +8,8 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Algebra.Module.Defs
 
+set_option autoImplicit false
+
 /-!
 # Peirce operator spine: vocabulary and the corner normal form
 
@@ -73,6 +75,78 @@ variable {P : B} (hP : P * P = P)
 include hP
 
 theorem P_mul_P' (z : B) : P * (P * z) = P * z := by rw [← mul_assoc, hP]
+
+end Relations
+
+section InvariantCut
+
+variable {P : B}
+
+/-- A subspace represented by the idempotent `P` is invariant under `T`
+exactly when the outward Peirce corner vanishes.  This is the ring-level
+criterion; no topology or adjoint is involved. -/
+theorem invariant_iff_outward_corner_eq_zero (T : B) :
+    (1 - P) * T * P = 0 ↔ T * P = P * T * P := by
+  constructor
+  · intro h
+    apply sub_eq_zero.mp
+    calc
+      T * P - P * T * P = (1 - P) * T * P := by noncomm_ring
+      _ = 0 := h
+  · intro h
+    calc
+      (1 - P) * T * P = T * P - P * T * P := by noncomm_ring
+      _ = 0 := sub_eq_zero.mpr h
+
+end InvariantCut
+
+section Relations
+
+variable {P : B} (hP : P * P = P)
+include hP
+
+/-- An idempotent cut is reducing for `T` exactly when both cross-corners
+vanish, equivalently when it commutes with `T`. -/
+theorem reducing_iff_cross_corners_eq_zero (T : B) :
+    ((1 - P) * T * P = 0 ∧ P * T * (1 - P) = 0) ↔ P * T = T * P := by
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    have hTP : T * P = P * T * P :=
+      (invariant_iff_outward_corner_eq_zero T).mp h₁
+    have hPT : P * T = P * T * P := by
+      rw [mul_sub, mul_one, sub_eq_zero] at h₂
+      exact h₂
+    exact hPT.trans hTP.symm
+  · intro hcomm
+    constructor
+    · apply (invariant_iff_outward_corner_eq_zero T).mpr
+      noncomm_ring [hP, hcomm]
+    · rw [mul_sub, mul_one, sub_eq_zero]
+      noncomm_ring [hP, hcomm]
+
+/-- Compression respects positive powers across an invariant idempotent cut.
+The exponent starts at one: at exponent zero the left side is `P`, while the
+zeroth power of the compressed operator is `1`. -/
+theorem invariant_compression_pow (T : B) (k : ℕ)
+    (h₁ : (1 - P) * T * P = 0) :
+    P * T ^ (k + 1) * P = (P * T * P) ^ (k + 1) := by
+  have hTP : T * P = P * T * P :=
+    (invariant_iff_outward_corner_eq_zero T).mp h₁
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    calc
+      P * T ^ (k + 2) * P = P * T ^ (k + 1) * (T * P) := by
+        rw [pow_succ]
+        noncomm_ring
+      _ = P * T ^ (k + 1) * (P * T * P) := by rw [hTP]
+      _ = P * T ^ (k + 1) * (P * (P * T * P)) := by
+        congr 1
+        rw [← mul_assoc, P_mul_P' hP]
+      _ = (P * T ^ (k + 1) * P) * (P * T * P) := by
+        rw [← mul_assoc]
+      _ = (P * T * P) ^ (k + 1) * (P * T * P) := by rw [ih]
+      _ = (P * T * P) ^ (k + 2) := (pow_succ _ _).symm
 
 theorem P_mul_conePlus (A : B) : P * conePlus P A = conePlus P A := by
   simp only [conePlus, ← mul_assoc, hP]

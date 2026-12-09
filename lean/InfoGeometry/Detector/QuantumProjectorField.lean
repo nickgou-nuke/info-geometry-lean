@@ -5,9 +5,10 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 import InfoGeometry.OperatorAlgebra.PeirceSpine.Tetraktys
+set_option autoImplicit false
 
 namespace DetectorGeometry.QuantumProjectorField
 
@@ -33,7 +34,7 @@ theorem square_root_inversion_parabola (N₀ ε k : ℝ) (hN₀ : 0 ≤ N₀)
     sqrtCoincidenceCoordinate (N₀ * k * ε ^ 2) ^ 2 = N₀ * k * ε ^ 2 := by
   simp only [sqrtCoincidenceCoordinate]
   apply Real.sq_sqrt
-  positivity
+  exact mul_nonneg (mul_nonneg hN₀ hk) (sq_nonneg ε)
 
 end SqrtCoordinateInversion
 
@@ -62,7 +63,7 @@ section FluxCorrelatorInvariance
 
 noncomputable def fluxCorrelator (a V : ℝ) : ℝ := a * Real.sqrt V
 
-theorem flux_correlator_invariant (s a V : ℝ) (hs : 0 < s) (hV : 0 < V) :
+theorem flux_correlator_invariant (s a V : ℝ) (hs : 0 < s) :
     fluxCorrelator ((Real.sqrt s)⁻¹ * a) (s * V) =
       fluxCorrelator a V := by
   simp only [fluxCorrelator]
@@ -75,72 +76,21 @@ theorem flux_correlator_invariant (s a V : ℝ) (hs : 0 < s) (hV : 0 < V) :
 
 end FluxCorrelatorInvariance
 
-section CausalPoset
-
-inductive Archetype
-  | fieldProjector
-  | sqrtInversion
-  | rankOneSVD
-  | fluxMeter
-  deriving DecidableEq, Repr
-
-def rank : Archetype → Nat
-  | .fieldProjector => 200
-  | .sqrtInversion => 201
-  | .rankOneSVD => 202
-  | .fluxMeter => 203
-
-def causallyPrecedes (a b : Archetype) : Prop := rank a ≤ rank b
-
-theorem causal_refl (a : Archetype) : causallyPrecedes a a := le_rfl
-
-theorem causal_trans {a b c : Archetype} :
-    causallyPrecedes a b → causallyPrecedes b c → causallyPrecedes a c := by
-  exact Nat.le_trans
-
-theorem causal_antisymm {a b : Archetype} :
-    causallyPrecedes a b → causallyPrecedes b a → a = b := by
-  intro hab hba
-  cases a <;> cases b <;> simp [causallyPrecedes, rank] at hab hba ⊢
-
-theorem canonical_chain :
-    causallyPrecedes .fieldProjector .sqrtInversion ∧
-    causallyPrecedes .sqrtInversion .rankOneSVD ∧
-    causallyPrecedes .rankOneSVD .fluxMeter := by
-  norm_num [causallyPrecedes, rank]
-
-end CausalPoset
-
-section NonCommutativeOperatorRealization
-
 open InfoGeometry.OperatorAlgebra.PeirceSpine
 
 variable {B : Type*} [Ring B]
 
-/-- Non-commutative operator realization mapping each `QuantumProjectorField.Archetype`
-node to its canonical Peirce operator in `[Ring B]`. -/
-def quantumProjectorFieldOperator (P A C X : B) : Archetype → B
-  | .fieldProjector => evenGrade P X
-  | .sqrtInversion => genPhi P A C
-  | .rankOneSVD => conePlus P A * coneMinus P C
-  | .fluxMeter => genV P A C
+theorem evenGrade_idempotent {P : B} (hP : P * P = P) (X : B) :
+    evenGrade P (evenGrade P X) = evenGrade P X := by
+  peirce_nf hP
 
-/-- **Theorem (Non-Commutative Quantum Projector Field Identities over `[Ring B]`)**:
-For any idempotent `P * P = P` in a non-commutative ring `[Ring B]`, the field projector
-`evenGrade P` is idempotent, the square-root generator `Φ = a₊ + c₋` squares to the
-flux meter `V = a₊ c₋ + c₋ a₊`, and the rank-one upper block `a₊ c₋` is absorbed on both
-sides by `P`. -/
-theorem quantumProjectorField_operator_identities {P : B} (hP : P * P = P) (A C X : B) :
-    evenGrade P (quantumProjectorFieldOperator P A C X .fieldProjector) =
-      quantumProjectorFieldOperator P A C X .fieldProjector ∧
-    quantumProjectorFieldOperator P A C X .sqrtInversion *
-      quantumProjectorFieldOperator P A C X .sqrtInversion =
-      quantumProjectorFieldOperator P A C X .fluxMeter ∧
-    P * quantumProjectorFieldOperator P A C X .rankOneSVD * P =
-      quantumProjectorFieldOperator P A C X .rankOneSVD := by
-  dsimp only [quantumProjectorFieldOperator]
-  refine ⟨?_, ?_, ?_⟩ <;> peirce_nf hP
+theorem genPhi_sq_eq_genV {P : B} (hP : P * P = P) (A C : B) :
+    genPhi P A C * genPhi P A C = genV P A C := by
+  peirce_nf hP
 
-end NonCommutativeOperatorRealization
+theorem peirce11_absorbed_by_P {P : B} (hP : P * P = P) (A C : B) :
+    P * (conePlus P A * coneMinus P C) * P =
+      conePlus P A * coneMinus P C := by
+  peirce_nf hP
 
 end DetectorGeometry.QuantumProjectorField

@@ -1,0 +1,27 @@
+{
+  "additional_evidence_required": [
+    "compiled declaration axiom dependencies",
+    "source-to-statement semantic review",
+    "target project's lint/module/review checks"
+  ],
+  "executed": false,
+  "kind": "verification_plan",
+  "owner_build_argv": [
+    "python3",
+    "tools/infra/run_locked_lake_build.py",
+    "--wait-for-build-lock",
+    "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic"
+  ],
+  "path": "lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+  "preconditions": [
+    "Use an independent checkout of the recorded revision.",
+    "Inspect that checkout's AGENTS.md and RUNBOOK.md.",
+    "Install its matching Lean and pinned dependencies by its own cache policy.",
+    "Let the repository wrapper acquire its shared lock; do not acquire it again outside.",
+    "A parent compiler session may hold the same lock; close it before a batch build."
+  ],
+  "revision": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "schema": "math_physics.workbench.v1",
+  "scope": "Command proposal based on audited InfoGeometry wrapper, not verification evidence",
+  "target_module": "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic"
+}

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.Data.Fintype.Card
@@ -13,10 +18,7 @@ import Mathlib.Tactic.FinCases
 open Matrix
 open scoped BigOperators
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
+set_option autoImplicit false
 
 /-!
 # General Fermionic Andreev Carrier & Horizon S-Matrix Conservation
@@ -39,9 +41,6 @@ into an arbitrary-dimensional Hilbert/graph carrier module:
    - Unitary scattering structure with normal/Andreev reflections and transmissions.
    - S-matrix representation in `Matrix (Fin 2) (Fin 2) R`.
    - Exact unitarity and flux conservation: $S S^\top = 1$.
-4. Master Verification Certificate:
-   - Structure `GeneralFermionicAndreevCertificate : Prop`.
-   - Complete zero-sorry compilation theorem `compile_general_fermionic_andreev`.
 -/
 
 namespace Experimental.Sandbox.Physics.GeneralFermionicAndreevCarrier
@@ -144,10 +143,30 @@ structure ScatteringSMatrix2 (R : Type*) [CommRing R] where
   unitary_row2 : tN^2 + tA^2 = 1
   orthogonal : rN * tN + rA * tA = 0
 
+/-- Constructive admissible channel data: unit normal reflection and unit Andreev transmission. -/
+def unitScatteringSMatrix2 : ScatteringSMatrix2 R where
+  rN := 1
+  rA := 0
+  tN := 0
+  tA := 1
+  unitary_row1 := by ring
+  unitary_row2 := by ring
+  orthogonal := by ring
+
 /-- Matrix representation of the 2-channel scattering S-matrix:
     $S = \begin{pmatrix} r_N & r_A \\ t_N & t_A \end{pmatrix}$. -/
 def toSMatrix (S : ScatteringSMatrix2 R) : Matrix (Fin 2) (Fin 2) R :=
   !![S.rN, S.rA; S.tN, S.tA]
+
+/-- The ambient `2 × 2` matrix algebra over a nontrivial coefficient ring is noncommutative.
+This witness is separate from the constrained scattering matrices, which satisfy their
+specified unitarity relations. -/
+theorem matrix2_noncommutative [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A := by
+  refine ⟨!![0, 1; 0, 0], !![0, 0; 1, 0], ?_⟩
+  intro h
+  have h00 := congr_fun (congr_fun h (0 : Fin 2)) (0 : Fin 2)
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 /-- Exact unitarity and flux conservation of the 2-channel horizon S-matrix:
     $S S^\top = 1$. -/
@@ -175,47 +194,5 @@ theorem sMatrix_mul_transpose_one (S : ScatteringSMatrix2 R) :
     calc
       S.tN * S.tN + S.tA * S.tA = S.tN^2 + S.tA^2 := by ring
       _ = 1 := S.unitary_row2
-
-/-! ### Section 4: Master Verification Certificate -/
-
-/-- Master Verification Certificate bundling the general Andreev rotation algebra,
-    quadratic norm conservation, and horizon 2-channel S-matrix unitarity. -/
-structure GeneralFermionicAndreevCertificate : Prop where
-  andreev_rotation_sq :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R],
-      andreevRotation (V := V) (R := R) * andreevRotation = -1
-  andreev_rotation_pow4 :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R],
-      andreevRotation (V := V) (R := R) * andreevRotation *
-        (andreevRotation * andreevRotation) = 1
-  andreev_rotation_traceless :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R],
-      Matrix.trace (andreevRotation (V := V) (R := R)) = 0
-  andreev_mulvec_inl :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R]
-      (v : V ⊕ V → R) (i : V),
-      (andreevRotation.mulVec v) (Sum.inl i) = - v (Sum.inr i)
-  andreev_mulvec_inr :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R]
-      (v : V ⊕ V → R) (i : V),
-      (andreevRotation.mulVec v) (Sum.inr i) = v (Sum.inl i)
-  andreev_preserves_norm :
-    ∀ {V : Type u_V} [DecidableEq V] [Fintype V] {R : Type u_R} [CommRing R]
-      (v : V ⊕ V → R),
-      vectorNormSq (andreevRotation.mulVec v) = vectorNormSq v
-  smatrix_unitary :
-    ∀ {R : Type u_R} [CommRing R] (S : ScatteringSMatrix2 R),
-      toSMatrix S * (toSMatrix S)ᵀ = 1
-
-/-- Compilation of the master General Fermionic Andreev Carrier certificate with zero sorry. -/
-theorem compile_general_fermionic_andreev :
-    GeneralFermionicAndreevCertificate where
-  andreev_rotation_sq := andreevRotation_sq
-  andreev_rotation_pow4 := andreevRotation_pow4
-  andreev_rotation_traceless := andreevRotation_traceless
-  andreev_mulvec_inl := andreevRotation_mulVec_inl
-  andreev_mulvec_inr := andreevRotation_mulVec_inr
-  andreev_preserves_norm := andreevRotation_preserves_norm
-  smatrix_unitary := sMatrix_mul_transpose_one
 
 end Experimental.Sandbox.Physics.GeneralFermionicAndreevCarrier

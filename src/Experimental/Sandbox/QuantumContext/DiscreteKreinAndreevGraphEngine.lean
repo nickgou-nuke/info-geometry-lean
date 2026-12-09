@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -6,9 +11,7 @@ import Mathlib.Algebra.Ring.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 /-!
 # The Discrete Krein-Andreev Graph Engine
@@ -46,9 +49,8 @@ This module formalizes in full native Mathlib in Lean 4:
    - Drazin Markov generator core projector $P_{\mathrm{core}} = L L^D$ idempotency.
    - Drazin stationary sink projector $P_\infty = 1 - L L^D$ two-sided annihilation of flow $L$.
 
-5. **Master Verification Certificate**:
-   - Bundled certificate `DiscreteKreinAndreevGraphCertificate` and proof `compile_discrete_krein_andreev_graph_engine`.
-   - Zero sorry, zero admit, zero custom axioms.
+5. **Direct theorem declarations**:
+   - Each matrix identity and projection property is available under its theorem name.
 -/
 
 namespace Experimental.Sandbox.QuantumContext.DiscreteKreinAndreevGraphEngine
@@ -287,7 +289,7 @@ theorem drazin_stationary_sink_idempotent (L L_D : Matrix V V R) (hcomm : L * L_
 
 /-- Drazin stationary sink annihilates generator flow from right:
     $L (1 - L L^D) = 0$. -/
-theorem drazin_stationary_sink_annihilates_generator (L L_D : Matrix V V R) (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L) :
+theorem drazin_stationary_sink_annihilates_generator (L L_D : Matrix V V R) (h2 : L * L * L_D = L) :
     L * drazinStationarySinkProj L L_D = 0 := by
   dsimp [drazinStationarySinkProj]
   calc
@@ -314,98 +316,5 @@ theorem drazin_stationary_sink_annihilates_generator_left (L L_D : Matrix V V R)
 
 /-! ### Section 5: Master Verification Certificate -/
 
-/-- Master Certificate bundling all foundational discrete exterior calculus,
-    Hodge-Dirac, Krein-chiral involution, Andreev BdG reflection, and
-    matrix Moore-Penrose / Drazin sieve theorems. -/
-structure DiscreteKreinAndreevGraphCertificate : Prop where
-  laplacian_trace_equality :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      Matrix.trace (nodeLaplacian B) = Matrix.trace (edgeLaplacian B)
-  hodge_dirac_squared :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      hodgeDirac B * hodgeDirac B = Matrix.fromBlocks (nodeLaplacian B) 0 0 (edgeLaplacian B)
-  chiral_gamma_involutive :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R],
-      (chiralGamma : Matrix (V ⊕ E) (V ⊕ E) R) * chiralGamma = 1
-  dirac_chiral_anticommutation :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      hodgeDirac B * chiralGamma + chiralGamma * hodgeDirac B = 0
-  krein_j_squared_neg_one :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R],
-      (kreinJ V R) * (kreinJ V R) = -1
-  krein_j_chiral_anticommutation :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R],
-      (kreinJ V R) * (chiralGamma (V := V) (E := V)) +
-      (chiralGamma (V := V) (E := V)) * (kreinJ V R) = 0
-  krein_dirac_formula :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R] (B : Matrix V V R),
-      kreinDirac B = Matrix.fromBlocks (-B) 0 0 Bᵀ
-  krein_dirac_sq_formula :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R] (B : Matrix V V R),
-      kreinDirac B * kreinDirac B = Matrix.fromBlocks (B * B) 0 0 (Bᵀ * Bᵀ)
-  andreev_tau1_squared :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R],
-      (andreevTau1 : Matrix (V ⊕ V) (V ⊕ V) R) * andreevTau1 = 1
-  andreev_swap_formula :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (A B C D : Matrix V V R),
-      andreevTau1 * Matrix.fromBlocks A B C D * andreevTau1 = Matrix.fromBlocks D C B A
-  andreev_bdg_antisymmetry :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (H0 Delta : Matrix V V R) (hDelta : Deltaᵀ = -Delta),
-      andreevTau1 * bdgHamiltonian H0 Delta * andreevTau1 = - (bdgHamiltonian H0 Delta)ᵀ
-  andreev_skew_pairing_reversal :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (H0 Delta : Matrix V V R) (hH0 : H0ᵀ = H0) (hDelta : Deltaᵀ = -Delta),
-      andreevTau1 * bdgHamiltonian H0 Delta * andreevTau1 = - bdgHamiltonian H0 Delta
-  matrix_support_proj_idempotent :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (rho rho_pinv : Matrix V V R) (h : rho * rho_pinv * rho = rho),
-      matrixSupportProj rho rho_pinv * matrixSupportProj rho rho_pinv = matrixSupportProj rho rho_pinv
-  matrix_kernel_annihilates_density :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (rho rho_pinv : Matrix V V R) (h : rho * rho_pinv * rho = rho),
-      (1 - matrixSupportProj rho rho_pinv) * rho = 0
-  drazin_core_idempotent :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L L_D : Matrix V V R) (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L),
-      drazinCoreProj L L_D * drazinCoreProj L L_D = drazinCoreProj L L_D
-  drazin_stationary_sink_idempotent :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L L_D : Matrix V V R) (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L),
-      drazinStationarySinkProj L L_D * drazinStationarySinkProj L L_D = drazinStationarySinkProj L L_D
-  drazin_stationary_sink_annihilates_generator :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L L_D : Matrix V V R) (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L),
-      L * drazinStationarySinkProj L L_D = 0
-  drazin_stationary_sink_annihilates_generator_left :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L L_D : Matrix V V R) (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L),
-      drazinStationarySinkProj L L_D * L = 0
-
-/-- Compilation theorem certifying the complete Discrete Krein-Andreev Graph Engine. -/
-theorem compile_discrete_krein_andreev_graph_engine : DiscreteKreinAndreevGraphCertificate where
-  laplacian_trace_equality := fun V E _ _ _ _ R _ B => laplacian_trace_eq B
-  hodge_dirac_squared := fun V E _ _ _ _ R _ B => hodgeDirac_sq B
-  chiral_gamma_involutive := fun V E _ _ _ _ R _ => chiralGamma_sq
-  dirac_chiral_anticommutation := fun V E _ _ _ _ R _ B => dirac_anticomm_gamma B
-  krein_j_squared_neg_one := fun V _ _ R _ => kreinJ_sq
-  krein_j_chiral_anticommutation := fun V _ _ R _ => kreinJ_anticomm_gamma
-  krein_dirac_formula := fun V _ _ R _ B => kreinDirac_formula B
-  krein_dirac_sq_formula := fun V _ _ R _ B => kreinDirac_sq_formula B
-  andreev_tau1_squared := fun V _ _ R _ => andreevTau1_sq
-  andreev_swap_formula := fun V _ _ R _ A B C D => andreev_swap A B C D
-  andreev_bdg_antisymmetry := fun V _ _ R _ H0 Delta hDelta => andreev_bdg_antisymmetry H0 Delta hDelta
-  andreev_skew_pairing_reversal := fun V _ _ R _ H0 Delta hH0 hDelta => andreev_skew_pairing_reversal H0 Delta hH0 hDelta
-  matrix_support_proj_idempotent := fun V _ _ R _ rho rho_pinv h => matrix_support_proj_idempotent rho rho_pinv h
-  matrix_kernel_annihilates_density := fun V _ _ R _ rho rho_pinv h => matrix_kernel_annihilates_density rho rho_pinv h
-  drazin_core_idempotent := fun V _ _ R _ L L_D hcomm h2 => drazin_core_idempotent L L_D hcomm h2
-  drazin_stationary_sink_idempotent := fun V _ _ R _ L L_D hcomm h2 => drazin_stationary_sink_idempotent L L_D hcomm h2
-  drazin_stationary_sink_annihilates_generator := fun V _ _ R _ L L_D hcomm h2 => drazin_stationary_sink_annihilates_generator L L_D hcomm h2
-  drazin_stationary_sink_annihilates_generator_left := fun V _ _ R _ L L_D hcomm h2 => drazin_stationary_sink_annihilates_generator_left L L_D hcomm h2
 
 end Experimental.Sandbox.QuantumContext.DiscreteKreinAndreevGraphEngine

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -6,9 +11,7 @@ import Mathlib.Algebra.Ring.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 /-!
 # General Graph Hodge-Dirac Operator, Discrete Exterior Calculus, and Krein Chiral Split
@@ -189,7 +192,7 @@ def drazinCore (L LD : Matrix V V R) : Matrix V V R := L * LD
 def drazinKernel (L LD : Matrix V V R) : Matrix V V R := 1 - L * LD
 
 /-- Idempotency of the Drazin core: $(L L^D)^2 = L L^D$. -/
-theorem drazinCore_sq (L LD : Matrix V V R) (hcomm : L * LD = LD * L) (h3 : L * LD * L = L) :
+theorem drazinCore_sq (L LD : Matrix V V R) (h3 : L * LD * L = L) :
     drazinCore L LD * drazinCore L LD = drazinCore L LD := by
   dsimp [drazinCore]
   calc
@@ -213,64 +216,5 @@ theorem drazinKernel_annihilates_L (L LD : Matrix V V R) (hcomm : L * LD = LD * 
 
 /-! ### Section 6: Master Verification Certificate -/
 
-/-- Master Certificate bundling all foundational discrete exterior calculus,
-    Hodge-Dirac, Krein-chiral splitting, and projector sieve theorems. -/
-structure GeneralGraphHodgeDiracKreinCertificate : Prop where
-  laplacian_trace_equality :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      Matrix.trace (nodeLaplacian B) = Matrix.trace (edgeLaplacian B)
-  dirac_laplacian_block_squared :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      graphDirac B * graphDirac B = Matrix.fromBlocks (nodeLaplacian B) 0 0 (edgeLaplacian B)
-  chiral_gamma_involutive :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R],
-      (graphChiralGamma : Matrix (V ⊕ E) (V ⊕ E) R) * graphChiralGamma = 1
-  dirac_chiral_anticommutation :
-    ∀ (V E : Type*) [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
-      (R : Type*) [CommRing R] (B : Matrix E V R),
-      graphDirac B * graphChiralGamma + graphChiralGamma * graphDirac B = 0
-  krein_j_squared_neg_one :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R],
-      (graphKreinJ : Matrix (V ⊕ V) (V ⊕ V) R) * graphKreinJ = -1
-  krein_j_chiral_anticommutation :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R],
-      (graphKreinJ : Matrix (V ⊕ V) (V ⊕ V) R) * graphChiralGamma +
-      (graphChiralGamma : Matrix (V ⊕ V) (V ⊕ V) R) * graphKreinJ = 0
-  krein_dirac_exact_diagonalization :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R] (B : Matrix V V R),
-      graphKreinDirac B = Matrix.fromBlocks (-B) 0 0 Bᵀ
-  null_projector_idempotent :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (P : Matrix V V R) (hP : P * P = P),
-      nullProjector P * nullProjector P = nullProjector P
-  null_projector_annihilation :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (P : Matrix V V R) (hP : P * P = P),
-      P * nullProjector P = 0 ∧ nullProjector P * P = 0
-  drazin_core_idempotent :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L LD : Matrix V V R) (hcomm : L * LD = LD * L) (h3 : L * LD * L = L),
-      drazinCore L LD * drazinCore L LD = drazinCore L LD
-  drazin_kernel_annihilation :
-    ∀ (V : Type*) [DecidableEq V] [Fintype V] (R : Type*) [CommRing R]
-      (L LD : Matrix V V R) (hcomm : L * LD = LD * L) (h3 : L * LD * L = L),
-      L * drazinKernel L LD = 0
-
-/-- Compilation theorem certifying the complete General Graph Hodge-Dirac Krein formalization. -/
-theorem compile_general_graph_hodge_dirac_krein : GeneralGraphHodgeDiracKreinCertificate where
-  laplacian_trace_equality := fun V E _ _ _ _ R _ B => laplacian_trace_eq B
-  dirac_laplacian_block_squared := fun V E _ _ _ _ R _ B => graphDirac_sq B
-  chiral_gamma_involutive := fun V E _ _ _ _ R _ => graphChiralGamma_sq
-  dirac_chiral_anticommutation := fun V E _ _ _ _ R _ B => graphDirac_anticomm_gamma B
-  krein_j_squared_neg_one := fun V _ _ R _ => graphKreinJ_sq
-  krein_j_chiral_anticommutation := fun V _ _ R _ => graphKreinJ_anticomm_gamma
-  krein_dirac_exact_diagonalization := fun V _ _ R _ B => graphKreinDirac_formula B
-  null_projector_idempotent := fun V _ _ R _ P hP => nullProjector_sq P hP
-  null_projector_annihilation := fun V _ _ R _ P hP => nullProjector_annihilate P hP
-  drazin_core_idempotent := fun V _ _ R _ L LD hcomm h3 => drazinCore_sq L LD hcomm h3
-  drazin_kernel_annihilation := fun V _ _ R _ L LD hcomm h3 => drazinKernel_annihilates_L L LD hcomm h3
 
 end Experimental.Sandbox.QuantumContext.GeneralGraphHodgeDiracKrein

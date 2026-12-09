@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -7,31 +12,27 @@ import Mathlib.Algebra.Ring.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 /-!
-# Target 1: The Infinite Sato Conserved Charges, Casimir Tower Colimit, and Integrable KP Hierarchy
+# Finite-Stage Casimir Charges and Commuting Cartan Matrices
 
 This module formalizes:
-1. **Finite Spectrum & Higher Casimir Charges**:
+1. **Finite-Spectrum Casimir Charges**:
    The higher Casimir conserved invariants $I_k(\theta) = 2 \sum_{i=1}^n \theta_i^{2k}$ for $\mathfrak{gl}(n)$,
    their specializations to quadratic and quartic Casimirs ($k = 1, 2$),
    and Weyl reflection / sign invariance $I_k(-\theta) = I_k(\theta)$.
-2. **Inductive Tower Bonding Maps & Invariance**:
-   The canonical inductive embedding $\mathrm{embed}_n : R^n \to R^{n+1}$ by appending zero,
-   the multi-step tower embedding $\mathrm{embedChain}$, and strict preservation of all higher Casimirs
-   along the infinite direct colimit tower $R^\infty = \varinjlim R^n$.
-3. **Integrability & Commuting Flows**:
+2. **Finite-Stage Embeddings & Invariance**:
+   The stage embedding $\mathrm{embed}_n : R^n \to R^{n+1}$ by appending zero,
+   the finite iterate `embedChain`, and preservation of each higher Casimir
+   at every finite stage reached by that iterate.
+3. **Commuting Cartan Matrices**:
    The doubled Cartan diagonal operator carrier $H(\theta) \in \mathrm{Mat}_{2n}(R)$,
    its abelian subalgebra commutativity $[H(\theta_1), H(\theta_2)] = 0$,
-   and vanishing commutator brackets generating the commuting Sato-KP flows.
-4. **Matrix Trace Casimir Agreement**:
+   and the vanishing commutator of any two such Cartan matrices.
+4. **Matrix Trace Identities**:
    Evaluation on the fundamental $2 \times 2$ Cartan block, trace powers $\mathrm{tr}(H^2) = 2\theta^2$
    and $\mathrm{tr}(H^4) = 2\theta^4$, matching the spectrum Casimir charges in dimension 1.
-5. **Master Verification Certificate**:
-   Bundled verification of all structural invariants.
 -/
 
 namespace Experimental.Sandbox.Integrable.SatoCasimirColimitHierarchy
@@ -97,17 +98,18 @@ appending zero preserves every positive higher Casimir charge $I_k$ ($k > 0$). -
 theorem casimirCharge_embed (k : ℕ) (hk : 0 < k) {n : ℕ} (θ : Fin n → R) :
     casimirCharge k (embed n θ) = casimirCharge k θ := by
   dsimp [casimirCharge, embed]
-  have h2k : 2 * k ≠ 0 := by omega
+  have hk_ne : k ≠ 0 := Nat.ne_of_gt hk
+  have h2k : 2 * k ≠ 0 := Nat.mul_ne_zero (by decide) hk_ne
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.snoc_castSucc, Fin.snoc_last, zero_pow h2k, add_zero]
 
-/-- Multi-step embedding along the inductive Casimir tower $R^n \hookrightarrow R^{n+m}$. -/
+/-- Multi-step embedding from stage `n` to stage `n + m`. -/
 def embedChain (n : ℕ) : (m : ℕ) → (Fin n → R) → (Fin (n + m) → R)
   | 0, θ => θ
   | m + 1, θ => embed (n + m) (embedChain n m θ)
 
-/-- Multi-step Casimir stability along the infinite inductive colimit tower:
-for any step $m \in \mathbb{N}$, $I_k(\mathrm{embedChain}_m(\theta)) = I_k(\theta)$. -/
+/-- Every finite iterate of the stage embedding preserves each positive-degree
+Casimir charge. -/
 theorem casimirCharge_embedChain (k : ℕ) (hk : 0 < k) {n : ℕ} (m : ℕ) (θ : Fin n → R) :
     casimirCharge k (embedChain n m θ) = casimirCharge k θ := by
   induction m with
@@ -148,6 +150,15 @@ theorem cartan_bracket_zero {n : ℕ} (θ₁ θ₂ : Fin n → R) :
 def mat2Cartan (θ : R) : Matrix (Fin 2) (Fin 2) R :=
   !![θ, 0;
      0, -θ]
+
+/-- The ambient matrix carrier is noncommutative whenever its coefficient ring is nontrivial.
+This does not contradict the commuting Cartan diagonal subfamily above. -/
+theorem mat2_noncommutative [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A := by
+  refine ⟨!![0, 1; 0, 0], !![0, 0; 1, 0], ?_⟩
+  intro h
+  have h00 := congr_fun (congr_fun h (0 : Fin 2)) (0 : Fin 2)
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 /-- Matrix multiplication identity for the squared $2 \times 2$ Cartan block. -/
 theorem mat2_mul_self (θ : R) :
@@ -193,45 +204,5 @@ theorem casimirFour_dim1_eq (θ : R) :
   dsimp [casimirCharge]
   rw [Fin.sum_univ_one]
   try ring
-
-/-! ### Section 5: Master Verification Certificate -/
-
-/-- Master verification certificate for the infinite Sato conserved charges,
-Casimir tower colimit, and integrable KP hierarchy. -/
-structure SatoCasimirColimitHierarchyCertificate : Prop where
-  casimir_neg_all :
-    ∀ {R : Type*} [CommRing R] (k : ℕ) {n : ℕ} (θ : Fin n → R),
-      casimirCharge k (-θ) = casimirCharge k θ
-  casimir_embed :
-    ∀ {R : Type*} [CommRing R] (k : ℕ) (hk : 0 < k) {n : ℕ} (θ : Fin n → R),
-      casimirCharge k (embed n θ) = casimirCharge k θ
-  casimir_embedChain :
-    ∀ {R : Type*} [CommRing R] (k : ℕ) (hk : 0 < k) {n : ℕ} (m : ℕ) (θ : Fin n → R),
-      casimirCharge k (embedChain n m θ) = casimirCharge k θ
-  cartan_comm :
-    ∀ {R : Type*} [CommRing R] {n : ℕ} (θ₁ θ₂ : Fin n → R),
-      cartanDiagonal θ₁ * cartanDiagonal θ₂ = cartanDiagonal θ₂ * cartanDiagonal θ₁
-  cartan_bracket :
-    ∀ {R : Type*} [CommRing R] {n : ℕ} (θ₁ θ₂ : Fin n → R),
-      cartanDiagonal θ₁ * cartanDiagonal θ₂ - cartanDiagonal θ₂ * cartanDiagonal θ₁ = 0
-  casimir_dim1_two :
-    ∀ {R : Type*} [CommRing R] (θ : R),
-      casimirCharge 1 (fun (_ : Fin 1) => θ) = 2 * θ ^ 2
-  casimir_dim1_four :
-    ∀ {R : Type*} [CommRing R] (θ : R),
-      casimirCharge 2 (fun (_ : Fin 1) => θ) = 2 * θ ^ 4
-
-/-- Verification theorem: Target 1 compiles with 100% axiomatic purity. -/
-theorem compile_sato_casimir_colimit_hierarchy :
-    SatoCasimirColimitHierarchyCertificate := by
-  refine ⟨
-    fun {_} _ k _ θ => casimirCharge_neg_all k θ,
-    fun {_} _ k hk _ θ => casimirCharge_embed k hk θ,
-    fun {_} _ k hk _ m θ => casimirCharge_embedChain k hk m θ,
-    fun {_} _ _ θ₁ θ₂ => cartanDiagonal_comm θ₁ θ₂,
-    fun {_} _ _ θ₁ θ₂ => cartan_bracket_zero θ₁ θ₂,
-    fun {_} _ θ => casimirTwo_dim1_eq θ,
-    fun {_} _ θ => casimirFour_dim1_eq θ
-  ⟩
 
 end Experimental.Sandbox.Integrable.SatoCasimirColimitHierarchy

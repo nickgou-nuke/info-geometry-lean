@@ -52,6 +52,20 @@ def zornJacobiator (X Y Z : OpZornMatrix A) : OpZornMatrix A :=
     opCommutator (opCommutator Y Z) X +
       opCommutator (opCommutator Z X) Y
 
+/-- The cyclic Jacobiator is invariant under cyclic permutation of its inputs. -/
+theorem zornJacobiator_rotate (X Y Z : OpZornMatrix A) :
+    zornJacobiator Y Z X = zornJacobiator X Y Z := by
+  simp only [zornJacobiator]
+  abel
+
+/-- The cyclic Jacobiator changes sign when its first two inputs are swapped.
+Together with cyclic invariance, this gives the alternating behavior of the
+Jacobi obstruction under all permutations. -/
+theorem zornJacobiator_swap (X Y Z : OpZornMatrix A) :
+    zornJacobiator Y X Z = -zornJacobiator X Y Z := by
+  simp only [zornJacobiator, opCommutator, sub_mul, mul_sub]
+  abel
+
 /-- In any nonassociative ring, the left-nested commutator Jacobiator equals
 the alternating sum of the six associators. This records the exact obstruction
 to the Jacobi identity on the full Zorn carrier. -/

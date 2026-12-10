@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 InfoGeometry Contributors. All rights reserved.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: InfoGeometry Contributors
+Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Algebra.Ring.Basic
 import Mathlib.Tactic.Ring
@@ -195,11 +195,38 @@ def canonicalAlbertMatrix27Int : AlbertMatrix27 ℤ where
 theorem canonicalAlbertMatrix27Int_nondegenerate :
     canonicalAlbertMatrix27Int ≠ default := by decide
 
+def channelMulCounterexampleLeft : AlbertMatrix27 ℤ :=
+  ⟨1, 1, 1, ⟨1, ⟨1, 0, 0⟩, ⟨0, 0, 0⟩, 0⟩,
+    SplitOctonion.zero, SplitOctonion.zero⟩
+
+def channelMulCounterexampleRight : AlbertMatrix27 ℤ :=
+  ⟨1, 1, 1, ⟨0, ⟨0, 1, 0⟩, ⟨0, 0, 0⟩, 0⟩,
+    SplitOctonion.zero, SplitOctonion.zero⟩
+
+/-- Explicit integer obstruction: the componentwise channel operation is not
+commutative, so it cannot serve as the Albert Jordan product. -/
+theorem channelMul_counterexample_coordinate_values :
+    (channelMul channelMulCounterexampleLeft channelMulCounterexampleRight).X1.v.c3 = 1 ∧
+    (channelMul channelMulCounterexampleRight channelMulCounterexampleLeft).X1.v.c3 = -1 := by
+  decide
+
+theorem channelMul_counterexample_coordinate_ne :
+    (channelMul channelMulCounterexampleLeft channelMulCounterexampleRight).X1.v.c3 ≠
+      (channelMul channelMulCounterexampleRight channelMulCounterexampleLeft).X1.v.c3 := by
+  obtain ⟨h₁, h₂⟩ := channelMul_counterexample_coordinate_values
+  rw [h₁, h₂]
+  norm_num
+
+theorem channelMul_counterexample_ne :
+    channelMul channelMulCounterexampleLeft channelMulCounterexampleRight ≠
+      channelMul channelMulCounterexampleRight channelMulCounterexampleLeft := by
+  intro h
+  exact channelMul_counterexample_coordinate_ne
+    (congrArg (fun M : AlbertMatrix27 ℤ => M.X1.v.c3) h)
+
 theorem channelMul_noncommutative_int :
     ∃ A B : AlbertMatrix27 ℤ, channelMul A B ≠ channelMul B A :=
-  ⟨⟨1, 1, 1, ⟨1, ⟨1, 0, 0⟩, ⟨0, 0, 0⟩, 0⟩, SplitOctonion.zero, SplitOctonion.zero⟩,
-   ⟨1, 1, 1, ⟨0, ⟨0, 1, 0⟩, ⟨0, 0, 0⟩, 0⟩, SplitOctonion.zero, SplitOctonion.zero⟩,
-   by decide⟩
+  ⟨channelMulCounterexampleLeft, channelMulCounterexampleRight, channelMul_counterexample_ne⟩
 
 /-- Йорданова следа в 𝔍₃(𝕆_s): Tr_J(𝒳) = α₁ + α₂ + α₃. -/
 def jordanTrace (M : AlbertMatrix27 R) : R :=

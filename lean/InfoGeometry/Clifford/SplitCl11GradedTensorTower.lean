@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Clifford.Cl11GradedTensorUntwist
+import InfoGeometry.Clifford.Cl11TensorTower
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.CantorCylinderLattice
 import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -110,6 +111,17 @@ def splitClPowerEquivMat :
       |>.trans (matrixEquivTensor (Fin 2) ℝ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℝ))
       |>.trans (Matrix.kroneckerAlgEquiv (Fin (2 ^ n)) (Fin 2) ℝ)
       |>.trans (Matrix.reindexAlgEquiv ℝ ℝ (finPowProd2Equiv n))
+
+/-- Identify the native graded split-Clifford stage with the existing ordinary
+Kronecker matrix-tower stage.  The former is indexed by `Fin (2^n)` through
+`splitClPowerEquivMat`; the latter uses the recursive binary index `Idx n`.
+This is an algebra equivalence, with the reindexing made explicit rather than
+identifying the two matrix carriers by dimension alone. -/
+noncomputable def splitClPowerToOrdinaryMatrixStage (n : ℕ) :
+    SplitClPower n ≃ₐ[ℝ]
+      InfoGeometry.Clifford.Cl11TensorTower.MatStage n :=
+  (splitClPowerEquivMat n).trans
+    (InfoGeometry.Clifford.TowerMatrix.matEquivFinPowTwo n).symm
 
 /-- Reindexing `BinaryWord n = (Fin n → Bool)` to `Fin (2 ^ n)`. -/
 def binaryWordEquivFinPow (n : ℕ) : BinaryWord n ≃ Fin (2 ^ n) :=

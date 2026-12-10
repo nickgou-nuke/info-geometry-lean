@@ -1,23 +1,24 @@
 /-
-InfoGeometry/Algebraic/CartanCocycle.lean
-
-Generic Cartan cocycle and automorphy-factor readout for the higher-rank
-split lanes.
-No complex imports.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
 -/
-import Paperproof
-import InfoGeometry.Algebra.FiniteSpinAlgebra
+
 import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Basic
+import Mathlib.Algebra.Group.Hom.Basic
 import Mathlib.Algebra.Group.Subgroup.Defs
-import InfoGeometry.Algebraic.SplitQuadraticForm
-import InfoGeometry.Geometry.RealSiegelSpace
+
+/-!
+# Cartan cocycles and automorphy-factor readouts
+
+These algebraic interfaces require only a group action and a target monoid.
+Analytic domains, Clifford carriers, and geometric realizations belong to
+their consumers and are not assumptions of this owner.
+-/
 
 noncomputable section
 
 namespace InfoGeometry.Algebraic.Cartan
-
-open InfoGeometry.Geometry.Cartan
 
 /--
 A generic Cartan automorphy factor valued in a monoid.

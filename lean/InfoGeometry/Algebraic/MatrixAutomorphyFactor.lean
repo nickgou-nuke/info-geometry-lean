@@ -1,12 +1,18 @@
 /-
-InfoGeometry/Algebraic/MatrixAutomorphyFactor.lean
-
-Matrix-valued automorphy factors for the higher-rank Cartan towers.
-No complex imports.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Algebraic.CartanCocycle
-import InfoGeometry.Algebra.FiniteSpinAlgebra
+
+/-!
+# Matrix-valued automorphy factors
+
+An ordered cocycle may be read through a representation or through a scalar
+character. The slash law below retains the inverse order in a noncommutative
+target group. Holomorphy and cusp conditions are separate analytic data.
+-/
 
 noncomputable section
 
@@ -76,6 +82,43 @@ def toRotorCocycle
   map_mul g h x := by
     rw [J.map_mul g h x]
     exact weightReadout.map_mul _ _
+
+/-- Read a cocycle through any monoid homomorphism, including scalar characters. -/
+def map (J : MatrixAutomorphyFactor G X A) (ρ : A →* R) :
+    MatrixAutomorphyFactor G X R where
+  toFun g x := ρ (J g x)
+  map_one x := by
+    rw [J.map_one]
+    exact ρ.map_one
+  map_mul g h x := by
+    rw [J.map_mul]
+    exact ρ.map_mul _ _
+
+end MatrixAutomorphyFactor
+
+namespace MatrixAutomorphyFactor
+
+section Slash
+
+variable {G X B V : Type*} [Group G] [MulAction G X]
+  [Group B] [MulAction B V]
+
+/-- Twisted pullback for an already certified group-valued automorphy factor. -/
+def slash (J : MatrixAutomorphyFactor G X B) (f : X → V) (g : G) : X → V :=
+  fun x => (J g x)⁻¹ • f (g • x)
+
+@[simp] theorem slash_one (J : MatrixAutomorphyFactor G X B) (f : X → V) :
+    J.slash f 1 = f := by
+  funext x
+  simp [slash, J.map_one]
+
+/-- The two inverse factors reverse order, giving the right slash-action law. -/
+theorem slash_mul (J : MatrixAutomorphyFactor G X B) (f : X → V) (g h : G) :
+    J.slash (J.slash f g) h = J.slash f (g * h) := by
+  funext x
+  simp only [slash, J.map_mul, mul_inv_rev, mul_smul]
+
+end Slash
 
 end MatrixAutomorphyFactor
 

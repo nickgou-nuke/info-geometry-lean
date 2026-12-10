@@ -1,6 +1,12 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Group.Units.Basic
+import Mathlib.Algebra.Star.Basic
 import Mathlib.Tactic
 
 set_option linter.unusedSectionVars false
@@ -307,6 +313,49 @@ def dlogL (D : NoncommutativeDerivation A) (u : Aˣ) : A :=
     dlog_R(u) = D(u) * u⁻¹ -/
 def dlogR (D : NoncommutativeDerivation A) (u : Aˣ) : A :=
   D (u.val) * (u⁻¹ : Aˣ).val
+
+section Star
+
+variable [StarRing A]
+
+/-- For a star-compatible derivation, the left logarithmic derivative of a
+unitary is skew-adjoint. The carrier is an arbitrary associative star ring;
+the unit structure on `u` supplies the other inverse equation. -/
+theorem dlogL_star_eq_neg_of_unitary
+    (D : NoncommutativeDerivation A)
+    (hDstar : ∀ x : A, D (star x) = star (D x))
+    (u : Aˣ) (hu : star (u : A) * (u : A) = 1) :
+    star (dlogL D u) = -dlogL D u := by
+  have hinv : star (u : A) = ((u⁻¹ : Aˣ) : A) :=
+    left_inv_eq_right_inv hu (Units.mul_inv u)
+  have hstarInv : star ((u⁻¹ : Aˣ) : A) = (u : A) := by
+    rw [← hinv, star_star]
+  have hderiv :
+      D (((u⁻¹ : Aˣ) : A)) * (u : A) +
+        ((u⁻¹ : Aˣ) : A) * D (u : A) = 0 := by
+    have h := D.leibniz (((u⁻¹ : Aˣ) : A)) (u : A)
+    rw [Units.inv_mul, D.map_one] at h
+    exact h.symm
+  unfold dlogL
+  rw [star_mul, ← hDstar (u : A), hinv, hstarInv]
+  exact eq_neg_of_add_eq_zero_left hderiv
+
+/-- Multiplication by a commuting skew-adjoint element carries a
+skew-adjoint logarithmic derivative to a self-adjoint element. In a complex
+`*-algebra`, this is the algebraic form used for the `-i` Wigner--Smith
+readout; the theorem itself does not identify an element with a physical
+scattering time delay. -/
+theorem mul_dlogL_selfAdjoint_of_commute
+    (D : NoncommutativeDerivation A)
+    (hDstar : ∀ x : A, D (star x) = star (D x))
+    (u : Aˣ) (hu : star (u : A) * (u : A) = 1)
+    (j : A) (hj : star j = -j)
+    (hcomm : Commute j (dlogL D u)) :
+    star (j * dlogL D u) = j * dlogL D u := by
+  rw [star_mul, hj, dlogL_star_eq_neg_of_unitary D hDstar u hu, neg_mul_neg]
+  exact hcomm.eq.symm
+
+end Star
 
 /-- The right logarithmic derivative is the unit-conjugate of the left one. -/
 theorem dlogR_eq_conjugate_dlogL

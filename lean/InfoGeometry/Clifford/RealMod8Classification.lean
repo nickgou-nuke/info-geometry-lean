@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.List.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.BottPeriodicity
 import InfoGeometry.Meta.Architecture
+
+set_option autoImplicit false
 
 /-!
 # InfoGeometry.Clifford.RealMod8Classification
@@ -107,6 +114,53 @@ def bottShift : ClMod8 → ClMod8
 /-- The Bott residue successor has period eight. -/
 theorem bottShift_iterate_eight (r : ClMod8) : bottShift^[8] r = r := by
   cases r <;> rfl
+
+/-- Read a natural integer in the eight residue classes used by the real
+Clifford signature table. The default branch is unreachable because `n % 8`
+is less than eight; keeping the table as an explicit finite classifier makes
+the convention visible to downstream arithmetic theorems. -/
+def clMod8OfNat (n : ℕ) : ClMod8 :=
+  match n % 8 with
+  | 0 => .r0
+  | 1 => .r1
+  | 2 => .r2
+  | 3 => .r3
+  | 4 => .r4
+  | 5 => .r5
+  | 6 => .r6
+  | _ => .r7
+
+/-- The residue readout is unchanged when the signature difference is
+increased by one Bott period. -/
+theorem clMod8OfNat_add_eight (n : ℕ) :
+    clMod8OfNat (n + 8) = clMod8OfNat n := by
+  have h : (n + 8) % 8 = n % 8 := by omega
+  unfold clMod8OfNat
+  rw [h]
+
+/-- Read the Euclidean residue of an integer in the eight Clifford classes. -/
+def clMod8OfInt (z : ℤ) : ClMod8 :=
+  clMod8OfNat (Int.toNat (z % 8))
+
+/-- The integer residue readout is unchanged by adding one Bott period. -/
+theorem clMod8OfInt_add_eight (z : ℤ) :
+    clMod8OfInt (z + 8) = clMod8OfInt z := by
+  have h : (z + 8) % 8 = z % 8 := by omega
+  unfold clMod8OfInt
+  rw [h]
+
+/-- Residue of the signed Clifford signature difference `p - q`. -/
+def signatureResidue (p q : ℕ) : ClMod8 :=
+  clMod8OfInt ((p : ℤ) - (q : ℤ))
+
+/-- Every balanced signature `(n,n)` has residue zero. This is the exact
+signature-level statement for the split `Cl(n,n)` tower; it does not assert
+the full real Clifford classification or identify unrelated mod-eight glue. -/
+theorem balancedSignature_residue (n : ℕ) :
+    signatureResidue n n = .r0 := by
+  change clMod8OfNat (Int.toNat (((n : ℤ) - (n : ℤ)) % 8)) = .r0
+  rw [sub_self, Int.zero_emod]
+  rfl
 
 /-- Sign of a Varlamov / Dabrowski square. -/
 inductive VSign where

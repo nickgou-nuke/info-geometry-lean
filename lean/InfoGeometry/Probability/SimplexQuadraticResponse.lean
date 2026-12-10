@@ -100,6 +100,16 @@ theorem binary_variance_peak (p : ℝ) :
     p * (1 - p) ≤ 1 / 4 := by
   nlinarith [sq_nonneg (p - 1 / 2)]
 
+/-- The Bernoulli variance reaches its sharp upper bound exactly at balance. -/
+theorem binary_variance_peak_eq_iff (p : ℝ) :
+    p * (1 - p) = 1 / 4 ↔ p = 1 / 2 := by
+  constructor
+  · intro h
+    nlinarith [sq_nonneg (p - 1 / 2)]
+  · intro h
+    rw [h]
+    norm_num
+
 theorem amplitude_circle (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     Real.sqrt p ^ 2 + Real.sqrt (1 - p) ^ 2 = 1 := by
   rw [Real.sq_sqrt hp, Real.sq_sqrt (sub_nonneg.mpr hp1)]

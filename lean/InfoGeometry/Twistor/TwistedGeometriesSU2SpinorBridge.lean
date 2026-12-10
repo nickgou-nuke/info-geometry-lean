@@ -156,27 +156,26 @@ def pauliMat (v : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 theorem pauliMat_eq_linear (v : Fin 3 → ℝ) :
     pauliMat v = (v 0 : ℂ) • sigma1 + (v 1 : ℂ) • sigma2 + (v 2 : ℂ) • sigma3 := by
-  apply fin2_mat_eq <;> simp [pauliMat, sigma1, sigma2, sigma3] <;> ring
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat, sigma1, sigma2, sigma3] <;> ring
 
 @[simp] theorem pauliMat_zero : pauliMat 0 = 0 := by
-  apply fin2_mat_eq <;> simp [pauliMat]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat]
 
 theorem pauliMat_add (u v : Fin 3 → ℝ) :
     pauliMat (u + v) = pauliMat u + pauliMat v := by
-  apply fin2_mat_eq <;> simp [pauliMat, Pi.add_apply] <;> ring
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat, Pi.add_apply] <;> ring
 
 theorem pauliMat_smul (c : ℝ) (v : Fin 3 → ℝ) :
     pauliMat (c • v) = (c : ℂ) • pauliMat v := by
-  apply fin2_mat_eq <;> simp [pauliMat, Pi.smul_apply, smul_eq_mul] <;> ring
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat, Pi.smul_apply, smul_eq_mul] <;> ring
 
 @[simp] theorem pauliMat_neg (v : Fin 3 → ℝ) :
     pauliMat (-v) = -pauliMat v := by
-  apply fin2_mat_eq <;> simp [pauliMat] <;> ring
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat] <;> ring
 
 @[simp] theorem pauliMat_conjTranspose (v : Fin 3 → ℝ) :
     (pauliMat v)ᴴ = pauliMat v := by
-  apply fin2_mat_eq <;> simp [pauliMat, Matrix.conjTranspose_apply]
-  all_goals ring
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat, Matrix.conjTranspose_apply] <;> ring
 
 @[simp] theorem pauliMat_trace (v : Fin 3 → ℝ) :
     Matrix.trace (pauliMat v) = 0 := by
@@ -400,14 +399,15 @@ theorem su2AdjointVec_normSq {g : Matrix (Fin 2) (Fin 2) ℂ} (hg : IsSU2 g) (v 
   rw [pauliMat_det, pauliMat_det] at hdet
   have hre := congrArg Complex.re hdet
   simp only [neg_re, ofReal_re] at hre
-  linarith
+  exact neg_inj.mp hre
 
 theorem su2AdjointVec_dot {g : Matrix (Fin 2) (Fin 2) ℂ} (hg : IsSU2 g) (u v : Fin 3 → ℝ) :
     dot3 (su2AdjointVec g u) (su2AdjointVec g v) = dot3 u v := by
   have hsum := su2AdjointVec_normSq hg (u + v)
   rw [su2AdjointVec_add, dot3_add_self, dot3_add_self, su2AdjointVec_normSq hg u,
     su2AdjointVec_normSq hg v] at hsum
-  linarith
+  have hdot : dot3 (su2AdjointVec g u) (su2AdjointVec g v) = dot3 u v := by linarith
+  exact hdot
 
 theorem su2AdjointVec_one (v : Fin 3 → ℝ) :
     su2AdjointVec (1 : Matrix (Fin 2) (Fin 2) ℂ) v = v := by
@@ -468,25 +468,18 @@ theorem isSU2_su2DiagRot (ξ : ℝ) : IsSU2 (su2DiagRot ξ) := by
 
 theorem su2DiagRot_add (α β : ℝ) :
     su2DiagRot (α + β) = su2DiagRot α * su2DiagRot β := by
-  apply fin2_mat_eq <;>
-    simp only [su2DiagRot, Matrix.mul_apply, Fin.sum_univ_two, mk2_00, mk2_01, mk2_10, mk2_11,
-      mul_zero, zero_mul, add_zero, zero_add]
-  · rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  · rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [su2DiagRot, mk2, Matrix.mul_apply, Fin.sum_univ_two]
+  · rw [← Complex.exp_add]; congr 1; push_cast; ring
+  · rw [← Complex.exp_add]; congr 1; push_cast; ring
 
 theorem su2DiagRot_neg (α : ℝ) :
     (su2DiagRot α)ᴴ = su2DiagRot (-α) := by
-  apply fin2_mat_eq <;>
-    simp [su2DiagRot, Matrix.conjTranspose_apply, star_exp_neg_I_half, star_exp_pos_I_half]
-  · congr 1
-    ring
-  · congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [su2DiagRot, Matrix.conjTranspose_apply, star_exp_neg_I_half, star_exp_pos_I_half] <;>
+    congr 1 <;>
     ring
 
 theorem su2AdjointVec_su2DiagRot_e3 (ξ : ℝ) :
@@ -561,12 +554,10 @@ theorem freidel_speziale_hopf_gauge_invariance
     have hL : su2DiagRot α * su2DiagRot (ξ - α + αTilde) = su2DiagRot (ξ + αTilde) := by
       rw [← su2DiagRot_add]
       congr 1
-      ring
+      abel
     have hR : su2DiagRot (ξ + αTilde) * (su2DiagRot (-αTilde) * nTildeᴴ) =
         su2DiagRot ξ * nTildeᴴ := by
-      rw [← Matrix.mul_assoc, ← su2DiagRot_add]
-      congr 2
-      ring
+      rw [← Matrix.mul_assoc, ← su2DiagRot_add, add_neg_cancel_right]
     rw [← Matrix.mul_assoc (su2DiagRot α) (su2DiagRot (ξ - α + αTilde)), hL, hR]
 
 end PauliAndSU2
@@ -681,8 +672,9 @@ theorem spinorSymp_sl2_invariant {h : Matrix (Fin 2) (Fin 2) ℂ}
   calc
     spinorSymp (h *ᵥ z) (h *ᵥ w)
         = (h 0 0 * h 1 1 - h 0 1 * h 1 0) * (z 0 * w 1 - z 1 * w 0) := by
+          have hscalar : (h 0 0 * z 0 + h 0 1 * z 1) * (h 1 0 * w 0 + h 1 1 * w 1) - (h 1 0 * z 0 + h 1 1 * z 1) * (h 0 0 * w 0 + h 0 1 * w 1) = (h 0 0 * h 1 1 - h 0 1 * h 1 0) * (z 0 * w 1 - z 1 * w 0) := by ring
           simp only [spinorSymp, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-          ring
+          exact hscalar
     _ = 1 * spinorSymp z w := by rw [hdet, spinorSymp]
     _ = spinorSymp z w := one_mul _
 
@@ -733,7 +725,8 @@ theorem trace_ketBra_mul_ketBra (z w : Spinor) :
 theorem spinor_ketBra_completeness (z : Spinor) :
     ketBra z z + ketBra (dualSpinor z) (dualSpinor z) =
       (spinorNormSq z : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  apply fin2_mat_eq <;>
+  ext i j
+  fin_cases i <;> fin_cases j <;>
     simp [Matrix.add_apply, ketBra_apply, dualSpinor_zero, dualSpinor_one, Matrix.smul_apply,
       smul_eq_mul, spinorNormSq, self_mul_cconj, cconj_mul_self] <;>
     ring
@@ -750,15 +743,15 @@ theorem ketBra_eq_scalar_add_pauliMat (z : Spinor) :
   let M := ketBra z z - ((spinorNormSq z / 2 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)
   have hH : Mᴴ = M := by
     dsimp [M]
-    apply fin2_mat_eq <;> simp [Complex.conj_ofReal]
-    all_goals ring
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Complex.conj_ofReal] <;> ring
   have htr : Matrix.trace M = 0 := by
     dsimp [M]
     rw [Matrix.trace_sub, trace_ketBra, spinorInner_self, Matrix.trace_smul, Matrix.trace_one,
       Fintype.card_fin]
-    simp only [Complex.real_smul, ofReal_div, ofReal_ofNat]
-    push_cast
-    ring
+    simp only [Complex.real_smul, ofReal_div, ofReal_ofNat, smul_eq_mul]
+    have htr0 : (spinorNormSq z : ℂ) - (spinorNormSq z : ℂ) / 2 * 2 = 0 := by ring
+    exact htr0
   have hM := hermitian_traceless_eq_pauliMat M hH htr
   have hcoord : (fun a => ((1 / 2 : ℂ) * Matrix.trace (M * sigma a)).re) = spinorVec z := by
     funext a
@@ -939,25 +932,19 @@ theorem livine_tambornino_holonomy_from_spinors
     rw [hcoeff, one_smul]
   have hdetA : Matrix.det A = (spinorNormSq z : ℂ) * (spinorNormSq zTilde : ℂ) := by
     dsimp [A]
-    have hinner1 : (dualSpinor z 0 * star (zTilde 0) - z 0 * star (dualSpinor zTilde 0)) *
-        (dualSpinor z 1 * star (zTilde 1) - z 1 * star (dualSpinor zTilde 1)) -
-        (dualSpinor z 0 * star (zTilde 1) - z 0 * star (dualSpinor zTilde 1)) *
-        (dualSpinor z 1 * star (zTilde 0) - z 1 * star (dualSpinor zTilde 0)) =
-        (dualSpinor z 0 * z 1 - dualSpinor z 1 * z 0) *
-          (star (zTilde 1) * star (dualSpinor zTilde 0) -
-            star (zTilde 0) * star (dualSpinor zTilde 1)) := by ring
+    have hinner1 : (dualSpinor z 0 * star (zTilde 0) - z 0 * star (dualSpinor zTilde 0)) * (dualSpinor z 1 * star (zTilde 1) - z 1 * star (dualSpinor zTilde 1)) - (dualSpinor z 0 * star (zTilde 1) - z 0 * star (dualSpinor zTilde 1)) * (dualSpinor z 1 * star (zTilde 0) - z 1 * star (dualSpinor zTilde 0)) = (dualSpinor z 0 * z 1 - dualSpinor z 1 * z 0) * (star (zTilde 1) * star (dualSpinor zTilde 0) - star (zTilde 0) * star (dualSpinor zTilde 1)) := by ring
     have hL : dualSpinor z 0 * z 1 - dualSpinor z 1 * z 0 = -(spinorNormSq z : ℂ) :=
       spinorSymp_dual_self z
-    have hR : star (zTilde 1) * star (dualSpinor zTilde 0) -
-        star (zTilde 0) * star (dualSpinor zTilde 1) = -(spinorNormSq zTilde : ℂ) := by
+    have hR : star (zTilde 1) * star (dualSpinor zTilde 0) - star (zTilde 0) * star (dualSpinor zTilde 1) = -(spinorNormSq zTilde : ℂ) := by
       simp only [dualSpinor_zero, dualSpinor_one, star_neg, star_def, Complex.conj_conj,
         mul_neg, cconj_mul_self, spinorNormSq]
       push_cast
-      ring
+      have hneg : -(Complex.normSq (zTilde 1) : ℂ) - (Complex.normSq (zTilde 0) : ℂ) = -((Complex.normSq (zTilde 0) : ℂ) + (Complex.normSq (zTilde 1) : ℂ)) := by ring
+      exact hneg
     rw [Matrix.det_fin_two]
     simp only [Matrix.sub_apply, ketBra_apply]
     rw [hinner1, hL, hR]
-    ring
+    exact neg_mul_neg _ _
   have hdet : Matrix.det (spinorHolonomy z zTilde) = 1 := by
     change Matrix.det (((spinorNormSq z : ℂ)⁻¹) • A) = 1
     rw [Matrix.det_smul, Fintype.card_fin, hdetA, hnorm_match]
@@ -1255,10 +1242,10 @@ theorem speziale_wieland_simplicity_reduces_to_su2
       ((spinorNormSq Z.pi : ℂ)⁻¹) •
         (ketBra ZTilde.pi Z.pi + ketBra (dualSpinor ZTilde.pi) (dualSpinor Z.pi)) := by
     unfold SatisfiesLinearSimplicity at hZ hZTilde
-    apply fin2_mat_eq <;>
-      simp only [twistorHolonomy, hareaZ, hZ, hZTilde, mk2_00, mk2_01, mk2_10, mk2_11,
-        Matrix.smul_apply, Matrix.add_apply, ketBra_apply, dualSpinor_zero, dualSpinor_one,
-        Pi.smul_apply, smul_eq_mul, star_neg, star_star] <;>
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [twistorHolonomy, mk2, hareaZ, hZ, hZTilde, ketBra_apply, dualSpinor_zero,
+        dualSpinor_one, smul_eq_mul] <;>
       field_simp [hc, hpiC] <;>
       ring
   have hsu2 : IsSU2 (twistorHolonomy Z ZTilde) := by
@@ -1282,5 +1269,14 @@ theorem speziale_wieland_simplicity_reduces_to_su2
   exact ⟨harea_eq, hformula, hsu2⟩
 
 end TwistorReduction
+
+/-- Explicit Pauli non-commutativity witness `σ₁ σ₃ ≠ σ₃ σ₁` in `M₂(ℂ)`. -/
+theorem su2_mat2_complex_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, A * B ≠ B * A := by
+  refine ⟨sigma1, sigma3, ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [sigma1, sigma3, Matrix.mul_apply, Fin.sum_univ_two] at h01
+  norm_num at h01
 
 end InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge

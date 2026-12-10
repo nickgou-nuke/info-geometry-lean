@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 
 import InfoGeometry.Algebra.DeWittPeirceSuperalgebra
 import InfoGeometry.Algebra.PeirceDeWittChiralSplit
+import InfoGeometry.OperatorAlgebra.PeirceSpine.Basic
 import InfoGeometry.Algebra.IdempotentProjector
 import InfoGeometry.Algebra.OperatorCyclotomicParafermions
 import InfoGeometry.Algebra.OperatorCyclotomicCoxeterBridge
@@ -63,6 +64,30 @@ theorem bodySoul_split_eq_peirce_split (x : A) :
     body x = evenPart S.PL x ∧ soul x = oddPart S.PL x := by
   refine ⟨dewitt_split x, peirce_even_odd_decomposition S.PL x,
     body_eq_evenPart x, soul_eq_oddPart x⟩
+
+/-- The DeWitt body component of a product consists of the even-even and
+odd-odd products. This transports the arbitrary-ring Peirce multiplication
+law onto the existing body/soul owner without changing its noncommutative
+carrier. -/
+theorem body_mul_decomposition (x y : A) :
+    body (x * y) = body x * body y + soul x * soul y := by
+  rw [body_eq_evenPart, body_eq_evenPart, body_eq_evenPart,
+    soul_eq_oddPart, soul_eq_oddPart]
+  simpa [evenPart, oddPart, InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade,
+    InfoGeometry.OperatorAlgebra.PeirceSpine.oddGrade, peirce11, peirce00,
+    peirce10, peirce01, compIdempotent] using
+    InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade_mul S.h_PL_sq x y
+
+/-- The DeWitt soul component of a product consists of the even-odd and
+odd-even products in the associative Peirce grading. -/
+theorem soul_mul_decomposition (x y : A) :
+    soul (x * y) = body x * soul y + soul x * body y := by
+  rw [soul_eq_oddPart, body_eq_evenPart, body_eq_evenPart,
+    soul_eq_oddPart, soul_eq_oddPart]
+  simpa [evenPart, oddPart, InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade,
+    InfoGeometry.OperatorAlgebra.PeirceSpine.oddGrade, peirce11, peirce00,
+    peirce10, peirce01, compIdempotent] using
+    InfoGeometry.OperatorAlgebra.PeirceSpine.oddGrade_mul S.h_PL_sq x y
 
 /-! ### Peirce corner to cyclotomic bridge -/
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import DAG.Algo.Traversal
 
 /-!
@@ -32,7 +37,7 @@ private def parentEdgeOk (adj : Adj) (parent : Array (Option Nat)) (v : Nat) : B
   | some (some u) =>
       match adj[u]? with
       | none => false
-      | some nbrs => nbrs.contains v
+      | some nbrs => nbrs.toList.contains v
 
 /--
 Check the local shape of a BFS parent tree:
@@ -44,15 +49,9 @@ Check the local shape of a BFS parent tree:
 This is a lightweight structural checker, not a full shortest-distance proof.
 -/
 def checkBfsParents (adj : Adj) (src : Nat) (parent : Array (Option Nat)) : Bool :=
-  Id.run do
-    if parent.size != adj.size then
-      return false
-    if src < parent.size && parent[src]! != none then
-      return false
-    for v in [:parent.size] do
-      if !parentEdgeOk adj parent v then
-        return false
-    return true
+  if parent.size != adj.size then false
+  else if src < parent.size && parent[src]! != none then false
+  else (List.range parent.size).all fun v => parentEdgeOk adj parent v
 
 /-- Check that `order` is a topological order for `adj`. -/
 def checkTopoOrder (adj : Adj) (order : Array Nat) : Bool :=

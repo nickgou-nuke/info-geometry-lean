@@ -52,6 +52,45 @@ not merge distinct nodes in the memo table. The result itself is still a
 finite hash and is only a search key, never an identity certificate. Metadata
 payloads (`Expr.mdata`) are intentionally erased; the constructor and body
 remain represented. -/
+/-- Pure constructor-level node hash combinator used by `computeFingerprint`.
+Parameterizing the mixer and name hash exposes binder-name and `BinderInfo`
+sensitivity to kernel proofs even though Lean's `mixHash` and `String.hash` are
+`opaque`. -/
+def nodeShapeHash (mix : UInt64 → UInt64 → UInt64 := mixHash)
+    (nameHash : Name → UInt64 := hash) (childHash : Expr → UInt64) : Expr → UInt64
+  | .bvar n => mix (hash 0) (hash n)
+  | .fvar id => mix (hash 1) (hash id)
+  | .mvar id => mix (hash 2) (hash id)
+  | .sort level => mix (hash 3) (hash level)
+  | .const name levels =>
+    let h := mix (hash 4) (nameHash name)
+    mix h (hash levels)
+  | .app f a =>
+    let h := mix (hash 5) (childHash f)
+    mix h (childHash a)
+  | .lam name ty body binderInfo =>
+    let h := mix (hash 6) (nameHash name)
+    let h := mix h (hash binderInfo)
+    let h := mix h (childHash ty)
+    mix h (childHash body)
+  | .forallE name ty body binderInfo =>
+    let h := mix (hash 7) (nameHash name)
+    let h := mix h (hash binderInfo)
+    let h := mix h (childHash ty)
+    mix h (childHash body)
+  | .letE name ty val body nondep =>
+    let h := mix (hash 8) (nameHash name)
+    let h := mix h (hash nondep)
+    let h := mix h (childHash ty)
+    let h := mix h (childHash val)
+    mix h (childHash body)
+  | .lit literal => mix (hash 9) (hash literal)
+  | .mdata _ body => mix (hash 10) (childHash body)
+  | .proj structureName index body =>
+    let h := mix (hash 11) (nameHash structureName)
+    let h := mix h (hash index)
+    mix h (childHash body)
+
 def computeFingerprint (e : Expr) : ExprFingerprint := Id.run do
   let mut computed : Std.HashMap ExprStructEq UInt64 := {}
   let mut stack : List (Expr × Bool) := [(e, false)]

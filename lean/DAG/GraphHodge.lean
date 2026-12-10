@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import DAG.TwoComplex
 
 /-!
@@ -37,26 +42,19 @@ namespace DAG
 -- ============================================================
 
 /-- Transpose a rational matrix. -/
-def matTranspose (m : Array (Array Rat)) : Array (Array Rat) := Id.run do
-  if m.size == 0 then return #[]
-  let rows := m.size
-  let cols := (m[0]!).size
-  let mut result := Array.replicate cols (Array.replicate rows (0 : Rat))
-  for i in [:rows] do
-    for j in [:cols] do
-      let row := result[j]!
-      result := result.set! j (row.set! i (m[i]!)[j]!)
-  return result
+def matTranspose (m : Array (Array Rat)) : Array (Array Rat) :=
+  if m.size == 0 then #[]
+  else
+    let rows := m.size
+    let cols := (m[0]!).size
+    Array.ofFn (fun j : Fin cols =>
+      Array.ofFn (fun i : Fin rows => (m[i.val]!)[j.val]!))
 
 /-- Entrywise addition of two matrices of the same dimensions. -/
-def matAdd (a b : Array (Array Rat)) : Array (Array Rat) := Id.run do
-  let mut result := Array.replicate a.size (Array.replicate ((a[0]!).size) (0 : Rat))
-  for i in [:a.size] do
-    let mut row := result[i]!
-    for j in [:row.size] do
-      row := row.set! j ((a[i]!)[j]! + (b[i]!)[j]!)
-    result := result.set! i row
-  return result
+def matAdd (a b : Array (Array Rat)) : Array (Array Rat) :=
+  Array.ofFn (fun i : Fin a.size =>
+    Array.ofFn (fun j : Fin (a[0]!).size =>
+      (a[i.val]!)[j.val]! + (b[i.val]!)[j.val]!))
 
 /-- Diagonal of a square matrix. -/
 def matDiag (m : Array (Array Rat)) : Array Rat :=
@@ -144,6 +142,12 @@ structure ChiralGrading (n : Nat) where
   signs : Array Rat
   size_eq : signs.size = n
 
+instance (n : Nat) : Inhabited (ChiralGrading n) :=
+  ⟨{ signs := Array.replicate n 1, size_eq := Array.size_replicate }⟩
+
+instance : Inhabited (ChiralGrading 1) :=
+  ⟨{ signs := #[1], size_eq := rfl }⟩
+
 /-- Build a chiral grading from a function `f : Nat → Bool`.
     `true` ↦ +1, `false` ↦ -1. -/
 def ChiralGrading.ofBool (n : Nat) (f : Nat → Bool) : ChiralGrading n :=
@@ -174,24 +178,18 @@ def chiralDiagMatrix (γ : ChiralGrading n) : Array (Array Rat) := Id.run do
     ```
     This is an (n0+n1) × (n0+n1) matrix satisfying D² = Δ₀ ⊕ down-Δ₁
     (the "down" part of the Hodge Laplacian on 1-chains, i.e. ∂₁ ∂₁ᵀ). -/
-def graphDirac {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Array (Array Rat) := Id.run do
+def graphDirac {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Array (Array Rat) :=
   let b1 := boundary1 tc       -- n1 × n0
   let b1t := matTranspose b1   -- n0 × n1
   let n0 := tc.base.toGraph.nodes.size
   let n1 := tc.edges.size
   let dim := n0 + n1
-  let mut mat := Array.replicate dim (Array.replicate dim (0 : Rat))
-  -- Upper-right block: δ₀ = ∂₁ᵀ  (rows 0..n0-1, cols n0..n0+n1-1)
-  for i in [:n0] do
-    for j in [:n1] do
-      let row := mat[i]!
-      mat := mat.set! i (row.set! (n0 + j) (b1t[i]!)[j]!)
-  -- Lower-left block: ∂₁  (rows n0..n0+n1-1, cols 0..n0-1)
-  for i in [:n1] do
-    for j in [:n0] do
-      let row := mat[n0 + i]!
-      mat := mat.set! (n0 + i) (row.set! j (b1[i]!)[j]!)
-  return mat
+  Array.ofFn (fun i : Fin dim =>
+    Array.ofFn (fun j : Fin dim =>
+      if i.val < n0 then
+        if j.val < n0 then 0 else (b1t[i.val]!)[j.val - n0]!
+      else
+        if j.val < n0 then (b1[i.val - n0]!)[j.val]! else 0))
 
 -- ============================================================
 -- Chiral Dirac and anticommutation check
@@ -207,21 +205,15 @@ def graphDirac {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Array (Array R
     supplied grading and finite graph Dirac operator. -/
 def extendedChiralGrading {α} [BEq α] [Hashable α]
     (tc : TwoComplex α) (γ : ChiralGrading tc.base.toGraph.nodes.size)
-    : Array (Array Rat) := Id.run do
+    : Array (Array Rat) :=
   let n0 := tc.base.toGraph.nodes.size
   let n1 := tc.edges.size
   let dim := n0 + n1
-  let mut mat := Array.replicate dim (Array.replicate dim (0 : Rat))
-  -- Vertex block: +Γ₀
-  for i in [:n0] do
-    let row := mat[i]!
-    mat := mat.set! i (row.set! i γ.signs[i]!)
-  -- Edge block: −Γ₁ where Γ₁(e) = Γ₀(source(e))
-  for i in [:n1] do
-    let (u, _) := tc.edges[i]!
-    let row := mat[n0 + i]!
-    mat := mat.set! (n0 + i) (row.set! (n0 + i) (-γ.signs[u]!))
-  return mat
+  Array.ofFn (fun i : Fin dim =>
+    Array.ofFn (fun j : Fin dim =>
+      if i.val != j.val then 0
+      else if i.val < n0 then γ.signs[i.val]!
+      else -γ.signs[(tc.edges[i.val - n0]!).1]!))
 
 /-- Check whether ΓD + DΓ = 0 (chiral anticommutation).
     Returns `true` when the grading is compatible with the graph Dirac. -/
@@ -251,6 +243,10 @@ structure HodgeSummary where
   traceΔ0  : Rat  -- sum of vertex degrees (= 2 × edges)
   diracDim : Nat  -- dimension of the Dirac matrix
   deriving Repr, DecidableEq
+
+instance : Inhabited HodgeSummary :=
+  ⟨{ nodes := 0, edges := 0, faces := 0, euler := 0, b0 := 0, b1 := 0,
+     b1Hodge := 0, traceΔ0 := 0, diracDim := 0 }⟩
 
 def hodgeSummary {α} [BEq α] [Hashable α] (tc : TwoComplex α) : HodgeSummary :=
   let n0 := tc.base.toGraph.nodes.size

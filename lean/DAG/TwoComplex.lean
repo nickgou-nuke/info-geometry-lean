@@ -21,6 +21,9 @@ structure TwoComplex (α) [BEq α] [Hashable α] where
   digons : Array (Nat × Nat) -- (e_uv, e_vu) for bidirectional isomorphisms
   deriving Repr
 
+instance {α} [BEq α] [Hashable α] : Inhabited (TwoComplex α) :=
+  ⟨{ base := default, edges := #[], faces := #[], digons := #[] }⟩
+
 /-- The indexed payloads of a `TwoComplex` are in range for their carriers.
 This is a separate predicate rather than a structure field so existing
 constructors can represent malformed input for validation and diagnostics. -/
@@ -127,21 +130,17 @@ def boundary2 {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Array (Array Ra
   )
 
 
-def matMul (a : Array (Array Rat)) (b : Array (Array Rat)) : Array (Array Rat) := Id.run do
-  if a.size = 0 || b.size = 0 then return #[]
-  let rows := a.size
-  let cols := b[0]!.size
-  let inner := b.size
-  if a[0]!.size != inner then return #[] -- Dimension mismatch guard
-  let mut result := Array.replicate rows (Array.replicate cols 0)
-  for i in [:rows] do
-    for j in [:cols] do
-      let mut sum : Rat := 0
-      for k in [:inner] do
-        sum := sum + (a[i]!)[k]! * (b[k]!)[j]!
-      let row := result[i]!
-      result := result.set! i (row.set! j sum)
-  return result
+def matMul (a : Array (Array Rat)) (b : Array (Array Rat)) : Array (Array Rat) :=
+  if a.size = 0 || b.size = 0 then #[]
+  else
+    let rows := a.size
+    let cols := (b[0]!).size
+    let inner := b.size
+    if (a[0]!).size != inner then #[] -- Dimension mismatch guard
+    else
+      Array.ofFn (fun i : Fin rows =>
+        Array.ofFn (fun j : Fin cols =>
+          (List.range inner).foldl (fun sum k => sum + (a[i.val]!)[k]! * (b[k]!)[j.val]!) 0))
 
 def boundarySquaredZero {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Bool :=
   let b1 := boundary1 tc

@@ -10,8 +10,14 @@ import DAG.AnalyticBridge
 import DAG.Basic
 import DAG.BlockDecomposition
 import DAG.BlockExport
+import DAG.DirectedLabeledWL
+import DAG.DirectedLabeledWLCounterexamples
+import DAG.DirectedLabeledWLCounterexamplesAudit
 import DAG.ConnesHodgeBridge
+import DAG.ConnesHodgeBridgeCounterexample
+import DAG.ConnesHodgeTypedBoundaryCounterexample
 import DAG.DiracLaplacian
+import DAG.RootDiracCounterexample
 import DAG.Dominators
 import DAG.FinalSearch
 import DAG.GeneralizedTwoComplex
@@ -31,6 +37,12 @@ import DAG.ServerExport
 import DAG.GraphHodge
 import DAG.GraphHodgeBridge
 import DAG.HodgeTheorems
+import DAG.ChiralEdgeCompatibility
+import DAG.ChiralGradingZeroCounterexample
+import DAG.HorizontalTransferAcyclicity
+import DAG.IncidenceBoundaryCorrection
+import DAG.Algo.CheckerCounterexamples
+import DAG.ExprFingerprintAlphaBoundary
 import DAG.ContentAddressable
 import DAG.Topo
 import DAG.TwoComplex

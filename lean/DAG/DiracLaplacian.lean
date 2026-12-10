@@ -191,6 +191,24 @@ theorem down_laplacian1_chain_eq :
     matMul (boundary1 chainComplex) (matTranspose (boundary1 chainComplex)) =
       #[#[(2 : Rat), -1],
         #[-1, 2]] := by
+  have hb1 : boundary1 chainComplex = #[#[(-1 : Rat), 1, 0], #[0, -1, 1]] := by
+    apply Array.ext
+    · simp [boundary1, chainComplex]
+    · intro i hi₁ hi₂
+      have hi : i = 0 ∨ i = 1 := by
+        have : i < 2 := by simpa [boundary1, chainComplex] using hi₁
+        omega
+      rcases hi with rfl | rfl
+      all_goals
+        apply Array.ext
+        · simp [boundary1, chainComplex]
+        · intro j hj₁ hj₂
+          have hj : j = 0 ∨ j = 1 ∨ j = 2 := by
+            have : j < 3 := by simpa [boundary1, chainComplex] using hj₁
+            omega
+          rcases hj with rfl | rfl | rfl <;>
+            simp [boundary1, incidenceBoundaryCoeff, chainComplex]
+  rw [hb1]
   rfl
 
 structure DiracLaplacianBlockCertificate (α : Type) [BEq α] [Hashable α] where

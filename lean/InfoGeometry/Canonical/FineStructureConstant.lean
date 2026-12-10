@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Real.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Complex.Basic
@@ -25,6 +31,8 @@ open TransportObservable
 Fundamental constants in SI units.
 In natural units (ℏ = c = 1): α = e²/4π.
 -/
+section FundamentalConstants
+
 variable (e_charge : ℝ) (hbar : ℝ) (c_speed : ℝ)
 
 /--
@@ -100,6 +108,8 @@ theorem fine_structure_from_conductance_natural_units
   unfold fineStructure conductanceQuantum
   rw [h_hbar]
   ring
+
+end FundamentalConstants
 
 /-! ## Nilpotent scaling shear -/
 
@@ -184,6 +194,14 @@ theorem fibonacciScale_linear : fibonacciScale = 20 * (3 * goldenRatio + 2) := b
     _ = 20 * (goldenRatio ^ 2 + 2 * goldenRatio + 1) := by ring
     _ = 20 * ((goldenRatio + 1) + 2 * goldenRatio + 1) := by rw [hsq]
     _ = 20 * (3 * goldenRatio + 2) := by ring
+
+/-- Explicit non-commutativity witness in `M₂(ℝ)` using the nilpotent shear `JordanN`. -/
+theorem matrix_fin2_real_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A := by
+  refine ⟨JordanN, !![(1 : ℝ), 0; 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [JordanN, Matrix.mul_apply, Fin.sum_univ_two] at h01
 
 end InfoGeometry.Canonical.FineStructureConstant
 

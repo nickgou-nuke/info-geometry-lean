@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/-
 InfoGeometry/OperatorAlgebra/BoundaryFiveGradingShadow.lean
 
 Finite theorem-facing shadow for the boundary five-grading, chiral, and
@@ -249,5 +255,10 @@ theorem boost_conjugates_chiral_sector :
       boost * Pminus * boost = Pplus ∧
       boost * eps * boost = -eps := by
   exact ⟨by decide, by decide, by decide⟩
+
+/-- Explicit non-commutativity witness in `M₅(ℤ)`. -/
+theorem mat5Z_noncommute :
+    ∃ A B : Matrix (Fin 5) (Fin 5) ℤ, A * B ≠ B * A :=
+  ⟨mUnit5 0 1, mUnit5 1 0, by decide⟩
 
 end InfoGeometry.OperatorAlgebra.BoundaryFiveGradingShadow

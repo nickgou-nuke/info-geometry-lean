@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -150,7 +156,9 @@ theorem ellipsoid_not_congruent_to_hyperboloid :
   rintro ⟨P, hP⟩
   have hdet := congrArg Matrix.det hP
   rw [det_congruenceTransform, det_ellipsoidQuadric, det_hyperboloidQuadric] at hdet
-  nlinarith [sq_nonneg P.det]
+  have hneg : P.det * P.det * (-1) ≤ 0 := by
+    nlinarith [sq_nonneg P.det]
+  exact absurd hdet (ne_of_lt (lt_of_le_of_lt hneg zero_lt_one))
 
 /-- Explicit quadratic-form evaluation of `ellipsoidQuadric`. -/
 theorem ellipsoidQuadric_eval (v : Fin 4 → ℝ) :

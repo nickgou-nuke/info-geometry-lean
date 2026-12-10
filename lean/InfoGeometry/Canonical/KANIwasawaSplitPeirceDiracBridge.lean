@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Real.Basic
@@ -340,5 +346,13 @@ theorem matDirac_sq_and_trace (d₁ d₂ : ℝ) :
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [matDirac, mul_comm]
   · simp [matDirac, Matrix.trace, Fin.sum_univ_two]
+
+/-- Explicit non-commutativity witness in `M₂(ℝ)` via Weyl swap `matR` and parabolic shear `matN 1`. -/
+theorem kan_mat2_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A := by
+  refine ⟨matR, matN 1, ?_⟩
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  simp [matR, matN, Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 end InfoGeometry.Canonical.KANIwasawaSplitPeirceDirac

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.MatrixStageLorentzKANSoldering
@@ -120,6 +126,14 @@ theorem sl2c_full_kan_decomposition (g : Matrix (Fin 2) (Fin 2) ℂ) :
     InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.isSL2C g ↔
       Nonempty (InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.KANData g) :=
   InfoGeometry.Canonical.MatrixStageLorentzKANSoldering.isSL2C_iff_nonempty_kanData g
+
+/-- Explicit non-commutativity witness in `M₃(ℝ)` (`E₀₁` vs `E₀₀`). -/
+theorem projMatrix_noncommute :
+    ∃ A B : Matrix (Fin 3) (Fin 3) ℝ, A * B ≠ B * A := by
+  refine ⟨!![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0], !![(0 : ℝ), 1, 0; 0, 0, 0; 0, 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_three] at h01
 
 end InfoGeometry.Topology.KANWallpaper
 

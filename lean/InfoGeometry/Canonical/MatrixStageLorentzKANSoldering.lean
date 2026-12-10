@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -504,5 +510,21 @@ Iwasawa factorization. -/
 theorem isSL2C_iff_nonempty_kanData (g : Matrix (Fin 2) (Fin 2) ℂ) :
     isSL2C g ↔ Nonempty (KANData g) :=
   ⟨exists_kanData_of_isSL2C g, fun ⟨kan⟩ => KANData_det_one kan⟩
+
+/-- Explicit non-commutativity witness in `M₂(ℝ)`. -/
+theorem matrix_fin2_real_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A := by
+  refine ⟨!![(1 : ℝ), 0; 0, 0], !![(0 : ℝ), 1; 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+
+/-- Explicit non-commutativity witness in `M₂(ℂ)`. -/
+theorem matrix_fin2_complex_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, A * B ≠ B * A := by
+  refine ⟨!![(1 : ℂ), 0; 0, 0], !![(0 : ℂ), 1; 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
 
 end InfoGeometry.Canonical.MatrixStageLorentzKANSoldering

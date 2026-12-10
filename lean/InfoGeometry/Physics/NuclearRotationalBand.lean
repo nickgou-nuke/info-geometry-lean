@@ -222,8 +222,8 @@ theorem spinPlus_ket_zero (twoI : ℕ) :
   · rfl
 
 theorem spinPlus_ket_succ (twoI k : ℕ) (hk : k < twoI) :
-    spinPlus twoI (spinKet twoI ⟨k + 1, by omega⟩) =
-      spinPlusCoeff twoI k • spinKet twoI ⟨k, by omega⟩ := by
+    spinPlus twoI (spinKet twoI ⟨k + 1, Nat.succ_lt_succ hk⟩) =
+      spinPlusCoeff twoI k • spinKet twoI ⟨k, Nat.lt_succ_of_lt hk⟩ := by
   ext j
   rw [spinPlus_apply]
   split_ifs with h
@@ -252,8 +252,8 @@ theorem spinMinus_ket_top (twoI : ℕ) :
   · rfl
 
 theorem spinMinus_ket_lt (twoI k : ℕ) (hk : k < twoI) :
-    spinMinus twoI (spinKet twoI ⟨k, by omega⟩) =
-      spinPlusCoeff twoI k • spinKet twoI ⟨k + 1, by omega⟩ := by
+    spinMinus twoI (spinKet twoI ⟨k, Nat.lt_succ_of_lt hk⟩) =
+      spinPlusCoeff twoI k • spinKet twoI ⟨k + 1, Nat.succ_lt_succ hk⟩ := by
   ext j
   rw [spinMinus_apply]
   split_ifs with h
@@ -1197,6 +1197,55 @@ theorem cgCoupling_intertwines_Casimir (n : ℕ) (ψ : CoupledHalfSpace n) :
             simp only [LinearMap.smul_apply, Module.End.one_apply]
           rw [h1, h2]
 
+private theorem tensorHalf_intertwiner_kills_wrong_channels {n m : ℕ}
+    (T : SpinTensorHalfSpace n →ₗ[ℂ] SpinSpace m)
+    (hT : ∀ v, T (tensorHalfCasimir n v) = spinCasimirOp m (T v)) :
+    (m ≠ n + 2 → ∀ u, T (cgCouplingBackward n (u, 0)) = 0) ∧
+      (m ≠ n → ∀ v, T (cgCouplingBackward n (0, v)) = 0) := by
+  let c (k : ℕ) : ℂ := ((k : ℂ) / 2) * ((k : ℂ) / 2 + 1)
+  have hcast (k : ℕ) : c k = (NuclearSymmetrySectors.spinCasimir k : ℂ) := by
+    simp [c, NuclearSymmetrySectors.spinCasimir]
+  have hc : Function.Injective c := by
+    intro a b h
+    apply NuclearSymmetrySectors.spinCasimir_injective
+    rw [hcast, hcast] at h
+    exact_mod_cast h
+  have hkill {k : ℕ} (v : SpinTensorHalfSpace n)
+      (hv : tensorHalfCasimir n v = c k • v) (hmk : m ≠ k) : T v = 0 := by
+    have he : c k • T v = c m • T v := by
+      simpa only [hv, map_smul, spinCasimirOp_eq_scalar, LinearMap.smul_apply,
+        Module.End.one_apply] using hT v
+    have hz : (c k - c m) • T v = 0 := by rw [sub_smul, he, sub_self]
+    exact (smul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr fun h => hmk (hc h).symm)
+  constructor
+  · intro hupper u
+    apply hkill _ _ hupper
+    have hpair : (c (n + 2) • u, (0 : SpinSpace n)) = c (n + 2) • (u, 0) := by
+      ext <;> simp
+    rw [cgCoupling_intertwines_Casimir, ← map_smul, ← hpair]
+    simp [c, Nat.cast_add]
+  · intro hlower v
+    apply hkill _ _ hlower
+    have hpair : ((0 : SpinSpace (n + 2)), c n • v) = c n • (0, v) := by
+      ext <;> simp
+    rw [cgCoupling_intertwines_Casimir, ← map_smul, ← hpair]
+    simp [c]
+
+/-- The two Clebsch–Gordan channels exhaust the possible output spins of
+a Casimir intertwiner from `j ⊗ 1/2`. Here `n + 1 = 2j` and `m` is twice
+the output spin. -/
+theorem tensorHalf_intertwiner_eq_zero_of_spin_mismatch {n m : ℕ}
+    (T : SpinTensorHalfSpace n →ₗ[ℂ] SpinSpace m)
+    (hT : ∀ v, T (tensorHalfCasimir n v) = spinCasimirOp m (T v))
+    (hupper : m ≠ n + 2) (hlower : m ≠ n) : T = 0 := by
+  obtain ⟨hu, hl⟩ := tensorHalf_intertwiner_kills_wrong_channels T hT
+  apply LinearMap.ext
+  intro v
+  let uv := cgCouplingForward n v
+  have hv : cgCouplingBackward n uv = v := cgCouplingBackward_forward n v
+  have huv : (uv.1, 0) + (0, uv.2) = uv := by ext <;> simp
+  rw [← hv, ← huv, map_add, map_add, hu hupper, hl hlower, zero_add, LinearMap.zero_apply]
+
 /-- Specialization `n = 0`: `1/2 ⊗ 1/2 → 1 ⊕ 0` (triplet eigenvalue `2`, singlet eigenvalue `0`). -/
 theorem twoSpinHalf_cg_recoupling (ψTriplet : SpinSpace 2) (ψSinglet : SpinSpace 0) :
     tensorHalfCasimir 0 (cgCouplingBackward 0 (ψTriplet, ψSinglet)) =
@@ -1293,6 +1342,117 @@ theorem wigner_eckart_rank0_scalar (twoI : ℕ) (S : Module.End ℂ (SpinSpace t
         = ∑ k : Fin (twoI + 1), c • (ψ k • spinKet twoI k) :=
           Finset.sum_congr rfl (fun k _ => smul_comm _ _ _)
     _ = c • ∑ k : Fin (twoI + 1), ψ k • spinKet twoI k := Finset.smul_sum.symm
+
+private theorem tensorHalf_casimir_intertwining {n m : ℕ}
+    (T : SpinTensorHalfSpace n →ₗ[ℂ] SpinSpace m)
+    (hz : ∀ v, T (tensorHalfZ n v) = spinZ m (T v))
+    (hp : ∀ v, T (tensorHalfPlus n v) = spinPlus m (T v))
+    (hm : ∀ v, T (tensorHalfMinus n v) = spinMinus m (T v))
+    (v : SpinTensorHalfSpace n) : T (tensorHalfCasimir n v) = spinCasimirOp m (T v) := by
+  simp only [tensorHalfCasimir, spinCasimirOp, LinearMap.add_apply, LinearMap.smul_apply,
+    Module.End.mul_apply, map_add, map_smul, hz, hp, hm]
+
+/-- For the upper output spin `j + 1/2`, an intertwiner is its Clebsch–Gordan
+projection times a unique reduced scalar. The input spin is `(n + 1)/2`. -/
+theorem wigner_eckart_rankHalf_upper (n : ℕ)
+    (T : SpinTensorHalfSpace n →ₗ[ℂ] SpinSpace (n + 2))
+    (hz : ∀ v, T (tensorHalfZ n v) = spinZ (n + 2) (T v))
+    (hp : ∀ v, T (tensorHalfPlus n v) = spinPlus (n + 2) (T v))
+    (hm : ∀ v, T (tensorHalfMinus n v) = spinMinus (n + 2) (T v)) :
+    ∃! c : ℂ, ∀ v, T v = c • (cgCouplingForward n v).1 := by
+  let S := T.comp ((cgCouplingBackward n).comp
+    (LinearMap.inl ℂ (SpinSpace (n + 2)) (SpinSpace n)))
+  have hZ : spinZ (n + 2) * S = S * spinZ (n + 2) := by
+    apply LinearMap.ext
+    intro u
+    change spinZ (n + 2) (T (cgCouplingBackward n (u, 0))) =
+      T (cgCouplingBackward n (spinZ (n + 2) u, 0))
+    rw [← hz, cgCoupling_intertwines_J_zero, map_zero]
+  have hP : spinPlus (n + 2) * S = S * spinPlus (n + 2) := by
+    apply LinearMap.ext
+    intro u
+    change spinPlus (n + 2) (T (cgCouplingBackward n (u, 0))) =
+      T (cgCouplingBackward n (spinPlus (n + 2) u, 0))
+    rw [← hp, cgCoupling_intertwines_J_plus, map_zero]
+  let k : Fin (n + 2 + 1) := 0
+  let c := S (spinKet (n + 2) k) k
+  have hS : S = c • (1 : Module.End ℂ (SpinSpace (n + 2))) :=
+    wigner_eckart_rank0_scalar (n + 2) S hZ hP
+  have hkill := (tensorHalf_intertwiner_kills_wrong_channels T
+    (tensorHalf_casimir_intertwining T hz hp hm)).2 (by omega)
+  have hc (v : SpinTensorHalfSpace n) : T v = c • (cgCouplingForward n v).1 := by
+    let p := cgCouplingForward n v
+    change T v = c • p.1
+    have hpair : (p.1, 0) + (0, p.2) = p := by ext <;> simp
+    rw [← cgCouplingBackward_forward n v]
+    change T (cgCouplingBackward n p) = c • p.1
+    rw [← hpair, map_add, map_add, hkill, add_zero]
+    rw [hpair]
+    change S p.1 = c • p.1
+    rw [hS]
+    rfl
+  refine ⟨c, hc, ?_⟩
+  intro d hd
+  let u := spinKet (n + 2) k
+  have hu : u ≠ 0 := by
+    intro h
+    have hcoord := congrFun h k
+    simp [u] at hcoord
+  have h := (hd (cgCouplingBackward n (u, 0))).symm.trans
+    (hc (cgCouplingBackward n (u, 0)))
+  rw [cgCouplingForward_backward] at h
+  exact smul_left_injective ℂ hu h
+
+/-- For the lower output spin `j - 1/2`, an intertwiner is its Clebsch–Gordan
+projection times a unique reduced scalar. This includes the singlet channel. -/
+theorem wigner_eckart_rankHalf_lower (n : ℕ)
+    (T : SpinTensorHalfSpace n →ₗ[ℂ] SpinSpace n)
+    (hz : ∀ v, T (tensorHalfZ n v) = spinZ n (T v))
+    (hp : ∀ v, T (tensorHalfPlus n v) = spinPlus n (T v))
+    (hm : ∀ v, T (tensorHalfMinus n v) = spinMinus n (T v)) :
+    ∃! c : ℂ, ∀ v, T v = c • (cgCouplingForward n v).2 := by
+  let S := T.comp ((cgCouplingBackward n).comp
+    (LinearMap.inr ℂ (SpinSpace (n + 2)) (SpinSpace n)))
+  have hZ : spinZ n * S = S * spinZ n := by
+    apply LinearMap.ext
+    intro u
+    change spinZ n (T (cgCouplingBackward n (0, u))) =
+      T (cgCouplingBackward n (0, spinZ n u))
+    rw [← hz, cgCoupling_intertwines_J_zero, map_zero]
+  have hP : spinPlus n * S = S * spinPlus n := by
+    apply LinearMap.ext
+    intro u
+    change spinPlus n (T (cgCouplingBackward n (0, u))) =
+      T (cgCouplingBackward n (0, spinPlus n u))
+    rw [← hp, cgCoupling_intertwines_J_plus, map_zero]
+  let k : Fin (n + 1) := 0
+  let c := S (spinKet n k) k
+  have hS : S = c • (1 : Module.End ℂ (SpinSpace n)) :=
+    wigner_eckart_rank0_scalar n S hZ hP
+  have hkill := (tensorHalf_intertwiner_kills_wrong_channels T
+    (tensorHalf_casimir_intertwining T hz hp hm)).1 (by omega)
+  have hc (v : SpinTensorHalfSpace n) : T v = c • (cgCouplingForward n v).2 := by
+    let p := cgCouplingForward n v
+    change T v = c • p.2
+    have hpair : (p.1, 0) + (0, p.2) = p := by ext <;> simp
+    rw [← cgCouplingBackward_forward n v]
+    change T (cgCouplingBackward n p) = c • p.2
+    rw [← hpair, map_add, map_add, hkill, zero_add]
+    rw [hpair]
+    change S p.2 = c • p.2
+    rw [hS]
+    rfl
+  refine ⟨c, hc, ?_⟩
+  intro d hd
+  let u := spinKet n k
+  have hu : u ≠ 0 := by
+    intro h
+    have hcoord := congrFun h k
+    simp [u] at hcoord
+  have h := (hd (cgCouplingBackward n (0, u))).symm.trans
+    (hc (cgCouplingBackward n (0, u)))
+  rw [cgCouplingForward_backward] at h
+  exact smul_left_injective ℂ hu h
 
 /-- **Wigner--Eckart Rank-1 Selection Rule on `SpinSpace twoI`**:
 matrix elements of any rank-1 spherical tensor vanish unless `M_f = M_i + q`. -/

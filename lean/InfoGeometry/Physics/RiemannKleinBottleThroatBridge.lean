@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Complex.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Complex.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -184,6 +191,24 @@ theorem self_dual_critical_real (f : ℂ → ℂ)
     rw [functional_involution_eq_star_on_critical_line]
   rw [h2, h_star] at h1
   exact h1
+
+/-- A differentiable function symmetric under `s ↦ 1 - s` has vanishing
+derivative at the reflection midpoint. This is a real-coordinate derivative
+uniqueness consequence, not a statement about zeta zeros. -/
+theorem symmetric_deriv_zero_at_midpoint (E : ℝ → ℝ) (v : ℝ)
+    (hSymm : ∀ s, E (1 - s) = E s)
+    (hDeriv : HasDerivAt E v (1 / 2)) : v = 0 := by
+  have hlin : HasDerivAt (fun s : ℝ => 1 - s) (-1) (1 / 2) := by
+    simpa using (HasDerivAt.const_sub (1 : ℝ) (hasDerivAt_id (1 / 2 : ℝ)))
+  have hhalf : 1 - (1 / 2 : ℝ) = 1 / 2 := by norm_num
+  have hcomp : HasDerivAt (fun s : ℝ => E (1 - s)) (-v) (1 / 2) := by
+    have hc : HasDerivAt (E ∘ fun s : ℝ => 1 - s) (v * (-1)) (1 / 2) :=
+      HasDerivAt.comp_of_eq (1 / 2 : ℝ) hDeriv hlin hhalf.symm
+    simpa [Function.comp_def] using hc
+  have hEq : (fun s : ℝ => E (1 - s)) = E := funext hSymm
+  rw [hEq] at hcomp
+  have huniq : v = -v := hDeriv.unique hcomp
+  linarith
 
 /-- 🏆 THEOREM: Modulus equality on the critical line for any self-dual function:
     $\|f(1/2 + it)\| = \|f(1 - (1/2 + it))\|$. -/

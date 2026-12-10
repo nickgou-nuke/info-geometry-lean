@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Algebra.CuntzN
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -51,6 +56,36 @@ lemma StarDerivation.map_one (D : StarDerivation (A := A)) : D 1 = 0 := by
   have hz : (0 : A) = D 1 := by
     simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using h'
   exact hz.symm
+
+/-- For an isometry `U` (`U† U = 1`), the algebraic logarithmic tangent
+`U† D(U)` is skew-adjoint under a star-preserving derivation. This statement
+is algebraic; it does not assert that `D` is a norm derivative or that a
+scattering-time observable has been constructed. -/
+theorem StarDerivation.isometry_right_logarithmic_tangent_skew
+    (D : StarDerivation (A := A)) (U : A)
+    (hU : star U * U = 1) :
+    star (star U * D U) = -(star U * D U) := by
+  have hzero : D (star U) * U + star U * D U = 0 := by
+    calc
+      D (star U) * U + star U * D U = D (star U * U) := (D.leibniz' (star U) U).symm
+      _ = D 1 := by rw [hU]
+      _ = 0 := D.map_one
+  calc
+    star (star U * D U) = star (D U) * U := by rw [star_mul, star_star]
+    _ = D (star U) * U := by rw [← D.star']
+    _ = -(star U * D U) := eq_neg_of_add_eq_zero_left hzero
+
+/-- Multiplying the skew-adjoint logarithmic tangent by a commuting
+skew-adjoint element produces a self-adjoint element. -/
+theorem StarDerivation.isometry_tangent_skew_multiplier_self_adjoint
+    (D : StarDerivation (A := A)) (U q : A)
+    (hU : star U * U = 1) (hq : star q = -q)
+    (hcomm : q * (star U * D U) = (star U * D U) * q) :
+    star (q * (star U * D U)) = q * (star U * D U) := by
+  rw [star_mul, StarDerivation.isometry_right_logarithmic_tangent_skew D U hU, hq]
+  calc
+    -(star U * D U) * -q = (star U * D U) * q := by noncomm_ring
+    _ = q * (star U * D U) := hcomm.symm
 
 /-- First-order tangent equations for a Cuntz family. -/
 structure CuntzTangent (O : CuntzNAlgebra (N := N) A) where

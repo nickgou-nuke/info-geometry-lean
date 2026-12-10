@@ -5694,6 +5694,7 @@ import InfoGeometry.Dynamics.ThermalChiralConservation
 import InfoGeometry.Dynamics.TokenCuntzEdgeBridge
 import InfoGeometry.Dynamics.TokenPiLpBridge
 import InfoGeometry.Dynamics.TomitaTakesakiFisherGaloisBridge
+import InfoGeometry.Dynamics.TorqueFreeEulerTop
 import InfoGeometry.Dynamics.UnruhRindlerSuperpotential
 import InfoGeometry.Dynamics.UnruhRindlerTjurinaNumber
 import InfoGeometry.Dynamics.VertexOperatorAlgebra

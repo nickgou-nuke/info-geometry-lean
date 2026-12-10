@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic
+import Mathlib.Analysis.Normed.Algebra.Exponential
 
 /-!
 # Finite-Matrix Tomita–Takesaki Polar Decomposition & Modular Flow (`D20`)
@@ -484,6 +485,61 @@ theorem expAdFlow_mul (H : A) (t : ℝ) (X Y : A) :
     _ = (NormedSpace.exp ((-t) • H) * X * NormedSpace.exp (t • H)) *
           (NormedSpace.exp ((-t) • H) * Y * NormedSpace.exp (t • H)) := by
           simp only [mul_assoc]
+
+/-- The two exponential factors of the adjoint flow are inverses. -/
+theorem expAdFlow_exp_mul_exp (H : A) (t : ℝ) :
+    NormedSpace.exp ((-t) • H) * NormedSpace.exp (t • H) = 1 := by
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℝ A
+  have hcomm : Commute ((-t) • H) (t • H) :=
+    ((Commute.refl H).smul_left _).smul_right _
+  rw [← NormedSpace.exp_add_of_commute hcomm, ← add_smul, neg_add_cancel, zero_smul,
+    NormedSpace.exp_zero]
+
+/-- The exponential adjoint flow fixes the unit. -/
+theorem expAdFlow_one (H : A) (t : ℝ) : expAdFlow H t (1 : A) = 1 := by
+  unfold expAdFlow
+  simpa using expAdFlow_exp_mul_exp H t
+
+/-- The exponential adjoint flow fixes the base ring scalars. -/
+theorem expAdFlow_commutes (H : A) (t : ℝ) (r : ℝ) :
+    expAdFlow H t (algebraMap ℝ A r) = algebraMap ℝ A r := by
+  unfold expAdFlow
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℝ A
+  have hHr : Commute (algebraMap ℝ A r) H := Algebra.commutes r H
+  have hnegc : Commute (algebraMap ℝ A r) ((-t) • H) := hHr.smul_right (-t)
+  have hposc : Commute (algebraMap ℝ A r) (t • H) := hHr.smul_right t
+  have hnegC : Commute (NormedSpace.exp ((-t) • H)) (algebraMap ℝ A r) :=
+    hnegc.symm.exp_left
+  have hposC : Commute (NormedSpace.exp (t • H)) (algebraMap ℝ A r) :=
+    hposc.symm.exp_left
+  calc
+    NormedSpace.exp ((-t) • H) * algebraMap ℝ A r * NormedSpace.exp (t • H)
+        = algebraMap ℝ A r *
+            (NormedSpace.exp ((-t) • H) * NormedSpace.exp (t • H)) := by
+          calc
+            NormedSpace.exp ((-t) • H) * algebraMap ℝ A r * NormedSpace.exp (t • H)
+                = algebraMap ℝ A r * NormedSpace.exp ((-t) • H) * NormedSpace.exp (t • H) := by
+                  rw [hnegC.eq]
+            _ = algebraMap ℝ A r *
+                (NormedSpace.exp ((-t) • H) * NormedSpace.exp (t • H)) := by
+                  rw [mul_assoc]
+    _ = algebraMap ℝ A r := by rw [expAdFlow_exp_mul_exp, mul_one]
+
+omit [CompleteSpace A] in
+/-- For a skew-adjoint Hamiltonian the adjoint flow is star-preserving. -/
+theorem expAdFlow_star_of_skew [StarRing A] [StarModule ℝ A] [T2Space A] [ContinuousStar A]
+    (H : A) (hH : star H = -H) (t : ℝ) (X : A) :
+    star (expAdFlow H t X) = expAdFlow H t (star X) := by
+  unfold expAdFlow
+  rw [star_mul, star_mul, NormedSpace.star_exp, NormedSpace.star_exp]
+  have hneg : star ((-t) • H) = t • H := by
+    rw [star_smul, hH]
+    simp
+  have hpos : star (t • H) = (-t) • H := by
+    rw [star_smul, hH]
+    simp
+  rw [hneg, hpos]
+  simp [mul_assoc]
 
 /-- Derivative of `t ↦ expAdFlow H t X` at `t = 0` equals `-[H, X]`. -/
 theorem hasDerivAt_expAdFlow_zero (H X : A) :

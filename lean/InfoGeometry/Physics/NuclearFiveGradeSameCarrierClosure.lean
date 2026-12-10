@@ -129,58 +129,49 @@ theorem pair_rpa_square_defect_is_grade_zero_cartan :
     have h00 := congrFun (congrFun hzero 0) 0
     norm_num at h00
 
+private theorem firstModeAnnihilation_ne_zero :
+    InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1 ≠ 0 := by
+  intro h
+  have hzero : (0 : M4R) = 1 := by
+    simpa only [h, zero_mul, mul_zero, add_zero] using
+      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.mode1_car_identity
+  exact zero_ne_one hzero
+
+private theorem pairAnnihilation_ne_zero : pairAnnihilation ≠ 0 := by
+  intro h
+  have hcomm : (0 : M4R) = -InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1 := by
+    simpa only [h, NuclearTwoModeFiveGradeLieModel.comm, zero_mul, mul_zero, sub_zero] using
+      pairAnnihilation_comm_a2Dag
+  exact firstModeAnnihilation_ne_zero (neg_eq_zero.mp hcomm.symm)
+
 /-- The concrete CAR pair-annihilation operator is nonzero, so its scalar
 backward amplitude vanishes exactly when the represented backward coupling
 vanishes. -/
 theorem pairAnnihilation_smul_eq_zero_iff (β : ℝ) :
     β • pairAnnihilation = 0 ↔ β = 0 := by
-  have hpair : pairAnnihilation ≠ 0 := by
-    intro h
-    have h03 := congrFun (congrFun h 0) 3
-    norm_num [pairAnnihilation,
-      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1,
-      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a2, Matrix.mul_apply,
-      Fin.sum_univ_four] at h03
   constructor
   · intro h
     rcases smul_eq_zero.mp h with hβ | hzero
     · exact hβ
-    · exact (hpair hzero).elim
+    · exact (pairAnnihilation_ne_zero hzero).elim
   · rintro rfl
     simp
 
-/-- A nonzero backward coupling need not reflect every individual forward
-state: the first-mode annihilator lies in the left kernel of the pair
-annihilator. This is statewise kernel behavior and does not contradict the
-whole-sector iff above. -/
+/-- The first-mode annihilator lies in the kernel of left multiplication by
+the pair annihilator and gives a nonzero forward state with zero backward
+output. -/
 theorem nonzero_forward_state_unaffected_by_pair_coupling :
     ∃ x : M4R, x ≠ 0 ∧ pairAnnihilation ≠ 0 ∧
       (blockHamiltonian pairCreation (-pairCreation)
         pairAnnihilation (-pairAnnihilation)).mulVec ![x, 0] 1 = 0 := by
-  have ha1 : InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1 ≠ 0 := by
-    intro h
-    have h02 := congrFun (congrFun h 0) 2
-    norm_num [InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1] at h02
   have hkernel : pairAnnihilation *
       InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1 = 0 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [pairAnnihilation,
-        InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1,
-        InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a2,
-        Matrix.mul_apply, Fin.sum_univ_four]
-  have hpair : pairAnnihilation ≠ 0 := by
-    intro h
-    have h03 := congrFun (congrFun h 0) 3
-    norm_num [pairAnnihilation,
-      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1,
-      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a2, Matrix.mul_apply,
-      Fin.sum_univ_four] at h03
-  refine ⟨InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1, ha1, ?_, ?_⟩
-  · exact hpair
-  · exact (InfoGeometry.Physics.OperatorRPABlock.rpa_forward_state_no_backward_output_iff
-      pairCreation pairAnnihilation
-      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1).2 hkernel
+    rw [pairAnnihilation, mul_assoc,
+      InfoGeometry.Canonical.SplitCliffordTwoModeCAR.mode1_square_zero, mul_zero]
+  refine ⟨InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1, firstModeAnnihilation_ne_zero,
+    pairAnnihilation_ne_zero, ?_⟩
+  exact (InfoGeometry.Physics.OperatorRPABlock.rpa_forward_state_no_backward_output_iff
+    pairCreation pairAnnihilation InfoGeometry.Canonical.SplitCliffordTwoModeCAR.a1).2 hkernel
 
 /-- On the concrete two-mode CAR coefficient ring, the Tamm--Dancoff forward
 sector is invariant precisely when the coefficient of pair annihilation is

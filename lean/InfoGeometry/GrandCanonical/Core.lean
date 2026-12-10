@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -26,6 +31,7 @@ This is the `μ = 0`/single-observable slice of the full grand-canonical model.
 -/
 structure GrandCanonicalParams (α : Type _) where
   energy : α → ℝ
+  deriving Inhabited
 
 section FiniteModel
 
@@ -426,6 +432,7 @@ Genuine grand-canonical data: energy and number observables on a finite state sp
 structure GrandCanonicalTwoParam (α : Type _) where
   energy : α → ℝ
   number : α → ℝ
+  deriving Inhabited
 
 section FiniteGrandCanonicalModel
 
@@ -686,6 +693,21 @@ lemma potentialGC_deriv_beta_eq_neg_meanShift
     deriv (fun t => potentialGC params t μ) β = -meanShift params β μ := by
   rw [potentialGC_deriv_beta_eq_partitionDeriv_div_partition]
   rw [partitionGCDerivBetaFun_eq_neg_firstShift, neg_div, meanShift_eq_firstShift_div_partition]
+
+/-- The finite grand-canonical log-partition has the signed Gibbs mean as its
+actual derivative. -/
+lemma hasDerivAt_potentialGC_beta
+    (params : GrandCanonicalTwoParam α) (β μ : ℝ) :
+    HasDerivAt (fun t => potentialGC params t μ) (-meanShift params β μ) β := by
+  have hpartition := hasDerivAt_partitionGC_beta params β μ
+  have hpartition_ne : partitionGC params β μ ≠ 0 :=
+    (partitionGC_pos params β μ).ne'
+  have hlog := (Real.hasDerivAt_log hpartition_ne).comp β hpartition
+  convert hlog using 1
+  · rfl
+  · rw [partitionGCDerivBetaFun_eq_neg_firstShift,
+      meanShift_eq_firstShift_div_partition]
+    ring
 
 -- Pointwise derivative in `μ`.
 omit [Fintype α] [Nonempty α] in

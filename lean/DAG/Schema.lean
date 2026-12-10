@@ -48,7 +48,9 @@ def edgeKindString : EdgeKind → String
 def shouldIndexDeclString (s : String) : Bool :=
   !(s.contains "._" || s.endsWith "match_" || s.endsWith "proof_" || s.endsWith "injEq")
 
-/-- Comma-separated namespace prefixes; empty or `*` means no filter. -/
+/-- Comma-separated selectors; ordinary entries are declaration namespace
+prefixes, while `module:Prefix` entries select by defining module. Empty or `*`
+means no filter. -/
 def parseNamespaceFilters (s : String) : Option (List String) :=
   let parts :=
     (s.splitOn ",").map (fun part => part.trimAscii.toString) |>.filter (fun x => x != "" && x != "*")
@@ -62,13 +64,47 @@ def inNamespaceFilters (nsFilters : Option (List String)) (n : Name) : Bool :=
       let s := toString n
       filters.any (fun p => s = p || s.startsWith (p ++ "."))
 
-/-- Declarations a run emits: in the environment, inside the filters, stable name. -/
+/-- The module that contributed `n` to the imported environment. -/
+def definingModule (env : Environment) (n : Name) : Name :=
+  match env.getModuleIdxFor? n with
+  | some idx => env.header.moduleNames[idx.toNat]!
+  | none => env.mainModule
+
+/-- A filter beginning with `module:` selects declarations by their defining
+module rather than their Lean declaration namespace. Other filters retain the
+historical namespace-prefix meaning. This distinction lets a repository-owned
+module export declarations in a top-level namespace without selecting similarly
+named declarations from imported libraries. -/
+def matchesIndexFilter (env : Environment) (filter : String) (n : Name) : Bool :=
+  if filter.startsWith "module:" then
+    let modulePrefix := (filter.drop 7).toString
+    let module := (definingModule env n).toString
+    module == modulePrefix || module.startsWith (modulePrefix ++ ".")
+  else
+    let name := n.toString
+    name == filter || name.startsWith (filter ++ ".")
+
+/-- Apply a list of namespace-prefix or `module:` selectors. Empty and `*`
+filters continue to mean no restriction, as in `parseNamespaceFilters`. -/
+def matchesIndexFilters (env : Environment) (filters : Option (List String))
+    (n : Name) : Bool :=
+  match filters with
+  | none => true
+  | some selectors => selectors.any (fun selector => matchesIndexFilter env selector n)
+
+/-- Declarations a run emits: in the environment, inside the selected namespace
+or defining-module filters, and with a stable name. -/
 def isIndexed (env : Environment) (nsFilters : Option (List String)) (n : Name) : Bool :=
-  env.contains n && inNamespaceFilters nsFilters n && shouldIndexDeclString n.toString
+  env.contains n && matchesIndexFilters env nsFilters n && shouldIndexDeclString n.toString
+
+/-- L0 declaration key for a serialized Lean name.  Keeping this operation on
+the exact serialized carrier lets compiler InfoTree links and declaration
+vertices share one key definition. -/
+def declKeyString (name : String) : String :=
+  "d_" ++ (DAG.Sha256.hexDigestString name).take 40
 
 /-- L0 declaration key. -/
-def declKey (n : Name) : String :=
-  "d_" ++ (DAG.Sha256.hexDigestString n.toString).take 40
+def declKey (n : Name) : String := declKeyString n.toString
 
 /-- Deterministic L3 edge key over `src|kind|dst` (names as emitted). -/
 def edgeKey (src kind dst : String) : String :=

@@ -1,11 +1,18 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.LLM.SphericalVMFExponentialFamily
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Tactic
 
 set_option autoImplicit false
 
 namespace InfoGeometry.LLM.SphericalVMF
 
-open MeasureTheory ProbabilityTheory Metric Set
+open MeasureTheory ProbabilityTheory Metric Set Filter Topology
 open scoped RealInnerProductSpace
 
 noncomputable section
@@ -28,6 +35,273 @@ theorem law_tilted_spinObservable (θ v : E) (t : ℝ) :
   congr 1
   funext s
   simp [spinObservable, inner_add_left, inner_smul_left]
+
+/-- Differentiation under the finite spherical integral for a mixed linear
+moment along a natural-parameter line. -/
+theorem hasDerivAt_integral_spinObservable_mul_exp
+    (θ u v : E) (t : ℝ) :
+    HasDerivAt
+      (fun r => ∫ s, spinObservable u s *
+        Real.exp (r * spinObservable v s) ∂(law σ θ))
+      (∫ s, spinObservable u s * spinObservable v s *
+        Real.exp (t * spinObservable v s) ∂(law σ θ)) t := by
+  let F : ℝ → UnitSphere E → ℝ := fun r s =>
+    spinObservable u s * Real.exp (r * spinObservable v s)
+  let F' : ℝ → UnitSphere E → ℝ := fun r s =>
+    spinObservable u s * spinObservable v s *
+      Real.exp (r * spinObservable v s)
+  let B : ℝ := ‖u‖ * ‖v‖ * Real.exp ((|t| + 1) * ‖v‖)
+  have hF_meas : ∀ᶠ r in 𝓝 t,
+      AEStronglyMeasurable (F r) (law σ θ) := by
+    filter_upwards with r
+    have hcont : Continuous (F r) := by
+      dsimp [F]
+      exact (continuous_spinObservable u).mul
+        (Real.continuous_exp.comp
+          (continuous_const.mul (continuous_spinObservable v)))
+    exact hcont.aestronglyMeasurable
+  have hF_int : Integrable (F t) (law σ θ) := by
+    have hcont : Continuous (F t) := by
+      dsimp [F]
+      exact (continuous_spinObservable u).mul
+        (Real.continuous_exp.comp
+          (continuous_const.mul (continuous_spinObservable v)))
+    apply Integrable.of_bound hcont.aestronglyMeasurable
+      (‖u‖ * Real.exp (|t| * ‖v‖))
+    filter_upwards with s
+    dsimp [F]
+    rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+    have hY := abs_spinObservable_le_norm v s
+    have hX := abs_spinObservable_le_norm u s
+    have hexp : Real.exp (t * spinObservable v s) ≤
+        Real.exp (|t| * ‖v‖) := by
+      apply Real.exp_le_exp.mpr
+      calc t * spinObservable v s ≤ |t * spinObservable v s| := le_abs_self _
+        _ = |t| * |spinObservable v s| := abs_mul _ _
+        _ ≤ |t| * ‖v‖ := mul_le_mul_of_nonneg_left hY (abs_nonneg _)
+    calc
+      |spinObservable u s| * Real.exp (t * spinObservable v s)
+          ≤ ‖u‖ * Real.exp (|t| * ‖v‖) := by
+              exact mul_le_mul hX hexp (le_of_lt (Real.exp_pos _)) (norm_nonneg _)
+      _ = ‖u‖ * Real.exp (|t| * ‖v‖) := rfl
+  have hF'_meas : AEStronglyMeasurable (F' t) (law σ θ) := by
+    have hcont : Continuous (F' t) := by
+      dsimp [F']
+      exact ((continuous_spinObservable u).mul
+          (continuous_spinObservable v)).mul
+        (Real.continuous_exp.comp
+          (continuous_const.mul (continuous_spinObservable v)))
+    exact hcont.aestronglyMeasurable
+  have hbound : ∀ᵐ s ∂(law σ θ), ∀ r ∈ Metric.ball t 1,
+      ‖F' r s‖ ≤ B := by
+    filter_upwards with s
+    intro r hr
+    dsimp [F', B]
+    rw [abs_mul, abs_mul, abs_of_pos (Real.exp_pos _)]
+    have hr' : |r - t| < 1 := by
+      simpa [Real.dist_eq] using hr
+    have hrbound : |r| ≤ |t| + 1 := by
+      calc
+        |r| = |(r - t) + t| := by congr 1; ring
+        _ ≤ |r - t| + |t| := abs_add_le _ _
+        _ ≤ 1 + |t| := add_le_add (le_of_lt hr') le_rfl
+        _ = |t| + 1 := by ring
+    have hY := abs_spinObservable_le_norm v s
+    have hX := abs_spinObservable_le_norm u s
+    have hexp : Real.exp (r * spinObservable v s) ≤
+        Real.exp ((|t| + 1) * ‖v‖) := by
+      apply Real.exp_le_exp.mpr
+      calc
+        r * spinObservable v s ≤ |r * spinObservable v s| := le_abs_self _
+        _ = |r| * |spinObservable v s| := abs_mul _ _
+        _ ≤ (|t| + 1) * ‖v‖ :=
+          mul_le_mul hrbound hY (abs_nonneg _) (add_nonneg (abs_nonneg _) zero_le_one)
+    calc
+      |spinObservable u s| * |spinObservable v s| *
+          Real.exp (r * spinObservable v s)
+          ≤ ‖u‖ * ‖v‖ * Real.exp ((|t| + 1) * ‖v‖) := by
+              gcongr
+      _ = ‖u‖ * ‖v‖ * Real.exp ((|t| + 1) * ‖v‖) := rfl
+  have hBint : Integrable (fun _ : UnitSphere E => B) (law σ θ) :=
+    integrable_const B
+  have hdiff : ∀ᵐ s ∂(law σ θ), ∀ r ∈ Metric.ball t 1,
+      HasDerivAt (fun q => F q s) (F' r s) r := by
+    filter_upwards with s
+    intro r hr
+    have hlin : HasDerivAt (fun q : ℝ => q * spinObservable v s)
+        (spinObservable v s) r := by
+      simpa using (hasDerivAt_id r).mul_const (spinObservable v s)
+    have hexp := hlin.exp
+    dsimp [F, F']
+    convert HasDerivAt.const_mul (spinObservable u s) hexp using 1
+    ring
+  obtain ⟨_, hderiv⟩ :=
+    hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (ball_mem_nhds t zero_lt_one) hF_meas hF_int hF'_meas hbound hBint hdiff
+  simpa [F, F'] using hderiv
+
+/-- Expectations along a natural-parameter line are normalized exponential
+moments with respect to the original law. -/
+theorem integral_shift_eq_normalized_exponential_moment
+    (θ v : E) (t : ℝ) (g : UnitSphere E → ℝ) :
+    (∫ s, g s ∂(law σ (θ + t • v))) =
+      (∫ s, Real.exp (t * spinObservable v s) * g s ∂(law σ θ)) /
+        ProbabilityTheory.mgf (spinObservable v) (law σ θ) t := by
+  rw [← law_tilted_spinObservable σ θ v t,
+    ProbabilityTheory.integral_tilted_mul_eq_mgf]
+  simp only [smul_eq_mul, ProbabilityTheory.mgf]
+  rw [← integral_div]
+  apply integral_congr_ae
+  filter_upwards with s
+  ring
+
+/-- The response Jacobian along a natural-parameter line is the mixed
+covariance of its tested and transported directions. -/
+theorem hasDerivAt_inner_response_line_eq_covarianceHessian
+    (θ u v : E) (t : ℝ) :
+    HasDerivAt (fun r => ⟪u, response σ (θ + r • v)⟫)
+      (covarianceHessian σ (θ + t • v) u v) t := by
+  let X : UnitSphere E → ℝ := spinObservable v
+  let N : ℝ → ℝ := fun r =>
+    ∫ s, spinObservable u s * Real.exp (r * X s) ∂(law σ θ)
+  let D : ℝ → ℝ := ProbabilityTheory.mgf X (law σ θ)
+  let A : ℝ :=
+    ∫ s, spinObservable u s * spinObservable v s *
+      Real.exp (t * spinObservable v s) ∂(law σ θ)
+  let B : ℝ :=
+    ∫ s, spinObservable u s * Real.exp (t * spinObservable v s)
+      ∂(law σ θ)
+  let C : ℝ :=
+    ∫ s, spinObservable v s * Real.exp (t * spinObservable v s)
+      ∂(law σ θ)
+  let Z : ℝ := ProbabilityTheory.mgf (spinObservable v) (law σ θ) t
+  have hN : HasDerivAt N A t := by
+    simpa [N, X, A] using hasDerivAt_integral_spinObservable_mul_exp σ θ u v t
+  have ht : t ∈ interior
+      (ProbabilityTheory.integrableExpSet X (law σ θ)) := by
+    simpa [X] using mem_interior_integrableExpSet_spinObservable (law σ θ) v t
+  have hD : HasDerivAt D C t := by
+    simpa [D, X, C] using ProbabilityTheory.hasDerivAt_mgf ht
+  have hDpos : 0 < D t :=
+    ProbabilityTheory.mgf_pos
+      (ProbabilityTheory.integrable_of_mem_integrableExpSet
+        (interior_subset ht))
+  have hresponse (r : ℝ) :
+      ⟪u, response σ (θ + r • v)⟫ = N r / D r := by
+    rw [← integral_spinObservable_eq_inner_response σ (θ + r • v) u]
+    rw [integral_shift_eq_normalized_exponential_moment σ θ v r
+      (spinObservable u)]
+    have hnum :
+        (∫ s, Real.exp (r * spinObservable v s) * spinObservable u s
+          ∂(law σ θ)) =
+        ∫ s, spinObservable u s * Real.exp (r * spinObservable v s)
+          ∂(law σ θ) := by
+      apply integral_congr_ae
+      filter_upwards with s
+      ring
+    rw [hnum]
+  have hquot := hN.div hD hDpos.ne'
+  have hmoment :
+      (∫ s, Real.exp (t * spinObservable v s) *
+          (spinObservable u s * spinObservable v s) ∂(law σ θ)) = A := by
+    apply integral_congr_ae
+    filter_upwards with s
+    ring
+  have hmeanU :
+      (∫ s, Real.exp (t * spinObservable v s) * spinObservable u s
+        ∂(law σ θ)) = B := by
+    apply integral_congr_ae
+    filter_upwards with s
+    ring
+  have hmeanV :
+      (∫ s, Real.exp (t * spinObservable v s) * spinObservable v s
+        ∂(law σ θ)) = C := by
+    apply integral_congr_ae
+    filter_upwards with s
+    ring
+  have hcov :
+      covarianceHessian σ (θ + t • v) u v = A / Z - (B / Z) * (C / Z) := by
+    rw [covarianceHessian, ProbabilityTheory.covariance_eq_sub
+      (spinObservable_memLp_two (law σ (θ + t • v)) u)
+      (spinObservable_memLp_two (law σ (θ + t • v)) v)]
+    change (∫ s, spinObservable u s * spinObservable v s
+        ∂(law σ (θ + t • v))) -
+      (∫ s, spinObservable u s ∂(law σ (θ + t • v))) *
+        (∫ s, spinObservable v s ∂(law σ (θ + t • v))) = _
+    rw [integral_shift_eq_normalized_exponential_moment σ θ v t
+        (fun s => spinObservable u s * spinObservable v s),
+      integral_shift_eq_normalized_exponential_moment σ θ v t
+        (spinObservable u),
+      integral_shift_eq_normalized_exponential_moment σ θ v t
+        (spinObservable v)]
+    dsimp [Z]
+    rw [hmoment, hmeanU, hmeanV]
+  have hquot' : HasDerivAt (N / D) ((A * Z - B * C) / Z ^ 2) t := by
+    apply hquot.congr_deriv
+    simp [N, B, Z, D, X]
+  have hcoeff : (A * Z - B * C) / Z ^ 2 =
+      covarianceHessian σ (θ + t • v) u v := by
+    calc
+      (A * Z - B * C) / Z ^ 2 = A / Z - (B / Z) * (C / Z) := by
+        field_simp [show Z ≠ 0 from hDpos.ne']
+      _ = covarianceHessian σ (θ + t • v) u v := hcov.symm
+  have hfun :
+      (fun r => ⟪u, response σ (θ + r • v)⟫) = N / D := funext hresponse
+  rw [hfun]
+  exact hquot'.congr_deriv hcoeff
+
+/-- A tested component of the spherical response is Lipschitz along every
+natural-parameter line, with the mixed covariance bound as its derivative
+bound. -/
+theorem abs_sub_inner_response_line_le
+    (θ u v : E) (a b : ℝ) :
+    |⟪u, response σ (θ + b • v)⟫ -
+      ⟪u, response σ (θ + a • v)⟫| ≤
+        ‖u‖ * ‖v‖ * |b - a| := by
+  let f : ℝ → ℝ := fun r => ⟪u, response σ (θ + r • v)⟫
+  have hdiff : ∀ r ∈ Set.univ, DifferentiableAt ℝ f r := by
+    intro r _
+    change DifferentiableAt ℝ (fun r => ⟪u, response σ (θ + r • v)⟫) r
+    exact (hasDerivAt_inner_response_line_eq_covarianceHessian
+      σ θ u v r).differentiableAt
+  have hbound : ∀ r ∈ Set.univ, ‖deriv f r‖ ≤ ‖u‖ * ‖v‖ := by
+    intro r _
+    change ‖deriv (fun r => ⟪u, response σ (θ + r • v)⟫) r‖ ≤ _
+    rw [Real.norm_eq_abs]
+    rw [(hasDerivAt_inner_response_line_eq_covarianceHessian σ θ u v r).deriv]
+    exact (covarianceHessian_abs_le_norm_mul σ (θ + r • v) u v).trans_eq
+      (by ring)
+  have hmv := (convex_univ : Convex ℝ (Set.univ : Set ℝ)).norm_image_sub_le_of_norm_deriv_le
+    (𝕜 := ℝ) (s := (Set.univ : Set ℝ)) (f := f) (x := a) (y := b) hdiff hbound
+    (Set.mem_univ a) (Set.mem_univ b)
+  simpa [f, Real.norm_eq_abs, mul_assoc] using hmv
+
+/-- The spherical exponential-family mean is globally one-Lipschitz in its
+natural parameter. -/
+theorem norm_response_sub_le (θ₁ θ₂ : E) :
+    ‖response σ θ₂ - response σ θ₁‖ ≤ ‖θ₂ - θ₁‖ := by
+  let δ : E := θ₂ - θ₁
+  let w : E := response σ θ₂ - response σ θ₁
+  have hsec := abs_sub_inner_response_line_le σ θ₁ w δ 0 1
+  have hbase : θ₁ + 0 • δ = θ₁ := by simp
+  have htarget : θ₁ + 1 • δ = θ₂ := by
+    dsimp [δ]
+    module
+  have hsec' : |⟪w, response σ θ₂⟫ - ⟪w, response σ θ₁⟫| ≤
+      ‖w‖ * ‖θ₂ - θ₁‖ := by
+    simpa [hbase, htarget, δ] using hsec
+  have hinner :
+      ⟪w, response σ θ₂⟫ - ⟪w, response σ θ₁⟫ = ⟪w, w⟫ := by
+    dsimp [w]
+    simp only [inner_sub_left, inner_sub_right]
+  rw [hinner, real_inner_self_eq_norm_sq, abs_of_nonneg (sq_nonneg _)] at hsec'
+  by_cases hw : ‖w‖ = 0
+  · simp [w, hw]
+  · have hwpos : 0 < ‖w‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hw)
+    have hmul : ‖w‖ * ‖w‖ ≤ ‖w‖ * ‖θ₂ - θ₁‖ := by
+      simpa [pow_two, mul_comm] using hsec'
+    have hnorm := le_of_mul_le_mul_left hmul hwpos
+    simpa [w] using hnorm
 
 /-- At every point of a natural-parameter line, the derivative of the log partition
 is the corresponding projected mean spin. -/
@@ -116,6 +390,15 @@ variable (μ : Measure E) [μ.IsAddHaarMeasure]
 noncomputable def vmfFieldDirectionalPotential
     (β : ℝ) (h v : E) (t : ℝ) : ℝ :=
   vmfLogPartition μ β (h + t • v) - vmfLogPartition μ β h
+
+/-- The vector-valued vMF response is globally Lipschitz in the field, with
+constant `|β|`. This follows from the covariance bound for the natural
+parameter response after the linear reparameterization `h ↦ β • h`. -/
+theorem norm_vmfResponse_sub_le (β : ℝ) (h₁ h₂ : E) :
+    ‖vmfResponse μ β h₂ - vmfResponse μ β h₁‖ ≤
+      |β| * ‖h₂ - h₁‖ := by
+  have h := norm_response_sub_le (vmfBaseMeasure μ) (β • h₁) (β • h₂)
+  simpa [vmfResponse, ← smul_sub, norm_smul, Real.norm_eq_abs] using h
 
 /-- Reparameterizing by the field multiplies the natural direction by `β`. -/
 theorem vmfFieldDirectionalPotential_eq_directionalPotential

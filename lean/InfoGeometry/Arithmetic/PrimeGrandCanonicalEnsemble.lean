@@ -1,8 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.GrandCanonical.ResponseMatrix
+import InfoGeometry.GrandCanonical.FenchelSupport
 import InfoGeometry.Arithmetic.PrimeBitWittenIndex
 import InfoGeometry.Meta.Architecture
+import InfoGeometry.Potential.Thermo
 
 /-!
 # InfoGeometry.Arithmetic.PrimeGrandCanonicalEnsemble
@@ -99,6 +106,18 @@ def partition (B : PrimeGrandCanonicalPacket) (β μ : ℝ) : ℝ :=
 @[rep_depth thermo]
 def potential (B : PrimeGrandCanonicalPacket) (β μ : ℝ) : ℝ :=
   InfoGeometry.GrandCanonical.potentialGC (B.params) β μ
+
+/-- The finite prime log-partition has an extended-real Fenchel dual. It
+cannot give the primal potential of a model with a global real dual. -/
+theorem no_total_legendreModel (B : PrimeGrandCanonicalPacket) (μ : ℝ) :
+    ¬ ∃ M : InfoGeometry.LogPotential.LegendreModel,
+      ∀ β, M.massieu β = B.potential β μ := by
+  rintro ⟨M, hM⟩
+  apply InfoGeometry.GrandCanonical.potentialGC_no_total_real_dual B.params μ
+  refine ⟨M.φ, fun β η => ?_⟩
+  change β * η ≤ B.potential β μ + M.φ η
+  rw [← hM β]
+  exact M.fenchel_ineq β η
 
 /-- Gibbs weight of a state. -/
 @[rep_depth thermo]
@@ -207,6 +226,11 @@ theorem potential_deriv_beta_eq_neg_meanShift (B : PrimeGrandCanonicalPacket) (�
     deriv (fun t => B.potential t μ) β = -B.meanShift β μ := by
   simpa [PrimeGrandCanonicalPacket.potential, PrimeGrandCanonicalPacket.meanShift] using
     InfoGeometry.GrandCanonical.potentialGC_deriv_beta_eq_neg_meanShift B.params β μ
+
+theorem hasDerivAt_potential_beta (B : PrimeGrandCanonicalPacket) (β μ : ℝ) :
+    HasDerivAt (fun t => B.potential t μ) (-B.meanShift β μ) β := by
+  simpa [PrimeGrandCanonicalPacket.potential, PrimeGrandCanonicalPacket.meanShift] using
+    InfoGeometry.GrandCanonical.hasDerivAt_potentialGC_beta B.params β μ
 
 theorem potential_deriv_mu_eq_beta_meanNumber (B : PrimeGrandCanonicalPacket) (β μ : ℝ) :
     deriv (fun t => B.potential β t) μ = β * B.meanNumber β μ := by

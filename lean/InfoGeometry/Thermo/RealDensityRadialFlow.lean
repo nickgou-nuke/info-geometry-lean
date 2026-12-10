@@ -241,7 +241,7 @@ theorem purity_eq_uniformDensity_iff (hn : n ≠ 0) (ρ : MatrixSpace n)
 private theorem scalar_radial_purity_lt (c p r : ℝ)
     (hcp : c < p) (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
     c + r ^ 2 * (p - c) < p := by
-  have hr₂ : r ^ 2 < 1 := by nlinarith
+  have hr₂ : r ^ 2 < 1 := by nlinarith [hr₀, hr₁]
   have hmul := mul_lt_mul_of_pos_right hr₂ (sub_pos.mpr hcp)
   linarith
 
@@ -316,6 +316,57 @@ theorem exists_noncommuting_symmetric_orbit :
     have h01 := congrArg (fun A : MatrixSpace 2 => A 0 1) h
     norm_num [K, ρ, Matrix.mul_apply, Fin.sum_univ_two] at h01
   · norm_num [ρ, Matrix.trace, Matrix.diag, Fin.sum_univ_two]
+
+/-- The Frobenius pairing of a symmetric matrix with a skew matrix vanishes.
+This is the exact symmetric/skew obstruction cancellation in the Bures--Otto
+horizontal/vertical splitting. The product `S * Ω` need not be skew; only its
+trace vanishes, by transpose reversal and cyclicity of trace. -/
+theorem symmetric_skew_frobenius_orthogonal (S Ω : MatrixSpace n)
+    (hS : S.transpose = S) (hΩ : Ω.transpose = -Ω) :
+    hilbertSchmidtPairing S Ω = 0 := by
+  unfold hilbertSchmidtPairing
+  rw [hS]
+  have htrace : Matrix.trace (S * Ω) = -Matrix.trace (S * Ω) := by
+    calc Matrix.trace (S * Ω) = Matrix.trace ((S * Ω).transpose) :=
+          (Matrix.trace_transpose (S * Ω)).symm
+      _ = Matrix.trace (Ω.transpose * S.transpose) := by rw [Matrix.transpose_mul]
+      _ = -Matrix.trace (Ω * S) := by rw [hΩ, hS, neg_mul, Matrix.trace_neg]
+      _ = -Matrix.trace (S * Ω) := by rw [Matrix.trace_mul_comm Ω S]
+  linarith
+
+/-- General horizontal/vertical Frobenius orthogonality: for symmetric `S`
+and skew `Ω`, `⟨S A, A Ω⟩_F = tr(Aᵀ S A Ω) = 0`. -/
+theorem symmetric_skew_frobenius_horizontal_vertical (A S Ω : MatrixSpace n)
+    (hS : S.transpose = S) (hΩ : Ω.transpose = -Ω) :
+    hilbertSchmidtPairing (S * A) (A * Ω) = 0 := by
+  unfold hilbertSchmidtPairing
+  let K : MatrixSpace n := A.transpose * S * A
+  have hK : K.transpose = K := by
+    dsimp [K]
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hS]
+    simp only [Matrix.mul_assoc]
+  have htrace : Matrix.trace (K * Ω) = Matrix.trace ((K * Ω).transpose) := by
+    exact (Matrix.trace_transpose (K * Ω)).symm
+  rw [Matrix.transpose_mul, hΩ, hK] at htrace
+  simp only [Matrix.neg_mul, Matrix.trace_neg] at htrace
+  rw [Matrix.trace_mul_comm Ω K] at htrace
+  have hz : Matrix.trace (K * Ω) = 0 := self_eq_neg.mp htrace
+  rw [Matrix.transpose_mul, hS]
+  change (A.transpose * S * (A * Ω)).trace = 0
+  simpa [K, Matrix.mul_assoc] using hz
+
+/-- The Frobenius Killing cancellation for the right orthogonal action:
+`⟨XΩ,Y⟩ + ⟨X,YΩ⟩ = 0` for skew `Ω`. -/
+theorem frobenius_skew_killing_cancel (X Y Ω : MatrixSpace n)
+    (hΩ : Ω.transpose = -Ω) :
+    hilbertSchmidtPairing (X * Ω) Y + hilbertSchmidtPairing X (Y * Ω) = 0 := by
+  unfold hilbertSchmidtPairing
+  rw [Matrix.transpose_mul, hΩ]
+  simp only [Matrix.neg_mul, Matrix.trace_neg]
+  rw [show Ω * X.transpose * Y = Ω * (X.transpose * Y) by rw [Matrix.mul_assoc]]
+  rw [Matrix.trace_mul_comm Ω (X.transpose * Y)]
+  rw [Matrix.mul_assoc]
+  ring
 
 end InfoGeometry.Thermo.RealDensityRadialFlow
 

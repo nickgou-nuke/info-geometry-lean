@@ -310,7 +310,8 @@ theorem neg_ringComm_sq_eq_star_mul {P_L x : A} (hP : star P_L = P_L) (hx : star
   rw [ringComm_skew_adjoint hP hx, neg_mul, sq]
 
 /-- Under any positive linear state `ω` (`∀ a, 0 ≤ ω (star a * a)`), the round-trip throat
-    return expectation `ω(-[P_L, x]^2)` is strictly nonnegative. -/
+    return expectation `ω(-[P_L, x]^2)` is nonnegative. Strict positivity requires additional
+    hypotheses on the state and on the commutator. -/
 theorem neg_ringComm_sq_state_nonneg {R : Type*} [CommRing R] [PartialOrder R] [Algebra R A]
     (ω : A →ₗ[R] R) (hpos : ∀ a : A, 0 ≤ ω (star a * a))
     {P_L x : A} (hP : star P_L = P_L) (hx : star x = x) :
@@ -485,6 +486,99 @@ theorem offThroat_distinct_boost_doublet [Invertible (2 : K)]
 
 /-- Apollonian–Cayley map `C(s) = (s - 1) / s` sending the throat `Re(s) = 1/2` to `S¹`. -/
 def cayleyMap (s : K) [Invertible s] : K := (s - 1) * ⅟s
+
+/-- The fixed points of the Cayley map are exactly the roots of
+`s^2 - s + 1`.  This is an algebraic characterization over any commutative
+ring in which `s` is invertible; it does not assert the existence or location
+of roots in a particular field. -/
+theorem cayleyMap_fixed_iff (s : K) [Invertible s] :
+    cayleyMap s = s ↔ s ^ 2 - s + 1 = 0 := by
+  unfold cayleyMap
+  constructor
+  · intro h
+    have hmul : (s - 1) * ⅟s * s = s * s := congrArg (fun z => z * s) h
+    rw [mul_assoc, invOf_mul_self, mul_one] at hmul
+    have hs : s ^ 2 = s - 1 := by simpa [pow_two] using hmul.symm
+    calc
+      s ^ 2 - s + 1 = (s - 1) - s + 1 := by rw [hs]
+      _ = 0 := by ring
+  · intro h
+    have hs : s * s = s - 1 := by
+      calc
+        s * s = (s * s - s + 1) + s - 1 := by ring
+        _ = 0 + s - 1 := by rw [← pow_two, h]
+        _ = s - 1 := by ring
+    calc
+      (s - 1) * ⅟s = (s * s) * ⅟s := by rw [hs]
+      _ = s * (s * ⅟s) := by rw [mul_assoc]
+      _ = s := by rw [mul_invOf_self, mul_one]
+
+/-- If both `s` and `1 - s` are invertible, then the Cayley image is
+invertible, with the displayed inverse. -/
+@[instance_reducible]
+def invertibleCayleyMap (s : K) [Invertible s] [Invertible (1 - s)] :
+    Invertible (cayleyMap s) where
+  invOf := -(s * ⅟(1 - s))
+  invOf_mul_self := by
+    unfold cayleyMap
+    calc
+      -(s * ⅟(1 - s)) * ((s - 1) * ⅟s) =
+          (1 - s) * ⅟(1 - s) * (s * ⅟s) := by ring
+      _ = 1 := by rw [mul_invOf_self, mul_invOf_self, mul_one]
+  mul_invOf_self := by
+    unfold cayleyMap
+    calc
+      (s - 1) * ⅟s * -(s * ⅟(1 - s)) =
+          (1 - s) * ⅟(1 - s) * (s * ⅟s) := by ring
+      _ = 1 := by rw [mul_invOf_self, mul_invOf_self, mul_one]
+
+/-- The second iterate of the Cayley map is inversion of `1 - s`. -/
+theorem cayleyMap_sq (s : K) [Invertible s] [Invertible (1 - s)] :
+    letI := invertibleCayleyMap s
+    cayleyMap (cayleyMap s) = ⅟(1 - s) := by
+  letI := invertibleCayleyMap s
+  change (cayleyMap s - 1) * (-(s * ⅟(1 - s))) = ⅟(1 - s)
+  unfold cayleyMap
+  have hsub : (s - 1) * ⅟s - 1 = -⅟s := by
+    calc
+      (s - 1) * ⅟s - 1 = s * ⅟s - ⅟s - 1 := by rw [sub_mul, one_mul]
+      _ = 1 - ⅟s - 1 := by rw [mul_invOf_self]
+      _ = -⅟s := by ring
+  rw [hsub]
+  calc
+    (-⅟s) * (-(s * ⅟(1 - s))) = (⅟s * s) * ⅟(1 - s) := by ring
+    _ = ⅟(1 - s) := by rw [invOf_mul_self, one_mul]
+
+/-- The Cayley map sends the inverse of `1 - s` back to `s`. -/
+theorem cayleyMap_inv_one_sub (s : K) [Invertible (1 - s)] :
+    cayleyMap (⅟(1 - s)) = s := by
+  unfold cayleyMap
+  rw [invOf_invOf, sub_mul, one_mul, invOf_mul_self]
+  ring
+
+/-- Applying the Cayley map three times returns the original point under the
+two explicit invertibility hypotheses. -/
+theorem cayleyMap_cube (s : K) [Invertible s] [Invertible (1 - s)] :
+    letI := invertibleCayleyMap s
+    letI : Invertible (cayleyMap (cayleyMap s)) :=
+      (invertibleInvOf : Invertible (⅟(1 - s))).copy
+        (cayleyMap (cayleyMap s)) (cayleyMap_sq s)
+    cayleyMap (cayleyMap (cayleyMap s)) = s := by
+  letI := invertibleCayleyMap s
+  letI : Invertible (cayleyMap (cayleyMap s)) :=
+    (invertibleInvOf : Invertible (⅟(1 - s))).copy
+      (cayleyMap (cayleyMap s)) (cayleyMap_sq s)
+  have h2 : cayleyMap (cayleyMap s) = ⅟(1 - s) := cayleyMap_sq s
+  have hinv : ⅟(cayleyMap (cayleyMap s)) = 1 - s := by
+    change ⅟(⅟(1 - s)) = 1 - s
+    exact invOf_invOf (1 - s)
+  change (cayleyMap (cayleyMap s) - 1) *
+    ⅟(cayleyMap (cayleyMap s)) = s
+  rw [hinv, h2]
+  calc
+    (⅟(1 - s) - 1) * (1 - s) = ⅟(1 - s) * (1 - s) - (1 - s) := by rw [sub_mul, one_mul]
+    _ = 1 - (1 - s) := by rw [invOf_mul_self]
+    _ = s := by ring
 
 /-- Reflection inversion law: `C(1 - s) * C(s) = 1`. -/
 theorem cayleyMap_funcReflect_mul (s : K) [Invertible s] [Invertible (1 - s)] :

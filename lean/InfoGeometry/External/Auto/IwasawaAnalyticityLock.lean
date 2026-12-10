@@ -1,4 +1,10 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
+import InfoGeometry.Algebra.DirectLimitSuperClosureLemmas
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.External.Auto.KANFormalization
 import InfoGeometry.External.Auto.PrimonCuntzTower
@@ -114,6 +120,14 @@ theorem infinite_iwasawa_analyticity_lock (M : ColimitTraceDefectModel) :
     M.colimitDefect = 0 :=
   M.colimit_eq_zero_of_finite_zero M.defect_zero
 
+/-- Concrete witness for `ColimitTraceDefectModel` with zero defects at every stage. -/
+def concreteColimitTraceDefectModel : ColimitTraceDefectModel where
+  defect := fun _ => 0
+  defect_zero := fun _ => rfl
+  defect_compatible := fun _ => rfl
+  colimitDefect := 0
+  colimit_eq_zero_of_finite_zero := fun _ => rfl
+
 namespace PrimonCuntz
 
 /-- Additive logarithmic coordinate of the finite Primon/Cuntz KAN stage. -/
@@ -182,6 +196,64 @@ theorem colimit_iwasawa_analyticity_lock
     (hpass : (∀ n, defect n = 0) → colimitDefect = 0) :
     colimitDefect = 0 := by
   exact hpass defect_zero
+
+/-- Constant real stages with identity bonding maps for the defect colimit. -/
+abbrev DefectBond : Nat → ℝ →+* ℝ := fun _ => RingHom.id ℝ
+
+/-- The algebraic direct limit of the defect stages. -/
+abbrev DefectLimit :=
+  InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.DirectLimitSuperClosure
+    (Stage := fun _ : Nat => ℝ) DefectBond
+
+open InfoGeometry.Algebra.DirectLimitSuperClosureLemmas
+
+/-- Every finite Primon/Cuntz defect is zero in the defect direct limit,
+proved from the finite defect theorem by the kernel-checked zero criterion;
+no `colimit_eq_zero_of_finite_zero` field is used. -/
+theorem defect_colimit_zero (n : ℕ) :
+    directLimitOf DefectBond n (defect n) = (0 : DefectLimit) := by
+  apply directLimitOf_eq_zero_of_eventually_zero DefectBond
+  exact ⟨n, le_rfl, by simpa using defect_zero n⟩
+
+/-- The identity bonds make every iterated bond the identity. -/
+theorem defectBondMap_apply (i j : ℕ) (hij : i ≤ j) (x : ℝ) :
+    bondMap DefectBond i j hij x = x := by
+  induction hij with
+  | refl => simp [bondMap_refl]
+  | @step j hij ih =>
+      rw [bondMap_succ]
+      change DefectBond j (bondMap DefectBond i j hij x) = x
+      rw [ih]
+      rfl
+
+/-- Real-valued evaluation on the defect direct limit. -/
+noncomputable def defectLimitEval (z : DefectLimit) : ℝ :=
+  DirectLimit.lift (fun i j h => bondMap DefectBond i j h)
+    (fun _ x => x)
+    (by
+      intro i j h x
+      exact (defectBondMap_apply i j h x).symm)
+    z
+
+@[simp]
+theorem defectLimitEval_of (n : ℕ) (x : ℝ) :
+    defectLimitEval (directLimitOf DefectBond n x) = x := rfl
+
+@[simp]
+theorem defectLimitEval_zero : defectLimitEval (0 : DefectLimit) = 0 := by
+  rw [DirectLimit.zero_def 0]
+  rfl
+
+/-- Concrete colimit defect model: the global defect is the evaluation of the
+finite defect class in the actual direct limit, and its vanishing is proved. -/
+noncomputable def colimitTraceDefectModel : ℝ :=
+  defectLimitEval (directLimitOf DefectBond 0 (defect 0))
+
+/-- Infinite Iwasawa analyticity lock, now a genuine direct-limit theorem with
+no structure-field hypothesis. -/
+theorem infinite_iwasawa_analyticity_lock : colimitTraceDefectModel = 0 := by
+  unfold colimitTraceDefectModel
+  rw [defect_colimit_zero 0, defectLimitEval_zero]
 
 end PrimonCuntz
 

@@ -280,6 +280,27 @@ def schwingerKeldyshContourPairing {m : ℕ}
     (u v : (Fin m → ℝ) × (Fin m → ℝ)) : ℝ :=
   dotProduct u.1 v.1 - dotProduct u.2 v.2
 
+/-- Exchange the forward and backward entries of the closed-time-path pair. -/
+def schwingerKeldyshSheetSwap {m : ℕ}
+    (u : (Fin m → ℝ) × (Fin m → ℝ)) : (Fin m → ℝ) × (Fin m → ℝ) :=
+  (u.2, u.1)
+
+/-- The forward/backward exchange reverses the sign of the contour-difference
+pairing.  This is an anti-isometry of the stated bilinear form. -/
+theorem schwingerKeldysh_sheetSwap_antiIsometry {m : ℕ}
+    (u v : (Fin m → ℝ) × (Fin m → ℝ)) :
+    schwingerKeldyshContourPairing
+        (schwingerKeldyshSheetSwap u) (schwingerKeldyshSheetSwap v) =
+      -schwingerKeldyshContourPairing u v := by
+  simp only [schwingerKeldyshContourPairing, schwingerKeldyshSheetSwap]
+  ring
+
+/-- The diagonal (equal-sheet) subspace is isotropic for the contour-difference
+pairing. -/
+theorem schwingerKeldysh_diagonal_isotropic {m : ℕ} (f : Fin m → ℝ) :
+    schwingerKeldyshContourPairing (f, f) (f, f) = 0 := by
+  simp [schwingerKeldyshContourPairing]
+
 /-- Doubled off-diagonal Para-Kähler / Krein pairing
 $\eta_{\text{PK}}((x_{\text{cl}}, x_{\text{q}}), (y_{\text{cl}}, y_{\text{q}})) = \langle x_{\text{cl}}, y_{\text{q}} \rangle + \langle x_{\text{q}}, y_{\text{cl}} \rangle$. -/
 def keldyshParaKahlerPairing {m : ℕ}

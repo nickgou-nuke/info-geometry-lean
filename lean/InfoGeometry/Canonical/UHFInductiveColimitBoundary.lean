@@ -1,5 +1,12 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Algebra.DirectLimitSuperClosureLemmas
+set_option autoImplicit false
 
 /-!
 # UHF Inductive Colimit Boundary
@@ -184,6 +191,51 @@ theorem diagonal_uhf_colimit_synthesis :
     cylinder_compatible_succ,
     constantStageObservable_embed,
     cylinder_mem_colimit⟩
+
+/-- Ring-homomorphism form of the diagonal successor embedding. -/
+def diagEmbedSuccRingHom (n : ℕ) : DiagAlg n →+* DiagAlg (n + 1) where
+  toFun := diagEmbedSucc n
+  map_one' := diagEmbedSucc_one n
+  map_mul' := diagEmbedSucc_mul n
+  map_zero' := diagEmbedSucc_zero n
+  map_add' := diagEmbedSucc_add n
+
+/-- The diagonal tower transition map for `m ≤ n`, iterating the successor embedding. -/
+def diagRingMapLE {m n : ℕ} (h : m ≤ n) : DiagAlg m →+* DiagAlg n :=
+  InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap
+    (fun n => diagEmbedSuccRingHom n) m n h
+
+theorem diagRingMapLE_refl (n : ℕ) :
+    diagRingMapLE (Nat.le.refl (n := n)) = RingHom.id _ :=
+  InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap_refl _ n
+
+theorem diagRingMapLE_comp {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
+    diagRingMapLE (hij.trans hjk) = (diagRingMapLE hjk).comp (diagRingMapLE hij) := by
+  refine DFunLike.ext _ _ fun f => ?_
+  rw [RingHom.comp_apply]
+  simp only [diagRingMapLE]
+  exact InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap_apply_trans
+    (fun n => diagEmbedSuccRingHom n) i j k hij hjk f
+
+/-- Cylinder maps are compatible with the full tower transition maps. -/
+theorem cylinder_compatible_le {m n : ℕ} (h : m ≤ n) (f : DiagAlg m) :
+    cylinder n (diagRingMapLE h f) = cylinder m f := by
+  refine Nat.le_induction (m := m)
+    (P := fun k hk => cylinder k (diagRingMapLE hk f) = cylinder m f) ?base ?succ n h
+  case base => simp [diagRingMapLE, InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap_refl,
+    RingHom.id_apply]
+  case succ =>
+    intro k hk ih
+    have hstep : diagRingMapLE (Nat.le.step hk) f
+        = diagEmbedSucc k (diagRingMapLE hk f) := by
+      have hb := InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap_succ
+        (fun n => diagEmbedSuccRingHom n) m k hk
+      simp only [diagRingMapLE] at hb ⊢
+      rw [hb, RingHom.comp_apply]
+      rfl
+    rw [hstep]
+    show cylinder (k + 1) (diagEmbedSucc k (diagRingMapLE hk f)) = cylinder m f
+    exact (cylinder_compatible_succ k (diagRingMapLE hk f)).trans ih
 
 end InfoGeometry.Canonical.UHFInductiveColimitBoundary
 

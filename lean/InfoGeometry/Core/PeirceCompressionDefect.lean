@@ -33,6 +33,18 @@ theorem compression_mul_defect (p x y : A) (hp : p * p = p) :
   rw [hmiddle]
   noncomm_ring
 
+/-- Compression changes a commutator by the two ordered excursions through
+the complementary corner. This identity uses only associativity and
+idempotence; in particular it does not assert that the compressed operators
+still satisfy the ambient commutation relation. -/
+theorem compression_commutator_defect (p x y : A) (hp : p * p = p) :
+    p * (x * y - y * x) * p =
+      (p * x * p) * (p * y * p) - (p * y * p) * (p * x * p) +
+        p * x * (1 - p) * y * p - p * y * (1 - p) * x * p := by
+  rw [← compression_mul_defect p x y hp,
+    ← compression_mul_defect p y x hp]
+  noncomm_ring
+
 /-- The complementary transfer product is the square-compression defect. -/
 theorem compression_square_defect (p x : A) (hp : p * p = p) :
     p * (x * x) * p - (p * x * p) * (p * x * p) =

@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.Cl11CompatibleLocalStateNet
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.Extreme
 
 /-!
 # Conditional expectation and information loss in the real matrix tower
@@ -180,5 +181,66 @@ theorem stageRestrict_not_multiplicative (n : ℕ) :
   rw [stageRestrict_fineCreation_gram, stageRestrict_fineCreation, mul_zero] at he
   have hd := congrArg (fun M : MatStage n => M default default) he
   norm_num at hd
+
+/-- The extension along normalized partial trace is never an extreme state at
+the next stage. Each diagonal block defines a positive unital extension of the
+coarse state, and the normalized partial trace averages the two extensions. -/
+theorem stageRestrict_state_not_extreme (n : ℕ) (ω : MatStage n →ₗ[ℝ] ℝ)
+    (hω : ω 1 = 1) (hpos : ∀ X : MatStage n, X.PosSemidef → 0 ≤ ω X) :
+    ω.comp (stageRestrict n) ∉
+      ({φ : MatStage (n + 1) →ₗ[ℝ] ℝ |
+        φ 1 = 1 ∧ ∀ X, X.PosSemidef → 0 ≤ φ X}).extremePoints ℝ := by
+  let φ (b : Fin 2) : MatStage (n + 1) →ₗ[ℝ] ℝ :=
+    { toFun := fun X => ω (X.submatrix (fun i => (i, b)) (fun i => (i, b)))
+      map_add' := fun X Y => ω.map_add _ _
+      map_smul' := fun c X => ω.map_smul c _ }
+  have hφ (b : Fin 2) : φ b 1 = 1 ∧ ∀ X, X.PosSemidef → 0 ≤ φ b X := by
+    constructor
+    · change ω ((1 : MatStage (n + 1)).submatrix (fun i => (i, b)) (fun i => (i, b))) = 1
+      have he : Function.Injective (fun i : Idx n => (i, b)) :=
+        fun _ _ h => congrArg Prod.fst h
+      have hblock : (1 : MatStage (n + 1)).submatrix (fun i => (i, b))
+          (fun i => (i, b)) = (1 : MatStage n) := Matrix.submatrix_one _ he
+      rw [hblock, hω]
+    · intro X hX
+      exact hpos _ (hX.submatrix (fun i => (i, b)))
+  have hmid : (1 / 2 : ℝ) • φ 0 + (1 / 2 : ℝ) • φ 1 = ω.comp (stageRestrict n) := by
+    apply LinearMap.ext
+    intro X
+    change (1 / 2 : ℝ) • ω (X.submatrix (fun i => (i, 0)) (fun i => (i, 0))) +
+      (1 / 2 : ℝ) • ω (X.submatrix (fun i => (i, 1)) (fun i => (i, 1))) =
+      ω (stageRestrict n X)
+    calc
+      _ = ω ((1 / 2 : ℝ) • X.submatrix (fun i => (i, 0)) (fun i => (i, 0)) +
+          (1 / 2 : ℝ) • X.submatrix (fun i => (i, 1)) (fun i => (i, 1))) := by
+        simp only [map_add, map_smul]
+      _ = _ := by
+        congr 1
+        ext i j
+        change (1 / 2 : ℝ) * X (i, 0) (j, 0) + (1 / 2 : ℝ) * X (i, 1) (j, 1) =
+          (X (i, 0) (j, 0) + X (i, 1) (j, 1)) / 2
+        ring
+  intro h
+  have hs : ω.comp (stageRestrict n) ∈ openSegment ℝ (φ 0) (φ 1) :=
+    ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, hmid⟩
+  have he := (mem_extremePoints.mp h).2 (φ 0) (hφ 0) (φ 1) (hφ 1) hs
+  let P : MatStage (n + 1) := (1 : MatStage n) ⊗ₖ Matrix.diagonal ![1, 0]
+  have h0 : P.submatrix (fun i => (i, (0 : Fin 2))) (fun i => (i, (0 : Fin 2))) =
+      (1 : MatStage n) := by
+    ext i j
+    simp [P, Matrix.submatrix]
+  have h1 : P.submatrix (fun i => (i, (1 : Fin 2))) (fun i => (i, (1 : Fin 2))) =
+      (0 : MatStage n) := by
+    ext i j
+    simp [P, Matrix.submatrix]
+  have hone : φ 0 P = 1 := by
+    change ω (P.submatrix (fun i => (i, (0 : Fin 2))) (fun i => (i, (0 : Fin 2)))) = 1
+    rw [h0, hω]
+  have hzero : φ 1 P = 0 := by
+    change ω (P.submatrix (fun i => (i, (1 : Fin 2))) (fun i => (i, (1 : Fin 2)))) = 0
+    rw [h1, map_zero]
+  have h01 := LinearMap.congr_fun (he.1.trans he.2.symm) P
+  rw [hone, hzero] at h01
+  exact one_ne_zero h01
 
 end InfoGeometry.Canonical.Cl11ConditionalExpectation

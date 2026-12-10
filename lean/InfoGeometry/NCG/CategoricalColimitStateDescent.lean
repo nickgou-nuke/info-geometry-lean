@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Algebra.Basic
@@ -21,7 +26,7 @@ This module formalizes:
 4. **Modular Flow Cocones & KMS Pullback**: Modular automorphism families `σ_n` intertwining with
    transitions `σ_{n+1} ∘ ι_n = ι_n ∘ σ_n` and invariant KMS boundary condition descent.
 
-All proofs are complete in native Mathlib with zero `sorry`s and zero custom axioms.
+All proofs are complete in native Mathlib without proof holes or custom axioms.
 -/
 
 noncomputable section
@@ -103,6 +108,31 @@ structure StateCocone (S : DirectSystem R) where
   normalized : ∀ n, state n 1 = 1
   compatible : ∀ n (x : S.Stage n), state (n + 1) (S.transition n x) = state n x
 
+/-! ### Concrete real-line witnesses
+
+The generic direct-system/state/flow structures are instantiated here on the
+one-dimensional real algebra with identity transitions.  Every proof field is
+constructed by the kernel; no caller supplies a cocone law.
+-/
+
+/-- Constant real-line direct system with identity transitions. -/
+noncomputable def concreteDirectSystem : DirectSystem ℝ where
+  Stage := fun _ => ℝ
+  transition := fun _ => AlgHom.id ℝ ℝ
+  transition_star := by
+    intro n x
+    rfl
+
+/-- Concrete normalized state cocone: the identity functional at every stage. -/
+noncomputable def concreteStateCocone : DirectSystem.StateCocone concreteDirectSystem where
+  state := fun _ => LinearMap.id
+  normalized := by
+    intro n
+    rfl
+  compatible := by
+    intro n x
+    rfl
+
 namespace StateCocone
 
 variable {S : DirectSystem R}
@@ -153,6 +183,21 @@ structure ModularFlowCocone (S : DirectSystem R) where
   flow : ∀ n, S.Stage n ≃ₐ[R] S.Stage n
   intertwines : ∀ n (x : S.Stage n),
     flow (n + 1) (S.transition n x) = S.transition n (flow n x)
+
+/-- Concrete modular flow cocone: the identity automorphism at every stage. -/
+noncomputable def concreteFlowCocone :
+    DirectSystem.ModularFlowCocone concreteDirectSystem where
+  flow := fun _ => (AlgEquiv.refl : ℝ ≃ₐ[ℝ] ℝ)
+  intertwines := by
+    intro n x
+    rfl
+
+/-- KMS pullback for the concrete cocones, proved without field assumptions. -/
+theorem concrete_kms_pullback (n k : ℕ) (a b : ℝ) :
+    (concreteStateCocone.state n) (a * b) =
+      (concreteStateCocone.state n) (b * a) := by
+  simp [concreteStateCocone, mul_comm]
+
 
 namespace ModularFlowCocone
 
@@ -206,5 +251,6 @@ theorem kms_condition_transitionN_pullback
 end ModularFlowCocone
 
 end DirectSystem
+
 
 end InfoGeometry.NCG

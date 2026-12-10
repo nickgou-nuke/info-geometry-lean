@@ -1409,6 +1409,7 @@ import InfoGeometry.Analysis.OperatorDirichletScaling
 import InfoGeometry.Analysis.OperatorDirichletSpectralGap
 import InfoGeometry.Analysis.PairedHeatTrace
 import InfoGeometry.Analysis.ParsevalL2OrthonormalIdentityBridge
+import InfoGeometry.Analysis.PlanarStrainVorticity
 import InfoGeometry.Analysis.PositiveMatrixDikin
 import InfoGeometry.Analysis.PositiveOrthantLogPotentialCalculus
 import InfoGeometry.Analysis.PositiveOrthantSurprisalCalculus
@@ -8789,6 +8790,8 @@ import InfoGeometry.Physics.SplitOctonionFibration
 import InfoGeometry.Physics.SplitOctonionLogitBridge
 import InfoGeometry.Physics.SplitOctonionPoincareCasimirBridge
 import InfoGeometry.Physics.StateFamilyBKMBridge
+import InfoGeometry.Physics.StrainVorticityDimensionGrades
+import InfoGeometry.Physics.StrainVorticityDimensionGradesAudit
 import InfoGeometry.Physics.SuperallowedFermi
 import InfoGeometry.Physics.SupergradedDiracCantorTuringBridge
 import InfoGeometry.Physics.SupergradedDiracColimitTransport

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/-
 InfoGeometry/Geometry/OperatorBregmanDivergence.lean
 
 Bregman divergence on the Drazin regular positive operator cone.
@@ -123,6 +128,38 @@ def operatorBregmanSym
     operatorBregmanDivergence ω gradPhi V U
 
 /-! ## 2a. Elementary Bregman identities -/
+
+/-- Quadratic potential induced by a continuous linear functional on operators. -/
+def quadraticTracePotential
+    (τ : OperatorEnd E →L[ℝ] ℝ) (X : OperatorEnd E) : ℝ :=
+  (1 / 2 : ℝ) * τ (X * X)
+
+/-- The quadratic trace Bregman expression associated to `quadraticTracePotential`.
+The functional need not be positive for this definition or the identity below. -/
+def quadraticTraceBregman
+    (τ : OperatorEnd E →L[ℝ] ℝ) (X Y : OperatorEnd E) : ℝ :=
+  quadraticTracePotential τ X + quadraticTracePotential τ Y - τ (X * Y)
+
+omit [CompleteSpace E] in
+/-- For a cyclic functional, the quadratic trace Bregman expression is half the
+trace of the operator difference square. This is an algebraic identity; it
+does not assert nonnegativity without a positivity property of `τ`. -/
+theorem quadraticTraceBregman_eq_half_trace_diff_sq
+    (τ : OperatorEnd E →L[ℝ] ℝ)
+    (hCyclic : ∀ X Y : OperatorEnd E, τ (X * Y) = τ (Y * X))
+    (X Y : OperatorEnd E) :
+    quadraticTraceBregman τ X Y =
+      (1 / 2 : ℝ) * τ ((X - Y) * (X - Y)) := by
+  unfold quadraticTraceBregman quadraticTracePotential
+  have hSq : (X - Y) * (X - Y) = X * X - X * Y - Y * X + Y * Y := by
+    calc
+      (X - Y) * (X - Y) = (X - Y) * X - (X - Y) * Y := by rw [mul_sub]
+      _ = (X * X - Y * X) - (X * Y - Y * Y) := by rw [sub_mul, sub_mul]
+      _ = X * X - X * Y - Y * X + Y * Y := by abel
+  rw [hSq]
+  simp only [map_sub, map_add]
+  rw [hCyclic Y X]
+  ring
 
 /--
 The Bregman skew changes sign when its arguments are swapped.

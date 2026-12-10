@@ -83,6 +83,39 @@ theorem minus_one_plus_one_mem_zero
     ⁅X, Y⁆ ∈ G.gZero :=
   G.neg_one_pos_one_mem_zero hX hY
 
+/-- The zero-grade obstruction of opposite grade-one elements is exactly the
+conserved Cartan readout.  Noncommuting grade-one charges do not create a new
+grade; they generate the grade-zero symmetry algebra. -/
+theorem opposite_grade_one_commutator_is_zero_grade_symmetry
+    (G : FiveGrading L)
+    {X Y : L}
+    (hX : X ∈ G.gNegOne)
+    (hY : Y ∈ G.gPosOne) :
+    ⁅X, Y⁆ ∈ G.gZero ∧ ∀ Z ∈ G.gZero, ⁅⁅X, Y⁆, Z⁆ ∈ G.gZero := by
+  refine ⟨G.neg_one_pos_one_mem_zero hX hY, ?_⟩
+  intro Z hZ
+  exact G.bracket_zero_zero _ _ (G.neg_one_pos_one_mem_zero hX hY) hZ
+
+/-- The same-side obstruction is the positive grade-two memory: the next grade
+is created by noncommutativity, not by adding a field. -/
+theorem same_grade_one_obstruction_is_plus_two_memory
+    (G : FiveGrading L)
+    {X Y : L}
+    (hX : X ∈ G.gPosOne)
+    (hY : Y ∈ G.gPosOne) :
+    ⁅X, Y⁆ ∈ G.gPosTwo ∧ ⁅⁅X, Y⁆, ⁅X, Y⁆⁆ = 0 := by
+  have h2 := G.pos_one_pos_one_mem_pos_two hX hY
+  exact ⟨h2, G.bracket_pos_two_pos_two_zero _ _ h2 h2⟩
+
+/-- The negative same-side obstruction creates the bottom memory grade `-2`. -/
+theorem same_negative_grade_one_obstruction_is_minus_two_memory
+    (G : FiveGrading L)
+    {X Y : L}
+    (hX : X ∈ G.gNegOne)
+    (hY : Y ∈ G.gNegOne) :
+    ⁅X, Y⁆ ∈ G.gNegTwo :=
+  G.neg_one_neg_one_mem_neg_two hX hY
+
 /-! ## 2. Three-grade defect absorbed by five-grade memory -/
 
 /--
@@ -143,6 +176,14 @@ theorem defect_is_plus_two_memory
     (s : State) :
     A.defectToPlusTwo (D.defect s) ∈ G.gPosTwo :=
   A.defect_mem_plus_two s
+
+/-- Grade-zero symmetry acts on the grade-two obstruction memory without
+changing the grade. -/
+theorem defect_plus_two_zero_grade_action
+    (s : State) {Z : L} (hZ : Z ∈ G.gZero) :
+    ⁅Z, A.defectToPlusTwo (D.defect s)⁆ ∈ G.gPosTwo := by
+  exact G.bracket_zero_pos_two Z (A.defectToPlusTwo (D.defect s)) hZ
+    (A.defect_mem_plus_two s)
 
 end DefectAbsorbedInPlusTwo
 

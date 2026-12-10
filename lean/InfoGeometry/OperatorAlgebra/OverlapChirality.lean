@@ -5,6 +5,10 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Cartan.Involution
+import Mathlib.Algebra.CharP.Invertible
+import Mathlib.Algebra.Module.Submodule.Ker
+import Mathlib.Algebra.Star.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.NoncommRing
 
 /-!

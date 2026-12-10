@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Probability.Moments.Tilted
@@ -307,6 +312,107 @@ theorem covarianceHessian_nonneg (θ v : E) :
   rw [covarianceHessian, ProbabilityTheory.covariance_self
     (continuous_spinObservable v).aemeasurable]
   exact ProbabilityTheory.variance_nonneg _ _
+
+/-- The covariance curvature in a direction is bounded by the squared norm of
+that direction. This follows from the unit-sphere observable bound and the
+variance-below-second-moment inequality. -/
+theorem covarianceHessian_le_norm_sq (θ v : E) :
+    covarianceHessian σ θ v v ≤ ‖v‖ ^ 2 := by
+  rw [covarianceHessian, ProbabilityTheory.covariance_self
+    (continuous_spinObservable v).aemeasurable]
+  have hvariance := ProbabilityTheory.variance_le_expectation_sq
+    (μ := law σ θ) (continuous_spinObservable v).aestronglyMeasurable
+  calc
+    ProbabilityTheory.variance (spinObservable v) (law σ θ)
+        ≤ (law σ θ)[fun s => (spinObservable v s) ^ 2] := hvariance
+    _ ≤ ∫ s, ‖v‖ ^ 2 ∂(law σ θ) := by
+          change (∫ s, (spinObservable v s) ^ 2 ∂(law σ θ)) ≤
+            ∫ s, ‖v‖ ^ 2 ∂(law σ θ)
+          apply integral_mono
+          · exact (spinObservable_memLp_two (law σ θ) v).integrable_sq
+          · exact integrable_const _
+          · intro s
+            have habs := abs_spinObservable_le_norm v s
+            change (spinObservable v s) ^ 2 ≤ ‖v‖ ^ 2
+            calc (spinObservable v s) ^ 2 = |spinObservable v s| ^ 2 := (sq_abs _).symm
+              _ ≤ ‖v‖ ^ 2 := by gcongr
+    _ = ‖v‖ ^ 2 := by simp
+
+/-- Cauchy--Schwarz bound for the spherical covariance form. Positivity and the
+diagonal estimate control its mixed terms by applying them to normalized sums
+and differences. -/
+theorem covarianceHessian_abs_le_norm_mul (θ u v : E) :
+    |covarianceHessian σ θ u v| ≤ ‖u‖ * ‖v‖ := by
+  by_cases hu : u = 0
+  · subst u
+    simp [covarianceHessian]
+  by_cases hv : v = 0
+  · subst v
+    simp [covarianceHessian]
+  let a : ℝ := ‖u‖
+  let b : ℝ := ‖v‖
+  let x : E := a⁻¹ • u
+  let y : E := b⁻¹ • v
+  have ha : 0 < a := by simp [a, norm_pos_iff.mpr hu]
+  have hb : 0 < b := by simp [b, norm_pos_iff.mpr hv]
+  have hx : ‖x‖ = 1 := by
+    dsimp [x]
+    calc
+      ‖a⁻¹ • u‖ = |a⁻¹| * ‖u‖ := by rw [norm_smul, Real.norm_eq_abs]
+      _ = a⁻¹ * a := by rw [abs_of_pos (inv_pos.mpr ha)]
+      _ = 1 := inv_mul_cancel₀ ha.ne'
+  have hy : ‖y‖ = 1 := by
+    dsimp [y]
+    calc
+      ‖b⁻¹ • v‖ = |b⁻¹| * ‖v‖ := by rw [norm_smul, Real.norm_eq_abs]
+      _ = b⁻¹ * b := by rw [abs_of_pos (inv_pos.mpr hb)]
+      _ = 1 := inv_mul_cancel₀ hb.ne'
+  have hxx : covarianceHessian σ θ x x ≤ 1 := by
+    have h := covarianceHessian_le_norm_sq σ θ x
+    simpa [hx] using h
+  have hyy : covarianceHessian σ θ y y ≤ 1 := by
+    have h := covarianceHessian_le_norm_sq σ θ y
+    simpa [hy] using h
+  have hplusExpand :
+      covarianceHessian σ θ (x + y) (x + y) =
+        covarianceHessian σ θ x x + 2 * covarianceHessian σ θ x y +
+          covarianceHessian σ θ y y := by
+    rw [covarianceHessian_add_left, covarianceHessian_add_right,
+      covarianceHessian_add_right, covarianceHessian_symm σ θ y x]
+    ring
+  have hminusExpand :
+      covarianceHessian σ θ (x - y) (x - y) =
+        covarianceHessian σ θ x x - 2 * covarianceHessian σ θ x y +
+          covarianceHessian σ θ y y := by
+    rw [sub_eq_add_neg, ← neg_one_smul ℝ y, covarianceHessian_add_left,
+      covarianceHessian_add_right, covarianceHessian_add_right,
+      covarianceHessian_smul_right σ θ (-1 : ℝ) x y,
+      covarianceHessian_smul_left σ θ (-1 : ℝ) y x,
+      covarianceHessian_smul_left σ θ (-1 : ℝ) y ((-1 : ℝ) • y),
+      covarianceHessian_smul_right σ θ (-1 : ℝ) y y,
+      covarianceHessian_symm σ θ y x]
+    ring
+  have hplus := covarianceHessian_nonneg σ θ (x + y)
+  rw [hplusExpand] at hplus
+  have hminus := covarianceHessian_nonneg σ θ (x - y)
+  rw [hminusExpand] at hminus
+  have hc : |covarianceHessian σ θ x y| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> nlinarith [hplus, hminus, hxx, hyy]
+  have hscale : covarianceHessian σ θ u v =
+      (a * b) * covarianceHessian σ θ x y := by
+    dsimp [x, y]
+    rw [covarianceHessian_smul_left, covarianceHessian_smul_right]
+    field_simp [ha.ne', hb.ne']
+  calc
+    |covarianceHessian σ θ u v| = |(a * b) * covarianceHessian σ θ x y| := by rw [hscale]
+    _ = (a * b) * |covarianceHessian σ θ x y| := by
+          rw [abs_mul, abs_of_pos (mul_pos ha hb)]
+    _ ≤ a * b := by
+          calc
+            (a * b) * |covarianceHessian σ θ x y| ≤ (a * b) * 1 :=
+              mul_le_mul_of_nonneg_left hc (le_of_lt (mul_pos ha hb))
+            _ = a * b := mul_one _
 
 /-- Second directional derivative of the log partition equals the covariance Hessian. -/
 theorem iteratedDeriv_two_directionalPotential_zero_eq_covarianceHessian

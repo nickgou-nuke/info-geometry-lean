@@ -1,4 +1,8 @@
-/- SPDX-License-Identifier: Apache-2.0 -/
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
@@ -34,6 +38,33 @@ structure KANCertificate (R ι : Type*) [Ring R] [Fintype ι]
   a_condition : isWeylDilation (R := R) (ι := ι) a
   n_condition : isParabolicNilpotent (R := R) (ι := ι) n
   factorization : g = k * a * n
+
+/-- Concrete KAN certificate for the zero element: the spin factor is zero,
+the Weyl factor is the identity, and the nilpotent factor is zero. -/
+def concreteKANCertificate (R ι : Type*) [Ring R] [Fintype ι]
+    [DecidableEq ι] : KANCertificate R ι (0 : Carrier R ι) where
+  k := 0
+  a := 1
+  n := 0
+  k_condition := by
+    unfold isSpinAlgebra
+    simp
+  a_condition := by
+    unfold isWeylDilation
+    exact ⟨fun _ => 1, by
+      ext i j
+      by_cases h : i = j
+      · subst j
+        simp [Matrix.diagonal]
+      · simp [Matrix.diagonal, h]⟩
+  n_condition := by
+    unfold isParabolicNilpotent
+    simp
+  factorization := by simp
+
+/-- Closed witness inhabiting `KANCertificate ℝ (Fin 2)`. -/
+def concreteKANCertificateFin2 : KANCertificate ℝ (Fin 2) (0 : Carrier ℝ (Fin 2)) :=
+  concreteKANCertificate ℝ (Fin 2)
 
 theorem factorization_of_certificate {g : Carrier R ι}
     (c : KANCertificate R ι g) :

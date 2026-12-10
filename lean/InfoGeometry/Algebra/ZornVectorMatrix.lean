@@ -1541,6 +1541,115 @@ theorem commutator_jacobi_U_zero_U_one_U_two :
       ZornVec3.dot, ZornVec3.cross, ZornVec3.basis]
     norm_num
 
+/-- The commutator Jacobiator of three arbitrary upper off-diagonal vectors
+is diagonal, with coefficient given by their scalar triple product. Thus this
+sector generates a nonzero diagonal obstruction exactly when the coefficient
+`6 * dot x (cross y z)` is nonzero. -/
+theorem commutator_jacobi_upper_triple_product (x y z : ZornVec3 R) :
+    commutatorJacobiator (offDiagonal x 0) (offDiagonal y 0) (offDiagonal z 0) =
+      diagonal (6 * ZornVec3.dot x (ZornVec3.cross y z))
+        (-6 * ZornVec3.dot x (ZornVec3.cross y z)) := by
+  ext i
+  · simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+      diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+    ring
+  · fin_cases i <;>
+      simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+        diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+  · fin_cases i <;>
+      simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+        diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+  · simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+      diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+    ring
+
+/-- The lower off-diagonal sector has the same diagonal Jacobiator formula,
+with coefficient given by the coordinate scalar triple product. This
+generalizes the existing lower-basis counterexample to arbitrary vectors. -/
+theorem commutator_jacobi_lower_triple_product (x y z : ZornVec3 R) :
+    commutatorJacobiator (offDiagonal 0 x) (offDiagonal 0 y) (offDiagonal 0 z) =
+      diagonal (6 * ZornVec3.dot x (ZornVec3.cross y z))
+        (-6 * ZornVec3.dot x (ZornVec3.cross y z)) := by
+  ext i
+  · simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+      diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+    ring
+  · fin_cases i <;>
+      simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+        diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+  · fin_cases i <;>
+      simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+        diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+  · simp [commutatorJacobiator, commutator, sub, add, neg, mul,
+      diagonal, offDiagonal, ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]
+    ring
+
+/-- The upper-sector triple Jacobiator is nonzero exactly when its scalar
+triple-product coefficient is nonzero. The criterion is valid in every
+commutative coefficient ring, including rings with zero divisors. -/
+theorem commutator_jacobi_upper_triple_product_ne_zero_iff
+    (x y z : ZornVec3 R) :
+    commutatorJacobiator (offDiagonal x 0) (offDiagonal y 0) (offDiagonal z 0) ≠
+      (zero : ZornVectorMatrix R) ↔
+      6 * ZornVec3.dot x (ZornVec3.cross y z) ≠ 0 := by
+  rw [commutator_jacobi_upper_triple_product]
+  constructor
+  · intro h hn
+    apply h
+    ext i
+    · simp [diagonal, zero, hn]
+    · simp [diagonal, zero]
+    · simp [diagonal, zero]
+    · simp [diagonal, zero, hn]
+  · intro h hj
+    have ha := congrArg ZornVectorMatrix.a hj
+    apply h
+    simpa [diagonal] using ha
+
+/-- For an upper-sector triple, the native quadratic norm of the diagonal
+Jacobiator component is the negative square of its scalar triple-product
+coefficient. This records the quadratic-form signature of the obstruction
+without assuming that the coefficient ring is a field. -/
+theorem norm_commutator_jacobi_upper_triple_product (x y z : ZornVec3 R) :
+    norm (commutatorJacobiator (offDiagonal x 0) (offDiagonal y 0)
+      (offDiagonal z 0)) =
+      -((6 * ZornVec3.dot x (ZornVec3.cross y z)) ^ 2) := by
+  rw [commutator_jacobi_upper_triple_product]
+  simp [norm_diagonal]
+  ring
+
+/-- The lower-sector diagonal Jacobiator component has the same exact quadratic
+norm as its upper-sector counterpart. -/
+theorem norm_commutator_jacobi_lower_triple_product (x y z : ZornVec3 R) :
+    norm (commutatorJacobiator (offDiagonal 0 x) (offDiagonal 0 y)
+      (offDiagonal 0 z)) =
+      -((6 * ZornVec3.dot x (ZornVec3.cross y z)) ^ 2) := by
+  rw [commutator_jacobi_lower_triple_product]
+  simp [norm_diagonal]
+  ring
+
+/-- Squaring an upper-sector Jacobiator lands in the scalar subspace, with
+coefficient the square of its scalar triple-product obstruction. -/
+theorem mul_commutator_jacobi_upper_triple_product_self (x y z : ZornVec3 R) :
+    mul (commutatorJacobiator (offDiagonal x 0) (offDiagonal y 0)
+      (offDiagonal z 0))
+      (commutatorJacobiator (offDiagonal x 0) (offDiagonal y 0)
+        (offDiagonal z 0)) =
+      scalar ((6 * ZornVec3.dot x (ZornVec3.cross y z)) ^ 2) := by
+  rw [commutator_jacobi_upper_triple_product, diagonal_mul_diagonal]
+  ext i <;> simp [scalar, diagonal] <;> ring
+
+/-- The same scalar closure holds for the Jacobiator from three lower-sector
+inputs. -/
+theorem mul_commutator_jacobi_lower_triple_product_self (x y z : ZornVec3 R) :
+    mul (commutatorJacobiator (offDiagonal 0 x) (offDiagonal 0 y)
+      (offDiagonal 0 z))
+      (commutatorJacobiator (offDiagonal 0 x) (offDiagonal 0 y)
+        (offDiagonal 0 z)) =
+      scalar ((6 * ZornVec3.dot x (ZornVec3.cross y z)) ^ 2) := by
+  rw [commutator_jacobi_lower_triple_product, diagonal_mul_diagonal]
+  ext i <;> simp [scalar, diagonal] <;> ring
+
 /-- In characteristic not dividing `6`, the concrete commutator Jacobiator is nonzero. -/
 theorem commutator_jacobi_U_zero_U_one_U_two_ne_zero (h6 : (6 : R) ≠ 0) :
     commutatorJacobiator (U 0 : ZornVectorMatrix R) (U 1) (U 2) ≠

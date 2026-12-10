@@ -183,4 +183,151 @@ theorem opposite_degree_product_commute {S X Y : A} {k : ℤ}
   change S * (X * Y) = (X * Y) * S
   simpa only [Int.cast_zero, zero_smul, adOp, sub_eq_zero] using h
 
+/-- A nonzero obstruction can only occupy one of the five tripotent grades. -/
+theorem nonzero_superBracket_fiveGrade_sum {S X Y : A} {i j : ℤ}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S i) (hY : Y ∈ adGrade S j)
+    (hne : superBracket (integerGradeParity i) (integerGradeParity j) X Y ≠ 0) :
+    i + j ∈ Set.range fiveGradeValue := by
+  by_contra hnot
+  have hm := superBracket_mem_adGrade hX hY
+  rw [adGrade_eq_bot_of_not_mem hS hnot, Submodule.mem_bot] at hm
+  exact hne hm
+
+/-- For a tripotent grading the signed obstruction vanishes whenever its
+formal grade is outside `[-2,2]`.  Higher grades are not independently
+introduced: the tripotence obstruction kills them. -/
+theorem superBracket_eq_zero_of_sum_outside {S X Y : A} {i j : ℤ}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S i) (hY : Y ∈ adGrade S j)
+    (hij : i + j < -2 ∨ 2 < i + j) :
+    superBracket (integerGradeParity i) (integerGradeParity j) X Y = 0 := by
+  have hm := superBracket_mem_adGrade hX hY
+  rw [adGrade_eq_bot_of_outside hS hij, Submodule.mem_bot] at hm
+  exact hm
+
+/-- The grade `+2` obstruction against a grade `+1` element is forced to
+vanish: grade `+3` is outside the tripotent support. -/
+theorem grade_two_grade_one_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S 2) (hY : Y ∈ adGrade S 1) :
+    superBracket (integerGradeParity 2) (integerGradeParity 1) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- The dual grade `-2` obstruction against grade `-1` is also zero. -/
+theorem grade_neg_two_grade_neg_one_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S (-2)) (hY : Y ∈ adGrade S (-1)) :
+    superBracket (integerGradeParity (-2)) (integerGradeParity (-1)) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- A nonzero grade `+1`/`+1` obstruction necessarily lands in the existing
+grade `+2`; no new carrier is added. -/
+theorem grade_one_obstruction_mem_two {S X Y : A}
+    (hX : X ∈ adGrade S 1) (hY : Y ∈ adGrade S 1) :
+    superBracket (integerGradeParity 1) (integerGradeParity 1) X Y ∈ adGrade S 2 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- Opposite grade-one obstruction is grade zero: the obstruction itself is
+the conserved symmetry generator. -/
+theorem opposite_grade_one_obstruction_mem_zero {S X Y : A}
+    (hX : X ∈ adGrade S 1) (hY : Y ∈ adGrade S (-1)) :
+    superBracket (integerGradeParity 1) (integerGradeParity (-1)) X Y ∈ adGrade S 0 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- A grade `+2` obstruction against grade `-1` lands back in grade `+1`;
+the obstruction does not create a new label outside the five-grade range. -/
+theorem grade_two_neg_one_obstruction_mem_one {S X Y : A}
+    (hX : X ∈ adGrade S 2) (hY : Y ∈ adGrade S (-1)) :
+    superBracket (integerGradeParity 2) (integerGradeParity (-1)) X Y ∈ adGrade S 1 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- The top-grade obstruction against the bottom grade is grade zero. -/
+theorem grade_two_neg_two_obstruction_mem_zero {S X Y : A}
+    (hX : X ∈ adGrade S 2) (hY : Y ∈ adGrade S (-2)) :
+    superBracket (integerGradeParity 2) (integerGradeParity (-2)) X Y ∈ adGrade S 0 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- The reverse ordered top/bottom pair also lands in grade zero. -/
+theorem grade_neg_two_grade_two_obstruction_mem_zero {S X Y : A}
+    (hX : X ∈ adGrade S (-2)) (hY : Y ∈ adGrade S 2) :
+    superBracket (integerGradeParity (-2)) (integerGradeParity 2) X Y ∈ adGrade S 0 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- A grade `-2` obstruction against grade `+1` lands in grade `-1`. -/
+theorem grade_neg_two_grade_one_obstruction_mem_neg_one {S X Y : A}
+    (hX : X ∈ adGrade S (-2)) (hY : Y ∈ adGrade S 1) :
+    superBracket (integerGradeParity (-2)) (integerGradeParity 1) X Y ∈ adGrade S (-1) := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- Reverse grade-one pair also lands in grade zero. -/
+theorem opposite_grade_one_obstruction_mem_zero_rev {S X Y : A}
+    (hX : X ∈ adGrade S (-1)) (hY : Y ∈ adGrade S 1) :
+    superBracket (integerGradeParity (-1)) (integerGradeParity 1) X Y ∈ adGrade S 0 := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- Two grade `-1` obstructions generate grade `-2`, the negative memory. -/
+theorem grade_neg_one_obstruction_mem_neg_two {S X Y : A}
+    (hX : X ∈ adGrade S (-1)) (hY : Y ∈ adGrade S (-1)) :
+    superBracket (integerGradeParity (-1)) (integerGradeParity (-1)) X Y ∈ adGrade S (-2) := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- The top-grade self obstruction vanishes: grade `+4` is outside the
+tripotent support. -/
+theorem grade_two_grade_two_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S 2) (hY : Y ∈ adGrade S 2) :
+    superBracket (integerGradeParity 2) (integerGradeParity 2) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- The bottom-grade self obstruction vanishes: grade `-4` is outside the
+tripotent support. -/
+theorem grade_neg_two_grade_neg_two_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S (-2)) (hY : Y ∈ adGrade S (-2)) :
+    superBracket (integerGradeParity (-2)) (integerGradeParity (-2)) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- Ordered top-then-odd obstruction vanishes: grade `+3` is outside support. -/
+theorem grade_one_grade_two_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S 1) (hY : Y ∈ adGrade S 2) :
+    superBracket (integerGradeParity 1) (integerGradeParity 2) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- Ordered bottom-then-odd obstruction vanishes: grade `-3` is outside support. -/
+theorem grade_neg_one_grade_neg_two_obstruction_zero {S X Y : A}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S (-1)) (hY : Y ∈ adGrade S (-2)) :
+    superBracket (integerGradeParity (-1)) (integerGradeParity (-2)) X Y = 0 := by
+  exact superBracket_eq_zero_of_sum_outside hS hX hY (by norm_num)
+
+/-- Full closure law for signed obstructions: the formal sum grade either is
+one of the five existing grades, or the obstruction vanishes. -/
+theorem superBracket_mem_or_zero_of_tripotent {S X Y : A} {i j : ℤ}
+    (hS : S * S * S = S) (hX : X ∈ adGrade S i) (hY : Y ∈ adGrade S j) :
+    (i + j ∈ Set.range fiveGradeValue →
+      superBracket (integerGradeParity i) (integerGradeParity j) X Y ∈ adGrade S (i + j)) ∧
+    (i + j ∉ Set.range fiveGradeValue →
+      superBracket (integerGradeParity i) (integerGradeParity j) X Y = 0) := by
+  constructor
+  · intro _
+    exact superBracket_mem_adGrade hX hY
+  · intro hnot
+    have hm := superBracket_mem_adGrade hX hY
+    rw [adGrade_eq_bot_of_not_mem hS hnot, Submodule.mem_bot] at hm
+    exact hm
+
+/-- The homogeneous obstruction carries the same dichotomy on grade elements. -/
+theorem adGradeSuperBracket_mem_or_zero_of_tripotent {S : A} {i j : ℤ}
+    (hS : S * S * S = S) (X : adGrade S i) (Y : adGrade S j) :
+    (i + j ∈ Set.range fiveGradeValue → (adGradeSuperBracket X Y : A) ∈ adGrade S (i + j)) ∧
+    (i + j ∉ Set.range fiveGradeValue → (adGradeSuperBracket X Y : A) = 0) := by
+  simpa [adGradeSuperBracket] using
+    (superBracket_mem_or_zero_of_tripotent hS X.property Y.property)
+
+/-- Grade zero acts on every grade without changing it. -/
+theorem grade_zero_obstruction_preserves_grade {S X Y : A} {k : ℤ}
+    (hX : X ∈ adGrade S 0) (hY : Y ∈ adGrade S k) :
+    superBracket (integerGradeParity 0) (integerGradeParity k) X Y ∈ adGrade S k := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
+/-- The same preservation law with grade zero on the right. -/
+theorem grade_obstruction_with_zero_preserves_grade {S X Y : A} {k : ℤ}
+    (hX : X ∈ adGrade S k) (hY : Y ∈ adGrade S 0) :
+    superBracket (integerGradeParity k) (integerGradeParity 0) X Y ∈ adGrade S k := by
+  simpa using (superBracket_mem_adGrade hX hY)
+
 end InfoGeometry.Core.TripotentAdjoint

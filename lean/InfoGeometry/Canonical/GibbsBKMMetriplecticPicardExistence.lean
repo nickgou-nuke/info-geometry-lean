@@ -518,7 +518,7 @@ theorem exists_gibbsMetriplectic_localFlow_lipschitzOnWith
     (hpl t₀).exists_forall_mem_closedBall_eq_hasDerivWithinAt_lipschitzOnWith
   exact ⟨ε, hε, r, L', hr, Φ, hΦ_sol, hΦ_lip⟩
 
-private theorem ode_unique_on_Icc_of_lipschitzOnWith
+theorem ode_unique_on_Icc_of_lipschitzOnWith
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (v : E → E) {tmin tmax : ℝ} (t₀ : Set.Icc tmin tmax) (U : Set E) {K : ℝ≥0}
     (hv_lip : LipschitzOnWith K v U)

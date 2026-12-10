@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.GroupWithZero.Units.Lemmas
@@ -540,6 +545,33 @@ theorem deriv_log_radon_nikodym
     (h_pos : 0 < rho t) :
     deriv (fun s => Real.log (rho s)) t = rho' / rho t :=
   (hasDerivAt_log_radon_nikodym rho rho' t h_diff h_pos).deriv
+
+/-- If a nonvanishing scalar solution of the linear equation
+`rho'' + P * rho = 0` has first derivative `rho'`, then its logarithmic
+expansion `theta = 2 * rho' / rho` satisfies the scalar Raychaudhuri--Riccati
+equation.  This is a local differential identity; it does not assert that
+`rho` solves any global geometric field equation. -/
+theorem hasDerivAt_raychaudhuri_riccati
+    {rho rho' : ℝ → ℝ} {rho'' P t : ℝ}
+    (h_rho : HasDerivAt rho (rho' t) t)
+    (h_rho' : HasDerivAt rho' rho'' t)
+    (h_nonzero : rho t ≠ 0)
+    (h_linear : rho'' + P * rho t = 0) :
+    let theta : ℝ → ℝ := fun s => 2 * (rho' s / rho s)
+    HasDerivAt theta (-(1 / 2 : ℝ) * (theta t) ^ 2 - 2 * P) t := by
+  intro theta
+  have h_ratio : HasDerivAt (fun s => rho' s / rho s)
+      ((rho'' * rho t - rho' t * rho' t) / (rho t) ^ 2) t :=
+    h_rho'.div h_rho h_nonzero
+  have h_theta : HasDerivAt theta
+      (2 * ((rho'' * rho t - rho' t * rho' t) / (rho t) ^ 2)) t :=
+    h_ratio.const_mul 2
+  have h_second : rho'' = -(P * rho t) := by linarith only [h_linear]
+  convert h_theta using 1
+  dsimp [theta]
+  rw [h_second]
+  field_simp [h_nonzero]
+  ring
 
 /-- Product rule for logarithmic density curves: d/dt [log(ρ₁ · ρ₂)] = ρ₁'/ρ₁ + ρ₂'/ρ₂. -/
 theorem hasDerivAt_log_density_mul

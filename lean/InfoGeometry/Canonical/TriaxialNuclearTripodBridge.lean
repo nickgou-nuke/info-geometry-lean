@@ -3,7 +3,7 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -50,9 +50,9 @@ theorem triaxialCrossRatio_ne_one
     triaxialCrossRatio I₁ I₂ I₃ ≠ 1 := by
   intro h
   unfold triaxialCrossRatio at h
-  have hnum : I₂ - I₁ = I₃ - I₁ := (div_eq_iff h31).1 h
+  have hnum : I₂ - I₁ = I₃ - I₁ := (div_eq_one_iff_eq h31).1 h
   apply h32
-  linear_combination hnum
+  linear_combination -hnum
 
 theorem rays_param_eq_two_lambda_sub_one (I₁ I₂ I₃ : K)
     (h_diff : I₃ - I₁ ≠ 0) (h2 : (2 : K) ≠ 0) :

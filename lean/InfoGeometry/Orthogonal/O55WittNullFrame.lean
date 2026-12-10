@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Orthogonal.O55CoordinateNormalization
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -77,7 +82,7 @@ theorem wittMinusCoefficient_eq_pairing (x : Vector55) (i : Fin 5) :
 structure WittSheetLabel where
   index : Fin 5
   positive : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Inhabited
 
 def WittSheetLabel.vector (q : WittSheetLabel) : Vector55 :=
   if q.positive then wittPlus q.index else wittMinus q.index
@@ -92,19 +97,36 @@ def WittSheetLabel.swap (q : WittSheetLabel) : WittSheetLabel :=
 
 structure FullMultiGrade where
   contact : ℤ
-  parity : ZMod 2
-  parity_eq : parity = (contact : ZMod 2)
   witt : Fin 5
   positiveSheet : Bool
 
+namespace FullMultiGrade
+
+/-- The parity grade is the contact degree reduced modulo two. -/
+def parity (d : FullMultiGrade) : ZMod 2 := (d.contact : ZMod 2)
+
+@[simp] theorem parity_eq_contact (d : FullMultiGrade) :
+    d.parity = (d.contact : ZMod 2) := rfl
+
+end FullMultiGrade
+
+def concreteFullMultiGrade : FullMultiGrade where
+  contact := 0
+  witt := 0
+  positiveSheet := true
+
 def FullMultiGrade.opposite (d : FullMultiGrade) : FullMultiGrade where
   contact := -d.contact
-  parity := d.parity
-  parity_eq := by
-    rw [d.parity_eq]
-    simpa using congrArg Neg.neg d.parity_eq
   witt := d.witt
   positiveSheet := !d.positiveSheet
+
+@[simp] theorem FullMultiGrade.parity_opposite (d : FullMultiGrade) :
+    d.opposite.parity = d.parity := by
+  simp only [FullMultiGrade.opposite, FullMultiGrade.parity, Int.cast_neg]
+  have htwo : (2 : ZMod 2) = 0 := rfl
+  calc
+    -(d.contact : ZMod 2) = (d.contact : ZMod 2) - (2 : ZMod 2) * (d.contact : ZMod 2) := by ring
+    _ = (d.contact : ZMod 2) := by rw [htwo]; ring
 
 @[simp] theorem FullMultiGrade.opposite_opposite (d : FullMultiGrade) :
     d.opposite.opposite = d := by

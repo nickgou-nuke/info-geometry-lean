@@ -134,9 +134,11 @@ establish those hypotheses.
 - The Birkhoff expansion is classical. The antisymmetric Werner–Holevo
   channel in dimension three [fails to be mixed unitary](https://arxiv.org/abs/2003.14405).
   No quantum Birkhoff converse is assumed.
-- The finite positive-temperature results leave the zero-temperature limit,
-  the projective contraction rate for these updates, grammar constraints,
-  majorization, Schur–Horn and a formal complex counterexample open here.
+- [Balanced attention and restricted alignments](theorem-contracts/balanced_attention.md)
+  connects the free-energy gap, diagonal measurement and maximum-entropy
+  selection among tied optimizers. The projective contraction rate for
+  these updates, majorization, Schur–Horn and a formal complex counterexample
+  remain open here.
 
 ## Reproduction
 

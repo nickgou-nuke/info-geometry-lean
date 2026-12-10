@@ -39,10 +39,6 @@ def forward (K : I → J → ℝ) (X : Matrix J J ℝ) : Matrix I I ℝ :=
 def adjoint (K : I → J → ℝ) (Y : Matrix I I ℝ) : Matrix J J ℝ :=
   ∑ j, ∑ i, (krausOp K i j)ᵀ * Y * krausOp K i j
 
-theorem adjoint_eq_forward_transpose (K : I → J → ℝ) (Y : Matrix I I ℝ) :
-    adjoint K Y = forward (fun j i => K i j) Y := by
-  simp only [adjoint, forward, krausOp, Matrix.transpose_single]
-
 /-- The trace pairing holds for arbitrary inputs, including nonsymmetric ones. -/
 theorem trace_adjoint (K : I → J → ℝ) (X : Matrix J J ℝ) (Y : Matrix I I ℝ) :
     Matrix.trace (forward K X * Y) = Matrix.trace (X * adjoint K Y) := by
@@ -75,8 +71,8 @@ theorem forward_eq_diagonal (K : I → J → ℝ) (hK : ∀ i j, 0 ≤ K i j)
 theorem adjoint_eq_diagonal (K : I → J → ℝ) (hK : ∀ i j, 0 ≤ K i j)
     (Y : Matrix I I ℝ) :
     adjoint K Y = Matrix.diagonal (fun j => ∑ i, K i j * Y i i) := by
-  rw [adjoint_eq_forward_transpose]
-  exact forward_eq_diagonal (fun j i => K i j) (fun j i => hK i j) Y
+  simpa only [adjoint, forward, krausOp, Matrix.transpose_single] using
+    forward_eq_diagonal (fun j i => K i j) (fun j i => hK i j) Y
 
 theorem forward_diagonal (K : I → J → ℝ) (hK : ∀ i j, 0 ≤ K i j) (v : J → ℝ) :
     forward K (Matrix.diagonal v) = Matrix.diagonal (fun i => ∑ j, K i j * v j) := by
@@ -99,8 +95,8 @@ theorem krausOp_scaled (K : I → J → ℝ) (u : I → ℝ) (v : J → ℝ)
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   simp only [krausOp, Matrix.single_apply]
   by_cases h : i = a ∧ j = b
-  · rw [if_pos h, if_pos h, ← h.1, ← h.2, Real.sqrt_mul' _ (hv j), Real.sqrt_mul (hu i)]
-  · rw [if_neg h, if_neg h, mul_zero, zero_mul]
+  · rw [ite_eq_left h, ite_eq_left h, ← h.1, ← h.2, Real.sqrt_mul' _ (hv j), Real.sqrt_mul (hu i)]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero, zero_mul]
 
 /-- The forward action gives the row sums of the scaled plan. -/
 theorem row_marginal (K : I → J → ℝ) (hK : ∀ i j, 0 ≤ K i j)

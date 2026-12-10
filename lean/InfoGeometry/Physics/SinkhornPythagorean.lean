@@ -51,6 +51,7 @@ def rowLogGain (s : TransportPlan I J) (a : I → ℝ) (g : J → ℝ) (i : I) :
 def colLogGain (s : TransportPlan I J) (b : J → ℝ) (f : I → ℝ) (j : J) : ℝ :=
   logGain (b j) (fun i => s i j + f i)
 
+omit [Fintype I] in
 theorem rowLogGain_eq_update [Nonempty J] (s : TransportPlan I J)
     (a f : I → ℝ) (g : J → ℝ) (ha : ∀ i, 0 < a i) :
     logPlan s (rowLogGain s a g) g = sinkhornRowUpdate (logPlan s f g) a := by
@@ -60,6 +61,7 @@ theorem rowLogGain_eq_update [Nonempty J] (s : TransportPlan I J)
     add_right_comm (s i j) (logGain (a i) (fun k => s i k + g k)) (g j)]
   exact logGain_replaces_scale (a i) (ha i) (fun k => s i k + g k) (f i) j
 
+omit [Fintype J] in
 theorem colLogGain_eq_update [Nonempty I] (s : TransportPlan I J)
     (b : J → ℝ) (f : I → ℝ) (g : J → ℝ) (hb : ∀ j, 0 < b j) :
     logPlan s f (colLogGain s b f) = sinkhornColUpdate (logPlan s f g) b := by

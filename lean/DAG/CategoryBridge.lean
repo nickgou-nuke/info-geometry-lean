@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Lean
 import DAG.Basic
 import DAG.ExactMorphism
 import Mathlib.CategoryTheory.Category.Basic
+import Mathlib.CategoryTheory.Functor.Basic
+import InfoGeometry.Causal.TopologicalProofDevelopment
 
 /-!
 # Category-Theory Bridge
@@ -271,5 +278,60 @@ def printCompositionalBridgeVerdict (v : CompositionalBridgeVerdict) : IO Unit :
       | none => "no"
     IO.println s!"    {c.srcF} ≫ {c.srcG}: witness={witStr}"
   IO.println s!"  All verified: {v.allOk}"
+
+/-! ### Genuine thin category of declaration type-heads
+
+The ambient quiver above is deliberately only vocabulary.  The construction
+below is different: it pushes a `ProofDAG` forward along any map to type-head
+names, keeps only names that have a representative declaration, and equips them
+with the reflexive-transitive closure of the head-indexed dependency relation.
+The resulting thin category is a real `CategoryTheory.Category`, and the map on
+declarations is a real `Functor` whose morphisms carry dependency-path
+witnesses.  It proves no semantic equivalence between distinct declarations.
+-/
+
+/-- A realisable type head, carrying the proof DAG that defines its order. -/
+def HeadQuotient (_G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) := { n : Name // n ∈ Set.range head }
+
+/-- One declaration dependency projected to type heads. -/
+def headStep (G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) (n m : HeadQuotient G head) : Prop :=
+  ∃ a b, head a = n.1 ∧ head b = m.1 ∧ G.le a b
+
+/-- Reflexive-transitive closure of head-indexed dependency steps. -/
+def headPath (G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) (n m : HeadQuotient G head) : Prop :=
+  Relation.ReflTransGen (headStep G head) n m
+
+/-- Push-forward preorder on realisable type heads. -/
+@[instance_reducible] instance headPreorder (G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) : Preorder (HeadQuotient G head) where
+  le := headPath G head
+  le_refl _ := Relation.ReflTransGen.refl
+  le_trans _ _ _ := Relation.ReflTransGen.trans
+
+/-- A single declaration dependency produces a head path. -/
+theorem headPath_of_dependency
+    (G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) {a b : α} (h : G.le a b) :
+    headPath G head ⟨head a, ⟨a, rfl⟩⟩ ⟨head b, ⟨b, rfl⟩⟩ :=
+  Relation.ReflTransGen.single ⟨a, b, rfl, rfl, h⟩
+
+/-- Real functor from the declaration-poset category to the thin category of
+realisable type heads.  Its morphism image is a dependency-path witness.
+Thinness proves identity and composition laws; no semantic equivalence of
+distinct declarations is claimed. -/
+def headQuotientFunctor (G : InfoGeometry.Causal.ProofDAGRepresentation.ProofDAG α)
+    (head : α → Name) :
+    InfoGeometry.Causal.TopologicalProofDevelopment.AsPoset G ⥤ HeadQuotient G head where
+  obj a := ⟨head a, ⟨a, rfl⟩⟩
+  map {a b} h := homOfLE (headPath_of_dependency G head (leOfHom h))
+  map_id := fun {a} => by
+    apply ULift.ext
+    congr
+  map_comp := fun {a b c} f g => by
+    apply ULift.ext
+    congr
 
 end DAG

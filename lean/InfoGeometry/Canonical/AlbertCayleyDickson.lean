@@ -71,6 +71,9 @@ instance instAddAlbertStep {γ : F} : Add (AlbertStep F A γ) where
 instance instSubAlbertStep {γ : F} : Sub (AlbertStep F A γ) where
   sub x y := ⟨x.p - y.p, x.q - y.q⟩
 
+instance instNegAlbertStep {γ : F} : Neg (AlbertStep F A γ) where
+  neg x := ⟨-x.p, -x.q⟩
+
 @[simp] theorem add_p {γ : F} (x y : AlbertStep F A γ) :
     (x + y).p = x.p + y.p := rfl
 
@@ -82,6 +85,12 @@ instance instSubAlbertStep {γ : F} : Sub (AlbertStep F A γ) where
 
 @[simp] theorem sub_q {γ : F} (x y : AlbertStep F A γ) :
     (x - y).q = x.q - y.q := rfl
+
+@[simp] theorem neg_p {γ : F} (x : AlbertStep F A γ) :
+    (-x).p = -x.p := rfl
+
+@[simp] theorem neg_q {γ : F} (x : AlbertStep F A γ) :
+    (-x).q = -x.q := rfl
 
 @[simp] theorem zero_p {γ : F} :
     (0 : AlbertStep F A γ).p = 0 := rfl
@@ -107,6 +116,39 @@ def conj {γ : F} (x : AlbertStep F A γ) : AlbertStep F A γ :=
 def mul {γ : F} (x y : AlbertStep F A γ) : AlbertStep F A γ :=
   ⟨x.p * y.p + (γ • (star y.q * x.q)),
    y.q * x.p + x.q * star y.p⟩
+
+/-- Operator-metric Cayley--Dickson product on the existing pair carrier.
+The metric is inserted between the reversed lateral factors, so no centrality
+assumption on `Ω` is needed for the definition:
+`(p,q) ⋆Ω (r,s) = (p*r + s* * Ω * q, s*p + q*r*)`. -/
+def mulKrein {γ : F} (Ω : A) (x y : AlbertStep F A γ) : AlbertStep F A γ :=
+  ⟨x.p * y.p + star y.q * Ω * x.q,
+   y.q * x.p + x.q * star y.p⟩
+
+@[simp] theorem mulKrein_p {γ : F} (Ω : A) (x y : AlbertStep F A γ) :
+    (mulKrein Ω x y).p = x.p * y.p + star y.q * Ω * x.q := rfl
+
+@[simp] theorem mulKrein_q {γ : F} (Ω : A) (x y : AlbertStep F A γ) :
+    (mulKrein Ω x y).q = y.q * x.p + x.q * star y.p := rfl
+
+@[simp] theorem mulKrein_one_left {γ : F} (Ω : A) (x : AlbertStep F A γ) :
+    mulKrein Ω 1 x = x := by
+  ext <;> simp [mulKrein]
+
+@[simp] theorem mulKrein_one_right {γ : F} (Ω : A) (x : AlbertStep F A γ) :
+    mulKrein Ω x 1 = x := by
+  ext <;> simp [mulKrein]
+
+/-- The base-axis associator defect is the commutator of `p` and its involute,
+independent of the operator metric. This is the obstruction to an associative
+multiplicative representation when the displayed defect is nonzero. -/
+theorem mulKrein_assoc_conj_embed_q {γ : F} (Ω p : A)
+    (y : AlbertStep F A γ) :
+    (mulKrein Ω (mulKrein Ω ⟨star p, 0⟩ ⟨p, 0⟩) y).q -
+      (mulKrein Ω ⟨star p, 0⟩ (mulKrein Ω ⟨p, 0⟩ y)).q =
+        y.q * (star p * p - p * star p) := by
+  simp [mulKrein]
+  noncomm_ring
 
 /-- The Albert norm readout. -/
 def norm {γ : F} (x : AlbertStep F A γ) : A :=
@@ -261,6 +303,166 @@ theorem lateralPart_associator_in_lateral
   ext
   · simp [lateralPart, mul]
   · simp [lateralPart, mul]
+
+/-! ## Star-preserving algebra equivariance lift to `AlbertStep`
+
+Given a star-preserving `F`-algebra equivalence `φ : A ≃⋆ₐ[F] B`, the
+componentwise map `(p, q) ↦ (φ p, φ q)` lifts to `AlbertStep F A γ → AlbertStep F B γ`
+for every scalar parameter `γ : F`.  The lift commutes with the Albert product
+`mul`, the involution `conj`, and the additive structure, because `φ` preserves
+multiplication, addition, `F`-scalar multiplication, and `star`. -/
+
+variable {B : Type*} [Ring B] [Algebra F B] [StarRing B]
+
+/-- Componentwise lift of a star algebra equivalence to the AlbertStep carrier. -/
+def map (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) : AlbertStep F B γ :=
+  ⟨φ x.p, φ x.q⟩
+
+@[simp] theorem map_p (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    (map φ x).p = φ x.p := rfl
+
+@[simp] theorem map_q (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    (map φ x).q = φ x.q := rfl
+
+theorem map_zero (φ : A ≃⋆ₐ[F] B) {γ : F} :
+    map φ (0 : AlbertStep F A γ) = 0 := by
+  ext <;> simp [map]
+
+theorem map_one (φ : A ≃⋆ₐ[F] B) {γ : F} :
+    map φ (1 : AlbertStep F A γ) = 1 := by
+  ext <;> simp [map]
+
+theorem map_add (φ : A ≃⋆ₐ[F] B) {γ : F} (x y : AlbertStep F A γ) :
+    map φ (x + y) = map φ x + map φ y := by
+  ext <;> simp [map, map_add]
+
+theorem map_sub (φ : A ≃⋆ₐ[F] B) {γ : F} (x y : AlbertStep F A γ) :
+    map φ (x - y) = map φ x - map φ y := by
+  ext <;> simp [map, map_sub]
+
+theorem map_neg (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    map φ (-x) = -map φ x := by
+  ext <;> simp [map]
+
+/-- The lifted map commutes with the Albert involution `conj (p, q) = (p*, -q)`. -/
+theorem map_conj (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    map φ (conj x) = conj (map φ x) := by
+  ext <;> simp [map, conj, map_star]
+
+/-- The lifted map preserves the Albert product `mul`.  The scalar parameter `γ`
+is fixed because `φ` is an `F`-algebra map, hence commutes with `γ • ·`. -/
+theorem map_mul (φ : A ≃⋆ₐ[F] B) {γ : F} (x y : AlbertStep F A γ) :
+    map φ (mul x y) = mul (map φ x) (map φ y) := by
+  ext
+  · change φ (x.p * y.p + γ • (star y.q * x.q)) =
+      φ x.p * φ y.p + γ • (star (φ y.q) * φ x.q)
+    calc
+      φ (x.p * y.p + γ • (star y.q * x.q)) =
+          φ (x.p * y.p) + φ (γ • (star y.q * x.q)) := φ.toRingEquiv.map_add _ _
+      _ = φ x.p * φ y.p + γ • (star (φ y.q) * φ x.q) := by
+        have hmul₁ := φ.map_mul' x.p y.p
+        have hmul₂ := φ.map_mul' (star y.q) x.q
+        have hsmul := φ.map_smul' γ (star y.q * x.q)
+        change φ.toFun (x.p * y.p) + φ.toFun (γ • (star y.q * x.q)) =
+          φ.toFun x.p * φ.toFun y.p + γ • (star (φ.toFun y.q) * φ.toFun x.q)
+        rw [hmul₁, hsmul, hmul₂, φ.map_star']
+  · change φ (y.q * x.p + x.q * star y.p) =
+      φ y.q * φ x.p + φ x.q * star (φ y.p)
+    calc
+      φ (y.q * x.p + x.q * star y.p) =
+          φ (y.q * x.p) + φ (x.q * star y.p) := φ.toRingEquiv.map_add _ _
+      _ = φ y.q * φ x.p + φ x.q * star (φ y.p) := by
+        have hmul₁ := φ.map_mul' y.q x.p
+        have hmul₂ := φ.map_mul' x.q (star y.p)
+        change φ.toFun (y.q * x.p) + φ.toFun (x.q * star y.p) =
+          φ.toFun y.q * φ.toFun x.p + φ.toFun x.q * star (φ.toFun y.p)
+        rw [hmul₁, hmul₂, φ.map_star']
+
+/-- The componentwise star-algebra equivalence lifts to an equivalence of Albert carriers.
+The multiplication and conjugation compatibility are recorded separately by `map_mul` and
+`map_conj`, since `AlbertStep` is not given a ring instance in general. -/
+def mapEquiv (φ : A ≃⋆ₐ[F] B) {γ : F} :
+    AlbertStep F A γ ≃ AlbertStep F B γ where
+  toFun := map φ
+  invFun := map φ.symm
+  left_inv x := by
+    ext <;> simp [map]
+  right_inv x := by
+    ext <;> simp [map]
+
+@[simp] theorem mapEquiv_apply (φ : A ≃⋆ₐ[F] B) {γ : F}
+    (x : AlbertStep F A γ) : mapEquiv φ x = map φ x := rfl
+
+theorem mapEquiv_mul (φ : A ≃⋆ₐ[F] B) {γ : F} (x y : AlbertStep F A γ) :
+    mapEquiv φ (mul x y) = mul (mapEquiv φ x) (mapEquiv φ y) :=
+  map_mul φ x y
+
+theorem mapEquiv_conj (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    mapEquiv φ (conj x) = conj (mapEquiv φ x) :=
+  map_conj φ x
+
+/-- The operator-metric product transports along a star algebra equivalence when
+the metric is transported with it. -/
+theorem mapEquiv_mulKrein (φ : A ≃⋆ₐ[F] B) {γ : F}
+    (ΩA : A) (ΩB : B) (hΩ : φ ΩA = ΩB)
+    (x y : AlbertStep F A γ) :
+    mapEquiv φ (mulKrein ΩA x y) =
+      mulKrein ΩB (mapEquiv φ x) (mapEquiv φ y) := by
+  ext
+  · change φ (x.p * y.p + star y.q * ΩA * x.q) =
+      φ x.p * φ y.p + star (φ y.q) * ΩB * φ x.q
+    calc
+      φ (x.p * y.p + star y.q * ΩA * x.q) =
+          φ (x.p * y.p) + φ (star y.q * ΩA * x.q) := φ.toRingEquiv.map_add _ _
+      _ = φ x.p * φ y.p + star (φ y.q) * ΩB * φ x.q := by
+        have hmul₁ := φ.map_mul' x.p y.p
+        have hmul₂ := φ.map_mul' (star y.q) ΩA
+        have hmul₃ := φ.map_mul' (star y.q * ΩA) x.q
+        change φ.toFun (x.p * y.p) + φ.toFun (star y.q * ΩA * x.q) =
+          φ.toFun x.p * φ.toFun y.p + star (φ.toFun y.q) * ΩB * φ.toFun x.q
+        have hΩ' : φ.toFun ΩA = ΩB := hΩ
+        rw [hmul₁, hmul₃, hmul₂, φ.map_star', hΩ']
+  · change φ (y.q * x.p + x.q * star y.p) =
+      φ y.q * φ x.p + φ x.q * star (φ y.p)
+    calc
+      φ (y.q * x.p + x.q * star y.p) =
+          φ (y.q * x.p) + φ (x.q * star y.p) := φ.toRingEquiv.map_add _ _
+      _ = φ y.q * φ x.p + φ x.q * star (φ y.p) := by
+        have hmul₁ := φ.map_mul' y.q x.p
+        have hmul₂ := φ.map_mul' x.q (star y.p)
+        change φ.toFun (y.q * x.p) + φ.toFun (x.q * star y.p) =
+          φ.toFun y.q * φ.toFun x.p + φ.toFun x.q * star (φ.toFun y.p)
+        rw [hmul₁, hmul₂, φ.map_star']
+
+/-- The lifted map preserves the Albert norm readout
+`norm (p, q) = p * p* - γ • (q * q*)`. -/
+theorem map_norm (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    φ (norm x) = norm (map φ x) := by
+  change φ (x.p * star x.p - γ • (x.q * star x.q)) =
+    φ x.p * star (φ x.p) - γ • (φ x.q * star (φ x.q))
+  calc
+    φ (x.p * star x.p - γ • (x.q * star x.q)) =
+        φ (x.p * star x.p) - φ (γ • (x.q * star x.q)) := φ.toRingEquiv.map_sub _ _
+    _ = φ x.p * star (φ x.p) - γ • (φ x.q * star (φ x.q)) := by
+      have hmul₁ := φ.map_mul' x.p (star x.p)
+      have hmul₂ := φ.map_mul' x.q (star x.q)
+      have hsmul := φ.map_smul' γ (x.q * star x.q)
+      change φ.toFun (x.p * star x.p) - φ.toFun (γ • (x.q * star x.q)) =
+        φ.toFun x.p * star (φ.toFun x.p) - γ • (φ.toFun x.q * star (φ.toFun x.q))
+      rw [hmul₁, φ.map_star', hsmul, hmul₂, φ.map_star']
+
+/-- The lifted map commutes with the base/lateral projections. -/
+theorem map_basePart (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    map φ (basePart x) = basePart (map φ x) := by
+  ext <;> simp [map, basePart]
+
+theorem map_lateralPart (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    map φ (lateralPart x) = lateralPart (map φ x) := by
+  ext <;> simp [map, lateralPart]
+
+theorem map_doublingGamma (φ : A ≃⋆ₐ[F] B) {γ : F} (x : AlbertStep F A γ) :
+    map φ (doublingGamma x) = doublingGamma (map φ x) := by
+  ext <;> simp [map, doublingGamma]
 
 /-- The canonical split-complex-like element `(1, 1)` in the `γ = 1` step. -/
 def splitPlus : AlbertStep F A (1 : F) :=
@@ -7982,6 +8184,130 @@ instance instNegOpCayleyDickson : Neg (OpCayleyDickson A) := ⟨fun z => ⟨-z.x
 
 /-- The Nambu–Gorkov Cayley–Dickson doubling unit $\mathbf{E} = (0, 1) \in \mathrm{OpCayleyDickson}\;A$. -/
 @[simp] def cdGenE : OpCayleyDickson A := ⟨0, 1⟩
+
+/-! ## Star-preserving algebra equivariance lift to `OpCayleyDickson`
+
+Given a star-preserving `F`-algebra equivalence `φ : A ≃⋆ₐ[F] B` and twists
+`ΩA : A`, `ΩB : B` with `φ ΩA = ΩB`, the componentwise map `(x, y) ↦ (φ x, φ y)`
+lifts to `OpCayleyDickson A → OpCayleyDickson B`.  The lift commutes with
+`cdMul`, `cdConj`, and the additive structure. -/
+
+variable {F : Type*} [CommRing F] {A B : Type*} [Ring A] [Algebra F A] [StarRing A]
+  [Ring B] [Algebra F B] [StarRing B]
+
+/-- Componentwise lift of a star algebra equivalence to the operator Cayley–Dickson carrier. -/
+def opMap (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) : OpCayleyDickson B :=
+  ⟨φ z.x, φ z.y⟩
+
+@[simp] theorem opMap_x (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    (opMap φ z).x = φ z.x := rfl
+
+@[simp] theorem opMap_y (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    (opMap φ z).y = φ z.y := rfl
+
+theorem opMap_zero (φ : A ≃⋆ₐ[F] B) :
+    opMap φ (0 : OpCayleyDickson A) = 0 := by
+  ext <;> simp [opMap]
+
+theorem opMap_one (φ : A ≃⋆ₐ[F] B) :
+    opMap φ (1 : OpCayleyDickson A) = 1 := by
+  ext <;> simp [opMap]
+
+theorem opMap_add (φ : A ≃⋆ₐ[F] B) (z w : OpCayleyDickson A) :
+    opMap φ (z + w) = opMap φ z + opMap φ w := by
+  ext <;> simp [opMap, map_add]
+
+theorem opMap_sub (φ : A ≃⋆ₐ[F] B) (z w : OpCayleyDickson A) :
+    opMap φ (z - w) = opMap φ z - opMap φ w := by
+  ext
+  · change φ (z.x - w.x) = φ z.x - φ w.x
+    exact φ.toRingEquiv.map_sub _ _
+  · change φ (z.y - w.y) = φ z.y - φ w.y
+    exact φ.toRingEquiv.map_sub _ _
+
+theorem opMap_neg (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    opMap φ (-z) = -opMap φ z := by
+  ext
+  · change φ (-z.x) = -φ z.x
+    exact φ.toRingEquiv.map_neg _
+  · change φ (-z.y) = -φ z.y
+    exact φ.toRingEquiv.map_neg _
+
+/-- The lifted map commutes with the Nambu–Gorkov conjugation `cdConj (x, y) = (x*, -y)`. -/
+theorem opMap_cdConj (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    opMap φ (cdConj z) = cdConj (opMap φ z) := by
+  ext <;> simp [opMap, cdConj, map_star]
+
+/-- The lifted map preserves the operator-twisted product `cdMul Ω` whenever
+`φ` carries the twist `ΩA` to `ΩB`. -/
+theorem opMap_cdMul (φ : A ≃⋆ₐ[F] B) (ΩA : A) (ΩB : B) (hΩ : φ ΩA = ΩB)
+    (z w : OpCayleyDickson A) :
+    opMap φ (cdMul ΩA z w) = cdMul ΩB (opMap φ z) (opMap φ w) := by
+  ext
+  · change φ (z.x * w.x + ΩA * (w.y * star z.y)) =
+      φ z.x * φ w.x + ΩB * (φ w.y * star (φ z.y))
+    calc
+      φ (z.x * w.x + ΩA * (w.y * star z.y)) =
+          φ (z.x * w.x) + φ (ΩA * (w.y * star z.y)) := φ.toRingEquiv.map_add _ _
+      _ = φ z.x * φ w.x + ΩB * (φ w.y * star (φ z.y)) := by
+        have hmul₁ := φ.map_mul' z.x w.x
+        have hmul₂ := φ.map_mul' ΩA (w.y * star z.y)
+        have hmul₃ := φ.map_mul' w.y (star z.y)
+        change φ.toFun (z.x * w.x) + φ.toFun (ΩA * (w.y * star z.y)) =
+          φ.toFun z.x * φ.toFun w.x + ΩB * (φ.toFun w.y * star (φ.toFun z.y))
+        have hΩ' : φ.toFun ΩA = ΩB := hΩ
+        rw [hmul₁, hmul₂, hmul₃, φ.map_star', hΩ']
+  · change φ (star z.x * w.y + w.x * z.y) =
+      star (φ z.x) * φ w.y + φ w.x * φ z.y
+    calc
+      φ (star z.x * w.y + w.x * z.y) =
+          φ (star z.x * w.y) + φ (w.x * z.y) := φ.toRingEquiv.map_add _ _
+      _ = star (φ z.x) * φ w.y + φ w.x * φ z.y := by
+        have hmul₁ := φ.map_mul' (star z.x) w.y
+        have hmul₂ := φ.map_mul' w.x z.y
+        change φ.toFun (star z.x * w.y) + φ.toFun (w.x * z.y) =
+          star (φ.toFun z.x) * φ.toFun w.y + φ.toFun w.x * φ.toFun z.y
+        rw [hmul₁, φ.map_star', hmul₂]
+
+/-- The componentwise star-algebra equivalence lifts to an equivalence of operator
+Cayley--Dickson carriers. `opMap_cdMul` gives product transport when the twist is carried
+from `ΩA` to `ΩB`. -/
+def opMapEquiv (φ : A ≃⋆ₐ[F] B) : OpCayleyDickson A ≃ OpCayleyDickson B where
+  toFun := opMap φ
+  invFun := opMap φ.symm
+  left_inv z := by
+    ext <;> simp [opMap]
+  right_inv z := by
+    ext <;> simp [opMap]
+
+@[simp] theorem opMapEquiv_apply (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    opMapEquiv φ z = opMap φ z := rfl
+
+theorem opMapEquiv_cdMul (φ : A ≃⋆ₐ[F] B) (ΩA : A) (ΩB : B)
+    (hΩ : φ ΩA = ΩB) (z w : OpCayleyDickson A) :
+    opMapEquiv φ (cdMul ΩA z w) =
+      cdMul ΩB (opMapEquiv φ z) (opMapEquiv φ w) :=
+  opMap_cdMul φ ΩA ΩB hΩ z w
+
+theorem opMapEquiv_cdMul_of_twist_fixed (φ : A ≃⋆ₐ[F] A) (Ω : A)
+    (hΩ : φ Ω = Ω) (z w : OpCayleyDickson A) :
+    opMapEquiv φ (cdMul Ω z w) =
+      cdMul Ω (opMapEquiv φ z) (opMapEquiv φ w) := by
+  exact opMapEquiv_cdMul φ Ω Ω hΩ z w
+
+theorem opMapEquiv_cdConj (φ : A ≃⋆ₐ[F] B) (z : OpCayleyDickson A) :
+    opMapEquiv φ (cdConj z) = cdConj (opMapEquiv φ z) :=
+  opMap_cdConj φ z
+
+/-- The lifted map preserves the particle-channel embedding `ι(x) = (x, 0)`. -/
+theorem opMap_cdEmbed (φ : A ≃⋆ₐ[F] B) (x : A) :
+    opMap φ (cdEmbed x) = cdEmbed (φ x) := by
+  ext <;> simp [opMap, cdEmbed]
+
+/-- The lifted map preserves the doubling generator `E = (0, 1)`. -/
+theorem opMap_cdGenE (φ : A ≃⋆ₐ[F] B) :
+    opMap φ (cdGenE : OpCayleyDickson A) = cdGenE := by
+  ext <;> simp [opMap, cdGenE]
 
 /-- **Theorem 116 (Archetypes XCVI & XCVII — Operator-Twisted Nambu–Gorkov Cayley–Dickson Laws, Norm Cancellation, & Particle-Hole Flip)**:
     Over *any* noncommutative $*$-ring $A$ (`[Ring A] [StarRing A]`) and for *any* operator twist $\Omega \in A$ and $x, y \in A$:

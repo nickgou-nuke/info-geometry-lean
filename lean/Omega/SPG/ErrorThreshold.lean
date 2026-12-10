@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Tactic
+import Omega.SPG.DyadicOuterApproxStokesGainMinkowskiReadout
 
 set_option autoImplicit false
 
@@ -458,3 +459,16 @@ theorem paper_kappa_extended_values_package :
   · exact kappa_kappaInv (by norm_num : (1 : ℝ) < 9)
 
 end Omega.SPG
+
+/-
+The cited paper item is a conjecture, not an available theorem.  The Lean
+owner exposed here is therefore the proved finite dyadic Stokes precursor;
+the conjectural automorphic continuation is not silently promoted.
+-/
+/-- Imported finite Stokes-gain owner corresponding to the conjectural source interface. -/
+abbrev stokesFluxCurrentAutomorphicSpectralModularity :=
+  Omega.SPG.paper_spg_dyadic_outer_approx_stokes_gain_minkowski_readout
+
+/-- Second legacy spelling of the same imported finite owner. -/
+abbrev stokesFluxCurrentAutomorphicSpectralModularity' :=
+  Omega.SPG.paper_spg_dyadic_outer_approx_stokes_gain_minkowski_readout

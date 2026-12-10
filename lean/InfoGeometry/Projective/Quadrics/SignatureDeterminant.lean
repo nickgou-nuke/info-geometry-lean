@@ -156,7 +156,7 @@ theorem ellipsoid_not_congruent_to_hyperboloid :
   rintro ⟨P, hP⟩
   have hdet := congrArg Matrix.det hP
   rw [det_congruenceTransform, det_ellipsoidQuadric, det_hyperboloidQuadric] at hdet
-  have hneg : P.det * P.det * (-1) ≤ 0 := by
+  have hneg : P.det ^ 2 * (-1) ≤ 0 := by
     nlinarith [sq_nonneg P.det]
   exact absurd hdet (ne_of_lt (lt_of_le_of_lt hneg zero_lt_one))
 

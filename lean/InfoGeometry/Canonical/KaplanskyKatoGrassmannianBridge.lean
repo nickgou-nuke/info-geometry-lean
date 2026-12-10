@@ -1211,6 +1211,19 @@ theorem frobenius_norm_sq_oblique_fiber_counterexample :
     norm_num
   exact ⟨hP, hP0, hu, hsq, hne⟩
 
+/-- Non-commutativity witness in `M₂(ℤ)` (`E₀₀ * E₀₁ ≠ E₀₁ * E₀₀`). -/
+theorem matrix_fin2_int_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A :=
+  ⟨!![1, 0; 0, 0], !![0, 1; 0, 0], by decide⟩
+
+/-- Non-commutativity witness in `M₂(ℝ)` (`E₀₀ * E₀₁ ≠ E₀₁ * E₀₀`). -/
+theorem matrix_fin2_real_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A := by
+  refine ⟨!![(1 : ℝ), 0; 0, 0], !![(0 : ℝ), 1; 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+
 end SharpnessAndCounterexamples
 
 end InfoGeometry.Canonical.KaplanskyKatoGrassmannianBridge

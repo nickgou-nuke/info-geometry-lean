@@ -157,7 +157,8 @@ theorem sseLoopAmplitude_diagConj {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [diagConj_listProd hu, diagConj, Matrix.diagonal_conjTranspose,
       Matrix.mul_assoc, Matrix.diagonal_mul, Matrix.mul_diagonal]
   calc
-    u i * (word.prod i i * star (u i)) = (u i * star (u i)) * word.prod i i := by ring
+    u i * (word.prod i i * star (u i)) = (u i * star (u i)) * word.prod i i := by
+      rw [← mul_assoc, mul_right_comm (u i) (word.prod i i) (star (u i))]
     _ = word.prod i i := by rw [(hu i).mul_star, one_mul]
 
 /-- Basis permutation conjugation `(Pσ A Pσᵀ) i j = A (σ i) (σ j)` (Appendix B). -/

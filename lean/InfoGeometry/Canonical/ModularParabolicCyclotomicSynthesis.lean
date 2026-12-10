@@ -1097,6 +1097,16 @@ theorem modular_parabolic_mat3Z_executable_certified_compilation :
     ModularParabolicNambuArchetype.canonicalPending_nodup
     ModularParabolicNambuArchetype.canonicalPending_univ
 
+/-- Explicit `M₂(ℤ)` non-commutativity witness reusing `mat2Z_parabolic_shears_noncommuting_witness`. -/
+theorem mat2Z_noncommute :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℤ, A * B ≠ B * A :=
+  ⟨1 + matD2, 1 - matB2, mat2Z_parabolic_shears_noncommuting_witness.1⟩
+
+/-- Explicit `M₃(ℤ)` non-commutativity witness for rank-3 parabolic shears. -/
+theorem mat3Z_noncommute :
+    ∃ A B : Matrix (Fin 3) (Fin 3) ℤ, A * B ≠ B * A :=
+  ⟨1 + matD3, 1 - matB3, by decide⟩
+
 end MetaEpistemicCompilerCertification
 
 end InfoGeometry.Canonical.ModularParabolicCyclotomicSynthesis

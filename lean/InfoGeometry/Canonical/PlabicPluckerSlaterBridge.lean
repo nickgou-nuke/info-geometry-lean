@@ -157,8 +157,10 @@ theorem slaterState2_eq_sum_minor2 (C : Matrix (Fin 2) (Fin n) R) :
   intro p _
   rw [orbitalVec_anticomm p.1 p.2, smul_neg, ← neg_smul, ← add_smul]
   congr 1
-  dsimp [minor2]
-  ring
+  have hminor : C 0 p.1 * C 1 p.2 + -(C 0 p.2 * C 1 p.1) = minor2 C p.1 p.2 := by
+    dsimp [minor2]
+    ring
+  exact hminor
 
 /-- Left `2 × 2` basis change scales every `2 × 2` Plücker minor by `G.det`. -/
 theorem minor2_mul_left (G : Matrix (Fin 2) (Fin 2) R)
@@ -267,5 +269,13 @@ theorem boundaryMeasurement_slater_amplitudes_pos {t₁ t₂ t₃ t₄ : ℝ}
   exact h23
 
 end Gr24Explicit
+
+/-- Explicit non-commutativity witness in `M₂(R)` for any nontrivial commutative ring `R`. -/
+theorem mat2_noncommute_of_nontrivial {R : Type*} [CommRing R] [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A := by
+  refine ⟨!![(1 : R), 0; 0, 0], !![(0 : R), 1; 0, 0], ?_⟩
+  intro h
+  have h01 := congrFun (congrFun h 0) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
 
 end InfoGeometry.Canonical.PlabicPluckerSlaterBridge

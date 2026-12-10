@@ -537,7 +537,7 @@ theorem mat4GradeSubmodule_bracket {a b : ℤ}
     rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases ha : mat4Height i - mat4Height l = a
-    · have hb : mat4Height l - mat4Height j ≠ b := fun hb' => hij (by linarith)
+    · have hb : mat4Height l - mat4Height j ≠ b := fun hb' => hij (by omega)
       simp [hB l j hb]
     · simp [hA i l ha]
   have hXY : (X * Y) i j = 0 := hmul X Y hX hY
@@ -545,7 +545,7 @@ theorem mat4GradeSubmodule_bracket {a b : ℤ}
     rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases hb : mat4Height i - mat4Height l = b
-    · have ha : mat4Height l - mat4Height j ≠ a := fun ha' => hij (by linarith)
+    · have ha : mat4Height l - mat4Height j ≠ a := fun ha' => hij (by omega)
       simp [hX l j ha]
     · simp [hY i l hb]
   change (X * Y - Y * X) i j = 0
@@ -634,6 +634,12 @@ theorem mat4FiveGrading_nontrivial_defect_absorption :
     change (X * Y - Y * X) 0 3 = 0 at h03
     simp [X, Y, Matrix.mul_apply, Matrix.single] at h03
   exact ⟨X, Y, hX, hY, hXY, hne⟩
+
+/-- Non-commutativity witness in `M₄(ℝ)` directly from `mat4FiveGrading_nontrivial_defect_absorption`. -/
+theorem mat4_noncommute :
+    ∃ A B : Matrix (Fin 4) (Fin 4) ℝ, A * B ≠ B * A := by
+  obtain ⟨X, Y, _, _, _, hne⟩ := mat4FiveGrading_nontrivial_defect_absorption
+  exact ⟨X, Y, sub_ne_zero.mp hne⟩
 
 end ConcreteMat4FiveGrading
 

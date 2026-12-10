@@ -154,6 +154,72 @@ theorem operatorCross_swap_defect (U V : OperatorVector A) :
   simp [operatorCross, NCZornElement.zornCross, sub_eq_add_neg,
     add_assoc, add_left_comm]
 
+/-- The symmetric cross defect vanishes exactly when its three paired
+coefficient commutators agree. This is the coefficient-level obstruction
+behind same-chirality odd-bracket generation over an arbitrary associative
+coefficient ring; no commutativity or characteristic assumption is used. -/
+theorem operatorCross_swap_defect_eq_zero_iff (U V : OperatorVector A) :
+    operatorCross U V + operatorCross V U = 0 ↔
+      (U 1 * V 2 - V 2 * U 1 = U 2 * V 1 - V 1 * U 2) ∧
+      (U 2 * V 0 - V 0 * U 2 = U 0 * V 2 - V 2 * U 0) ∧
+      (U 0 * V 1 - V 1 * U 0 = U 1 * V 0 - V 0 * U 1) := by
+  rcases operatorCross_swap_defect U V with ⟨h0, h1, h2⟩
+  constructor
+  · intro h
+    have hz0 : (operatorCross U V + operatorCross V U) 0 = 0 := congrFun h 0
+    have hz1 : (operatorCross U V + operatorCross V U) 1 = 0 := congrFun h 1
+    have hz2 : (operatorCross U V + operatorCross V U) 2 = 0 := congrFun h 2
+    rw [h0] at hz0
+    rw [h1] at hz1
+    rw [h2] at hz2
+    constructor
+    · apply sub_eq_zero.mp
+      calc
+        (U 1 * V 2 - V 2 * U 1) - (U 2 * V 1 - V 1 * U 2) =
+            (U 1 * V 2 - U 2 * V 1) + (V 1 * U 2 - V 2 * U 1) := by
+              noncomm_ring
+        _ = 0 := hz0
+    constructor
+    · apply sub_eq_zero.mp
+      calc
+        (U 2 * V 0 - V 0 * U 2) - (U 0 * V 2 - V 2 * U 0) =
+            (U 2 * V 0 - U 0 * V 2) + (V 2 * U 0 - V 0 * U 2) := by
+              noncomm_ring
+        _ = 0 := hz1
+    · apply sub_eq_zero.mp
+      calc
+        (U 0 * V 1 - V 1 * U 0) - (U 1 * V 0 - V 0 * U 1) =
+            (U 0 * V 1 - U 1 * V 0) + (V 0 * U 1 - V 1 * U 0) := by
+              noncomm_ring
+        _ = 0 := hz2
+  · rintro ⟨h0comm, h1comm, h2comm⟩
+    funext i
+    fin_cases i
+    · have hcomponent : (operatorCross U V + operatorCross V U) 0 = 0 := by
+        calc
+          (operatorCross U V + operatorCross V U) 0 =
+              (U 1 * V 2 - U 2 * V 1) + (V 1 * U 2 - V 2 * U 1) := h0
+          _ = (U 1 * V 2 - V 2 * U 1) - (U 2 * V 1 - V 1 * U 2) := by
+                noncomm_ring
+          _ = 0 := by rw [h0comm, sub_self]
+      simpa using hcomponent
+    · have hcomponent : (operatorCross U V + operatorCross V U) 1 = 0 := by
+        calc
+          (operatorCross U V + operatorCross V U) 1 =
+              (U 2 * V 0 - U 0 * V 2) + (V 2 * U 0 - V 0 * U 2) := h1
+          _ = (U 2 * V 0 - V 0 * U 2) - (U 0 * V 2 - V 2 * U 0) := by
+                noncomm_ring
+          _ = 0 := by rw [h1comm, sub_self]
+      simpa using hcomponent
+    · have hcomponent : (operatorCross U V + operatorCross V U) 2 = 0 := by
+        calc
+          (operatorCross U V + operatorCross V U) 2 =
+              (U 0 * V 1 - U 1 * V 0) + (V 0 * U 1 - V 1 * U 0) := h2
+          _ = (U 0 * V 1 - V 1 * U 0) - (U 1 * V 0 - V 0 * U 1) := by
+                noncomm_ring
+          _ = 0 := by rw [h2comm, sub_self]
+      simpa using hcomponent
+
 abbrev OperatorZornMatrix (A : Type*) [Ring A] := NCZornElement A
 
 instance : Zero (OperatorZornMatrix A) :=
@@ -373,15 +439,36 @@ theorem sigmaPlus_sq (U : OperatorVector A) :
       sigmaMinus (operatorCross U U) :=
   sigmaPlus_mul_sigmaPlus U U
 
+theorem sigmaMinus_eq_zero_iff (U : OperatorVector A) :
+    sigmaMinus U = 0 ↔ U = 0 := by
+  constructor
+  · intro h
+    have hcoord := congrArg NCZornElement.sigma_minus h
+    change U = 0 at hcoord
+    exact hcoord
+  · rintro rfl
+    rfl
+
+/-- The square of an upper odd element vanishes exactly when its three
+coefficient pairs commute. This gives the full converse to the commuting
+coefficient cancellation law over an arbitrary ring. -/
+theorem sigmaPlus_sq_eq_zero_iff_pairwise_commute (U : OperatorVector A) :
+    operatorZornMul (sigmaPlus U) (sigmaPlus U) =
+      (0 : OperatorZornMatrix A) ↔
+      U 1 * U 2 = U 2 * U 1 ∧
+      U 2 * U 0 = U 0 * U 2 ∧
+      U 0 * U 1 = U 1 * U 0 := by
+  rw [sigmaPlus_sq, sigmaMinus_eq_zero_iff]
+  exact operatorCross_self_eq_zero_iff U
+
 theorem sigmaPlus_sq_eq_zero_of_pairwise_commute
     (U : OperatorVector A)
     (h : U 1 * U 2 = U 2 * U 1 ∧
       U 2 * U 0 = U 0 * U 2 ∧
       U 0 * U 1 = U 1 * U 0) :
     operatorZornMul (sigmaPlus U) (sigmaPlus U) =
-      (0 : OperatorZornMatrix A) := by
-  rw [sigmaPlus_sq, operatorCross_self_eq_zero_iff U |>.2 h]
-  rfl
+      (0 : OperatorZornMatrix A) :=
+  (sigmaPlus_sq_eq_zero_iff_pairwise_commute U).mpr h
 
 /-! ### A concrete operator-valued self-cross witness
 

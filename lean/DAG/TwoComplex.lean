@@ -97,6 +97,21 @@ If an edge is a loop, its source and target contributions cancel. -/
 def incidenceBoundaryCoeff (u v j : Nat) : Rat :=
   (if j = u then (-1 : Rat) else 0) + (if j = v then 1 else 0)
 
+/-- The oriented boundary of a composable two-edge path, closed by its
+    shortcut edge, has zero vertex boundary coefficientwise.  This is the
+    local `∂₁ ∘ ∂₂ = 0` identity for the face orientation used below. -/
+theorem incidenceBoundaryCoeff_triangle_zero (u v w j : Nat) :
+    incidenceBoundaryCoeff u v j + incidenceBoundaryCoeff v w j -
+      incidenceBoundaryCoeff u w j = 0 := by
+  unfold incidenceBoundaryCoeff
+  split_ifs <;> simp_all <;> norm_num
+
+/-- A pair of oppositely oriented edges has zero total vertex boundary. -/
+theorem incidenceBoundaryCoeff_reverse_pair_zero (u v j : Nat) :
+    incidenceBoundaryCoeff u v j + incidenceBoundaryCoeff v u j = 0 := by
+  unfold incidenceBoundaryCoeff
+  split_ifs <;> simp_all <;> norm_num
+
 def boundary1 {α} [BEq α] [Hashable α] (tc : TwoComplex α) : Array (Array Rat) :=
   Array.ofFn (fun i : Fin tc.edges.size =>
     Array.ofFn (fun j : Fin tc.base.toGraph.nodes.size =>

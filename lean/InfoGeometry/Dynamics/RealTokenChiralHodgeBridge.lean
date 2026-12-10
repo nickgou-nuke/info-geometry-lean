@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Dynamics.RealTokenKreinTrialityBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -29,9 +34,60 @@ structure RealTokenChiralHodgeWitness where
   J_Gamma_anticomm : J.comp Gamma = -(Gamma.comp J)
   d_sq : d.comp d = 0
   d_odd : Gamma.comp d = -(d.comp Gamma)
-  delta : RealTokenDoubledOperator (V := V)
-  delta_sq : delta.comp delta = 0
-  delta_odd : Gamma.comp delta = -(delta.comp Gamma)
+
+/-- The codifferential is induced by the Hodge involution and differential. -/
+def RealTokenChiralHodgeWitness.delta
+    (W : RealTokenChiralHodgeWitness (V := V)) :
+    RealTokenDoubledOperator (V := V) :=
+  W.J.comp (W.d.comp W.J)
+
+omit [Fintype V] in
+/-- Conjugation by the involution transports the differential's square-zero
+law to the codifferential. -/
+theorem RealTokenChiralHodgeWitness.delta_sq
+    (W : RealTokenChiralHodgeWitness (V := V)) :
+    W.delta.comp W.delta = 0 := by
+  apply LinearMap.ext
+  intro x
+  change W.J (W.d (W.J (W.J (W.d (W.J x))))) = 0
+  have hJ2 (y : RealTokenDoubledSpace (V := V)) : W.J (W.J y) = y := by
+    have h := congrArg (fun T : RealTokenDoubledOperator (V := V) => T y) W.J_sq
+    simpa [LinearMap.comp_apply] using h
+  have hd2 (y : RealTokenDoubledSpace (V := V)) : W.d (W.d y) = 0 := by
+    have h := congrArg (fun T : RealTokenDoubledOperator (V := V) => T y) W.d_sq
+    simpa [LinearMap.comp_apply] using h
+  rw [hJ2, hd2, map_zero]
+
+omit [Fintype V] in
+/-- The grading oddness of the codifferential follows from the corresponding
+relations for the Hodge involution and differential. -/
+theorem RealTokenChiralHodgeWitness.delta_odd
+    (W : RealTokenChiralHodgeWitness (V := V)) :
+    W.Gamma.comp W.delta = -(W.delta.comp W.Gamma) := by
+  apply LinearMap.ext
+  intro x
+  change W.Gamma (W.J (W.d (W.J x))) =
+    -(W.J (W.d (W.J (W.Gamma x))))
+  have hGammaJ (y : RealTokenDoubledSpace (V := V)) :
+      W.Gamma (W.J y) = -(W.J (W.Gamma y)) := by
+    have hJG := congrArg (fun T : RealTokenDoubledOperator (V := V) => T y)
+      W.J_Gamma_anticomm
+    change W.J (W.Gamma y) = -(W.Gamma (W.J y)) at hJG
+    calc
+      W.Gamma (W.J y) = -(-W.Gamma (W.J y)) := by simp
+      _ = -(W.J (W.Gamma y)) := by rw [← hJG]
+  have hGammaD (y : RealTokenDoubledSpace (V := V)) :
+      W.Gamma (W.d y) = -(W.d (W.Gamma y)) := by
+    have h := congrArg (fun T : RealTokenDoubledOperator (V := V) => T y)
+      W.d_odd
+    simpa [LinearMap.comp_apply] using h
+  calc
+    W.Gamma (W.J (W.d (W.J x))) =
+        -(W.J (W.Gamma (W.d (W.J x)))) := hGammaJ _
+    _ = -(W.J (-(W.d (W.Gamma (W.J x))))) := by rw [hGammaD]
+    _ = W.J (W.d (W.Gamma (W.J x))) := by simp
+    _ = W.J (W.d (-(W.J (W.Gamma x)))) := by rw [hGammaJ]
+    _ = -(W.J (W.d (W.J (W.Gamma x)))) := by simp
 
 def RealTokenChiralHodgeWitness.hodgeDirac
     (W : RealTokenChiralHodgeWitness (V := V)) : RealTokenDoubledOperator (V := V) :=
@@ -52,7 +108,7 @@ theorem realTokenChiralHodge_hodgeDirac_sq
           rw [LinearMap.add_comp, LinearMap.comp_add, LinearMap.comp_add]
           module
     _ = W.d.comp W.delta + W.delta.comp W.d := by
-      rw [W.d_sq, W.delta_sq]
+      rw [W.d_sq, RealTokenChiralHodgeWitness.delta_sq W]
       simp
 
 theorem realTokenChiralHodge_hodgeDirac_odd
@@ -65,7 +121,7 @@ theorem realTokenChiralHodge_hodgeDirac_odd
   simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.neg_apply]
   have hd := congrArg (fun T : RealTokenDoubledOperator (V := V) => T x) W.d_odd
   have hdelta := congrArg (fun T : RealTokenDoubledOperator (V := V) => T x)
-    W.delta_odd
+    (RealTokenChiralHodgeWitness.delta_odd W)
   have hd' : W.Gamma (W.d x) = -(W.d (W.Gamma x)) := by
     simpa [LinearMap.comp_apply] using hd
   have hdelta' : W.Gamma (W.delta x) = -(W.delta (W.Gamma x)) := by

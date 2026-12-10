@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Dynamics.TomitaTakesaki
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Dynamics.ModularThermalState
@@ -60,20 +65,24 @@ The mathematical target is:
 
   g_β(H, H) = φ_β(H²) - φ_β(H)² = ∂²/∂β² log ζ(β).
 
-This structure is a carrier for a chosen metric value, an explicit
-log-partition function, its second-derivative relation, and a positivity
-premise.  The separate identification of that function with `log ζ` remains
-outside this packet until the corresponding analytic owner is supplied.
+The metric value is computed from the supplied log-partition function; it is
+not stored alongside a proof that it equals the same derivative. Positivity
+remains a hypothesis about that function, and identifying it with `log ζ`
+remains outside this packet until the corresponding analytic owner is supplied.
 -/
 structure FisherMetricAtTemperature (β : ℝ) where
-  /-- The Fisher information metric value g(β). -/
-  value : ℝ
   /-- The supplied scalar log-partition readout. -/
   logPartition : ℝ → ℝ
-  /-- The metric value is the second derivative of the supplied readout. -/
-  value_eq_second_derivative : value = deriv (deriv logPartition) β
   /-- For β > 1, g(β) > 0 — the metric is positive definite. -/
-  positive_definite : β > 1 → value > 0
+  positive_definite : β > 1 → deriv (deriv logPartition) β > 0
+
+namespace FisherMetricAtTemperature
+
+/-- The Fisher metric value is the Hessian of the supplied log-partition readout. -/
+def value {β : ℝ} (F : FisherMetricAtTemperature β) : ℝ :=
+  deriv (deriv F.logPartition) β
+
+end FisherMetricAtTemperature
 
 /--
 Closure debt: prove the Fisher metric divergence at `β → 1+`.

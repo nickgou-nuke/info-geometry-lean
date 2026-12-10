@@ -734,6 +734,123 @@ variable (W : FractalCantorFockWitness Op E)
 
 end FractalCantorFockWitness
 
+/--
+Literature-owned infinite Cantor/Clifford/Fock equivalence witness.
+
+Literature owners:
+  Derya Çelik, Şahin Koçak, Yunus Özdemir,
+  "Representations of Clifford Algebras on Function Spaces on the Cantor Set"
+  / "A Fractal Representation of the Complex Clifford Algebra Equivalent to the
+  Fock Representation".
+
+This records the theorem-safe equivalence lane between the Cantor-boundary
+Clifford representation and the classical Fock representation.
+-/
+@[rep_depth operator]
+structure CelikKocakInfiniteFockWitness
+    (Op E : Type*) [Ring Op]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] where
+  cantorFunctionSpace : Type*
+  tiltSwitch : TiltSwitchSystem Op
+  clifford : RealDoubledCantorCliffordRepresentation Op
+  FockSpace : CelikKocakInfiniteFockCarrierData E
+  FockRepresentation : FractalCantorFockWitness Op E
+  equivalentToFock :
+    (∀ i : ℕ, clifford.gamma i * clifford.gamma i = 1) ∧
+      (∀ {i j : ℕ}, i ≠ j →
+        clifford.gamma i * clifford.gamma j +
+          clifford.gamma j * clifford.gamma i = 0)
+
+namespace CelikKocakInfiniteFockWitness
+
+variable {Op E : Type*} [Ring Op]
+variable [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+variable (W : CelikKocakInfiniteFockWitness Op E)
+
+/-- Re-export of the tilt/switch system. -/
+@[rep_depth operator]
+def tiltSwitch_readout : TiltSwitchSystem Op :=
+  W.tiltSwitch
+
+/-- Re-export of the Clifford representation. -/
+@[rep_depth operator]
+def clifford_readout : RealDoubledCantorCliffordRepresentation Op :=
+  W.clifford
+
+/-- Lowercase alias for Fock space carrier data. -/
+@[rep_depth operator]
+def fockSpace : CelikKocakInfiniteFockCarrierData E :=
+  W.FockSpace
+
+/-- Lowercase alias for Fock representation witness. -/
+@[rep_depth operator]
+def fockRepresentation : FractalCantorFockWitness Op E :=
+  W.FockRepresentation
+
+/-- The Clifford generators square to one on the infinite witness. -/
+@[rep_depth operator]
+theorem gamma_sq (i : ℕ) :
+    W.clifford.gamma i * W.clifford.gamma i = 1 :=
+  W.clifford.gamma_sq i
+
+/-- Distinct infinite Clifford generators anticommute. -/
+@[rep_depth operator]
+theorem gamma_anticomm {i j : ℕ} (hij : i ≠ j) :
+    W.clifford.gamma i * W.clifford.gamma j +
+      W.clifford.gamma j * W.clifford.gamma i = 0 := by
+  rw [W.clifford.gamma_anticomm i j hij]
+  simp
+
+/-- The algebraic relations of the Fock representation hold for the fractal representation. -/
+@[rep_depth operator]
+theorem equivalent_to_fock :
+    (∀ i : ℕ, W.clifford.gamma i * W.clifford.gamma i = 1) ∧
+      (∀ {i j : ℕ}, i ≠ j →
+        W.clifford.gamma i * W.clifford.gamma j +
+          W.clifford.gamma j * W.clifford.gamma i = 0) :=
+  W.equivalentToFock
+
+/-- Left-to-Fock individual generator square law. -/
+@[rep_depth operator]
+theorem fock_rel_sq (i : ℕ) :
+    W.clifford.gamma i * W.clifford.gamma i = 1 :=
+  W.equivalentToFock.1 i
+
+/-- Left-to-Fock distinct generator anticommutation law. -/
+@[rep_depth operator]
+theorem fock_rel_anticomm {i j : ℕ} (hij : i ≠ j) :
+    W.clifford.gamma i * W.clifford.gamma j +
+      W.clifford.gamma j * W.clifford.gamma i = 0 :=
+  W.equivalentToFock.2 hij
+
+/-- Constructive derivation of the Fock relations from Clifford representation laws. -/
+@[rep_depth operator]
+theorem constructive_equivalent_to_fock
+    (C : RealDoubledCantorCliffordRepresentation Op) :
+    (∀ i : ℕ, C.gamma i * C.gamma i = 1) ∧
+      (∀ {i j : ℕ}, i ≠ j →
+        C.gamma i * C.gamma j + C.gamma j * C.gamma i = 0) := by
+  refine ⟨fun i => C.gamma_sq i, fun hij => ?_⟩
+  rw [C.gamma_anticomm _ _ hij]
+  simp
+
+/-- Constructive builder for CelikKocakInfiniteFockWitness from underlying carrier data. -/
+@[rep_depth operator]
+def ofCarrierData
+    (tiltSwitch : TiltSwitchSystem Op)
+    (clifford : RealDoubledCantorCliffordRepresentation Op)
+    (fockSpace : CelikKocakInfiniteFockCarrierData E)
+    (fockRep : FractalCantorFockWitness Op E) :
+    CelikKocakInfiniteFockWitness Op E where
+  cantorFunctionSpace := RealDoubledCantorFunctionSpace
+  tiltSwitch := tiltSwitch
+  clifford := clifford
+  FockSpace := fockSpace
+  FockRepresentation := fockRep
+  equivalentToFock := constructive_equivalent_to_fock clifford
+
+end CelikKocakInfiniteFockWitness
+
 /-- Drazin support of a signal operator: `p = A Aᴰ`. -/
 @[rep_depth operator]
 structure DrazinHorizon

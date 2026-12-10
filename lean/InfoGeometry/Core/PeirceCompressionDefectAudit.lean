@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Core.PeirceCompressionDefect
 
 #print axioms InfoGeometry.Core.PeirceCompressionDefect.compression_mul_defect
+#print axioms InfoGeometry.Core.PeirceCompressionDefect.compression_commutator_defect
 #print axioms InfoGeometry.Core.PeirceCompressionDefect.compression_square_defect
 #print axioms InfoGeometry.Core.PeirceCompressionDefect.twoIdempotentChordalDefect
 #print axioms InfoGeometry.Core.PeirceCompressionDefect.twoIdempotentDavisDecomposition

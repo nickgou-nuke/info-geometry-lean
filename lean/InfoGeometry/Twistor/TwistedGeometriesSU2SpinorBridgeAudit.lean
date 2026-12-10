@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.freidel_speziale_holonomy_transport
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.freidel_speziale_hopf_gauge_invariance
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.livine_tambornino_holonomy_from_spinors
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.spinor_closure_iff_vector_closure
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.twisted_geometry_area_match_without_shape_match
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.twistorHolonomy_isSL2C_iff
+#print axioms InfoGeometry.Twistor.TwistedGeometriesSU2SpinorBridge.speziale_wieland_simplicity_reduces_to_su2

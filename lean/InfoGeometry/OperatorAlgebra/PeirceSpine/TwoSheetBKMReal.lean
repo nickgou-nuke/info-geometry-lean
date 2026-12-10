@@ -951,6 +951,34 @@ section SeparationTheorems
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 variable {B_inf : Type*} [Ring B_inf] [Algebra ℝ B_inf]
 
+/-! ### Constructive finite-matrix replacements
+
+The theorems above take a separation structure `S` and read its trace fields.
+For the concrete real matrix algebra the corresponding facts are kernel facts,
+so they are proved here without any structure-field hypotheses.
+-/
+
+omit [Nonempty ι] in
+/-- Dedekind-finiteness of real square matrices, proved by the matrix kernel
+rather than supplied by a faithful-trace structure. -/
+theorem matrix_mul_eq_one_comm_constructive
+    (A C : Matrix ι ι ℝ) (h : A * C = 1) : C * A = 1 :=
+  mul_eq_one_comm.mp h
+
+omit [Nonempty ι] in
+/-- A finite real star-isometry is unitary, constructively. -/
+theorem finiteMatrix_star_isometry_unitary
+    (V : Matrix ι ι ℝ) (h : star V * V = 1) : V * star V = 1 :=
+  mul_eq_one_comm.mp h
+
+omit [Nonempty ι] in
+/-- No non-unitary star-isometry exists in a finite real matrix algebra, with
+no reference to a separation structure. -/
+theorem finiteMatrix_no_nonunitary_starIsometry_constructive :
+    ¬ ∃ V : Matrix ι ι ℝ, star V * V = 1 ∧ V * star V ≠ 1 := by
+  rintro ⟨V, hV, hne⟩
+  exact hne (finiteMatrix_star_isometry_unitary V hV)
+
 /-- No non-unitary star-isometry exists in the finite matrix algebra of `S`. -/
 theorem finite_no_nonunitary_starIsometry
     (S : FiniteTraceBKMVsTypeIIISeparation ι B_inf) :

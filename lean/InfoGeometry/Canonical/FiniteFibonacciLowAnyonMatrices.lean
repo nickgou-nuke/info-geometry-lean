@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.FiniteFibonacciHigherAnyonBraiding
 import InfoGeometry.Canonical.FiniteFibonacciFusionMatrix
 import InfoGeometry.Canonical.AsanoRuelleEndpoint
@@ -153,35 +159,9 @@ theorem pi6_b5_diagonal_entries (qNeg4 q3 : ℂ) :
       pi6_b5 qNeg4 q3 4 4 = q3 := by
   simp [pi6_b5]
 
-/-- Artin compatibility for the `n = 5` middle relation, from an explicit matrix identity. -/
-theorem pi5_middle_artin_from_identity
-    (q3 : ℂ) (B : BBlockEntries)
-    (h : pi5_b2 q3 B * pi5_b3 q3 B * pi5_b2 q3 B =
-      pi5_b3 q3 B * pi5_b2 q3 B * pi5_b3 q3 B) :
-    pi5_b2 q3 B * pi5_b3 q3 B * pi5_b2 q3 B =
-      pi5_b3 q3 B * pi5_b2 q3 B * pi5_b3 q3 B :=
-  h
-
-/-- Artin compatibility for all `n = 6` adjacent pairs, from explicit matrix identities. -/
-theorem pi6_adjacent_artin_from_identities
-    (qNeg4 q3 : ℂ) (B : BBlockEntries)
-    (h12 : pi6_b1 qNeg4 q3 * pi6_b2 q3 B * pi6_b1 qNeg4 q3 =
-      pi6_b2 q3 B * pi6_b1 qNeg4 q3 * pi6_b2 q3 B)
-    (h23 : pi6_b2 q3 B * pi6_b3 qNeg4 q3 B * pi6_b2 q3 B =
-      pi6_b3 qNeg4 q3 B * pi6_b2 q3 B * pi6_b3 qNeg4 q3 B)
-    (h34 : pi6_b3 qNeg4 q3 B * pi6_b4 q3 B * pi6_b3 qNeg4 q3 B =
-      pi6_b4 q3 B * pi6_b3 qNeg4 q3 B * pi6_b4 q3 B)
-    (h45 : pi6_b4 q3 B * pi6_b5 qNeg4 q3 * pi6_b4 q3 B =
-      pi6_b5 qNeg4 q3 * pi6_b4 q3 B * pi6_b5 qNeg4 q3) :
-    (pi6_b1 qNeg4 q3 * pi6_b2 q3 B * pi6_b1 qNeg4 q3 =
-        pi6_b2 q3 B * pi6_b1 qNeg4 q3 * pi6_b2 q3 B) ∧
-      (pi6_b2 q3 B * pi6_b3 qNeg4 q3 B * pi6_b2 q3 B =
-        pi6_b3 qNeg4 q3 B * pi6_b2 q3 B * pi6_b3 qNeg4 q3 B) ∧
-      (pi6_b3 qNeg4 q3 B * pi6_b4 q3 B * pi6_b3 qNeg4 q3 B =
-        pi6_b4 q3 B * pi6_b3 qNeg4 q3 B * pi6_b4 q3 B) ∧
-      (pi6_b4 q3 B * pi6_b5 qNeg4 q3 * pi6_b4 q3 B =
-        pi6_b5 qNeg4 q3 * pi6_b4 q3 B * pi6_b5 qNeg4 q3) :=
-  ⟨h12, h23, h34, h45⟩
+/- Endpoint diagonal entries establish the template structure before specialization to
+`FibParams` (see `pi5_artin_of_fibParams`, `pi6_artin_of_fibParams`, and
+`pi5_artin_unconditional` / `pi6_artin_unconditional` below). -/
 
 /-! ## Unconditional Artin Braid Relations at Fibonacci Parameters (`n = 5` and `n = 6`) -/
 
@@ -540,6 +520,14 @@ theorem pi5_artin_unconditional :
   obtain ⟨P⟩ := exists_fibonacci_root_data
   exact ⟨(P.q ^ (-4 : ℤ) : ℂ), (P.q ^ (3 : ℤ) : ℂ), fibBBlock P.q P.τ P.s,
     pi5_artin_of_fibParams P⟩
+
+/-- Unconditional middle Artin braid relation for the `n = 5` Fibonacci representation. -/
+theorem pi5_middle_artin_unconditional :
+    ∃ (q3 : ℂ) (B : BBlockEntries),
+      pi5_b2 q3 B * pi5_b3 q3 B * pi5_b2 q3 B =
+        pi5_b3 q3 B * pi5_b2 q3 B * pi5_b3 q3 B := by
+  obtain ⟨_, q3, B, _, hmid, _⟩ := pi5_artin_unconditional
+  exact ⟨q3, B, hmid⟩
 
 /-- Unconditional existence of concrete `(q, τ, s)` satisfying ALL `n = 6` adjacent Fibonacci Artin
 relations (without assuming any Artin hypothesis). -/

@@ -138,4 +138,15 @@ theorem hasDerivAt_det_of_hasDerivAt_matrix
   rw [hcoeff] at hraw
   exact hraw
 
+/-- The scalar logarithmic derivative of the determinant is the trace of the
+relative matrix velocity. The formula holds at every invertible real matrix. -/
+theorem logDeriv_det_of_hasDerivAt_matrix
+    {J : ℝ → Matrix n n ℝ} {Jdot : Matrix n n ℝ} {t : ℝ}
+    (hJ : ∀ i j : n, HasDerivAt (fun u : ℝ => J u i j) (Jdot i j) t)
+    (hinv : IsUnit (J t)) :
+    logDeriv (fun u => (J u).det) t = Matrix.trace ((J t)⁻¹ * Jdot) := by
+  have hdet := hasDerivAt_det_of_hasDerivAt_matrix hJ hinv
+  have hne := ((Matrix.isUnit_iff_isUnit_det (J t)).mp hinv).ne_zero
+  rw [logDeriv_apply, hdet.deriv, mul_comm ((J t).det), mul_div_cancel_right₀ _ hne]
+
 end InfoGeometry.Analysis.FiniteMatrixJacobiDerivative

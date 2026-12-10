@@ -44,8 +44,10 @@ def spectralMultiplier (b : OrthonormalBasis ι ℝ E) (a : ι → ℝ) : E →L
     (a : ι → ℝ) (i : ι) : spectralMultiplier b a (b i) = a i • b i := by
   exact b.toBasis.constr_basis ℝ _ i
 
+omit [FiniteDimensional ℝ E] in
 private theorem eq_of_basis (b : OrthonormalBasis ι ℝ E)
-    {A B : E →L[ℝ] E} (h : ∀ i, A (b i) = B (b i)) : A = B := by
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {A B : E →L[ℝ] F} (h : ∀ i, A (b i) = B (b i)) : A = B := by
   apply ContinuousLinearMap.coe_injective
   exact b.toBasis.ext h
 
@@ -425,6 +427,69 @@ theorem supportExtend_apply_kernel (T : Module.End ℝ E)
     apply (Support T).starProjection_apply_eq_zero_iff.mpr
     exact T.ker.le_orthogonal_orthogonal hx
   simp [supportExtend, hp]
+
+/-- The ambient support Hamiltonian acts by the negative real logarithm on
+each eigenspace. For the zero eigenvalue this formula uses the zero extension
+and Mathlib's convention `Real.log 0 = 0`. -/
+theorem modularHamiltonian_apply_eigenvector (T : Module.End ℝ E) (hT : T.IsPositive)
+    {r : ℝ} {x : E} (hx : T x = r • x) :
+    modularHamiltonian T hT x = (-Real.log r) • x := by
+  by_cases hr : r = 0
+  · subst r
+    have hx0 : T x = 0 := by simpa using hx
+    simpa [modularHamiltonian] using supportExtend_apply_kernel T (-supportLog T hT) x hx0
+  · let y : Support T :=
+      ⟨x, RealPositiveOperatorGap.eigenvector_mem_ker_orthogonal T hT.isSymmetric hr hx⟩
+    have hy : supportOperator T hT.isSymmetric y = r • y := by
+      apply Subtype.ext
+      exact hx
+    have hlog : supportLog T hT y = Real.log r • y :=
+      realLog_apply_eigenvector _ _ r y hy
+    change supportExtend T (-supportLog T hT) (y : E) = (-Real.log r) • (y : E)
+    rw [supportExtend_apply_coe]
+    change (↑(-(supportLog T hT y)) : E) = (-Real.log r) • (y : E)
+    rw [hlog, Submodule.coe_neg, Submodule.coe_smul, neg_smul]
+
+/-- A continuous linear map intertwining finite-dimensional positive operators
+also intertwines their ambient support Hamiltonians, including on zero modes. -/
+theorem modularHamiltonian_intertwines
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (T : Module.End ℝ E) (hT : T.IsPositive) (S : Module.End ℝ F) (hS : S.IsPositive)
+    (j : E →L[ℝ] F) (hj : ∀ x, j (T x) = S (j x)) :
+    j.comp (modularHamiltonian T hT) = (modularHamiltonian S hS).comp j := by
+  let b := hT.isSymmetric.eigenvectorBasis (n := Module.finrank ℝ E) rfl
+  let μ := hT.isSymmetric.eigenvalues (n := Module.finrank ℝ E) rfl
+  apply eq_of_basis b
+  intro i
+  have hTi : T (b i) = μ i • b i := hT.isSymmetric.apply_eigenvectorBasis rfl i
+  have hSi : S (j (b i)) = μ i • j (b i) := by rw [← hj, hTi, map_smul]
+  change j (modularHamiltonian T hT (b i)) = modularHamiltonian S hS (j (b i))
+  rw [modularHamiltonian_apply_eigenvector T hT hTi,
+    modularHamiltonian_apply_eigenvector S hS hSi, map_smul]
+
+/-- Positive rescaling shifts the ambient support Hamiltonian by a scalar
+times the actual support projection. The correction vanishes on the kernel. -/
+theorem modularHamiltonian_smul (T : Module.End ℝ E) (hT : T.IsPositive)
+    (c : ℝ) (hc : 0 < c) :
+    modularHamiltonian (c • T) (hT.smul_of_nonneg hc.le) =
+      modularHamiltonian T hT - Real.log c • (Support T).starProjection := by
+  let b := hT.isSymmetric.eigenvectorBasis (n := Module.finrank ℝ E) rfl
+  let μ := hT.isSymmetric.eigenvalues (n := Module.finrank ℝ E) rfl
+  apply eq_of_basis b
+  intro i
+  have hTi : T (b i) = μ i • b i := hT.isSymmetric.apply_eigenvectorBasis rfl i
+  have hi : (c • T) (b i) = (c * μ i) • b i := by
+    change c • T (b i) = _
+    rw [hTi, smul_smul]
+  have hp : (Support T).starProjection (b i) = if μ i = 0 then 0 else b i :=
+    supportProjection_apply_eigenvector T hT.isSymmetric hTi
+  change modularHamiltonian (c • T) (hT.smul_of_nonneg hc.le) (b i) =
+    modularHamiltonian T hT (b i) - Real.log c • (Support T).starProjection (b i)
+  rw [modularHamiltonian_apply_eigenvector (c • T) _ hi,
+    modularHamiltonian_apply_eigenvector T hT hTi, hp]
+  by_cases hμ : μ i = 0
+  · simp [hμ]
+  · rw [ite_eq_right hμ, Real.log_mul hc.ne' hμ, ← sub_smul, sub_eq_add_neg, neg_add_rev]
 
 /-- The exponential acts as identity on the discarded kernel, which explains
 why an uncompressed ambient reconstruction is false for singular operators. -/

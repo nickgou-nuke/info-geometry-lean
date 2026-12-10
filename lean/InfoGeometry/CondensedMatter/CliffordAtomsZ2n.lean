@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/-
 InfoGeometry/CondensedMatter/CliffordAtomsZ2n.lean
 
 Split Clifford atoms, local `Z2^n` charge bookkeeping, and the separate
@@ -234,19 +239,47 @@ structure FourAtomChirality
     Gamma =
       ((atoms.H 0 * atoms.H 1) * atoms.H 2) * atoms.H 3
 
-  /-- Total chirality is an involution. -/
-  Gamma_sq :
-    Gamma * Gamma = 1
+/-- The product of two commuting involutions in a ring is an involution. -/
+theorem commute_mul_involutive {Op : Type*} [Ring Op] {x y : Op}
+    (hxy : Commute x y) (hx : x * x = 1) (hy : y * y = 1) :
+    (x * y) * (x * y) = 1 := by
+  calc
+    (x * y) * (x * y) = x * (y * x) * y := by noncomm_ring
+    _ = x * (x * y) * y := by rw [← hxy.eq]
+    _ = (x * x) * (y * y) := by noncomm_ring
+    _ = 1 := by rw [hx, hy, one_mul]
 
 namespace FourAtomChirality
 
 variable {Op : Type*} [Ring Op]
 variable (C : FourAtomChirality Op)
 
+/-- Total chirality is an involution, derived from `Gamma_def` and the local
+Cartan involution/commutation laws. -/
+theorem Gamma_sq_of_def (C : FourAtomChirality Op) : C.Gamma * C.Gamma = 1 := by
+  rw [C.Gamma_def]
+  have h01 : Commute (C.atoms.H 0) (C.atoms.H 1) := C.atoms.H_comm' 0 1
+  have h01sq : (C.atoms.H 0 * C.atoms.H 1) * (C.atoms.H 0 * C.atoms.H 1) = 1 :=
+    commute_mul_involutive h01 (C.atoms.H_sq 0) (C.atoms.H_sq 1)
+  have h02 : Commute (C.atoms.H 0) (C.atoms.H 2) := C.atoms.H_comm' 0 2
+  have h12 : Commute (C.atoms.H 1) (C.atoms.H 2) := C.atoms.H_comm' 1 2
+  have h012 : Commute (C.atoms.H 0 * C.atoms.H 1) (C.atoms.H 2) :=
+    Commute.mul_left h02 h12
+  have h012sq :
+      ((C.atoms.H 0 * C.atoms.H 1) * C.atoms.H 2) *
+        ((C.atoms.H 0 * C.atoms.H 1) * C.atoms.H 2) = 1 :=
+    commute_mul_involutive h012 h01sq (C.atoms.H_sq 2)
+  have h03 : Commute (C.atoms.H 0) (C.atoms.H 3) := C.atoms.H_comm' 0 3
+  have h13 : Commute (C.atoms.H 1) (C.atoms.H 3) := C.atoms.H_comm' 1 3
+  have h23 : Commute (C.atoms.H 2) (C.atoms.H 3) := C.atoms.H_comm' 2 3
+  have h0123 : Commute ((C.atoms.H 0 * C.atoms.H 1) * C.atoms.H 2) (C.atoms.H 3) :=
+    Commute.mul_left (Commute.mul_left h03 h13) h23
+  exact commute_mul_involutive h0123 h012sq (C.atoms.H_sq 3)
+
 /-- The total chirality squares to `1`. -/
-theorem total_chirality_sq :
+theorem total_chirality_sq (C : FourAtomChirality Op) :
     C.Gamma * C.Gamma = 1 :=
-  C.Gamma_sq
+  C.Gamma_sq_of_def
 
 /-- Local Cartan products square to `1` inside the four-atom package. -/
 theorem local_H_sq

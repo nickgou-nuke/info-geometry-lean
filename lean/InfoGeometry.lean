@@ -8649,6 +8649,7 @@ import InfoGeometry.Physics.NuclearTwoModeCARFiveGrade
 import InfoGeometry.Physics.NuclearTwoModeFiveGradeLieModel
 import InfoGeometry.Physics.NuclearTwoModeFiveGradeSubmodules
 import InfoGeometry.Physics.NuclearWignerDensityProjectorBridge
+import InfoGeometry.Physics.NuclearWignerEckart
 import InfoGeometry.Physics.NuclearZ2Superalgebra
 import InfoGeometry.Physics.NuclearZornAssociatorOperatorBridge
 import InfoGeometry.Physics.Octonion.ChiralZornAlgebra

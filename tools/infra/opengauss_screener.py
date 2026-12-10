@@ -1224,14 +1224,17 @@ def _matrix_operator_carriers(source: str) -> set[tuple[str, str, str]]:
             if left_carrier is not None and left_carrier == right_carrier:
                 used.add(left_carrier)
         if used:
-            result.update(carrier for carrier in used if carrier[0] == carrier[1])
+            result.update(
+                carrier for carrier in used
+                if carrier[0] == carrier[1] and carrier[0] not in ("0", "1")
+            )
         elif re.search(r"\bMatrix\.(?:mul|mul_apply|mulVec)\b", declaration):
             # Fully qualified multiplication can be recognized even when the
             # operands are not named in local binders. In that ambiguous case,
             # use only matrix carriers occurring in this declaration.
             result.update(
                 carrier for carrier in _matrix_carrier_signatures(declaration)
-                if carrier[0] == carrier[1]
+                if carrier[0] == carrier[1] and carrier[0] not in ("0", "1")
             )
     return result
 

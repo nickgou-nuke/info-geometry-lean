@@ -32,6 +32,7 @@ namespace InfoGeometry.Physics.NuclearTwoModeFiveGradeLieModel
 
 open Matrix
 open InfoGeometry.Canonical.SplitCliffordTwoModeCAR
+open InfoGeometry.Canonical
 
 abbrev M4R := InfoGeometry.Algebra.FiniteSpin.Mat4R
 
@@ -108,14 +109,16 @@ theorem a1Dag_grade : HasGrade 1 a1Dag := by
   rw [gradingOperator_eq_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [comm, a1Dag, Matrix.mul_apply, Fin.sum_univ_four]
+    norm_num [comm, a1Dag,
+      Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem a2Dag_grade : HasGrade 1 a2Dag := by
   unfold HasGrade
   rw [gradingOperator_eq_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [comm, a2Dag, Matrix.mul_apply, Fin.sum_univ_four]
+    norm_num [comm, a2Dag,
+      Matrix.mul_apply, Fin.sum_univ_four]
 
 /-- Grade `-1` annihilation operators. -/
 theorem a1_grade : HasGrade (-1) a1 := by
@@ -123,40 +126,35 @@ theorem a1_grade : HasGrade (-1) a1 := by
   rw [gradingOperator_eq_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [comm, a1, Matrix.mul_apply, Fin.sum_univ_four]
+    norm_num [comm, a1,
+      Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem a2_grade : HasGrade (-1) a2 := by
   unfold HasGrade
   rw [gradingOperator_eq_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [comm, a2, Matrix.mul_apply, Fin.sum_univ_four]
+    norm_num [comm, a2,
+      Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem hasGrade_mul
+    {k l : ℤ} {X Y : M4R} (hX : HasGrade k X) (hY : HasGrade l Y) :
+    HasGrade (k + l) (X * Y) := by
+  unfold HasGrade at hX hY ⊢
+  calc
+    _ = comm gradingOperator X * Y + X * comm gradingOperator Y := by
+      unfold comm
+      noncomm_ring
+    _ = (k : ℝ) • (X * Y) + (l : ℝ) • (X * Y) := by
+      rw [hX, hY, smul_mul_assoc, mul_smul_comm]
+    _ = _ := by rw [← add_smul, Int.cast_add]
 
 /-- Extreme pair operators have grades `±2`. -/
-theorem pairCreation_grade : HasGrade 2 pairCreation := by
-  unfold HasGrade
-  rw [gradingOperator_eq_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairCreation, a1Dag, a2Dag,
-      Matrix.mul_apply, Fin.sum_univ_four]
+theorem pairCreation_grade : HasGrade 2 pairCreation :=
+  hasGrade_mul a1Dag_grade a2Dag_grade
 
-theorem pairAnnihilation_grade : HasGrade (-2) pairAnnihilation := by
-  unfold HasGrade
-  rw [gradingOperator_eq_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairAnnihilation, a1, a2,
-      Matrix.mul_apply, Fin.sum_univ_four]
-
-/-- The extreme operators and the grading operator form an `sl₂` triple. -/
-theorem pair_extreme_bracket :
-    comm pairCreation pairAnnihilation = gradingOperator := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairCreation, pairAnnihilation, gradingOperator,
-      number1, number2, a1, a1Dag, a2, a2Dag,
-      Matrix.mul_apply, Fin.sum_univ_four]
+theorem pairAnnihilation_grade : HasGrade (-2) pairAnnihilation :=
+  hasGrade_mul a2_grade a1_grade
 
 theorem grading_pairCreation :
     comm gradingOperator pairCreation = (2 : ℝ) • pairCreation :=
@@ -169,46 +167,69 @@ theorem grading_pairAnnihilation :
 /-- Same-sign odd brackets generate the extreme pair lanes. -/
 theorem creation_bracket_generates_pair :
     comm a1Dag a2Dag = (2 : ℝ) • pairCreation := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairCreation, a1Dag, a2Dag,
-      Matrix.mul_apply, Fin.sum_univ_four]
+  have h := eq_neg_of_add_eq_zero_right cross_creation_anticommute
+  unfold comm pairCreation
+  rw [h, sub_neg_eq_add, two_smul]
 
 theorem annihilation_bracket_generates_pair :
     comm a1 a2 = (-2 : ℝ) • pairAnnihilation := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairAnnihilation, a1, a2,
-      Matrix.mul_apply, Fin.sum_univ_four]
+  have h := eq_neg_of_add_eq_zero_left cross_annihilate_anticommute
+  unfold comm pairAnnihilation
+  rw [h, neg_smul, two_smul]
+  abel
+
+private theorem comm_product_eq_anticommutators (X Y Z : M4R) :
+    comm (X * Y) Z = X * (Y * Z + Z * Y) - (Z * X + X * Z) * Y := by
+  unfold comm
+  noncomm_ring
 
 /-- Extreme action closes on the adjacent odd lanes. -/
 theorem pairCreation_comm_a1 :
     comm pairCreation a1 = -a2Dag := by
+  rw [pairCreation, comm_product_eq_anticommutators, cross_mixed_anticommute_rev,
+    mode1_car_identity]
+  simp
+
+private theorem cross_a1Dag_a2 :
+    a1Dag * a2 + a2 * a1Dag = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairCreation, a1, a1Dag, a2Dag,
-      Matrix.mul_apply, Fin.sum_univ_four]
+    norm_num [a1Dag, a2, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem pairCreation_comm_a2 :
     comm pairCreation a2 = a1Dag := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairCreation, a2, a1Dag, a2Dag,
-      Matrix.mul_apply, Fin.sum_univ_four]
+  have hLocal : a2Dag * a2 + a2 * a2Dag = (1 : M4R) := by
+    simpa only [add_comm] using mode2_car_identity
+  have hCross : a2 * a1Dag + a1Dag * a2 = 0 := by
+    simpa only [add_comm] using cross_a1Dag_a2
+  rw [pairCreation, comm_product_eq_anticommutators, hLocal, hCross]
+  simp
 
 theorem pairAnnihilation_comm_a1Dag :
     comm pairAnnihilation a1Dag = a2 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairAnnihilation, a1Dag, a1, a2,
-      Matrix.mul_apply, Fin.sum_univ_four]
+  rw [pairAnnihilation, comm_product_eq_anticommutators, mode1_car_identity,
+    cross_a1Dag_a2]
+  simp
 
 theorem pairAnnihilation_comm_a2Dag :
     comm pairAnnihilation a2Dag = -a1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [comm, pairAnnihilation, a2Dag, a1, a2,
-      Matrix.mul_apply, Fin.sum_univ_four]
+  have hLocal : a2Dag * a2 + a2 * a2Dag = (1 : M4R) := by
+    simpa only [add_comm] using mode2_car_identity
+  rw [pairAnnihilation, comm_product_eq_anticommutators, cross_mixed_anticommute, hLocal]
+  simp
+
+/-- The extreme operators and the grading operator form an `sl₂` triple. -/
+theorem pair_extreme_bracket :
+    comm pairCreation pairAnnihilation = gradingOperator := by
+  calc
+    _ = comm pairCreation a2 * a1 + a2 * comm pairCreation a1 := by
+      unfold comm pairAnnihilation
+      noncomm_ring
+    _ = gradingOperator := by
+      rw [pairCreation_comm_a2, pairCreation_comm_a1, mul_neg,
+        eq_sub_of_add_eq mode2_car_identity]
+      unfold gradingOperator number1 number2
+      abel
 
 /-- Mixed odd brackets lie in the zero-grade eigenspace by the general grade
 addition theorem. -/

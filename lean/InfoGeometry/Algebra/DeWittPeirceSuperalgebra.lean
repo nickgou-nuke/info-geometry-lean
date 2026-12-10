@@ -365,6 +365,93 @@ theorem soul_squared_is_body (X : A) :
 
   rw [h_PL_UV_PL, h_PR_UV_PR]
 
+/-- A DeWitt-soul-fixed operator is characterized, without any assumption on
+the characteristic, by the Peirce odd relation `P_L * X + X * P_L = X`.
+The converse uses the diagonal corner equations and additive cancellation,
+not division by two. -/
+theorem soul_eq_self_iff_peirce_odd (X : A) :
+    soul X = X ↔ S.PL * X + X * S.PL = X := by
+  constructor
+  · intro hSoul
+    have hs : S.PL * soul X + soul X * S.PL = soul X := by
+      have hPRPL := PR_PL_ortho (A := A)
+      have hL₁ : S.PL * soul_LR X = soul_LR X := by
+        dsimp [soul_LR]
+        calc
+          S.PL * (S.PL * X * S.PR) = (S.PL * S.PL) * X * S.PR := by noncomm_ring
+          _ = S.PL * X * S.PR := by rw [S.h_PL_sq]
+      have hL₂ : S.PL * soul_RL X = 0 := by
+        dsimp [soul_RL]
+        calc
+          S.PL * (S.PR * X * S.PL) = (S.PL * S.PR) * X * S.PL := by noncomm_ring
+          _ = 0 := by rw [S.h_PL_PR]; simp
+      have hR₁ : soul_LR X * S.PL = 0 := by
+        dsimp [soul_LR]
+        calc
+          (S.PL * X * S.PR) * S.PL = S.PL * X * (S.PR * S.PL) := by noncomm_ring
+          _ = 0 := by rw [hPRPL]; simp
+      have hR₂ : soul_RL X * S.PL = soul_RL X := by
+        dsimp [soul_RL]
+        calc
+          (S.PR * X * S.PL) * S.PL = S.PR * X * (S.PL * S.PL) := by noncomm_ring
+          _ = S.PR * X * S.PL := by rw [S.h_PL_sq]
+      change S.PL * (soul_LR X + soul_RL X) +
+        (soul_LR X + soul_RL X) * S.PL = soul_LR X + soul_RL X
+      rw [mul_add, add_mul, hL₁, hL₂, hR₁, hR₂]
+      abel
+    simpa [hSoul] using hs
+  · intro hOdd
+    have hPLPL : S.PL * X * S.PL = 0 := by
+      have h := congrArg (fun Y : A => S.PL * Y * S.PL) hOdd
+      have h' : (S.PL * X * S.PL) + (S.PL * X * S.PL) =
+          S.PL * X * S.PL := by
+        have hmul : S.PL * (S.PL * X + X * S.PL) * S.PL =
+            (S.PL * X * S.PL) + (S.PL * X * S.PL) := by
+          rw [mul_add, add_mul]
+          have h₁ : (S.PL * (S.PL * X)) * S.PL =
+              S.PL * X * S.PL := by
+            calc
+              (S.PL * (S.PL * X)) * S.PL = (S.PL * S.PL) * X * S.PL := by
+                simp only [← mul_assoc]
+              _ = S.PL * X * S.PL := by rw [S.h_PL_sq]
+          have h₂ : (S.PL * (X * S.PL)) * S.PL =
+              S.PL * X * S.PL := by
+            calc
+              (S.PL * (X * S.PL)) * S.PL = (S.PL * X * S.PL) * S.PL := by
+                simp only [← mul_assoc]
+              _ = S.PL * X * (S.PL * S.PL) := by rw [mul_assoc]
+              _ = S.PL * X * S.PL := by rw [S.h_PL_sq]
+          rw [h₁, h₂]
+        calc
+          (S.PL * X * S.PL) + (S.PL * X * S.PL) =
+              S.PL * (S.PL * X + X * S.PL) * S.PL := hmul.symm
+          _ = S.PL * X * S.PL := h
+      have hcancel : (S.PL * X * S.PL) + (S.PL * X * S.PL) =
+          (S.PL * X * S.PL) + 0 := by
+        calc
+          (S.PL * X * S.PL) + (S.PL * X * S.PL) = S.PL * X * S.PL := h'
+          _ = (S.PL * X * S.PL) + 0 := (add_zero _).symm
+      exact add_left_cancel hcancel
+    have hPRPR : S.PR * X * S.PR = 0 := by
+      have h := congrArg (fun Y : A => S.PR * Y * S.PR) hOdd
+      have h' : 0 = S.PR * X * S.PR := by
+        calc
+          0 = S.PR * (S.PL * X + X * S.PL) * S.PR := by
+            have hPRPL := PR_PL_ortho (A := A)
+            calc
+              0 = (S.PR * S.PL) * X * S.PR + S.PR * X * (S.PL * S.PR) := by
+                rw [hPRPL, S.h_PL_PR]
+                simp
+              _ = S.PR * (S.PL * X + X * S.PL) * S.PR := by noncomm_ring
+          _ = S.PR * X * S.PR := h
+      exact h'.symm
+    have hBody : body X = 0 := by
+      dsimp [body]
+      rw [hPLPL, hPRPR, add_zero]
+    calc
+      soul X = body X + soul X := by rw [hBody]; simp
+      _ = X := (dewitt_split X).symm
+
 end DeWittSuperalgebra
 
 
@@ -602,6 +689,60 @@ theorem comm_PL_eq_zero_iff_eq_body (X : A) :
     calc soul X = soul (body X) := by rw [← h]
       _ = 0 := (body_soul_orthogonal X).2
 
+/-- Body-fixed operators multiply soul-fixed operators into soul-fixed
+operators. This is the `even · odd ⊆ odd` Peirce grading law in the original
+noncommutative ring. -/
+theorem body_fixed_mul_soul_fixed (B F : A)
+    (hB : body B = B) (hF : soul F = F) :
+    soul (B * F) = B * F := by
+  rw [soul_eq_self_iff_peirce_odd] at hF ⊢
+  have hBP : S.PL * B = B * S.PL := by
+    have hcomm := (comm_PL_eq_zero_iff_eq_body (A := A) B).2 hB.symm
+    exact sub_eq_zero.mp hcomm
+  calc
+    S.PL * (B * F) + (B * F) * S.PL =
+        (S.PL * B) * F + B * (F * S.PL) := by simp only [mul_assoc]
+    _ = B * (S.PL * F) + B * (F * S.PL) := by rw [hBP]; simp only [mul_assoc]
+    _ = B * (S.PL * F + F * S.PL) := (mul_add B _ _).symm
+    _ = B * F := by rw [hF]
+
+/-- Soul-fixed operators multiply body-fixed operators into soul-fixed
+operators. This is the `odd · even ⊆ odd` Peirce grading law. -/
+theorem soul_fixed_mul_body_fixed (F B : A)
+    (hF : soul F = F) (hB : body B = B) :
+    soul (F * B) = F * B := by
+  rw [soul_eq_self_iff_peirce_odd] at hF ⊢
+  have hBP : S.PL * B = B * S.PL := by
+    have hcomm := (comm_PL_eq_zero_iff_eq_body (A := A) B).2 hB.symm
+    exact sub_eq_zero.mp hcomm
+  calc
+    S.PL * (F * B) + (F * B) * S.PL =
+        (S.PL * F) * B + F * (B * S.PL) := by simp only [mul_assoc]
+    _ = (S.PL * F) * B + F * (S.PL * B) := by rw [hBP]
+    _ = (S.PL * F + F * S.PL) * B := by
+      rw [add_mul]
+      exact congrArg (fun z : A => (S.PL * F) * B + z)
+        (mul_assoc F S.PL B).symm
+    _ = F * B := by rw [hF]
+
+/-- The product of two DeWitt-soul-fixed operators is body-fixed. This is the
+`odd · odd ⊆ even` Peirce grading law and is valid in every characteristic. -/
+theorem soul_fixed_mul_soul_fixed (F₁ F₂ : A)
+    (h₁ : soul F₁ = F₁) (h₂ : soul F₂ = F₂) :
+    body (F₁ * F₂) = F₁ * F₂ := by
+  rw [soul_eq_self_iff_peirce_odd] at h₁ h₂
+  have hP₁ : S.PL * F₁ = F₁ - F₁ * S.PL := eq_sub_of_add_eq h₁
+  have hP₂ : F₂ * S.PL = F₂ - S.PL * F₂ :=
+    eq_sub_of_add_eq (by simpa [add_comm] using h₂)
+  have hComm : comm S.PL (F₁ * F₂) = 0 := by
+    unfold comm
+    calc
+      S.PL * (F₁ * F₂) - (F₁ * F₂) * S.PL =
+          (S.PL * F₁) * F₂ - F₁ * (F₂ * S.PL) := by simp only [mul_assoc]
+      _ = (F₁ - F₁ * S.PL) * F₂ - F₁ * (F₂ - S.PL * F₂) := by rw [hP₁, hP₂]
+      _ = 0 := by rw [sub_mul, mul_sub]; noncomm_ring
+  exact (comm_PL_eq_zero_iff_eq_body (A := A) (F₁ * F₂)).mp hComm |>.symm
+
 /-- The commutator `[P_L, P']` with any second element `P'` (such as a second idempotent)
 lies purely in the odd `soul` (zero `body` projection). -/
 theorem two_idempotent_comm_is_pure_soul (P' : A) :
@@ -642,6 +783,52 @@ theorem two_idempotent_comm_anticomm_G (P' : A) :
     _ = (-comm S.PL P') * G (A := A) := by rw [hOdd]
     _ = -(comm S.PL P' * G (A := A)) := by rw [neg_mul]
 
+/-- Conjugation by the Peirce grading assigns alternating parity to every
+natural power of the noncommutativity obstruction.  This holds in the
+original associative ring, including rings with additive 2-torsion; it does
+not identify opposite grades as distinct when the characteristic makes their
+signs coincide. -/
+theorem two_idempotent_comm_power_chiral_grade (P' : A) (n : ℕ) :
+    G (A := A) * comm S.PL P' ^ n * G (A := A) =
+      (-1 : A) ^ n * comm S.PL P' ^ n := by
+  have hGsq : G (A := A) * G (A := A) = 1 := G_mul_G
+  have hConjMul (a b : A) :
+      (G (A := A) * a * G (A := A)) *
+          (G (A := A) * b * G (A := A)) =
+        G (A := A) * (a * b) * G (A := A) := by
+    calc
+      (G (A := A) * a * G (A := A)) *
+          (G (A := A) * b * G (A := A)) =
+        G (A := A) * a * (G (A := A) * G (A := A)) * b * G (A := A) := by
+          noncomm_ring
+      _ = G (A := A) * (a * b) * G (A := A) := by
+          rw [hGsq]
+          noncomm_ring
+  have hOdd : G (A := A) * comm S.PL P' * G (A := A) = -comm S.PL P' := by
+    have hAnti := two_idempotent_comm_anticomm_G (A := A) P'
+    calc
+      G (A := A) * comm S.PL P' * G (A := A) =
+          -(comm S.PL P' * G (A := A)) * G (A := A) := by rw [hAnti]
+      _ = -(comm S.PL P' * (G (A := A) * G (A := A))) := by
+          rw [neg_mul, mul_assoc]
+      _ = -comm S.PL P' := by rw [hGsq, mul_one]
+  induction n with
+  | zero => simp [hGsq]
+  | succ n ih =>
+      rw [pow_succ]
+      have hNegPow : (-1 : A) ^ (n + 1) = (-1 : A) ^ n * (-1 : A) :=
+        pow_succ (-1 : A) n
+      rw [hNegPow]
+      calc
+        G (A := A) * (comm S.PL P' ^ n * comm S.PL P') * G (A := A) =
+            (G (A := A) * comm S.PL P' ^ n * G (A := A)) *
+              (G (A := A) * comm S.PL P' * G (A := A) ) :=
+                (hConjMul (comm S.PL P' ^ n) (comm S.PL P')).symm
+        _ = ((-1 : A) ^ n * comm S.PL P' ^ n) *
+              (-comm S.PL P') := by rw [ih, hOdd]
+        _ = ((-1 : A) ^ n * (-1)) *
+              (comm S.PL P' ^ n * comm S.PL P') := by noncomm_ring
+
 /-- The squared commutator `[P_L, P']²` drops back into the even `body` subalgebra. -/
 theorem two_idempotent_comm_sq_is_body (P' : A) :
     body (comm S.PL P' * comm S.PL P') = comm S.PL P' * comm S.PL P' := by
@@ -650,6 +837,287 @@ theorem two_idempotent_comm_sq_is_body (P' : A) :
     _ = body (soul (comm S.PL P') * soul (comm S.PL P')) := by rw [hSoul]
     _ = soul (comm S.PL P') * soul (comm S.PL P') := soul_squared_is_body (comm S.PL P')
     _ = comm S.PL P' * comm S.PL P' := by rw [hSoul]
+
+/-- The Peirce commutator is the signed difference of the two nilpotent
+transition corners, whereas `soul X` is their sum.  Consequently its
+quadratic obstruction is the negative of the quadratic DeWitt-soul term.
+This identity is valid in every associative ring with the stated complementary
+idempotents; no scalar coordinates or commutativity assumptions are used. -/
+theorem comm_PL_sq_eq_neg_soul_sq (X : A) :
+    comm S.PL X * comm S.PL X = -(soul X * soul X) := by
+  rw [comm_PL_eq_soul_LR_sub_soul_RL X]
+  dsimp [soul]
+  have hLR := soul_LR_sq_zero X
+  have hRL := soul_RL_sq_zero X
+  simp only [sub_mul, mul_sub, add_mul, mul_add, hLR, hRL]
+  noncomm_ring
+
+/-- Every even power of the Peirce commutator is an iterated return operator.
+This identifies all even stages of the obstruction tower with powers of the
+quadratic soul return, without commuting any coefficient-ring elements. -/
+theorem comm_PL_even_power_eq_return_power (X : A) (n : ℕ) :
+    comm S.PL X ^ (2 * n) = (-(soul X * soul X)) ^ n := by
+  rw [pow_mul]
+  simpa only [pow_two] using
+    congrArg (fun z : A => z ^ n) (comm_PL_sq_eq_neg_soul_sq X)
+
+/-- Every odd power is an iterated return followed by one final sheet crossing.
+Together with `comm_PL_even_power_eq_return_power`, this resolves the natural
+power tower into its alternating return and crossing grades. -/
+theorem comm_PL_odd_power_eq_return_power_mul_comm (X : A) (n : ℕ) :
+    comm S.PL X ^ (2 * n + 1) =
+      (-(soul X * soul X)) ^ n * comm S.PL X := by
+  rw [pow_add, comm_PL_even_power_eq_return_power]
+  simp
+
+/-- The product of two body-fixed operators is body-fixed.  This records the
+associative multiplication closure of the diagonal Peirce sector directly in
+the ambient noncommutative ring. -/
+theorem body_fixed_mul (B C : A) (hB : body B = B) (hC : body C = C) :
+    body (B * C) = B * C := by
+  have hBcomm : comm S.PL B = 0 :=
+    (comm_PL_eq_zero_iff_eq_body B).mpr hB.symm
+  have hCcomm : comm S.PL C = 0 :=
+    (comm_PL_eq_zero_iff_eq_body C).mpr hC.symm
+  have hmulcomm : comm S.PL (B * C) = 0 := by
+    unfold comm at hBcomm hCcomm ⊢
+    calc
+      S.PL * (B * C) - (B * C) * S.PL =
+          (S.PL * B - B * S.PL) * C + B * (S.PL * C - C * S.PL) := by
+            noncomm_ring
+      _ = 0 := by rw [hBcomm, hCcomm]; simp
+  exact (comm_PL_eq_zero_iff_eq_body (B * C)).mp hmulcomm |>.symm
+
+/-- The body-fixed and soul-fixed sectors intersect only at zero. This is a
+projection statement in the ambient ring and uses no characteristic
+assumption. -/
+theorem body_soul_fixed_intersection_eq_zero (X : A)
+    (hBody : body X = X) (hSoul : soul X = X) : X = 0 := by
+  calc
+    X = body X := hBody.symm
+    _ = body (soul X) := (congrArg body hSoul).symm
+    _ = 0 := (body_soul_orthogonal X).1
+
+/-- The unit belongs to the body sector, so the body-fixed operators form a
+unital multiplicatively closed part of the operator ring. -/
+theorem body_one : body (1 : A) = 1 := by
+  dsimp [body]
+  rw [mul_one, mul_one, S.h_PL_sq, S.h_PR_sq, S.h_sum]
+
+/-- The body-fixed operators form an actual subring of the ambient
+noncommutative operator ring. Membership is the DeWitt body equation; closure
+follows from its equivalent characterization as the centralizer of `P_L`. -/
+def bodyFixedSubring : Subring A where
+  carrier := {B : A | body B = B}
+  zero_mem' := by
+    change body 0 = 0
+    simp [body]
+  one_mem' := body_one (A := A)
+  add_mem' {B C} hB hC := by
+    have hBcomm : comm S.PL B = 0 :=
+      (comm_PL_eq_zero_iff_eq_body (A := A) B).mpr hB.symm
+    have hCcomm : comm S.PL C = 0 :=
+      (comm_PL_eq_zero_iff_eq_body (A := A) C).mpr hC.symm
+    have hsum : comm S.PL (B + C) = 0 := by
+      unfold comm at hBcomm hCcomm ⊢
+      calc
+        S.PL * (B + C) - (B + C) * S.PL =
+            (S.PL * B - B * S.PL) + (S.PL * C - C * S.PL) := by noncomm_ring
+        _ = 0 := by rw [hBcomm, hCcomm]; simp
+    exact ((comm_PL_eq_zero_iff_eq_body (A := A) (B + C)).mp hsum).symm
+  neg_mem' {B} hB := by
+    have hBcomm : comm S.PL B = 0 :=
+      (comm_PL_eq_zero_iff_eq_body (A := A) B).mpr hB.symm
+    have hneg : comm S.PL (-B) = 0 := by
+      unfold comm at hBcomm ⊢
+      calc
+        S.PL * -B - -B * S.PL = -(S.PL * B - B * S.PL) := by noncomm_ring
+        _ = 0 := by rw [hBcomm]; simp
+    exact ((comm_PL_eq_zero_iff_eq_body (A := A) (-B)).mp hneg).symm
+  mul_mem' {B C} hB hC := body_fixed_mul B C hB hC
+
+/-- A unital ring homomorphism fixing the left Peirce idempotent also fixes
+the complementary sheet, and therefore intertwines the body projection. -/
+theorem ringHom_body_intertwines (α : A →+* A) {X : A}
+    (hPL : α S.PL = S.PL) : α (body X) = body (α X) := by
+  have hPR : α S.PR = S.PR := by
+    have h := congrArg α S.h_sum
+    have h' : S.PL + α S.PR = 1 := by
+      simpa only [map_add, map_one, hPL] using h
+    exact add_left_cancel (h'.trans S.h_sum.symm)
+  simp only [body, map_add, map_mul, hPL, hPR]
+
+/-- A unital ring homomorphism fixing the left Peirce idempotent intertwines
+the DeWitt soul projection on the same noncommutative ring. -/
+theorem ringHom_soul_intertwines (α : A →+* A) {X : A}
+    (hPL : α S.PL = S.PL) : α (soul X) = soul (α X) := by
+  have hPR : α S.PR = S.PR := by
+    have h := congrArg α S.h_sum
+    have h' : S.PL + α S.PR = 1 := by
+      simpa only [map_add, map_one, hPL] using h
+    exact add_left_cancel (h'.trans S.h_sum.symm)
+  simp only [soul, soul_LR, soul_RL, map_add, map_mul, hPL, hPR]
+
+/-- A unital ring homomorphism fixing `P_L` transports the Peirce commutator
+without changing multiplication order. -/
+theorem ringHom_comm_PL_intertwines (α : A →+* A) {X : A}
+    (hPL : α S.PL = S.PL) :
+    α (comm S.PL X) = comm S.PL (α X) := by
+  simp only [comm, map_sub, map_mul, hPL]
+
+/-- Every natural power of the Peirce commutator is transported by a
+`P_L`-fixing ring homomorphism. -/
+theorem ringHom_comm_PL_pow_intertwines (α : A →+* A) {X : A}
+    (hPL : α S.PL = S.PL) (n : ℕ) :
+    α (comm S.PL X ^ n) = comm S.PL (α X) ^ n := by
+  calc
+    α (comm S.PL X ^ n) = α (comm S.PL X) ^ n := map_pow α _ _
+    _ = comm S.PL (α X) ^ n :=
+      congrArg (fun Y : A => Y ^ n) (ringHom_comm_PL_intertwines α hPL)
+
+/-- The body-fixed subring is preserved by every unital ring homomorphism
+that fixes `P_L`. -/
+theorem ringHom_maps_bodyFixedSubring (α : A →+* A)
+    (hPL : α S.PL = S.PL) {X : A} (hX : X ∈ bodyFixedSubring) :
+    α X ∈ bodyFixedSubring := by
+  change body (α X) = α X
+  rw [← ringHom_body_intertwines α hPL]
+  exact congrArg α hX
+
+/-- Soul-fixed elements are preserved by every unital ring homomorphism that
+fixes `P_L`. -/
+theorem ringHom_maps_soulFixed (α : A →+* A)
+    (hPL : α S.PL = S.PL) {X : A} (hX : soul X = X) :
+    soul (α X) = α X := by
+  rw [← ringHom_soul_intertwines α hPL]
+  exact congrArg α hX
+
+/-- An invariant readout has conserved Peirce-commutator moments along
+any `P_L`-preserving ring endomorphism. The invariance of the readout is an
+explicit hypothesis; it is not inferred from the algebra homomorphism. -/
+theorem ringHom_comm_PL_moment_invariant {R : Type*}
+    (α : A →+* A) (hPL : α S.PL = S.PL) (ω : A → R)
+    (hω : ∀ X, ω (α X) = ω X) (X : A) (n : ℕ) :
+    ω (comm S.PL (α X) ^ n) = ω (comm S.PL X ^ n) := by
+  have hpow := ringHom_comm_PL_pow_intertwines (X := X) α hPL n
+  calc
+    ω (comm S.PL (α X) ^ n) = ω (α (comm S.PL X ^ n)) :=
+      congrArg ω hpow.symm
+    _ = ω (comm S.PL X ^ n) := hω _
+
+/-- Powers of a body-fixed operator remain in the body sector. -/
+theorem body_fixed_pow (B : A) (hB : body B = B) (n : ℕ) :
+    body (B ^ n) = B ^ n := by
+  induction n with
+  | zero => simpa using body_one (A := A)
+  | succ n ih =>
+      rw [pow_succ, body_fixed_mul (B ^ n) B ih hB]
+
+/-- Even powers of a soul-fixed operator return to the body sector. -/
+theorem soul_fixed_even_pow_body (F : A) (hF : soul F = F) (n : ℕ) :
+    body (F ^ (2 * n)) = F ^ (2 * n) := by
+  induction n with
+  | zero => simpa using body_one (A := A)
+  | succ n ih =>
+      have hF2 : body (F * F) = F * F :=
+        soul_fixed_mul_soul_fixed F F hF hF
+      have hexp : 2 * (n + 1) = 2 * n + 2 := by omega
+      rw [hexp, pow_add, sq]
+      exact body_fixed_mul (F ^ (2 * n)) (F * F) ih hF2
+
+/-- Odd powers of a soul-fixed operator remain in the soul sector. This and
+`soul_fixed_even_pow_body` provide the direct Peirce grading of its entire
+power tower, independently of the characteristic. -/
+theorem soul_fixed_odd_pow_soul (F : A) (hF : soul F = F) (n : ℕ) :
+    soul (F ^ (2 * n + 1)) = F ^ (2 * n + 1) := by
+  rw [pow_succ]
+  exact body_fixed_mul_soul_fixed (F ^ (2 * n)) F
+    (soul_fixed_even_pow_body F hF n) hF
+
+/-- Every even power of the Peirce commutator returns to the diagonal body
+sector.  The result follows from the exact soul-square return identity and
+associative closure of body-fixed operators; it does not assume commuting
+coefficients or a scalar diagonal representation. -/
+theorem comm_PL_even_power_is_body (X : A) (n : ℕ) :
+    body (comm S.PL X ^ (2 * n)) = comm S.PL X ^ (2 * n) := by
+  rw [comm_PL_even_power_eq_return_power]
+  have hReturn : body (-(soul X * soul X)) = -(soul X * soul X) := by
+    have hneg : body (-(soul X * soul X)) = -body (soul X * soul X) := by
+      dsimp [body]
+      simp only [mul_neg, neg_mul, neg_add]
+    rw [hneg, soul_squared_is_body X]
+  exact body_fixed_pow (-(soul X * soul X)) hReturn n
+
+/-- Every odd power of the Peirce commutator is soul-fixed. Together with
+`comm_PL_even_power_is_body`, this proves the alternating body/soul grading of
+the full commutator power tower in the original noncommutative ring. -/
+theorem comm_PL_odd_power_is_soul (X : A) (n : ℕ) :
+    soul (comm S.PL X ^ (2 * n + 1)) = comm S.PL X ^ (2 * n + 1) := by
+  rw [comm_PL_odd_power_eq_return_power_mul_comm]
+  have hReturn : body (-(soul X * soul X)) = -(soul X * soul X) := by
+    have hneg : body (-(soul X * soul X)) = -body (soul X * soul X) := by
+      dsimp [body]
+      simp only [mul_neg, neg_mul, neg_add]
+    rw [hneg, soul_squared_is_body X]
+  have hReturnPow := body_fixed_pow (-(soul X * soul X)) hReturn n
+  have hCommSoul := (two_idempotent_comm_is_pure_soul (A := A) X).2
+  exact body_fixed_mul_soul_fixed _ _ hReturnPow hCommSoul
+
+/-- The left Peirce corner of the squared commutator is the exact
+left-to-right-to-left return operator.  This refines the body-valued square
+identity by identifying its action on the left sheet. -/
+theorem comm_PL_sq_left_corner (X : A) :
+    S.PL * comm S.PL X * comm S.PL X * S.PL =
+      -(S.PL * X * S.PR * X * S.PL) := by
+  rw [comm_PL_eq_soul_LR_sub_soul_RL X]
+  dsimp [comm, soul_LR, soul_RL]
+  have hRP := PR_PL_ortho (A := A)
+  have hPL : ∀ y : A, S.PL * (S.PL * y) = S.PL * y :=
+    fun y => by rw [← mul_assoc, S.h_PL_sq]
+  have hPR : ∀ y : A, S.PR * (S.PR * y) = S.PR * y :=
+    fun y => by rw [← mul_assoc, S.h_PR_sq]
+  have hPLPR : ∀ y : A, S.PL * (S.PR * y) = 0 :=
+    fun y => by rw [← mul_assoc, S.h_PL_PR, zero_mul]
+  have hPRPL : ∀ y : A, S.PR * (S.PL * y) = 0 :=
+    fun y => by rw [← mul_assoc, hRP, zero_mul]
+  noncomm_ring [S.h_PL_sq, S.h_PR_sq, S.h_PL_PR, hRP, hPL, hPR, hPLPR, hPRPL]
+
+/-- The right Peirce corner of the squared commutator is the exact
+right-to-left-to-right return operator. -/
+theorem comm_PL_sq_right_corner (X : A) :
+    S.PR * comm S.PL X * comm S.PL X * S.PR =
+      -(S.PR * X * S.PL * X * S.PR) := by
+  rw [comm_PL_eq_soul_LR_sub_soul_RL X]
+  dsimp [comm, soul_LR, soul_RL]
+  have hRP := PR_PL_ortho (A := A)
+  have hPL : ∀ y : A, S.PL * (S.PL * y) = S.PL * y :=
+    fun y => by rw [← mul_assoc, S.h_PL_sq]
+  have hPR : ∀ y : A, S.PR * (S.PR * y) = S.PR * y :=
+    fun y => by rw [← mul_assoc, S.h_PR_sq]
+  have hPLPR : ∀ y : A, S.PL * (S.PR * y) = 0 :=
+    fun y => by rw [← mul_assoc, S.h_PL_PR, zero_mul]
+  have hPRPL : ∀ y : A, S.PR * (S.PL * y) = 0 :=
+    fun y => by rw [← mul_assoc, hRP, zero_mul]
+  noncomm_ring [S.h_PL_sq, S.h_PR_sq, S.h_PL_PR, hRP, hPL, hPR, hPLPR, hPRPL]
+
+/-- The squared Peirce commutator has zero mixed corners: a two-step return
+cannot end on the opposite sheet from the one on which it began. -/
+theorem comm_PL_sq_mixed_corners (X : A) :
+    (S.PL * comm S.PL X * comm S.PL X * S.PR = 0) ∧
+    (S.PR * comm S.PL X * comm S.PL X * S.PL = 0) := by
+  rw [comm_PL_eq_soul_LR_sub_soul_RL X]
+  dsimp [comm, soul_LR, soul_RL]
+  have hRP := PR_PL_ortho (A := A)
+  have hPL : ∀ y : A, S.PL * (S.PL * y) = S.PL * y :=
+    fun y => by rw [← mul_assoc, S.h_PL_sq]
+  have hPR : ∀ y : A, S.PR * (S.PR * y) = S.PR * y :=
+    fun y => by rw [← mul_assoc, S.h_PR_sq]
+  have hPLPR : ∀ y : A, S.PL * (S.PR * y) = 0 :=
+    fun y => by rw [← mul_assoc, S.h_PL_PR, zero_mul]
+  have hPRPL : ∀ y : A, S.PR * (S.PL * y) = 0 :=
+    fun y => by rw [← mul_assoc, hRP, zero_mul]
+  constructor <;>
+    noncomm_ring [S.h_PL_sq, S.h_PR_sq, S.h_PL_PR, hRP, hPL, hPR, hPLPR, hPRPL]
 
 /-- The squared commutator `[P_L, P']²` commutes with the first idempotent `P_L`. -/
 theorem two_idempotent_comm_sq_comm_PL (P' : A) :
@@ -834,5 +1302,71 @@ theorem bivector_preserves_body_and_soul (R Rinv : A)
   · rw [hSoulConj, soul_is_idempotent]
 
 end NoncommutativityHigherGrades
+
+/-! ### Ring-map transport of the Peirce decomposition
+
+These lemmas are the ring-general transport layer used by concrete modular
+and crosscap flows.  They do not use the grading involution `G`, so remain
+valid in characteristic two.
+-/
+
+section PeirceRingMapTransport
+
+variable {B : Type*} [Ring B] [T : ChiralPeirceSystem B]
+
+/-- A ring homomorphism fixing the left Peirce idempotent also fixes its
+complementary right idempotent. -/
+theorem ringHom_fix_PR (φ : A →+* B) (hPL : φ S.PL = T.PL) :
+    φ S.PR = T.PR := by
+  have hsum := congrArg φ S.h_sum
+  rw [map_add, hPL, map_one] at hsum
+  have hEq : T.PL + φ S.PR = T.PL + T.PR := hsum.trans T.h_sum.symm
+  exact add_left_cancel hEq
+
+/-- Ring maps fixing `P_L` commute with the DeWitt body projection. -/
+theorem ringHom_map_body (φ : A →+* B) (hPL : φ S.PL = T.PL) (x : A) :
+    φ (body x) = body (φ x) := by
+  have hPR := ringHom_fix_PR (S := S) (T := T) φ hPL
+  simp only [body, map_add, map_mul, hPL, hPR]
+
+/-- Ring maps fixing `P_L` commute with the DeWitt soul projection. -/
+theorem ringHom_map_soul (φ : A →+* B) (hPL : φ S.PL = T.PL) (x : A) :
+    φ (soul x) = soul (φ x) := by
+  have hPR := ringHom_fix_PR (S := S) (T := T) φ hPL
+  simp only [soul, soul_LR, soul_RL, map_add, map_mul, hPL, hPR]
+
+/-- A ring map fixing `P_L` carries body-fixed elements to body-fixed
+elements, including when source and target Peirce systems differ. -/
+theorem ringHom_body_fixed (φ : A →+* B) (hPL : φ S.PL = T.PL) {x : A}
+    (hx : body x = x) : body (φ x) = φ x := by
+  calc
+    body (φ x) = φ (body x) := (ringHom_map_body (S := S) (T := T) φ hPL x).symm
+    _ = φ x := by rw [hx]
+
+/-- A ring map fixing `P_L` carries soul-fixed elements to soul-fixed
+elements, including when source and target Peirce systems differ. -/
+theorem ringHom_soul_fixed (φ : A →+* B) (hPL : φ S.PL = T.PL) {x : A}
+    (hx : soul x = x) : soul (φ x) = φ x := by
+  calc
+    soul (φ x) = φ (soul x) := (ringHom_map_soul (S := S) (T := T) φ hPL x).symm
+    _ = φ x := by rw [hx]
+
+/-- Ring maps fixing `P_L` transport the Peirce commutator and every natural
+power of it.  This is stated on the original noncommutative ring carrier. -/
+theorem ringHom_map_comm_PL_pow (φ : A →+* B) (hPL : φ S.PL = T.PL)
+    (x : A) (n : ℕ) :
+    φ (comm S.PL x ^ n) = comm T.PL (φ x) ^ n := by
+  rw [map_pow]
+  simp only [comm, map_sub, map_mul, hPL]
+
+/-- Any invariant readout of a Peirce-fixing ring map preserves all natural
+commutator moments.  No linearity, topology, or commutativity of the operator
+ring is assumed; those belong to a particular choice of readout. -/
+theorem ringHom_map_comm_PL_moment (φ : A →+* A) (hPL : φ S.PL = S.PL)
+    (ω : A → C) (hω : ∀ y, ω (φ y) = ω y) (x : A) (n : ℕ) :
+    ω (comm S.PL (φ x) ^ n) = ω (comm S.PL x ^ n) := by
+  rw [← ringHom_map_comm_PL_pow (S := S) (T := S) φ hPL x n, hω]
+
+end PeirceRingMapTransport
 
 end InfoGeometry.Algebra.DeWittPeirceSuperalgebra

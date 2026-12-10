@@ -1372,12 +1372,16 @@ import InfoGeometry.Physics.CastroFirstOrderFactorization
 import InfoGeometry.Physics.Cl55WignerSU4Embedding
 import InfoGeometry.Physics.CoredSphericalMassProfile
 import InfoGeometry.Physics.DiracGroupVelocityBridge
+import InfoGeometry.Physics.ElementaryKraus
 import InfoGeometry.Physics.M2BraneCliffordFormsAndMC
 import InfoGeometry.Physics.Octonion.ChiralZornCentralScaling
 import InfoGeometry.Physics.OperatorRPABlockZornKreinFlow
 import InfoGeometry.Physics.ProjectedOnsagerGram
 import InfoGeometry.Physics.ScalarKineticBalance
+import InfoGeometry.Physics.SinkhornPythagorean
 import InfoGeometry.Physics.SphericalMassProfile
+import InfoGeometry.Physics.TransportBirkhoff
+import InfoGeometry.Physics.TransportPolytope
 import InfoGeometry.Physics.TripotentAdjointCubicCounterexample
 import InfoGeometry.Physics.ZitterbewegungIntegratedSignatures
 import InfoGeometry.Physics.ZornSplitOctonionWignerAngleBridge

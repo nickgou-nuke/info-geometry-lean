@@ -65,6 +65,37 @@ def scatteringOp (α β : Index) : AlgebraType :=
 @[simp] theorem scatteringOp_diag (α : Index) :
     car.scatteringOp α α = car.numberOp α := rfl
 
+/-- Product of two one-body scattering operators, expanded into its CAR contraction
+and the normal-ordered four-fermion term. -/
+theorem scattering_product_eq_contraction_add_normal_ordered
+    (i j k l : Index) :
+    car.scatteringOp i k * car.scatteringOp j l =
+      (if k = j then 1 else 0 : AlgebraType) * car.scatteringOp i l +
+        car.adag i * car.adag j * car.a l * car.a k := by
+  have ha_adag :
+      car.a k * car.adag j =
+        (if k = j then 1 else 0 : AlgebraType) - car.adag j * car.a k :=
+    eq_sub_of_add_eq (car.anticomm_a_adag k j)
+  have haa : car.a k * car.a l = -(car.a l * car.a k) :=
+    eq_neg_of_add_eq_zero_left (car.anticomm_a_a k l)
+  dsimp [scatteringOp]
+  calc
+    (car.adag i * car.a k) * (car.adag j * car.a l) =
+        car.adag i * (car.a k * car.adag j) * car.a l := by noncomm_ring
+    _ = car.adag i *
+        ((if k = j then 1 else 0 : AlgebraType) - car.adag j * car.a k) *
+          car.a l := by rw [ha_adag]
+    _ = (if k = j then 1 else 0 : AlgebraType) *
+          (car.adag i * car.a l) -
+        (car.adag i * car.adag j) * (car.a k * car.a l) := by
+      by_cases h : k = j <;> simp [h] <;> noncomm_ring
+    _ = (if k = j then 1 else 0 : AlgebraType) *
+          (car.adag i * car.a l) -
+        (car.adag i * car.adag j) * (-(car.a l * car.a k)) := by rw [haa]
+    _ = (if k = j then 1 else 0 : AlgebraType) *
+          (car.adag i * car.a l) +
+        car.adag i * car.adag j * car.a l * car.a k := by noncomm_ring
+
 /-- Exact commutator of a one-body scattering operator `a_α† a_β` with a two-quasiparticle
 creation operator `a_γ† a_δ†`. -/
 theorem comm_scatteringOp_pairCreation (α β γ δ : Index) :

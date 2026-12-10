@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Probability.AitchisonFinite
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Analysis.LogOddsSimplexGeometry
@@ -63,6 +68,119 @@ theorem binary_clr_metric (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
   rw [((hasDerivAt_logit hp).div_const 2).deriv, hneg.deriv]
   unfold InfoGeometry.Probability.SimplexQuadraticResponse.logOddsMetric
   field_simp [hp.1.ne', (sub_pos.mpr hp.2).ne']
+  ring
+
+/-! ### Bayesian likelihood updates in log-odds and velocity coordinates -/
+
+/-- Posterior probability for a binary prior and positive likelihoods of the
+observed evidence under admission and rejection. -/
+noncomputable def bayesianUpdate
+    (prior likelihoodAdmission likelihoodRejection : ℝ) : ℝ :=
+  prior * likelihoodAdmission /
+    (prior * likelihoodAdmission +
+      (1 - prior) * likelihoodRejection)
+
+theorem one_sub_bayesianUpdate
+    {prior likelihoodAdmission likelihoodRejection : ℝ}
+    (hprior0 : 0 < prior) (hprior1 : prior < 1)
+    (hadmission : 0 < likelihoodAdmission)
+    (hrejection : 0 < likelihoodRejection) :
+    1 - bayesianUpdate prior likelihoodAdmission likelihoodRejection =
+      ((1 - prior) * likelihoodRejection) /
+        (prior * likelihoodAdmission +
+          (1 - prior) * likelihoodRejection) := by
+  have hden :
+      prior * likelihoodAdmission +
+        (1 - prior) * likelihoodRejection ≠ 0 := by
+    apply ne_of_gt
+    exact add_pos (mul_pos hprior0 hadmission)
+      (mul_pos (sub_pos.mpr hprior1) hrejection)
+  unfold bayesianUpdate
+  field_simp [hden]
+  ring
+
+/-- Positive likelihoods update prior odds by multiplication with their
+likelihood ratio. -/
+theorem bayesianUpdate_odds
+    {prior likelihoodAdmission likelihoodRejection : ℝ}
+    (hprior0 : 0 < prior) (hprior1 : prior < 1)
+    (hadmission : 0 < likelihoodAdmission)
+    (hrejection : 0 < likelihoodRejection) :
+    bayesianUpdate prior likelihoodAdmission likelihoodRejection /
+        (1 - bayesianUpdate prior likelihoodAdmission likelihoodRejection) =
+      (prior / (1 - prior)) *
+        (likelihoodAdmission / likelihoodRejection) := by
+  rw [one_sub_bayesianUpdate hprior0 hprior1 hadmission hrejection]
+  unfold bayesianUpdate
+  have hden :
+      prior * likelihoodAdmission +
+        (1 - prior) * likelihoodRejection ≠ 0 := by
+    apply ne_of_gt
+    exact add_pos (mul_pos hprior0 hadmission)
+      (mul_pos (sub_pos.mpr hprior1) hrejection)
+  have hprior : 1 - prior ≠ 0 := ne_of_gt (sub_pos.mpr hprior1)
+  have hadmission_ne : likelihoodAdmission ≠ 0 := ne_of_gt hadmission
+  have hrejection_ne : likelihoodRejection ≠ 0 := ne_of_gt hrejection
+  field_simp [hden, hprior, hadmission_ne, hrejection_ne]
+
+/-- Bayes' rule is additive in natural log-odds coordinates. -/
+theorem logit_bayesianUpdate
+    {prior likelihoodAdmission likelihoodRejection : ℝ}
+    (hprior0 : 0 < prior) (hprior1 : prior < 1)
+    (hadmission : 0 < likelihoodAdmission)
+    (hrejection : 0 < likelihoodRejection) :
+    logit (bayesianUpdate prior likelihoodAdmission likelihoodRejection) =
+      logit prior + Real.log (likelihoodAdmission / likelihoodRejection) := by
+  unfold logit
+  rw [bayesianUpdate_odds hprior0 hprior1 hadmission hrejection]
+  exact Real.log_mul
+    (ne_of_gt (div_pos hprior0 (sub_pos.mpr hprior1)))
+    (ne_of_gt (div_pos hadmission hrejection))
+
+/-- The posterior centered-velocity coordinate is Einstein addition of the
+prior velocity and the velocity of the normalized likelihood pair. The
+positive likelihood hypotheses are exactly what keep both coordinates inside
+the open interval `(-1,1)`. -/
+theorem bayesianUpdate_velocity_eq_einsteinAdd
+    {prior likelihoodAdmission likelihoodRejection : ℝ}
+    (hprior0 : 0 < prior) (hprior1 : prior < 1)
+    (hadmission : 0 < likelihoodAdmission)
+    (hrejection : 0 < likelihoodRejection) :
+    2 * bayesianUpdate prior likelihoodAdmission likelihoodRejection - 1 =
+      ((2 * prior - 1) +
+        (likelihoodAdmission - likelihoodRejection) /
+          (likelihoodAdmission + likelihoodRejection)) /
+        (1 + (2 * prior - 1) *
+          ((likelihoodAdmission - likelihoodRejection) /
+            (likelihoodAdmission + likelihoodRejection))) := by
+  let D := prior * likelihoodAdmission +
+    (1 - prior) * likelihoodRejection
+  let S := likelihoodAdmission + likelihoodRejection
+  have hD : D ≠ 0 := ne_of_gt (by
+    dsimp [D]
+    exact add_pos (mul_pos hprior0 hadmission)
+      (mul_pos (sub_pos.mpr hprior1) hrejection))
+  have hS : S ≠ 0 := ne_of_gt (by
+    dsimp [S]
+    exact add_pos hadmission hrejection)
+  have hE :
+      1 + (2 * prior - 1) *
+          ((likelihoodAdmission - likelihoodRejection) / S) = 2 * D / S := by
+    dsimp [D, S]
+    field_simp [hS]
+    ring
+  have hEne :
+      1 + (2 * prior - 1) *
+          ((likelihoodAdmission - likelihoodRejection) / S) ≠ 0 := by
+    rw [hE]
+    exact div_ne_zero (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hD) hS
+  change 2 * (prior * likelihoodAdmission / D) - 1 =
+    ((2 * prior - 1) +
+      (likelihoodAdmission - likelihoodRejection) / S) /
+      (1 + (2 * prior - 1) *
+        ((likelihoodAdmission - likelihoodRejection) / S))
+  rw [hE]
+  field_simp [hD, hS]
   ring
 
 /-- The established geodesic is an affine line in centered log-ratio coordinates. -/

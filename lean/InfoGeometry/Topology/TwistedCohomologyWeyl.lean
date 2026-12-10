@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Topology.Homeomorph.Defs
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 namespace InfoGeometry.Topology.Weyl
@@ -15,34 +20,72 @@ structure GlideBrillouinZone (BZ : Type*) [TopologicalSpace BZ] where
 variable {BZ : Type*} [TopologicalSpace BZ]
 variable (gbz : GlideBrillouinZone BZ)
 
-/-- The Berry Curvature as a generic real-valued function over the BZ.
-In a non-orientable Weyl semimetal, the Berry curvature is pseudo-scalar,
-meaning it flips sign under the glide reflection. -/
+/-- A scalar Berry curvature induced by a potential on the Brillouin zone.
+Its curvature is the finite glide difference of that potential; oddness is
+derived from the glide involution rather than stored as a field. -/
 structure TwistedBerryCurvature (gbz : GlideBrillouinZone BZ) where
-  curvature : BZ → ℝ
-  -- Z_2 Charge Cancellation: The curvature is odd under glide reflection
-  h_twisted : ∀ k, curvature (gbz.glide k) = - curvature k
+  potential : BZ → ℝ
+
+namespace TwistedBerryCurvature
+
+variable {gbz : GlideBrillouinZone BZ}
+
+/-- Curvature induced by the potential's glide difference. -/
+def curvature (F : TwistedBerryCurvature gbz) (k : BZ) : ℝ :=
+  F.potential (gbz.glide k) - F.potential k
+
+@[simp] theorem curvature_glide_odd (F : TwistedBerryCurvature gbz) (k : BZ) :
+    F.curvature (gbz.glide k) = -F.curvature k := by
+  unfold curvature
+  rw [gbz.h_involution]
+  ring
+
+end TwistedBerryCurvature
 
 /-- Explicit oddness predicate for a Berry-curvature readout on the glide Brillouin zone. -/
 def IsGlideOddCurvature (ω : BZ → ℝ) : Prop :=
   ∀ k, ω (gbz.glide k) = -ω k
 
-variable (F : TwistedBerryCurvature gbz)
+/-- Every glide-odd real curvature is the glide difference of a potential. -/
+theorem exists_potential_of_isGlideOddCurvature (ω : BZ → ℝ)
+    (hω : IsGlideOddCurvature gbz ω) :
+    ∃ φ : BZ → ℝ, ∀ k, φ (gbz.glide k) - φ k = ω k := by
+  refine ⟨fun k => -(1 / 2 : ℝ) * ω k, ?_⟩
+  intro k
+  dsimp only
+  rw [hω k]
+  ring
+
+/-- Construct a potential whose finite glide difference is the given odd curvature. -/
+noncomputable def ofGlideOddCurvature (ω : BZ → ℝ) (_hω : IsGlideOddCurvature gbz ω) :
+    TwistedBerryCurvature gbz :=
+  ⟨fun k => -(1 / 2 : ℝ) * ω k⟩
+
+@[simp] theorem curvature_ofGlideOddCurvature (ω : BZ → ℝ)
+    (hω : IsGlideOddCurvature gbz ω) (k : BZ) :
+    (ofGlideOddCurvature gbz ω hω).curvature k = ω k := by
+  unfold ofGlideOddCurvature TwistedBerryCurvature.curvature
+  dsimp only
+  rw [hω k]
+  ring
 
 /-- Explicit theorem surface: a glide-odd Berry curvature flips sign under the glide. -/
-@[simp] theorem glide_odd_curvature_strictly_odd
+theorem glide_odd_curvature_strictly_odd
     (ω : BZ → ℝ) (hω : IsGlideOddCurvature gbz ω) (k : BZ) :
     ω (gbz.glide k) = - ω k :=
   hω k
 
-/-- The structure-field witness promotes to the explicit oddness predicate. -/
+variable (F : TwistedBerryCurvature gbz)
+
+/-- The potential-induced curvature satisfies the glide-odd predicate. -/
 theorem twistedBerryCurvature_isGlideOdd : IsGlideOddCurvature gbz F.curvature := by
-  exact F.h_twisted
+  intro k
+  exact F.curvature_glide_odd k
 
 /-- Owner readout for the packaged `TwistedBerryCurvature` surface. -/
 @[simp] theorem berry_curvature_strictly_odd (k : BZ) :
     F.curvature (gbz.glide k) = - F.curvature k :=
-  F.h_twisted k
+  F.curvature_glide_odd k
 
 /--
 THEOREM: Z_2 Charge Cancellation on Non-Orientable Manifolds.
@@ -51,16 +94,13 @@ the total integral over the orientable double cover cancels exactly to zero.
 This forces the Nielsen-Ninomiya total chirality to be measured
 in twisted (co)homology (modulo 2) rather than Z.
 
-Mathlib root:
-* `glide_odd_curvature_strictly_odd` is the explicit oddness hypothesis readout;
-* `Mathlib.Data.Real.Basic` supplies `add_neg_cancel`, closing the cancellation.
+The cancellation uses the oddness hypothesis and `add_neg_cancel` in `ℝ`.
 -/
 theorem glide_odd_curvature_cancellation
     (ω : BZ → ℝ) (hω : IsGlideOddCurvature gbz ω) (k : BZ) :
     ω k + ω (gbz.glide k) = (0 : ℝ) := by
   calc
-    ω k + ω (gbz.glide k) = ω k + (- ω k : ℝ) := by
-      exact congrArg (fun x => ω k + x) (glide_odd_curvature_strictly_odd gbz ω hω k)
+    ω k + ω (gbz.glide k) = ω k + (- ω k : ℝ) := by rw [hω k]
     _ = (0 : ℝ) := add_neg_cancel (ω k)
 
 /-- Packaged cancellation theorem for the `TwistedBerryCurvature` owner surface. -/
@@ -69,7 +109,7 @@ theorem berry_curvature_odd_cancellation (k : BZ) :
   calc
     F.curvature k + F.curvature (gbz.glide k)
         = F.curvature k + (-F.curvature k : ℝ) := by
-            exact congrArg (fun x => F.curvature k + x) (F.h_twisted k)
+            rw [F.curvature_glide_odd]
     _ = (0 : ℝ) := add_neg_cancel (F.curvature k)
 
 /-! ## Two-sheet finite Berry connection owner surface -/

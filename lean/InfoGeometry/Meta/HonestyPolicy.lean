@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Meta.Admission
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Meta.Architecture
@@ -77,5 +82,43 @@ This is intended for audit output and documentation, not as a proof object.
 -/
 def honestyPolicySummary : String :=
   defaultHonestyPolicy.mandateText
+
+/-- Admission rejects declarations whose transitive dependency audit found `sorryAx`. -/
+theorem evaluateAdmission_blocks_sorryAx
+    (policy : PolicySnapshot) (soft : SoftEvidence) :
+    (evaluateAdmission policy
+      { hasSorryAx := true, forbiddenAxioms := [], unsafeLeakage := false,
+        missingRequiredAttrs := [], repDepthViolation := false,
+        forbiddenRegionKind := false } soft).1 = .blocked := by
+  simp [evaluateAdmission]
+
+/-- Admission rejects every nonempty forbidden-axiom dependency list. -/
+theorem evaluateAdmission_blocks_forbiddenAxioms
+    (policy : PolicySnapshot) (soft : SoftEvidence)
+    (axioms : List Lean.Name) (haxioms : axioms ≠ []) :
+    (evaluateAdmission policy
+      { hasSorryAx := false, forbiddenAxioms := axioms, unsafeLeakage := false,
+        missingRequiredAttrs := [], repDepthViolation := false,
+        forbiddenRegionKind := false } soft).1 = .blocked := by
+  simp [evaluateAdmission, haxioms]
+
+/-- Admission rejects declarations with an unsafe dependency. -/
+theorem evaluateAdmission_blocks_unsafeLeakage
+    (policy : PolicySnapshot) (soft : SoftEvidence) :
+    (evaluateAdmission policy
+      { hasSorryAx := false, forbiddenAxioms := [], unsafeLeakage := true,
+        missingRequiredAttrs := [], repDepthViolation := false,
+        forbiddenRegionKind := false } soft).1 = .blocked := by
+  simp [evaluateAdmission]
+
+/-- A declaration with no hard or soft findings is admitted by the evaluator. -/
+theorem evaluateAdmission_admits_clean_declaration (policy : PolicySnapshot) :
+    evaluateAdmission policy
+      { hasSorryAx := false, forbiddenAxioms := [], unsafeLeakage := false,
+        missingRequiredAttrs := [], repDepthViolation := false,
+        forbiddenRegionKind := false }
+      { vacuityHints := [], graphRoleHints := [], plannerHints := [] } =
+        (.admitted, #[]) := by
+  rfl
 
 end InfoGeometry.Meta

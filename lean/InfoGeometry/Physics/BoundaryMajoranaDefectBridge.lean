@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Physics.BoundaryMajoranaMassGap
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -44,5 +49,12 @@ theorem boundary_defect_mzm_bridge
     (C : BoundaryMajoranaDefectDatum) :
     C.defect_count = C.mzm_count :=
   C.defect_count_eq_mzm_count
+
+/-- Concrete kernel-checked datum with zero boundary defects and zero Majorana
+zero modes. -/
+def concreteBoundaryDefectDatum : BoundaryMajoranaDefectDatum where
+  defect_count := 0
+  mzm_count := 0
+  defect_count_eq_mzm_count := rfl
 
 end InfoGeometry.Physics.BoundaryMajoranaDefectBridge

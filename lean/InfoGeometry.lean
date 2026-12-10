@@ -1416,6 +1416,7 @@ import InfoGeometry.Analysis.PositiveOrthantSurprisalCalculus
 import InfoGeometry.Analysis.QuadraticResponseSimplex
 import InfoGeometry.Analysis.QuaternionNonSeparableWaveletOptimization
 import InfoGeometry.Analysis.RotorCocycleBregmanBridge
+import InfoGeometry.Analysis.ScatteringLogarithmicArchetypesAudit
 import InfoGeometry.Analysis.SharpAngleEstimate
 import InfoGeometry.Analysis.SimplePoleReflection
 import InfoGeometry.Analysis.SimplePoleRegularPart

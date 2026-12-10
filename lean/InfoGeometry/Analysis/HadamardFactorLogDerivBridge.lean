@@ -9,6 +9,8 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic
@@ -67,7 +69,7 @@ theorem log_deriv_mul (f g : ℂ → ℂ) (s : ℂ)
     deriv (f * g) s / (f s * g s) = deriv f s / f s + deriv g s / g s := by
   have h_prod := deriv_mul hf hg
   rw [h_prod]
-  field_simp
+  field_simp [hf0, hg0]
 
 /-- 🏆 THEOREM 4: Exact Logarithmic Derivative for Two-Root Hadamard Product -/
 theorem two_root_hadamard_log_deriv (ρ₁ ρ₂ s : ℂ)
@@ -89,5 +91,52 @@ theorem two_root_hadamard_log_deriv (ρ₁ ρ₂ s : ℂ)
   have h1 := hadamard_factor_log_deriv ρ₁ s hρ₁
   have h2 := hadamard_factor_log_deriv ρ₂ s hρ₂
   rw [h1, h2]
+
+/-- The genus-one canonical factor `(1 - s / ρ) exp(s / ρ)` contributes
+`1 / (s - ρ) + 1 / ρ` to a logarithmic derivative. -/
+theorem hadamard_genusOne_factor_log_deriv (ρ s : ℂ)
+    (hρ : ρ ≠ 0) (hs : s ≠ ρ) :
+    logDeriv (fun z : ℂ => (1 - z / ρ) * Complex.exp (z / ρ)) s =
+      1 / (s - ρ) + 1 / ρ := by
+  let f : ℂ → ℂ := fun z => 1 - z / ρ
+  let g : ℂ → ℂ := fun z => Complex.exp (z / ρ)
+  have hf : DifferentiableAt ℂ f s := by
+    dsimp [f]
+    apply DifferentiableAt.sub
+    · exact differentiableAt_const 1
+    · exact differentiableAt_id.div_const ρ
+  have hg : DifferentiableAt ℂ g s := by
+    dsimp [g]
+    exact (differentiableAt_id.div_const ρ).cexp
+  have hρs : ρ - s ≠ 0 := sub_ne_zero.mpr (Ne.symm hs)
+  have hfactor : 1 - s / ρ = (ρ - s) / ρ := by
+    field_simp [hρ]
+  have hf0 : f s ≠ 0 := by
+    dsimp [f]
+    rw [hfactor]
+    exact div_ne_zero hρs hρ
+  have hg0 : g s ≠ 0 := by
+    dsimp [g]
+    exact Complex.exp_ne_zero _
+  have hlogMul := logDeriv_mul s hf0 hg0 hf hg
+  have hlogExp : logDeriv g s = 1 / ρ := by
+    have hderiv : deriv g s = (1 / ρ) * g s := by
+      dsimp [g]
+      have h := ((hasDerivAt_id s).div_const ρ).cexp
+      convert h.deriv using 1 <;> simp [mul_comm]
+    rw [logDeriv_apply, hderiv]
+    field_simp [hg0]
+  have hlogFactor : logDeriv f s = 1 / (s - ρ) := by
+    rw [logDeriv_apply]
+    exact hadamard_factor_log_deriv ρ s hρ
+  have hfun : (fun z : ℂ => (1 - z / ρ) * Complex.exp (z / ρ)) = f * g := by
+    funext z
+    simp [f, g]
+  calc
+    logDeriv (fun z : ℂ => (1 - z / ρ) * Complex.exp (z / ρ)) s =
+      logDeriv f s + logDeriv g s := by
+        rw [hfun]
+        simpa [f, g] using hlogMul
+    _ = 1 / (s - ρ) + 1 / ρ := by rw [hlogFactor, hlogExp]
 
 end InfoGeometry.Analysis.GenuineHadamard

@@ -67,6 +67,25 @@ theorem matrixTranspose_bracket_reversal (X Y : Matrix n n ℝ) :
   simp only [Matrix.transpose_sub, Matrix.transpose_mul]
   abel
 
+omit [DecidableEq n] in
+/-- The Jordan product of a transpose-symmetric matrix and a
+transpose-skew matrix is transpose-skew. -/
+theorem symmetric_skew_anticommutator_transpose
+    (S W : Matrix n n ℝ) (hS : Sᵀ = S) (hW : Wᵀ = -W) :
+    (S * W + W * S)ᵀ = -(S * W + W * S) := by
+  rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_mul, hS, hW]
+  rw [Matrix.mul_neg, Matrix.neg_mul, ← neg_add, add_comm]
+
+omit [DecidableEq n] in
+/-- The Lie commutator of a transpose-symmetric matrix and a
+transpose-skew matrix is transpose-symmetric. -/
+theorem symmetric_skew_commutator_transpose
+    (S W : Matrix n n ℝ) (hS : Sᵀ = S) (hW : Wᵀ = -W) :
+    (S * W - W * S)ᵀ = S * W - W * S := by
+  rw [Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_mul, hS, hW]
+  rw [Matrix.mul_neg, Matrix.neg_mul, sub_neg_eq_add]
+  abel
+
 /-- The trace pairing with a fixed symmetric matrix is transpose invariant. -/
 def matrixTracePairing (A : Matrix n n ℝ) : Module.Dual ℝ (Matrix n n ℝ) where
   toFun X := Matrix.trace (Aᵀ * X)

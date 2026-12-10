@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Singular.Drazin
@@ -85,6 +90,32 @@ theorem Drazin_Projector_mul_A_eq_A_mul_Drazin_Projector
     (A * D) * A = A * (D * A) := by simp [mul_assoc]
     _ = A * (A * D) := by rw [← h.comm]
 
+/-- Commutation in the Drazin laws identifies the left and right core projectors. -/
+theorem Drazin_Projector_eq_D_mul_A
+    (h : IsDrazinInverse A D k) :
+    Drazin_Projector A D k h = D * A := by
+  unfold Drazin_Projector
+  exact h.comm
+
+/-- The core projector acts as identity on the Drazin inverse on the left. -/
+theorem Drazin_Projector_mul_inverse_eq_inverse
+    (h : IsDrazinInverse A D k) :
+    Drazin_Projector A D k h * D = D := by
+  unfold Drazin_Projector
+  calc
+    (A * D) * D = (D * A) * D := by rw [h.comm]
+    _ = D * A * D := by simp [mul_assoc]
+    _ = D := h.dad_eq_d
+
+/-- The core projector acts as identity on the Drazin inverse on the right. -/
+theorem inverse_mul_Drazin_Projector_eq_inverse
+    (h : IsDrazinInverse A D k) :
+    D * Drazin_Projector A D k h = D := by
+  unfold Drazin_Projector
+  calc
+    D * (A * D) = D * A * D := by simp [mul_assoc]
+    _ = D := h.dad_eq_d
+
 /-- The Drazin residue projector is idempotent. -/
 theorem Drazin_ResidueProjector_idempotent
     (h : IsDrazinInverse A D k) :
@@ -133,6 +164,37 @@ noncomputable def drazinGreen (A : Module.End K V) : Module.End K V :=
 /-- Native finite-dimensional Drazin residue projector. -/
 noncomputable def drazinResidueProjector (A : Module.End K V) : Module.End K V :=
   1 - drazinProjector A
+
+/-- The projector of the canonical finite-dimensional Drazin inverse is
+idempotent, with no caller-supplied inverse data. -/
+theorem drazinProjector_idempotent (A : Module.End K V) :
+    drazinProjector A * drazinProjector A = drazinProjector A := by
+  unfold drazinProjector
+  simpa [Drazin_Projector] using
+    (Drazin_Projector_idempotent (drazinInverse_spec A))
+
+/-- The complementary projector of the canonical Drazin inverse is
+idempotent. -/
+theorem drazinResidueProjector_idempotent (A : Module.End K V) :
+    drazinResidueProjector A * drazinResidueProjector A =
+      drazinResidueProjector A := by
+  unfold drazinResidueProjector
+  have hP : drazinProjector A * drazinProjector A = drazinProjector A :=
+    drazinProjector_idempotent A
+  calc
+    (1 - drazinProjector A) * (1 - drazinProjector A) =
+        1 - drazinProjector A - drazinProjector A +
+          drazinProjector A * drazinProjector A := by noncomm_ring
+    _ = 1 - drazinProjector A := by rw [hP]; noncomm_ring
+
+/-- The canonical residue projector is killed by the stabilization power of
+the endomorphism. -/
+theorem drazinIndex_pow_mul_drazinResidueProjector_eq_zero
+    (A : Module.End K V) :
+    A ^ drazinIndex A * drazinResidueProjector A = 0 := by
+  simpa [drazinResidueProjector, drazinProjector, Drazin_ResidueProjector,
+    Drazin_Projector] using
+    (A_pow_mul_Drazin_ResidueProjector_eq_zero (drazinInverse_spec A))
 
 /-- The native Drazin Green operator satisfies `A * G = P_D`. -/
 theorem A_mul_drazinGreen_eq_drazinProjector

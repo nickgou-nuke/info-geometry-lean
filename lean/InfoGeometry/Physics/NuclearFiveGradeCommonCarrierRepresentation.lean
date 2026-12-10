@@ -1,7 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.NuclearTwoModeFiveGradeSubmodules
 import InfoGeometry.Canonical.ZornDerivationLieCARCCREnvelope
+set_option autoImplicit false
 
 /-!
 # Grade-preserving representation on a common two-mode CAR--phonon carrier
@@ -319,6 +325,70 @@ theorem phonon_CCR :
               exact (sub_smul _ _ _).symm
         _ = (1 : ℝ) • ψ (n + 1) := by rw [hscalar]
         _ = ψ (n + 1) := one_smul _ _
+
+/-- Number operator for the algebraic phonon occupation coordinate. -/
+def phononNumber : Operator := phononCreation * phononAnnihilation
+
+/-- One-mode harmonic Hamiltonian on the existing occupation carrier, in the
+angular-frequency convention where a mode quantum has energy `ℏ * ω`. -/
+def phononHamiltonian (hbar ω : ℝ) : Operator := (hbar * ω) • phononNumber
+
+/-- A creation step raises the phonon number by one in the commutator sense.
+This is an identity on the repository's algebraic occupation carrier. -/
+theorem phononNumber_creation_commutator :
+    phononNumber * phononCreation - phononCreation * phononNumber =
+      phononCreation := by
+  have hccr := phonon_CCR
+  have hmove : phononAnnihilation * phononCreation =
+      phononCreation * phononAnnihilation + 1 := by
+    have := sub_eq_iff_eq_add.mp hccr
+    simpa [add_comm] using this
+  unfold phononNumber
+  calc
+    phononCreation * phononAnnihilation * phononCreation -
+        phononCreation * (phononCreation * phononAnnihilation) =
+        phononCreation * (phononAnnihilation * phononCreation) -
+          (phononCreation * phononCreation) * phononAnnihilation := by
+            noncomm_ring
+    _ = phononCreation * (phononCreation * phononAnnihilation + 1) -
+          (phononCreation * phononCreation) * phononAnnihilation := by rw [hmove]
+    _ = phononCreation := by noncomm_ring
+
+/-- The harmonic-mode commutator assigns energy gap `ℏ * ω` to one creation step. -/
+theorem phononHamiltonian_creation_commutator (hbar ω : ℝ) :
+    phononHamiltonian hbar ω * phononCreation -
+      phononCreation * phononHamiltonian hbar ω =
+        (hbar * ω) • phononCreation := by
+  unfold phononHamiltonian
+  rw [smul_mul_assoc, mul_smul_comm]
+  calc
+    (hbar * ω) • (phononNumber * phononCreation) -
+        (hbar * ω) • (phononCreation * phononNumber) =
+        (hbar * ω) • (phononNumber * phononCreation -
+          phononCreation * phononNumber) := (smul_sub (hbar * ω) _ _).symm
+    _ = (hbar * ω) • phononCreation := congrArg (fun T : Operator => (hbar * ω) • T)
+      phononNumber_creation_commutator
+
+/-- If an occupation vector is an eigenvector of the one-mode Hamiltonian with
+energy `E`, creating one phonon makes it an eigenvector with energy
+`E + ℏ * ω`.
+The statement is conditional on the eigenvector equation and makes no claim
+about a graviton coupling, transition probability, or detector rate. -/
+theorem phonon_energy_after_creation
+    (hbar ω E : ℝ) (ψ : Carrier)
+    (hψ : phononHamiltonian hbar ω ψ = E • ψ) :
+    phononHamiltonian hbar ω (phononCreation ψ) =
+      (E + hbar * ω) • phononCreation ψ := by
+  have hcomm := phononHamiltonian_creation_commutator hbar ω
+  have hmove : phononHamiltonian hbar ω * phononCreation =
+      phononCreation * phononHamiltonian hbar ω + (hbar * ω) • phononCreation := by
+    have h := sub_eq_iff_eq_add.mp hcomm
+    simpa [add_comm] using h
+  change (phononHamiltonian hbar ω * phononCreation) ψ = _
+  rw [hmove]
+  change phononCreation (phononHamiltonian hbar ω ψ) +
+      (hbar * ω) • phononCreation ψ = (E + hbar * ω) • phononCreation ψ
+  rw [hψ, map_smul, ← add_smul]
 
 /-- Every represented fermionic matrix commutes with phonon creation. -/
 theorem representation_commutes_phononCreation (M : M4R) :

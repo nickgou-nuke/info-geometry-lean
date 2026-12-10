@@ -1,0 +1,27 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Categorical.AgentTraceMarkovBridge
+
+set_option autoImplicit false
+
+/-! Kernel dependency audit for the agent-trace/Markov functor. -/
+
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceMarkovFunctor
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_append
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceDistributionFunctor
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.pushforward_traceKernel_append
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_map_eq_state_conjugate
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.pushforward_traceKernel_map_eq_state_conjugate
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.colNondegenerate_detKernel_iff_surjective
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.colNondegenerate_traceKernel_iff_surjective
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.runInputs_surjective_of_step_surjective
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.colNondegenerate_traceKernel_of_step_surjective
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.surjective_runInputs_append
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_fisher_contraction
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_fisher_contraction_append
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_csiszar_dpi
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.traceKernel_csiszar_dpi_append
+#print axioms InfoGeometry.Categorical.AgentTraceMarkovBridge.colNondegenerate_traceKernel_equivariant

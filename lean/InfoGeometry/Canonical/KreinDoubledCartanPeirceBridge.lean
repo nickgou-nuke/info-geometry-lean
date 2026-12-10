@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -77,6 +82,14 @@ theorem eta_eq_sub : eta (R := R) = P_plus - P_minus := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [eta, P_plus, P_minus]
 
+/-- The two Peirce projections reconstruct an arbitrary diagonal matrix from
+its two diagonal coefficients.  This is an algebraic matrix identity; it does
+not assert positivity or a state interpretation for `p` and `q`. -/
+theorem peirce_weighted_sum_eq_diagonal (p q : R) :
+    p • P_plus (R := R) + q • P_minus = !![p, 0; 0, q] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P_plus, P_minus]
+
 /-- Cartan involution preserves diagonal matrices (eigenvalue +1): η X_diag η = X_diag. -/
 theorem cartan_involution_diagonal (a d : R) :
     let X : Matrix (Fin 2) (Fin 2) R := !![a, 0; 0, d]
@@ -100,7 +113,7 @@ def kreinBilinear (u v : Fin 2 → R) : R :=
 /-- Matrix evaluation: ⟨u, v⟩_η = u · (η v). -/
 theorem kreinBilinear_matrix_eval (u v : Fin 2 → R) :
     kreinBilinear u v = u 0 * (eta *ᵥ v) 0 + u 1 * (eta *ᵥ v) 1 := by
-  simp [kreinBilinear, Matrix.mulVec, eta, Matrix.vecHead, Matrix.vecTail, dotProduct,
+  simp [kreinBilinear, Matrix.mulVec, eta, dotProduct,
     Fin.sum_univ_two, sub_eq_add_neg]
 
 /-- Symmetry of the Krein inner product: ⟨u, v⟩_η = ⟨v, u⟩_η. -/

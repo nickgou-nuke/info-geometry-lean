@@ -51,6 +51,9 @@ open InfoGeometry.Canonical.HestenesPauliEvenClifford
 open InfoGeometry.Canonical.BipolarCartanCl3PhaseBridge
 open InfoGeometry.Clifford.GullDoranPseudoscalarBridge
 
+local notation "Position" => (Fin 3 → ℝ)
+local notation "Momentum" => (Fin 3 → ℝ)
+
 /-- Realification turns a complex scalar matrix `z • 1 : M2C` into the
 real linear combination `z.re • 1 + z.im • realPhaseAxis` in `Matrix4R`. -/
 theorem interleavedRealifyAlgHom_complexScalar (z : ℂ) :
@@ -268,7 +271,7 @@ theorem slaterPairing_twoSidedDiagonal_scale
       (∏ i : Fin k, star (u i)) * (∏ j : Fin k, v j) * slaterPairing L R := by
   rw [slaterPairing_eq_det_overlap, slaterPairing_eq_det_overlap, overlap_mul_diagonal,
     Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
-  ring
+  exact mul_right_comm _ _ _
 
 /-- Over `ℝ`, two-sided diagonal frame scaling coincides directly with
 `SinkhornGaugeInvariantMatrixBridge.twoSidedDiagonalGauge`. -/

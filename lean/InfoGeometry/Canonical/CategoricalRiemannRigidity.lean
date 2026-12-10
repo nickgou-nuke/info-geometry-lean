@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.ColimitRigidityFixedLocusBridge
@@ -34,5 +39,24 @@ def RiemannZeroReflectionRigidity : Prop :=
 theorem riemannHypothesisCriticalStrip_iff_zeroReflectionRigidity :
     RiemannHypothesisCriticalStrip ↔ RiemannZeroReflectionRigidity :=
   criticalStripZeros_on_line_iff_fixed_by_reflection riemannZeta
+
+/-- Invariance under the anti-linear critical-line reflection does not imply
+that every point is fixed by it. The two-point set below is reflection
+invariant while lying off the critical line. -/
+theorem reflection_invariant_set_does_not_force_critical_line :
+    ∃ S : Set ℂ, (∀ s ∈ S, 1 - star s ∈ S) ∧
+      ∃ s ∈ S, s.re ≠ 1 / 2 := by
+  let z₀ : ℂ := 2 + 3 * Complex.I
+  let S : Set ℂ := insert z₀ {1 - star z₀}
+  refine ⟨S, ?_, z₀, ?_, ?_⟩
+  · intro s hs
+    rcases Set.mem_insert_iff.mp hs with h | h
+    · subst s
+      simp [S]
+    · subst s
+      simp [S]
+  · simp [S]
+  · simp [z₀]
+    norm_num
 
 end InfoGeometry.Canonical.CategoricalRiemannRigidity

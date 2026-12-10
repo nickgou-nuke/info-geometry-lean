@@ -602,6 +602,80 @@ theorem pullbackAutFunctional_apply (α : A ≃ₐ[R] A) (ω : A →ₗ[R] R) (a
     pullbackAutFunctional α ω a = ω (α.symm a) :=
   rfl
 
+/-- The algebraic state centralizer is transported by the inverse-pullback
+functional action: `x` centralizes `ω ∘ α⁻¹` exactly when `α⁻¹ x`
+centralizes `ω`. This is a purely algebraic statement about linear
+functionals; it does not assert normality, positivity, or a von Neumann
+modular-flow realization. -/
+theorem mem_stateCentralizer_pullbackAutFunctional_iff
+    (α : A ≃ₐ[R] A) (ω : A →ₗ[R] R) (x : A) :
+    x ∈ stateCentralizer (pullbackAutFunctional α ω) ↔
+      α.symm x ∈ stateCentralizer ω := by
+  rw [mem_stateCentralizer_iff, mem_stateCentralizer_iff]
+  constructor
+  · intro hx a
+    have h := hx (α a)
+    simpa [pullbackAutFunctional_apply] using h
+  · intro hx a
+    have h := hx (α.symm a)
+    simpa [pullbackAutFunctional_apply] using h
+
+/-- Triviality of this algebraic state centralizer is invariant under the
+automorphism action on functionals. Scalars are fixed because an algebra
+equivalence commutes with the algebra map. -/
+theorem stateCentralizer_is_scalar_iff_pullbackAutFunctional
+    (α : A ≃ₐ[R] A) (ω : A →ₗ[R] R) :
+    (∀ x : A, x ∈ stateCentralizer ω ↔ ∃ r : R, x = algebraMap R A r) ↔
+    (∀ x : A, x ∈ stateCentralizer (pullbackAutFunctional α ω) ↔
+      ∃ r : R, x = algebraMap R A r) := by
+  constructor
+  · intro h x
+    rw [mem_stateCentralizer_pullbackAutFunctional_iff]
+    constructor
+    · intro hx
+      rcases (h (α.symm x)).mp hx with ⟨r, hr⟩
+      exact ⟨r, by
+        calc
+          x = α (α.symm x) := by simp
+          _ = α (algebraMap R A r) := congrArg α hr
+          _ = algebraMap R A r := α.commutes r⟩
+    · rintro ⟨r, hr⟩
+      apply (h (α.symm x)).mpr
+      refine ⟨r, ?_⟩
+      calc
+        α.symm x = α.symm (algebraMap R A r) := by rw [hr]
+        _ = algebraMap R A r := α.symm.commutes r
+  · intro h x
+    constructor
+    · intro hx
+      have hy : α x ∈ stateCentralizer (pullbackAutFunctional α ω) := by
+        rw [mem_stateCentralizer_pullbackAutFunctional_iff]
+        simpa using hx
+      rcases (h (α x)).mp hy with ⟨r, hr⟩
+      exact ⟨r, by
+        calc
+          x = α.symm (α x) := by simp
+          _ = α.symm (algebraMap R A r) := congrArg α.symm hr
+          _ = algebraMap R A r := α.symm.commutes r⟩
+    · rintro ⟨r, rfl⟩
+      exact (stateCentralizer ω).algebraMap_mem r
+
+/-- A functional with a scalar algebraic state centralizer cannot lie in the
+same inverse-pullback automorphism orbit as one with a non-scalar centralizer.
+This is the algebraic orbit obstruction; no positivity, normality, topology,
+or von Neumann factor hypothesis is part of this statement. -/
+theorem no_pullbackAutFunctional_orbit_of_centralizer_scalar_mismatch
+    (α : A ≃ₐ[R] A) (ω ψ : A →ₗ[R] R)
+    (hω : ∀ x : A, x ∈ stateCentralizer ω ↔ ∃ r : R, x = algebraMap R A r)
+    (hψ : ∃ x : A, x ∈ stateCentralizer ψ ∧
+      ¬ ∃ r : R, x = algebraMap R A r)
+    (hOrbit : ψ = pullbackAutFunctional α ω) : False := by
+  have hTransport :=
+    (stateCentralizer_is_scalar_iff_pullbackAutFunctional (α := α) (ω := ω)).mp hω
+  rw [← hOrbit] at hTransport
+  rcases hψ with ⟨x, hx, hnotScalar⟩
+  exact hnotScalar ((hTransport x).mp hx)
+
 /-- Pull back a bilinear metric along the inverse of an algebra automorphism on both slots. -/
 def pullbackAutBilinear (α : A ≃ₐ[R] A) (g : A →ₗ[R] A →ₗ[R] R) : A →ₗ[R] A →ₗ[R] R where
   toFun x := (g (α.symm x)).comp α.symm.toLinearMap

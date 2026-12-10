@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Canonical.CantorTiltSwitchCliffordBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -55,6 +60,16 @@ theorem gamma_anticomm {i j : ℕ} (hij : i ≠ j) :
       B.clifford.gamma j * B.clifford.gamma i = 0 := by
   rw [B.clifford.gamma_anticomm i j hij]
   simp
+
+/-- Equivalence witness statement: the algebraic relations of the Fock representation
+are satisfied by the Cantor Clifford generators. -/
+@[rep_depth operator]
+theorem equivalence_witness_statement :
+    (∀ i : ℕ, B.clifford.gamma i * B.clifford.gamma i = 1) ∧
+      (∀ {i j : ℕ}, i ≠ j →
+        B.clifford.gamma i * B.clifford.gamma j +
+          B.clifford.gamma j * B.clifford.gamma i = 0) :=
+  ⟨fun i => B.gamma_sq i, fun hij => B.gamma_anticomm hij⟩
 
 end FractalFockBridge
 

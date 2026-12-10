@@ -6667,7 +6667,7 @@ lemma zornJordan_sq_assoc (A B : ZornVectorMatrix R) :
     3. JvNW Theorem 12 Equal-Weight Off-Diagonal Square Law (Page 41, $\alpha = \beta$ on $N_{1/2}(e_{11})$):
        $$\langle 0, v, w, 0 \rangle \circ \langle 0, v, w, 0 \rangle =
          \mathrm{zornGradeZero}\;(2 * (v \cdot w))\;(2 * (v \cdot w)).$$ -/
-theorem zorn_jordan_von_neumann_wigner_1934_axiom_III_and_peirce
+theorem zorn_jordan_von_neumann_wigner_1934_identity_III_and_peirce
     (A B C : ZornVectorMatrix R) (v w : ZornVec3 R) :
     let J_vw : ZornVectorMatrix R := ⟨0, v, w, 0⟩
     zornJordan A B = zornJordan B A ∧

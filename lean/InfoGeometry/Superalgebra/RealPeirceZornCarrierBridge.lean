@@ -144,7 +144,7 @@ theorem supercolor_jordan_identity (X Y : SZ) :
         (ZornAlgebra.anticommutator Y X) := by
   apply equivZornVectorMatrix.injective
   simpa only [supercolor_anticommutator_eq_canonical_jordan] using
-    (InfoGeometry.Algebra.ZornVectorMatrix.zorn_jordan_von_neumann_wigner_1934_axiom_III_and_peirce
+    (InfoGeometry.Algebra.ZornVectorMatrix.zorn_jordan_von_neumann_wigner_1934_identity_III_and_peirce
     (equivZornVectorMatrix X) (equivZornVectorMatrix Y) (equivZornVectorMatrix X)
     (0 : InfoGeometry.Algebra.ZornVec3 ℝ) (0 : InfoGeometry.Algebra.ZornVec3 ℝ)).2.2.2.1
 

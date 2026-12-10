@@ -18,7 +18,7 @@ Epistemic compilation of the general-weight operator Riemann hypothesis across
    criterion governing purity, Poincaré similitude, and the Hasse–Weil quadratic for
    `weilFrobenius a b`.
 2. **$\mathcal{R}\mathcal{H}_2$ & $\mathcal{R}\mathcal{H}_3$**
-   (`all_scales_general_weight_riemann_hypothesis_and_binomial_fup`):
+   (`all_scales_general_weight_critical_purity_and_binomial_fup`):
    All-scales general-weight Frobenius tower `weilTowerOp a b n : ClTower A n`,
    weight-$n$ critical-line purity `(weilTowerOp a b n)⋆ * weilTowerOp a b n = towerScalar n (q ^ n)`,
    Künneth trace `(2 ^ n) • a ^ n`, Euler–Lefschetz supertrace vanishing, Cantor vacuum
@@ -202,7 +202,7 @@ For any commuting self-adjoint Frobenius parameters `a, b : A` with weight `q = 
 4. *Vacuum Compression*: `cantorProj n * weilTowerOp a b n * cantorProj n = towerScalar n (a ^ n) * cantorProj n`,
 5. *Binomial Hasse–Weil Pore FUP*:
    `star ((1 - cantorProj n) * weilTowerOp a b n * cantorProj n) * ((1 - cantorProj n) * weilTowerOp a b n * cantorProj n) = towerScalar n (q ^ n - (a * a) ^ n) * cantorProj n`. -/
-theorem all_scales_general_weight_riemann_hypothesis_and_binomial_fup [StarRing A]
+theorem all_scales_general_weight_critical_purity_and_binomial_fup [StarRing A]
     {a b : A} (ha : star a = a) (hb : star b = b) (hab : a * b = b * a) (n : ℕ) :
     let F_n := weilTowerOp a b n
     let P_n := (cantorProj n : ClTower A n)

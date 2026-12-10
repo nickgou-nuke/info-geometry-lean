@@ -314,7 +314,35 @@ theorem drazin_stationary_sink_annihilates_generator_left (L L_D : Matrix V V R)
     _ = L - L := by rw [one_mul, hmid]
     _ = 0 := sub_self L
 
-/-! ### Section 5: Master Verification Certificate -/
+/-! ### Section 5: Drazin core/stationary complementary projection theorem -/
 
+/-- The Drazin core and stationary sink form a complementary pair of orthogonal
+    idempotents.  Under the defining commutation and reflexivity equations, the
+    stationary projection is annihilated by the generator on both sides. -/
+theorem drazin_core_stationary_resolution (L L_D : Matrix V V R)
+    (hcomm : L * L_D = L_D * L) (h2 : L * L * L_D = L) :
+    drazinCoreProj L L_D + drazinStationarySinkProj L L_D = 1 ∧
+      drazinCoreProj L L_D * drazinStationarySinkProj L L_D = 0 ∧
+      drazinStationarySinkProj L L_D * drazinCoreProj L L_D = 0 ∧
+      L * drazinStationarySinkProj L L_D = 0 ∧
+      drazinStationarySinkProj L L_D * L = 0 := by
+  have hcore := drazin_core_idempotent L L_D hcomm h2
+  have hcore' : (L * L_D) * (L * L_D) = L * L_D := by
+    simpa [drazinCoreProj] using hcore
+  have hleft := drazin_stationary_sink_annihilates_generator_left L L_D hcomm h2
+  have hright := drazin_stationary_sink_annihilates_generator L L_D h2
+  refine ⟨?_, ?_, ?_, hright, hleft⟩
+  · change L * L_D + (1 - L * L_D) = 1
+    simp [sub_eq_add_neg, add_comm]
+  · change (L * L_D) * (1 - L * L_D) = 0
+    calc
+      (L * L_D) * (1 - L * L_D) = L * L_D - (L * L_D) * (L * L_D) := by
+        rw [mul_sub, mul_one]
+      _ = 0 := by rw [hcore', sub_self]
+  · change (1 - L * L_D) * (L * L_D) = 0
+    calc
+      (1 - L * L_D) * (L * L_D) = L * L_D - (L * L_D) * (L * L_D) := by
+        rw [sub_mul, one_mul]
+      _ = 0 := by rw [hcore', sub_self]
 
 end InfoGeometry.QuantumContext.DiscreteKreinAndreevGraphEngine

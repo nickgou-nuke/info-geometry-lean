@@ -299,16 +299,20 @@ def inCircleDet (a b c d : ℝ × ℝ) : ℝ :=
 and hence negates `inCircleDet`. -/
 theorem inCircleDet_cycle_neg (a b c d : ℝ × ℝ) :
     inCircleDet a b c d = -inCircleDet b c d a := by
-  simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
-    Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
-  ring
+  have h : inCircleDet a b c d = -inCircleDet b c d a := by
+    simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
+      Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
+    ring
+  exact h
 
 /-- Swapping the last two points negates `inCircleDet`. -/
 theorem inCircleDet_swap_last (a b c d : ℝ × ℝ) :
     inCircleDet a b d c = -inCircleDet a b c d := by
-  simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
-    Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
-  ring
+  have h : inCircleDet a b d c = -inCircleDet a b c d := by
+    simp [inCircleDet, Matrix.det_succ_row_zero, Fin.sum_univ_four,
+      Fin.sum_univ_three, Matrix.det_fin_two, Matrix.submatrix_apply, Fin.succAbove]
+    ring
+  exact h
 
 /-- **Geometric Delaunay Edge-Flip Resolution**: whenever diagonal `(a, c)` violates the
 empty-circumcircle condition (`inCircleDet a b c d > 0`), flipping to diagonal `(b, d)`
@@ -317,7 +321,7 @@ theorem geometric_delaunay_flip_resolves_violation (a b c d : ℝ × ℝ)
     (hviol : 0 < inCircleDet a b c d) :
     inCircleDet b c d a < 0 := by
   rw [inCircleDet_cycle_neg] at hviol
-  linarith
+  exact neg_pos.mp hviol
 
 /-- For any quadrilateral `(a, b, c, d)`, at least one of the two diagonals `(a, c)` or `(b, d)`
 is Delaunay-admissible (`inCircleDet ≤ 0`). -/
@@ -327,7 +331,7 @@ theorem delaunay_admissible_diagonal_exists (a b c d : ℝ × ℝ) :
   · exact Or.inr h
   · left
     rw [inCircleDet_cycle_neg a b c d]
-    linarith
+    exact neg_nonpos.mpr h
 
 end GeometricDelaunayAdmissibility
 

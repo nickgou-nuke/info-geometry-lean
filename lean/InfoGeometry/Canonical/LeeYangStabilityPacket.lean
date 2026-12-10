@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Order.Interval.Set.Infinite
 import InfoGeometry.Canonical.AsanoRuelleEndpoint
@@ -645,7 +651,7 @@ private def alphaEquivDropUnit (α : Type*) :
 /-- Multiplying a multiaffine exterior-zero-free polynomial by a ferromagnetic bond factor
 `a` (if `k i = k j`) vs `b` (if `k i ≠ k j`) preserves unit-exterior zero-freeness. -/
 theorem isMultiaffineExteriorZeroFree_bondMul {α : Type*} [Fintype α] [DecidableEq α]
-    (i j : α) (_hij : i ≠ j) {a b : ℝ} (hb : 0 < b) (hba : b ≤ a)
+    (i j : α) {a b : ℝ} (hb : 0 < b) (hba : b ≤ a)
     {c : (α → Bool) → ℂ} (hc : IsMultiaffineExteriorZeroFree c) :
     IsMultiaffineExteriorZeroFree
       (fun k : α → Bool => c k * (if k i = k j then (a : ℂ) else (b : ℂ))) := by
@@ -679,12 +685,11 @@ theorem isMultiaffineExteriorZeroFree_ferroSet {α : Type*} [Fintype α] [Decida
       rw [hfun]
       exact isMultiaffineExteriorZeroFree_ones α
   | @insert p s hps ih =>
-      have hp_ne : p.1 ≠ p.2 := hs p (Finset.mem_insert_self p s)
       have hs' : ∀ q ∈ s, q.1 ≠ q.2 := fun q hq => hs q (Finset.mem_insert_of_mem hq)
       have hJ_p : 0 ≤ J p := hJ p (Finset.mem_insert_self p s)
       have hJ' : ∀ q ∈ s, 0 ≤ J q := fun q hq => hJ q (Finset.mem_insert_of_mem hq)
       have ih_s := ih hs' hJ'
-      have hbm := isMultiaffineExteriorZeroFree_bondMul p.1 p.2 hp_ne
+      have hbm := isMultiaffineExteriorZeroFree_bondMul p.1 p.2
         (Real.exp_pos (-J p)) (Real.exp_le_exp.mpr (by linarith)) ih_s
       convert hbm using 1
       funext k

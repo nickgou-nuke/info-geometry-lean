@@ -6,6 +6,8 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Core.PeirceDecomposition
 import Mathlib.Algebra.Star.Basic
 
+set_option autoImplicit false
+
 /-!
 # Division-free reflection and two-block Peirce parity
 
@@ -280,5 +282,29 @@ theorem sign_eigenspaces {p : R} (hp : p * p = p)
         2 • oddPart p x = x - reflection p * x * reflection p :=
           (doubled_parts p x).2.symm
         _ = 2 • x := by rw [hx, sub_neg_eq_add, two_nsmul]
+
+/-- The diagonal Peirce part of the difference of two idempotents is exactly
+quadratic in that difference. This identity holds in every associative ring;
+it uses neither a metric nor division by two. -/
+theorem evenPart_sub_idempotents_eq_reflection_mul_sq {p q : R}
+    (hp : p * p = p) (hq : q * q = q) :
+    evenPart p (q - p) = -reflection p * ((q - p) * (q - p)) := by
+  simp only [evenPart, component11, component00, complementIdempotent,
+    reflection, two_nsmul]
+  noncomm_ring [hp, hq, idempotent_mul_nested p hp, idempotent_mul_nested q hq]
+
+/-- Subtracting the Peirce odd part from an idempotent secant leaves an exact
+quadratic remainder. For self-adjoint projections this is the algebraic
+identity underlying the Grassmann tangent/normal decomposition. -/
+theorem sub_oddPart_sub_idempotents_eq {p q : R}
+    (hp : p * p = p) (hq : q * q = q) :
+    (q - p) - oddPart p (q - p) = (1 - 2 • p) * ((q - p) * (q - p)) := by
+  calc
+    (q - p) - oddPart p (q - p) = evenPart p (q - p) :=
+      (eq_sub_of_add_eq (even_add_odd p (q - p))).symm
+    _ = -reflection p * ((q - p) * (q - p)) :=
+      evenPart_sub_idempotents_eq_reflection_mul_sq hp hq
+    _ = (1 - 2 • p) * ((q - p) * (q - p)) := by
+      simp only [reflection, neg_sub]
 
 end InfoGeometry.Core.IdempotentCartan

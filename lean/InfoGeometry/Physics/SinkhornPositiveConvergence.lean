@@ -312,4 +312,126 @@ theorem exists_unique_sinkhorn_KL_projection (hmass : ∑ i, r i = ∑ j, c j) :
     matrixKL_scaling_eq_iff P K u v hP hK hu hv hrow hcol⟩
 
 end Positive
+
+section SupportedTargets
+variable (K : TransportPlan I J) (r : I → ℝ) (c : J → ℝ)
+
+/-- If every row target vanishes, one complete alternating cycle annihilates
+the iterate, so the ambient sequence converges to the zero plan. -/
+theorem sinkhornIterates_tendsto_zero_of_zero_targets
+    (hrzero : ∀ i, r i = 0) :
+    Tendsto (sinkhornIterates K r c) atTop (𝓝 0) := by
+  have hevent : (fun n => sinkhornIterates K r c n) =ᶠ[atTop] fun _ => 0 := by
+    filter_upwards [eventually_atTop.2 ⟨1, fun n hn => hn⟩] with n hn
+    have hn0 : n ≠ 0 := by omega
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn0
+    funext i j
+    exact sinkhornIterates_succ_eq_zero_of_target_zero K r c m i j
+      (Or.inl (hrzero i))
+  exact tendsto_const_nhds.congr' hevent.symm
+
+variable [Nonempty J]
+variable (hK : ∀ i j, 0 < K i j)
+include hK
+
+/-- A positive Sinkhorn limit on prescribed finite supports extends by zero to
+an ambient limit when every inactive target is zero. The reduced iteration is
+started at the first ambient cycle, which is strictly positive on the active
+rectangle even though inactive rows or columns vanish. -/
+theorem exists_sinkhorn_limit_on_supports
+    (s : Finset I) (t : Finset J)
+    (hri : ∀ i ∈ s, 0 < r i) (hcj : ∀ j ∈ t, 0 < c j)
+    (hrzero : ∀ i, i ∉ s → r i = 0) (hczero : ∀ j, j ∉ t → c j = 0)
+    (hi : s.Nonempty) (hj : t.Nonempty)
+    (hmass : (∑ i : s, r i) = (∑ j : t, c j)) :
+    ∃ Q : TransportPlan I J,
+      (∀ i, rowMass Q i = r i) ∧
+      (∀ j, colMass Q j = c j) ∧
+      (∀ i j, i ∉ s ∨ j ∉ t → Q i j = 0) ∧
+      Tendsto (sinkhornIterates K r c) atTop (𝓝 Q) := by
+  classical
+  let M : TransportPlan I J := sinkhornIterates K r c 1
+  let rs : s → ℝ := fun i => r i
+  let cs : t → ℝ := fun j => c j
+  letI : Nonempty s := hi.to_subtype
+  letI : Nonempty t := hj.to_subtype
+  have hrs : ∀ i : s, 0 < rs i := fun i => hri i i.property
+  have hcs : ∀ j : t, 0 < cs j := fun j => hcj j j.property
+  have hrowPos : ∀ i, i ∈ s → ∀ j, 0 < sinkhornRowUpdate K r i j := by
+    intro i hi j
+    have hden : 0 < rowMass K i :=
+      Finset.sum_pos (fun k _ => hK i k) Finset.univ_nonempty
+    unfold sinkhornRowUpdate
+    exact mul_pos (div_pos (hri i hi) hden) (hK i j)
+  have hrowNonneg : ∀ i j, 0 ≤ sinkhornRowUpdate K r i j := by
+    intro i j
+    have hden : 0 < rowMass K i :=
+      Finset.sum_pos (fun k _ => hK i k) Finset.univ_nonempty
+    have hrnonneg : 0 ≤ r i := by
+      by_cases h : i ∈ s
+      · exact (hri i h).le
+      · rw [hrzero i h]
+    unfold sinkhornRowUpdate
+    exact mul_nonneg (div_nonneg hrnonneg hden.le) (hK i j).le
+  have hMpos : ∀ i : s, ∀ j : t, 0 < M i j := by
+    intro i j
+    rw [show M = sinkhornColUpdate (sinkhornRowUpdate K r) c by rfl]
+    unfold sinkhornColUpdate
+    have hden : 0 < ∑ k : I, sinkhornRowUpdate K r k j := by
+      have hle := Finset.single_le_sum
+        (fun k _ => hrowNonneg k j) (Finset.mem_univ (i : I))
+      exact (hrowPos i i.property j).trans_le hle
+    exact mul_pos (div_pos (hcj j j.property) hden) (hrowPos i i.property j)
+  let K₁ : TransportPlan s t := fun i j => M i j
+  obtain ⟨u, v, hu, hv, hrow, hcol, hlim⟩ :=
+    exists_sinkhorn_limit K₁ rs cs hMpos hrs hcs hmass
+  let Qs : TransportPlan s t := fun i j => u i * K₁ i j * v j
+  let Q : TransportPlan I J := fun i j =>
+    if hi : i ∈ s then if hj : j ∈ t then Qs ⟨i, hi⟩ ⟨j, hj⟩ else 0 else 0
+  have hQzero : ∀ i j, i ∉ s ∨ j ∉ t → Q i j = 0 := by
+    intro i j h
+    rcases h with h | h
+    · simp [Q, h]
+    · simp [Q, h]
+  have hQrow : ∀ i, rowMass Q i = r i := by
+    intro i
+    by_cases hs : i ∈ s
+    · have hsum : (∑ j : J, Q i j) = ∑ j : t, Q i j := by
+        rw [t.sum_coe_sort (fun j => Q i j)]
+        symm
+        apply Finset.sum_subset (Finset.subset_univ _)
+        intro j _ hj'
+        exact hQzero i j (Or.inr hj')
+      have hred := hrow ⟨i, hs⟩
+      change (∑ j : t, Qs ⟨i, hs⟩ j) = r i at hred
+      unfold rowMass
+      rw [hsum]
+      simpa [Q, Qs, hs, rowMass, K₁] using hred
+    · have hz := hrzero i hs
+      simp [rowMass, Q, hs, hz]
+  have hQcol : ∀ j, colMass Q j = c j := by
+    intro j
+    by_cases ht : j ∈ t
+    · have hsum : (∑ i : I, Q i j) = ∑ i : s, Q i j := by
+        rw [s.sum_coe_sort (fun i => Q i j)]
+        symm
+        apply Finset.sum_subset (Finset.subset_univ _)
+        intro i _ hi'
+        exact hQzero i j (Or.inl hi')
+      have hred := hcol ⟨j, ht⟩
+      change (∑ i : s, Qs i ⟨j, ht⟩) = c j at hred
+      unfold colMass
+      rw [hsum]
+      simpa [Q, Qs, ht, colMass, K₁] using hred
+    · have hz := hczero j ht
+      simp [colMass, Q, ht, hz]
+  have hredLimit : Tendsto
+      (sinkhornIterates K₁ rs cs) atTop (𝓝 (fun i j => Q i j)) := by
+    simpa [Q, Qs, K₁, rs, cs] using hlim
+  have hambientLimit :=
+    (sinkhornIterates_tendsto_iff_restrict_after_first_cycle
+      K r c s t (fun i hi => hrzero i hi) (fun j hj => hczero j hj) Q hQzero).2 hredLimit
+  exact ⟨Q, hQrow, hQcol, hQzero, hambientLimit⟩
+
+end SupportedTargets
 end InfoGeometry.Physics.AmariSinkhornAlternatingProjections

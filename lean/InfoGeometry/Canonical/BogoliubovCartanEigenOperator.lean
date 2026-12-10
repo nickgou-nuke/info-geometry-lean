@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.BogoliubovTransport
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.DrazinKreinCompatibility
@@ -372,9 +378,7 @@ theorem inverse_maps_null_sector
 theorem preserves_regular_krein_pairing
     {T TD Hsrc Htgt U V : EndH}
     (hFrame : IsBogoliubovCartanFrameChange (E := E) T TD Hsrc Htgt U V)
-    (x y : H₂)
-    (_hx : Preg T TD x = x)
-    (_hy : Preg T TD y = y) :
+    (x y : H₂) :
     KreinSpace.kreinInner (H := H₂) (U x) (U y) = KreinSpace.kreinInner (H := H₂) x y := by
   rcases hFrame with ⟨-, -, -, -, hKrein⟩
   exact hKrein x y
@@ -422,6 +426,10 @@ structure CartanExponentialAdjointCalibration
   expCartan_zero : expCartan 0 = 1
 
 namespace CartanExponentialAdjointCalibration
+
+instance instInhabited (H : EndH) :
+    Inhabited (CartanExponentialAdjointCalibration (E := E) H) :=
+  ⟨⟨fun _ => 1, rfl⟩⟩
 
 /-- The calibrated adjoint flow `X ↦ exp(tH) X exp(-tH)`. -/
 noncomputable def adjointExponentialFlow
@@ -511,6 +519,13 @@ structure CartanFrameEquiv
 
 namespace CartanFrameEquiv
 
+def refl (H : EndH) : CartanFrameEquiv (E := E) H H :=
+  ⟨1, 1, one_mul 1, one_mul 1, by simp⟩
+
+instance instInhabited (H : EndH) :
+    Inhabited (CartanFrameEquiv (E := E) H H) :=
+  ⟨refl (E := E) H⟩
+
 variable {Hsrc Htgt : EndH}
 variable (F : CartanFrameEquiv (E := E) Hsrc Htgt)
 
@@ -553,6 +568,14 @@ structure BogoliubovCartanFrameEquiv
     Prop
 
 namespace BogoliubovCartanFrameEquiv
+
+def refl (T TD H : EndH) : BogoliubovCartanFrameEquiv (E := E) T TD H H :=
+  ⟨CartanFrameEquiv.refl (E := E) H, by simp [CartanFrameEquiv.refl],
+    by simp [CartanFrameEquiv.refl], by simp [CartanFrameEquiv.refl], True⟩
+
+instance instInhabited (T TD H : EndH) :
+    Inhabited (BogoliubovCartanFrameEquiv (E := E) T TD H H) :=
+  ⟨refl (E := E) T TD H⟩
 
 variable {T TD Hsrc Htgt : EndH}
 variable (F : BogoliubovCartanFrameEquiv (E := E) T TD Hsrc Htgt)

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Clifford.Arxiv160309063SplitAlgebra
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic
@@ -206,7 +212,7 @@ theorem toSkew4_skew (X : Herm2x2Hs) : (toSkew4 X).transpose = -(toSkew4 X) := b
     simpa [Matrix.transpose_apply] using congrFun (congrFun hA i) j
   have hdiag : ∀ i : Fin 4, A i i = 0 := fun i => by
     have hi := hent i i
-    linarith
+    exact self_eq_neg.mp hi
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [toSkew4, ofSkew4, hdiag 0, hdiag 1, hdiag 2, hdiag 3,
@@ -234,7 +240,7 @@ theorem pfaffian4_cong (g : Matrix (Fin 4) (Fin 4) ℚ) {A : Matrix (Fin 4) (Fin
     simpa [Matrix.transpose_apply] using congrFun (congrFun hA i) j
   have hdiag : ∀ i : Fin 4, A i i = 0 := fun i => by
     have hi := hent i i
-    linarith
+    exact self_eq_neg.mp hi
   have hs0 : g.submatrix Fin.succ (Fin.succAbove 0) =
       !![g 1 1, g 1 2, g 1 3; g 2 1, g 2 2, g 2 3; g 3 1, g 3 2, g 3 3] := by
     ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -288,7 +294,7 @@ theorem spin33Act_mul (g₁ g₂ : Matrix (Fin 4) (Fin 4) ℚ) (X : Herm2x2Hs) :
   simp only [Matrix.mul_assoc]
 
 /-- Exact `ℤ₂` kernel `{±I₄}` of the double cover `Spin(3,3) ≅ SL₄(ℚ) → SO(3,3)`. -/
-theorem spin33Act_kernel {g : Matrix (Fin 4) (Fin 4) ℚ} (hg : g.det = 1) :
+theorem spin33Act_kernel {g : Matrix (Fin 4) (Fin 4) ℚ} :
     (∀ X : Herm2x2Hs, spin33Act g X = X) ↔ g = 1 ∨ g = -1 := by
   constructor
   · intro hact
@@ -376,6 +382,14 @@ theorem spin33Act_kernel {g : Matrix (Fin 4) (Fin 4) ℚ} (hg : g.det = 1) :
       fin_cases i <;> fin_cases j <;>
         simp [h0, hm1, h2, h3, hoff]
   · rintro (rfl | rfl) <;> intro X <;> simp [spin33Act]
+
+/-- `4 × 4` rational matrices do not commute in general. -/
+theorem mat4_noncommute : ∃ A B : Matrix (Fin 4) (Fin 4) ℚ, A * B ≠ B * A := by
+  refine ⟨!![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0],
+    !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0], ?_⟩
+  intro h
+  have h01 := congrArg (fun M => M 0 1) h
+  norm_num [Matrix.mul_apply, Fin.sum_univ_four] at h01
 
 end Herm2x2Hs
 

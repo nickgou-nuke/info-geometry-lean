@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Analysis.BregmanAnalyticBound
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebraic.MatrixAutomorphyFactor
@@ -254,8 +260,8 @@ theorem matrix_chiral_trace_zero
     matrix_particle_hole_anomaly_cancellation eps J 1 hJ hAnti (by simp [hJ])
   simpa using h1
 
-/-- Nonnegativity of `dikinOmegaStar` on `[0, 1)`. -/
-theorem bregman_dikinOmegaStar_nonneg_of_lt_one {r : ℝ} (_hr0 : 0 ≤ r) (hr1 : r < 1) :
+/-- Nonnegativity of `dikinOmegaStar` below `1`. -/
+theorem bregman_dikinOmegaStar_nonneg_of_lt_one {r : ℝ} (hr1 : r < 1) :
     0 ≤ dikinOmegaStar r :=
   dikinOmegaStar_nonneg_of_lt_one hr1
 

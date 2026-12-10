@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Clifford.Arxiv160309063SplitAlgebra
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic
@@ -49,6 +55,8 @@ Result of multiplying `X · X̃` as 2-component diagonal (off-diagonals vanish).
 structure ProdResult where
   e11 : ℚ
   e22 : ℚ
+
+instance : Inhabited ProdResult := ⟨{ e11 := 0, e22 := 0 }⟩
 
 /-- Compute `X · X̃`.  Off-diagonal entries are zero by trace-reversal. -/
 def mulTraceReversal (X : Herm2x2Cs) : ProdResult :=
@@ -286,6 +294,13 @@ theorem spin22Act_kernel {gL gR : Matrix (Fin 2) (Fin 2) ℚ}
         simp [hm1, hL11, hgL01, hgL10, hR00, hR11, hgR01, hgR10]
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> intro X <;>
       simp [spin22Act]
+
+/-- `2 × 2` rational matrices do not commute in general. -/
+theorem mat2_noncommute : ∃ A B : Matrix (Fin 2) (Fin 2) ℚ, A * B ≠ B * A := by
+  refine ⟨!![0, 1; 0, 0], !![1, 0; 0, 0], ?_⟩
+  intro h
+  have h01 := congrArg (fun M => M 0 1) h
+  norm_num [Matrix.mul_apply, Fin.sum_univ_two] at h01
 
 end Herm2x2Cs
 

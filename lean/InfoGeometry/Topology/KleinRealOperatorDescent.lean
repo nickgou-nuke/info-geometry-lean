@@ -188,7 +188,7 @@ variable [ContinuousStar M]
 the Klein glide commutes with it.  The two defining conditions are preserved
 separately: crosscap fixedness by the ring-general closure theorem, and orbit
 invariance by applying `star` to the existing glide equation. -/
-def crosscapInvariantContinuousSubringStar (D : CrosscapDatum M)
+@[instance_reducible] def crosscapInvariantContinuousSubringStar (D : CrosscapDatum M)
     (hGlideStar : ∀ A : M, D.glide (star A) = star (D.glide A)) :
     Star (crosscapInvariantContinuousSubring D) :=
   { star := fun field => ⟨star field.1, by
@@ -200,14 +200,14 @@ def crosscapInvariantContinuousSubringStar (D : CrosscapDatum M)
         rw [field.2.2 point]⟩ }
 
 /-- The quotient-side crosscap subring inherits the coefficient involution. -/
-def crosscapQuotientContinuousSubringStar (D : CrosscapDatum M)
+@[instance_reducible] def crosscapQuotientContinuousSubringStar (D : CrosscapDatum M)
     (hGlideStar : ∀ A : M, D.glide (star A) = star (D.glide A)) :
     Star (crosscapQuotientContinuousSubring D) :=
   { star := fun field => ⟨star field.1, by
       intro point
       exact star_mem_crosscap D hGlideStar (field.1 point) (field.2 point)⟩ }
 
-def crosscapInvariantContinuousSubringStarRing (D : CrosscapDatum M)
+@[instance_reducible] def crosscapInvariantContinuousSubringStarRing (D : CrosscapDatum M)
     (hGlideStar : ∀ A : M, D.glide (star A) = star (D.glide A)) :
     StarRing (crosscapInvariantContinuousSubring D) := by
   letI : Star (crosscapInvariantContinuousSubring D) :=
@@ -231,7 +231,7 @@ def crosscapInvariantContinuousSubringStarRing (D : CrosscapDatum M)
         star (field₂.1 point) * star (field₁.1 point)
       rw [ContinuousMap.mul_apply, star_mul] }
 
-def crosscapQuotientContinuousSubringStarRing (D : CrosscapDatum M)
+@[instance_reducible] def crosscapQuotientContinuousSubringStarRing (D : CrosscapDatum M)
     (hGlideStar : ∀ A : M, D.glide (star A) = star (D.glide A)) :
     StarRing (crosscapQuotientContinuousSubring D) := by
   letI : Star (crosscapQuotientContinuousSubring D) :=
@@ -816,6 +816,23 @@ theorem continuous_mat2CrosscapQuotientFlow_orbit
     fun_prop
   exact hOrbit.congr (fun _ => rfl)
 
+/-- For each quotient crosscap field, its time orbit is continuous as a map
+into the continuous-map space with its compact-open topology.  This is the
+curried form of the jointly continuous orbit, restricted to the existing
+crosscap subring. -/
+theorem continuous_mat2CrosscapQuotientFlow_time
+    (field : crosscapQuotientContinuousSubring
+      InfoGeometry.Canonical.KleinBottleTomitaCrosscap.mat2SheetPreservingCrosscapDatum) :
+    Continuous (fun t : ℝ => mat2CrosscapQuotientFlow.sigma t field) := by
+  apply continuous_induced_rng.mpr
+  have hUncurry : Continuous (Function.uncurry fun t q =>
+      (mat2CrosscapQuotientFlow.sigma t field).1 q) := by
+    convert continuous_mat2CrosscapQuotientFlow_orbit field using 1
+    ext ⟨t, q⟩
+    rfl
+  exact ContinuousMap.continuous_of_continuous_uncurry
+    (fun t => (mat2CrosscapQuotientFlow.sigma t field).1) hUncurry
+
 /-- The existing paired-soul element `U - V` in the sheet-preserving
 `M₂(ℝ)` crosscap is fixed by the concrete rotation modular flow.  This
 identifies the surviving crosscap channel dynamically, while the two pure
@@ -853,6 +870,33 @@ def crosscapQuotientPeirceObstructionSquare
   · intro point
     exact (crosscap_fixed_peirce_obstruction_generates_body_grade D
       hstarPL hJPL hΩPL (field.1 point) (field.2 point)).2.1
+
+/-- The natural power of the Peirce commutator obstruction, as a continuous
+operator field on the Klein quotient.  The coefficient carrier remains the
+original possibly noncommutative ring: closure in the crosscap subring comes
+from the ring-general obstruction theorem followed by `pow_mem`.  At degree
+two this is the body-valued obstruction square above. -/
+def crosscapQuotientPeirceObstructionPower
+    (D : CrosscapDatum M) [S : ChiralPeirceSystem M]
+    (hstarPL : star S.PL = S.PL) (hJPL : D.J.toFun S.PL = S.PR)
+    (hΩPL : D.glide S.PL = S.PR) (n : ℕ)
+    (field : crosscapQuotientContinuousSubring D) :
+    crosscapQuotientContinuousSubring D := by
+  refine ⟨⟨fun point =>
+      InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL (field.1 point) ^ n,
+      ?_⟩, ?_⟩
+  · have hComm : Continuous (fun point : KleinBrillouinQuotient =>
+        InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL (field.1 point)) := by
+      change Continuous (fun point => S.PL * field.1 point - field.1 point * S.PL)
+      exact (continuous_const.mul field.1.continuous_toFun).sub
+        (field.1.continuous_toFun.mul continuous_const)
+    exact hComm.pow n
+  · intro point
+    have hComm := (crosscap_fixed_peirce_obstruction_generates_body_grade D
+      hstarPL hJPL hΩPL (field.1 point) (field.2 point)).1
+    change InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL
+      (field.1 point) ^ n ∈ crosscapFixedSubring D
+    exact (crosscapFixedSubring D).pow_mem hComm n
 
 omit [StarRing M] [TopologicalSpace M] [IsTopologicalRing M] in
 /-- A modular time slice fixing the left Peirce idempotent transports the
@@ -918,6 +962,118 @@ theorem modularTimeEvolution_transports_peirce_obstruction_square
         (field.1 point) (field.2 point)).2.2.1,
       (crosscap_fixed_peirce_obstruction_generates_body_grade D hstarPL hJPL hΩPL
         (field.1 point) (field.2 point)).2.2.2⟩
+
+/-- The negative obstruction-square field on the Klein quotient is exactly
+the DeWitt soul-square field.  It is therefore transported by the induced
+Tomita–Klein modular flow whenever that time slice fixes the Peirce cut.
+This joins the ring-level grade identity to the existing continuous quotient
+carrier and its actual modular action. -/
+theorem crosscapQuotientModularTimeEvolution_transports_soul_square
+    (D : CrosscapDatum M) (F : ModularTimeEvolutionData M)
+    (hContinuous : ∀ t : ℝ, Continuous (F.sigma t))
+    (hGlide : ∀ (t : ℝ) (x : M),
+      D.glide (F.sigma t x) = F.sigma (-t) (D.glide x))
+    (hStarFlow : ∀ (t : ℝ) (x : M),
+      star (F.sigma t x) = F.sigma t (star x))
+    (hKlein : InfoGeometry.Clifford.OperatorKleinTomitaCPT.IsTomitaKleinModular
+      D.J F.toModularFlowData)
+    [S : ChiralPeirceSystem M]
+    (hstarPL : star S.PL = S.PL) (hJPL : D.J.toFun S.PL = S.PR)
+    (hΩPL : D.glide S.PL = S.PR)
+    (t : ℝ) (hPL : F.sigma t S.PL = S.PL)
+    (field : crosscapQuotientContinuousSubring D) :
+    let QFlow := crosscapQuotientModularTimeEvolution D F hContinuous
+      hGlide hStarFlow hKlein
+    let obstruction := crosscapQuotientPeirceObstructionSquare D
+      hstarPL hJPL hΩPL field
+    QFlow.sigma t (-obstruction) =
+      -crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL
+        (QFlow.sigma t field) ∧
+    ∀ point : KleinBrillouinQuotient,
+      (-obstruction).1 point =
+        InfoGeometry.Algebra.DeWittPeirceSuperalgebra.soul (field.1 point) *
+          InfoGeometry.Algebra.DeWittPeirceSuperalgebra.soul (field.1 point) := by
+  dsimp
+  have hTransport := crosscapQuotientModularTimeEvolution_transports_peirce_obstruction_square
+    D F hContinuous hGlide hStarFlow hKlein hstarPL hJPL hΩPL t hPL field
+  constructor
+  · change (modularTimeEvolutionRingHom
+      (crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein) t)
+        (-(crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL field)) =
+      -(crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL
+        ((crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein).sigma
+          t field))
+    calc
+      (modularTimeEvolutionRingHom
+          (crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein) t)
+          (-(crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL field))
+          = -(modularTimeEvolutionRingHom
+              (crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein) t
+              (crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL field)) :=
+              map_neg (modularTimeEvolutionRingHom
+                (crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein) t) _
+      _ = -(crosscapQuotientPeirceObstructionSquare D hstarPL hJPL hΩPL
+          ((crosscapQuotientModularTimeEvolution D F hContinuous hGlide hStarFlow hKlein).sigma
+            t field)) := congrArg Neg.neg hTransport.1
+  · intro point
+    change -(InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL (field.1 point) *
+      InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL (field.1 point)) =
+      InfoGeometry.Algebra.DeWittPeirceSuperalgebra.soul (field.1 point) *
+        InfoGeometry.Algebra.DeWittPeirceSuperalgebra.soul (field.1 point)
+    rw [InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm_PL_sq_eq_neg_soul_sq]
+    simp
+
+/-- Every natural grade generated by the Peirce commutator obstruction is
+transported by the descended Tomita--Klein evolution, provided that time
+slice fixes the Peirce cut.  The proof uses multiplicativity of the actual
+operator evolution, so it remains valid without commuting or scalarizing the
+coefficient ring. -/
+theorem crosscapQuotientModularTimeEvolution_transports_obstruction_power
+    (D : CrosscapDatum M) (F : ModularTimeEvolutionData M)
+    (hContinuous : ∀ t : ℝ, Continuous (F.sigma t))
+    (hGlide : ∀ (t : ℝ) (x : M),
+      D.glide (F.sigma t x) = F.sigma (-t) (D.glide x))
+    (hStarFlow : ∀ (t : ℝ) (x : M),
+      star (F.sigma t x) = F.sigma t (star x))
+    (hKlein : InfoGeometry.Clifford.OperatorKleinTomitaCPT.IsTomitaKleinModular
+      D.J F.toModularFlowData)
+    [S : ChiralPeirceSystem M]
+    (hstarPL : star S.PL = S.PL) (hJPL : D.J.toFun S.PL = S.PR)
+    (hΩPL : D.glide S.PL = S.PR)
+    (n : ℕ) (t : ℝ) (hPL : F.sigma t S.PL = S.PL)
+    (field : crosscapQuotientContinuousSubring D) :
+    let QFlow := crosscapQuotientModularTimeEvolution D F hContinuous
+      hGlide hStarFlow hKlein
+    QFlow.sigma t (crosscapQuotientPeirceObstructionPower D
+      hstarPL hJPL hΩPL n field) =
+      crosscapQuotientPeirceObstructionPower D hstarPL hJPL hΩPL n
+        (QFlow.sigma t field) ∧
+    ∀ point : KleinBrillouinQuotient,
+      G (A := M) *
+          (InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL
+            (field.1 point) ^ n) * G (A := M) =
+        (-1 : M) ^ n *
+          InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm S.PL
+            (field.1 point) ^ n := by
+  dsimp
+  constructor
+  · apply Subtype.ext
+    ext point
+    let σ := modularTimeEvolutionRingHom F t
+    have hPL' : σ S.PL = S.PL := hPL
+    change F.sigma t (InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm
+        S.PL (field.1 point) ^ n) =
+      InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm
+        S.PL (F.sigma t (field.1 point)) ^ n
+    change σ (InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm
+        S.PL (field.1 point) ^ n) =
+      InfoGeometry.Algebra.DeWittPeirceSuperalgebra.comm
+        S.PL (σ (field.1 point)) ^ n
+    exact InfoGeometry.Algebra.DeWittPeirceSuperalgebra.ringHom_map_comm_PL_pow
+      (S := S) (T := S) σ hPL' (field.1 point) n
+  · intro point
+    exact InfoGeometry.Algebra.DeWittPeirceSuperalgebra.two_idempotent_comm_power_chiral_grade
+      (A := M) (field.1 point) n
 
 end ModularTimeEvolution
 

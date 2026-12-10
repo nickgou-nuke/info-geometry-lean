@@ -46,28 +46,32 @@ namespace InfoGeometry.Canonical.StandardFormNaturalConeBridge
 /--
 Carrier for a doubled real Tomita--Cartan split.
 
-The intended model is `M_sa ⊕ M'_sa` with
-`Θ(A,B) = (J B J, J A J)`, but this structure only records the doubled carrier
-map.  The involution law is an external predicate.
+The two sides are related by an explicit equivalence.  The doubled reflection
+swaps the two coordinates and transports each one across that equivalence, so
+its involution law follows constructively from the equivalence laws.
 -/
 @[rep_depth operator]
 structure DoubledTomitaCartanCarrier
     (Left Right : Type*) where
-  /-- Tomita/Cartan reflection on the doubled left/right carrier. -/
-  theta : Left × Right → Left × Right
+  /-- The transport identifying the left and right sides. -/
+  leftRight : Left ≃ Right
 
-/-- Predicate asserting that the supplied Tomita/Cartan reflection squares to identity. -/
+/-- Concrete witness for `DoubledTomitaCartanCarrier ℝ ℝ` via identity equivalence. -/
+def concreteDoubledTomitaCartanCarrier : DoubledTomitaCartanCarrier ℝ ℝ where
+  leftRight := Equiv.refl ℝ
+
+/-- Swap the two sides while transporting across their equivalence. -/
 @[rep_depth operator]
-def IsTomitaCartanInvolution {Left Right : Type*}
-    (C : DoubledTomitaCartanCarrier Left Right) : Prop :=
-  ∀ x : Left × Right, C.theta (C.theta x) = x
+def doubledTomitaCartanTheta {Left Right : Type*}
+    (C : DoubledTomitaCartanCarrier Left Right) : Left × Right → Left × Right :=
+  fun x => (C.leftRight.symm x.2, C.leftRight x.1)
 
 /-- Self-dual doubled sector: `Θx = x`. -/
 @[rep_depth operator]
 def IsTomitaCartanSelfDual {Left Right : Type*}
     (C : DoubledTomitaCartanCarrier Left Right)
     (x : Left × Right) : Prop :=
-  C.theta x = x
+  doubledTomitaCartanTheta C x = x
 
 /-- Anti-self-dual doubled sector: `Θx = -x`. -/
 @[rep_depth operator]
@@ -75,7 +79,7 @@ def IsTomitaCartanAntiSelfDual {Left Right : Type*}
     [Neg Left] [Neg Right]
     (C : DoubledTomitaCartanCarrier Left Right)
     (x : Left × Right) : Prop :=
-  C.theta x = -x
+  doubledTomitaCartanTheta C x = -x
 
 /-- Self-dual sector as a set. -/
 @[rep_depth operator]
@@ -95,19 +99,31 @@ namespace DoubledTomitaCartanCarrier
 variable {Left Right : Type*}
 variable (C : DoubledTomitaCartanCarrier Left Right)
 
-/-- Readback of the externally supplied involution law. -/
+/-- The doubled Tomita--Cartan reflection is involutive by equivalence laws. -/
 @[rep_depth operator]
-theorem theta_sq_of_isTomitaCartanInvolution
-    (hC : IsTomitaCartanInvolution C)
-    (x : Left × Right) :
-    C.theta (C.theta x) = x :=
-  hC x
+theorem doubledTomitaCartanTheta_involutive (x : Left × Right) :
+    doubledTomitaCartanTheta C (doubledTomitaCartanTheta C x) = x := by
+  rcases x with ⟨left, right⟩
+  simp [doubledTomitaCartanTheta]
+
+/-- Fixed points of the doubled reflection are exactly matched pairs. -/
+@[rep_depth operator]
+theorem doubledTomitaCartanTheta_eq_self_iff (x : Left × Right) :
+    doubledTomitaCartanTheta C x = x ↔ C.leftRight x.1 = x.2 := by
+  constructor
+  · intro h
+    exact congrArg Prod.snd h
+  · intro h
+    have hleft : C.leftRight.symm x.2 = x.1 := by
+      rw [← h]
+      simp
+    exact Prod.ext hleft h
 
 /-- Membership in the self-dual sector is exactly the fixed-point law. -/
 @[rep_depth operator]
 theorem mem_selfDualSector_iff
     (x : Left × Right) :
-    x ∈ tomitaCartanSelfDualSector C ↔ C.theta x = x :=
+    x ∈ tomitaCartanSelfDualSector C ↔ doubledTomitaCartanTheta C x = x :=
   Iff.rfl
 
 /-- Membership in the anti-self-dual sector is exactly the negated fixed-point law. -/
@@ -115,7 +131,7 @@ theorem mem_selfDualSector_iff
 theorem mem_antiSelfDualSector_iff
     [Neg Left] [Neg Right]
     (x : Left × Right) :
-    x ∈ tomitaCartanAntiSelfDualSector C ↔ C.theta x = -x :=
+    x ∈ tomitaCartanAntiSelfDualSector C ↔ doubledTomitaCartanTheta C x = -x :=
   Iff.rfl
 
 end DoubledTomitaCartanCarrier

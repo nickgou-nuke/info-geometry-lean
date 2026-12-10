@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Topology.DiscreteDiracHodgeChiral
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -134,6 +139,29 @@ theorem J_conjugates_d_apply (H : ModularHodgeConjugationData V) (x : V) :
     H.J (H.d x) = H.delta (H.J x) := by
   exact congrArg (fun f : V →ₗ[ℝ] V => f x) H.J_conjugates_d_to_delta
 
+/-- The codifferential is the conjugate of `d` by the involutive `J`; this is
+derived, not stored. -/
+theorem delta_eq_J_comp_d_comp_J (H : ModularHodgeConjugationData V) :
+    H.delta = H.J.toLinearMap.comp (H.d.comp H.J.toLinearMap) := by
+  ext x
+  change H.delta x = H.J (H.d (H.J x))
+  have h := congrArg (fun f : V →ₗ[ℝ] V => f (H.J x)) H.J_conjugates_d_to_delta
+  simpa [LinearMap.comp_apply, H.J_sq_apply x] using h.symm
+
+/-- `delta.comp delta = 0` is forced by `d_sq` and the conjugation law, so it
+does not need to be supplied as an independent structure field. -/
+theorem delta_sq_of_conjugation (H : ModularHodgeConjugationData V) :
+    H.delta.comp H.delta = 0 := by
+  rw [delta_eq_J_comp_d_comp_J H]
+  ext x
+  change H.J (H.d (H.J (H.J (H.d (H.J x))))) = 0
+  rw [H.J_sq_apply (H.d (H.J x))]
+  have hzero : H.d (H.d (H.J x)) = 0 := by
+    have h := congrArg (fun f : V →ₗ[ℝ] V => f (H.J x)) H.d_sq
+    simpa [LinearMap.comp_apply] using h
+  rw [hzero]
+  simp
+
 theorem J_conjugates_delta_to_d (H : ModularHodgeConjugationData V) :
     H.J.toLinearMap.comp H.delta = H.d.comp H.J.toLinearMap := by
   ext x
@@ -166,7 +194,8 @@ theorem diracPlus_sq (H : ModularHodgeConjugationData V) :
   have hd_sq (x : V) : H.d (H.d x) = 0 := by
     simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.d_sq
   have hδ_sq (x : V) : H.delta (H.delta x) = 0 := by
-    simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.delta_sq
+    simpa [LinearMap.comp_apply] using
+      congrArg (fun f : V →ₗ[ℝ] V => f x) (delta_sq_of_conjugation H)
   ext x
   change H.d (H.d x + H.delta x) + H.delta (H.d x + H.delta x) =
     H.d (H.delta x) + H.delta (H.d x)
@@ -178,7 +207,8 @@ theorem diracMinus_sq (H : ModularHodgeConjugationData V) :
   have hd_sq (x : V) : H.d (H.d x) = 0 := by
     simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.d_sq
   have hδ_sq (x : V) : H.delta (H.delta x) = 0 := by
-    simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.delta_sq
+    simpa [LinearMap.comp_apply] using
+      congrArg (fun f : V →ₗ[ℝ] V => f x) (delta_sq_of_conjugation H)
   ext x
   change H.d (H.d x - H.delta x) - H.delta (H.d x - H.delta x) =
     -(H.d (H.delta x) + H.delta (H.d x))
@@ -190,7 +220,8 @@ theorem diracPlus_diracMinus_anticommute (H : ModularHodgeConjugationData V) :
   have hd_sq (x : V) : H.d (H.d x) = 0 := by
     simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.d_sq
   have hδ_sq (x : V) : H.delta (H.delta x) = 0 := by
-    simpa [LinearMap.comp_apply] using congrArg (fun f : V →ₗ[ℝ] V => f x) H.delta_sq
+    simpa [LinearMap.comp_apply] using
+      congrArg (fun f : V →ₗ[ℝ] V => f x) (delta_sq_of_conjugation H)
   ext x
   change (H.d (H.d x - H.delta x) + H.delta (H.d x - H.delta x)) +
       (H.d (H.d x + H.delta x) - H.delta (H.d x + H.delta x)) = 0

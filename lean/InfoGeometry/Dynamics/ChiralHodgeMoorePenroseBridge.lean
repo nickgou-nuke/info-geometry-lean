@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Dynamics.ChiralHodgeAdjointBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Singular.MoorePenrose
@@ -27,13 +32,15 @@ noncomputable def chiralHodgeMoorePenroseInverse
 theorem chiralHodge_laplacian_self_adjoint
     (H : ChiralHodgeAdjointData (E := E)) :
     ContinuousLinearMap.adjoint H.laplacian = H.laplacian := by
-  unfold ChiralHodgeAdjointData.laplacian
+  unfold ChiralHodgeAdjointData.laplacian ChiralHodgeAdjointData.delta
+  change ContinuousLinearMap.adjoint
+      (H.d.comp (ContinuousLinearMap.adjoint H.d) +
+        (ContinuousLinearMap.adjoint H.d).comp H.d) =
+    H.d.comp (ContinuousLinearMap.adjoint H.d) +
+      (ContinuousLinearMap.adjoint H.d).comp H.d
   rw [map_add ContinuousLinearMap.adjoint,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_comp,
-    H.adjoint_eq]
-  have hdelta : ContinuousLinearMap.adjoint H.delta = H.d := by
-    rw [← H.adjoint_eq, ContinuousLinearMap.adjoint_adjoint]
-  rw [hdelta]
+    ContinuousLinearMap.adjoint_adjoint]
 
 theorem chiralHodge_laplacian_isStarNormal
     (H : ChiralHodgeAdjointData (E := E)) :

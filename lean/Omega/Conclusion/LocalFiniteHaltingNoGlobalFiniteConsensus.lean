@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import Omega.Conclusion.GlobalClockVanishing
 
@@ -6,17 +11,16 @@ namespace Omega.Conclusion
 /-- A finite global consensus time is a single natural time slice that matches every local clock
 section simultaneously. -/
 def conclusion_local_finite_halting_no_global_finite_consensus_uniform_time
-    (D : GlobalClockObstructionData) : Prop :=
+    (D : FiniteLocalClockData) : Prop :=
   ∃ T : ℕ, ∀ i : Fin D.coverSize, D.localClock i = Int.ofNat T
 
-/-- Paper label: `cor:conclusion-local-finite-halting-no-global-finite-consensus`. A hypothetical
-uniform finite consensus time is a global terminal readout, so the global-clock obstruction theorem
-rules it out as soon as the Cech-H2 obstruction is nonzero. -/
-theorem paper_conclusion_local_finite_halting_no_global_finite_consensus
-    (D : GlobalClockObstructionData) (hω : D.cechH2Obstruction ≠ 0) :
+/-- A finite consensus time supplies a common local clock. A nonzero finite
+pairwise-disagreement count therefore rules out that consensus. -/
+theorem no_local_finite_consensus_of_clock_disagreement
+    (D : FiniteLocalClockData) (hω : 0 < D.clockDisagreement) :
     ¬ conclusion_local_finite_halting_no_global_finite_consensus_uniform_time D := by
   intro hConsensus
-  apply paper_conclusion_global_clock_vanishing D hω
+  apply D.no_global_clock_of_positive_clock_disagreement hω
   rcases hConsensus with ⟨T, hT⟩
   exact ⟨Int.ofNat T, hT⟩
 

@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 nickgou-nuke. All rights reserved.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: nickgou-nuke contributors
+Authors: InfoGeometry Engine Contributors
 -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic
@@ -197,6 +197,27 @@ theorem perturb_rapidity_additive (P Q : BinarySimplexPoint) :
   rw [perturb_logit_additive P Q]
   ring
 
+/-- Under the centered-velocity chart `v = 2p - 1`, Aitchison perturbation
+transports to one-dimensional Einstein velocity addition. This is an algebraic
+compatibility of the two operations; it does not assert a physical model for
+Bayesian evidence. -/
+theorem normalizedVelocity_perturb_eq_einsteinAdd
+    (P Q : BinarySimplexPoint) :
+    (perturb P Q).normalizedVelocity =
+      (P.normalizedVelocity + Q.normalizedVelocity) /
+        (1 + P.normalizedVelocity * Q.normalizedVelocity) := by
+  let D := P.p * Q.p + (1 - P.p) * (1 - Q.p)
+  have hD : D ≠ 0 :=
+    ne_of_gt (perturbation_denom_pos P Q)
+  have hDen : 1 + (2 * P.p - 1) * (2 * Q.p - 1) = 2 * D := by
+    dsimp [D]
+    ring
+  change 2 * (P.p * Q.p / D) - 1 =
+    ((2 * P.p - 1) + (2 * Q.p - 1)) /
+      (1 + (2 * P.p - 1) * (2 * Q.p - 1))
+  rw [hDen]
+  (field_simp [hD]; ring)
+
 /-! ### Part V: Apollonian / Hilbert Cross-Ratio Information Metric -/
 
 /-- The Apollonian (Hilbert projective) metric on the simplex:
@@ -217,6 +238,48 @@ theorem apollonian_rapidity_relation (P Q : BinarySimplexPoint) :
   have h_half_abs : |(1 / 2 : ℝ)| = (1 / 2 : ℝ) := by norm_num
   rw [h_half_abs]
   ring
+
+/-- The Fisher--Rao coefficient `1/(p(1-p))` equals `4 cosh(rapidity)^2`, and
+the metric coefficient after the rapidity change of variables is its reciprocal
+`4 p(1-p) = sech(rapidity)^2`. -/
+theorem fisherRao_coefficient_eq_four_mul_cosh_sq (P : BinarySimplexPoint) :
+    1 / (P.p * (1 - P.p)) = 4 * (Real.cosh P.rapidity) ^ 2 := by
+  have hrap : P.rapidity = (1 / 2 : ℝ) * Real.log (P.p / (1 - P.p)) := rfl
+  rw [hrap, Real.cosh_eq]
+  have hlogpos : 0 < P.p / (1 - P.p) := div_pos P.hp0 P.one_sub_p_pos
+  have hexp : Real.exp ((1 / 2 : ℝ) * Real.log (P.p / (1 - P.p))) =
+      Real.sqrt (P.p / (1 - P.p)) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hlogpos]
+    congr 1
+    ring
+  have hexp_neg : Real.exp (-((1 / 2 : ℝ) * Real.log (P.p / (1 - P.p)))) =
+      (Real.sqrt (P.p / (1 - P.p)))⁻¹ := by
+    rw [Real.exp_neg, hexp]
+  rw [hexp, hexp_neg]
+  have hsqrt_sq : (Real.sqrt (P.p / (1 - P.p))) ^ 2 = P.p / (1 - P.p) :=
+    Real.sq_sqrt (le_of_lt hlogpos)
+  have hp : P.p ≠ 0 := ne_of_gt P.hp0
+  have h1 : 1 - P.p ≠ 0 := ne_of_gt P.one_sub_p_pos
+  have hsqrt_ne : Real.sqrt (P.p / (1 - P.p)) ≠ 0 := by positivity
+  field_simp [hp, h1, hsqrt_ne]
+  rw [hsqrt_sq]
+  field_simp [hp, h1]
+  ring
+
+/-- The metric coefficient in rapidity coordinates is the sech square. -/
+theorem rapidity_metric_coefficient_eq_sech_sq (P : BinarySimplexPoint) :
+    4 * P.p * (1 - P.p) = 1 / (Real.cosh P.rapidity) ^ 2 := by
+  have h := fisherRao_coefficient_eq_four_mul_cosh_sq P
+  have hp : P.p * (1 - P.p) ≠ 0 := mul_ne_zero (ne_of_gt P.hp0) (ne_of_gt P.one_sub_p_pos)
+  have hc : Real.cosh P.rapidity ≠ 0 := ne_of_gt (Real.cosh_pos P.rapidity)
+  have hc2 : (Real.cosh P.rapidity) ^ 2 ≠ 0 := pow_ne_zero 2 hc
+  field_simp [hc2] at ⊢
+  calc 4 * P.p * (1 - P.p) * (Real.cosh P.rapidity) ^ 2
+      = 4 * (Real.cosh P.rapidity) ^ 2 * (P.p * (1 - P.p)) := by ring
+    _ = (1 / (P.p * (1 - P.p))) * (P.p * (1 - P.p)) := by rw [← h]
+    _ = 1 := by
+      field_simp [hp]
+      exact div_self hp
 
 /-- The Aitchison Euclidean distance on CLR coordinates:
     `d_A(P, Q)² = (clr₁(P) - clr₁(Q))² + (clr₂(P) - clr₂(Q))²`. -/

@@ -1,8 +1,14 @@
-import Mathlib.Data.Real.Basic
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.Basic.Real.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Algebra.MatrixNoncommutativity
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Module.Basic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import InfoGeometry.Canonical.ConformalFiveGradeInversion
 
 /-!
@@ -78,10 +84,40 @@ theorem mobiusParity2_sq :
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [mobiusParity2, Matrix.mul_apply]
 
+/-- A real two-dimensional operator whose square is `-1` has zero trace.
+The off-diagonal entries force the diagonal sum to vanish unless both are
+zero; in that case a diagonal entry would have square `-1`, impossible over
+`ℝ`. -/
+theorem matrix_fin_two_trace_eq_zero_of_sq_eq_neg_one
+    (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (hM : M * M = -(1 : Matrix (Fin 2) (Fin 2) ℝ)) :
+    Matrix.trace M = 0 := by
+  have h00 := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℝ => N 0 0) hM
+  have h01 := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℝ => N 0 1) hM
+  have h10 := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℝ => N 1 0) hM
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10
+  have hab : M 0 1 * (M 0 0 + M 1 1) = 0 := by nlinarith [h01]
+  have hba : M 1 0 * (M 0 0 + M 1 1) = 0 := by nlinarith [h10]
+  by_cases hb : M 0 1 = 0
+  · by_cases hc : M 1 0 = 0
+    · have := h00
+      rw [hb, hc, mul_zero, add_zero] at this
+      nlinarith
+    · have hsum : M 0 0 + M 1 1 = 0 := by
+        rcases mul_eq_zero.mp hba with h | h
+        · exact (hc h).elim
+        · exact h
+      simp [Matrix.trace, Fin.sum_univ_two, hsum]
+  · have hsum : M 0 0 + M 1 1 = 0 := by
+      rcases mul_eq_zero.mp hab with h | h
+      · exact (hb h).elim
+      · exact h
+    simp [Matrix.trace, Fin.sum_univ_two, hsum]
+
 /-- The concrete Möbius parity is traceless. -/
 theorem mobiusParity2_trace :
     Matrix.trace mobiusParity2 = 0 := by
-  norm_num [mobiusParity2, Matrix.trace, Fin.sum_univ_two]
+  exact matrix_fin_two_trace_eq_zero_of_sq_eq_neg_one mobiusParity2 mobiusParity2_sq
 
 /-!
 ## Canonical Two-Pole Five-Grade Model
@@ -182,7 +218,8 @@ def mobiusClosureFromConformalInversion2 : FiveGradedMobiusClosure 2 :=
 /-- The canonical two-pole model has zero Gromov-Witten trace readout. -/
 theorem mobiusClosureFromConformalInversion2_gw_zero :
     mobiusClosureFromConformalInversion2.gromovWittenIndex = 0 := by
-  rfl
+  rw [mobiusClosureFromConformalInversion2.gw_eq_trace]
+  exact mobiusParity2_trace
 
 /-- The canonical two-pole model has central ribbon square `-I`. -/
 theorem mobiusClosureFromConformalInversion2_centralizer :

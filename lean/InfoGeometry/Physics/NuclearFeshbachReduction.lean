@@ -61,6 +61,32 @@ theorem waveOperator_mul_projection (P H R : Module.End K V)
     (hP : P * P = P) : waveOperator P H R * P = waveOperator P H R := by
   simp only [waveOperator, add_mul, mul_assoc, hP]
 
+/-- The Feshbach reconstruction is idempotent when `P` is idempotent and
+the resolvent correction is supported in the complementary left range. -/
+theorem waveOperator_idempotent (P H R : Module.End K V)
+    (hP : P * P = P) (hQR : (1 - P) * R = R) :
+    waveOperator P H R * waveOperator P H R = waveOperator P H R := by
+  have hPR : P * R = 0 := projection_mul_resolvent_eq_zero P R hQR
+  have hPω : P * (R * H * P) = 0 := by
+    calc
+      P * (R * H * P) = (P * R) * H * P := by noncomm_ring
+      _ = 0 := by rw [hPR]; noncomm_ring
+  have hωP : (R * H * P) * P = R * H * P := by
+    simp only [mul_assoc, hP]
+  have hωsq : (R * H * P) * (R * H * P) = 0 := by
+    calc
+      (R * H * P) * (R * H * P) = R * H * (P * R) * H * P := by noncomm_ring
+      _ = 0 := by rw [hPR]; noncomm_ring
+  calc
+    waveOperator P H R * waveOperator P H R =
+        P * P + P * (R * H * P) + (R * H * P) * P +
+          (R * H * P) * (R * H * P) := by
+      simp only [waveOperator]
+      noncomm_ring
+    _ = waveOperator P H R := by
+      rw [hP, hPω, hωP, hωsq]
+      simp [waveOperator]
+
 theorem effectiveHamiltonian_supported (P H R : Module.End K V)
     (hP : P * P = P) :
     P * effectiveHamiltonian P H R = effectiveHamiltonian P H R ∧

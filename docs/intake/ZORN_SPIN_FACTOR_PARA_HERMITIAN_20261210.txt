@@ -1,0 +1,103 @@
+The algebraic structures in the audit—the split octonions $\mathcal{Z}$, the Cayley–Dickson splitting $\mathbb{H} \oplus \mathbb{H}^\perp$, the chiral supertrace $\operatorname{str}$, and PR #500's polarization $P$—sit directly on the spine connecting **Jordan spin factors**, **symmetrically split metrics**, and **Élie Cartan’s symmetric spaces and tube domains**.
+
+| Repository object | Spin factor / Jordan structure | Metric signature | Associated Cartan symmetric space / tube domain |
+| --- | --- | --- | --- |
+| **Full Zorn algebra $\mathcal{Z}^+$** | Split spin factor $J(\mathbb{R}^{4,3})$ | Symmetrically split $(4,4)$ | Para-Hermitian space $\mathrm{SO}_0(5,5)/(\mathbb{R}^+ \times \mathrm{SO}_0(4,4))$ |
+| **Cayley–Dickson slice $\mathbb{R}\cdot 1 \oplus \mathbb{H}^\perp$** | Euclidean spin factor $J_5 = J(\mathbb{R}^4)$ | Lorentzian $(1,4)$ | Cartan Type IV tube domain $\mathrm{SO}_0(2,5)/(\mathrm{SO}(2)\times \mathrm{SO}(5))$ |
+| **Tangent slice $\mathbb{R}\cdot 1 \oplus T$ ($v = w$)** | Euclidean spin factor $J_4 = J(\mathbb{R}^3) \cong \operatorname{Herm}_2(\mathbb{C})$ | Minkowski $(1,3)$ | Forward tube $\mathrm{SU}(2,2)/S(\mathrm{U}(2)\times\mathrm{U}(2)) \cong \mathrm{SO}_0(2,4)/(\mathrm{SO}(2)\times\mathrm{SO}(4))$ |
+| **Cartan involution $\sigma$ fixing $\mathbb{H}$** | Moduli of $J_5 \subset \mathcal{Z}^+$ | Riemannian $(8,0)$ | Cartan exceptional space (class $\mathrm{G}$) $G_2^{\text{split}}/\mathrm{SO}(4)$ |
+| **Finite-rank vs. infinite-rank $P$** | $\operatorname{Herm}_p(\mathbb{C})$ / $\operatorname{Sym}_n(\mathbb{R})$ vs. $\mathfrak{gl}_{\mathrm{res}}$ | Symmetrically split $(p,p)$ vs. $(\infty,\infty)$ | Cartan Type I / III tube domains vs. $\mathrm{Diff}_+(S^1)/S^1 \hookrightarrow \mathrm{Gr}_{\mathrm{res}}$ |
+
+---
+
+## 1. Spin factors inside and above the Zorn algebra
+
+A **spin factor** $J(V, B) = \mathbb{R}\cdot 1 \oplus V$ is a rank-2 Jordan algebra with Jordan product $u \circ v = B(u,v)\,1$ and generic norm $N_{\text{Jor}}(\alpha\cdot 1 + u) = \alpha^2 - B(u,u)$. It is **Euclidean** (formally real) precisely when $B$ is positive definite, in which case $N_{\text{Jor}}$ is Lorentzian and defines a symmetric future light cone $\Omega = \{\alpha > \sqrt{B(u,u)}\}$.
+
+Symmetrizing the Zorn product via $X \circ Y = \frac{1}{2}(XY + YX)$ turns $\mathcal{Z}$ directly into a hierarchy of spin factors:
+
+* **Full split spin factor $\mathcal{Z}^+ \cong J(\mathbb{R}^{4,3})$.** Splitting $X = t\cdot 1 + X_0$ with $t = \frac{a+b}{2}$ and $X_0 = (s, v, w, -s) \in \operatorname{Im}(\mathcal{Z})$ gives $X_0^2 = (s^2 + v\cdot w)\,1$. Thus $B(X_0) = s^2 + v\cdot w$ has signature $(4,3)$, and the generic norm $N(X) = ab - v\cdot w = t^2 - s^2 - v\cdot w$ is the **symmetrically split $(4,4)$ metric**.
+* **Maximal Euclidean spin factor $J_5 = \mathbb{R}\cdot 1 \oplus \mathbb{H}^\perp$.** Restricting to $\mathbb{H}^\perp = K_0\mathbb{H} = \{(s, x, x, -s)\}$ eliminates the negative directions of $B$: for all $Y_1, Y_2 \in \mathbb{H}^\perp$, the cross-product and off-diagonal terms in $Y_1 Y_2$ are purely antisymmetric, so
+
+$$Y_1 \circ Y_2 = (s_1 s_2 + x_1\cdot x_2)\,1.$$
+
+
+
+Hence $J_5 \cong J(\mathbb{R}^4)$ is a 5-dimensional **Euclidean spin factor** (norm signature $(1,4)$). Its manifold of primitive Jordan idempotents ($P^2 = P$, $\operatorname{tr}_{\mathrm{red}} P = 1$) is
+
+$$P = \frac{1 + Y}{2}, \qquad Y \in S^3 = \{Y \in \mathbb{H}^\perp : Y^2 = 1\} \subset \mathbb{H}^\perp,$$
+
+
+
+which is **precisely the compact 3-sphere carrying the nonzero chiral Zorn $H^3$ class**. At the basepoint $Y = K_0 = (1,0,0,-1)$, this idempotent is the Zorn Peirce projector $P = (1,0,0,0)$, and $K_0 = 2P - 1$ is its reflection operator.
+* **4D Minkowski spin factor $J_4 = \mathbb{R}\cdot 1 \oplus T$.** Dropping $K_0$ to leave $T = K_0\operatorname{Im}(\mathbb{H}) = \{(0, x, x, 0)\}$ gives $J_4 \cong J(\mathbb{R}^3) \cong \operatorname{Herm}_2(\mathbb{C})$ with Minkowski norm $t^2 - \Vert{}x\Vert{}^2$.
+* **Higher Hermitian matrix levels.** Passing to $2\times 2$ Hermitian matrices over $\mathcal{Z}$ yields the 10-dimensional split spin factor $H_2(\mathcal{Z}) \cong J(\mathbb{R}^{5,4})$ of symmetrically split signature $(5,5)$ (the split partner of the Euclidean spin factor $H_2(\mathbb{O}) \cong J(\mathbb{R}^9)$ of signature $(1,9)$), while $3\times 3$ matrices give the 27-dimensional split Albert algebra $H_3(\mathcal{Z})$.
+
+---
+
+## 2. Symmetrically split metric: Cartan involution vs. para-Kähler structure
+
+The symmetrically split $(4,4)$ metric $N(X) = ab - v\cdot w$ admits two distinct orthogonal decompositions that explain the geometric contrast in the audit:
+
+### Cartan involution and the Riemannian symmetric space $G_2^{\text{split}}/\mathrm{SO}(4)$
+
+The Cayley–Dickson grading involution $\sigma(a,v,w,b) = (b, -w, -v, a)$ is an automorphism of $\mathcal{Z}$ whose $+1$ eigenspace is $\mathbb{H}$ (positive definite, signature $(4,0)$) and whose $-1$ eigenspace is $\mathbb{H}^\perp$ (negative definite, signature $(0,4)$).
+
+* Conjugation by $\sigma$ is the **Cartan involution** $\theta$ of $\mathfrak{g}_2^{\text{split}} = \mathfrak{so}(4) \oplus \mathfrak{p}_{\text{Cartan}}$ (dimension $6 + 8$).
+* The quotient $G_2^{\text{split}} / \mathrm{SO}(4)$ is **Élie Cartan’s 8-dimensional exceptional symmetric space of non-compact type (class $\mathrm{G}$)**. Geometrically, it is the moduli space of positive-definite quaternion subalgebras $\mathbb{H} \subset \mathcal{Z}$—equivalently, the space of maximal Euclidean spin factors $J_5 \subset \mathcal{Z}^+$.
+* Inside the maximal compact subgroup $\mathrm{SO}(4)$, the base sphere $S^3 = \mathrm{SO}(4)/\mathrm{SO}(3)$ is a **compact rank-1 Cartan symmetric space**, and its invariant Cartan 3-form is the surviving chiral Zorn cocycle $\tilde{\omega} = -4\det$.
+
+### Peirce splitting and para-Kähler geometry on $S^{3,3} = G_2^{\text{split}}/\mathrm{SL}_3(\mathbb{R})$
+
+On the complementary 6-plane $\mathcal{Z}_1 \oplus \mathcal{Z}_2 = \{(0,v,w,0)\}$, the symmetrically split $(3,3)$ metric $g(X,Y) = -\frac{1}{2}(v_1\cdot w_2 + v_2\cdot w_1)$ pairs two **maximally isotropic (Lagrangian) 3-planes** $\mathcal{Z}_1$ and $\mathcal{Z}_2$.
+
+* The operator $J_{\text{para}} := \frac{1}{2}\operatorname{ad}_{K_0}$ satisfies $J_{\text{para}}^2 = +\mathrm{Id}$ and $g(J_{\text{para}} X, J_{\text{para}} Y) = -g(X,Y)$, defining a **para-Hermitian structure**.
+* Its fundamental para-Kähler 2-form is **literally the chiral supertrace of the commutator**:
+
+$$g(J_{\text{para}} X, Y) = -\frac{1}{2}(v_1\cdot w_2 - w_1\cdot v_2) = -\frac{1}{4}\operatorname{str}([X,Y]).$$
+
+
+* Unlike $G_2^{\text{split}}/\mathrm{SO}(4)$, the split quadric $S^{3,3} = G_2^{\text{split}}/\mathrm{SL}_3(\mathbb{R})$ is a **3-symmetric space**, not a Cartan 2-symmetric space: $[\mathfrak{g}_1, \mathfrak{g}_1] = \mathfrak{g}_2 \subset \mathfrak{p}$ fails to land in $\mathfrak{sl}_3(\mathbb{R})$. That failure of Cartan's 2-symmetric condition $[\mathfrak{p}, \mathfrak{p}] \subseteq \mathfrak{h}$ is the exact algebraic source of the non-zero intrinsic torsion $d_2\eta = 6(\alpha_v - \alpha_w)$ and the chiral Zorn associator.
+
+---
+
+## 3. Tube domains, KKT 3-gradings, and split-signature analogues
+
+By the **Kantor–Koecher–Tits (KKT) construction**, every Euclidean Jordan algebra $J$ generates a Hermitian symmetric space of **tube type** $T_\Omega = J + i\Omega \subset J_{\mathbb{C}}$ whose biholomorphism Lie algebra is the 3-graded conformal algebra $\mathfrak{g} = J \oplus \operatorname{Str}(J) \oplus J^*$:
+
+1. **From $J_5 = \mathbb{R}\cdot 1 \oplus \mathbb{H}^\perp$:** The symmetric cone $\Omega_5 \subset \mathbb{R}^{1,4}$ produces **Cartan’s Type IV tube domain** (complex dimension 5):
+
+$$T_{\Omega_5} = \mathbb{R}^{1,4} + i\Omega_5 \;\cong\; \frac{\mathrm{SO}_0(2,5)}{\mathrm{SO}(2) \times \mathrm{SO}(5)},$$
+
+
+
+with unit-norm cone slice $\mathbb{H}^4 = \mathrm{SO}_0(1,4)/\mathrm{SO}(4)$ and Shilov boundary $(S^1 \times S^4)/\mathbb{Z}_2$.
+2. **From $J_4 = \mathbb{R}\cdot 1 \oplus T$:** The 4D forward light cone $\Omega_4 \subset \mathbb{R}^{1,3}$ produces the **4D QFT forward tube** (Cartan Type $\mathrm{A\,III}$ / $\mathrm{BD\,I}$, complex dimension 4):
+
+$$T_{\Omega_4} = \mathbb{R}^{1,3} + i\Omega_4 \;\cong\; \frac{\mathrm{SU}(2,2)}{S(\mathrm{U}(2) \times \mathrm{U}(2))} \;\cong\; \frac{\mathrm{SO}_0(2,4)}{\mathrm{SO}(2) \times \mathrm{SO}(4)}.$$
+
+
+
+Its Shilov boundary is $\mathrm{U}(2) \cong (S^1 \times S^3)/\mathbb{Z}_2$, whose $S^3$ factor is again the compact skeleton supporting the WZW 3-cocycle $[\tilde{\omega}]$, while the $S^1$ factor is the loop circle over which $[\tilde{\omega}]$ transgresses to the Kac–Moody 2-cocycle.
+3. **From the full split spin factor $\mathcal{Z}^+ = J(\mathbb{R}^{4,3})$:** Replacing the Euclidean spin factor by the symmetrically split $(4,4)$ spin factor replaces the complex tube domain $J + i\Omega$ by a **para-Hermitian symmetric space** (a split-signature real form of a Cartan tube domain). Since $\operatorname{Str}(\mathcal{Z}^+) = \mathbb{R} \oplus \mathfrak{so}(4,4)$ (triality), the KKT algebra is $\mathfrak{so}(5,5) = \mathcal{Z}^+ \oplus (\mathbb{R} \oplus \mathfrak{so}(4,4)) \oplus (\mathcal{Z}^+)^*$, yielding the 16-dimensional para-Hermitian symmetric space
+
+$$M_{\text{para}} = \frac{\mathrm{SO}_0(5,5)}{\mathbb{R}^+ \times \mathrm{SO}_0(4,4)}$$
+
+
+
+with symmetrically split signature $(8,8)$ and Lagrangian distributions $\mathcal{Z}^+$ and $(\mathcal{Z}^+)^*$. (Similarly, $H_3(\mathcal{Z})$ yields the split real form $E_{7(7)}$ of Cartan's exceptional tube domain $E_{7(-25)}/(E_6\cdot \mathrm{U}(1))$.)
+
+---
+
+## 4. PR #500's polarization $P$ as finite- vs. infinite-dimensional Cartan tube domains
+
+The exactness threshold in Sections 4 and 5 of the audit also has a direct Cartan-domain interpretation. A polarization $H = H_+ \oplus H_-$ defined by a projector $P$ with symmetrically split signature $(p,p)$ parametrizes a classical **tube-type Cartan symmetric space**:
+
+* **Type I (indefinite Grassmannian):** $\mathrm{SU}(p,p) / S(\mathrm{U}(p) \times \mathrm{U}(p)) \cong \operatorname{Herm}_p(\mathbb{C}) + i\,\operatorname{Herm}_p^+(\mathbb{C})$.
+* **Type III (Siegel upper half-space):** $\mathrm{Sp}(2n,\mathbb{R}) / \mathrm{U}(n) \cong \operatorname{Sym}_n(\mathbb{R}) + i\,\operatorname{Sym}_n^+(\mathbb{R})$.
+
+In both finite-dimensional cases, $\rho(X) = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ gives the compression 2-cocycle $c_P(X,Y) = \operatorname{Tr}(b'c - bc')$:
+
+* **In absolute Lie cohomology $H^2(\mathfrak{g}; \mathbb{R})$:** Because $\operatorname{rank}(P) < \infty$, the diagonal trace $\beta(X) = -\operatorname{Tr}(P\rho(X))$ is well-defined and makes $c_P = d\beta$ **exact** (matching Whitehead’s lemma $H^2(\mathfrak{g}) = 0$).
+* **In relative cohomology $H^2(\mathfrak{g}, \mathfrak{k}; \mathbb{R})$ of the tube domain $G/K$:** The primitive $\beta$ does **not** vanish on the maximal compact subalgebra $\mathfrak{k}$ (it restricts to the central $\mathfrak{u}(1)$ character of $\mathfrak{k}$). Consequently, $c_P$ descends to a **nonzero class in $H^2(\mathfrak{g}, \mathfrak{k}; \mathbb{R}) \cong \mathbb{R}$**—the invariant Bergman–Kähler 2-form (curvature of the canonical/determinant line bundle on the tube domain).
+* **Infinite-rank limit (PR #500):** Replacing the finite-dimensional Siegel disk $\mathrm{Sp}(2n,\mathbb{R})/\mathrm{U}(n)$ by the infinite-dimensional Cartan symmetric space $\mathrm{Diff}_+(S^1)/S^1 \hookrightarrow \mathrm{Sp}_{\mathrm{res}}/\mathrm{U}_{\mathrm{res}} \hookrightarrow \mathrm{Gr}_{\mathrm{res}}$ makes $\operatorname{rank}(P) = \infty$. Now $\beta(X) = -\operatorname{tr}_{\mathrm{fin}}(P\rho(X))$ diverges, so the Kähler curvature $c_P$ can no longer be trivialized even in **absolute** Lie cohomology $H^2(\mathrm{Witt}; \mathbb{R})$, surviving as the Virasoro central extension.

@@ -5287,6 +5287,7 @@ import InfoGeometry.Clifford.CliffordAxialCommutantImage
 import InfoGeometry.Clifford.CliffordExteriorLift
 import InfoGeometry.Clifford.CliffordIdealReadback
 import InfoGeometry.Clifford.CliffordInjectivity
+import InfoGeometry.Clifford.CliffordJordanWignerSignatureAudit
 import InfoGeometry.Clifford.CliffordTower
 import InfoGeometry.Clifford.CliffordTowerFunctor
 import InfoGeometry.Clifford.CockleCoquaternionPlanarTriad

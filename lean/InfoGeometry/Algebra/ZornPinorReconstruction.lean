@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Algebra.ZornVectorMatrix
-import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Quaternion
-import Mathlib.Tactic
+import Mathlib.Tactic.FinCases
 
 /-!
 # The quaternion and Peirce sectors of the existing Zorn carrier

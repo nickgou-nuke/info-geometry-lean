@@ -1,25 +1,26 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Algebra.ZornVectorMatrix
-import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Module.Submodule.Basic
 
 /-!
-# Maximal Split Order of Zorn Matrices
+# Historical half-coordinate test for rational Zorn matrices
 
-This module formally defines the van der Blij-Springer maximal split order
-`O_split` for Zorn matrices. This order is essential for constructing the 
-$E_{8(8)}$ lattice algebraically.
+The name of the original predicate is retained for downstream compatibility.
+Its test family contains half-integral vectors outside the standard lattice.
+It is not a maximality statement: even the upper vector U₀ fails the test
+against V₀/2. See ZornDualLattice for the counterexample and the standard
+self-dual lattice.
 -/
 
 namespace InfoGeometry.Algebra.ZornVectorMatrix
 
-/--
-The mathematically exact condition for a rational Zorn matrix to belong to the Maximal Split Order (the $E_{8(8)}$ lattice).
-Defined as a self-dual integral lattice:
-1. Half-integer components.
-2. Integer Trace.
-3. Integer Norm.
-4. Integer Bilinear Form with ANY other such matrix.
--/
+/-- Half-integral coordinates, integral trace and norm, and an integral
+pairing against every point satisfying the first three conditions. -/
 def isMaximalSplitOrder (X : ZornVectorMatrix ℚ) : Prop :=
   (∃ (za zb : ℤ) (zv zw : Fin 3 → ℤ),
     X.a = (za : ℚ) / 2 ∧ X.b = (zb : ℚ) / 2 ∧

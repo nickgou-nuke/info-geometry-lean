@@ -3,7 +3,7 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
-import InfoGeometry.OperatorAlgebra.PeirceSpine.Basic
+import InfoGeometry.OperatorAlgebra.PeirceMoebiusCocycle
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -37,6 +37,15 @@ theorem matrix_units_peirce_support :
       norm_num [cut, upper, lower, conePlus, coneMinus,
         Matrix.mul_apply, Fin.sum_univ_two]
 
+/-- Unlike the proposed dressed expression below, the actual upper shear
+has a certified chart. At the zero coordinate the affine output is the
+nonzero upper matrix unit, with denominator the lower projection. -/
+theorem upper_shear_at_zero :
+    PeirceMoebiusCocycle.denominator cut (1 + upper) 0 = 1 - cut ∧
+      PeirceMoebiusCocycle.fraction cut (1 + upper) 0 (1 - cut) = upper := by
+  obtain ⟨hP, hU, _⟩ := matrix_units_peirce_support
+  simpa only [hU, zero_add] using PeirceMoebiusCocycle.upper_shear_chart hP upper 0
+
 /-- The opposite corner generators do not commute in the actual matrix ring. -/
 theorem upper_lower_noncommute : upper * lower ≠ lower * upper := by
   intro h
@@ -63,5 +72,24 @@ theorem opposite_conjugations_ne :
   intro h
   have h00 := congrArg (fun M : Mat => M 0 0) h
   norm_num [cut, upper, lower, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+/-!
+# The reversed middle product fails already over `M₂(ℤ)`
+
+For `Z = 1` and the involution `D`, the matrix `T` is a two-sided inverse of
+`-Z⁻¹ - C D⁻¹`. Even with both pivot inverses, the proposed correction with
+this order is not a right inverse of the denominator. The matrix `R` gives
+the actual two-sided inverse, so singularity is not the explanation.
+-/
+
+theorem reversed_middle_product_fails :
+    let D : Matrix (Fin 2) (Fin 2) ℤ := !![0, 1; 1, 0]
+    let C : Matrix (Fin 2) (Fin 2) ℤ := !![1, 0; 0, 0]
+    let T : Matrix (Fin 2) (Fin 2) ℤ := !![-1, 1; 0, -1]
+    let R : Matrix (Fin 2) (Fin 2) ℤ := !![0, 1; 1, -1]
+    D * D = 1 ∧ T * (-1 - C * D) = 1 ∧ (-1 - C * D) * T = 1 ∧
+      (C + D) * R = 1 ∧ R * (C + D) = 1 ∧
+      (C + D) * (D + D * C * T * D) ≠ 1 := by
+  decide
 
 end InfoGeometry.OperatorAlgebra.PeirceSpine.ChartSignCounterexample

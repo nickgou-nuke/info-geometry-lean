@@ -8,6 +8,7 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.HodgeDrazinEnvelope
 import InfoGeometry.Meta.Architecture
 import InfoGeometry.Meta.SocketTarget
+import InfoGeometry.Topology.FractalCantorFockWitness
 
 /-!
 # InfoGeometry.Canonical.CantorTiltSwitchCliffordBridge
@@ -1102,5 +1103,23 @@ theorem two_generator_sum_sq
       rw [R.gamma_sq i, R.gamma_sq j, R.gamma_anticomm i j hij]
       simp
       exact one_add_one_eq_two
+
+/--
+Re-export of the literature-owned CelikKocak infinite Cantor/Clifford/Fock witness.
+-/
+abbrev CelikKocakInfiniteFockWitness :=
+  InfoGeometry.Topology.FractalCantorFockWitness.CelikKocakInfiniteFockWitness
+
+namespace CelikKocakInfiniteFockWitness
+
+export InfoGeometry.Topology.FractalCantorFockWitness.CelikKocakInfiniteFockWitness (
+  equivalent_to_fock
+  gamma_sq
+  gamma_anticomm
+  fock_rel_sq
+  fock_rel_anticomm
+)
+
+end CelikKocakInfiniteFockWitness
 
 end InfoGeometry.Canonical.CantorTiltSwitchCliffordBridge

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.SplitCliffordTwoModeCAR
@@ -84,5 +89,17 @@ theorem a2_vac4_zero :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [a2, vac4, Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- The vacuum functional reads the first coordinate of the action on the
+vacuum vector. -/
+theorem vev4_eq_vacuum_coordinate (M : M4R) :
+    vev4 M = (M * vac4) 0 0 := by
+  simp [vev4, vac4, Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- A rightmost factor that annihilates the vacuum makes the product's
+vacuum expectation vanish. -/
+theorem vev4_mul_eq_zero_of_annihilates_vac (A B : M4R) (hB : B * vac4 = 0) :
+    vev4 (A * B) = 0 := by
+  rw [vev4_eq_vacuum_coordinate, Matrix.mul_assoc, hB, Matrix.mul_zero, Matrix.zero_apply]
 
 end InfoGeometry.Canonical.SplitCliffordTwoModeVacuumExpectation

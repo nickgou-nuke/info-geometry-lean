@@ -73,6 +73,23 @@ theorem holonomyPhase_is_root_of_unity (n : ℤ) :
     Complex.exp (logarithmicPhase n) = (1 : ℂ) := by
   simpa [logarithmicPhase] using (Complex.exp_int_mul_two_pi_mul_I n)
 
+/-- A half-integer residue changes sign after one circuit.  This is the
+scalar phase calculation; it does not assert that a particular zeta zero has
+half-integer residue. -/
+theorem halfInteger_holonomyPhase (n : ℤ) :
+    Complex.exp
+      (2 * Real.pi * Complex.I * ((n : ℂ) + (1 / 2 : ℂ))) = -1 := by
+  have hsplit :
+      2 * Real.pi * Complex.I * ((n : ℂ) + (1 / 2 : ℂ)) =
+        logarithmicPhase n + Real.pi * Complex.I := by
+    simp only [logarithmicPhase]
+    ring
+  rw [hsplit, Complex.exp_add, holonomyPhase_is_root_of_unity, one_mul]
+  have hpi : Complex.exp (Real.pi * Complex.I) = -1 := by
+    rw [Complex.exp_mul_I]
+    simp
+  exact hpi
+
 /-- The de Rham class induced by a loop of winding number `n`.
 
     It is the expected residue pairing: `n·(2πi)`. -/

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.SplitCliffordJordanWignerTwoMode
@@ -47,6 +52,8 @@ theorem grading_boundary_commutator_explicit :
     norm_num [comm4, gPlus1, gMinus1,
       SplitCliffordTwoModeCAR.a1, SplitCliffordTwoModeCAR.a1Dag,
       SplitCliffordTwoModeCAR.a2, SplitCliffordTwoModeCAR.a2Dag,
+      SplitCliffordJordanWigner.TwoMode.a1, SplitCliffordJordanWigner.TwoMode.a1Dag,
+      SplitCliffordJordanWigner.TwoMode.a2, SplitCliffordJordanWigner.TwoMode.a2Dag,
       Matrix.mul_apply, Fin.sum_univ_four]
 
 end InfoGeometry.Canonical.SplitCliffordFiveGrading

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Tactic
+import Mathlib.Basic.NNReal.Basic
+import Mathlib.Algebra.Order.Group.MinMax
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 open Setoid
 
@@ -343,6 +345,67 @@ noncomputable def grothendieckEquivInt : Grothendieck ℕ ≃+ ℤ :=
   AddEquiv.ofBijective grothendieckToInt ⟨grothendieckToInt_injective, grothendieckToInt_surjective⟩
 
 end grothendieckNat
+
+/-! ## Completion of the nonnegative reals -/
+
+section grothendieckNNReal
+
+/-- The inclusion of nonnegative reals into the additive group of real numbers. -/
+def nnrealToReal : NNReal →+ ℝ where
+  toFun x := x
+  map_zero' := by simp
+  map_add' x y := by simp
+
+/-- The canonical map from the Grothendieck completion of `ℝ≥0` to `ℝ`. -/
+def grothendieckNNRealToReal : Grothendieck NNReal →+ ℝ :=
+  grothendieckLift nnrealToReal
+
+/-- A real number is represented as the difference of its positive and negative parts
+inside the Grothendieck completion of `ℝ≥0`. -/
+def grothendieckRealOfNNReal (x : ℝ) : Grothendieck NNReal :=
+  grothendieckMap NNReal (NNReal.mk (max x 0) (le_max_right x 0)) -
+    grothendieckMap NNReal (NNReal.mk (max (-x) 0) (le_max_right (-x) 0))
+
+/-- The canonical lift followed by the positive/negative-parts map is the identity on the
+real numbers. -/
+theorem grothendieckNNRealToReal_right_inv (x : ℝ) :
+    grothendieckNNRealToReal (grothendieckRealOfNNReal x) = x := by
+  unfold grothendieckNNRealToReal grothendieckRealOfNNReal
+  rw [map_sub, grothendieckLift_comp, grothendieckLift_comp]
+  change max x 0 - max (-x) 0 = x
+  exact max_zero_sub_max_neg_zero_eq_self x
+
+/-- The positive/negative-parts representation respects the defining Grothendieck relation. -/
+theorem grothendieckRealOfNNReal_lift_mk (p : NNReal × NNReal) :
+    grothendieckRealOfNNReal ((p.1 : ℝ) - p.2) =
+      Quotient.mk (grothendieckSetoid NNReal) p := by
+  unfold grothendieckRealOfNNReal
+  rw [grothendieck_sub_mk]
+  apply Quotient.sound
+  refine ⟨0, ?_⟩
+  apply Subtype.ext
+  simp only [add_zero, zero_add]
+  change max ((p.1 : ℝ) - p.2) 0 + (p.2 : ℝ) =
+    max (-((p.1 : ℝ) - p.2)) 0 + (p.1 : ℝ)
+  have h := max_zero_sub_max_neg_zero_eq_self ((p.1 : ℝ) - p.2)
+  linarith
+
+/-- The positive/negative-parts map is a two-sided inverse to the canonical Grothendieck lift.
+Thus the universal additive completion already owned by this module identifies
+`Grothendieck ℝ≥0` with `ℝ`. -/
+def grothendieckNNRealEquivReal : Grothendieck NNReal ≃+ ℝ where
+  toFun := grothendieckNNRealToReal
+  invFun := grothendieckRealOfNNReal
+  left_inv x := by
+    refine Quotient.inductionOn (s := grothendieckSetoid NNReal) x ?_
+    intro p
+    change grothendieckRealOfNNReal ((p.1 : ℝ) - p.2) =
+      Quotient.mk (grothendieckSetoid NNReal) p
+    rw [grothendieckRealOfNNReal_lift_mk]
+  right_inv := grothendieckNNRealToReal_right_inv
+  map_add' := grothendieckNNRealToReal.map_add
+
+end grothendieckNNReal
 
 /-! ## Functoriality -/
 

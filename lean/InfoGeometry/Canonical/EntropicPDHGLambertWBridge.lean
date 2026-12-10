@@ -550,11 +550,12 @@ theorem chambollePock_ergodic_duality_gap
 `‖K‖ ≤ √(1 + m)` (e.g., unit-norm trace + `m` projective constraints `‖P_k‖ ≤ 1`):
 choosing `τ * σ * (1 + m) < 1` satisfies the Chambolle--Pock step-size condition. -/
 theorem chambollePock_contractionStack_step_bound
-    (τ σ : ℝ) (m : ℕ) (_hτ : 0 < τ) (_hσ : 0 < σ)
+    (τ σ : ℝ) (m : ℕ)
     (hstep : τ * σ * (1 + (m : ℝ)) < 1) :
     τ * σ * (Real.sqrt (1 + (m : ℝ))) ^ 2 < 1 := by
   have hm : 0 ≤ 1 + (m : ℝ) := by positivity
-  rwa [Real.sq_sqrt hm]
+  rw [Real.sq_sqrt hm]
+  exact hstep
 
 end ChambollePockPDHG
 
@@ -580,10 +581,10 @@ def doubledParaComplex (Z : Type*) [AddCommGroup Z] [Module ℝ Z] :
 def doubledSplitMetric (Z : Type*) [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] :
     LinearMap.BilinForm ℝ (Z × Z) :=
   LinearMap.mk₂ ℝ (fun p q : Z × Z => ⟪p.1, q.2⟫ + ⟪p.2, q.1⟫)
-    (fun a b c => by simp only [Prod.fst_add, Prod.snd_add, inner_add_left]; ring)
-    (fun r a b => by simp only [Prod.smul_fst, Prod.smul_snd, real_inner_smul_left]; ring)
-    (fun a b c => by simp only [Prod.fst_add, Prod.snd_add, inner_add_right]; ring)
-    (fun r a b => by simp only [Prod.smul_fst, Prod.smul_snd, real_inner_smul_right]; ring)
+    (fun a b c => by simp only [Prod.fst_add, Prod.snd_add, inner_add_left]; abel)
+    (fun r a b => by simp only [Prod.smul_fst, Prod.smul_snd, real_inner_smul_left, smul_eq_mul, mul_add])
+    (fun a b c => by simp only [Prod.fst_add, Prod.snd_add, inner_add_right]; abel)
+    (fun r a b => by simp only [Prod.smul_fst, Prod.smul_snd, real_inner_smul_right, smul_eq_mul, mul_add])
 
 /-- Genuine Para-Kähler datum on the doubled primal-dual carrier `Z × Z`, obeying
 `g(Ku, Kv) = -g(u, v)` cleanly while positive metrics live on the `J = (I, -I)`

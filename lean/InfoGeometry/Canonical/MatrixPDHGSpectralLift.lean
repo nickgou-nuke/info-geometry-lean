@@ -426,13 +426,16 @@ theorem matrixKleinInequality
     rw [hdiv] at hmul
     have hg : (lam j - νStar i) * g i = (lam j - νStar i) + (lam j - νStar i) * Real.log (νStar i) := by
       dsimp [g]; ring
-    linarith
+    have hgoal : 0 ≤ lam j * Real.log (lam j) - νStar i * Real.log (νStar i) - (lam j - νStar i) * g i := by linarith
+    exact hgoal
   have htot := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) =>
     Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hpointwise i j
   rw [frobInner_sub_left, hρg, hσg, hsum_lam, hsum_ν, hsum_σg]
   simp only [← Finset.sum_sub_distrib]
+  have hsub_eq : ∀ (w l_val nu_val l_log nu_log g_val : ℝ), w * l_log - w * nu_log - (w * (l_val * g_val) - w * (nu_val * g_val)) = w * (l_log - nu_log - (l_val - nu_val) * g_val) := by intro w lv nv ll nl gv; ring
   convert htot using 1
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    hsub_eq ((W i j) ^ 2) (lam j) (νStar i) (lam j * Real.log (lam j)) (νStar i * Real.log (νStar i)) (g i)
 
 private lemma real_spectral_eq {M : Matrix n n ℝ} (hM : M.IsHermitian) :
     M = (hM.eigenvectorUnitary : Matrix n n ℝ) * Matrix.diagonal hM.eigenvalues *
@@ -482,7 +485,8 @@ theorem symmetric_matrix_lambertW_prox_strongConvex_optimality
     have hsplit : ρ - M = (ρ - ρStar) + (ρStar - M) := by abel
     rw [hsplit]
     simp only [frobNormSq, frobInner_add_left, frobInner_add_right, frobInner_symm (ρStar - M) (ρ - ρStar)]
-    ring
+    rw [two_mul]
+    abel
   have hDiffMat :
       (ρStar - M) = U * Matrix.diagonal (fun i => νStar i - hM.eigenvalues i) * Uᵀ := by
     conv_lhs => rw [hM_spec]

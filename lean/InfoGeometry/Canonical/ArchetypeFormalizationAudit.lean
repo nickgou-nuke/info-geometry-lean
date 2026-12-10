@@ -22,3 +22,4 @@ Axiom audit for ArchetypeFormalization.lean.
 #print axioms InfoGeometry.Canonical.ArchetypeFormalization.OperatorRingAsBase.op_action_add_operator
 #print axioms InfoGeometry.Canonical.ArchetypeFormalization.OperatorGrassmannian.tangent_linear_sum
 #print axioms InfoGeometry.Canonical.ArchetypeFormalization.exteriorDerivativeOne_antisymmetric
+#print axioms InfoGeometry.Canonical.ArchetypeFormalization.OperatorRing.op_det_mul_three

@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 
 import Mathlib.Algebra.Star.Basic
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Tactic.Abel
@@ -79,7 +80,11 @@ def pauliCliffordGenerators (R : Type*) [CommRing R] : CliffordGenerators 2 R wh
   gamma_sq i := by
     fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;> simp
   gamma_anticomm i j hij := by
-    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> ext a b <;> fin_cases a <;> fin_cases b <;> simp
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · ext a b; fin_cases a <;> fin_cases b <;> simp
+    · ext a b; fin_cases a <;> fin_cases b <;> simp
+    · exact absurd rfl hij
 
 variable {n : ℕ} {R : Type*} [CommRing R]
 variable (G : CliffordGenerators n R)
@@ -107,7 +112,7 @@ theorem jacobi_identity
     (A B C : Matrix (Fin n) (Fin n) R) :
     commutator (commutator A B) C + commutator (commutator B C) A + commutator (commutator C A) B = 0 := by
   dsimp [commutator]
-  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc]
+  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
   abel
 
 theorem derivation
@@ -141,7 +146,7 @@ theorem op_action_mul (c₁ c₂ : R) (M : Matrix (Fin n) (Fin n) R) :
     O.op_action (c₁ * c₂) M = O.op_action c₁ (O.op_action c₂ M) := by
   calc
     O.op_action (c₁ * c₂) M = (c₁ * c₂) • M := by rw [O.op_action_def]
-    _ = c₁ • (c₂ • M) := by simp [smul_smul, mul_assoc]
+    _ = c₁ • (c₂ • M) := by simp [smul_smul]
     _ = O.op_action c₁ (O.op_action c₂ M) := by simp [O.op_action_def]
 
 theorem op_action_add_matrix (c : R) (M₁ M₂ : Matrix (Fin n) (Fin n) R) :
@@ -207,13 +212,13 @@ end OperatorGrassmannian
 
 variable {R : Type*} [Ring R]
 
-def exteriorDerivativeZero (f : R) (D : R → R) (_hD_add : ∀ a b : R, D (a + b) = D a + D b) : R := D f
+def exteriorDerivativeZero (f : R) (D : R → R) (hD_add : ∀ a b : R, D (a + b) = D a + D b) : R := D f
 
 def exteriorDerivativeOne
     (ω : R →ₗ[R] R)
     (D₁ D₂ : R → R)
-    (_hD₁_add : ∀ a b : R, D₁ (a + b) = D₁ a + D₁ b)
-    (_hD₂_add : ∀ a b : R, D₂ (a + b) = D₂ a + D₂ b) : R :=
+    (hD₁_add : ∀ a b : R, D₁ (a + b) = D₁ a + D₁ b)
+    (hD₂_add : ∀ a b : R, D₂ (a + b) = D₂ a + D₂ b) : R :=
   D₁ (ω 1) - D₂ (ω 1) - ω (D₁ (D₂ 1) - D₂ (D₁ 1))
 
 theorem exteriorDerivativeOne_antisymmetric
@@ -225,5 +230,34 @@ theorem exteriorDerivativeOne_antisymmetric
   dsimp [exteriorDerivativeOne]
   rw [map_sub, map_sub]
   abel
+
+-- 7. OperatorRing: Operator ring as base coefficient ring
+-- When R = Op (e.g., End(V) or Mₙ(K)), all archetypes become operator-valued.
+-- The determinant is a group homomorphism on units only (not a full ring homomorphism
+-- since det is not defined for non-units in non-commutative rings).
+
+structure OperatorRing (n : ℕ) (R : Type*) [DivisionRing R] where
+  op_det : R → R
+  op_det_one : op_det 1 = 1
+  op_det_mul_unit : ∀ (u v : R), IsUnit u → IsUnit v → op_det (u * v) = op_det u * op_det v
+  op_det_inv : ∀ (u : R), IsUnit u → op_det u⁻¹ = (op_det u)⁻¹
+
+namespace OperatorRing
+
+instance instInhabited (n : ℕ) (R : Type*) [DivisionRing R] : Inhabited (OperatorRing n R) :=
+  ⟨⟨fun _ => 1, rfl, fun _ _ _ _ => (mul_one (1 : R)).symm, fun _ _ => inv_one.symm⟩⟩
+
+/-- Concrete model witness of `OperatorRing` over `ℝ`. -/
+def realOperatorRingExample : OperatorRing 2 ℝ :=
+  ⟨fun _ => 1, rfl, fun _ _ _ _ => (mul_one (1 : ℝ)).symm, fun _ _ => inv_one.symm⟩
+
+variable {n : ℕ} {R : Type*} [DivisionRing R]
+variable (O : OperatorRing n R)
+
+theorem op_det_mul_three (u v w : R) (hu : IsUnit u) (hv : IsUnit v) (hw : IsUnit w) :
+    O.op_det (u * v * w) = O.op_det u * O.op_det v * O.op_det w := by
+  rw [O.op_det_mul_unit (u * v) w (hu.mul hv) hw, O.op_det_mul_unit u v hu hv]
+
+end OperatorRing
 
 end InfoGeometry.Canonical.ArchetypeFormalization

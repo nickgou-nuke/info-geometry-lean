@@ -49,6 +49,61 @@ theorem hasDerivAt_logit {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     ring
   exact hr.congr_deriv hderiv_eq
 
+/-- The primal and dual Bernoulli Hessians are reciprocal at corresponding
+coordinates.  The primal Hessian is the second derivative of `massieu`; the
+dual Hessian is the derivative of the actual first derivative of
+`negativeEntropy` on the open probability interval. -/
+theorem bernoulli_hessian_reciprocity {p : ℝ}
+    (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    deriv (fun θ => deriv massieu θ) (logit p) *
+        deriv (fun q => deriv negativeEntropy q) p = 1 := by
+  have hdual : HasDerivAt (fun q => deriv negativeEntropy q)
+      (fisherMix p) p := by
+    apply (hasDerivAt_logit hp).congr_of_eventuallyEq
+    filter_upwards [Ioo_mem_nhds hp.1 hp.2] with q hq
+    exact deriv_negativeEntropy hq
+  calc
+    _ = fisherExp (logit p) * fisherMix p := by
+      rw [deriv2_massieu, hdual.deriv]
+    _ = fisherMix p * fisherExp (logit p) := by ring
+    _ = 1 := fisherMix_mul_fisherExp_logit hp
+
+/-- The dual Hessian is the mixture-coordinate Fisher coefficient on the
+open Bernoulli interval. This records the second derivative as an actual
+derivative of `negativeEntropy`, rather than only a pointwise formula. -/
+theorem bernoulli_dual_hessian {p : ℝ}
+    (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    deriv (deriv negativeEntropy) p = fisherMix p := by
+  have hdual : HasDerivAt (deriv negativeEntropy) (fisherMix p) p := by
+    apply (hasDerivAt_logit hp).congr_of_eventuallyEq
+    filter_upwards [Ioo_mem_nhds hp.1 hp.2] with q hq
+    exact deriv_negativeEntropy hq
+  exact hdual.deriv
+
+/-- Both Bernoulli affine-coordinate Hessians are strictly positive on the
+open state space, so the one-dimensional Hessian metrics are nondegenerate. -/
+theorem bernoulli_hessians_positive {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    0 < deriv (fun θ => deriv massieu θ) (logit p) ∧
+      0 < deriv (deriv negativeEntropy) p := by
+  rw [deriv2_massieu, bernoulli_dual_hessian hp]
+  exact ⟨fisherExp_pos (logit p), fisherMix_pos hp⟩
+
+/-- The Fisher metric coefficient transforms from mixture coordinate `p` to
+the natural coordinate `θ` by the ordinary one-dimensional pullback rule.
+The result is the primal Hessian `Ψ''(θ) = fisherExp θ`. -/
+theorem bernoulli_fisher_metric_pullback (θ : ℝ) :
+    fisherMix (logistic θ) * (deriv logistic θ) ^ 2 =
+      deriv (fun x => deriv massieu x) θ := by
+  rw [deriv2_massieu, deriv_logistic]
+  have hrecip : fisherMix (logistic θ) * fisherExp θ = 1 := by
+    simpa [logit_logistic] using
+      fisherMix_mul_fisherExp_logit (logistic_mem_Ioo θ)
+  rw [show fisherExp θ ^ 2 = fisherExp θ * fisherExp θ by ring]
+  calc
+    fisherMix (logistic θ) * (fisherExp θ * fisherExp θ) =
+        (fisherMix (logistic θ) * fisherExp θ) * fisherExp θ := by ring
+    _ = fisherExp θ := by rw [hrecip, one_mul]
+
 theorem hasDerivAt_fisherMix {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt fisherMix ((2 * p - 1) / (p * (1 - p)) ^ 2) p := by
   have hp0 := hp.1.ne'
@@ -61,6 +116,58 @@ theorem hasDerivAt_fisherMix {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
       (p * (1 - p)) ^ 2 = (2 * p - 1) / (p * (1 - p)) ^ 2 := by
     ring
   exact hdiv.congr_deriv hderiv_eq
+
+/-- The second derivative of the logit on the open probability interval.
+The first derivative is `fisherMix`; this theorem differentiates that actual
+derivative locally on the interval. -/
+theorem hasDerivAt_logitDerivative {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    HasDerivAt (deriv logit) ((2 * p - 1) / (p * (1 - p)) ^ 2) p := by
+  apply (hasDerivAt_fisherMix hp).congr_of_eventuallyEq
+  filter_upwards [Ioo_mem_nhds hp.1 hp.2] with q hq
+  exact (hasDerivAt_logit hq).deriv
+
+/-- The logit's second derivative has its unique zero at the midpoint. -/
+theorem logit_second_derivative_zero_iff {p : ℝ}
+    (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    deriv (deriv logit) p = 0 ↔ p = 1 / 2 := by
+  rw [(hasDerivAt_logitDerivative hp).deriv]
+  have hden : p * (1 - p) ≠ 0 :=
+    mul_ne_zero hp.1.ne' (sub_ne_zero.mpr (ne_of_gt hp.2))
+  constructor
+  · intro h
+    have hnum : 2 * p - 1 = 0 := by
+      have hsq : (p * (1 - p)) ^ 2 ≠ 0 := pow_ne_zero 2 hden
+      exact (div_eq_zero_iff).mp h |>.resolve_right hsq
+    linarith
+  · intro h
+    rw [h]
+    norm_num
+
+/-- The Fisher/logit derivative density is minimized at the balanced Bernoulli
+state, with equality only at `p = 1/2`. -/
+theorem fisherMix_minimum_at_midpoint {p : ℝ}
+    (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    4 ≤ fisherMix p ∧ (fisherMix p = 4 ↔ p = 1 / 2) := by
+  have hden_pos : 0 < p * (1 - p) := mul_pos hp.1 (sub_pos.mpr hp.2)
+  have hidentity : fisherMix p - 4 = (2 * p - 1) ^ 2 / (p * (1 - p)) := by
+    unfold fisherMix
+    field_simp [hp.1.ne', (sub_pos.mpr hp.2).ne']
+    ring
+  constructor
+  · rw [← sub_nonneg, hidentity]
+    exact div_nonneg (sq_nonneg _) (le_of_lt hden_pos)
+  · constructor
+    · intro h
+      have hzero : fisherMix p - 4 = 0 := by linarith
+      rw [hidentity] at hzero
+      have hnum : (2 * p - 1) ^ 2 = 0 := by
+        have := (div_eq_zero_iff).mp hzero
+        exact this.resolve_right (ne_of_gt hden_pos)
+      have hroot : 2 * p - 1 = 0 := (sq_eq_zero_iff).mp hnum
+      linarith
+    · intro h
+      rw [h]
+      norm_num [fisherMix]
 
 /-- Scalar Levi-Civita coefficient computed from the actual metric derivative. -/
 theorem logOdds_connection {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :

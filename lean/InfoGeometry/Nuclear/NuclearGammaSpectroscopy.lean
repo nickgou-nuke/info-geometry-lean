@@ -58,6 +58,14 @@ structure HydrodynamicInertia where
   hB_pos : 0 < B
   hbeta_pos : 0 < beta
 
+/-- Constructive unit witness of `HydrodynamicInertia`. -/
+def unitHydrodynamicInertia : HydrodynamicInertia where
+  B := 1
+  beta := 1
+  gamma := 0
+  hB_pos := one_pos
+  hbeta_pos := one_pos
+
 /-- Hydrodynamic moment of inertia about the $k$-th principal intrinsic axis ($k \in \{0,1,2\}$). -/
 def momentOfInertia (H : HydrodynamicInertia) (k : Fin 3) : ℝ :=
   4 * H.B * H.beta ^ 2 * (Real.sin (H.gamma - 2 * Real.pi * (k.val : ℝ) / 3)) ^ 2
@@ -83,6 +91,13 @@ structure NuclearBCSPairing where
   pairingGap : ℝ
   hGap_pos : 0 < pairingGap
 
+/-- Constructive unit witness of `NuclearBCSPairing`. -/
+def unitNuclearBCSPairing : NuclearBCSPairing where
+  singleParticleEnergy := 0
+  chemicalPotential := 0
+  pairingGap := 1
+  hGap_pos := one_pos
+
 /-- Quasiparticle excitation energy $E_q = \sqrt{(\epsilon - \lambda)^2 + \Delta^2}$. -/
 def quasiparticleEnergy (bcs : NuclearBCSPairing) : ℝ :=
   Real.sqrt ((bcs.singleParticleEnergy - bcs.chemicalPotential) ^ 2 + bcs.pairingGap ^ 2)
@@ -107,6 +122,13 @@ structure ChiralElectromagneticTransitions where
   B_M1_in : ℝ   -- Intraband B(M1) transition strength (μ_N²)
   B_E2_in : ℝ   -- Intraband B(E2) transition strength (e²b²)
   hE2_pos : 0 < B_E2_in
+
+/-- Constructive unit witness of `ChiralElectromagneticTransitions`. -/
+def unitChiralElectromagneticTransitions : ChiralElectromagneticTransitions where
+  state := { E_diag := 1, Delta := 0 }
+  B_M1_in := 1
+  B_E2_in := 1
+  hE2_pos := one_pos
 
 /-- Energy staggering parameter $S(I) = \frac{E(I) - E(I-1)}{2I}$. -/
 def signatureStaggering (E_I E_prev : ℝ) (I : ℝ) : ℝ :=
@@ -161,6 +183,339 @@ theorem momentOfInertia_pi_div_six_triaxial (H : HydrodynamicInertia) (hγ : H.g
     momentOfInertia_pi_div_six_2 H hγ]
   have hpos : 0 < H.B * H.beta ^ 2 := mul_pos H.hB_pos (sq_pos_of_pos H.hbeta_pos)
   exact ⟨rfl, by linarith, by linarith⟩
+
+/-! ### 1a. Affine-normalized inertia ratio
+
+The ratio below is an algebraic coordinate on triples with distinct first and
+third entries.  Its midpoint identity is purely algebraic; it does not identify
+that midpoint with a zeta-function symmetry or with a nuclear shape convention.
+-/
+
+/-- Affine-normalized position of the second inertia between the first and third. -/
+def inertiaCrossRatio (I₁ I₂ I₃ : ℝ) : ℝ := (I₂ - I₁) / (I₃ - I₁)
+
+/-- The centered asymmetry associated to `inertiaCrossRatio`. -/
+def inertiaCenteredAsymmetry (I₁ I₂ I₃ : ℝ) : ℝ :=
+  (2 * I₂ - I₁ - I₃) / (I₃ - I₁)
+
+/-- Centered asymmetry formed from inverse moments, the rotational-constant
+convention (up to the common factor `ℏ² / 2`). -/
+def inverseMomentCenteredAsymmetry (I₁ I₂ I₃ : ℝ) : ℝ :=
+  (2 / I₂ - 1 / I₁ - 1 / I₃) / (1 / I₁ - 1 / I₃)
+
+/-- With unequal endpoint rotational constants, vanishing inverse-moment
+asymmetry means the middle rotational constant is their arithmetic mean. -/
+theorem inverseMomentCenteredAsymmetry_eq_zero_iff
+    (I₁ I₂ I₃ : ℝ) (h : 1 / I₁ - 1 / I₃ ≠ 0) :
+    inverseMomentCenteredAsymmetry I₁ I₂ I₃ = 0 ↔
+      2 / I₂ = 1 / I₁ + 1 / I₃ := by
+  unfold inverseMomentCenteredAsymmetry
+  rw [div_eq_zero_iff, or_iff_left h]
+  constructor <;> intro hzero <;> linarith
+
+/-- The centered asymmetry is twice the affine-normalized inertia ratio minus one. -/
+theorem inertiaCenteredAsymmetry_eq_two_mul_crossRatio_sub_one
+    (I₁ I₂ I₃ : ℝ) (h : I₃ - I₁ ≠ 0) :
+    inertiaCenteredAsymmetry I₁ I₂ I₃ = 2 * inertiaCrossRatio I₁ I₂ I₃ - 1 := by
+  unfold inertiaCenteredAsymmetry inertiaCrossRatio
+  field_simp [h]
+  ring
+
+/-- The ratio is one half exactly when the middle inertia is the arithmetic mean
+of the two endpoint inertias (provided the endpoint inertias differ). -/
+theorem inertiaCrossRatio_eq_half_iff
+    (I₁ I₂ I₃ : ℝ) (h : I₃ - I₁ ≠ 0) :
+    inertiaCrossRatio I₁ I₂ I₃ = 1 / 2 ↔ 2 * I₂ = I₁ + I₃ := by
+  unfold inertiaCrossRatio
+  constructor
+  · intro hratio
+    have hmul := (div_eq_iff h).mp hratio
+    nlinarith
+  · intro hmid
+    apply (div_eq_iff h).2
+    nlinarith
+
+/-- The numerical triple `(2,5,8)` has ratio one half and centered asymmetry zero.
+This records the arithmetic coincidence without attaching a physical or
+arithmetic-geometric interpretation to it. -/
+theorem inertiaTriple_2_5_8_midpoint :
+    inertiaCrossRatio 2 5 8 = 1 / 2 ∧ inertiaCenteredAsymmetry 2 5 8 = 0 := by
+  constructor <;> norm_num [inertiaCrossRatio, inertiaCenteredAsymmetry]
+
+/-- The inverse-moment convention distinguishes the Euler-top examples:
+it vanishes at `(3,4,6)`, while the affine moment convention vanishes at `(2,5,8)`. -/
+theorem inverseMoment_asymmetry_reference_values :
+    inverseMomentCenteredAsymmetry 3 4 6 = 0 ∧
+      inverseMomentCenteredAsymmetry 2 5 8 = -(3 / 5 : ℝ) := by
+  norm_num [inverseMomentCenteredAsymmetry]
+
+/-- The three principal moments as a function on the actual three-element axis set. -/
+def inertiaVector (I₁ I₂ I₃ : ℝ) : Fin 3 → ℝ :=
+  ![I₁, I₂, I₃]
+
+/-- Relabel axes by precomposing the indexed moment vector with a permutation. -/
+def relabelInertiaAxes (σ : Equiv.Perm (Fin 3)) (I : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  I ∘ σ
+
+/-- The permutation representation of `S₃` on the three-dimensional real space
+of axis-indexed states. Using the inverse makes this a left action for the
+usual composition convention on `Equiv.Perm`. -/
+def triaxialS3Action (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  x ∘ σ.symm
+
+/-- The identity permutation acts as the identity on axis states. -/
+theorem triaxialS3Action_one (x : Fin 3 → ℝ) :
+    triaxialS3Action 1 x = x := by
+  funext i
+  rfl
+
+/-- The axis relabelings satisfy the left-action composition law. -/
+theorem triaxialS3Action_mul (σ τ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) :
+    triaxialS3Action (σ * τ) x = triaxialS3Action σ (triaxialS3Action τ x) := by
+  funext i
+  change x ((σ * τ).symm i) = x (τ.symm (σ.symm i))
+  congr 1
+
+/-- Each axis permutation acts linearly on the three-coordinate state space. -/
+theorem triaxialS3Action_add (σ : Equiv.Perm (Fin 3))
+    (x y : Fin 3 → ℝ) :
+    triaxialS3Action σ (x + y) =
+      triaxialS3Action σ x + triaxialS3Action σ y := by
+  funext i
+  rfl
+
+/-- Scalar multiplication is preserved by the axis permutation action. -/
+theorem triaxialS3Action_smul (σ : Equiv.Perm (Fin 3))
+    (c : ℝ) (x : Fin 3 → ℝ) :
+    triaxialS3Action σ (c • x) =
+      c • triaxialS3Action σ x := by
+  funext i
+  rfl
+
+/-- The three axis basis states are permuted by the natural `S₃` action. -/
+theorem triaxialS3Action_axis_basis (σ : Equiv.Perm (Fin 3)) (i : Fin 3) :
+    triaxialS3Action σ (fun j => if j = i then (1 : ℝ) else 0) =
+      fun j => if j = σ i then 1 else 0 := by
+  funext j
+  have hmem : σ.symm j = i ↔ j = σ i := by
+    constructor
+    · intro h
+      have h' := congrArg σ h
+      simpa using h'
+    · intro h
+      have h' := congrArg σ.symm h
+      simpa using h'
+  simp [triaxialS3Action, hmem]
+
+/-- The uniform component of an axis state, projected onto the trivial
+one-dimensional representation of `S₃`. -/
+def triaxialSingletComponent (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  fun _ => (∑ i : Fin 3, x i) / 3
+
+/-- The zero-sum component of an axis state, in the standard two-dimensional
+representation inside the three-dimensional permutation representation. -/
+def triaxialStandardComponent (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  x - triaxialSingletComponent x
+
+/-- Permuting the three axes preserves the sum of the axis-state components. -/
+theorem triaxialS3Action_sum (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) :
+    (∑ i : Fin 3, triaxialS3Action σ x i) = ∑ i : Fin 3, x i := by
+  exact Fintype.sum_equiv σ.symm (fun i => x (σ.symm i)) x (fun _ => rfl)
+
+/-- The singlet component is fixed by every axis permutation. -/
+theorem triaxialSingletComponent_s3_invariant
+    (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) :
+    triaxialS3Action σ (triaxialSingletComponent x) =
+      triaxialSingletComponent x := by
+  funext i
+  rfl
+
+/-- The vectors fixed by all axis permutations are exactly the constant
+vectors, so the singlet is the entire invariant subspace. -/
+theorem triaxialS3Action_fixed_iff_constant (x : Fin 3 → ℝ) :
+    (∀ σ : Equiv.Perm (Fin 3), triaxialS3Action σ x = x) ↔
+      ∃ c : ℝ, x = fun _ => c := by
+  constructor
+  · intro h
+    refine ⟨x 0, funext ?_⟩
+    intro i
+    have hi := congrFun (h (Equiv.swap (0 : Fin 3) i)) 0
+    have hmap : (Equiv.swap (0 : Fin 3) i).symm 0 = i := by
+      simp [Equiv.swap_apply_def]
+    simpa [triaxialS3Action, hmap] using hi
+  · rintro ⟨c, rfl⟩ σ
+    funext i
+    rfl
+
+/-- The zero-sum sector is stable under the axis-permutation action: subtracting
+the invariant singlet projection commutes with every element of `S₃`. -/
+theorem triaxialStandardComponent_s3_equivariant
+    (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) :
+    triaxialS3Action σ (triaxialStandardComponent x) =
+      triaxialStandardComponent (triaxialS3Action σ x) := by
+  funext i
+  have hsum : (∑ j : Fin 3, x (σ.symm j)) = ∑ j : Fin 3, x j := by
+    simpa [triaxialS3Action] using triaxialS3Action_sum σ x
+  change x (σ.symm i) - (∑ j : Fin 3, x j) / 3 =
+    x (σ.symm i) - (∑ j : Fin 3, x (σ.symm j)) / 3
+  rw [hsum]
+
+/-- Equivariance of the singlet/standard splitting: relabeling an axis state
+acts separately on its invariant singlet and its zero-sum standard component. -/
+theorem triaxialS3Action_singlet_standard_decomposition
+    (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ℝ) :
+    triaxialS3Action σ x =
+      triaxialSingletComponent x +
+        triaxialStandardComponent (triaxialS3Action σ x) := by
+  funext i
+  have hsum : (∑ j : Fin 3, x (σ.symm j)) = ∑ j : Fin 3, x j := by
+    simpa [triaxialS3Action] using triaxialS3Action_sum σ x
+  change x (σ.symm i) = (∑ j : Fin 3, x j) / 3 +
+    (x (σ.symm i) - (∑ j : Fin 3, x (σ.symm j)) / 3)
+  rw [hsum]
+  ring
+
+/-- The standard component remains zero-sum under every axis permutation. -/
+theorem triaxialStandardComponent_sum_zero (x : Fin 3 → ℝ) :
+    (∑ i : Fin 3, triaxialStandardComponent x i) = 0 := by
+  simp [triaxialStandardComponent, triaxialSingletComponent,
+    Fin.sum_univ_three]
+  ring
+
+/-- In the zero-sum sector the third axis coordinate is determined by the
+first two, expressing its codimension-one constraint concretely. -/
+theorem triaxial_zero_sum_third_coordinate (x : Fin 3 → ℝ)
+    (hx : (∑ i : Fin 3, x i) = 0) :
+    x 2 = -(x 0 + x 1) := by
+  rw [Fin.sum_univ_three] at hx
+  linarith
+
+/-- Read the affine-normalized ratio from an indexed triple of moments. -/
+def inertiaRatioOfVector (I : Fin 3 → ℝ) : ℝ :=
+  (I 1 - I 0) / (I 2 - I 0)
+
+/-- The six permutations of three axes are represented by the identity, three
+transpositions, and the two oriented 3-cycles in `Equiv.Perm (Fin 3)`. -/
+def inertiaAxisPermutation (j : Fin 6) : Equiv.Perm (Fin 3) :=
+  match j.val with
+  | 0 => 1
+  | 1 => Equiv.swap 0 2
+  | 2 => Equiv.swap 1 2
+  | 3 => Equiv.swap 0 1
+  | 4 => Equiv.swap 0 1 * Equiv.swap 1 2
+  | _ => Equiv.swap 1 2 * Equiv.swap 0 1
+
+/-- The six indexed axis relabelings are pairwise distinct permutations. -/
+theorem inertiaAxisPermutation_injective :
+    Function.Injective inertiaAxisPermutation := by
+  intro i j hij
+  have h0 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 0) hij
+  have h1 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 1) hij
+  fin_cases i <;> fin_cases j <;>
+    simp [inertiaAxisPermutation, Equiv.swap_apply_def] at h0 h1 ⊢
+
+/-- Under relabeling by the six explicit elements of `S₃`, the inertia ratio has
+the six usual anharmonic transforms. Pairwise distinct moments ensure every
+denominator occurring in the orbit is nonzero. -/
+theorem inertiaRatio_axis_permutation_orbit
+    (I₁ I₂ I₃ : ℝ) (h31 : I₃ - I₁ ≠ 0)
+    (h21 : I₂ - I₁ ≠ 0) (h32 : I₃ - I₂ ≠ 0) :
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 0)
+      (inertiaVector I₁ I₂ I₃)) = inertiaCrossRatio I₁ I₂ I₃ ∧
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 1)
+      (inertiaVector I₁ I₂ I₃)) = 1 - inertiaCrossRatio I₁ I₂ I₃ ∧
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 2)
+      (inertiaVector I₁ I₂ I₃)) = (inertiaCrossRatio I₁ I₂ I₃)⁻¹ ∧
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 3)
+      (inertiaVector I₁ I₂ I₃)) = inertiaCrossRatio I₁ I₂ I₃ /
+        (inertiaCrossRatio I₁ I₂ I₃ - 1) ∧
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 4)
+      (inertiaVector I₁ I₂ I₃)) =
+        (inertiaCrossRatio I₁ I₂ I₃ - 1) * (inertiaCrossRatio I₁ I₂ I₃)⁻¹ ∧
+    inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 5)
+      (inertiaVector I₁ I₂ I₃)) =
+        (1 - inertiaCrossRatio I₁ I₂ I₃)⁻¹ := by
+  have h13 : I₁ - I₃ ≠ 0 := by
+    intro h
+    apply h31
+    linear_combination -h
+  have h12 : I₁ - I₂ ≠ 0 := by
+    intro h
+    apply h21
+    linear_combination -h
+  have h23 : I₂ - I₃ ≠ 0 := by
+    intro h
+    apply h32
+    linear_combination -h
+  have h_lam_sub_one : inertiaCrossRatio I₁ I₂ I₃ - 1 = (I₂ - I₃) / (I₃ - I₁) := by
+    unfold inertiaCrossRatio
+    field_simp [h31]
+    ring
+  have h_one_sub_lam : 1 - inertiaCrossRatio I₁ I₂ I₃ = (I₃ - I₂) / (I₃ - I₁) := by
+    unfold inertiaCrossRatio
+    field_simp [h31]
+    ring
+  have h_lam_sub_one_ne : inertiaCrossRatio I₁ I₂ I₃ - 1 ≠ 0 := by
+    rw [h_lam_sub_one]
+    exact div_ne_zero h23 h31
+  have h_one_sub_lam_ne : 1 - inertiaCrossRatio I₁ I₂ I₃ ≠ 0 := by
+    rw [h_one_sub_lam]
+    exact div_ne_zero h32 h31
+  have hv0 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 0)
+      (inertiaVector I₁ I₂ I₃)) = inertiaCrossRatio I₁ I₂ I₃ := by
+    rfl
+  have hv1 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 1)
+      (inertiaVector I₁ I₂ I₃)) = 1 - inertiaCrossRatio I₁ I₂ I₃ := by
+    simp [inertiaRatioOfVector, relabelInertiaAxes, inertiaAxisPermutation,
+      inertiaVector, inertiaCrossRatio, Equiv.swap_apply_def]
+    field_simp [h13, h31]
+    ring_nf
+  have hv2 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 2)
+      (inertiaVector I₁ I₂ I₃)) = (inertiaCrossRatio I₁ I₂ I₃)⁻¹ := by
+    simp [inertiaRatioOfVector, relabelInertiaAxes, inertiaAxisPermutation,
+      inertiaVector, inertiaCrossRatio, Equiv.swap_apply_def]
+  have hv3 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 3)
+      (inertiaVector I₁ I₂ I₃)) =
+      inertiaCrossRatio I₁ I₂ I₃ / (inertiaCrossRatio I₁ I₂ I₃ - 1) := by
+    simp [inertiaRatioOfVector, relabelInertiaAxes, inertiaAxisPermutation,
+      inertiaVector, inertiaCrossRatio, Equiv.swap_apply_def]
+    field_simp [h12, h23, h31, h_lam_sub_one_ne]
+    ring_nf
+  have hv4 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 4)
+      (inertiaVector I₁ I₂ I₃)) =
+      (inertiaCrossRatio I₁ I₂ I₃ - 1) * (inertiaCrossRatio I₁ I₂ I₃)⁻¹ := by
+    simp [inertiaRatioOfVector, relabelInertiaAxes, inertiaAxisPermutation,
+      inertiaVector, inertiaCrossRatio, Equiv.swap_apply_def]
+    field_simp [h12, h21, h31, h32]
+    ring_nf
+  have hv5 : inertiaRatioOfVector (relabelInertiaAxes (inertiaAxisPermutation 5)
+      (inertiaVector I₁ I₂ I₃)) = (1 - inertiaCrossRatio I₁ I₂ I₃)⁻¹ := by
+    simp [inertiaRatioOfVector, relabelInertiaAxes, inertiaAxisPermutation,
+      inertiaVector, inertiaCrossRatio, Equiv.swap_apply_def]
+    field_simp [h21, h31, h32, h_one_sub_lam_ne]
+    ring_nf
+  exact ⟨hv0, hv1, hv2, hv3, hv4, hv5⟩
+
+/-- At the midpoint, the six ratio values reduce to three distinct values,
+each occurring twice. This is an orbit calculation, not a physical claim about
+the Bohr–Mottelson `γ = π/6` inertia triple. -/
+theorem inertiaRatio_orbit_collapse_at_half :
+    let lam : ℝ := 1 / 2
+    (lam = 1 - lam) ∧
+    (lam⁻¹ = 2) ∧
+    (1 - lam)⁻¹ = 2 ∧
+    (lam / (lam - 1) = -1) ∧
+    ((lam - 1) * lam⁻¹ = -1) := by
+  norm_num
+
+/-- Under the owner’s Bohr–Mottelson sine-squared convention at `γ = π/6`,
+the zeroth and second indexed moments coincide. Consequently the proposed
+endpoint-normalized ratio has zero denominator at this shape. -/
+theorem inertiaCrossRatio_denominator_zero_at_pi_div_six
+    (H : HydrodynamicInertia) (hγ : H.gamma = Real.pi / 6) :
+    momentOfInertia H 2 - momentOfInertia H 0 = 0 := by
+  rw [momentOfInertia_pi_div_six_0 H hγ, momentOfInertia_pi_div_six_2 H hγ]
+  ring
 
 /-- Construct an explicit `TriaxialMoments` witness from `HydrodynamicInertia` at `γ = π / 6`. -/
 def HydrodynamicInertia.toTriaxialMoments (H : HydrodynamicInertia) (hγ : H.gamma = Real.pi / 6) :
@@ -259,7 +614,8 @@ theorem signatureStaggering_split_band (E0 A δ : ℝ) {I K : ℕ}
   have hI_ne : (I : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hI
   have hsub : ((I - 1 : ℕ) : ℝ) = (I : ℝ) - 1 := by
     rw [Nat.cast_sub hI]; simp
-  have hexp : I - K = (I - 1 - K) + 1 := by omega
+  have hexp : I - K = (I - 1 - K) + 1 := by
+    rw [← Nat.sub_add_comm hKI, Nat.sub_add_cancel hI]
   have hpow : (-1 : ℝ) ^ (I - 1 - K) = -((-1 : ℝ) ^ (I - K)) := by
     rw [hexp, pow_succ]; ring
   rw [hsub, hpow]
@@ -278,7 +634,7 @@ theorem signatureStaggering_sign_alternation (E0 A δ : ℝ) {I K : ℕ}
   have h2 := signatureStaggering_split_band E0 A δ (I := I) (K := K) hI hKI
   dsimp [E] at h1 h2 ⊢
   rw [h1, h2]
-  have hexp : I + 1 - K = (I - K) + 1 := by omega
+  have hexp : I + 1 - K = (I - K) + 1 := Nat.sub_add_comm (Nat.le_trans hKI (Nat.sub_le I 1))
   have hpow : (-1 : ℝ) ^ (I + 1 - K) = -((-1 : ℝ) ^ (I - K)) := by
     rw [hexp, pow_succ]; ring
   have hsq : (-1 : ℝ) ^ (I - K) * (-1 : ℝ) ^ (I - K) = 1 := by
@@ -317,7 +673,7 @@ theorem chiralBM1_odd_even_staggering (T : ChiralElectromagneticTransitions)
     chiralBM1Staggered T staggerAmp (I + 1) K - chiralBM1Staggered T staggerAmp I K =
       -2 * T.B_M1_in * staggerAmp * (-1 : ℝ) ^ (I - K) := by
   unfold chiralBM1Staggered
-  have hexp : I + 1 - K = (I - K) + 1 := by omega
+  have hexp : I + 1 - K = (I - K) + 1 := Nat.sub_add_comm hKI
   rw [hexp, pow_succ]
   ring
 
@@ -327,7 +683,7 @@ theorem chiralBM1_odd_even_sign_alternation (T : ChiralElectromagneticTransition
       (chiralBM1Staggered T staggerAmp (I + 1) K - chiralBM1Staggered T staggerAmp I K) < 0 := by
   rw [chiralBM1_odd_even_staggering T staggerAmp (I := I + 1) (by omega),
     chiralBM1_odd_even_staggering T staggerAmp hKI]
-  have hexp : I + 1 - K = (I - K) + 1 := by omega
+  have hexp : I + 1 - K = (I - K) + 1 := Nat.sub_add_comm hKI
   have hsq : (-1 : ℝ) ^ (I - K) * (-1 : ℝ) ^ (I - K) = 1 := by
     rw [← pow_add, ← two_mul, pow_mul]; norm_num
   rw [hexp, pow_succ]

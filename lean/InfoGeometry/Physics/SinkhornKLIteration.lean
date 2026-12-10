@@ -113,6 +113,147 @@ def sinkhornIterates (K : TransportPlan I J) (r : I → ℝ) (c : J → ℝ) :
     sinkhornIterates K r c (n + 1) =
       sinkhornColUpdate (sinkhornRowUpdate (sinkhornIterates K r c n) r) c := rfl
 
+/-- After a complete cycle, any entry in a zero-target row or column
+vanishes, regardless of the reference matrix. -/
+theorem sinkhornIterates_succ_eq_zero_of_target_zero (K : TransportPlan I J)
+    (r : I → ℝ) (c : J → ℝ) (n : ℕ) (i : I) (j : J) (h : r i = 0 ∨ c j = 0) :
+    sinkhornIterates K r c (n + 1) i j = 0 := by
+  rcases h with hi | hj
+  · simp [sinkhornColUpdate, sinkhornRowUpdate, hi]
+  · simp [sinkhornColUpdate, hj]
+
+private theorem sinkhorn_cycle_restrict (P : TransportPlan I J) (r : I → ℝ) (c : J → ℝ)
+    (s : Finset I) (t : Finset J)
+    (hP : ∀ i j, i ∉ s ∨ j ∉ t → P i j = 0) :
+    (fun (i : s) (j : t) => sinkhornColUpdate (sinkhornRowUpdate P r) c i j) =
+      sinkhornColUpdate
+        (sinkhornRowUpdate (fun (i : s) (j : t) => P i j) (fun i => r i))
+        (fun j => c j) := by
+  classical
+  have hrow (i : s) (j : t) :
+      sinkhornRowUpdate P r i j =
+        sinkhornRowUpdate (fun (i : s) (j : t) => P i j) (fun i => r i) i j := by
+    have hs : (∑ k : t, P i k) = ∑ k : J, P i k := by
+      rw [Finset.sum_coe_sort]
+      exact Finset.sum_subset (Finset.subset_univ _) (fun k _ hk => hP i k (Or.inr hk))
+    simp only [sinkhornRowUpdate, hs]
+  have hcol (j : t) :
+      (∑ k : I, sinkhornRowUpdate P r k j) = ∑ k : s, sinkhornRowUpdate P r k j := by
+    rw [s.sum_coe_sort (fun k => sinkhornRowUpdate P r k j)]
+    symm
+    apply Finset.sum_subset (Finset.subset_univ _)
+    intro k _ hk
+    exact sinkhornRowUpdate_eq_zero_of_eq_zero P r k j (hP k j (Or.inl hk))
+  funext i j
+  rw [sinkhornColUpdate, sinkhornColUpdate, hcol, hrow i j]
+  simp_rw [hrow]
+
+/-- Once the first cycle has erased the inactive rows and columns, the ambient
+iteration restricted to surviving indices is exactly the smaller iteration
+initialized by that first cycle. -/
+theorem sinkhornIterates_restrict_after_first_cycle (K : TransportPlan I J)
+    (r : I → ℝ) (c : J → ℝ) (s : Finset I) (t : Finset J)
+    (hs : ∀ i, i ∉ s → r i = 0) (ht : ∀ j, j ∉ t → c j = 0) (n : ℕ) :
+    (fun (i : s) (j : t) => sinkhornIterates K r c (n + 1) i j) =
+      sinkhornIterates (fun (i : s) (j : t) => sinkhornIterates K r c 1 i j)
+        (fun i => r i) (fun j => c j) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      have hzero (i : I) (j : J) (h : i ∉ s ∨ j ∉ t) :
+          sinkhornIterates K r c (n + 1) i j = 0 :=
+        sinkhornIterates_succ_eq_zero_of_target_zero K r c n i j
+          (h.imp (hs i) (ht j))
+      rw [sinkhornIterates_succ K r c (n + 1), sinkhorn_cycle_restrict _ r c s t hzero, ih]
+      rfl
+
+section
+
+local instance (p : Prop) : Decidable p := Classical.propDecidable p
+
+/-- Once zero-target indices are removed, convergence of a reduced sequence is
+equivalent to convergence of its ambient extension by zero. The proof uses the
+actual product topology on finite transport plans, coordinate by coordinate. -/
+
+theorem tendsto_extend_by_zero_iff_tendsto_restrict
+    (s : Finset I) (t : Finset J) (a : ℕ → (i : s) → (j : t) → ℝ)
+    (Q : TransportPlan I J)
+    (hQ : ∀ i j, i ∉ s ∨ j ∉ t → Q i j = 0) :
+    Tendsto (fun n i j => if hi : i ∈ s then
+      if hj : j ∈ t then a n ⟨i, hi⟩ ⟨j, hj⟩ else 0 else 0)
+      atTop (𝓝 Q) ↔
+    Tendsto a atTop (𝓝 (fun i j => Q i j)) := by
+  classical
+  constructor
+  · intro h
+    refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
+    have hcoord := tendsto_pi_nhds.1 (tendsto_pi_nhds.1 h (i : I)) (j : J)
+    exact hcoord.congr' (Filter.Eventually.of_forall fun n => by
+      simp [i.property, j.property])
+  · intro h
+    refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
+    by_cases hi : i ∈ s
+    · by_cases hj : j ∈ t
+      · have hcoord := tendsto_pi_nhds.1
+            (tendsto_pi_nhds.1 h ⟨i, hi⟩) ⟨j, hj⟩
+        exact hcoord.congr' (Filter.Eventually.of_forall fun n => by simp [hi, hj])
+      · have hzero := hQ i j (Or.inr hj)
+        simpa [hi, hj, hzero] using (tendsto_const_nhds :
+          Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+    · have hzero := hQ i j (Or.inl hi)
+      simpa [hi, hzero] using (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+
+
+/-- Convergence of the actual ambient Sinkhorn iteration with zero marginals
+is exactly convergence of the reduced iteration initialized by the first
+ambient cycle. The shift by one cycle records the step at which inactive rows
+and columns are first erased. -/
+theorem sinkhornIterates_tendsto_iff_restrict_after_first_cycle
+    (K : TransportPlan I J) (r : I → ℝ) (c : J → ℝ)
+    (s : Finset I) (t : Finset J)
+    (hs : ∀ i, i ∉ s → r i = 0) (ht : ∀ j, j ∉ t → c j = 0)
+    (Q : TransportPlan I J)
+    (hQ : ∀ i j, i ∉ s ∨ j ∉ t → Q i j = 0) :
+    Tendsto (sinkhornIterates K r c) atTop (𝓝 Q) ↔
+    Tendsto (sinkhornIterates
+      (fun (i : s) (j : t) => sinkhornIterates K r c 1 i j)
+      (fun i => r i) (fun j => c j)) atTop (𝓝 (fun i j => Q i j)) := by
+  let a : ℕ → (i : s) → (j : t) → ℝ := fun n i j =>
+    sinkhornIterates
+      (fun (i : s) (j : t) => sinkhornIterates K r c 1 i j)
+      (fun i => r i) (fun j => c j) n i j
+  have hfun : (fun n i j => sinkhornIterates K r c (n + 1) i j) =
+      (fun n i j => if hi : i ∈ s then
+        if hj : j ∈ t then a n ⟨i, hi⟩ ⟨j, hj⟩ else 0 else 0) := by
+    funext n i j
+    by_cases hi : i ∈ s <;> by_cases hj : j ∈ t
+    · have h := sinkhornIterates_restrict_after_first_cycle K r c s t hs ht n
+      simpa [a, hi, hj] using congrFun (congrFun h ⟨i, hi⟩) ⟨j, hj⟩
+    · have hz := sinkhornIterates_succ_eq_zero_of_target_zero K r c n i j
+        (Or.inr (ht j hj))
+      simp [hi, hj, hz]
+    · have hz := sinkhornIterates_succ_eq_zero_of_target_zero K r c n i j
+        (Or.inl (hs i hi))
+      simp [hi, hj, hz]
+    · have hz := sinkhornIterates_succ_eq_zero_of_target_zero K r c n i j
+        (Or.inl (hs i hi))
+      simp [hi, hj, hz]
+  constructor
+  · intro h
+    have hshift : Tendsto (fun n => sinkhornIterates K r c (n + 1)) atTop (𝓝 Q) :=
+      (tendsto_add_atTop_iff_nat 1).2 h
+    rw [hfun] at hshift
+    exact (tendsto_extend_by_zero_iff_tendsto_restrict s t a Q hQ).1 hshift
+  · intro h
+    have hshift : Tendsto (fun n i j => if hi : i ∈ s then
+        if hj : j ∈ t then a n ⟨i, hi⟩ ⟨j, hj⟩ else 0 else 0) atTop (𝓝 Q) :=
+      (tendsto_extend_by_zero_iff_tendsto_restrict s t a Q hQ).2 h
+    rw [← hfun] at hshift
+    exact (tendsto_add_atTop_iff_nat 1).1 hshift
+
+end
+
 section Positive
 variable [Nonempty I] [Nonempty J]
 variable (K : TransportPlan I J) (r : I → ℝ) (c : J → ℝ)

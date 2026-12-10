@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -32,21 +38,22 @@ noncomputable section
 def bost_connes_zeta : BostConnesPartitionData ℂ :=
   fun _ => riemannZeta (2 : ℂ)
 
-/-- The explicit comparison premise linking loops L to inverse temperature β. 
-    The comparison with an amplituhedron integral is an open closure debt; the
-    repository does not currently define such an integral or integration bounds.
-    
-    Resolution path:
-    1. At β=2, L=2: use Basel problem ζ(2) = π²/6
-    2. General β: requires analytic continuation of Riemann zeta
-    3. General L: requires all-loop amplituhedron volume formulas
-    4. MZV relations: requires multiple zeta value theory
-    -/
-theorem zeta_volume_exact_comparison (β : ℂ) (L : ℕ)
-    (Vol : AmplituhedronVolumeData ℂ)
-    (hComparison : bost_connes_zeta β = Vol L) :
-    bost_connes_zeta β = Vol L :=
-  hComparison
+/-- Constructive Bost--Connes diagonal KMS series identity: summing the unnormalized
+diagonal KMS weights `kmsProjectionReadout β 1 n n` recovers `Re ζ(β)` for every `1 < β`. -/
+theorem bost_connes_kms_tsum_eq_zeta_re (β : ℝ) (hβ : 1 < β) :
+    (∑' n : ℕ+, kmsProjectionReadout β 1 n n) = (riemannZeta (β : ℂ)).re := by
+  have hfun : (fun n : ℕ+ => kmsProjectionReadout β 1 n n) = fun n : ℕ+ => ((n : ℕ) : ℝ) ^ (-β) := by
+    funext n
+    simp [kmsProjectionReadout_self]
+  rw [hfun]
+  exact bostConnesPartition_eq_riemannZeta_re β hβ
+
+/-- At the critical inverse temperature `β = 2`, summing the diagonal KMS readout over `ℕ+`
+recovers the critical partition constant `(bost_connes_zeta 2).re = π² / 6`. -/
+theorem bost_connes_zeta_at_two_eq_kms_tsum (β : ℂ) :
+    (bost_connes_zeta β).re = ∑' n : ℕ+, kmsProjectionReadout 2 1 n n := by
+  rw [bost_connes_kms_tsum_eq_zeta_re 2 (by norm_num)]
+  rfl
 
 /--
 Termwise bridge between the normalized Hadjiivanov/amplituhedron trace summand

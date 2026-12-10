@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Projective.BostConnesAmplituhedronSynthesis
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -30,35 +36,9 @@ abbrev BostConnesPartitionData (R : Type*) :=
 abbrev AmplituhedronVolumeData (R : Type*) :=
   ℕ → R
 
-/-- Pointwise zeta/volume readout from an explicit comparison premise. -/
-theorem zeta_volume_eval_of_explicit_comparison
-    {R : Type*}
-    (Z : BostConnesPartitionData R)
-    (Vol : AmplituhedronVolumeData R)
-    (β : R) (L : ℕ)
-    (hComparison : Z β = Vol L) :
-    Z β = Vol L :=
-  hComparison
-
-/-- Family-level zeta/volume readout from an explicit comparison premise. -/
-theorem zeta_volume_family_of_explicit_comparison
-    {R : Type*}
-    (Z : BostConnesPartitionData R)
-    (Vol : AmplituhedronVolumeData R)
-    (hComparison : ∀ (β : R) (L : ℕ), Z β = Vol L) :
-    ∀ (β : R) (L : ℕ), Z β = Vol L :=
-  hComparison
-
-/-- The same pointwise readout routed through the projective synthesis interface. -/
-theorem zeta_volume_eval_via_synthesis_interface
-    {R : Type*}
-    (Z : BostConnesPartitionData R)
-    (Vol : AmplituhedronVolumeData R)
-    (β : R) (L : ℕ)
-    (hComparison : (fun Z' : BostConnesPartitionData R => Z' β) Z = Vol L) :
-    (fun Z' : BostConnesPartitionData R => Z' β) Z = Vol L :=
-  synthesis_readout_of_explicit_comparison
-    (fun Z' : BostConnesPartitionData R => Z' β) Z (Vol L) hComparison
+/-!
+## Finite-cutoff Dirichlet volume and convergence to `Re ζ(β)`
+-/
 
 section FiniteCutoffDirichletVolume
 
@@ -130,6 +110,25 @@ theorem projectiveDirichletPartition_at_two_le_basel (L : ℕ) :
   have hmono : Monotone (fun n => projectiveDirichletPartition n 2) :=
     (projectiveDirichletPartition_strictMono 2).monotone
   exact ge_of_tendsto hlim (Filter.eventually_atTop.mpr ⟨L, fun _ hn => hmono hn⟩)
+
+/-- Strict monotone upper bound for every finite cutoff `L` against the full zeta limit at `1 < β`. -/
+theorem projectiveDirichletPartition_lt_zeta_re {β : ℝ} (hβ : 1 < β) (L : ℕ) :
+    projectiveDirichletPartition L β < (riemannZeta (β : ℂ)).re := by
+  have hlim := projectiveDirichletPartition_tendsto_zeta_re hβ
+  have hsucc : projectiveDirichletPartition L β < projectiveDirichletPartition (L + 1) β :=
+    (projectiveDirichletPartition_strictMono β) (Nat.lt_succ_self L)
+  have hle : projectiveDirichletPartition (L + 1) β ≤ (riemannZeta (β : ℂ)).re :=
+    ge_of_tendsto hlim
+      (Filter.eventually_atTop.mpr ⟨L + 1, fun _ hn => (projectiveDirichletPartition_strictMono β).monotone hn⟩)
+  exact lt_of_lt_of_le hsucc hle
+
+/-- Constructive limit comparison between the `ℝ`-valued partition readout `Re ζ(β)` and
+the concrete `L`-loop Dirichlet partial volume `projectiveDirichletPartition L β` for `1 < β`. -/
+theorem zeta_volume_limit_comparison {β : ℝ} (hβ : 1 < β) :
+    let Z : BostConnesPartitionData ℝ := fun b => (riemannZeta (b : ℂ)).re
+    let Vol : AmplituhedronVolumeData ℝ := fun L => projectiveDirichletPartition L β
+    (∀ L : ℕ, Vol L < Z β) ∧ Filter.Tendsto Vol Filter.atTop (nhds (Z β)) :=
+  ⟨projectiveDirichletPartition_lt_zeta_re hβ, projectiveDirichletPartition_tendsto_zeta_re hβ⟩
 
 end FiniteCutoffDirichletVolume
 

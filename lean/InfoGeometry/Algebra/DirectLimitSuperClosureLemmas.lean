@@ -1197,4 +1197,47 @@ theorem directLimit_mixedSuperClosure_zeroStage
           rw [directLimitOf_eq_zero_stage bond K hK n,
             directLimitOf_eq_zero_stage bond Z hZ n]
 
+/-- Every element of an algebraic direct limit comes from some finite stage.
+This is the finite-representative property of the quotient colimit; it does
+not make the colimit carrier finite-dimensional. -/
+theorem exists_directLimitOf
+    (bond : ∀ n : Nat, Stage n →+* Stage (n + 1))
+    (x : DirectLimitSuperClosure bond) :
+    ∃ n, ∃ a : Stage n, directLimitOf bond n a = x := by
+  refine DirectLimit.induction (fun m n h => bondMap bond m n h) ?_ x
+  intro n a
+  exact ⟨n, a, rfl⟩
+
+/-- Equality of two canonical stage images is equivalent to eventual equality
+at a common later stage.  This is the constructive form of the `inr_inj`
+condition that is otherwise supplied as a structure field. -/
+theorem directLimitOf_eq_iff_eventually
+    (bond : ∀ n : Nat, Stage n →+* Stage (n + 1))
+    {m n : Nat} (x : Stage m) (y : Stage n) :
+    directLimitOf bond m x = directLimitOf bond n y ↔
+      ∃ (k : Nat) (hm : m ≤ k) (hn : n ≤ k),
+        bondMap bond m k hm x = bondMap bond n k hn y := by
+  rw [directLimitOf_apply, directLimitOf_apply, Quotient.eq]
+  rfl
+
+/-- A finite-stage element vanishes in the direct limit once some later stage
+annihilates it.  This discharges the `colimit_eq_zero_of_finite_zero` condition
+constructively instead of assuming it as a structure field. -/
+theorem directLimitOf_eq_zero_of_eventually_zero
+    (bond : ∀ n : Nat, Stage n →+* Stage (n + 1))
+    {n : Nat} {x : Stage n}
+    (h : ∃ m : Nat, ∃ hnm : n ≤ m, bondMap bond n m hnm x = 0) :
+    directLimitOf bond n x = 0 := by
+  rcases h with ⟨m, hnm, hx⟩
+  have hz : directLimitOf bond n x = directLimitOf bond m (0 : Stage m) := by
+    apply (directLimitOf_eq_iff_eventually bond x (0 : Stage m)).2
+    refine ⟨m, hnm, le_rfl, ?_⟩
+    simpa using hx
+  have hz0 : directLimitOf bond m (0 : Stage m) = 0 := by
+    have h0 : directLimitOf bond m (0 : Stage m) = directLimitOf bond 0 (0 : Stage 0) := by
+      apply (directLimitOf_eq_iff_eventually bond (0 : Stage m) (0 : Stage 0)).2
+      exact ⟨m, le_rfl, Nat.zero_le m, by simp⟩
+    simpa [directLimitOf_apply] using h0.trans (DirectLimit.zero_def 0).symm
+  exact hz.trans hz0
+
 end InfoGeometry.Algebra.DirectLimitSuperClosureLemmas

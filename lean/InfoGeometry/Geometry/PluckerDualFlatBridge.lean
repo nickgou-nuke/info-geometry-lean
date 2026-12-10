@@ -85,6 +85,38 @@ def pluckerDualCoord (H : PluckerHessianGeometry) (u : PluckerAffineChart) :
 def pluckerBregman (H : PluckerHessianGeometry) (u v : PluckerAffineChart) : ℝ :=
   H.potential u - H.potential v - (pluckerDualCoord H v) (u - v)
 
+/-- Homogeneous lift of a point in the independent-coordinate potential chart.
+This is a chart-level lift, not a claim that every such point is a Plücker
+point on the Klein quadric. -/
+def dualFlatPrimalHomogeneous (H : PluckerHessianGeometry) (u : PluckerAffineChart) :
+    ℝ × PluckerAffineChart × ℝ :=
+  (1, u, H.potential u)
+
+/-- Contact covector at `v`, normalized so that its zero set is the tangent
+hyperplane to the graph of the potential at `v`. -/
+def dualFlatContactHomogeneous (H : PluckerHessianGeometry) (v : PluckerAffineChart) :
+    ℝ × (PluckerAffineChart →L[ℝ] ℝ) × ℝ :=
+  (H.potential v - (pluckerDualCoord H v) v, pluckerDualCoord H v, -1)
+
+/-- Evaluation of a homogeneous covector on a homogeneous chart point. -/
+def dualFlatIncidence
+    (W : ℝ × (PluckerAffineChart →L[ℝ] ℝ) × ℝ)
+    (V : ℝ × PluckerAffineChart × ℝ) : ℝ :=
+  W.1 * V.1 + W.2.1 V.2.1 + W.2.2 * V.2.2
+
+/-- The contact incidence defect is exactly the negative Bregman divergence
+for the chart potential and its actual derivative. -/
+theorem dualFlatContact_incidence_eq_neg_pluckerBregman
+    (H : PluckerHessianGeometry) (u v : PluckerAffineChart) :
+    dualFlatIncidence (dualFlatContactHomogeneous H v)
+        (dualFlatPrimalHomogeneous H u) =
+      - pluckerBregman H u v := by
+  simp only [dualFlatIncidence, dualFlatContactHomogeneous,
+    dualFlatPrimalHomogeneous, mul_one, neg_one_mul]
+  unfold pluckerBregman
+  rw [map_sub]
+  ring
+
 /-- 🏆 THEOREM: Bregman divergence vanishes on the diagonal: `D(u, u) = 0`. -/
 @[simp] theorem pluckerBregman_self (H : PluckerHessianGeometry) (u : PluckerAffineChart) :
     pluckerBregman H u u = 0 := by

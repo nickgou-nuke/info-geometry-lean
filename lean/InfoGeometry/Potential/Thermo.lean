@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Potential.LogPotential
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -314,6 +319,23 @@ theorem unique_subgradient_of_differentiable {f : ℝ → ℝ} {x y g : ℝ}
     exact le_of_tendsto h_left h_eventually
 
   exact le_antisymm h_ge h_le
+
+/-- The dual coordinate of a `LegendreModel` agrees with the derivative of its
+Massieu potential wherever that potential is differentiable.  This follows
+from the model's Fenchel inequality and contact identity, rather than from an
+extra calibration field. -/
+theorem grad_eq_deriv_of_hasDerivAt
+    (M : LegendreModel) (θ g : ℝ)
+    (hd : HasDerivAt M.L.ψ g θ) :
+    M.grad θ = g := by
+  have hsub : ∀ z, M.grad θ * (z - θ) ≤ M.L.ψ z - M.L.ψ θ := by
+    intro z
+    have hfenchel := M.fenchel_ineq z (M.grad θ)
+    rw [M.contact θ] at hfenchel
+    calc
+      M.grad θ * (z - θ) = z * M.grad θ - θ * M.grad θ := by ring
+      _ ≤ M.L.ψ z - M.L.ψ θ := by linarith
+  exact unique_subgradient_of_differentiable hd hsub
 
 /-- Fenchel gap vanishes if and only if η matches the gradient under differentiability. -/
 theorem fenchelGap_eq_zero_iff_eq_grad_of_hasDerivAt

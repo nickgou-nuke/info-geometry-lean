@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -29,6 +34,40 @@ theorem apolloniusBalance_eq_two_re_sub_one (s : ℂ) :
     apolloniusBalance s = 2 * s.re - 1 := by
   unfold apolloniusBalance distSqZero distSqOne
   ring
+
+/-- Half the signed squared-distance difference from the marked pair `0, 1`
+is exactly the real-part displacement from the perpendicular bisector. This
+is a Euclidean coordinate identity and makes no claim about zeta zeros. -/
+theorem voronoiPotentialDiff_eq_re_displacement (s : ℂ) :
+    apolloniusBalance s / 2 = s.re - 1 / 2 := by
+  rw [apolloniusBalance_eq_two_re_sub_one]
+  ring
+
+/-- The two open Voronoi cells of the marked points `0` and `1` are the left
+and right half-planes of their perpendicular bisector. -/
+theorem voronoi_distance_ordering (s : ℂ) :
+    (distSqOne s < distSqZero s ↔ 1 / 2 < s.re) ∧
+    (distSqZero s < distSqOne s ↔ s.re < 1 / 2) := by
+  have h := apolloniusBalance_eq_two_re_sub_one s
+  constructor
+  · constructor
+    · intro hlt
+      have hpos : 0 < apolloniusBalance s := sub_pos.mpr hlt
+      rw [h] at hpos
+      linarith
+    · intro hgt
+      have hpos : 0 < 2 * s.re - 1 := by linarith
+      have hpos' : 0 < apolloniusBalance s := by rw [h]; exact hpos
+      exact sub_pos.mp hpos'
+  · constructor
+    · intro hlt
+      have hneg : apolloniusBalance s < 0 := sub_neg.mpr hlt
+      rw [h] at hneg
+      linarith
+    · intro hlt
+      have hneg : 2 * s.re - 1 < 0 := by linarith
+      have hneg' : apolloniusBalance s < 0 := by rw [h]; exact hneg
+      exact sub_neg.mp hneg'
 
 theorem equidistant_zero_one_iff_criticalLine (s : ℂ) :
     distSqZero s = distSqOne s ↔ CriticalLine s := by

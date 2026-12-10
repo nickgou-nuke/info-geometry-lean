@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Linear
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Strong real group generators and domain intertwining
@@ -60,6 +61,37 @@ instance : Inhabited (C0GroupGenerator H) where
       have heq : v = 0 := hv.unique h0
       simp [heq]
   }
+
+/-- The orbit has a strong derivative at an arbitrary real time exactly when
+the starting vector is in the generator domain and the derivative is the
+group translate of its generator value. -/
+theorem C0GroupGenerator.hasDerivAt_orbit_iff
+    (G : C0GroupGenerator H) (x v : H) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => G.U s x) v t ↔
+      ∃ hx : x ∈ G.D_K, v = G.U t (G.K ⟨x, hx⟩) := by
+  constructor
+  · intro hv
+    have hv' : HasDerivAt (fun s : ℝ => G.U s x) v (t + 0) := by simpa using hv
+    have h := (G.U (-t)).hasFDerivAt.comp_hasDerivAt 0 (hv'.comp_const_add t 0)
+    have h0 : HasDerivAt (fun s : ℝ => G.U s x) (G.U (-t) v) 0 := by
+      refine h.congr_of_eventuallyEq ?_
+      filter_upwards with s
+      change G.U s x = G.U (-t) (G.U (t + s) x)
+      rw [← ContinuousLinearMap.comp_apply, ← G.U_add, ← add_assoc, neg_add_cancel, zero_add]
+    have hx := G.mem_domain_of_hasDerivAt x _ h0
+    refine ⟨hx, ?_⟩
+    rw [G.gen_eq_of_hasDerivAt ⟨x, hx⟩ _ h0,
+      ← ContinuousLinearMap.comp_apply, ← G.U_add, add_neg_cancel, G.U_zero,
+      ContinuousLinearMap.id_apply]
+  · rintro ⟨hx, rfl⟩
+    have h0 : HasDerivAt (fun s : ℝ => G.U s x) (G.K ⟨x, hx⟩) (t - t) := by
+      simpa only [sub_self] using G.hasDerivAt_gen ⟨x, hx⟩
+    have h := (G.U t).hasFDerivAt.comp_hasDerivAt t (h0.comp_sub_const t t)
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards with s
+    change G.U s x = G.U t (G.U (s - t) x)
+    rw [← ContinuousLinearMap.comp_apply, ← G.U_add,
+      show t + (s - t) = s by rw [add_comm, sub_add_cancel]]
 
 theorem c0_group_commute_implies_domain_intertwining
     (G : C0GroupGenerator H) (S : H →L[ℝ] H)

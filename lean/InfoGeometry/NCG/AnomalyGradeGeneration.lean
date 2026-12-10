@@ -265,6 +265,23 @@ theorem naive_cross_braiding_defect_eq_zero_iff (p q : OpVec3 A) :
   · rintro ⟨hx, hy, hz⟩
     ext <;> simp [hx, hy, hz]
 
+section CommutativeCross
+
+variable {C : Type*} [CommRing C]
+
+/-- With commutative coefficients, the owner's skew-symmetrized cross product
+is the sum of two copies of the ordinary coordinate cross product. The
+statement uses the carrier's additive structure directly, so it remains
+well-typed without assigning `OpVec3` a scalar action. -/
+theorem skewCross_eq_naiveCross_add_self (u v : OpVec3 C) :
+    OpVec3.skewCross u v =
+      OpVec3.naiveCross u v + OpVec3.naiveCross u v := by
+  ext <;>
+    simp [OpVec3.skewCross, OpVec3.naiveCross, sub_eq_add_neg] <;>
+    ring
+
+end CommutativeCross
+
 /-- Three upper odd-grade elements have an associator entirely in the two
 diagonal Peirce corners. Signs reflect the owner multiplication
 `a = a₁a₂ - dot(v₁,w₂)`, `b = -dot(w₁,v₂) + b₁b₂`. -/
@@ -278,6 +295,60 @@ theorem triple_raise_associator_corner_anomaly (u₁ u₂ u₃ : OpVec3 A) :
       OpVec3.dot, OpVec3.skewCross, OpVec3.naiveCross,
       OpVec3.leftScale, OpVec3.rightScale] <;>
     noncomm_ring
+
+/-- The triple-raise associator's two even Peirce readouts are exactly its
+ordered contraction coefficients. This separates the two diagonal channels
+instead of recording only their sum as an associator formula. -/
+theorem triple_raise_associator_diagonal_readouts (u₁ u₂ u₃ : OpVec3 A) :
+    peirce_pp (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)) =
+      ⟨OpVec3.dot u₁ (OpVec3.skewCross u₂ u₃), 0, 0, 0⟩ ∧
+    peirce_mm (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)) =
+      ⟨0, 0, 0, -OpVec3.dot (OpVec3.skewCross u₁ u₂) u₃⟩ := by
+  have h := triple_raise_associator_corner_anomaly u₁ u₂ u₃
+  have hₐ := congrArg (fun X : OpZornMatrix A => X.a) h
+  have hᵦ := congrArg (fun X : OpZornMatrix A => X.b) h
+  have hₐ' : (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)).a =
+      OpVec3.dot u₁ (OpVec3.skewCross u₂ u₃) := by
+    simpa [peirce_pp_eq, peirce_mm_eq] using hₐ
+  have hᵦ' : (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)).b =
+      -OpVec3.dot (OpVec3.skewCross u₁ u₂) u₃ := by
+    simpa [peirce_pp_eq, peirce_mm_eq] using hᵦ
+  constructor
+  · rw [peirce_pp_eq, hₐ']
+  · rw [peirce_mm_eq, hᵦ']
+
+/-- Each diagonal Peirce component of a triple-raise associator is nonzero
+exactly when its own ordered contraction coefficient is nonzero. The two
+channels are tested independently, so cancellation between them cannot hide a
+nonzero component. -/
+theorem triple_raise_associator_diagonal_nonzero_iff
+    (u₁ u₂ u₃ : OpVec3 A) :
+    (peirce_pp (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)) ≠ 0 ↔
+      OpVec3.dot u₁ (OpVec3.skewCross u₂ u₃) ≠ 0) ∧
+    (peirce_mm (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)) ≠ 0 ↔
+      -OpVec3.dot (OpVec3.skewCross u₁ u₂) u₃ ≠ 0) := by
+  rcases triple_raise_associator_diagonal_readouts u₁ u₂ u₃ with ⟨hPlus, hMinus⟩
+  constructor
+  · rw [hPlus]
+    constructor
+    · intro h
+      by_contra hzero
+      apply h
+      ext <;> simp [hzero]
+    · intro h hzero
+      apply h
+      have ha := congrArg (fun X : OpZornMatrix A => X.a) hzero
+      simpa using ha
+  · rw [hMinus]
+    constructor
+    · intro h
+      by_contra hzero
+      apply h
+      ext <;> simp [hzero]
+    · intro h hzero
+      apply h
+      have hb := congrArg (fun X : OpZornMatrix A => X.b) hzero
+      simpa using hb
 
 /-- The three-raising associator vanishes exactly when both ordered diagonal
 Peirce coefficients vanish. This strengthens the component formula to a
@@ -311,6 +382,56 @@ theorem triple_lower_associator_corner_anomaly (w₁ w₂ w₃ : OpVec3 A) :
       OpVec3.leftScale, OpVec3.rightScale] <;>
     noncomm_ring
 
+/-- Read the two diagonal Peirce components of the lower-triple associator.
+The contraction order is retained as given by the noncommutative product. -/
+theorem triple_lower_associator_diagonal_readouts (w₁ w₂ w₃ : OpVec3 A) :
+    peirce_pp (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)) =
+      ⟨OpVec3.dot (OpVec3.skewCross w₁ w₂) w₃, 0, 0, 0⟩ ∧
+    peirce_mm (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)) =
+      ⟨0, 0, 0, -OpVec3.dot w₁ (OpVec3.skewCross w₂ w₃)⟩ := by
+  have h := triple_lower_associator_corner_anomaly w₁ w₂ w₃
+  have hₐ := congrArg (fun X : OpZornMatrix A => X.a) h
+  have hᵦ := congrArg (fun X : OpZornMatrix A => X.b) h
+  have hₐ' : (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)).a =
+      OpVec3.dot (OpVec3.skewCross w₁ w₂) w₃ := by
+    simpa [peirce_pp_eq, peirce_mm_eq] using hₐ
+  have hᵦ' : (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)).b =
+      -OpVec3.dot w₁ (OpVec3.skewCross w₂ w₃) := by
+    simpa [peirce_pp_eq, peirce_mm_eq] using hᵦ
+  constructor
+  · rw [peirce_pp_eq, hₐ']
+  · rw [peirce_mm_eq, hᵦ']
+
+/-- Each diagonal Peirce component of a triple-lower associator is nonzero
+exactly when its corresponding ordered contraction is nonzero. -/
+theorem triple_lower_associator_diagonal_nonzero_iff (w₁ w₂ w₃ : OpVec3 A) :
+    (peirce_pp (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)) ≠ 0 ↔
+      OpVec3.dot (OpVec3.skewCross w₁ w₂) w₃ ≠ 0) ∧
+    (peirce_mm (opAssociator (fockLower w₁) (fockLower w₂) (fockLower w₃)) ≠ 0 ↔
+      -OpVec3.dot w₁ (OpVec3.skewCross w₂ w₃) ≠ 0) := by
+  rcases triple_lower_associator_diagonal_readouts w₁ w₂ w₃ with ⟨hPlus, hMinus⟩
+  constructor
+  · rw [hPlus]
+    constructor
+    · intro h
+      by_contra hzero
+      apply h
+      ext <;> simp [hzero]
+    · intro h hzero
+      apply h
+      have ha := congrArg (fun X : OpZornMatrix A => X.a) hzero
+      simpa using ha
+  · rw [hMinus]
+    constructor
+    · intro h
+      by_contra hzero
+      apply h
+      ext <;> simp [hzero]
+    · intro h hzero
+      apply h
+      have hb := congrArg (fun X : OpZornMatrix A => X.b) hzero
+      simpa using hb
+
 /-- The three-lowering associator vanishes exactly when both ordered diagonal
 Peirce coefficients vanish. The two tests retain their distinct contraction
 orders, as required over a noncommutative coefficient ring. -/
@@ -338,6 +459,25 @@ theorem mixed_raise_associator_grade_anomaly (u₁ u₂ w : OpVec3 A) :
       OpVec3.dot, OpVec3.skewCross, OpVec3.naiveCross,
       OpVec3.leftScale, OpVec3.rightScale] <;>
     noncomm_ring
+
+/-- The mixed associator vanishes exactly when its iterated skew-cross
+coordinate vanishes. This is the precise kernel criterion for generation of
+the upper odd Peirce grade by this ordered triple; it does not assume that the
+coefficient ring is commutative or that the cross term is nonzero. -/
+theorem mixed_raise_associator_eq_zero_iff (u₁ u₂ w : OpVec3 A) :
+    opAssociator (fockRaise u₁) (fockRaise u₂) (fockLower w) = 0 ↔
+      OpVec3.skewCross (OpVec3.skewCross u₁ u₂) w = 0 := by
+  rw [mixed_raise_associator_grade_anomaly]
+  constructor
+  · intro h
+    have hneg := (fockRaise_eq_zero_iff _).mp h
+    ext
+    · exact neg_eq_zero.mp (by simpa using congrArg OpVec3.x hneg)
+    · exact neg_eq_zero.mp (by simpa using congrArg OpVec3.y hneg)
+    · exact neg_eq_zero.mp (by simpa using congrArg OpVec3.z hneg)
+  · intro h
+    apply (fockRaise_eq_zero_iff _).mpr
+    ext <;> simp [h]
 
 /-- With one upper and two lower inputs, the associator is the ordered
 iterated `skewCross` in the lower Peirce grade. -/
@@ -847,15 +987,14 @@ theorem associator_pentagon_identity (W X Y Z : OpZornMatrix A) :
 
 end InfoGeometry.NCG.AnomalyGradeGeneration
 
-namespace InfoGeometry.NCG.AnomalyGradeGeneration.ReflectedAssociatorMatrixWitness
+namespace InfoGeometry.NCG.AnomalyGradeGeneration.NoncommutativeMatrixCounterexample
 
 open InfoGeometry.Canonical.AlbertCayleyDickson
 open InfoGeometry.Canonical.AlbertCayleyDickson.SplitQuaternion
 open InfoGeometry.Canonical.AlbertCayleyDickson.SplitQuaternion.OpZornMatrix
 open InfoGeometry.NCG.AnomalyGradeGeneration
 
-/-- A genuinely noncommutative coefficient algebra for a concrete residual
-witness. -/
+/-- The concrete coefficient algebra used to refute commutative cancellation. -/
 abbrev Coeff := Matrix (Fin 2) (Fin 2) ℤ
 
 def coeffA : Coeff := !![0, 1; 0, 0]
@@ -865,10 +1004,41 @@ def vectorU : OpVec3 Coeff := ⟨coeffA, 0, 0⟩
 def vectorW : OpVec3 Coeff := ⟨0, coeffB, 0⟩
 def vectorV : OpVec3 Coeff := ⟨0, 1, 0⟩
 
-/-- The coefficient matrices used in the witness do not commute. -/
+/-- The selected coefficient matrices do not commute. -/
 theorem coeffA_mul_coeffB_ne_coeffB_mul_coeffA :
     coeffA * coeffB ≠ coeffB * coeffA := by
   norm_num [coeffA, coeffB, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- For these explicit integer matrices, the owner's ordered skew cross
+product sends two upper Peirce inputs to the nonzero lower component
+`(0, 0, 1)`. This is an actual product computation in the repository's
+operator-valued Zorn algebra, not a packaged existence claim. -/
+theorem same_grade_product_has_explicit_nonzero_lower_component :
+    fockRaise vectorU * fockRaise vectorW =
+      fockLower (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff) ∧
+    fockRaise vectorU * fockRaise vectorW ≠ 0 := by
+  have hsum : coeffA * coeffB + coeffB * coeffA = (1 : Coeff) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [coeffA, coeffB, Matrix.mul_apply, Fin.sum_univ_two,
+        Matrix.one_apply]
+  have hcross : OpVec3.skewCross vectorU vectorW =
+      (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff) := by
+    ext x y
+    · simp [OpVec3.skewCross, OpVec3.naiveCross, vectorU, vectorW]
+    · simp [OpVec3.skewCross, OpVec3.naiveCross, vectorU, vectorW]
+    · simpa [OpVec3.skewCross, OpVec3.naiveCross, vectorU, vectorW,
+        Matrix.add_apply, Matrix.sub_apply] using
+        (congrArg (fun M : Coeff => M _ _) hsum)
+  have hprod := (odd_product_anomaly_generates_opposite_grade
+    vectorU vectorW (0 : OpVec3 Coeff) (0 : OpVec3 Coeff)).1
+  constructor
+  · rw [hprod, hcross]
+  · rw [hprod, hcross]
+    exact (fockLower_eq_zero_iff _).not.mpr (by
+      intro h
+      have hz := congrArg OpVec3.z h
+      norm_num at hz)
 
 /-- The cross-product swap defect is genuinely nonzero for these matrix
 coefficients, so its commutator formula is not merely a formal rewriting. -/
@@ -898,4 +1068,56 @@ theorem reflected_associator_sum_ne_zero :
     vectorU, vectorW, vectorV, coeffA, coeffB,
     Matrix.mul_apply, Fin.sum_univ_two] at h00
 
-end InfoGeometry.NCG.AnomalyGradeGeneration.ReflectedAssociatorMatrixWitness
+/-- A third upper-grade input can promote the ordered cross interaction to a
+nonzero diagonal Peirce component.  This concrete `M₂(ℤ)` computation is the
+next grade after `same_grade_product_has_explicit_nonzero_lower_component`:
+the inner skew-cross produces an odd-grade coefficient, and contraction with
+the first input gives a nonzero `P₊` corner of the associator. -/
+theorem triple_raise_associator_generates_nonzero_diagonal_grade :
+    let u₁ : OpVec3 Coeff := ⟨0, 0, 1⟩
+    let u₂ : OpVec3 Coeff := ⟨coeffA, 0, 0⟩
+    let u₃ : OpVec3 Coeff := ⟨0, coeffB, 0⟩
+    (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)).a = 1 ∧
+    peirce_pp (opAssociator (fockRaise u₁) (fockRaise u₂) (fockRaise u₃)) ≠ 0 := by
+  dsimp
+  have hAB : coeffA * coeffB + coeffB * coeffA = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [coeffA, coeffB, Matrix.mul_apply, Fin.sum_univ_two,
+        Matrix.one_apply]
+  have hcross : OpVec3.skewCross
+      (⟨coeffA, 0, 0⟩ : OpVec3 Coeff)
+      (⟨0, coeffB, 0⟩ : OpVec3 Coeff) = ⟨0, 0, 1⟩ := by
+    apply OpVec3.ext
+    · simp [OpVec3.skewCross, OpVec3.naiveCross]
+    · simp [OpVec3.skewCross, OpVec3.naiveCross]
+    · ext i j
+      simp only [OpVec3.skewCross, OpVec3.naiveCross]
+      simpa [Matrix.one_apply] using congrArg (fun M : Coeff => M i j) hAB
+  have hcontract : OpVec3.dot
+      (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff)
+      (OpVec3.skewCross
+        (⟨coeffA, 0, 0⟩ : OpVec3 Coeff)
+        (⟨0, coeffB, 0⟩ : OpVec3 Coeff)) = 1 := by
+    rw [hcross]
+    norm_num [OpVec3.dot]
+  have hreadouts := triple_raise_associator_diagonal_readouts
+    (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff)
+    (⟨coeffA, 0, 0⟩ : OpVec3 Coeff)
+    (⟨0, coeffB, 0⟩ : OpVec3 Coeff)
+  have hvalue : (opAssociator (fockRaise
+      (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff)) (fockRaise
+      (⟨coeffA, 0, 0⟩ : OpVec3 Coeff)) (fockRaise
+      (⟨0, coeffB, 0⟩ : OpVec3 Coeff))).a = 1 := by
+    simpa [peirce_pp_eq, hcontract] using
+      congrArg (fun X : OpZornMatrix Coeff => X.a) hreadouts.1
+  constructor
+  · exact hvalue
+  · apply (triple_raise_associator_diagonal_nonzero_iff
+      (⟨0, 0, (1 : Coeff)⟩ : OpVec3 Coeff)
+      (⟨coeffA, 0, 0⟩ : OpVec3 Coeff)
+      (⟨0, coeffB, 0⟩ : OpVec3 Coeff)).1.mpr
+    rw [hcross]
+    norm_num [OpVec3.dot]
+
+end InfoGeometry.NCG.AnomalyGradeGeneration.NoncommutativeMatrixCounterexample

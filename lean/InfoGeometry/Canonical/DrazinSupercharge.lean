@@ -1528,6 +1528,105 @@ theorem canonical_split_unique
       Z₁ = canonicalDefectCentral CIK := hZ₁
       _ = Z₂ := hZ₂.symm
 
+/-- The Drazin defect projector corner algebra `Q₀ * EndH * Q₀`. -/
+@[rep_depth krein]
+def defectCorner (X : EndH) : EndH :=
+  CIK.spectralComplementaryProjector * X * CIK.spectralComplementaryProjector
+
+/-- The corner algebra is idempotent: `defectCorner (defectCorner X) = defectCorner X`. -/
+@[rep_depth krein]
+theorem defectCorner_idempotent (X : EndH) :
+    defectCorner CIK (defectCorner CIK X) = defectCorner CIK X := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hQ0 : Q0 * Q0 = Q0 := CIK.spectralComplementaryProjector_idempotent
+  unfold defectCorner
+  calc
+    Q0 * (Q0 * X * Q0) * Q0 = ((Q0 * Q0) * X) * (Q0 * Q0) := by simp [mul_assoc]
+    _ = (Q0 * X) * Q0 := by simp [hQ0, mul_assoc]
+    _ = Q0 * X * Q0 := by simp [mul_assoc]
+
+/-- The corner algebra is a subalgebra: if `X, Y` are in the corner, then `X * Y` is in the corner. -/
+@[rep_depth krein]
+theorem defectCorner_mul_closed {X Y : EndH}
+    (hX : defectCorner CIK X = X) (hY : defectCorner CIK Y = Y) :
+    defectCorner CIK (X * Y) = X * Y := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hQ0 : Q0 * Q0 = Q0 := CIK.spectralComplementaryProjector_idempotent
+  have hX' : Q0 * X * Q0 = X := by simpa [defectCorner] using hX
+  have hY' : Q0 * Y * Q0 = Y := by simpa [defectCorner] using hY
+  unfold defectCorner
+  calc
+    Q0 * (X * Y) * Q0
+        = Q0 * ((Q0 * X * Q0) * (Q0 * Y * Q0)) * Q0 := by rw [hX', hY']
+    _ = ((Q0 * Q0) * X * Q0) * (Q0 * Y * (Q0 * Q0)) := by simp only [mul_assoc]
+    _ = (Q0 * X * Q0) * (Q0 * Y * Q0) := by simp only [hQ0, mul_assoc]
+    _ = X * Y := by rw [hX', hY']
+
+/-- The canonical defect central extraction lives in the defect corner. -/
+@[rep_depth krein]
+theorem canonicalDefectCentral_in_defectCorner :
+    defectCorner CIK (canonicalDefectCentral CIK) = canonicalDefectCentral CIK := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hQ0 : Q0 * Q0 = Q0 := CIK.spectralComplementaryProjector_idempotent
+  unfold defectCorner canonicalDefectCentral
+  calc
+    Q0 * (Q0 * superHamiltonian CIK * Q0) * Q0 = ((Q0 * Q0) * superHamiltonian CIK) * (Q0 * Q0) := by simp [mul_assoc]
+    _ = (Q0 * superHamiltonian CIK) * Q0 := by simp [hQ0, mul_assoc]
+    _ = Q0 * superHamiltonian CIK * Q0 := by simp [mul_assoc]
+
+/-- The canonical kinetic part is annihilated by the defect corner. -/
+@[rep_depth krein]
+theorem canonicalKineticPart_annihilated_by_defectCorner :
+    defectCorner CIK (canonicalKineticPart CIK) = 0 := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hQ0 : Q0 * Q0 = Q0 := CIK.spectralComplementaryProjector_idempotent
+  have hcompress : Q0 * (Q0 * superHamiltonian CIK * Q0) * Q0 = Q0 * superHamiltonian CIK * Q0 := by
+    calc
+      Q0 * (Q0 * superHamiltonian CIK * Q0) * Q0
+          = ((Q0 * Q0) * superHamiltonian CIK) * (Q0 * Q0) := by simp only [mul_assoc]
+      _ = Q0 * superHamiltonian CIK * Q0 := by simp only [hQ0, mul_assoc]
+  unfold defectCorner canonicalKineticPart canonicalDefectCentral
+  change Q0 * (superHamiltonian CIK - Q0 * superHamiltonian CIK * Q0) * Q0 = 0
+  calc
+    Q0 * (superHamiltonian CIK - Q0 * superHamiltonian CIK * Q0) * Q0
+        = Q0 * superHamiltonian CIK * Q0 - Q0 * (Q0 * superHamiltonian CIK * Q0) * Q0 := by
+            simp [mul_sub, sub_mul, mul_assoc]
+    _ = Q0 * superHamiltonian CIK * Q0 - Q0 * superHamiltonian CIK * Q0 := by
+          simp [hcompress]
+    _ = 0 := by simp
+
+/-- The defect corner of the superHamiltonian recovers the canonical defect central. -/
+@[rep_depth krein]
+theorem defectCorner_superHamiltonian_eq_canonicalDefectCentral :
+    CIK.spectralComplementaryProjector * superHamiltonian CIK * CIK.spectralComplementaryProjector = canonicalDefectCentral CIK :=
+  rfl
+
+/-- The defect corner is closed under addition. -/
+@[rep_depth krein]
+theorem defectCorner_add_closed (X Y : EndH)
+    (hX : CIK.spectralComplementaryProjector * X * CIK.spectralComplementaryProjector = X)
+    (hY : CIK.spectralComplementaryProjector * Y * CIK.spectralComplementaryProjector = Y) :
+    CIK.spectralComplementaryProjector * (X + Y) * CIK.spectralComplementaryProjector = X + Y := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hX' : Q0 * X * Q0 = X := hX
+  have hY' : Q0 * Y * Q0 = Y := hY
+  calc
+    Q0 * (X + Y) * Q0 = Q0 * X * Q0 + Q0 * Y * Q0 := by
+      simp [mul_add, add_mul, mul_assoc]
+    _ = X + Y := by rw [hX', hY']
+
+/-- The defect corner forms an algebra over the reals. -/
+@[rep_depth krein]
+theorem defectCorner_smul_closed (c : ℝ) (X : EndH)
+    (hX : CIK.spectralComplementaryProjector * X * CIK.spectralComplementaryProjector = X) :
+    CIK.spectralComplementaryProjector * (c • X) * CIK.spectralComplementaryProjector = c • X := by
+  set Q0 : EndH := CIK.spectralComplementaryProjector
+  have hX' : Q0 * X * Q0 = X := hX
+  calc
+    Q0 * (c • X) * Q0 = c • (Q0 * X * Q0) := by
+      simp [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
+    _ = c • X := by rw [hX']
+
 end CertifiedInverseKernel
 
 section CentralSupercharge

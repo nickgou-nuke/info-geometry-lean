@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.Group.Hom.Defs
+import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Group.Commute.Basic
+import Mathlib.Tactic.Abel
 
 namespace InfoGeometry.Canonical
 
@@ -178,6 +185,93 @@ theorem additiveInvariant_mul
     AdditiveLinearization.map_mul_apply B.toAdditiveLinearization,
     AdditiveLinearization.map_mul_apply B.toAdditiveLinearization]
 
+section AddCancel
+
+variable {M S A : Type*} [Monoid M] [CommMonoid S] [AddCancelCommMonoid A]
+
+/-- Associativity of the source product forces the linearized multiplicative
+descent defect to satisfy the normalized additive 2-cocycle identity. The
+cancellation hypothesis is needed because the additive target of the bridge
+is otherwise only an `AddCommMonoid`. -/
+theorem additiveDefect_cocycle
+    (B : DefectiveMultiplicativeToAdditiveBridge M S A) (x y z : M) :
+    B.additiveDefect x y + B.additiveDefect (x * y) z =
+      B.additiveDefect y z + B.additiveDefect x (y * z) := by
+  have hAssoc := congrArg B.additiveInvariant (mul_assoc x y z)
+  rw [B.additiveInvariant_mul (x * y) z, B.additiveInvariant_mul x y,
+    B.additiveInvariant_mul x (y * z), B.additiveInvariant_mul y z] at hAssoc
+  have hCommon :
+      (B.additiveDefect x y + B.additiveDefect (x * y) z) +
+          (B.additiveInvariant x + B.additiveInvariant y + B.additiveInvariant z) =
+        (B.additiveDefect y z + B.additiveDefect x (y * z)) +
+          (B.additiveInvariant x + B.additiveInvariant y + B.additiveInvariant z) := by
+    simpa only [add_assoc, add_left_comm, add_comm] using hAssoc
+  exact add_right_cancel hCommon
+
+end AddCancel
+
 end DefectiveMultiplicativeToAdditiveBridge
+
+/-! ### Additive defect of an unbundled map
+
+This elementary layer is separate from `DefectiveAbelianizingBridge`: the latter
+records a multiplicative defect on a monoid, while the following defect records
+failure of additivity for a function between additive groups. -/
+
+namespace AdditiveMapDefect
+
+variable {R S : Type*} [Ring R] [Ring S]
+
+/-- The additive defect of a function, with the convention
+`f (a + b) - f a - f b`. -/
+def mapAddDefect (f : R → S) (a b : R) : S := f (a + b) - f a - f b
+
+/-- The additive defect satisfies the normalized 2-cocycle identity.  This
+uses only the additive group structure and holds for every function `f`. -/
+theorem mapAddDefect_cocycle (f : R → S) (a b c : R) :
+    mapAddDefect f a b + mapAddDefect f (a + b) c =
+      mapAddDefect f b c + mapAddDefect f a (b + c) := by
+  unfold mapAddDefect
+  rw [add_assoc]
+  abel
+
+/-- Vanishing of the additive defect at `(a,b)` is equivalent to additivity
+at that pair. -/
+theorem mapAddDefect_eq_zero_iff (f : R → S) (a b : R) :
+    mapAddDefect f a b = 0 ↔ f (a + b) = f a + f b := by
+  unfold mapAddDefect
+  constructor
+  · intro h
+    have h' : f (a + b) - (f a + f b) = 0 := by
+      calc
+        f (a + b) - (f a + f b) = (f (a + b) - f a) - f b := by abel
+        _ = 0 := h
+    exact sub_eq_zero.mp h'
+  · intro h
+    rw [h]
+    abel
+
+/-- A ring equivalence has zero additive defect because it preserves addition. -/
+theorem ringEquiv_mapAddDefect_eq_zero (e : R ≃+* S) (a b : R) :
+    mapAddDefect (e : R → S) a b = 0 := by
+  exact (mapAddDefect_eq_zero_iff (e : R → S) a b).2 (map_add e a b)
+
+/-- Multiplicativity transports additive defect by left scaling, without a
+commutativity assumption on either ring. -/
+theorem mapAddDefect_mul_left (f : R → S)
+    (hmul : ∀ x y, f (x * y) = f x * f y) (c a b : R) :
+    mapAddDefect f (c * a) (c * b) = f c * mapAddDefect f a b := by
+  unfold mapAddDefect
+  rw [← mul_add, hmul, hmul, hmul, mul_sub, mul_sub]
+
+/-- Multiplicativity transports additive defect by right scaling, without a
+commutativity assumption on either ring. -/
+theorem mapAddDefect_mul_right (f : R → S)
+    (hmul : ∀ x y, f (x * y) = f x * f y) (a b c : R) :
+    mapAddDefect f (a * c) (b * c) = mapAddDefect f a b * f c := by
+  unfold mapAddDefect
+  rw [← add_mul, hmul, hmul, hmul, sub_mul, sub_mul]
+
+end AdditiveMapDefect
 
 end InfoGeometry.Canonical

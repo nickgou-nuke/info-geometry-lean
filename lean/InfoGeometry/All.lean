@@ -1213,6 +1213,7 @@ import InfoGeometry.Krein.LoxodromicPairingFlow
 import InfoGeometry.Krein.PositiveSectorProjectorBridge
 import InfoGeometry.Krein.RealKleinGlideDoubledEquivariance
 import InfoGeometry.KreinOctonionAudit
+import InfoGeometry.LLM.BalancedAttention
 import InfoGeometry.LLM.ContinuousDepthTransformerScalingLimit
 import InfoGeometry.LLM.EarlyLearningFoundations
 import InfoGeometry.LLM.KreinPositionalThermodynamicAttention

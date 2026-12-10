@@ -148,6 +148,27 @@ theorem gen_mirror_conjugate (σ γ : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [gen, Eplus, Eminus, J1, Matrix.mul_apply, Fin.sum_univ_two]
 
+/-- Conjugation by the diagonal parity `Eplus` preserves the symmetric
+coordinate and reverses the skew coordinate of the real pencil. -/
+theorem gen_Eplus_conjugate (σ γ : ℝ) :
+    Eplus * gen (σ, γ) * Eplus = gen (σ, -γ) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [gen, Eplus, Eminus, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- For this parity conjugation, invariance of a fixed pencil is equivalent
+to vanishing of its skew coordinate. -/
+theorem gen_Eplus_conjugate_eq_self_iff (σ γ : ℝ) :
+    Eplus * gen (σ, γ) * Eplus = gen (σ, γ) ↔ γ = 0 := by
+  rw [gen_Eplus_conjugate]
+  constructor
+  · intro h
+    have h01 := congrArg (fun A : Mat2 => A 0 1) h
+    simp [gen, Eplus, Eminus] at h01
+    linarith
+  · rintro rfl
+    simp [gen]
+
 theorem gen_det (σ γ : ℝ) :
     (gen (σ, γ)).det = γ ^ 2 - σ ^ 2 := by
   simp [gen, Eplus, Eminus, Matrix.det_fin_two]

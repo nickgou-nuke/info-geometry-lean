@@ -151,6 +151,10 @@ private theorem degreeZero_raise_comm_lower :
     norm_num [NuclearTwoModeFiveGradeLieModel.comm, degreeZeroRaise, degreeZeroLower,
       degreeZeroCartan, NuclearTwoModeFiveGradeLieModel.number1,
       NuclearTwoModeFiveGradeLieModel.number2, a1, a2, a1Dag, a2Dag,
+      InfoGeometry.Canonical.SplitCliffordJordanWigner.TwoMode.a1,
+      InfoGeometry.Canonical.SplitCliffordJordanWigner.TwoMode.a2,
+      InfoGeometry.Canonical.SplitCliffordJordanWigner.TwoMode.a1Dag,
+      InfoGeometry.Canonical.SplitCliffordJordanWigner.TwoMode.a2Dag,
       Matrix.mul_apply, Fin.sum_univ_four]
 
 attribute [local instance 100] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

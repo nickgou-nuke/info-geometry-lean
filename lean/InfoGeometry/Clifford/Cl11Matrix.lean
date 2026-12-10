@@ -13,6 +13,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Algebra.Quaternion
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic
 
 /-!
@@ -95,6 +96,29 @@ lemma Eplus_sq : Eplus * Eplus = 1 := by
 
 lemma Eminus_sq : Eminus * Eminus = -1 • (1 : Mat2) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Eminus, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply]
+
+/-- The real skew seed is star-skew: `Eminus* = -Eminus`. -/
+lemma Eminus_star : star Eminus = -Eminus := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Eminus]
+
+/-- The real skew seed has no real eigenvalue/eigenvector: `ε v = λ • v` forces `v = 0`.
+This is the specialized form of the square relation `ε² = -1`. -/
+theorem Eminus_no_real_eigenvector (lam : ℝ) {v : Fin 2 → ℝ} (hv : v ≠ 0) :
+    Eminus.mulVec v ≠ lam • v := by
+  intro h
+  have h0 := congrFun h 0
+  have h1 := congrFun h 1
+  simp [Eminus, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail, Fin.sum_univ_two] at h0 h1
+  have hsq : -(v 0) = lam ^ 2 * v 0 := by
+    calc -(v 0) = lam * v 1 := h1
+      _ = lam * (lam * v 0) := by rw [h0]
+      _ = lam ^ 2 * v 0 := by ring
+  have hv0 : v 0 = 0 := by nlinarith [hsq, sq_nonneg lam]
+  have hv1 : v 1 = 0 := by nlinarith [h0, hv0]
+  apply hv
+  funext i
+  fin_cases i <;> assumption
 
 lemma Eplus_mul_Eminus : Eplus * Eminus = J1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Eplus, Eminus, J1, Matrix.mul_apply, Fin.sum_univ_two]
@@ -244,5 +268,51 @@ theorem cl11EquivMat_iota_pos_neg_anticomm :
     cl11ToMat (CliffordAlgebra.ι q11 (0, 1)) *
       cl11ToMat (CliffordAlgebra.ι q11 (1, 0)) = 0
   exact cl11ToMat_iota_pos_neg_anticomm
+
+/-! ## Body/soul decomposition and the 2x2 double commutator
+
+These are finite real matrix identities.  The factor `4` below is the
+eigenvalue of the commutator square on the off-diagonal block in this
+normalisation; it is not a Yang--Mills mass gap, a Navier--Stokes regularity
+result, or a statement about any physical theory.
+-/
+
+/-- Diagonal (body) part of a 2x2 real matrix. -/
+def bodyMat (X : Mat2) : Mat2 := !![X 0 0, 0; 0, X 1 1]
+
+/-- Off-diagonal (soul) part of a 2x2 real matrix. -/
+def soulMat (X : Mat2) : Mat2 := !![0, X 0 1; X 1 0, 0]
+
+theorem body_add_soul (X : Mat2) : bodyMat X + soulMat X = X := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [bodyMat, soulMat]
+
+/-- The body and soul blocks are Hilbert--Schmidt orthogonal. -/
+theorem trace_transpose_body_mul_soul (X Y : Mat2) :
+    Matrix.trace ((bodyMat X).transpose * soulMat Y) = 0 := by
+  simp [Matrix.trace, bodyMat, soulMat, Matrix.mul_apply, dotProduct, Fin.sum_univ_two]
+
+/-- The paired commutator with `Eplus = diag(1,-1)` annihilates the body and
+acts as multiplication by `4` on the soul. -/
+theorem ad_Eplus_sq_eq_four_smul_soul (X : Mat2) :
+    Eplus * (Eplus * X - X * Eplus) - (Eplus * X - X * Eplus) * Eplus =
+      (4 : ℝ) • soulMat X := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Eplus, soulMat, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two] <;> ring
+
+/-- Dirichlet energy of the 2x2 double commutator, expressed through the soul. -/
+theorem dirichletEnergy_eq_four_trace_soul (X : Mat2) :
+    Matrix.trace (X.transpose *
+        (Eplus * (Eplus * X - X * Eplus) - (Eplus * X - X * Eplus) * Eplus)) =
+      4 * Matrix.trace ((soulMat X).transpose * soulMat X) := by
+  rw [ad_Eplus_sq_eq_four_smul_soul]
+  have hXt : X.transpose = (bodyMat X).transpose + (soulMat X).transpose := by
+    rw [← Matrix.transpose_add, body_add_soul]
+  rw [hXt, add_mul, Matrix.trace_add]
+  rw [show Matrix.trace ((bodyMat X).transpose * ((4 : ℝ) • soulMat X)) = 0 by
+    rw [Matrix.mul_smul, Matrix.trace_smul, trace_transpose_body_mul_soul, smul_zero]]
+  rw [Matrix.mul_smul, Matrix.trace_smul]
+  ring
 
 end InfoGeometry.Clifford.Cl11Matrix

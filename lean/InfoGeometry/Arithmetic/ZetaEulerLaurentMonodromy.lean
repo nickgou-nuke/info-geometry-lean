@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.Calculus.LogDeriv
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
@@ -226,6 +231,63 @@ theorem neg_logDeriv_riemannZeta_residue_simpleZero
     (logDeriv_riemannZeta_residue_simpleZero
       hρ hzero hsimple).neg
   simpa [mul_neg] using h
+
+/-- At the simple pole `s = 1` of the Riemann zeta function, the arithmetic
+connection `-ζ'/ζ` has residue `+1`.  This is the opposite sign from its
+residue `-1` at a simple zero. -/
+theorem neg_logDeriv_riemannZeta_residue_simplePole :
+    Tendsto
+      (fun s : ℂ => (s - 1) * (-logDeriv riemannZeta s))
+      (𝓝[≠] (1 : ℂ))
+      (𝓝 (1 : ℂ)) := by
+  let G : ℂ → ℂ := zetaPoleRemoved
+  have hGanalytic : AnalyticAt ℂ G 1 := by
+    change AnalyticAt ℂ zetaPoleRemoved 1
+    exact differentiable_zetaPoleRemoved.analyticAt 1
+  have hG0 : G 1 ≠ 0 := by
+    exact zetaPoleRemoved_one_ne_zero
+  have hGderiv : ContinuousAt (deriv G) 1 :=
+    hGanalytic.deriv.continuousAt
+  have hGcontinuous : ContinuousAt G 1 := hGanalytic.continuousAt
+  have hregular : ContinuousAt (fun s : ℂ => -logDeriv G s) 1 := by
+    have hformula : (fun s : ℂ => -logDeriv G s) =
+        fun s => -deriv G s / G s := by
+      funext s
+      simp [logDeriv_apply, neg_div]
+    rw [hformula]
+    exact hGderiv.neg.div hGcontinuous hG0
+  have hregularLimit : Tendsto
+      (fun s : ℂ => (s - 1) * (-logDeriv G s))
+      (𝓝[≠] (1 : ℂ)) (𝓝 0) := by
+    have hleft : Tendsto (fun s : ℂ => s - 1)
+        (𝓝[≠] (1 : ℂ)) (𝓝 0) := by
+      have hid : Tendsto (fun s : ℂ => s)
+          (𝓝[≠] (1 : ℂ)) (𝓝 (1 : ℂ)) :=
+        tendsto_id.mono_left nhdsWithin_le_nhds
+      simpa using hid.sub_const 1
+    have hright : Tendsto (fun s : ℂ => -logDeriv G s)
+        (𝓝[≠] (1 : ℂ)) (𝓝 (-logDeriv G 1)) :=
+      hregular.mono_left nhdsWithin_le_nhds
+    simpa using hleft.mul hright
+  have hprod : Tendsto (fun s : ℂ => (s - 1) * riemannZeta s)
+      (𝓝[≠] (1 : ℂ)) (𝓝 (1 : ℂ)) := riemannZeta_simplePole_residue_one
+  have hregularized : (fun s : ℂ => (s - 1) * (-logDeriv riemannZeta s)) =ᶠ[𝓝[≠] (1 : ℂ)]
+      (fun s : ℂ => 1 + (s - 1) * (-logDeriv G s)) := by
+    filter_upwards [self_mem_nhdsWithin, hprod.eventually_ne (by norm_num : (1 : ℂ) ≠ 0)]
+      with s hs hprod_ne
+    have hs0 : s - 1 ≠ 0 := sub_ne_zero.mpr hs
+    have hζ : riemannZeta s ≠ 0 := by
+      rcases mul_ne_zero_iff.mp hprod_ne with ⟨_, hζ⟩
+      exact hζ
+    rw [neg_logDeriv_riemannZeta_eq_pole_sub_regular hs hζ]
+    simp only [G]
+    field_simp [hs0]
+    ring
+  have hlimit : Tendsto
+      (fun s : ℂ => 1 + (s - 1) * (-logDeriv G s))
+      (𝓝[≠] (1 : ℂ)) (𝓝 (1 : ℂ)) := by
+    simpa using tendsto_const_nhds.add hregularLimit
+  exact hlimit.congr' hregularized.symm
 
 /-! ## 5. Native meromorphic order and local Laurent normal form -/
 

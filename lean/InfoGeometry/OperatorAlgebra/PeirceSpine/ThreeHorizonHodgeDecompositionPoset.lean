@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.OperatorAlgebra.PeirceSpine.ParabolicMaurerCartanAndBruhatTransportPoset
 import InfoGeometry.OperatorAlgebra.PeirceSpine.IdempotentZornChainArchetypes
+import InfoGeometry.Core.TripotentIntegerGrading
 
 /-!
 # Three-Horizon Peirce Decomposition and Weyl Grades
@@ -23,8 +24,9 @@ Causal order of the formal claims:
 1. Orthogonal idempotents give the complementary Peirce corner and nine-corner reconstruction.
 2. The complementary corner is annihilated by the two boundary idempotents.
 3. The three grouped corner maps are orthogonal projections and their corners have weights
-   `0, ±1, ±2` for `ad (P1 - P2)`; the step commutators of the waist corner land in the
-   corresponding grouped sectors.
+   `0, ±1, ±2` for `ad (P1 - P2)`; the Weyl element is tripotent, so these weights use the
+   existing native integer grading and its five-grade decomposition. The step commutators of
+   the waist corner land in the corresponding grouped sectors.
 4. Under a cyclic trace, off-diagonal and cross-sector pairings listed in the theorem vanish.
 5. If an element commutes with a commutator generator, its trace pairings with that commutator
    vanish in both orders.
@@ -338,6 +340,47 @@ theorem peirce_corner_weyl_weights
       block11, block00, block22, block10, block02, block12,
       block01, block20, block21, P0_waist, H_weyl, comm, two_nsmul]
   all_goals parabolic_idem_nf h1 h2 h12 h21 h1' h2' h12' h21'
+
+/-- The square of the Weyl grading element is the sum of the two boundary
+idempotents, equivalently the complement of the waist idempotent. -/
+theorem H_weyl_square
+    (P1 P2 : B)
+    (h1 : P1 * P1 = P1) (h2 : P2 * P2 = P2)
+    (h12 : P1 * P2 = 0) (h21 : P2 * P1 = 0) :
+    H_weyl P1 P2 * H_weyl P1 P2 = P1 + P2 ∧
+    H_weyl P1 P2 * H_weyl P1 P2 = 1 - P0_waist P1 P2 := by
+  constructor
+  · unfold H_weyl
+    calc
+      (P1 - P2) * (P1 - P2) = P1 * P1 - P1 * P2 - P2 * P1 + P2 * P2 := by
+        noncomm_ring
+      _ = P1 + P2 := by rw [h1, h2, h12, h21]; noncomm_ring
+  · unfold H_weyl P0_waist
+    calc
+      (P1 - P2) * (P1 - P2) =
+          P1 * P1 - P1 * P2 - P2 * P1 + P2 * P2 := by noncomm_ring
+      _ = P1 + P2 := by rw [h1, h2, h12, h21]; noncomm_ring
+      _ = 1 - (1 - P1 - P2) := by noncomm_ring
+
+/-- The Weyl grading element from an orthogonal idempotent pair is a tripotent.
+This connects the three-horizon Peirce calculus to the repository's native
+five-grade integer grading. -/
+theorem H_weyl_tripotent
+    (P1 P2 : B)
+    (h1 : P1 * P1 = P1) (h2 : P2 * P2 = P2)
+    (h12 : P1 * P2 = 0) (h21 : P2 * P1 = 0) :
+    H_weyl P1 P2 * H_weyl P1 P2 * H_weyl P1 P2 = H_weyl P1 P2 := by
+  unfold H_weyl
+  have hsq := H_weyl_square P1 P2 h1 h2 h12 h21
+  have hsq' : (P1 - P2) * (P1 - P2) = P1 + P2 := by
+    simpa [H_weyl] using hsq.1
+  calc
+    (P1 - P2) * (P1 - P2) * (P1 - P2) = (P1 + P2) * (P1 - P2) := by rw [hsq']
+    _ = P1 - P2 := by
+      calc
+        (P1 + P2) * (P1 - P2) =
+            P1 * P1 - P1 * P2 + P2 * P1 - P2 * P2 := by noncomm_ring
+        _ = P1 - P2 := by rw [h1, h12, h21, h2]; noncomm_ring
 
 /-- The two step commutators of the waist corner lie in their corresponding grouped Peirce sectors. -/
 theorem peirce_waist_step_commutator_sector

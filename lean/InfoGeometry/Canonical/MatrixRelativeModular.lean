@@ -9,6 +9,7 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Matrix.Vec
+set_option autoImplicit false
 
 /-!
 # The finite relative modular operator and its information divergence
@@ -235,6 +236,51 @@ private theorem trace_sqrt_sandwich (rho A : Mat) (hrho : IsStrictlyPositive rho
     Matrix.trace (CFC.sqrt rho * (A * CFC.sqrt rho)) = Matrix.trace (rho * A) := by
   rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle,
     CFC.sqrt_mul_sqrt_self rho hrho.nonneg]
+
+/-- Three-point identity for the finite-matrix Umegaki relative-log trace.
+The ordered products are retained, so no commutation of the three matrices
+or their logarithms is required. -/
+theorem relativeLogTrace_threePoint (rho sigma tau : Matrix n n ℂ) :
+    Matrix.trace (rho * (CFC.log rho - CFC.log tau)) =
+      Matrix.trace (rho * (CFC.log rho - CFC.log sigma)) +
+        Matrix.trace (sigma * (CFC.log sigma - CFC.log tau)) +
+        Matrix.trace ((rho - sigma) * (CFC.log sigma - CFC.log tau)) := by
+  have hρτ : Matrix.trace (rho * (CFC.log rho - CFC.log tau)) =
+      Matrix.trace (rho * CFC.log rho) - Matrix.trace (rho * CFC.log tau) := by
+    rw [Matrix.mul_sub, Matrix.trace_sub]
+  have hρσ : Matrix.trace (rho * (CFC.log rho - CFC.log sigma)) =
+      Matrix.trace (rho * CFC.log rho) - Matrix.trace (rho * CFC.log sigma) := by
+    rw [Matrix.mul_sub, Matrix.trace_sub]
+  have hστ : Matrix.trace (sigma * (CFC.log sigma - CFC.log tau)) =
+      Matrix.trace (sigma * CFC.log sigma) - Matrix.trace (sigma * CFC.log tau) := by
+    rw [Matrix.mul_sub, Matrix.trace_sub]
+  have hcross : Matrix.trace ((rho - sigma) * (CFC.log sigma - CFC.log tau)) =
+      Matrix.trace (rho * CFC.log sigma) - Matrix.trace (rho * CFC.log tau) -
+        Matrix.trace (sigma * CFC.log sigma) + Matrix.trace (sigma * CFC.log tau) := by
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_sub]
+    ring
+  rw [hρτ, hρσ, hστ, hcross]
+  ring
+
+/-- The finite-matrix relative-log trace has the exact Pythagorean equality
+precisely when its ordered logarithmic cross term vanishes. -/
+theorem relativeLogTrace_pythagorean_iff (rho sigma tau : Matrix n n ℂ) :
+    Matrix.trace (rho * (CFC.log rho - CFC.log tau)) =
+        Matrix.trace (rho * (CFC.log rho - CFC.log sigma)) +
+          Matrix.trace (sigma * (CFC.log sigma - CFC.log tau)) ↔
+      Matrix.trace ((rho - sigma) * (CFC.log sigma - CFC.log tau)) = 0 := by
+  rw [relativeLogTrace_threePoint]
+  constructor
+  · intro h
+    have h' := add_left_cancel (by simpa [add_assoc] using h)
+    have h'' :
+        Matrix.trace (sigma * (CFC.log sigma - CFC.log tau)) +
+            Matrix.trace ((rho - sigma) * (CFC.log sigma - CFC.log tau)) =
+          Matrix.trace (sigma * (CFC.log sigma - CFC.log tau)) + 0 := by
+      simpa using h'
+    exact add_left_cancel h''
+  · intro h
+    rw [h, add_zero]
 
 /-- Negative log-modular expectation is the full matrix relative-log trace. -/
 theorem neg_squareRootExpectation_log (rho sigma : Mat)

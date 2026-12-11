@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Physics.FisherKreinLorentz
+import InfoGeometry.Algebra.MetricTraceSubtraction
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Ring
+set_option autoImplicit false
 
 /-!
 # Canonical scalar stress in an orthonormal Lorentz frame
@@ -82,11 +84,123 @@ theorem derivativeContraction_eq (v : Fin 4 → ℝ) :
     delta4, modularTimeCovector4]
   ring
 
+/-- The quadratic part of the canonical scalar tensor contracts to its kinetic
+scalar in the fixed `(-,+,+,+)` frame. -/
+theorem scalarQuadratic_metricTrace (lambda : ℝ) (v : Fin 4 → ℝ) :
+    (∑ i : Fin 4, fisherKreinLorentz4 i i * (lambda * (v i) ^ 2)) =
+      lambda * derivativeContraction v := by
+  simp [derivativeContraction, Fin.sum_univ_four, fisherKreinLorentz4,
+    fisherKreinReflect4, fisherUnit4, delta4, modularTimeCovector4]
+  ring
+
+/-- Metric trace of the canonical scalar tensor, obtained from the shared
+metric-subtraction law with coefficient `1/2`. -/
+theorem stressTensor_metricTrace_eq_neg_kinetic (lambda : ℝ) (v : Fin 4 → ℝ) :
+    (∑ i : Fin 4, fisherKreinLorentz4 i i * stressTensor lambda v i i) =
+      -(lambda * derivativeContraction v) := by
+  have hdiag (i : Fin 4) :
+      fisherKreinLorentz4 i i * fisherKreinLorentz4 i i = 1 := by
+    fin_cases i <;> norm_num [fisherKreinLorentz4, fisherKreinReflect4,
+      fisherUnit4, delta4, modularTimeCovector4]
+  have hmetric : ∀ i j : Fin 4,
+      fisherKreinLorentz4 i i * fisherKreinLorentz4 i j = if i = j then 1 else 0 := by
+    intro i j
+    by_cases hij : i = j
+    · subst j
+      simp [hdiag]
+    · rw [fisherKreinLorentz4_offdiag hij]
+      simp [hij]
+  have hpoint (i j : Fin 4) :
+      stressTensor lambda v i j =
+        InfoGeometry.Algebra.MetricTraceSubtraction.traceAdjustedTensor
+          fisherKreinLorentz4 (fun a b => lambda * v a * v b)
+          (1 / 2 : ℝ) (lambda * derivativeContraction v) i j := by
+    unfold stressTensor InfoGeometry.Algebra.MetricTraceSubtraction.traceAdjustedTensor
+    ring
+  have hcore := InfoGeometry.Algebra.MetricTraceSubtraction.weighted_trace_adjustment
+    (fun i : Fin 4 => fisherKreinLorentz4 i i) fisherKreinLorentz4
+    (fun i j => lambda * v i * v j) (1 / 2 : ℝ)
+    (lambda * derivativeContraction v) hmetric
+  have hseed :
+      (∑ i : Fin 4, fisherKreinLorentz4 i i * (lambda * v i * v i)) =
+        lambda * derivativeContraction v := by
+    calc
+      (∑ i : Fin 4, fisherKreinLorentz4 i i * (lambda * v i * v i)) =
+          ∑ i : Fin 4, fisherKreinLorentz4 i i * (lambda * (v i) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        ring
+      _ = lambda * derivativeContraction v := scalarQuadratic_metricTrace lambda v
+  calc
+    (∑ i : Fin 4, fisherKreinLorentz4 i i * stressTensor lambda v i i) =
+        ∑ i : Fin 4, fisherKreinLorentz4 i i *
+          InfoGeometry.Algebra.MetricTraceSubtraction.traceAdjustedTensor
+            fisherKreinLorentz4 (fun a b => lambda * v a * v b)
+            (1 / 2 : ℝ) (lambda * derivativeContraction v) i i := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [hpoint]
+    _ = (∑ i : Fin 4,
+          fisherKreinLorentz4 i i * (lambda * v i * v i)) -
+          (4 : ℝ) * (1 / 2 : ℝ) * (lambda * derivativeContraction v) := hcore
+    _ = -(lambda * derivativeContraction v) := by
+      rw [hseed]
+      ring
+
 /-- The full scalar stress tensor is symmetric. -/
 theorem stressTensor_symmetric (lambda : ℝ) (v : Fin 4 → ℝ) (i j : Fin 4) :
     stressTensor lambda v i j = stressTensor lambda v j i := by
   unfold stressTensor
   rw [metric_symmetric i j]
+  ring
+
+/-- The pointwise derivative of the scalar stress tensor, expressed from its
+first and symmetric second derivative coordinates. The contraction term is
+differentiated by the product rule before using Hessian symmetry. -/
+def stressTensorDerivative (lambda : ℝ) (v : Fin 4 → ℝ)
+    (h : Fin 4 → Fin 4 → ℝ) (mu i j : Fin 4) : ℝ :=
+  lambda * (h mu i * v j + v i * h mu j -
+    (1 / 2 : ℝ) * fisherKreinLorentz4 i j *
+      (∑ a : Fin 4, ∑ b : Fin 4,
+        fisherKreinLorentz4 a b * (h mu a * v b + v a * h mu b)))
+
+/-- The metric wave operator applied to the second derivative coordinates. -/
+def scalarWaveOperator (h : Fin 4 → Fin 4 → ℝ) : ℝ :=
+  ∑ mu : Fin 4, fisherKreinLorentz4 mu mu * h mu mu
+
+/-- The divergence of the canonical scalar stress, contracted with the inverse
+orthonormal metric in the first index. -/
+def scalarStressDivergence (lambda : ℝ) (v : Fin 4 → ℝ)
+    (h : Fin 4 → Fin 4 → ℝ) (nu : Fin 4) : ℝ :=
+  ∑ mu : Fin 4, fisherKreinLorentz4 mu mu *
+    stressTensorDerivative lambda v h mu mu nu
+
+/-- The local divergence identity for the canonical scalar stress tensor:
+for a symmetric Hessian, its divergence is the wave operator times the
+gradient. This is a finite pointwise jet identity; no global field or PDE
+solution is inferred. -/
+theorem scalarStressDivergence_eq_waveOperator_mul_gradient
+    (lambda : ℝ) (v : Fin 4 → ℝ) (h : Fin 4 → Fin 4 → ℝ)
+    (h_symm : ∀ i j, h i j = h j i) (nu : Fin 4) :
+    scalarStressDivergence lambda v h nu =
+      lambda * scalarWaveOperator h * v nu := by
+  fin_cases nu
+  all_goals simp [scalarStressDivergence, scalarWaveOperator, stressTensorDerivative,
+    fisherKreinLorentz4, fisherKreinReflect4, fisherUnit4, delta4,
+    modularTimeCovector4, Fin.sum_univ_four]
+  all_goals simp only [h_symm (1 : Fin 4) 0, h_symm (2 : Fin 4) 0,
+    h_symm (3 : Fin 4) 0, h_symm (2 : Fin 4) 1,
+    h_symm (3 : Fin 4) 1, h_symm (3 : Fin 4) 2]
+  all_goals ring
+
+/-- On a wave-equation jet, the canonical scalar stress divergence vanishes. -/
+theorem scalarStressDivergence_eq_zero_of_waveOperator_eq_zero
+    (lambda : ℝ) (v : Fin 4 → ℝ) (h : Fin 4 → Fin 4 → ℝ)
+    (h_symm : ∀ i j, h i j = h j i)
+    (h_wave : scalarWaveOperator h = 0) (nu : Fin 4) :
+    scalarStressDivergence lambda v h nu = 0 := by
+  rw [scalarStressDivergence_eq_waveOperator_mul_gradient lambda v h h_symm nu,
+    h_wave]
   ring
 
 /-- The mixed tensor entries retain the products of distinct covector components. -/

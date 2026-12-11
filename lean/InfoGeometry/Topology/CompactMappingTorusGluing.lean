@@ -7,6 +7,9 @@ Authors: InfoGeometry Engine Contributors
 import Mathlib.Basic.Real.Basic
 import Mathlib.Topology.Constructions
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Analysis.Convex.PathConnected
+set_option autoImplicit false
 
 noncomputable section
 namespace InfoGeometry.Topology.CompactMappingTorus
@@ -92,6 +95,13 @@ instance carrierTopologicalSpace {F : Type*} [TopologicalSpace F] (f : F → F) 
     TopologicalSpace (Carrier f) :=
   @instTopologicalSpaceQuotient (Base × F) (endpointSetoid f) inferInstance
 
+/-- A mapping-torus quotient of a compact fibre is compact.  This uses only
+compactness of the interval and fibre: no continuity or Hausdorff hypothesis
+on the gluing map is needed for compactness of a quotient. -/
+instance carrierCompactSpace {F : Type*} [TopologicalSpace F]
+    [CompactSpace F] (f : F → F) : CompactSpace (Carrier f) :=
+  Quotient.compactSpace
+
 def project {F : Type*} (f : F → F) : Base × F → Carrier f :=
   @Quotient.mk (Base × F) (endpointSetoid f)
 
@@ -108,8 +118,27 @@ theorem project_surjective {F : Type*} (f : F → F) :
   intro p
   exact ⟨p, rfl⟩
 
-private theorem endpointStep_respects
-    {F G : Type*} {f : F → F} {g : G → G} (e : F ≃ G)
+/-- A mapping-torus quotient of a connected fibre is connected.  The proof
+uses the connected product `Icc 0 1 × F` and the continuous surjective
+quotient projection, so it is independent of the endpoint gluing map. -/
+instance carrierConnectedSpace {F : Type*} [TopologicalSpace F]
+    [ConnectedSpace F] (f : F → F) : ConnectedSpace (Carrier f) := by
+  letI : ConnectedSpace Base :=
+    Subtype.connectedSpace (isConnected_Icc (by norm_num : (0 : ℝ) ≤ 1))
+  exact (project_surjective f).connectedSpace continuous_quotient_mk'
+
+/-- Path connectedness of the fibre lifts to the mapping-torus quotient.  The
+base interval is convex, hence path connected; the product projection is a
+continuous surjection, so its quotient image is path connected. -/
+theorem carrierPathConnectedSpace {F : Type*} [TopologicalSpace F]
+    [PathConnectedSpace F] (f : F → F) : PathConnectedSpace (Carrier f) := by
+  letI : PathConnectedSpace Base :=
+    isPathConnected_iff_pathConnectedSpace.mp <|
+      (convex_Icc (0 : ℝ) 1).isPathConnected ⟨0, by norm_num⟩
+  exact (project_surjective f).pathConnectedSpace continuous_quotient_mk'
+
+private theorem endpointStep_respects_map
+    {F G : Type*} {f : F → F} {g : G → G} (e : F → G)
     (hconj : ∀ x, e (f x) = g (e x))
     {p q : Base × F} (h : endpointStep f p q) :
     endpointStep g (p.1, e p.2) (q.1, e q.2) := by
@@ -119,27 +148,63 @@ private theorem endpointStep_respects
   · right
     exact ⟨h.1, h.2.1, by rw [h.2.2, hconj]⟩
 
-theorem endpointEqvGen_respects
-    {F G : Type*} {f : F → F} {g : G → G} (e : F ≃ G)
+theorem endpointEqvGen_respects_map
+    {F G : Type*} {f : F → F} {g : G → G} (e : F → G)
     (hconj : ∀ x, e (f x) = g (e x)) : ∀ {p q : Base × F},
     Relation.EqvGen (endpointStep f) p q →
       Relation.EqvGen (endpointStep g) (p.1, e p.2) (q.1, e q.2) := by
   intro p q h
   induction h with
-  | rel p q h => exact Relation.EqvGen.rel _ _ (endpointStep_respects e hconj h)
+  | rel p q h =>
+      exact Relation.EqvGen.rel _ _ (endpointStep_respects_map e hconj h)
   | refl p => exact Relation.EqvGen.refl _
   | symm p q _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans p q r _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
 
+theorem endpointEqvGen_respects
+    {F G : Type*} {f : F → F} {g : G → G} (e : F ≃ G)
+    (hconj : ∀ x, e (f x) = g (e x)) : ∀ {p q : Base × F},
+    Relation.EqvGen (endpointStep f) p q →
+      Relation.EqvGen (endpointStep g) (p.1, e p.2) (q.1, e q.2) := by
+  exact endpointEqvGen_respects_map e hconj
+
+/-- A map of fibres commuting with the gluing maps descends to a map of
+mapping-torus quotients. The induced map is characterized on quotient
+representatives by applying the fibre map and leaving the interval coordinate
+fixed. -/
+def mapOfConjugacy
+    {F G : Type*} {f : F → F} {g : G → G} (e : F → G)
+    (hconj : ∀ x, e (f x) = g (e x)) : Carrier f → Carrier g :=
+  @Quotient.lift (Base × F) (Carrier g) (endpointSetoid f)
+    (fun p : Base × F => @Quotient.mk (Base × G) (endpointSetoid g)
+      (p.1, e p.2))
+    (by
+      intro p q h
+      exact Quotient.sound (endpointEqvGen_respects_map e hconj h))
+
+@[simp] theorem mapOfConjugacy_project
+    {F G : Type*} {f : F → F} {g : G → G} (e : F → G)
+    (hconj : ∀ x, e (f x) = g (e x)) (p : Base × F) :
+    mapOfConjugacy e hconj (project f p) = project g (p.1, e p.2) := rfl
+
+/-- Continuity of the fibre map descends to continuity of the induced map of
+mapping-torus quotients. -/
+theorem continuous_mapOfConjugacy
+    {F G : Type*} [TopologicalSpace F] [TopologicalSpace G]
+    {f : F → F} {g : G → G} (e : F → G) (he : Continuous e)
+    (hconj : ∀ x, e (f x) = g (e x)) :
+    Continuous (mapOfConjugacy e hconj) := by
+  exact Continuous.quotient_lift
+    (continuous_quotient_mk'.comp
+      (continuous_fst.prodMk (he.comp continuous_snd)))
+    (by
+      intro p q h
+      exact Quotient.sound (endpointEqvGen_respects_map e hconj h))
+
 def equivOfConjugacy
     {F G : Type*} {f : F → F} {g : G → G} (e : F ≃ G)
     (hconj : ∀ x, e (f x) = g (e x)) : Carrier f ≃ Carrier g where
-  toFun := @Quotient.lift (Base × F) (Carrier g) (endpointSetoid f)
-    (fun p : Base × F => @Quotient.mk (Base × G) (endpointSetoid g) (p.1, e p.2))
-    (by
-      intro p q h
-      apply Quotient.sound
-      exact endpointEqvGen_respects e hconj h)
+  toFun := mapOfConjugacy e hconj
   invFun := @Quotient.lift (Base × G) (Carrier f) (endpointSetoid g)
     (fun p : Base × G => @Quotient.mk (Base × F) (endpointSetoid f) (p.1, e.symm p.2))
     (by
@@ -172,12 +237,7 @@ def homeomorphOfConjugacy
     (hconj : ∀ x, e (f x) = g (e x)) : Carrier f ≃ₜ Carrier g where
   toEquiv := equivOfConjugacy e.toEquiv hconj
   continuous_toFun := by
-    exact Continuous.quotient_lift
-      (continuous_quotient_mk'.comp
-        (continuous_fst.prodMk (e.continuous.comp continuous_snd)))
-      (by
-        intro p q h
-        exact Quotient.sound (endpointEqvGen_respects e.toEquiv hconj h))
+    exact continuous_mapOfConjugacy e e.continuous hconj
   continuous_invFun := by
     exact Continuous.quotient_lift
       (continuous_quotient_mk'.comp

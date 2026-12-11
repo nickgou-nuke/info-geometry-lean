@@ -359,6 +359,31 @@ This is the native CFC statement; compatibility of the normalized Gibbs
 functionals still additionally requires the corresponding partition-function
 transport, so it remains an explicit hypothesis below. -/
 
+/-! The continuous functional calculus is natural for each concrete stage
+embedding.  This transports spectral functions stagewise; it does not define a
+continuous functional calculus on the algebraic direct limit. -/
+
+/-- The concrete successor embedding preserves Hermitian matrices by its
+star-map law. -/
+theorem concreteStep_preserves_isHermitian
+    (n : ℕ) (H : MatrixStage n) (hH : H.IsHermitian) :
+    (concreteStep n H).IsHermitian := by
+  change star (concreteStep n H) = concreteStep n H
+  rw [← map_star]
+  exact congrArg (concreteStep n) hH
+
+theorem cfc_concreteStep
+    (n : ℕ) (H : MatrixStage n)
+    (hH : H.IsHermitian) (f : ℝ → ℝ)
+    (hf : ContinuousOn f (spectrum ℝ H)) :
+    concreteStep n (hH.cfc f) =
+      (concreteStep_preserves_isHermitian n H hH).cfc f := by
+  let hH' := concreteStep_preserves_isHermitian n H hH
+  rw [← hH.cfc_eq, ← hH'.cfc_eq]
+  exact StarAlgHom.map_cfc (concreteStep n) f H hf
+    ((concreteStep n).toAlgHom.toLinearMap.continuous_of_finiteDimensional)
+    hH hH'
+
 theorem gibbsDensity_concreteStep
     (n : ℕ) (H : MatrixStage n) (H' : MatrixStage (n + 1))
     (hH : H.IsHermitian) (hH' : H'.IsHermitian)

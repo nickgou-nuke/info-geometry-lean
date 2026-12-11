@@ -18,6 +18,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
+set_option autoImplicit false
+
 /-!
 # Khesin–Misiołek–Modin (`arXiv:2411.03265v1`) Information Geometry Bridge
 
@@ -46,13 +48,15 @@ Lie-group behavior):
 4. **Thm 7.1, Prop. 7.5 & Thm 7.7 ($\alpha$-Divergence, Finite $\nabla^{(-1)}$-Entropy
    Hessian, & $L^p/L^q$ Hölder Duality)**:
    - Proves `Real.HolderConjugate (2/(1-α)) (2/(1+α))` for `α ∈ (-1, 1)`, skew-duality
-     `D^{(-α)}(p, q) = D^{(α)}(q, p)`, `D^{(0)} = (1/2) dist_H²`, and explicit second-derivative
-     recovery of Fisher–Rao from negative Shannon/KL entropy along finite `∇^{(-1)}`-geodesics.
+     `D^{(-α)}(p, q) = D^{(α)}(q, p)`, nonnegativity and strict definiteness on the open interval,
+     `D^{(0)} = (1/2) dist_H²`, and the explicit second-derivative recovery of Fisher–Rao from
+     negative Shannon entropy along finite curves with zero acceleration at the evaluation point.
 -/
 
 namespace InfoGeometry.Canonical.KhesinMisiolekModinBridge
 
 open scoped BigOperators
+open scoped Topology
 
 -- ============================================================================
 -- SECTION 1: KMM Prop. 4.8 & Prop. 6.16 (Choice-Free Algebraic Quotient Descent)
@@ -71,6 +75,24 @@ def rightCongruenceAction (A M : Matrix n n R) : Matrix n n R :=
 /-- Unscaled trace-Fisher–Rao metric `h_M(U, V) = tr(M⁻¹ * U * M⁻¹ * V)` (KMM eq. 6.15). -/
 def kmmSPDMetric (M_inv U V : Matrix n n R) : R :=
   Matrix.trace (M_inv * U * M_inv * V)
+
+/-- The first off-diagonal matrix unit in the concrete `2 × 2` real matrix carrier. -/
+def kmmMatrixUnitI : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 0, 0]
+
+/-- The opposite off-diagonal matrix unit in the concrete `2 × 2` real matrix carrier. -/
+def kmmMatrixUnitJ : Matrix (Fin 2) (Fin 2) ℝ := !![0, 0; 1, 0]
+
+/-- The matrix carrier used for the finite-dimensional metric formulas is genuinely
+noncommutative: these two off-diagonal matrix units have distinct ordered products. -/
+theorem finTwo_matrix_units_do_not_commute :
+    kmmMatrixUnitI * kmmMatrixUnitJ ≠ kmmMatrixUnitJ * kmmMatrixUnitI := by
+  change (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) *
+      (!![0, 0; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) ≠
+    (!![0, 0; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) *
+      (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ)
+  intro h
+  have h₀₀ := congrFun (congrFun h 0) 0
+  norm_num [Matrix.mul_apply] at h₀₀
 
 theorem kmmSPDMetric_eq_two_mul_fisherRaoMetric
     {n' : Type*} [Fintype n'] [DecidableEq n']
@@ -104,7 +126,8 @@ theorem kmmSPDMetric_rightCongruence_invariant
   rw [h_inner, Matrix.trace_mul_comm (A_inv * (M_inv * U * M_inv * V)) A]
   rw [← Matrix.mul_assoc, hA_right, Matrix.one_mul]
 
-/-- Right-invariant inner product at identity `g_I(u, v) = tr((u + uᵀ)(v + vᵀ))` (KMM p. 57). -/
+/-- Identity-point bilinear form `g_I(u, v) = tr((u + uᵀ)(v + vᵀ))`,
+    used in the right-invariant metric construction (KMM p. 57). -/
 def kmmDescentMetric : Matrix n n R →ₗ[R] Matrix n n R →ₗ[R] R :=
   LinearMap.mk₂ R (fun u v => Matrix.trace ((u + uᵀ) * (v + vᵀ)))
     (fun u₁ u₂ v => by
@@ -125,6 +148,28 @@ def kmmDescentMetric : Matrix n n R →ₗ[R] Matrix n n R →ₗ[R] R :=
       have h : (u + uᵀ) * (r • v + (r • v)ᵀ) = r • ((u + uᵀ) * (v + vᵀ)) := by
         rw [Matrix.transpose_smul, ← smul_add, Algebra.mul_smul_comm]
       rw [h, Matrix.trace_smul, smul_eq_mul])
+
+/-- In the concrete `2 × 2` real carrier, the bilinear expression associated
+with the proposed right-skew infinitesimal invariance test has value `-8`.
+This is an algebraic witness; it does not by itself assert a global group-action
+or Killing-field statement. -/
+theorem kmmDescentMetric_rightSkew_defect_eq_neg_eight :
+    let J : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 0]
+    kmmDescentMetric (J * J) (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+      kmmDescentMetric J ((1 : Matrix (Fin 2) (Fin 2) ℝ) * J) = -8 := by
+  norm_num [kmmDescentMetric, Matrix.mul_apply, Matrix.transpose_apply, Matrix.trace]
+
+/-- Right multiplication by the displayed nonzero skew matrix cannot be an
+algebra derivation: the Leibniz rule already fails on `1 * 1`. This is a
+separate obstruction from the bilinear `-8` defect above. -/
+theorem rightSkew_multiplication_not_derivation :
+    ¬ ∃ D : InfoGeometry.Canonical.NoncommutativeOperatorBridge.NoncommDerivation ℝ
+        (Matrix (Fin 2) (Fin 2) ℝ),
+        ∀ A, D A = A * (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) := by
+  rintro ⟨D, hform⟩
+  have h := D.leibniz (1 : Matrix (Fin 2) (Fin 2) ℝ) 1
+  rw [one_mul, hform] at h
+  norm_num [Matrix.mul_apply] at h
 
 /-- Every `n × n` matrix belongs to `stateCentralizer` of `Matrix.traceLinearMap n R R`. -/
 theorem traceLinearMap_stateCentralizer_eq_top :
@@ -365,7 +410,6 @@ private theorem exp_imag_unit_norm (t : ℝ) :
     ring
   rw [hconj, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
 
-omit [Fintype ι] in
 private theorem madelungWave_norm_sq_term {ρ : ι → ℝ} (θ : ι → ℝ)
     (hpos : ∀ i, 0 < ρ i) (i : ι) :
     star (madelungWave ρ θ i) * madelungWave ρ θ i = ((ρ i : ℝ) : ℂ) := by
@@ -677,6 +721,45 @@ theorem holderConjugate_holderP_holderQ {α : ℝ} (hlo : -1 < α) (hhi : α < 1
 def kmmAlphaDiv (α : ℝ) (p q : ι → ℝ) : ℝ :=
   (1 / (1 - α ^ 2)) * (1 - ∑ i : ι, (p i) ^ ((1 - α) / 2) * (q i) ^ ((1 + α) / 2))
 
+/-- The finite KMM `α`-divergence is nonnegative for strictly positive
+probability vectors when `-1 < α < 1`. The pointwise estimate is the
+weighted AM-GM inequality with the conjugate Hölder weights. -/
+theorem kmmAlphaDiv_nonneg (α : ℝ) (P Q : StrictProbability ι)
+    (hlo : -1 < α) (hhi : α < 1) :
+    0 ≤ kmmAlphaDiv α P.probability Q.probability := by
+  have hconj := holderConjugate_holderP_holderQ hlo hhi
+  have hw₁ : 0 ≤ (1 - α) / 2 :=
+    div_nonneg (sub_nonneg.mpr hhi.le) (by norm_num)
+  have hw₂ : 0 ≤ (1 + α) / 2 :=
+    div_nonneg (by linarith) (by norm_num)
+  have hweights : (1 - α) / 2 + (1 + α) / 2 = 1 := by
+    simpa [holderP, holderQ, inv_div, inv_one] using hconj.inv_add_inv_eq_inv
+  have hterm (i : ι) :
+      P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) ≤
+        ((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i :=
+    Real.geom_mean_le_arith_mean2_weighted hw₁ hw₂
+      (P.probability_pos i).le (Q.probability_pos i).le hweights
+  have hsum_le :
+      (∑ i : ι, P.probability i ^ ((1 - α) / 2) *
+        Q.probability i ^ ((1 + α) / 2)) ≤ 1 := by
+    calc
+      _ ≤ ∑ i : ι,
+          (((1 - α) / 2) * P.probability i +
+            ((1 + α) / 2) * Q.probability i) :=
+        Finset.sum_le_sum fun i _ => hterm i
+      _ = ((1 - α) / 2) * 1 + ((1 + α) / 2) * 1 := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+          P.sum_probability, Q.sum_probability]
+      _ = 1 := by rw [mul_one, mul_one]; linarith
+  have hleft : 0 < 1 - α := sub_pos.mpr hhi
+  have hright : 0 < 1 + α := by linarith
+  have hden : 0 < 1 - α ^ 2 := by
+    have hprod := mul_pos hleft hright
+    nlinarith
+  unfold kmmAlphaDiv
+  exact mul_nonneg (div_nonneg (by norm_num) hden.le)
+    (sub_nonneg.mpr hsum_le)
+
 /-- Contrast skew-symmetry `D^{(-α)}(p, q) = D^{(α)}(q, p)` (KMM eq. 7.1). -/
 theorem kmmAlphaDiv_neg_eq_swap (α : ℝ) (p q : ι → ℝ) :
     kmmAlphaDiv (-α) p q = kmmAlphaDiv α q p := by
@@ -703,6 +786,386 @@ theorem kmmAlphaDiv_self (α : ℝ) (P : StrictProbability ι) :
     exact P.sum_probability
   rw [hsum, sub_self, mul_zero]
 
+/-- Exact dilation formula when the second positive vector is `c • P`. It
+isolates the normalization dependence of the finite `α`-divergence: unless
+`c = 1`, the dilated vector is outside the probability simplex. -/
+theorem kmmAlphaDiv_dilated_probability (α c : ℝ) (P : StrictProbability ι)
+    (hc : 0 < c) :
+    kmmAlphaDiv α P.probability (fun i => c * P.probability i) =
+      (1 / (1 - α ^ 2)) * (1 - c ^ ((1 + α) / 2)) := by
+  let a : ℝ := (1 - α) / 2
+  let b : ℝ := (1 + α) / 2
+  have hab : a + b = 1 := by dsimp [a, b]; ring
+  have hterm (i : ι) :
+      P.probability i ^ a * (c * P.probability i) ^ b =
+        c ^ b * P.probability i := by
+    calc
+      P.probability i ^ a * (c * P.probability i) ^ b =
+          P.probability i ^ a * (c ^ b * P.probability i ^ b) := by
+            rw [Real.mul_rpow hc.le (P.probability_pos i).le]
+      _ = c ^ b * (P.probability i ^ a * P.probability i ^ b) := by ring
+      _ = c ^ b * P.probability i ^ (a + b) := by
+            rw [← Real.rpow_add (P.probability_pos i)]
+      _ = c ^ b * P.probability i := by rw [hab, Real.rpow_one]
+  have hsum :
+      (∑ i : ι, P.probability i ^ a *
+        (c * P.probability i) ^ b) = c ^ b := by
+    calc
+      _ = ∑ i : ι, c ^ b * P.probability i := by
+        apply Finset.sum_congr rfl
+        intro i _
+        exact hterm i
+      _ = c ^ b * ∑ i : ι, P.probability i := by rw [← Finset.mul_sum]
+      _ = c ^ b := by rw [P.sum_probability, mul_one]
+  unfold kmmAlphaDiv
+  simp [a, b, hsum]
+
+/-- Dilating a strict probability vector by a factor above one makes the
+finite `α`-divergence negative on the stated open parameter interval. This is
+an off-simplex statement, not a counterexample to simplex nonnegativity. -/
+theorem kmmAlphaDiv_dilated_probability_neg (α c : ℝ) (P : StrictProbability ι)
+    (hα₀ : -1 < α) (hα₁ : α < 1) (hc : 1 < c) :
+    kmmAlphaDiv α P.probability (fun i => c * P.probability i) < 0 := by
+  rw [kmmAlphaDiv_dilated_probability α c P (lt_trans zero_lt_one hc)]
+  have hleft : 0 < 1 - α := sub_pos.mpr hα₁
+  have hright : 0 < 1 + α := by linarith [hα₀]
+  have hden : 0 < 1 - α ^ 2 := by nlinarith [hleft, hright]
+  have hb : 0 < (1 + α) / 2 := by linarith
+  have hpow : 1 < c ^ ((1 + α) / 2) := Real.one_lt_rpow hc hb
+  exact mul_neg_of_pos_of_neg (one_div_pos.mpr hden) (sub_neg.mpr hpow)
+
+/-- On the open interval `-1 < α < 1`, the finite `α`-divergence vanishes exactly
+when its two strictly positive probability vectors agree. The proof uses strictness in
+the weighted arithmetic-geometric mean inequality coordinatewise. -/
+theorem kmmAlphaDiv_eq_zero_iff (α : ℝ) (P Q : StrictProbability ι)
+    (hlo : -1 < α) (hhi : α < 1) :
+    kmmAlphaDiv α P.probability Q.probability = 0 ↔ P = Q := by
+  constructor
+  · intro hdiv
+    have hw₁ : 0 < (1 - α) / 2 := div_pos (sub_pos.mpr hhi) (by norm_num)
+    have hw₂ : 0 < (1 + α) / 2 := div_pos (by linarith [hlo]) (by norm_num)
+    have hweights : (1 - α) / 2 + (1 + α) / 2 = 1 := by ring
+    have hden : 0 < 1 - α ^ 2 := by nlinarith
+    have hcoef : (1 / (1 - α ^ 2) : ℝ) ≠ 0 := (div_pos one_pos hden).ne'
+    have hsum :
+        ∑ i : ι, P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) = 1 := by
+      have hmul := mul_eq_zero.mp (by simpa only [kmmAlphaDiv] using hdiv)
+      have hzero :
+          1 - ∑ i : ι,
+              P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) = 0 :=
+        Or.resolve_left hmul hcoef
+      exact (sub_eq_zero.mp hzero).symm
+    have hgeom_le (i : ι) :
+        P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) ≤
+          ((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i :=
+      Real.geom_mean_le_arith_mean2_weighted hw₁.le hw₂.le
+        (P.probability_pos i).le (Q.probability_pos i).le hweights
+    have hlinear :
+        ∑ i : ι, (((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i) = 1 := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+        P.sum_probability, Q.sum_probability]
+      simp only [mul_one]
+      linarith
+    have hgap_nonneg (i : ι) :
+        0 ≤ ((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i -
+          P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) :=
+      sub_nonneg.mpr (hgeom_le i)
+    have hgap_sum :
+        ∑ i : ι,
+          (((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i -
+            P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2)) = 0 := by
+      rw [Finset.sum_sub_distrib, hlinear, hsum, sub_self]
+    have hcoord (i : ι) :
+        P.probability i ^ ((1 - α) / 2) * Q.probability i ^ ((1 + α) / 2) =
+          ((1 - α) / 2) * P.probability i + ((1 + α) / 2) * Q.probability i := by
+      have hi := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hgap_nonneg j).mp hgap_sum i
+        (Finset.mem_univ i)
+      exact (sub_eq_zero.mp hi).symm
+    have hprob : P.probability = Q.probability := by
+      funext i
+      exact (Real.geom_mean_eq_arith_mean2_weighted_iff_of_pos hw₁ hw₂
+        (P.probability_pos i).le (Q.probability_pos i).le hweights).mp (hcoord i)
+    cases P with
+    | mk p hp hps =>
+      cases Q with
+      | mk q hq hqs =>
+        simp_all
+  · rintro rfl
+    exact kmmAlphaDiv_self α P
+
+/-- At the literal endpoints, the algebraic formula is zero because its denominator
+`1 - α^2` is zero and real division is totalized. This theorem records those values only;
+it does not identify the analytic one-sided limits at the endpoints. -/
+theorem kmmAlphaDiv_endpoint_eq_zero (P Q : StrictProbability ι) :
+    kmmAlphaDiv 1 P.probability Q.probability = 0 ∧
+      kmmAlphaDiv (-1) P.probability Q.probability = 0 := by
+  constructor <;> simp [kmmAlphaDiv]
+
+/-- Affine path through `P` with velocity `h` at time `t₀`. Positivity is only
+needed locally at `t₀` for the derivative theorem below. -/
+def kmmAlphaDivAffinePath (P : StrictProbability ι) (h : ι → ℝ) (t₀ t : ℝ) : ι → ℝ :=
+  fun i => P.probability i + (t - t₀) * h i
+
+/-- The first-variation expression for `kmmAlphaDiv` along an affine path. -/
+def kmmAlphaDivAffineFirstVariation (α : ℝ) (P : StrictProbability ι)
+    (h : ι → ℝ) (t₀ t : ℝ) : ℝ :=
+  -(1 / (1 - α ^ 2)) * ∑ i : ι,
+    P.probability i ^ ((1 - α) / 2) *
+      (((1 + α) / 2) * (kmmAlphaDivAffinePath P h t₀ t i) ^ (((1 + α) / 2) - 1) * h i)
+
+/-- On any point where the affine path is coordinatewise positive, the displayed
+first-variation formula is the actual derivative of the finite KMM divergence. -/
+theorem kmmAlphaDiv_affinePath_hasDerivAt (α : ℝ) (P : StrictProbability ι)
+    (h : ι → ℝ) (t₀ t : ℝ)
+    (hpos : ∀ i, 0 < kmmAlphaDivAffinePath P h t₀ t i) :
+    HasDerivAt
+      (fun s => kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ s))
+      (kmmAlphaDivAffineFirstVariation α P h t₀ t) t := by
+  let a : ℝ := (1 - α) / 2
+  let b : ℝ := (1 + α) / 2
+  let c : ℝ := 1 / (1 - α ^ 2)
+  have hpath (i : ι) :
+      HasDerivAt (fun s => kmmAlphaDivAffinePath P h t₀ s i) (h i) t := by
+    dsimp [kmmAlphaDivAffinePath]
+    convert (((hasDerivAt_id t).sub_const t₀).mul_const (h i)).add_const
+      (P.probability i) using 1
+    · ext s
+      simp only [id_eq]
+      ring
+    · ring
+  have hpow (i : ι) :
+      HasDerivAt (fun s => (kmmAlphaDivAffinePath P h t₀ s i) ^ b)
+        (b * (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1) * h i) t := by
+    simpa [mul_assoc, mul_left_comm, mul_comm] using
+      (hpath i).rpow_const (p := b) (Or.inl (hpos i).ne')
+  have hterm (i : ι) :
+      HasDerivAt (fun s => P.probability i ^ a *
+          (kmmAlphaDivAffinePath P h t₀ s i) ^ b)
+        (P.probability i ^ a *
+          (b * (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1) * h i)) t :=
+    (hpow i).const_mul (P.probability i ^ a)
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)
+  have hD :
+      HasDerivAt
+        (fun s => kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ s))
+        (-(c * ∑ i : ι, P.probability i ^ a *
+          (b * (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1) * h i))) t := by
+    have houter := ((hasDerivAt_const t 1).sub hsum).const_mul c
+    convert houter using 1 <;>
+      simp [kmmAlphaDiv, a, b, c, Finset.mul_sum,
+        kmmAlphaDivAffinePath, mul_assoc]
+  convert hD using 1
+  · simp [kmmAlphaDivAffineFirstVariation, a, b, c, mul_assoc]
+
+/-- The derivative of the affine-path first-variation expression at its base
+point is the Fisher–Rao quadratic form for every velocity. Unlike the
+vanishing first-variation statement above, this second-order identity does not
+require the velocity to be tangent to the probability simplex. -/
+theorem kmmAlphaDiv_affinePath_firstVariation_deriv_fisherRao (α : ℝ)
+    (P : StrictProbability ι) (h : ι → ℝ) (t₀ : ℝ)
+    (hden : 1 - α ^ 2 ≠ 0) :
+    HasDerivAt (kmmAlphaDivAffineFirstVariation α P h t₀)
+      (kmmFisherRaoPair P h h) t₀ := by
+  let a : ℝ := (1 - α) / 2
+  let b : ℝ := (1 + α) / 2
+  let c : ℝ := 1 / (1 - α ^ 2)
+  have hab : a + b = 1 := by dsimp [a, b]; ring
+  have hpath (i : ι) :
+      HasDerivAt (fun t => kmmAlphaDivAffinePath P h t₀ t i) (h i) t₀ := by
+    dsimp [kmmAlphaDivAffinePath]
+    convert (((hasDerivAt_id t₀).sub_const t₀).mul_const (h i)).add_const
+      (P.probability i) using 1
+    · ext t
+      simp only [id_eq]
+      ring
+    · ring
+  have hpath_at (i : ι) : kmmAlphaDivAffinePath P h t₀ t₀ i = P.probability i := by
+    simp [kmmAlphaDivAffinePath]
+  have hpow2 (i : ι) :
+      HasDerivAt (fun t => (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1))
+        ((b - 1) * (P.probability i) ^ (b - 2) * h i) t₀ := by
+    have hpow2 := (hpath i).rpow_const (p := b - 1) (Or.inl (by
+      rw [hpath_at]
+      exact (P.probability_pos i).ne'))
+    convert hpow2 using 1
+    · rw [hpath_at]
+      ring
+  have hterm2 (i : ι) :
+      HasDerivAt (fun t => (P.probability i) ^ a *
+          (b * (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1) * h i))
+        ((P.probability i) ^ a *
+          (b * ((b - 1) * (P.probability i) ^ (b - 2) * h i) * h i)) t₀ := by
+    convert (hpow2 i).const_mul (b * h i * (P.probability i) ^ a) using 1
+    · ext t
+      ring
+    · ring
+  have hsum2 := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm2 i)
+  have hsecond : HasDerivAt (kmmAlphaDivAffineFirstVariation α P h t₀)
+      (-(c * ∑ i : ι, (P.probability i) ^ a *
+        (b * ((b - 1) * (P.probability i) ^ (b - 2) * h i) * h i))) t₀ := by
+    change HasDerivAt (fun t => -c * ∑ i : ι, (P.probability i) ^ a *
+      (b * (kmmAlphaDivAffinePath P h t₀ t i) ^ (b - 1) * h i)) _ t₀
+    have hscaled := hsum2.const_mul (-c)
+    simpa only [neg_mul] using hscaled
+  have hcoord2 (i : ι) : (P.probability i) ^ a *
+      (P.probability i) ^ (b - 2) = 1 / P.probability i := by
+    rw [← Real.rpow_add (P.probability_pos i), show a + (b - 2) = -1 by linarith [hab],
+      Real.rpow_neg_one]
+    simp [one_div]
+  have hcoeff : -(c * (b * (b - 1))) = (1 / 4 : ℝ) := by
+    dsimp [b, c]
+    field_simp [hden]
+    ring
+  have hsum_second :
+      ∑ i : ι, (P.probability i) ^ a *
+          (b * ((b - 1) * (P.probability i) ^ (b - 2) * h i) * h i) =
+        (b * (b - 1)) * ∑ i : ι, h i ^ 2 / P.probability i := by
+    calc
+      _ = ∑ i : ι, (b * (b - 1)) * (h i ^ 2 / P.probability i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        calc
+          (P.probability i) ^ a *
+              (b * ((b - 1) * (P.probability i) ^ (b - 2) * h i) * h i) =
+              (b * (b - 1)) *
+                ((P.probability i) ^ a * (P.probability i) ^ (b - 2)) * h i ^ 2 := by ring
+          _ = (b * (b - 1)) * (h i ^ 2 / P.probability i) := by
+            rw [hcoord2 i, div_eq_mul_inv]
+            ring
+      _ = (b * (b - 1)) * ∑ i : ι, h i ^ 2 / P.probability i := by
+        rw [← Finset.mul_sum]
+  have hsecond_value :
+      -(c * ∑ i : ι, (P.probability i) ^ a *
+        (b * ((b - 1) * (P.probability i) ^ (b - 2) * h i) * h i)) =
+        kmmFisherRaoPair P h h := by
+    rw [hsum_second]
+    calc
+      -(c * (b * (b - 1) * ∑ i : ι, h i ^ 2 / P.probability i)) =
+          (-(c * (b * (b - 1)))) * ∑ i : ι, h i ^ 2 / P.probability i := by ring
+      _ = (1 / 4) * ∑ i : ι, h i ^ 2 / P.probability i := by rw [hcoeff]
+      _ = kmmFisherRaoPair P h h := by
+        unfold kmmFisherRaoPair
+        unfold InfoGeometry.Canonical.FiniteFisherRaoSquareRoot.StrictProbability.fisherPair
+        simp only [div_eq_mul_inv]
+        ring
+  simpa [hsecond_value] using hsecond
+
+/-- At a base probability `P`, the first derivative of the affine-path
+`α`-divergence vanishes under the simplex tangent condition `∑ h = 0`. The
+second component differentiates the displayed first-variation expression at
+the base point and gives `kmmFisherRaoPair P h h`. This pointwise result does
+not assert that the expression is the derivative on a neighborhood of `t₀`. -/
+theorem kmmAlphaDiv_affinePath_firstVariation_fisherRao (α : ℝ) (P : StrictProbability ι)
+    (h : ι → ℝ) (t₀ : ℝ) (hden : 1 - α ^ 2 ≠ 0)
+    (htangent : ∑ i : ι, h i = 0) :
+    HasDerivAt (fun t => kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ t))
+      0 t₀ ∧
+    HasDerivAt (kmmAlphaDivAffineFirstVariation α P h t₀)
+      (kmmFisherRaoPair P h h) t₀ := by
+  let a : ℝ := (1 - α) / 2
+  let b : ℝ := (1 + α) / 2
+  let c : ℝ := 1 / (1 - α ^ 2)
+  have hab : a + b = 1 := by dsimp [a, b]; ring
+  have hpath (i : ι) :
+      HasDerivAt (fun t => kmmAlphaDivAffinePath P h t₀ t i) (h i) t₀ := by
+    dsimp [kmmAlphaDivAffinePath]
+    convert (((hasDerivAt_id t₀).sub_const t₀).mul_const (h i)).add_const
+      (P.probability i) using 1
+    · ext t
+      simp only [id_eq]
+      ring
+    · ring
+  have hpath_at (i : ι) : kmmAlphaDivAffinePath P h t₀ t₀ i = P.probability i := by
+    simp [kmmAlphaDivAffinePath]
+  have hpow (i : ι) :
+      HasDerivAt (fun t => (kmmAlphaDivAffinePath P h t₀ t i) ^ b)
+        (b * (P.probability i) ^ (b - 1) * h i) t₀ := by
+    have hpow := (hpath i).rpow_const (p := b) (Or.inl (by
+      rw [hpath_at]
+      exact (P.probability_pos i).ne'))
+    convert hpow using 1
+    · rw [hpath_at]
+      ring
+  have hterm (i : ι) :
+      HasDerivAt (fun t => (P.probability i) ^ a *
+          (kmmAlphaDivAffinePath P h t₀ t i) ^ b)
+        ((P.probability i) ^ a * (b * (P.probability i) ^ (b - 1) * h i)) t₀ := by
+    convert (hpow i).const_mul ((P.probability i) ^ a) using 1
+  have hsum_deriv := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)
+  have hD : HasDerivAt
+      (fun t => kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ t))
+      (-(c * ∑ i : ι, (P.probability i) ^ a *
+        (b * (P.probability i) ^ (b - 1) * h i))) t₀ := by
+    have houter := ((hasDerivAt_const t₀ 1).sub hsum_deriv).const_mul c
+    convert houter using 1 <;> simp [kmmAlphaDiv, a, b, c, Finset.mul_sum,
+      kmmAlphaDivAffinePath, mul_assoc]
+  have hcoord (i : ι) : (P.probability i) ^ a * (P.probability i) ^ (b - 1) = 1 := by
+    rw [← Real.rpow_add (P.probability_pos i), show a + (b - 1) = 0 by linarith,
+      Real.rpow_zero]
+  have hfirst_sum :
+      ∑ i : ι, (P.probability i) ^ a *
+        (b * (P.probability i) ^ (b - 1) * h i) = b * ∑ i : ι, h i := by
+    calc
+      _ = ∑ i : ι, b * h i := by
+        apply Finset.sum_congr rfl
+        intro i _
+        calc
+          (P.probability i) ^ a * (b * (P.probability i) ^ (b - 1) * h i) =
+              b * ((P.probability i) ^ a * (P.probability i) ^ (b - 1)) * h i := by ring
+          _ = b * h i := by rw [hcoord]; ring
+      _ = b * ∑ i : ι, h i := by rw [← Finset.mul_sum]
+  have hfirst :
+      -(c * ∑ i : ι, (P.probability i) ^ a *
+        (b * (P.probability i) ^ (b - 1) * h i)) = 0 := by
+    rw [hfirst_sum, htangent]
+    simp
+  exact ⟨by simpa [hfirst] using hD,
+    kmmAlphaDiv_affinePath_firstVariation_deriv_fisherRao α P h t₀ hden⟩
+
+/-- The actual second derivative of the finite KMM divergence along an affine
+positive path through `P` is the Fisher–Rao quadratic form, independent of `α`.
+The local positivity neighborhood is derived from strict positivity of `P`; the
+path has zero acceleration because it is affine. -/
+theorem kmmAlphaDiv_affinePath_secondDeriv_fisherRao (α : ℝ)
+    (P : StrictProbability ι) (h : ι → ℝ) (t₀ : ℝ)
+    (hden : 1 - α ^ 2 ≠ 0) :
+    HasDerivAt
+      (fun t => deriv
+        (fun s => kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ s)) t)
+      (kmmFisherRaoPair P h h) t₀ := by
+  let positiveTimes : Set ℝ :=
+    ⋂ i : ι, {t | 0 < kmmAlphaDivAffinePath P h t₀ t i}
+  have hcontinuous (i : ι) :
+      Continuous (fun t : ℝ => kmmAlphaDivAffinePath P h t₀ t i) := by
+    change Continuous (fun t : ℝ =>
+      P.probability i + (t - t₀) * h i)
+    exact continuous_const.add
+      ((continuous_id.sub continuous_const).mul_const (h i))
+  have hopen : IsOpen positiveTimes :=
+    isOpen_iInter_of_finite (fun i =>
+      isOpen_Ioi.preimage (hcontinuous i))
+  have hbase : t₀ ∈ positiveTimes := by
+    apply Set.mem_iInter.mpr
+    intro i
+    change 0 < kmmAlphaDivAffinePath P h t₀ t₀ i
+    simpa [kmmAlphaDivAffinePath] using P.probability_pos i
+  have hpositive :
+      Filter.Eventually (fun t => ∀ i, 0 < kmmAlphaDivAffinePath P h t₀ t i)
+        (𝓝 t₀) := by
+    filter_upwards [hopen.mem_nhds hbase] with t ht
+    exact Set.mem_iInter.mp ht
+  let divergence := fun t : ℝ =>
+    kmmAlphaDiv α P.probability (kmmAlphaDivAffinePath P h t₀ t)
+  have hderiv_eq :
+      Filter.Eventually (fun t => deriv divergence t =
+        kmmAlphaDivAffineFirstVariation α P h t₀ t) (𝓝 t₀) := by
+    filter_upwards [hpositive] with t ht
+    exact (kmmAlphaDiv_affinePath_hasDerivAt α P h t₀ t ht).deriv
+  have hvariation :=
+    kmmAlphaDiv_affinePath_firstVariation_deriv_fisherRao
+      α P h t₀ hden
+  exact hvariation.congr_of_eventuallyEq hderiv_eq
+
 /-- At `α = 0`, KMM `α`-divergence equals `(1/2) * hellingerDistSq`. -/
 theorem kmmAlphaDiv_zero_eq_half_hellingerDistSq {n : ℕ}
     (P Q : StrictProbability (Fin n)) :
@@ -722,17 +1185,17 @@ theorem kmmAlphaDiv_zero_eq_half_hellingerDistSq {n : ℕ}
   ring
 
 /-- **KMM Prop. 7.5 (`∇^{(-1)}`-Hessian of Relative/Shannon Entropy)**:
-    Along any positive curve `ρ : ℝ → ι → ℝ` with velocity `dρ s` (`∑ dρ s = 0`) and zero
+    Along any positive curve `ρ : ℝ → ι → ℝ` with velocity `dρ s` and zero
     mixture acceleration (`HasDerivAt (fun t => dρ t i) 0 t₀`), the first derivative of negative
     entropy `-S(ρ) = ∑ ρᵢ log ρᵢ` is `∑ dρᵢ (log ρᵢ + 1)` and its second derivative at `t₀`
     recovers the Fisher–Rao metric `P.fisherPair (dρ t₀) (dρ t₀) = 4 * kmmFisherRaoPair P (dρ t₀) (dρ t₀)`. -/
 theorem negEntropy_secondDeriv_eq_fisherRao_along_mixture_geodesic
     (ρ dρ : ℝ → ι → ℝ) (t₀ : ℝ)
     (hpos : ∀ s i, 0 < ρ s i)
-    (hsum : ∀ s, ∑ i : ι, ρ s i = 1)
+    (hsum : ∑ i : ι, ρ t₀ i = 1)
     (hderiv : ∀ s i, HasDerivAt (fun t => ρ t i) (dρ s i) s)
     (haccel : ∀ i, HasDerivAt (fun t => dρ t i) 0 t₀) :
-    let P₀ : StrictProbability ι := ⟨ρ t₀, hpos t₀, hsum t₀⟩
+    let P₀ : StrictProbability ι := ⟨ρ t₀, hpos t₀, hsum⟩
     (∀ s, HasDerivAt (fun t => ∑ i : ι, ρ t i * Real.log (ρ t i))
         (∑ i : ι, dρ s i * (Real.log (ρ s i) + 1)) s) ∧
       HasDerivAt (fun t => ∑ i : ι, dρ t i * (Real.log (ρ t i) + 1))
@@ -1472,8 +1935,10 @@ theorem buresWasserstein_vs_fisherRao_scaling
     rw [Algebra.mul_smul_comm, Algebra.smul_mul_assoc, Matrix.trace_smul, smul_eq_mul,
       Matrix.mul_one]
 
-/-- Concrete instantiation of `BuresWassersteinKMSCost.BuresWassersteinDatum` over
-    `Matrix n n ℝ` via Frobenius distance `√(tr((A - B)ᵀ (A - B)))`. -/
+/-- Ambient total-space Frobenius cost data on `Matrix n n ℝ`, using
+    `√(tr((A - B)ᵀ (A - B)))`. This instantiates the abstract cost interface;
+    it is not the quotient Bures–Wasserstein distance and proves no invariance
+    under the right-orthogonal fibers of `bwProj`. -/
 noncomputable def matrixFrobeniusBuresDatum (n : Type*) [Fintype n] [DecidableEq n] :
     InfoGeometry.Thermo.BuresWassersteinKMSCost.BuresWassersteinDatum
       (Matrix n n ℝ) ⟨Set.univ⟩ where
@@ -1491,6 +1956,26 @@ noncomputable def matrixFrobeniusBuresDatum (n : Type*) [Fintype n] [DecidableEq
     rw [sub_self, Matrix.transpose_zero, Matrix.zero_mul, Matrix.trace_zero, Real.sqrt_zero]
   squaredDist_self A := by
     rw [sub_self, Matrix.transpose_zero, Matrix.zero_mul, Matrix.trace_zero]
+
+/-- The ambient Frobenius cost above does not descend along `bwProj`: the
+identity and its right-orthogonal translate `-I₂` have the same image but
+strictly positive squared Frobenius separation. -/
+theorem matrixFrobeniusBuresDatum_not_bwProj_fiber_invariant :
+    let I₂ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Q₂ : Matrix (Fin 2) (Fin 2) ℝ := -1
+    let p : InfoGeometry.Thermo.BuresWassersteinKMSCost.PositiveState
+        (⟨Set.univ⟩ : InfoGeometry.Thermo.BuresWassersteinKMSCost.PositiveStateDomain
+          (Matrix (Fin 2) (Fin 2) ℝ)) := ⟨I₂, Set.mem_univ _⟩
+    let q : InfoGeometry.Thermo.BuresWassersteinKMSCost.PositiveState
+        (⟨Set.univ⟩ : InfoGeometry.Thermo.BuresWassersteinKMSCost.PositiveStateDomain
+          (Matrix (Fin 2) (Fin 2) ℝ)) := ⟨Q₂, Set.mem_univ _⟩
+    (matrixFrobeniusBuresDatum (Fin 2)).squaredDist p q = 8 ∧
+      bwProj (I₂ * Q₂) = bwProj I₂ := by
+  dsimp
+  constructor
+  · norm_num [matrixFrobeniusBuresDatum, Matrix.mul_apply,
+      Matrix.transpose_apply, Matrix.trace, Fin.sum_univ_two]
+  · simp [bwProj, Matrix.transpose_neg]
 
 end OttoBuresWassersteinBridge
 

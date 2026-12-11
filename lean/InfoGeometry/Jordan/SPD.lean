@@ -7,6 +7,7 @@ Authors: InfoGeometry Engine Contributors
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 /-!
 # Symmetric Positive Definite Matrices
@@ -23,6 +24,16 @@ structure SPD (n : ℕ) where
   mat : Matrix (Fin n) (Fin n) ℝ
   symm : Matrix.IsSymm mat
   pos : Matrix.PosDef mat
+
+@[ext]
+theorem SPD.ext {n : ℕ} {X Y : SPD n} (h : X.mat = Y.mat) : X = Y := by
+  cases X with
+  | mk X hXsymm hXpos =>
+    cases Y with
+    | mk Y hYsymm hYpos =>
+      change X = Y at h
+      cases h
+      rfl
 
 /-- The identity matrix is a canonical SPD covariance in every finite dimension. -/
 def SPD.identity (n : ℕ) : SPD n where

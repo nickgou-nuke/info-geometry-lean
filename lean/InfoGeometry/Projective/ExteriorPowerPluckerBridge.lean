@@ -11,6 +11,8 @@ import InfoGeometry.Canonical.DecomposableBivector
 import InfoGeometry.Canonical.KleinExteriorAlternating
 import InfoGeometry.Projective.KleinQuadricPlucker
 
+set_option autoImplicit false
+
 /-!
 # Exterior-power readout for the six Plücker coordinates
 
@@ -100,20 +102,12 @@ private theorem bivector4_exists_wedge_of_klein
           by_contra h
           exact hp03 (by simpa [toCoordinatePlucker] using h)
         by_cases hp12 : P.p12 ≠ 0
-        · let u : Vec4 := fun i => match i with
-            | I4.t => 0
-            | I4.x => 1
-            | I4.y => 0
-            | I4.z => -(P.p23 / P.p12)
-          let v : Vec4 := fun i => match i with
-            | I4.t => 0
-            | I4.x => 0
-            | I4.y => P.p12
-            | I4.z => P.p13
-          refine ⟨u, v, ?_⟩
-          apply Bivector4.ext <;>
-            simp [u, v, wedgeVec4, h01, h02, h03]
-          · simp only [div_mul_cancel₀ _ hp12]
+        ·
+          obtain ⟨u', v', huv'⟩ :=
+            _root_.InfoGeometry.Projective.KleinQuadricPlucker.kleinRel_exists_pluckerLine_of_p12_ne_zero
+              (toCoordinatePlucker P) hK hp12
+          refine ⟨fromCoordinateVec4 u', fromCoordinateVec4 v', ?_⟩
+          rw [wedgeVec4_fromCoordinate, huv', fromCoordinatePlucker_toCoordinate]
         · by_cases hp13 : P.p13 ≠ 0
           · let u : Vec4 := fun i => match i with
               | I4.t => 0
@@ -444,6 +438,41 @@ theorem pluckerCoords_eq_wedgeVec4 (u v : Vec4) :
 
 
 abbrev PluckerCoords := Fin 6 → ℝ
+
+/-- Read an exterior bivector in the repository's ordered Klein coordinates
+`(01, 02, 03, 12, 13, 23)`.  This factors through the existing exterior-to-
+`Bivector4` equivalence, so the coordinate convention has one owner. -/
+def exteriorToPlucker6 (X : ⋀[ℝ]^2 Vec4) : CoordinatePlucker6 :=
+  toCoordinatePlucker (exteriorBivectorLinearEquiv X)
+
+/-- The coordinate Klein quadratic has the rank-four Plücker polynomial,
+with the explicit `(01, 02, 03, 12, 13, 23)` coordinate order. -/
+theorem exteriorToPlucker6_kleinQ_eq_exteriorKleinForm (X : ⋀[ℝ]^2 Vec4) :
+    _root_.InfoGeometry.Projective.KleinQuadricPlucker.Plucker6.kleinQ
+        (exteriorToPlucker6 X) = exteriorKleinForm X := by
+  exact coordinateKleinQ_eq_kleinForm (exteriorBivectorLinearEquiv X)
+
+/-- Explicit Klein-polynomial formula after the exterior-power coordinate map.
+The alternating signs are fixed by the ordered basis pairs
+`01, 02, 03, 12, 13, 23`. -/
+theorem exteriorToPlucker6_paperLibKleinPolynomial (X : ⋀[ℝ]^2 Vec4) :
+    _root_.InfoGeometry.Projective.KleinQuadricPlucker.Plucker6.kleinQ
+        (exteriorToPlucker6 X) =
+      (exteriorBivectorLinearEquiv X).p01 * (exteriorBivectorLinearEquiv X).p23 -
+        (exteriorBivectorLinearEquiv X).p02 * (exteriorBivectorLinearEquiv X).p13 +
+        (exteriorBivectorLinearEquiv X).p03 * (exteriorBivectorLinearEquiv X).p12 := by
+  rfl
+
+/-- Transport of the field-level decomposability criterion through the local
+`Plucker6` coordinates.  The base ring is `ℝ`, hence a field; no claim over
+arbitrary rings is made. -/
+theorem exteriorToPlucker6_kleinQ_eq_zero_iff_decomposable
+    (X : ⋀[ℝ]^2 Vec4) :
+    _root_.InfoGeometry.Projective.KleinQuadricPlucker.Plucker6.kleinQ
+        (exteriorToPlucker6 X) = 0 ↔
+      ∃ u v : Vec4, X = exteriorPower.ιMulti ℝ 2 ![u, v] := by
+  rw [exteriorToPlucker6_kleinQ_eq_exteriorKleinForm]
+  exact exteriorKleinForm_eq_zero_iff_decomposable X
 
 theorem exteriorKleinForm_zero_iff_exists_ιMulti
     (X : ⋀[ℝ]^2 Vec4) :

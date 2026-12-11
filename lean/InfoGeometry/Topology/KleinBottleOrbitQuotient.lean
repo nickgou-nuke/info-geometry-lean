@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Topology.KleinBrillouinBase
 import Mathlib.Topology.Constructions
+set_option autoImplicit false
 
 /-! # The literal orbit quotient of the Brillouin torus by its glide -/
 
@@ -7,6 +13,14 @@ noncomputable section
 namespace KleinBottleOrbitQuotient
 
 open KleinBrillouinBase
+
+local instance positiveBrillouinPeriod : Fact (0 < 2 * Real.pi) :=
+  ⟨by positivity⟩
+
+/-- The Brillouin torus is compact because each reciprocal coordinate is an
+AddCircle with positive period. -/
+instance compactSpaceBrillouinTorus : CompactSpace BrillouinTorus := by
+  infer_instance
 
 /-- Orbit equivalence for the involution `torusGlide`. -/
 def glideSetoid : Setoid BrillouinTorus where
@@ -31,6 +45,10 @@ def glideSetoid : Setoid BrillouinTorus where
 quotient carrier; a separate classification theorem may identify it with a
 chosen library model of the Klein bottle. -/
 abbrev KleinBrillouinQuotient := Quotient glideSetoid
+
+/-- A quotient of the compact Brillouin torus is compact. -/
+instance compactSpaceKleinBrillouinQuotient : CompactSpace KleinBrillouinQuotient :=
+  Quotient.compactSpace
 
 def quotientMap : BrillouinTorus → KleinBrillouinQuotient :=
   @Quotient.mk' BrillouinTorus glideSetoid

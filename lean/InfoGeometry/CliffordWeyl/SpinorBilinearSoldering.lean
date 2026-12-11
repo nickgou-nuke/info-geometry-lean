@@ -9,6 +9,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.Basic.Complex.Basic
+set_option autoImplicit false
 
 namespace InfoGeometry.CliffordWeyl.SpinorBilinearSoldering
 
@@ -102,5 +103,41 @@ theorem fierz_coefficient_relation
   rfl
 
 end FiniteSpinors
+
+section FiniteDyadDecomposition
+
+variable {Scalar Index : Type*} [CommRing Scalar] [StarRing Scalar]
+  [Fintype Index]
+
+/-! ### Rank-one dyads span every finite operator matrix
+
+The spinor soldering is rank one by construction.  The following coordinate
+identity is the finite-dimensional completion of that construction: arbitrary
+matrices are finite sums of rank-one solderings.  It is independent of the
+chosen dimension and uses the identity metric, so it makes no claim that a
+general bilinear metric is nondegenerate. -/
+
+/-- Every finite matrix is the finite sum of its identity-metric solderings of
+coordinate spinors.  In particular, rank-one spinor solderings linearly span
+the entire finite endomorphism space at every finite dimension. -/
+theorem matrix_eq_sum_coordinate_solderings [DecidableEq Index] (A : Matrix Index Index Scalar) :
+    A = ∑ i : Index, ∑ j : Index,
+      A i j • solder (1 : Matrix Index Index Scalar)
+        (Pi.single i (1 : Scalar)) (Pi.single j (1 : Scalar)) := by
+  ext i j
+  simp [solder, diracRow, Matrix.vecMulVec, Matrix.sum_apply,
+    smul_eq_mul, Pi.single_apply]
+
+/-- Over a commutative ring with strong rank condition, each spinor
+soldering has matrix rank at most one.  Combined with the preceding
+reconstruction, this gives the finite-rank decomposition of arbitrary
+operators into rank-one soldering terms. -/
+theorem solder_rank_le_one [StrongRankCondition Scalar]
+    (metric : Matrix Index Index Scalar) (left right : Index → Scalar) :
+    (solder metric left right).rank ≤ 1 := by
+  unfold solder
+  exact Matrix.rank_vecMulVec_le left (diracRow metric right)
+
+end FiniteDyadDecomposition
 
 end InfoGeometry.CliffordWeyl.SpinorBilinearSoldering

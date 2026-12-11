@@ -69,6 +69,50 @@ structure KasteleynSigning where
     ((G.faceBoundary f).map sign).prod =
       (-1 : ℤ) ^ ((G.faceBoundary f).length / 2 + 1)
 
+/-- The edge factor induced by black and white vertex signs. -/
+def vertexGaugeFactor (gB : G.Black → ℤ) (gW : G.White → ℤ)
+    (e : G.Edge) : ℤ := gB (G.blackEndpoint e) * gW (G.whiteEndpoint e)
+
+/-- Change an edge signing by the product of its endpoint gauge signs. -/
+def vertexGaugeSign (S : KasteleynSigning G) (gB : G.Black → ℤ)
+    (gW : G.White → ℤ) (e : G.Edge) : ℤ :=
+  vertexGaugeFactor G gB gW e * S.sign e
+
+private theorem list_prod_map_mul (l : List G.Edge) (f g : G.Edge → ℤ) :
+    (l.map (fun e => f e * g e)).prod = (l.map f).prod * (l.map g).prod := by
+  induction l with
+  | nil => simp
+  | cons e es ih =>
+    simp only [List.map_cons, List.prod_cons]
+    rw [ih, mul_mul_mul_comm]
+
+/-- The face holonomy under a vertex-sign change is multiplied by the product
+of endpoint gauge factors around that supplied face boundary. -/
+theorem vertexGaugeSign_face_product (S : KasteleynSigning G)
+    (gB : G.Black → ℤ) (gW : G.White → ℤ) (f : G.Face) :
+    ((G.faceBoundary f).map (vertexGaugeSign G S gB gW)).prod =
+      ((G.faceBoundary f).map (vertexGaugeFactor G gB gW)).prod *
+        ((G.faceBoundary f).map S.sign).prod := by
+  exact list_prod_map_mul G (G.faceBoundary f) (vertexGaugeFactor G gB gW) S.sign
+
+/-- A balanced vertex gauge preserves the Kasteleyn face law. -/
+def KasteleynSigning.vertexGauge (S : KasteleynSigning G)
+    (gB : G.Black → ℤ) (gW : G.White → ℤ)
+    (hgB : ∀ b, gB b * gB b = 1) (hgW : ∀ w, gW w * gW w = 1)
+    (hbalanced : ∀ f,
+      ((G.faceBoundary f).map (vertexGaugeFactor G gB gW)).prod = 1) :
+    KasteleynSigning G where
+  sign := vertexGaugeSign G S gB gW
+  sign_sq e := by
+    unfold vertexGaugeSign vertexGaugeFactor
+    rw [mul_mul_mul_comm (gB (G.blackEndpoint e) * gW (G.whiteEndpoint e)) (S.sign e)
+        (gB (G.blackEndpoint e) * gW (G.whiteEndpoint e)) (S.sign e),
+      mul_mul_mul_comm (gB (G.blackEndpoint e)) (gW (G.whiteEndpoint e))
+        (gB (G.blackEndpoint e)) (gW (G.whiteEndpoint e)),
+      hgB, hgW, S.sign_sq, one_mul, one_mul]
+  face_product f := by
+    rw [vertexGaugeSign_face_product, hbalanced f, one_mul, S.face_product]
+
 /-- Combinatorial data for an orientation-reversing symmetry of a finite
 bipartite graph with supplied face boundaries.  The endpoint laws make this a
 graph automorphism, and `faceBoundary_reverse` says the chosen cyclic boundary
@@ -366,6 +410,34 @@ theorem edgeSumMatrix_eq_zero_of_no_edge {R : Type*} [Ring R]
     · exact hb hp.1
     · exact hw hp.2
   simp [hn]
+
+/-- Conjugating `edgeSumMatrix` by a balanced vertex gauge multiplies it on the left
+by the white diagonal sign matrix and on the right by the black diagonal sign matrix. -/
+theorem edgeSumMatrix_vertexGauge_eq_diagonal {R : Type*} [CommRing R]
+    (S : KasteleynSigning G) (gB : G.Black → ℤ) (gW : G.White → ℤ)
+    (hgB : ∀ b, gB b * gB b = 1) (hgW : ∀ w, gW w * gW w = 1)
+    (hbalanced : ∀ f,
+      ((G.faceBoundary f).map (vertexGaugeFactor G gB gW)).prod = 1)
+    (weight : G.Edge → R) :
+    edgeSumMatrix (S.vertexGauge G gB gW hgB hgW hbalanced) weight =
+      Matrix.diagonal (fun w : G.White => (gW w : R)) *
+        edgeSumMatrix S weight *
+          Matrix.diagonal (fun b : G.Black => (gB b : R)) := by
+  classical
+  ext w b
+  rw [Matrix.mul_apply]
+  simp only [Matrix.diagonal_apply, ite_mul, zero_mul, mul_ite, mul_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Matrix.mul_apply]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, edgeSumMatrix_apply,
+    Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  split_ifs with h
+  · rcases h with ⟨hb, hw⟩
+    simp only [KasteleynSigning.vertexGauge, vertexGaugeSign, vertexGaugeFactor,
+      hb, hw, Int.cast_mul]
+    rw [mul_assoc (gB b : R), mul_assoc (gB b : R), mul_comm (gB b : R),
+      ← mul_assoc (gW w : R)]
+  · simp
 
 /-- The edge-sum matrix can be used directly as the coupling matrix of the
 repository's bipartite block Dirac operator. -/

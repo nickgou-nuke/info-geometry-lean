@@ -10,6 +10,8 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Set.Basic
 import Mathlib.Tactic
 
+set_option autoImplicit false
+
 /-!
 # Associative Peirce four-block decomposition
 
@@ -37,6 +39,14 @@ section AssociativePeirce
 
 variable {A : Type*} [Ring A]
 
+/-- A ring in which addition is idempotent on every element is the zero ring.
+This is the precise additive obstruction relevant to comparing ring-based
+complementary idempotents with characteristic-one idempotent semirings. -/
+theorem eq_zero_of_add_idempotent (a : A) (hadd : ∀ x : A, x + x = x) :
+    a = 0 := by
+  have h : a + a = a + 0 := by rw [hadd a, add_zero]
+  exact add_left_cancel h
+
 /-- The complementary idempotent candidate `1 - f`. -/
 def complementIdempotent (f : A) : A :=
   1 - f
@@ -58,6 +68,12 @@ theorem complementIdempotent_sq
     complementIdempotent f * complementIdempotent f =
       complementIdempotent f := by
   simp [complementIdempotent, mul_sub, sub_mul, hf]
+
+/-- The complement of a self-adjoint element is self-adjoint. -/
+theorem complementIdempotent_star [StarRing A]
+    (f : A) (hf : star f = f) :
+    star (complementIdempotent f) = complementIdempotent f := by
+  simp [complementIdempotent, hf]
 
 /-- An idempotent is left-orthogonal to its complement. -/
 @[simp]
@@ -211,6 +227,26 @@ theorem idempotencyDefect_peirce_components
     simp only [idempotent_mul_nested f hf]
     abel_nf
     simp
+
+/-- The failure of the `11` compression to preserve squaring is exactly the
+ordered round trip through the complementary Peirce sectors. In the notation
+`P = f` and `Q = 1 - f`, this is `P * x * Q * x * P`.
+
+No non-vanishing is asserted: that requires additional hypotheses on `x`. -/
+theorem compressed_square_defect_eq_offDiagonalRoundTrip
+    (f x : A) (hf : f * f = f) :
+    component11 f (x * x) - component11 f x * component11 f x =
+      component10 f x * component01 f x := by
+  have h := (idempotencyDefect_peirce_components f x hf).1
+  have hlin : component11 f (x * x - x) =
+      component11 f (x * x) - component11 f x := by
+    simp [component11, mul_sub, sub_mul]
+  rw [hlin] at h
+  calc
+    component11 f (x * x) - component11 f x * component11 f x =
+        (component11 f (x * x) - component11 f x) -
+          (component11 f x * component11 f x - component11 f x) := by abel
+    _ = component10 f x * component01 f x := by rw [h]; abel
 
 /-- An element is idempotent exactly when each of its four Peirce defect
 components vanishes. The diagonal conditions include the two ordered

@@ -81,9 +81,9 @@ coordinate. This component is discarded by the model projection. -/
 theorem fullHamiltonian_level_two (Eqp omega V C D : ℝ) :
     (fullHamiltonian Eqp omega V (modelEmbed ![C, D]) 2 2).a = V * D := by
   simp [fullHamiltonian, quasiparticleNumber, representation, occupationLift,
-    fermionAction, phononNumber, phononCreation, phononAnnihilation,
-    modelEmbed, quasiparticleKet, scalarCoefficient, Module.End.mul_apply,
-    InfoGeometry.Algebra.ZornVectorMatrix.add,
+    fermionAction, NuclearFiveGradeSolovievCommonCompression.phononNumber,
+    phononCreation, phononAnnihilation, modelEmbed, quasiparticleKet,
+    scalarCoefficient, InfoGeometry.Algebra.ZornVectorMatrix.add,
     InfoGeometry.Algebra.ZornVectorMatrix.smul,
     InfoGeometry.Algebra.ZornVectorMatrix.zero]
   right

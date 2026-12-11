@@ -37,3 +37,4 @@ import InfoGeometry.Routing.ShapeSinkhornBipartite
 import InfoGeometry.Routing.FunctionalRouteCertificate
 import InfoGeometry.Routing.FunctionalRouteObstructions
 import InfoGeometry.Routing.SinkhornPipelineCompatibility
+import InfoGeometry.Routing.PlanarRotationInvariants

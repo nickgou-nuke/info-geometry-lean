@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.complex_bending_parameter_exists
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.conjugator_mul_inverse
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.inverse_mul_conjugator
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.bentMeridianD_entries
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.meridianB_det
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.meridianD_det
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.conjugator_det
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.bentMeridianD_det
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.meridianB_trace
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.bentMeridianD_trace
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.meridian_product_trace
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.meridianB_ne_bentMeridianD
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.bentMeridianD_entry_not_constant
+#print axioms InfoGeometry.Topology.Candidates.SmoothUnknottingConjugationFamily.bent_pair_satisfies_figureEight_relation

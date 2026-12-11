@@ -1,0 +1,28 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Combinatorics.LeechConstructionBIndex
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.basisMatrixUnits_noncommute
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.card_resid4Subgroup
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.index_mod4Carrier
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.relIndex_numerator_mod4Carrier
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.numeratorAddSubgroup_index
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionA_index
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionB_relIndex_constructionA
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.nonempty_basis_numerator
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.det_gram_numerator
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.det_gram_scaled_realization
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionB_scaled_unimodular
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionB_subset_euclideanDual
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.integer_coordinates_of_det_one
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.dual_has_integral_gram_system
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.dual_vector_integer_coordinates
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionB_euclideanDual_subset
+#print axioms InfoGeometry.Combinatorics.LeechConstructionBIndex.constructionB_euclidean_selfDual
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionBLeechAddSubgroup

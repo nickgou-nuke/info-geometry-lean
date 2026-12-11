@@ -10,6 +10,7 @@ import Mathlib.Algebra.Lie.Classical
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+set_option autoImplicit false
 
 /-!
 # Faithful `SL(3, ℝ) ↪ SDiff`, `sl(3, ℝ)` Souriau Coadjoint Bridge, & Finite-Mode / Stratum Closures
@@ -40,7 +41,7 @@ counterparts inside existing scope boundaries:
    and 1-parameter isotopy `constantDensityMoserIsotopy a b : Multiplicative ℝ →* diffScaleSubgroup volume`.
 
 All proofs are constructive (`zero classical`, `zero Classical.choose`) modulo underlying Mathlib
-real-analysis/measure libraries, with zero `sorry`, `admit`, `native_decide`, or custom axioms.
+real-analysis/measure libraries, with zero `sorry`, `admit`, `decide`, or custom axioms.
 All infinite-dimensional PDE / Fréchet-manifold / general Moser / general Hodge claims remain
 explicitly bounded outside scope.
 -/
@@ -552,6 +553,22 @@ def sl3TraceMomentum (M : Matrix (Fin 3) (Fin 3) ℝ) :
 @[simp] theorem sl3TraceMomentum_apply
     (M : Matrix (Fin 3) (Fin 3) ℝ) (A : LieAlgebra.SpecialLinear.sl (Fin 3) ℝ) :
     sl3TraceMomentum M A = Matrix.trace (M * A.1) := rfl
+
+/-- The trace-pairing representative of a functional on `sl(3, ℝ)` is
+unchanged by adding a scalar matrix. Thus matrices parametrize these dual
+momenta only modulo the scalar center; the representative is not itself a
+canonical element of the dual. -/
+theorem sl3TraceMomentum_add_scalar_matrix
+    (M : Matrix (Fin 3) (Fin 3) ℝ) (c : ℝ) :
+    sl3TraceMomentum (M + c • (1 : Matrix (Fin 3) (Fin 3) ℝ)) =
+      sl3TraceMomentum M := by
+  ext A
+  change Matrix.trace ((M + c • (1 : Matrix (Fin 3) (Fin 3) ℝ)) * A.1) =
+    Matrix.trace (M * A.1)
+  have htrace : Matrix.trace A.1 = 0 := LinearMap.mem_ker.mp A.2
+  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul,
+    Matrix.trace_add, Matrix.trace_smul, htrace]
+  simp
 
 /-- **Euler–Arnold / Lax Coadjoint Identity on `sl(3, ℝ)`**:
 `coadjointAction A (sl3TraceMomentum M) B = trace ((A M - M A) B)`. -/

@@ -31,7 +31,6 @@ import InfoGeometry.Clifford.DiracPauliGamma
 import InfoGeometry.Clifford.RealMod8Classification
 import InfoGeometry.Clifford.CartanInstance
 import InfoGeometry.Clifford.KoszulFoundation
-import InfoGeometry.Clifford.OpSignatureBridge
 import InfoGeometry.Clifford.ClNN
 import InfoGeometry.Clifford.ClNNSuperGrassmannianBridge
 import InfoGeometry.Clifford.ClNNBilinear
@@ -171,6 +170,11 @@ import InfoGeometry.Clifford.Cl55TKKGradeReversalDirectSum
 import InfoGeometry.Clifford.Cl55ContactTKKVacuumIdeal
 import InfoGeometry.Clifford.Cl55ContactTKKKreinBridge
 import InfoGeometry.Clifford.Cl55RightIdealSupertrace
+import InfoGeometry.Clifford.CliffordReadoutBilinear
+import InfoGeometry.Clifford.RealConformalChirality
+import InfoGeometry.Clifford.RealConformalGeometry
+import InfoGeometry.Clifford.RealConformalIncidence
+import InfoGeometry.Clifford.RealConformalWitt
 
 namespace InfoGeometry
 

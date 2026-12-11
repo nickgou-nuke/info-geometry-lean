@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.bohrQuadrupole1
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.bohrQuadrupole2
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.bohrQuadrupole3
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.bohr_quadrupole_traceless_at_maximal_triaxiality
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.OrthogonalTriad
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.lieComm
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.triaxial_magnetic_tunneling_generates_plucker_blade
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.nuclearChiralVolume
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.nuclear_chiral_volume_alternating
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.nuclear_chiral_volume_timeReversal_odd
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.nuclear_chiral_volume_spatialParity_invariant
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.triaxialCrossRatio
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.raysAsymmetryParam
+#print axioms InfoGeometry.Canonical.TriaxialChiralNuclearMultipoleBridge.triaxial_2_5_8_and_s3_orbit_collapse

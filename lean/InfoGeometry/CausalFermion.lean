@@ -1,0 +1,52 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.CausalFermion.FiniteOperatorKernel
+import InfoGeometry.CausalFermion.FiniteOperatorClass
+import InfoGeometry.CausalFermion.FiniteSpectralAction
+import InfoGeometry.CausalFermion.FiniteAlgebraicSpectrum
+import InfoGeometry.CausalFermion.FiniteAlgebraicSpectrumCompactness
+import InfoGeometry.CausalFermion.FiniteOperatorPairAction
+import InfoGeometry.CausalFermion.FiniteCFSMeasureAction
+import InfoGeometry.CausalFermion.FiniteTraceConstrainedMeasureMinimizer
+import InfoGeometry.CausalFermion.FiniteSupportPairMomentCoercivity
+import InfoGeometry.CausalFermion.FiniteMeasurePairMomentCoercivity
+import InfoGeometry.CausalFermion.FiniteMeasurePairMomentIntegrability
+import InfoGeometry.CausalFermion.FiniteMeasureTightness
+import InfoGeometry.CausalFermion.FiniteTraceMomentCoercivity
+import InfoGeometry.CausalFermion.FiniteFullSubtypeTraceMinimizer
+import InfoGeometry.CausalFermion.FiniteAdmissibleOperatorClosedness
+import InfoGeometry.CausalFermion.FiniteCompactMeasureMinimizer
+import InfoGeometry.CausalFermion.FiniteCompactConstrainedMeasureMinimizer
+import InfoGeometry.CausalFermion.FiniteOperatorNoncompactness
+import InfoGeometry.CausalFermion.FiniteCompactMeasureKKT
+import InfoGeometry.CausalFermion.FiniteFullSubtypeMeasureKKT
+import InfoGeometry.CausalFermion.FiniteTraceMomentPointMix
+import InfoGeometry.CausalFermion.FiniteComplexKernel
+import InfoGeometry.CausalFermion.FiniteDiscreteAction
+import InfoGeometry.CausalFermion.FiniteActionMeasure
+import InfoGeometry.CausalFermion.FiniteActionVariation
+import InfoGeometry.CausalFermion.FiniteHermitianFactorization
+import InfoGeometry.CausalFermion.FiniteSpinSpace
+import InfoGeometry.CausalFermion.FiniteSpinSpectrum
+import InfoGeometry.CausalFermion.FiniteSpinSpectrumBridge
+import InfoGeometry.CausalFermion.FiniteKappaActionBridge
+import InfoGeometry.CausalFermion.FiniteAdmissibleAction
+import InfoGeometry.CausalFermion.FiniteAdmissibleMeasure
+import InfoGeometry.CausalFermion.FiniteMeasureSpacetime
+import InfoGeometry.CausalFermion.FiniteKappaZeroBridge
+import InfoGeometry.CausalFermion.FiniteSpectralSeparation
+
+set_option autoImplicit false
+
+/-!
+# Finite causal-fermion formalization
+
+This import exposes checked finite operator, bounded-inertia, and
+matrix-characteristic-polynomial spectral fragments. It does not assert that
+these finite-dimensional fragments construct the full causal fermion system
+or derive its Hilbert-space operator product, measure-theoretic variational
+principle, or physical continuum limits.
+-/

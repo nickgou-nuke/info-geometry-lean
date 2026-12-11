@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import DAG.SelfLoopIncidenceRegression
 import DAG.GraphHodge
 import Mathlib.Tactic
+set_option autoImplicit false
 
 /-! The array representation loses the vertex dimension when the edge array is empty;
 the dimension-indexed matrix formulation retains it. -/
@@ -24,11 +25,30 @@ def isolatedVertices : TwoComplex Nat :=
     faces := #[]
     digons := #[] }
 
+/-- With no edges, the array incidence constructor has zero rows. -/
+theorem boundary1_isolatedVertices_empty :
+    DAG.boundary1 isolatedVertices = #[] := by
+  simp [DAG.boundary1, isolatedVertices, oneLoop]
+
+/-- Transposing the empty row array returns an empty array. -/
+theorem matTranspose_empty :
+    DAG.matTranspose (#[] : Array (Array Rat)) = #[] := by
+  simp [DAG.matTranspose]
+
+/-- The array matrix product returns empty when its left factor has no rows. -/
+theorem matMul_empty_left (m : Array (Array Rat)) :
+    DAG.matMul (#[] : Array (Array Rat)) m = #[] := by
+  simp [DAG.matMul]
+
 /-- The generic array transpose cannot infer three columns from zero edge rows,
 so the array Laplacian has shape `0 × 0` rather than `3 × 3`. -/
 theorem array_laplacian0_loses_vertex_shape :
     DAG.laplacian0 isolatedVertices = #[] := by
-  native_decide
+  unfold DAG.laplacian0
+  rw [boundary1_isolatedVertices_empty]
+  dsimp only
+  rw [matTranspose_empty]
+  exact matMul_empty_left _
 
 /-- The typed incidence Laplacian retains its actual vertex carrier and is the
 zero endomorphism on the three isolated vertices. -/

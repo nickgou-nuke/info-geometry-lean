@@ -1,7 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.Algebra.Module.Equiv.Basic
 import Mathlib.Tactic
+
+set_option autoImplicit false
 
 /-!
 # Split-Octonions via Zorn Vector-Matrix Algebra
@@ -314,6 +322,22 @@ theorem zornDet_ofBasis8 (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) :
   show (x0 + x7) * (x0 - x7) -
        ((x1 + x4) * (-x1 + x4) + (x2 + x5) * (-x2 + x5) + (x3 + x6) * (-x3 + x6)) =
        x0 ^ 2 + x1 ^ 2 + x2 ^ 2 + x3 ^ 2 - x4 ^ 2 - x5 ^ 2 - x6 ^ 2 - x7 ^ 2
+  ring
+
+/-- Restriction of the split Zorn determinant to the four-coordinate slice
+`a = d = t` and `u = v = (x,y,z)`.  This is the `(1,3)` quadratic form,
+expressed using the existing `ofBasis8` coordinates. -/
+theorem zornDet_ofBasis8_even_slice (t x y z : ℝ) :
+    zornDet (ofBasis8 t 0 0 0 x y z 0) = t ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
+  rw [zornDet_ofBasis8]
+  ring
+
+/-- Restriction of the split Zorn determinant to the four-coordinate slice
+`a = -d = t` and `u = -v = (x,y,z)`.  Its quadratic form has the opposite
+`(3,1)` sign convention. -/
+theorem zornDet_ofBasis8_odd_slice (t x y z : ℝ) :
+    zornDet (ofBasis8 0 x y z 0 0 0 t) = -t ^ 2 + x ^ 2 + y ^ 2 + z ^ 2 := by
+  rw [zornDet_ofBasis8]
   ring
 
 def idempotentE1 : SplitOctonion := ⟨1, Vector3.zero, Vector3.zero, 0⟩

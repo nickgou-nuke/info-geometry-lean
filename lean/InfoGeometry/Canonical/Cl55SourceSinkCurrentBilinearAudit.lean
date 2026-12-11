@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear
+set_option autoImplicit false
+
+/-!
+# Axiomatic Audit of Cl55SourceSinkCurrentBilinear
+
+This audit checks the foundational axioms of Cl55SourceSinkCurrentBilinear.
+Expected axioms: [propext, Classical.choice, Quot.sound].
+-/
+
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSector
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sinkSector
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.spinorialBilinear
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.particleCurrent
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSinkCurrent
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.spinorialBilinear_mem_grade_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.particleCurrent_mem_grade_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSector_mem_grade_two
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sinkSector_mem_grade_neg_two
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSinkCurrent_mem_grade_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.particleCurrent_commutator_sourceSector_mem_grade_two
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.particleCurrent_commutator_sinkSector_mem_grade_neg_two
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.spinorialBilinear_commutator_preserves_grade
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSector_ne_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sinkSector_ne_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSector_four_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sinkSector_four_zero
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.spinorialBilinear_decomposition
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.particleCurrent_decomposition
+#print axioms InfoGeometry.Canonical.Cl55SourceSinkCurrentBilinear.sourceSinkCurrent_bilinear_pairing

@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 
 import InfoGeometry.MaxEnt.Finite
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import Mathlib.Algebra.Field.GeomSum
 
 open scoped BigOperators
 
@@ -267,7 +268,7 @@ noncomputable def complexThermalCorrelation
 
 /-- The finite diagonal Gibbs correlation is holomorphic on every open strip. -/
 theorem complexThermalCorrelation_differentiableOn_openStrip
-    (H : Hamiltonian n) (β : ℝ) (_hβ : 0 < β)
+    (H : Hamiltonian n) (β : ℝ)
     (A B : DiagonalObservable n) :
     DifferentiableOn ℂ (H.complexThermalCorrelation β A B)
       {z : ℂ | 0 < z.im ∧ z.im < β} := by
@@ -278,7 +279,7 @@ theorem complexThermalCorrelation_differentiableOn_openStrip
 /-- Lower KMS boundary equation for the finite diagonal Gibbs correlation and
 the identity modular shift. -/
 theorem complexThermalCorrelation_lower_boundary
-    (H : Hamiltonian n) (β t : ℝ) (_hβ : 0 < β)
+    (H : Hamiltonian n) (β t : ℝ)
     (A B : DiagonalObservable n) :
     H.complexThermalCorrelation β A B (t : ℂ) =
       (H.thermalState β (A * H.modularShift t B) : ℂ) := by
@@ -287,7 +288,7 @@ theorem complexThermalCorrelation_lower_boundary
 /-- Upper KMS boundary equation for the finite diagonal Gibbs correlation.
 The reversed product agrees because diagonal observables commute. -/
 theorem complexThermalCorrelation_upper_boundary
-    (H : Hamiltonian n) (β t : ℝ) (_hβ : 0 < β)
+    (H : Hamiltonian n) (β t : ℝ)
     (A B : DiagonalObservable n) :
     H.complexThermalCorrelation β A B ((t : ℂ) + (β : ℂ) * Complex.I) =
       (H.thermalState β (H.modularShift t B * A) : ℂ) := by
@@ -296,6 +297,114 @@ theorem complexThermalCorrelation_upper_boundary
     congrArg (fun x : ℝ => (x : ℂ)) hcomm
 
 end Hamiltonian
+
+/-! ### Finite-cutoff oscillator Gibbs model -/
+
+/-- A finite occupation-number cutoff of a single harmonic oscillator. Its
+levels are `0, ω, ..., cutoff * ω`; its Gibbs matrix is provided by the
+existing finite diagonal Hamiltonian carrier. -/
+noncomputable def finiteOscillatorHamiltonian (cutoff : ℕ) (omega : ℝ) :
+    Hamiltonian (cutoff + 1) where
+  energy i := (i.val : ℝ) * omega
+
+/-- The occupation-number observable on the same finite cutoff carrier. -/
+noncomputable def finiteOscillatorNumberObservable (cutoff : ℕ) :
+    DiagonalObservable (cutoff + 1) :=
+  ⟨fun i => (i.val : ℝ)⟩
+
+/-- In the finite oscillator Gibbs state, internal energy is frequency times
+the expected occupation number. -/
+theorem finiteOscillator_internalEnergy_eq_frequency_mul_numberExpectation
+    (cutoff : ℕ) (beta omega : ℝ) :
+    (finiteOscillatorHamiltonian cutoff omega).internalEnergy beta =
+      omega * (finiteOscillatorHamiltonian cutoff omega).thermalState beta
+        (finiteOscillatorNumberObservable cutoff) := by
+  change
+    (∑ i : Fin (cutoff + 1),
+      (finiteOscillatorHamiltonian cutoff omega).gibbsWeight beta i *
+        ((i.val : ℝ) * omega)) =
+      omega * ∑ i : Fin (cutoff + 1),
+        (finiteOscillatorHamiltonian cutoff omega).gibbsWeight beta i *
+          (i.val : ℝ)
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+/-- The finite-cutoff oscillator partition function is a geometric sum of
+Boltzmann ratios. -/
+theorem finiteOscillator_partition_eq_geometric
+    (cutoff : ℕ) (beta omega : ℝ) (hβω : 0 < beta * omega) :
+    (finiteOscillatorHamiltonian cutoff omega).partition beta =
+      (1 - Real.exp (-(beta * omega)) ^ (cutoff + 1)) /
+        (1 - Real.exp (-(beta * omega))) := by
+  let q := Real.exp (-(beta * omega))
+  have hq_lt : q < 1 := by
+    dsimp [q]
+    rw [Real.exp_lt_one_iff]
+    linarith
+  have hq_ne : q ≠ 1 := ne_of_lt hq_lt
+  have hsum :
+      (∑ i : Fin (cutoff + 1), Real.exp (-beta *
+        (finiteOscillatorHamiltonian cutoff omega).energy i)) =
+        ∑ i ∈ Finset.range (cutoff + 1), q ^ i := by
+    calc
+      (∑ i : Fin (cutoff + 1), Real.exp (-beta *
+          (finiteOscillatorHamiltonian cutoff omega).energy i)) =
+          ∑ i : Fin (cutoff + 1), q ^ i.val := by
+            apply Finset.sum_congr rfl
+            intro i _
+            change Real.exp (-beta * ((i.val : ℝ) * omega)) = q ^ i.val
+            rw [show -beta * ((i.val : ℝ) * omega) = (i.val : ℝ) * (-(beta * omega)) by ring,
+              ← Real.exp_nat_mul]
+      _ = ∑ i ∈ Finset.range (cutoff + 1), q ^ i :=
+        Fin.sum_univ_eq_sum_range (fun i : ℕ => q ^ i) (cutoff + 1)
+  rw [Hamiltonian.partition]
+  change (∑ i : Fin (cutoff + 1), Real.exp (-beta *
+    (finiteOscillatorHamiltonian cutoff omega).energy i)) =
+      (1 - q ^ (cutoff + 1)) / (1 - q)
+  rw [hsum, geom_sum_eq hq_ne (cutoff + 1)]
+  have hq1 : 1 - q ≠ 0 := sub_ne_zero.mpr (Ne.symm hq_ne)
+  field_simp [hq1]
+  ring
+
+/-- Each level of the finite-cutoff oscillator has the normalized geometric
+Gibbs weight. -/
+theorem finiteOscillator_gibbsWeight_eq_geometric
+    (cutoff : ℕ) (beta omega : ℝ) (hβω : 0 < beta * omega)
+    (i : Fin (cutoff + 1)) :
+    (finiteOscillatorHamiltonian cutoff omega).gibbsWeight beta i =
+      (Real.exp (-(beta * omega)) ^ i.val) /
+        ((1 - Real.exp (-(beta * omega)) ^ (cutoff + 1)) /
+          (1 - Real.exp (-(beta * omega)))) := by
+  let q := Real.exp (-(beta * omega))
+  have hexp :
+      Real.exp (-beta * (finiteOscillatorHamiltonian cutoff omega).energy i) =
+        q ^ i.val := by
+    change Real.exp (-beta * ((i.val : ℝ) * omega)) = q ^ i.val
+    rw [show -beta * ((i.val : ℝ) * omega) =
+      (i.val : ℝ) * (-(beta * omega)) by ring, ← Real.exp_nat_mul]
+  rw [Hamiltonian.gibbsWeight, InfoGeometry.MaxEnt.gibbs, hexp]
+  have hZ :
+      InfoGeometry.MaxEnt.partition
+          (finiteOscillatorHamiltonian cutoff omega).energy beta =
+        (1 - q ^ (cutoff + 1)) / (1 - q) := by
+    simpa [Hamiltonian.partition, q] using
+      finiteOscillator_partition_eq_geometric cutoff beta omega hβω
+  rw [hZ]
+
+/-- The diagonal matrix entry of the finite oscillator Gibbs state is its
+truncated geometric level weight. -/
+@[simp] theorem finiteOscillator_densityMatrix_apply_diag
+    (cutoff : ℕ) (beta omega : ℝ) (hβω : 0 < beta * omega)
+    (i : Fin (cutoff + 1)) :
+    (finiteOscillatorHamiltonian cutoff omega).densityMatrix beta i i =
+      (Real.exp (-(beta * omega)) ^ i.val) /
+        ((1 - Real.exp (-(beta * omega)) ^ (cutoff + 1)) /
+          (1 - Real.exp (-(beta * omega)))) := by
+  rw [Hamiltonian.densityMatrix_apply_diag,
+    finiteOscillator_gibbsWeight_eq_geometric cutoff beta omega hβω i]
+
 end FiniteThermal
 
 end InfoGeometry.Thermal

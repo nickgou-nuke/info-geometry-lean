@@ -156,6 +156,21 @@ theorem feshbach_wave_gram_correction_in_model_corner (P H R : A)
   · exact gram_correction_left_corner P ω hPstar hright
   · exact gram_correction_right_corner P ω hright
 
+/-- In a star ring, the Feshbach wave operator `P + R H P` is idempotent
+when `P` is idempotent and `R` is supported in the complementary left
+corner. The support gives the left anchor; the final `P` gives the right
+anchor for the graph correction. -/
+theorem feshbach_waveOperator_idempotent (P H R : A)
+    (hP : P * P = P) (hRleft : (1 - P) * R = R) :
+    waveOperator P H R * waveOperator P H R = waveOperator P H R := by
+  have hωleft : (1 - P) * (R * H * P) = R * H * P := by
+    calc
+      (1 - P) * (R * H * P) = ((1 - P) * R) * H * P := by noncomm_ring
+      _ = R * H * P := by rw [hRleft]
+  have hωright : (R * H * P) * P = R * H * P := by
+    simp only [mul_assoc, hP]
+  exact graph_idempotent_two_sided P (R * H * P) hP hωleft hωright
+
 end StarRing
 
 end InfoGeometry.Physics.NuclearFeshbachStarRing

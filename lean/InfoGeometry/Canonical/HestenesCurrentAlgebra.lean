@@ -7,6 +7,7 @@ import InfoGeometry.Canonical.HestenesHermitianMatrixBridge
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Positivity
+set_option autoImplicit false
 
 /-!
 # Reversion norms and current sandwiches in the native real spacetime algebra
@@ -228,6 +229,54 @@ def sandwich (ψ : ClPlus14) (v : Cl14) : Cl14 :=
 def diracCurrent (ψ : ClPlus14) : Cl14 := sandwich ψ (gamma 0)
 
 def axialCurrent (ψ : ClPlus14) : Cl14 := sandwich ψ (gamma 3)
+
+/-- Differentiating the native Hestenes Dirac current separates the two
+compatibility defects: failure to preserve `gamma 0`, and failure to commute
+with Clifford reversion. The connection term uses the same bivector action on
+the spinor and current; `reverse Ω = -Ω` is the condition that makes these
+connection terms combine into the displayed covariant derivatives. -/
+theorem diracCurrent_covariant_leibniz
+    (D : Cl14 →ₗ[ℝ] Cl14) (Ω : Cl14)
+    (hDmul : ∀ a b : Cl14, D (a * b) = D a * b + a * D b)
+    (hΩ : CliffordAlgebra.reverse Ω = -Ω) (ψ : ClPlus14) :
+    let spinDerivative := D (ψ : Cl14) + Ω * (ψ : Cl14)
+    D (diracCurrent ψ) + (Ω * diracCurrent ψ - diracCurrent ψ * Ω) =
+      spinDerivative * gamma 0 * CliffordAlgebra.reverse (ψ : Cl14) +
+        (ψ : Cl14) * gamma 0 * CliffordAlgebra.reverse spinDerivative +
+        (ψ : Cl14) * D (gamma 0) * CliffordAlgebra.reverse (ψ : Cl14) +
+        (ψ : Cl14) * gamma 0 *
+          (D (CliffordAlgebra.reverse (ψ : Cl14)) -
+            CliffordAlgebra.reverse (D (ψ : Cl14))) := by
+  dsimp only
+  have hDψγ := hDmul (ψ : Cl14) (gamma 0)
+  have hDcurrent := hDmul ((ψ : Cl14) * gamma 0)
+    (CliffordAlgebra.reverse (ψ : Cl14))
+  have hreverseDerivative :
+      CliffordAlgebra.reverse (D (ψ : Cl14) + Ω * (ψ : Cl14)) =
+        CliffordAlgebra.reverse (D (ψ : Cl14)) -
+          CliffordAlgebra.reverse (ψ : Cl14) * Ω := by
+    rw [map_add, CliffordAlgebra.reverse.map_mul, hΩ, mul_neg, sub_eq_add_neg]
+  change D (((ψ : Cl14) * gamma 0) * CliffordAlgebra.reverse (ψ : Cl14)) +
+      (Ω * ((ψ : Cl14) * gamma 0 * CliffordAlgebra.reverse (ψ : Cl14)) -
+        ((ψ : Cl14) * gamma 0 * CliffordAlgebra.reverse (ψ : Cl14)) * Ω) = _
+  rw [hDcurrent, hDψγ, hreverseDerivative]
+  noncomm_ring
+
+/-- A parallel native spinor has a parallel Dirac current when the connection
+preserves `gamma 0` and differentiation commutes with Clifford reversion. -/
+theorem diracCurrent_parallel_of_spinor_parallel
+    (D : Cl14 →ₗ[ℝ] Cl14) (Ω : Cl14)
+    (hDmul : ∀ a b : Cl14, D (a * b) = D a * b + a * D b)
+    (hΩ : CliffordAlgebra.reverse Ω = -Ω) (ψ : ClPlus14)
+    (hγ : D (gamma 0) = 0)
+    (hDreverse : D (CliffordAlgebra.reverse (ψ : Cl14)) =
+      CliffordAlgebra.reverse (D (ψ : Cl14)))
+    (hparallel : D (ψ : Cl14) + Ω * (ψ : Cl14) = 0) :
+    D (diracCurrent ψ) + (Ω * diracCurrent ψ - diracCurrent ψ * Ω) = 0 := by
+  have h := diracCurrent_covariant_leibniz D Ω hDmul hΩ ψ
+  dsimp only at h
+  rw [hparallel, hγ, hDreverse, sub_self] at h
+  simpa [hparallel] using h
 
 /-- Covariance of the sandwich under left spinor multiplication. Rotor
 normalization is not needed for this identity. -/

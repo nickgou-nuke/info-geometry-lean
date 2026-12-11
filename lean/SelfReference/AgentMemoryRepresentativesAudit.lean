@@ -1,0 +1,19 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import SelfReference.AgentMemoryRepresentatives
+
+set_option autoImplicit false
+
+/-! Native axiom audit for the deterministic representative-index semantics. -/
+
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h0_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h0_fallback_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h1_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h1_fallback_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h2_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_h2_fallback_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_higher_dimension_fixture
+#print axioms SelfReference.AgentMemoryPythonPort.pythonFindRepresentativeIndices_empty_error

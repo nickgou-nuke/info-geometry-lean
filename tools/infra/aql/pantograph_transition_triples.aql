@@ -1,0 +1,62 @@
+// Read-only export for one @sessionId with both fingerprints captured.
+// A step is a goal.tactic request, possibly a script. Successful steps
+// can leave goals open. Keep entire test families out of the export.
+WITH pantograph_states, pantograph_requests, pantograph_responses
+FOR sess IN pantograph_sessions
+  FILTER IS_STRING(@sessionId) AND @sessionId != "" AND sess.sessionId == @sessionId
+  // Match arango_key("ps", session_id) from the stream writer by primary key.
+  FILTER sess._key == CONCAT("ps_", SHA256(@sessionId))
+  FILTER IS_STRING(sess.environmentFingerprint) AND sess.environmentFingerprint != ""
+  FILTER IS_STRING(sess.buildFingerprint) AND sess.buildFingerprint != ""
+  FOR a IN pantograph_state_transitions
+    FILTER a.sessionId == @sessionId AND a.command == "goal.tactic"
+    // Follow connected states. Interleaved requests may explore siblings.
+    FOR b IN pantograph_state_transitions
+      FILTER b._from == a._to AND b.sequence > a.sequence
+      FILTER b.sessionId == @sessionId AND b.command == "goal.tactic"
+      FOR c IN pantograph_state_transitions
+        FILTER c._from == b._to AND c.sequence > b.sequence
+        FILTER c.sessionId == @sessionId AND c.command == "goal.tactic"
+        LET steps = (
+          FOR e IN [a, b, c]
+            LET req = DOCUMENT("pantograph_requests", e.requestKey)
+            LET res = DOCUMENT("pantograph_responses", e.responseKey)
+            FILTER req.sessionKey == sess._key AND res.sessionKey == sess._key
+            FILTER req.sessionId == @sessionId AND res.sessionId == @sessionId
+            FILTER req.sequence == e.sequence AND res.sequence == e.sequence
+            FILTER req.command == e.command AND res.requestKey == req._key
+            FILTER IS_STRING(req.payload.tactic) AND TRIM(req.payload.tactic) != ""
+            LET body = res.response
+            FILTER res.status == "succeeded" AND IS_OBJECT(body)
+            FILTER !HAS(body, "error") AND !body.parseError AND !body["parseError?"]
+            LET msgs = IS_ARRAY(body.messages) ? body.messages : []
+            FILTER "error" NOT IN msgs[*].severity
+            LET goals = HAS(body, "goals") ? body.goals : body["goals?"]
+            FILTER IS_ARRAY(goals) AND (e._key == c._key OR LENGTH(goals) > 0)
+            // The writer stores string state IDs, the REPL uses numbers.
+            LET nextId = HAS(body, "nextStateId") ? body.nextStateId : body["nextStateId?"]
+            FILTER IS_NUMBER(req.payload.stateId) AND IS_NUMBER(nextId)
+            FILTER IS_SAME_COLLECTION("pantograph_states", e._from)
+            FILTER IS_SAME_COLLECTION("pantograph_states", e._to)
+            LET src = DOCUMENT(e._from)
+            LET dst = DOCUMENT(e._to)
+            FILTER src.sessionKey == sess._key AND dst.sessionKey == sess._key
+            FILTER src.sessionId == @sessionId AND dst.sessionId == @sessionId
+            FILTER src.stateId == TO_STRING(req.payload.stateId) AND dst.stateId == TO_STRING(nextId)
+            FILTER dst.createdByRequest == req._key AND dst.responseKey == res._key
+            FILTER dst.goals == goals
+            SORT e.sequence
+            RETURN { tactic: req.payload.tactic, before: src.goals }
+        )
+        FILTER LENGTH(steps) == 3
+        SORT c.sequence, b.sequence, a.sequence
+        // Only the history and the pre-state of c are prediction inputs.
+        RETURN {
+          input: { history: [steps[0].tactic, steps[1].tactic], goalsBefore: steps[2].before },
+          label: steps[2].tactic,
+          provenance: {
+            sessionId: sess.sessionId, environmentFingerprint: sess.environmentFingerprint,
+            buildFingerprint: sess.buildFingerprint, sourceSnapshotSha256: sess.sourceSnapshotSha256,
+            edgeKeys: [a._key, b._key, c._key]
+          }
+        }

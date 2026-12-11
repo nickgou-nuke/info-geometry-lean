@@ -130,6 +130,26 @@ theorem faithfulGibbsDensity_rho_eq_normalizedExponential
   congr 1
   norm_num
 
+/-- The actual CFC logarithm of the normalized finite Gibbs density is the
+exponent minus the log-partition scalar. -/
+theorem faithfulGibbsDensity_log
+    {n : ℕ} (H : Operator n) (hH : IsSelfAdjoint H)
+    (hZ : 0 < gibbsPartitionReal H) :
+    CFC.log (faithfulGibbsDensity H hH hZ).rho =
+      H - Real.log (gibbsPartitionReal H) • (1 : Operator n) := by
+  rw [faithfulGibbsDensity_rho_eq_normalizedExponential H hH hZ]
+  change CFC.log ((tracedExponential H)⁻¹ • NormedSpace.exp H) = _
+  rw [tracedExponential_eq_gibbsPartitionReal H hH]
+  have hscalar : ((gibbsPartitionReal H : ℂ)⁻¹) =
+      ((gibbsPartitionReal H)⁻¹ : ℝ) := by
+    simp
+  rw [hscalar, ← real_smul_eq_complex_smul]
+  rw [CFC.log_smul' (NormedSpace.exp H)
+    (inv_pos.mpr hZ) (exp_isStrictlyPositive H hH),
+    Real.log_inv, map_neg, Algebra.algebraMap_eq_smul_one,
+    CFC.log_exp H hH]
+  abel
+
 /-- The scalar partition function reconstructs the unnormalized operator
 exponential from the normalized Gibbs density. Thus the operator-valued Gibbs
 weight is `Z • ρ`, while `Z` remains the scalar trace readout. -/

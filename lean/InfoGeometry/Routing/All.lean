@@ -21,6 +21,8 @@ import InfoGeometry.Routing.FiniteSoftmax
 import InfoGeometry.Routing.PermutationPerfectMatching
 import InfoGeometry.Routing.PlanarRotation
 import InfoGeometry.Routing.TypedProofRealization
+import InfoGeometry.Routing.ProofNGram
+import InfoGeometry.Routing.ProofNGramAudit
 import InfoGeometry.Routing.AttentionPolytopeSoftmax
 import InfoGeometry.Routing.FactLogicBypassAlgebra
 import InfoGeometry.Routing.DeterministicDrazinBridge

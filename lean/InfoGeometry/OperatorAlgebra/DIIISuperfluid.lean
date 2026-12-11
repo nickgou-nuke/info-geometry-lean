@@ -23,6 +23,7 @@ or a richer index/winding datum depending on dimension and interaction regime.
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Meta.OwnerTarget
+set_option autoImplicit false
 
 noncomputable section
 
@@ -366,11 +367,20 @@ variable
     [NormedAddCommGroup H] [NormedSpace ℝ H]
     (D : MomentumDIIISuperfluidDatum Kpt H)
 
-/-- Momentum reversal is an involution. -/
-alias invK_invK := MomentumDIIISuperfluidDatum.invK_involutive
+/-- Time-reversal covariance at the reversed momentum recovers the original BdG operator. -/
+theorem time_reversal_covariance_at_reversed_momentum (k : Kpt) :
+    D.Theta.comp (D.BdG (D.invK k)) = (D.BdG k).comp D.Theta := by
+  simpa only [D.invK_involutive k] using D.time_reversal (D.invK k)
 
-/-- Re-export the chiral oddness law. -/
-alias chiral_odd := MomentumDIIISuperfluidDatum.chiral
+/-- Conjugation by the involutive chiral grading negates each BdG operator. -/
+theorem chiral_conjugation_negates_BdG (k : Kpt) :
+    (D.chi.comp (D.BdG k)).comp D.chi = -(D.BdG k) := by
+  calc
+    (D.chi.comp (D.BdG k)).comp D.chi
+        = (-(D.BdG k).comp D.chi).comp D.chi := by rw [D.chiral k]
+    _ = -((D.BdG k).comp (D.chi.comp D.chi)) := by
+          simp only [ContinuousLinearMap.neg_comp, ContinuousLinearMap.comp_assoc]
+    _ = -(D.BdG k) := by rw [D.chi_sq]; simp
 
 end MomentumDIIISuperfluidDatum
 
@@ -423,5 +433,57 @@ theorem dIIISuperfluid_properties :
   exact ⟨D.K_sq, D.Theta_reverses_phase, D.Xi_reverses_phase,
     D.Theta_sq, D.Xi_sq, D.Theta_Xi_anticomm, D.chi_eq, D.chi_sq,
     D.chi_phase_linear, D.Xi_BdG, D.Theta_BdG, D.chi_BdG⟩
+
+private def clmK : EndR (ℂ × ℂ) :=
+  { toFun := fun p => (Complex.I * p.1, -Complex.I * p.2)
+    map_add' := fun a b => by ext <;> simp [mul_add]
+    map_smul' := fun r a => by ext <;> simp [Complex.real_smul] <;> ring }
+
+private def clmTheta : EndR (ℂ × ℂ) :=
+  { toFun := fun p => (-p.2, p.1)
+    map_add' := fun a b => by ext <;> (simp; try ring)
+    map_smul' := fun r a => by ext <;> simp [Complex.real_smul] }
+
+private def clmXi : EndR (ℂ × ℂ) :=
+  { toFun := fun p => (p.2, p.1)
+    map_add' := fun a b => by ext <;> rfl
+    map_smul' := fun r a => by ext <;> simp }
+
+private def clmChi : EndR (ℂ × ℂ) := clmTheta.comp clmXi
+
+instance : Inhabited (DIIISuperfluidDatum (ℂ × ℂ)) where
+  default :=
+    { K := clmK
+      BdG := 0
+      Theta := clmTheta
+      Xi := clmXi
+      chi := clmChi
+      K_sq := by ext p <;> simp [clmK, ← mul_assoc, Complex.I_mul_I]
+      Theta_reverses_phase := by ext p <;> simp [clmK, clmTheta] <;> ring
+      Xi_reverses_phase := by ext p <;> simp [clmK, clmXi] <;> ring
+      Theta_sq := by ext p <;> simp [clmTheta]
+      Xi_sq := by ext p <;> simp [clmXi]
+      Theta_Xi_anticomm := by ext p <;> simp [clmTheta, clmXi]
+      chi_eq := rfl
+      chi_sq := by ext p <;> simp [clmChi, clmTheta, clmXi]
+      chi_phase_linear := by ext p <;> simp [clmChi, clmK, clmTheta, clmXi]
+      Xi_BdG := by ext p <;> simp
+      Theta_BdG := by ext p <;> simp
+      chi_BdG := by ext p <;> simp }
+
+instance : Inhabited (MomentumDIIISuperfluidDatum Unit (ℂ × ℂ)) where
+  default :=
+    { invK := fun _ => ()
+      invK_involutive := fun _ => rfl
+      BdG := fun _ => 0
+      Theta := clmTheta
+      Xi := clmXi
+      chi := clmChi
+      Theta_sq := by ext p <;> simp [clmTheta]
+      Xi_sq := by ext p <;> simp [clmXi]
+      chi_sq := by ext p <;> simp [clmChi, clmTheta, clmXi]
+      time_reversal := fun _ => by ext p <;> simp
+      particle_hole := fun _ => by ext p <;> simp
+      chiral := fun _ => by ext p <;> simp }
 
 end InfoGeometry.OperatorAlgebra.DIIISuperfluid

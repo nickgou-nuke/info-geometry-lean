@@ -6,7 +6,9 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.OperatorAlgebra.DerivationDifferentialForms
 import InfoGeometry.OperatorAlgebra.PeirceSpine.Basic
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
+import Mathlib.LinearAlgebra.ExteriorPower.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+set_option autoImplicit false
 
 /-!
 # Constructed Maurer--Cartan frames in a noncommutative algebra
@@ -856,6 +858,71 @@ noncomputable def frameEquiv {K : DerivationLieLane R A} {P : A} {H : Subgroup A
 @[simp] theorem frameEquiv_apply {K : DerivationLieLane R A} {P : A} {H : Subgroup Aˣ}
     (S : SolderingOneForm K P H) (x : K.L) :
     ((S.frameEquiv x : peirceOddSubmodule R A P) : A) = S.toOneForm x := rfl
+
+/-- The isotropy action transported to the Peirce-odd soldering module. -/
+noncomputable def frameAction {K : DerivationLieLane R A} {P : A} {H : Subgroup Aˣ}
+    (S : SolderingOneForm K P H) (h : H) :
+    peirceOddSubmodule R A P →ₗ[R] peirceOddSubmodule R A P :=
+  S.frameEquiv.toLinearMap ∘ₗ S.baseRightAct h ∘ₗ S.frameEquiv.symm.toLinearMap
+
+/-- The transported action is the algebraic frame transport already specified by
+the soldering equivariance field. -/
+theorem frameAction_apply_val {K : DerivationLieLane R A} {P : A} {H : Subgroup Aˣ}
+    (S : SolderingOneForm K P H) (h : H) (m : peirceOddSubmodule R A P) :
+    (S.frameAction h m : A) = frameTransport (h.1 : Aˣ) (m : A) := by
+  change (S.frameEquiv (S.baseRightAct h (S.frameEquiv.symm m)) : A) = _
+  rw [S.frameEquiv_apply]
+  have hval : (S.frameEquiv (S.frameEquiv.symm m) : A) = (m : A) :=
+    congrArg Subtype.val (LinearEquiv.apply_symm_apply S.frameEquiv m)
+  rw [← hval, S.frameEquiv_apply]
+  exact S.equivariant h (S.frameEquiv.symm m)
+
+/-- The rank-`k` soldering map induced functorially by the one-form soldering
+equivalence. This gives a single construction for every exterior rank, including
+rank zero, rather than separate rank-specific soldering data. -/
+noncomputable def exteriorFrameEquiv {K : DerivationLieLane R A} {P : A} {H : Subgroup Aˣ}
+    (S : SolderingOneForm K P H) (k : ℕ) :
+    ⋀[R]^k K.L ≃ₗ[R] ⋀[R]^k (peirceOddSubmodule R A P) := by
+  let e := S.frameEquiv
+  have hleft : e.symm.toLinearMap ∘ₗ e.toLinearMap = LinearMap.id := by
+    ext x
+    simp
+  let f := exteriorPower.map k e.toLinearMap
+  have hinj : Function.Injective f := exteriorPower.map_injective e.symm.toLinearMap hleft
+  have hsurj : Function.Surjective f := exteriorPower.map_surjective e.surjective
+  exact LinearEquiv.ofBijective f ⟨hinj, hsurj⟩
+
+/-- On decomposable rank-`k` vectors, the all-ranks soldering applies the original
+frame equivalence to every factor. -/
+@[simp] theorem exteriorFrameEquiv_apply_ιMulti {K : DerivationLieLane R A} {P : A}
+    {H : Subgroup Aˣ} (S : SolderingOneForm K P H) (k : ℕ) (v : Fin k → K.L) :
+    S.exteriorFrameEquiv k (exteriorPower.ιMulti R k v) =
+      exteriorPower.ιMulti R k (fun i => S.frameEquiv (v i)) := by
+  change exteriorPower.map k S.frameEquiv.toLinearMap (exteriorPower.ιMulti R k v) = _
+  rw [exteriorPower.map_apply_ιMulti]
+  rfl
+
+/-- The rank-`k` soldering intertwines the induced exterior-power actions of each
+isotropy element. Thus equivariance of the one-form soldering propagates to all
+exterior ranks. -/
+theorem exteriorFrameEquiv_natural {K : DerivationLieLane R A} {P : A} {H : Subgroup Aˣ}
+    (S : SolderingOneForm K P H) (h : H) (k : ℕ)
+    (x : ⋀[R]^k K.L) :
+    S.exteriorFrameEquiv k (exteriorPower.map k (S.baseRightAct h) x) =
+      exteriorPower.map k (S.frameAction h) (S.exteriorFrameEquiv k x) := by
+  let e := S.frameEquiv.toLinearMap
+  let a := S.baseRightAct h
+  let b := S.frameAction h
+  have hintertwine : e ∘ₗ a = b ∘ₗ e := by
+    ext y
+    change (S.frameEquiv (S.baseRightAct h y) : A) =
+      (S.frameAction h (S.frameEquiv y) : A)
+    rw [S.frameEquiv_apply, S.frameAction_apply_val, S.frameEquiv_apply]
+    exact S.equivariant h y
+  change exteriorPower.map k e (exteriorPower.map k a x) =
+    exteriorPower.map k b (exteriorPower.map k e x)
+  rw [← LinearMap.comp_apply, ← exteriorPower.map_comp,
+    ← LinearMap.comp_apply, ← exteriorPower.map_comp, hintertwine]
 
 end SolderingOneForm
 

@@ -48,6 +48,7 @@ import InfoGeometry.Core.SymmetricLieGeneric
 import InfoGeometry.Core.SymmetricLieSpaces
 import InfoGeometry.Core.SymmetricSpaces
 import InfoGeometry.Core.UnifiedGeometry
+import InfoGeometry.Core.BilinearFormScaling
 
 namespace InfoGeometry
 

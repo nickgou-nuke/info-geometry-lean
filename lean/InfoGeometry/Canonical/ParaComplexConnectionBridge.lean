@@ -1,7 +1,16 @@
-import Mathlib.Data.Real.Basic
-import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Prod
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Ring
 
 /-!
 # Para-Complex Connections & Chiral Noether Currents
@@ -48,6 +57,33 @@ def peircePlus (PCS : ParaComplexStructure V) : V →ₗ[ℝ] V :=
 def peirceMinus (PCS : ParaComplexStructure V) : V →ₗ[ℝ] V :=
   (1 / 2 : ℝ) • (LinearMap.id - PCS.tau)
 
+/-- The two copies of a real module carry opposite signs. -/
+def splitProduct : ParaComplexStructure (V × V) :=
+  { tau := LinearMap.prodMap (LinearMap.id : V →ₗ[ℝ] V) (-(LinearMap.id : V →ₗ[ℝ] V))
+    tau_sq := by
+      intro X
+      change (X.1, - -X.2) = X
+      rw [neg_neg] }
+
+/-- The positive projector retains exactly the first copy. -/
+theorem splitProduct_peircePlus (X : V × V) :
+    peircePlus (splitProduct (V := V)) X = (X.1, 0) := by
+  apply Prod.ext
+  · change (1 / 2 : ℝ) • (X.1 + X.1) = X.1
+    module
+  · change (1 / 2 : ℝ) • (X.2 + -X.2) = 0
+    rw [add_neg_cancel, smul_zero]
+
+/-- The negative projector retains exactly the second copy. -/
+theorem splitProduct_peirceMinus (X : V × V) :
+    peirceMinus (splitProduct (V := V)) X = (0, X.2) := by
+  apply Prod.ext
+  · change (1 / 2 : ℝ) • (X.1 - X.1) = 0
+    rw [sub_self, smul_zero]
+  · change (1 / 2 : ℝ) • (X.2 - -X.2) = X.2
+    rw [sub_neg_eq_add]
+    module
+
 def plusEigenspace (PCS : ParaComplexStructure V) : Submodule ℝ V :=
   LinearMap.ker (PCS.tau - LinearMap.id)
 
@@ -84,8 +120,7 @@ theorem range_peirceMinus_eq_minusEigenspace (PCS : ParaComplexStructure V) :
   constructor
   · rintro ⟨w, rfl⟩
     apply (mem_minusEigenspace_iff PCS _).2
-    simp [peirceMinus, LinearMap.sub_apply, PCS.tau_sq, sub_eq_add_neg,
-      add_comm, add_left_comm, add_assoc]
+    simp [peirceMinus, PCS.tau_sq, sub_eq_add_neg, add_comm]
   · intro hv
     refine ⟨v, ?_⟩
     rw [mem_minusEigenspace_iff PCS v] at hv
@@ -266,7 +301,7 @@ theorem plusEigenspace_inf_minusEigenspace_bot (PCS : ParaComplexStructure V) :
     have : v = 0 := by
       change p.1 = 0
       exact congrArg Subtype.val huniq.1
-    simpa [this]
+    simp [this]
   · exact bot_le
 
 /-- Linear connection representation as a family of directional covariant derivatives. -/
@@ -318,6 +353,24 @@ theorem conn_preserves_antiholomorphic (PCS : ParaComplexStructure V) (conn : Li
 /-- Curvature operator of a connection along two vector fields. -/
 def curvatureOp (conn : LinearConnection V) (X Y : V) (bracket_XY : V) : V →ₗ[ℝ] V :=
   conn.nabla X ∘ₗ conn.nabla Y - conn.nabla Y ∘ₗ conn.nabla X - conn.nabla bracket_XY
+
+/-- On constant sections of the product module the flat derivative vanishes.
+This model uses only the algebraic directional operators of `LinearConnection`. -/
+def splitFlatConnection : LinearConnection (V × V) :=
+  { nabla := fun _ => 0 }
+
+theorem splitFlatConnection_compatible :
+    IsParaComplexConnection (splitProduct (V := V)) (splitFlatConnection (V := V)) := by
+  intro X Y
+  change (0 : V × V) = (splitProduct (V := V)).tau 0
+  exact (map_zero _).symm
+
+/-- Constant directions have zero bracket; the owner's curvature operator vanishes. -/
+theorem splitFlatConnection_curvature (X Y : V × V) :
+    curvatureOp (splitFlatConnection (V := V)) X Y 0 = 0 := by
+  apply LinearMap.ext
+  intro Z
+  simp [curvatureOp, splitFlatConnection]
 
 /-- Theorem: Curvature operator of a para-complex connection commutes with tau. -/
 theorem curvature_comm_tau (PCS : ParaComplexStructure V) (conn : LinearConnection V)

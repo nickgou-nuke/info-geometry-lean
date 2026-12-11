@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.LeechCantorCliffordBridge
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBAddress_index
+#print axioms InfoGeometry.Canonical.CantorWordCliffordTowerBridge.wordStageCliffordEquiv
+#print axioms InfoGeometry.Canonical.CantorWordCliffordTowerBridge.wordCylinderCliffordIdempotent_isIdempotent
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBAddressCliffordIdempotent_isIdempotent
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.golayComplement_mem_codeSubmodule
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.golayCantorPrefix_complement
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBAddress_globalFlip
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBAddressProjection_refines
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.wordCylinderProjection_globalFlip
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.towerCylinderProjection_globalFlip
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBAddressProjection_globalFlip
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionB_modEight_determines_branch
+#print axioms InfoGeometry.Canonical.LeechCantorCliffordBridge.constructionBNumerator_has_address

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/-
 InfoGeometry/OperatorAlgebra/RealPhaseSpectralTriple.lean
 
 Real phase-compatible spectral triple sockets.
@@ -13,7 +18,7 @@ This module keeps the strict separation:
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import InfoGeometry.OperatorAlgebra.ModularWeightTrace
 import InfoGeometry.OperatorAlgebra.RenormalizedTrace
 
@@ -196,6 +201,44 @@ theorem lipschitzSeminorm_nonneg
     0 ≤ lipschitzSeminorm ρ D a :=
   norm_nonneg _
 
+/-- The represented identity has zero commutator seminorm. -/
+theorem lipschitzSeminorm_zero
+    {A H : Type*} [Ring A]
+    [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (ρ : RepresentedAlgebra A H) (D : SpectralGenerator H) :
+    lipschitzSeminorm ρ D 0 = 0 := by
+  simp [lipschitzSeminorm, commutator]
+
+/-- Negating an algebra element preserves the commutator seminorm. -/
+theorem lipschitzSeminorm_neg
+    {A H : Type*} [Ring A]
+    [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (ρ : RepresentedAlgebra A H) (D : SpectralGenerator H) (a : A) :
+    lipschitzSeminorm ρ D (-a) = lipschitzSeminorm ρ D a := by
+  change ‖commutator D.D (ρ.rep (-a))‖ = _
+  rw [map_neg]
+  have h : commutator D.D (-ρ.rep a) = -commutator D.D (ρ.rep a) := by
+    ext x
+    simp [commutator, sub_eq_add_neg, add_comm]
+  rw [h, norm_neg]
+  rfl
+
+/-- The commutator seminorm is subadditive on the represented algebra. -/
+theorem lipschitzSeminorm_add_le
+    {A H : Type*} [Ring A]
+    [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (ρ : RepresentedAlgebra A H)
+    (D : SpectralGenerator H) (a b : A) :
+    lipschitzSeminorm ρ D (a + b) ≤
+      lipschitzSeminorm ρ D a + lipschitzSeminorm ρ D b := by
+  have hcomm :
+      commutator D.D (ρ.rep (a + b)) =
+        commutator D.D (ρ.rep a) + commutator D.D (ρ.rep b) := by
+    ext x
+    simp [commutator, map_add, sub_eq_add_neg, add_assoc, add_comm, add_left_comm]
+  rw [lipschitzSeminorm, hcomm, lipschitzSeminorm, lipschitzSeminorm]
+  exact norm_add_le _ _
+
 /-! ## 5. Phase-real spectral triple socket -/
 
 /--
@@ -234,6 +277,93 @@ theorem lipschitz_nonneg (a : A) :
     0 ≤ T.lipschitz a :=
   lipschitzSeminorm_nonneg T.representedAlgebra T.spectralGenerator a
 
+theorem lipschitz_add_le (a b : A) :
+    T.lipschitz (a + b) ≤ T.lipschitz a + T.lipschitz b := by
+  exact lipschitzSeminorm_add_le T.representedAlgebra T.spectralGenerator a b
+
+theorem lipschitz_zero : T.lipschitz 0 = 0 := by
+  exact lipschitzSeminorm_zero T.representedAlgebra T.spectralGenerator
+
+theorem lipschitz_neg (a : A) : T.lipschitz (-a) = T.lipschitz a := by
+  exact lipschitzSeminorm_neg T.representedAlgebra T.spectralGenerator a
+
 end PhaseRealSpectralTriple
+
+private def complexMulICLM : RealEnd ℂ :=
+  { toFun := fun z => Complex.I * z
+    map_add' := fun a b => by ring
+    map_smul' := fun r z => by simp [Complex.real_smul]; ring }
+
+private def complexConjCLM : RealEnd ℂ :=
+  Complex.conjCLE.toContinuousLinearMap
+
+private def complexPhaseAxis : PhaseAxis ℂ where
+  K := complexMulICLM
+  K_sq := by
+    ext z
+    calc complexMulICLM (complexMulICLM z)
+        = Complex.I * (Complex.I * z) := rfl
+      _ = (Complex.I * Complex.I) * z := by ring
+      _ = -z := by rw [Complex.I_mul_I]; ring
+
+private def complexPhaseRealStructure : PhaseRealStructure ℂ complexPhaseAxis where
+  J := complexConjCLM
+  J_square := by
+    ext z
+    simp [complexConjCLM]
+  J_reverses_phase := by
+    ext z
+    simp [complexConjCLM, complexPhaseAxis, complexMulICLM]
+
+private def complexChiralGrading : ChiralGrading ℂ complexPhaseAxis where
+  chi := ContinuousLinearMap.id ℝ ℂ
+  chi_square := by ext z; rfl
+  chi_phase_linear := by ext z; rfl
+
+private def complexSpectralZero : SpectralGenerator ℂ where
+  D := 0
+
+private def complexCompactResolvent : CompactResolventData (0 : RealEnd ℂ) where
+  spectralParameter := 1
+  resolvent := -(ContinuousLinearMap.id ℝ ℂ)
+  resolvent_comp_shift := by
+    ext z
+    simp [zero_sub, neg_neg]
+  shift_comp_resolvent := by
+    ext z
+    simp [zero_sub, neg_neg]
+  resolvent_compact := by
+    have hid : IsCompactOperator (ContinuousLinearMap.id ℝ ℂ) :=
+      isCompactOperator_id (E := ℂ)
+    convert hid.neg using 2
+
+private def complexRepAlg : RepresentedAlgebra ℝ ℂ where
+  rep :=
+    { toFun := fun r => r • ContinuousLinearMap.id ℝ ℂ
+      map_one' := by ext z; simp
+      map_mul' := fun r s => by ext z; simp [Complex.real_smul]; ring
+      map_zero' := by ext z; simp
+      map_add' := fun r s => by ext z; simp [add_smul] }
+
+instance : Inhabited (PhaseAxis ℂ) := ⟨complexPhaseAxis⟩
+instance : Inhabited (PhaseRealStructure ℂ complexPhaseAxis) := ⟨complexPhaseRealStructure⟩
+instance : Inhabited (ChiralGrading ℂ complexPhaseAxis) := ⟨complexChiralGrading⟩
+instance : Inhabited (SpectralGenerator ℂ) := ⟨complexSpectralZero⟩
+instance : Inhabited (CompactResolventData (0 : RealEnd ℂ)) := ⟨complexCompactResolvent⟩
+instance : Inhabited (RepresentedAlgebra ℝ ℂ) := ⟨complexRepAlg⟩
+
+instance : Inhabited (PhaseRealSpectralTriple ℝ ℂ) where
+  default :=
+    { phaseAxis := complexPhaseAxis
+      realStructure := complexPhaseRealStructure
+      grading := complexChiralGrading
+      spectralGenerator := complexSpectralZero
+      D_selfAdjoint := by simp [IsSelfAdjoint, complexSpectralZero]
+      D_compactResolvent := complexCompactResolvent
+      representedAlgebra := complexRepAlg
+      order_one := fun a b => by ext z; simp [complexSpectralZero, commutator]
+      traceBackend := none
+      modularWeightBackend := none
+      renormalizedBackend := none }
 
 end InfoGeometry.OperatorAlgebra.RealPhaseSpectralTriple

@@ -50,6 +50,8 @@ import InfoGeometry.Arithmetic.NumberFieldHeckeLFunction
 import InfoGeometry.Arithmetic.WeightedMangoldtSmoothing
 import InfoGeometry.Arithmetic.RealDoubledCenteredXiReadout
 import InfoGeometry.Arithmetic.RealDoubledDirichletReadout
+import InfoGeometry.Arithmetic.RealDoubledReadoutInverse
+import InfoGeometry.Arithmetic.WeightedMangoldtLogCoordinates
 
 namespace InfoGeometry.Arithmetic.All
 

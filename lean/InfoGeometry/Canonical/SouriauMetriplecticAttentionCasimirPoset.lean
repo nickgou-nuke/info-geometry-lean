@@ -10,6 +10,7 @@ import Mathlib.Tactic
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Algebra.Star.Basic
 import InfoGeometry.Canonical.SouriauMetriplecticParabolicWeitzenbockPoset
+set_option autoImplicit false
 
 
 /-!
@@ -59,6 +60,22 @@ def liePoissonBracket (τ : B →+ R) (ρ F G : B) : R :=
 /-- Morrison‑metric bracket `<<F, G>>_H = - τ ([H, F] * [H, G])`. -/
 def morrisonMetricBracket (τ : B →+ R) (H F G : B) : R :=
   - τ (comm H F * comm H G)
+
+section Star
+variable [StarRing B]
+
+/-- For self-adjoint `K` and `a`, the Morrison bracket equals the star-commutator
+pairing: `<<a, b>>_K = τ (star [K, a] * [K, b])`, since `star [K,a] = -[K,a]`. -/
+theorem morrisonMetricBracket_eq_star_comm_pairing (τ : B →+ R) {K a b : B}
+    (hK : star K = K) (ha : star a = a) :
+    morrisonMetricBracket τ K a b = τ (star (comm K a) * comm K b) := by
+  have h1 : star (comm K a) = -comm K a := by
+    simp only [comm, star_sub, star_mul, hK, ha]
+    rw [neg_sub]
+  dsimp [morrisonMetricBracket]
+  rw [h1, neg_mul, map_neg]
+
+end Star
 
 /-- Isospectral metriplectic flow for a weight matrix `W`. -/
 def brockettSouriauWeightFlow (Ω H W : B) : B :=

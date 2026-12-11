@@ -4,6 +4,8 @@
 WITH pantograph_states, pantograph_requests, pantograph_responses
 FOR sess IN pantograph_sessions
   FILTER IS_STRING(@sessionId) AND @sessionId != "" AND sess.sessionId == @sessionId
+  // Match arango_key("ps", session_id) from the stream writer by primary key.
+  FILTER sess._key == CONCAT("ps_", SHA256(@sessionId))
   FILTER IS_STRING(sess.environmentFingerprint) AND sess.environmentFingerprint != ""
   FILTER IS_STRING(sess.buildFingerprint) AND sess.buildFingerprint != ""
   FOR a IN pantograph_state_transitions

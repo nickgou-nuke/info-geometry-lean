@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Routing.ProofNGram
 import InfoGeometry.LLM.CausalNGramMemoryAudit
 import InfoGeometry.LLM.ProofNGramTraffic
+import InfoGeometry.LLM.ProofNGramSmoothing
 
 /-! # Kernel audit and finite examples for causal tactic retrieval -/
 
@@ -22,6 +23,18 @@ namespace InfoGeometry.Routing.ProofNGram.Audit
 #print axioms bucket_recheck
 #print axioms empirical_hits_maximal
 #print axioms longer_history_card_le
+
+/-- Dropping a pre-state coordinate can only enlarge the support on the same rows.
+This projects the key onto its history, keeping the suffix width fixed. -/
+theorem goal_refinement_card_le {Row G H A : Type*} [DecidableEq G] [DecidableEq H]
+    [DecidableEq A] (rows : Finset Row) (goal : Row → G) (hist : Row → H)
+    (label : Row → A) (g : G) (h : H) :
+    (support rows (fun r => (goal r, hist r)) label (g, h)).card ≤
+      (support rows hist label h).card :=
+  Finset.card_le_card (support_subset_coarsening rows (fun r => (goal r, hist r))
+    label Prod.snd (g, h))
+
+#print axioms goal_refinement_card_le
 
 example : keyAt 2 0 "Eq" ["intro", "rw"] = ("Eq", []) := by decide
 example : keyAt 2 1 "Eq" ["intro", "rw"] = ("Eq", ["intro"]) := by decide
@@ -133,5 +146,18 @@ theorem column_gain_reverses_order :
 #print axioms column_gain_reverses_order
 
 end Traffic
+
+open InfoGeometry.LLM.ProofNGramSmoothing
+
+#print axioms smoothCounts_pos
+#print axioms smoothCounts_tendsto
+#print axioms smoothCounts_gt_prior_iff
+#print axioms smoothCounts_limit_support
+#print axioms smoothCounts_scaled_contrasts
+#print axioms blend_row
+#print axioms smoothCounts_blend_contrasts
+#print axioms smoothCounts_iterate_contrasts
+#print axioms smoothCounts_convergence
+#print axioms smoothCounts_log_iterate_contrasts
 
 end InfoGeometry.Routing.ProofNGram.Audit

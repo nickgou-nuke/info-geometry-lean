@@ -8,6 +8,9 @@ rewrite orientation and the proof of applicability.
 The [traffic analysis](PROOF_NGRAM_TRAFFIC.md) connects the lookup theorem
 to deterministic memory and stochastic routing. It also gives an exact
 independence test for sparse count tables and a replayable four-cell witness.
+[From sparse counts to checked steps](PROOF_NGRAM_SEARCH.md) adds positive
+smoothing, a rectangular Sinkhorn limit, a log-linear blend and a separate
+Pantograph replay experiment.
 
 ## Theorem contract
 
@@ -106,6 +109,9 @@ PY
 
 ## Optional Pantograph data
 
+See [goal features and query plans](PROOF_NGRAM_PANTOGRAPH.md) for
+the pre-state coordinate, its coverage and the bounded preview command.
+
 The [read-only query](../tools/infra/aql/pantograph_transition_triples.aql)
 uses the [existing writer](../tools/infra/pantograph_arango_stream.py).
 Bind `@sessionId` to one training session with both fingerprints and export
@@ -140,14 +146,15 @@ leaves the production search loop unchanged.
 ## Validation
 
 ```sh
-python3 tools/infra/run_locked_lake_build.py --wait-for-build-lock --wfail \
+python3 tools/infra/run_locked_lake_build.py --wait-for-build-lock \
   InfoGeometry.Routing.ProofNGram InfoGeometry.Routing.ProofNGramAudit
 python3 tools/infra/run_locked_lean.py --exclusive-lock --check-files \
   lean/InfoGeometry/Routing/ProofNGram.lean \
+  lean/InfoGeometry/LLM/ProofNGramSmoothing.lean \
   lean/InfoGeometry/Routing/ProofNGramAudit.lean -- -DwarningAsError=true
-python3 -m unittest discover -s tests/infra -p test_proof_ngram.py -v
+python3 -m unittest discover -s tests/infra -p 'test_proof_ngram*.py' -v
 ```
 
-The audit prints axiom dependencies. The Python tests use synthetic sources
-and trace rows. Live AQL execution and end-to-end proof search need a separate
-integration test.
+The audit prints axiom dependencies. The Python unit tests use synthetic sources,
+trace rows and protocol replies. The optional proof-state replay runs
+independently of the live AQL check. The production search loop is unchanged.

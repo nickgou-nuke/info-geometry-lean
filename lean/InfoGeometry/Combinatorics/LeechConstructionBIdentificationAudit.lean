@@ -1,0 +1,21 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Combinatorics.LeechConstructionBIdentification
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Combinatorics.LeechLattice.numerator_iff_constructionBNumerator
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionBNumerator_iff_residueSupportNumerator
+#print axioms InfoGeometry.Combinatorics.LeechLattice.numerator_eq_constructionBNumerator
+#print axioms InfoGeometry.Combinatorics.LeechLattice.scaled_numerator_eq_constructionBLeechLattice
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionBLeechLattice_minimum_norm_four
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionBNumerator_modTwo
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionBNumerator_subset_constructionA
+#print axioms InfoGeometry.Combinatorics.LeechLattice.numerator_subset_constructionA
+#print axioms InfoGeometry.Combinatorics.LeechLattice.constructionA_has_vector_outside_constructionB
+#print axioms InfoGeometry.Combinatorics.LeechLattice.neg_mem_constructionBNumerator
+#print axioms InfoGeometry.Combinatorics.LeechLattice.reduceModTwo_neg
+#print axioms InfoGeometry.Combinatorics.LeechLattice.neg_mapsTo_constructionBNumerator

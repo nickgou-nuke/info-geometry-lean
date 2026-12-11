@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic
+
+set_option autoImplicit false
+
+/-! # Declaration-axiom audit of normal bundle, Cartan brackets, chordal metric, and geodesic family -/
+
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.skewSymmetrize_isSkew
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.symmetrize_add_skewSymmetrize
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.tangent_add_normal_eq_symmetrize
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.normalProjection_mem
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.normalProjection_idempotent
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.tangentProjection_of_mem_normal
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.tangent_normal_trace_zero
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.skew_symm_trace_zero
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.threeWay_frobNormSq_pythagoras
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.jordanProduct_tangent_mem_normalSubspace
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.lieBracket_tangent_skew_and_commutes_P
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.chordalDistSq_eq_trace
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.tangent_secant_le_chordalDistSq
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngle_isSymm
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngle_idempotent
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngle_trace
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngle_noncomm_witness
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.mat2_noncomm_witness
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.hasDerivAt_projAngle
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.hasDerivAt_projAngleDeriv
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngleDeriv_mem_tangentSubspace
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngleAccel_eq_reflection
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngleAccel_mem_normalSubspace
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.tangentProjection_projAngleAccel_eq_zero
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngleDeriv_frob_energy
+#print axioms InfoGeometry.Geometry.RealGrassmannNormalAndGeodesic.projAngle_chordalDistSq

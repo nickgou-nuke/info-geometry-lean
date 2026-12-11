@@ -39,7 +39,7 @@ import InfoGeometry.Physics.GoldenAlphaApproximation
 import InfoGeometry.Physics.InfoGeoFermi
 import InfoGeometry.Physics.MeanFieldISB
 import InfoGeometry.Physics.ParabolicClock
-import InfoGeometry.Physics.PellisfineStructure
+import InfoGeometry.Physics.PellisFineStructureCompat
 import InfoGeometry.Physics.MD010GaugeSSB
 import InfoGeometry.Physics.MD011StatisticalInfoGeometry
 import InfoGeometry.Physics.MD012EmergentModelsFinite

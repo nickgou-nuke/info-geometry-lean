@@ -1,0 +1,21 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.CEBKMOnsagerChannelExchange
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.TwoChannelCarrier
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.exchangeChannels
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.exchangeChannels_zero
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.exchangeChannels_one
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.exchangeChannels_involutive
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.exchangeTimeReversal
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.antisymmetricChannelWeights
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.weightedReadout_exchange_neg
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.channelDissipation_exchange_even
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.channelCurvature_exchange_odd
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.twoChannelGibbsParityOnsagerSystem
+#print axioms InfoGeometry.Canonical.CEBKMOnsagerChannelExchange.twoChannelGibbsOnsager_casimir_reciprocity

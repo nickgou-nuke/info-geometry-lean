@@ -86,11 +86,61 @@ theorem differential_leibniz (q a b : Sections (E := E)) :
       differential q a * b + sectionGrading a * differential q b :=
   twistedInner_leibniz ℝ _ q a b
 
+private theorem sections_mul_apply (a b : Sections (E := E)) (x : BrillouinTorus) :
+    (a * b).1 x = a.1 x * b.1 x := rfl
+
+private theorem sections_neg_apply (a : Sections (E := E)) (x : BrillouinTorus) :
+    (-a).1 x = -(a.1 x) := rfl
+
+private theorem sectionGrading_mul (a b : Sections (E := E)) :
+    sectionGrading (E := E) (a * b) = sectionGrading (E := E) a * sectionGrading (E := E) b := by
+  apply Subtype.ext
+  apply ContinuousMap.ext
+  intro x
+  rw [sections_mul_apply, sectionGrading_apply, sectionGrading_apply,
+    sectionGrading_apply, sections_mul_apply]
+  have hG : (gamma5 (E := E) : Operator (E := E)) * gamma5 = 1 := gamma5_involution (E := E)
+  symm
+  calc
+    (gamma5 * a.1 x * gamma5) * (gamma5 * b.1 x * gamma5)
+        = gamma5 * a.1 x * (gamma5 * gamma5) * b.1 x * gamma5 := by simp only [mul_assoc]
+    _ = gamma5 * (a.1 x * b.1 x) * gamma5 := by rw [hG]; simp only [mul_one, mul_assoc]
+
 theorem differential_reverses_parity {q : Sections (E := E)}
     (hq : sectionGrading q = -q) (a : Sections (E := E)) :
-    sectionGrading (differential q a) = -differential q (sectionGrading a) :=
-  twistedInner_reverses_parity ℝ
-    (sectionGradingEquiv (E := E)).toAlgEquiv.toAlgHom hq a
+    sectionGrading (differential q a) = -differential q (sectionGrading (E := E) a) := by
+  apply Subtype.ext
+  apply ContinuousMap.ext
+  intro x
+  have hq_at : (gamma5 (E := E) : Operator (E := E)) * q.1 x * gamma5 = -q.1 x := by
+    have h0 := congrArg (fun s : Sections (E := E) => s.1 x) hq
+    rw [sectionGrading_apply, sections_neg_apply] at h0
+    exact h0
+  have hG : (gamma5 (E := E) : Operator (E := E)) * gamma5 = 1 := gamma5_involution (E := E)
+  rw [sectionGrading_apply, sections_neg_apply, differential_apply_at, differential_apply_at,
+    sectionGrading_apply]
+  have h_dbl : (gamma5 (E := E) : Operator (E := E)) * (gamma5 * a.1 x * gamma5) * gamma5 =
+      a.1 x := by
+    calc
+      gamma5 * (gamma5 * a.1 x * gamma5) * gamma5
+          = (gamma5 * gamma5) * a.1 x * (gamma5 * gamma5) := by simp only [mul_assoc]
+      _ = a.1 x := by rw [hG, one_mul, mul_one]
+  have h1 : gamma5 * (q.1 x * a.1 x) * gamma5 =
+      -(q.1 x * (gamma5 * a.1 x * gamma5)) := by
+    calc
+      gamma5 * (q.1 x * a.1 x) * gamma5
+          = gamma5 * q.1 x * (gamma5 * gamma5) * a.1 x * gamma5 := by
+            rw [hG]; simp only [mul_one, mul_assoc]
+      _ = (gamma5 * q.1 x * gamma5) * (gamma5 * a.1 x * gamma5) := by simp only [mul_assoc]
+      _ = (-q.1 x) * (gamma5 * a.1 x * gamma5) := by rw [hq_at]
+      _ = -(q.1 x * (gamma5 * a.1 x * gamma5)) := neg_mul _ _
+  have h2 : gamma5 * ((gamma5 * a.1 x * gamma5) * q.1 x) * gamma5 = -(a.1 x * q.1 x) := by
+    calc
+      gamma5 * ((gamma5 * a.1 x * gamma5) * q.1 x) * gamma5
+          = (gamma5 * gamma5) * a.1 x * (gamma5 * q.1 x * gamma5) := by simp only [mul_assoc]
+      _ = a.1 x * (-q.1 x) := by rw [hG, one_mul, hq_at]
+      _ = -(a.1 x * q.1 x) := mul_neg _ _
+  rw [h_dbl, mul_sub, sub_mul, h1, h2, sub_neg_eq_add, neg_sub, sub_eq_neg_add]
 
 /-- Oddness forces an inner square; centrality is a separate hypothesis. -/
 theorem differential_square {q : Sections (E := E)}
@@ -149,14 +199,12 @@ theorem mirrorDifferential_ne_zero [Nontrivial E] :
 theorem mirrorDifferential_mirror_mul_add (a : Sections (E := E)) :
     mirrorDifferential (mirrorSection * a) + mirrorSection * mirrorDifferential a =
       (2 : ℝ) • a := by
-  change differential (mirrorSection (E := E)) (mirrorSection * a) +
-    mirrorSection * differential (mirrorSection (E := E)) a = _
-  rw [differential_leibniz, sectionGrading_mirrorSection (E := E)]
-  change mirrorDifferential (mirrorSection (E := E)) * a +
-    -mirrorSection * mirrorDifferential a + mirrorSection * mirrorDifferential a = _
-  rw [mirrorDifferential_mirrorSection (E := E)]
-  rw [smul_mul_assoc (2 : ℝ) (1 : Sections (E := E)) a, one_mul a,
-    neg_mul (mirrorSection (E := E)) (mirrorDifferential a)]
+  have hleib : mirrorDifferential (mirrorSection * a) =
+      mirrorDifferential (mirrorSection (E := E)) * a +
+        sectionGrading (mirrorSection (E := E)) * mirrorDifferential a :=
+    differential_leibniz (mirrorSection (E := E)) mirrorSection a
+  rw [hleib, mirrorDifferential_mirrorSection (E := E), sectionGrading_mirrorSection (E := E),
+    smul_mul_assoc, one_mul, neg_mul]
   abel
 
 private def halfLeftLinear {A : Type*} [Ring A] [Algebra ℝ A] (q : A) : A →ₗ[ℝ] A :=
@@ -166,9 +214,10 @@ private def halfLeftLinear {A : Type*} [Ring A] [Algebra ℝ A] (q : A) : A →�
 def mirrorHomotopy : Sections (E := E) →L[ℝ] Sections (E := E) where
   toLinearMap := halfLeftLinear (mirrorSection (E := E))
   cont := by
-    change Continuous (fun a : Sections (E := E) =>
-      (1 / 2 : ℝ) • (mirrorSection (E := E) * a))
-    exact (continuous_const.mul continuous_id).const_smul (1 / 2 : ℝ)
+    refine continuous_induced_rng.mpr (ContinuousMap.continuous_of_continuous_uncurry _ ?_)
+    have hev : Continuous (fun p : Sections (E := E) × BrillouinTorus => p.1.1 p.2) :=
+      continuous_eval.comp (continuous_subtype_val.prodMap continuous_id)
+    exact (continuous_const.mul hev).const_smul (1 / 2 : ℝ)
 
 @[simp] theorem mirrorHomotopy_apply (a : Sections (E := E)) :
     mirrorHomotopy a = (1 / 2 : ℝ) • (mirrorSection * a) := rfl
@@ -186,9 +235,10 @@ theorem mirrorDifferential_contracting :
         ContinuousLinearMap.id ℝ (Sections (E := E)) := by
   apply ContinuousLinearMap.ext
   intro a
-  change mirrorDifferential ((1 / 2 : ℝ) • (mirrorSection * a)) +
-    (1 / 2 : ℝ) • (mirrorSection * mirrorDifferential a) = a
-  rw [map_smul (mirrorDifferential (E := E)) (1 / 2 : ℝ) (mirrorSection * a)]
+  rw [FunLike.coe_add, Pi.add_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+    mirrorHomotopy_apply, mirrorHomotopy_apply,
+    map_smul (mirrorDifferential (E := E)) (1 / 2 : ℝ) (mirrorSection * a)]
   exact half_add_of_eq_two_smul
     (mirrorDifferential (mirrorSection * a)) (mirrorSection * mirrorDifferential a) a
     (mirrorDifferential_mirror_mul_add a)
@@ -209,8 +259,8 @@ theorem mirrorDifferential_range_eq_ker :
   refine ⟨mirrorHomotopy a, ?_⟩
   have h := congrArg (fun f : Sections (E := E) →L[ℝ] Sections (E := E) => f a)
     (mirrorDifferential_contracting (E := E))
-  change mirrorDifferential (mirrorHomotopy a) +
-    mirrorHomotopy (mirrorDifferential a) = a at h
+  rw [FunLike.coe_add, Pi.add_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h
   have hcycle : mirrorDifferential a = 0 := ha
   rw [hcycle, (mirrorHomotopy (E := E)).map_zero,
     add_zero (mirrorDifferential (mirrorHomotopy a))] at h

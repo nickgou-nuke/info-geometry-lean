@@ -115,15 +115,17 @@ theorem quasiparticleNumber_vacuumStream (a : ℕ → ℝ) :
 theorem fullHamiltonian_vacuumStream_zero (Eqp omega g : ℝ) (a : ℕ → ℝ) :
     fullHamiltonian Eqp omega g (fun n => vacuumKet (a n)) 0 =
       vacuumKet (g * a 1) := by
-  simp [fullHamiltonian, quasiparticleNumber_vacuumStream, phononNumber,
-    phononCreation, phononAnnihilation, Module.End.mul_apply]
+  simp [fullHamiltonian, quasiparticleNumber_vacuumStream,
+    NuclearFiveGradeSolovievCommonCompression.phononNumber,
+    phononCreation, phononAnnihilation]
 
 theorem fullHamiltonian_vacuumStream_succ (Eqp omega g : ℝ) (a : ℕ → ℝ) (n : ℕ) :
     fullHamiltonian Eqp omega g (fun k => vacuumKet (a k)) (n + 1) =
       vacuumKet (omega * ((n + 1 : ℕ) : ℝ) * a (n + 1) +
         g * (a n + ((n + 2 : ℕ) : ℝ) * a (n + 2))) := by
-  simp [fullHamiltonian, quasiparticleNumber_vacuumStream, phononNumber,
-    phononCreation, phononAnnihilation, Module.End.mul_apply, mul_assoc, Nat.add_assoc]
+  simp [fullHamiltonian, quasiparticleNumber_vacuumStream,
+    NuclearFiveGradeSolovievCommonCompression.phononNumber,
+    phononCreation, phononAnnihilation, mul_assoc, Nat.add_assoc]
   congr 1
   ring
 

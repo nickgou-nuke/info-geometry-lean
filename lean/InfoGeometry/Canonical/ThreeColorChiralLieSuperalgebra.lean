@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Algebra.Zorn.ThreeColorNativeBracketTable
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.Zorn.SplitCayleyStabilizer
+
+set_option autoImplicit false
 
 /-!
 # Derived chiral Lie-superbracket on the complete Zorn basis
@@ -148,10 +155,58 @@ def gradedJacobiator
       (nativeChiralSuperBracket (chiralCell x) (chiralCell y)))
   addCell (addCell a b) c
 
+private theorem zornCell_mul_eq (X Y : ChiralZornCell) : X * Y = mulZ X Y := rfl
+
+private theorem nativeChiralSuperBracket_zero_right (X : ChiralZornCell) :
+    nativeChiralSuperBracket X zeroCell = zeroCell := by
+  ext <;> simp [nativeChiralSuperBracket, chiralDiagonalPart, chiralOffDiagonalPart,
+    Basis8.commutator, anticommutator, subCell, addCell, negCell, zeroCell, zornCell_mul_eq, mulZ]
+
+private theorem nativeChiralSuperBracket_neg_right (X Y : ChiralZornCell) :
+    nativeChiralSuperBracket X (negCell Y) = negCell (nativeChiralSuperBracket X Y) := by
+  ext <;> simp [nativeChiralSuperBracket, chiralDiagonalPart, chiralOffDiagonalPart,
+    Basis8.commutator, anticommutator, subCell, addCell, negCell, zornCell_mul_eq, mulZ] <;> ring
+
+private theorem nativeChiralSuperBracket_add_right (X Y Z : ChiralZornCell) :
+    nativeChiralSuperBracket X (addCell Y Z) =
+      addCell (nativeChiralSuperBracket X Y) (nativeChiralSuperBracket X Z) := by
+  ext <;> simp [nativeChiralSuperBracket, chiralDiagonalPart, chiralOffDiagonalPart,
+    Basis8.commutator, anticommutator, subCell, addCell, negCell, zornCell_mul_eq, mulZ] <;> ring
+
+private def chiralBasisBracket : ChiralBasisElement → ChiralBasisElement → ChiralZornCell
+  | .cartan, .p0 => twiceCell (chiralCell .p0)
+  | .cartan, .p1 => twiceCell (chiralCell .p1)
+  | .cartan, .p2 => twiceCell (chiralCell .p2)
+  | .cartan, .q0 => negCell (twiceCell (chiralCell .q0))
+  | .cartan, .q1 => negCell (twiceCell (chiralCell .q1))
+  | .cartan, .q2 => negCell (twiceCell (chiralCell .q2))
+  | .p0, .cartan => negCell (twiceCell (chiralCell .p0))
+  | .p1, .cartan => negCell (twiceCell (chiralCell .p1))
+  | .p2, .cartan => negCell (twiceCell (chiralCell .p2))
+  | .q0, .cartan => twiceCell (chiralCell .q0)
+  | .q1, .cartan => twiceCell (chiralCell .q1)
+  | .q2, .cartan => twiceCell (chiralCell .q2)
+  | .p0, .q0 | .q0, .p0 => chiralCell .unit
+  | .p1, .q1 | .q1, .p1 => chiralCell .unit
+  | .p2, .q2 | .q2, .p2 => chiralCell .unit
+  | _, _ => zeroCell
+
+private theorem nativeChiralSuperBracket_chiralCell (x y : ChiralBasisElement) :
+    nativeChiralSuperBracket (chiralCell x) (chiralCell y) = chiralBasisBracket x y := by
+  cases x <;> cases y <;> decide
+
 theorem nativeChiralSuperBracket_graded_jacobi
     (x y z : ChiralBasisElement) :
     gradedJacobiator x y z = zeroCell := by
-  cases x <;> cases y <;> cases z <;> native_decide
+  unfold gradedJacobiator
+  rw [nativeChiralSuperBracket_chiralCell y z,
+    nativeChiralSuperBracket_chiralCell z x,
+    nativeChiralSuperBracket_chiralCell x y]
+  cases x <;> cases y <;> cases z <;>
+    simp [chiralBasisBracket, negativeIf, chiralParity, twiceCell,
+      nativeChiralSuperBracket_zero_right, nativeChiralSuperBracket_neg_right,
+      nativeChiralSuperBracket_add_right, nativeChiralSuperBracket_chiralCell] <;>
+    rfl
 
 /-! ## Channelwise coefficient carrier
 

@@ -230,6 +230,14 @@ import InfoGeometry.Physics.ChevalleyMultiDyads
 import InfoGeometry.Physics.JordanWignerMultiDyads
 import InfoGeometry.Physics.JordanWignerMultiDyadsAudit
 import InfoGeometry.Physics.JordanWignerNonVacuityAssay
+import InfoGeometry.Physics.ElementaryKraus
+import InfoGeometry.Physics.LifshitzCriticalPoints
+import InfoGeometry.Physics.LifshitzCubicCriticalLocus
+import InfoGeometry.Physics.LifshitzDispersion
+import InfoGeometry.Physics.LifshitzReciprocalSymmetry
+import InfoGeometry.Physics.SinkhornPythagorean
+import InfoGeometry.Physics.TransportBirkhoff
+import InfoGeometry.Physics.TransportPolytope
 
 /-!
 # Physics Umbrella

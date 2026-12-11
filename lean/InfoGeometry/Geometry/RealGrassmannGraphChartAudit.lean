@@ -1,0 +1,53 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Geometry.RealGrassmannGraphChart
+
+set_option autoImplicit false
+
+/-! # Declaration-axiom audit of the rational graph-projector chart algebra -/
+
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.contDiff_graphProjector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjector_mem_blockProjectorSet
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.eq_graphProjector_of_mem_blockProjectorSet
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjectorSliceEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.mem_blockProjectorSet_iff_chart_residual_eq_zero
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartFun
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.contDiffOn_blockGraphChartFun
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartInv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.contDiff_blockGraphChartInv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartInv_leftInverse
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartFun_rightInverse
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartFun_graphProjector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartFun_eq_graphProjector_iff
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartPartialEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockGraphChartOpenPartialHomeomorph
+
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.blockTangentMatrix_mem
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.eq_blockTangentMatrix_of_mem
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.standardTangentCoordinateEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.finrank_standardTangent
+
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.mem_blockProjectorSet_iff_mem_blockGrassmannProjectorSet
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.exists_orthogonal_conjugation_standard_projector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjectorFixedRankSliceEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjectorFixedRankSliceHomeomorph
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjectorFixedRankSliceHomeomorph_apply
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.graphProjectorFixedRankSliceHomeomorph_symm_apply
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalBlockEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalBlockEquiv_conjugate_standard
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalBlockEquiv_mem_projectorSet_iff
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalGraphProjectorPatch
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalGraphProjectorPatchEquiv
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalGraphProjectorPatchHomeomorph
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.orthogonalGraphProjectorChart
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.exists_orthogonal_graph_patch_of_projector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.exists_frame_covering_projector
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.grassmannProjectorChartedSpace
+
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.standardTangentCLE
+#print axioms InfoGeometry.Geometry.RealGrassmannGraphChart.standardTangentCLE_apply

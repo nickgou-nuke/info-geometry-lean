@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Measure.DiscreteRN
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
@@ -72,7 +77,7 @@ end Commutative
 
 section Discrete
 
-variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+variable {α : Type*} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
 
 /--
 Discrete normal form at a singleton:

@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Canonical.FiniteMatrixGibbsFunctional
 import InfoGeometry.Canonical.MatrixEntropyUnitaryOrbit
+set_option autoImplicit false
 
 /-!
 # Actual matrix Gibbs logarithms and thermal entropy accounting
@@ -93,6 +94,73 @@ theorem log_normalizedGibbsDensity
   rw [log_gibbsDensity] at h
   have hneg := congrArg Neg.neg h
   convert hneg using 1 <;> simp only [neg_neg, neg_add, sub_eq_add_neg, neg_smul]
+
+/-- Difference of two normalized Gibbs logarithms.  The normalization
+constants combine into the difference of log partitions, so this observable
+is suited to transport between finite stages even when each normalized
+density itself uses a stage-dependent trace normalization. -/
+theorem log_normalizedGibbsDensity_sub
+    (H : Mat) (hH : H.IsHermitian) (β₁ β₂ : ℝ) :
+    CFC.log (normalizedGibbsDensity H hH β₁) -
+      CFC.log (normalizedGibbsDensity H hH β₂) =
+      (β₂ - β₁) • H +
+        (Real.log (gibbsPartition H hH β₂) -
+          Real.log (gibbsPartition H hH β₁)) • (1 : Mat) := by
+  rw [log_normalizedGibbsDensity, log_normalizedGibbsDensity]
+  module
+
+/-- Exact relative-entropy identity along the finite Gibbs exponential arc.
+
+For the path `β ↦ normalizedGibbsDensity H hH β`, this computes the Umegaki
+relative-log trace between two points using the actual CFC logarithms.  It is
+the finite matrix exponential-family identity; it does not assert that this
+quantity has descended to an infinite-dimensional colimit. -/
+theorem relativeLogTrace_between_normalizedGibbsDensities
+    (H : Mat) (hH : H.IsHermitian) (β₁ β₂ : ℝ) :
+    (Matrix.trace (normalizedGibbsDensity H hH β₁ *
+      (CFC.log (normalizedGibbsDensity H hH β₁) -
+        CFC.log (normalizedGibbsDensity H hH β₂)))).re =
+      (β₂ - β₁) *
+          (Matrix.trace (normalizedGibbsDensity H hH β₁ * H)).re +
+        Real.log (gibbsPartition H hH β₂) -
+          Real.log (gibbsPartition H hH β₁) := by
+  have hρ := trace_normalizedGibbsDensity H hH β₁
+  have hthermal :
+      (Matrix.trace (normalizedGibbsDensity H hH β₁ *
+        ((β₂ - β₁) • H +
+          (Real.log (gibbsPartition H hH β₂) -
+            Real.log (gibbsPartition H hH β₁)) • (1 : Mat)))).re =
+        (β₂ - β₁) *
+            (Matrix.trace (normalizedGibbsDensity H hH β₁ * H)).re +
+          Real.log (gibbsPartition H hH β₂) -
+            Real.log (gibbsPartition H hH β₁) := by
+    rw [Matrix.mul_add, Matrix.trace_add, Matrix.mul_smul,
+      Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
+      Matrix.mul_one, hρ]
+    simp
+    ring
+  rw [log_normalizedGibbsDensity_sub]
+  exact hthermal
+
+/-- The same finite exponential-arc log difference, evaluated by the Gibbs
+functional rather than by an explicitly displayed density trace.  This form
+is the one that can be read back from a compatible algebraic state on a
+filtered matrix colimit. -/
+theorem gibbsFunctional_logDensityDifference
+    (H : Mat) (hH : H.IsHermitian) (β₁ β₂ : ℝ) :
+    gibbsFunctional H hH β₁
+        (CFC.log (normalizedGibbsDensity H hH β₁) -
+          CFC.log (normalizedGibbsDensity H hH β₂)) =
+      ((β₂ - β₁ : ℝ) : ℂ) * gibbsFunctional H hH β₁ H +
+        ((Real.log (gibbsPartition H hH β₂) -
+          Real.log (gibbsPartition H hH β₁) : ℝ) : ℂ) := by
+  rw [log_normalizedGibbsDensity_sub, map_add]
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ),
+    RCLike.real_smul_eq_coe_smul (K := ℂ)]
+  rw [map_smul, map_smul, gibbsFunctional_one]
+  simp only [smul_eq_mul]
+  simp only [mul_one]
+  rfl
 
 /-- The existing thermal modular expression is now an actual CFC logarithm. -/
 theorem log_normalizedGibbsDensity_eq_thermalModularHamiltonian

@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Categorical.AgentWassersteinGeometryPythonPort
+
+set_option autoImplicit false
+
+/-! Native axiom audit for explicit-weight normalization semantics. -/
+
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonNormalizeWeights_outcome
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonNormalizeWeights_nonuniform_fixture
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonNormalizeWeights_length_error_precedes_value_error
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonNormalizeWeights_negative_fixture
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonNormalizeWeights_zero_total_fixture
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonLinearInterpolation_at_zero
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonLinearInterpolation_at_one
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonGeodesicState_start
+#print axioms InfoGeometry.Categorical.AgentWassersteinGeometry.PythonPort.pythonGeodesicState_end

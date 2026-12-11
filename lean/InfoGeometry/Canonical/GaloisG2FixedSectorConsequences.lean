@@ -194,6 +194,7 @@ when the coefficient ring has no additive 4-torsion. The owner polynomial
 identity gives four copies of `opGradeZero X.a X.b`; the hypothesis is used
 only to recover the component from that multiple. -/
 theorem quartic_gradeZero_extraction_zero_iff_of_noFourTorsion
+    [StarRing A]
     (X : OpZornMatrix A)
     (h₄ : ∀ a : A, a + a + a + a = 0 → a = 0) :
     let D₁ := opEulerFiveGrading X
@@ -352,6 +353,7 @@ theorem channel_mul_val_eq_owner (X Y : KleinXChannel (A := A)) :
 and on the triality-fixed singlet sector; this theorem records the scope of
 the x-axis instance using that proof. -/
 theorem axisX_associator_zero
+    [StarRing A]
     (a₁ v₁ w₁ b₁ a₂ v₂ w₂ b₂ a₃ v₃ w₃ b₃ : A) :
     opAssociator (quatSubalgX a₁ v₁ w₁ b₁)
       (quatSubalgX a₂ v₂ w₂ b₂) (quatSubalgX a₃ v₃ w₃ b₃) = 0 := by

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/-
 InfoGeometry/OperatorAlgebra/RealKreinModularSpectralTriple.lean
 
 Real Krein modular spectral triple socket.
@@ -118,6 +123,144 @@ theorem Kmod_square :
     T.Kmod.comp T.Kmod = -(1 : RealEnd H) :=
   T.modularCPT.Kmod_square
 
+theorem lipschitz_add_le (a b : A) :
+    T.lipschitz (a + b) ≤ T.lipschitz a + T.lipschitz b := by
+  change ‖commutator T.spectralGenerator.D
+      (T.representedAlgebra.rep (a + b))‖ ≤ _
+  have hcomm :
+      commutator T.spectralGenerator.D (T.representedAlgebra.rep (a + b)) =
+        commutator T.spectralGenerator.D (T.representedAlgebra.rep a) +
+          commutator T.spectralGenerator.D (T.representedAlgebra.rep b) := by
+    ext x
+    simp [InfoGeometry.OperatorAlgebra.RealPhaseSpectralTriple.commutator,
+      map_add, sub_eq_add_neg, add_assoc, add_comm, add_left_comm]
+  rw [hcomm]
+  exact norm_add_le _ _
+
+theorem lipschitz_zero : T.lipschitz 0 = 0 := by
+  simp [lipschitz, lipschitzSeminorm,
+    InfoGeometry.OperatorAlgebra.RealPhaseSpectralTriple.commutator]
+
+theorem lipschitz_neg (a : A) : T.lipschitz (-a) = T.lipschitz a := by
+  change ‖commutator T.spectralGenerator.D
+      (T.representedAlgebra.rep (-a))‖ = _
+  rw [map_neg]
+  have h :
+      commutator T.spectralGenerator.D (-T.representedAlgebra.rep a) =
+        -commutator T.spectralGenerator.D (T.representedAlgebra.rep a) := by
+    ext x
+    simp [InfoGeometry.OperatorAlgebra.RealPhaseSpectralTriple.commutator,
+      sub_eq_add_neg, add_comm]
+  rw [h, norm_neg]
+  rfl
+
 end RealKreinModularTriple
+
+private def realMulKreinPairing : KreinPairing ℝ where
+  pair := LinearMap.mul ℝ ℝ
+  symmetric := ⟨fun x y => mul_comm x y⟩
+  nondegenerate := ⟨fun x hx => by simpa using hx 1, fun x hx => by simpa using hx 1⟩
+
+instance : Inhabited (KreinPairing ℝ) := ⟨realMulKreinPairing⟩
+
+private def complexConjKrein : RealEnd ℂ :=
+  Complex.conjCLE.toContinuousLinearMap
+
+private def complexIConjKrein : RealEnd ℂ :=
+  { toFun := fun z => Complex.I * starRingEnd ℂ z
+    map_add' := fun a b => by simp [mul_add]
+    map_smul' := fun r z => by
+      simp [Complex.real_smul, mul_left_comm]
+    cont := continuous_const.mul Complex.continuous_conj }
+
+private def complexModularCPTKrein : ModularSignCPTDatum ℂ where
+  eps := complexConjKrein
+  J := complexIConjKrein
+  Kmod := complexIConjKrein.comp complexConjKrein
+  eps_square := by ext z; simp [complexConjKrein]
+  J_square := by
+    ext z
+    simp [complexIConjKrein, ← mul_assoc, Complex.I_mul_I]
+  J_eps_anticomm := by
+    ext z
+    simp [complexIConjKrein, complexConjKrein]
+  Kmod_eq := rfl
+  Kmod_square := by
+    ext z
+    simp [complexIConjKrein, complexConjKrein, ← mul_assoc, Complex.I_mul_I]
+
+private def complexKreinPairing : KreinPairing ℂ where
+  pair :=
+    { toFun := fun z =>
+        { toFun := fun w => z.re * w.re + z.im * w.im
+          map_add' := fun a b => by simp [mul_add]; abel
+          map_smul' := fun r a => by simp [Complex.real_smul]; ring }
+      map_add' := fun a b => by ext w; simp [add_mul]; abel
+      map_smul' := fun r a => by ext w; simp [Complex.real_smul]; ring }
+  symmetric := ⟨fun x y => by simp [mul_comm]⟩
+  nondegenerate := by
+    constructor <;>
+    · intro x hx
+      apply Complex.ext
+      · simpa using hx 1
+      · simpa using hx Complex.I
+
+private def complexModularPhaseAxisKrein : PhaseAxis ℂ :=
+  modularPhaseAxis complexModularCPTKrein
+
+private def complexRepAlgKrein : RepresentedAlgebra ℝ ℂ where
+  rep :=
+    { toFun := fun r => r • ContinuousLinearMap.id ℝ ℂ
+      map_one' := by ext z; simp
+      map_mul' := fun r s => by ext z; simp [Complex.real_smul]; ring
+      map_zero' := by ext z; simp
+      map_add' := fun r s => by ext z; simp [add_smul] }
+
+private def complexSpectralGenKrein : SpectralGenerator ℂ where
+  D := 0
+
+instance : Inhabited (RealKreinModularTriple ℝ ℂ PUnit) where
+  default :=
+    { representedAlgebra := complexRepAlgKrein
+      modularCPT := complexModularCPTKrein
+      phaseAxis := complexModularPhaseAxisKrein
+      phaseAxis_eq_modular := rfl
+      realStructure :=
+        { J := complexConjKrein
+          J_square := by ext z; simp [complexConjKrein]
+          J_reverses_phase := by
+            ext z
+            simp [complexModularPhaseAxisKrein, modularPhaseAxis,
+              complexModularCPTKrein, complexConjKrein, complexIConjKrein] }
+      chiralGrading :=
+        { chi := ContinuousLinearMap.id ℝ ℂ
+          chi_square := by ext z; rfl
+          chi_phase_linear := by ext z; rfl }
+      spectralGenerator := complexSpectralGenKrein
+      order_one := fun a b => by
+        ext z
+        simp [complexSpectralGenKrein, InfoGeometry.OperatorAlgebra.RealPhaseSpectralTriple.commutator]
+      kreinPairing := complexKreinPairing
+      modularWeight :=
+        { weight :=
+            { positiveCone := {0}
+              positiveLE := fun _ _ => True
+              integral := fun _ => 0
+              normality := fun _ _ _ _ => by simp
+              faithfulness := fun _ hx _ => hx
+              semifiniteness := ⟨{0}, Set.Subset.rfl, fun _ _ => ENNReal.zero_lt_top⟩ }
+          modularFlow := fun _ T => T
+          flow_zero := fun _ => rfl
+          flow_add := fun _ _ _ => rfl
+          weight_invariant := fun _ _ => rfl }
+      coreTrace :=
+        { embed := fun _ => ()
+          coreTrace := fun _ => 0
+          dualAction := fun _ T => T
+          dualAction_zero := fun _ => rfl
+          dualAction_add := fun _ _ _ => rfl
+          traceProperty := fun _ _ => rfl
+          traceScalingUnderDualFlow := fun _ _ => rfl }
+      renormalizedTrace := none }
 
 end InfoGeometry.OperatorAlgebra.RealKreinModularSpectralTriple

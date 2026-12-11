@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import SelfReference.AgentCategoryPythonPort
+
+set_option autoImplicit false
+
+#print axioms SelfReference.AgentCategoryPythonPort.maybeBind_unit_left
+#print axioms SelfReference.AgentCategoryPythonPort.maybeBind_unit_right
+#print axioms SelfReference.AgentCategoryPythonPort.maybeBind_associative
+#print axioms SelfReference.AgentCategoryPythonPort.maybeMap_identity
+#print axioms SelfReference.AgentCategoryPythonPort.maybeMap_composition
+#print axioms SelfReference.AgentCategoryPythonPort.maybeIsJust_true_iff
+#print axioms SelfReference.AgentCategoryPythonPort.maybeIsNothing_true_iff
+#print axioms SelfReference.AgentCategoryPythonPort.maybeIsJust_isNothing_exclusive
+#print axioms SelfReference.AgentCategoryPythonPort.maybeIsJust_or_isNothing
+#print axioms SelfReference.AgentCategoryPythonPort.symmetryTranspositions_do_not_commute
+#print axioms SelfReference.AgentCategoryPythonPort.endpoint_validator_accepts_nonnatural_component

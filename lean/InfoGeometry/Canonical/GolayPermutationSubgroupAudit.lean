@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.GolayPermutationSubgroup
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.LeechGolayCoordinateAction.permuteCoords_id
+#print axioms InfoGeometry.Canonical.LeechGolayCoordinateAction.permuteCoords_comp
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.golayPermutationSubgroupMulAction
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_evenBranch
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_oddBranch
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_constructionA
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_numerator
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_constructionBLeechLattice
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.image_constructionBLeechLattice
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.mapsTo_constructionBNormFourShell
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.image_constructionBNormFourShell
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.dotProduct_preserved
+#print axioms InfoGeometry.Canonical.GolayPermutationSubgroup.scaledLeechNorm_preserved

@@ -8,18 +8,18 @@ import InfoGeometry.Topology.KleinQuotientDeckInvariants
 import InfoGeometry.Topology.KleinDeckGroupRightInverse
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Topology.KleinDeckNormalForm
+import Mathlib.Topology.Covering.Quotient
 import Mathlib.Topology.Constructions
+set_option autoImplicit false
 
 /-!
 # The affine orbit quotient of the Klein deck group
 
 This file constructs the literal topological quotient of `ℝ²` by the free
-normal-form deck action.  It proves the orbit equivalence relation, continuity
-and quotient-map property of the projection, and the exact fibre criterion.
-
-Proper discontinuity, local triviality as a covering, smooth-manifold charts,
-fundamental-group identification, and singular-homology computations remain
-separate theorems.  They are not inferred merely from forming a quotient.
+normal-form deck action. It proves the orbit equivalence relation, continuity
+and quotient-map property of the projection, the exact fibre criterion, and
+that the projection is a covering map. Smooth-manifold charts,
+fundamental-group identification, and homology remain separate theorems.
 -/
 
 noncomputable section
@@ -31,9 +31,14 @@ open InfoGeometry.Topology.KleinQuotientDeckInvariants
 abbrev Plane := PlanePoint
 abbrev Deck := KleinDeckGroup
 
-local instance : Mul Deck := ⟨KleinDeckGroup.mul⟩
-local instance : One Deck := ⟨KleinDeckGroup.one⟩
-local instance : Inv Deck := ⟨KleinDeckGroup.inv⟩
+local instance kleinDeckGroupStructure : Group Deck where
+  mul := KleinDeckGroup.mul
+  one := KleinDeckGroup.one
+  inv := KleinDeckGroup.inv
+  mul_assoc := KleinDeckGroup.mul_assoc
+  one_mul := KleinDeckGroup.one_mul
+  mul_one := KleinDeckGroup.mul_one
+  inv_mul_cancel := KleinDeckGroup.mul_left_inv
 
 def deckAct (g : Deck) (p : Plane) : Plane := deckAction g p
 
@@ -43,6 +48,48 @@ def deckAct (g : Deck) (p : Plane) : Plane := deckAction g p
 theorem deckAct_mul (g h : Deck) (p : Plane) :
     deckAct (g * h) p = deckAct g (deckAct h p) :=
   deckAction_mul g h p
+
+local instance kleinDeckMulAction : MulAction Deck Plane where
+  smul := deckAct
+  one_smul := deckAct_one
+  mul_smul := deckAct_mul
+
+local instance kleinDeckContinuousSMul : ContinuousConstSMul Deck Plane where
+  continuous_const_smul g := by
+    change Continuous (fun p : Plane => deckAction g p)
+    refine Continuous.prodMk ?_ ?_
+    · exact (continuous_const.mul continuous_fst).add continuous_const
+    · exact continuous_snd.add continuous_const
+
+local instance kleinDeckCancelSMul : IsCancelSMul Deck Plane :=
+  (isCancelSMul_iff_eq_one_of_smul_eq).2 fun g p h => by
+    have h' : deckAct g p = p := by change deckAct g p = p at h; exact h
+    exact action_free g p h'
+
+local instance kleinDeckProperlyDiscontinuous : ProperlyDiscontinuousSMul Deck Plane where
+  finite_disjoint_inter_image {K L} hK hL := by
+    let U : Set Plane := K ∪ L
+    have hU : IsCompact U := hK.union hL
+    have hfinite := action_properly_discontinuous U hU
+    let T : Set Deck := {g | (deckAction g '' U ∩ U).Nonempty}
+    let S : Set Deck := {g | ((g • ·) '' K ∩ L).Nonempty}
+    have hS : S ⊆ T := by
+      intro g hg
+      rcases hg with ⟨q, hq⟩
+      rcases hq with ⟨⟨p, hpK, hgp⟩, hqL⟩
+      refine ⟨q, ?_⟩
+      constructor
+      · exact ⟨p, Or.inl hpK, hgp⟩
+      · exact Or.inr hqL
+    letI : Finite T := by
+      simpa [T, Set.nonempty_iff_ne_empty] using hfinite
+    letI : Finite S := Finite.of_injective
+      (fun x : S => (⟨x.1, hS x.2⟩ : T))
+      (by
+        intro x y hxy
+        apply Subtype.ext
+        exact congrArg (fun z : T => (z : Deck)) hxy)
+    exact Set.toFinite S
 
 theorem deckAct_eq_self_iff (g : Deck) (p : Plane) :
     deckAct g p = p ↔ g = 1 := by
@@ -156,6 +203,105 @@ theorem quotientMap_eq_iff (p q : Plane) :
     quotientMap p = quotientMap q ↔
       ∃ g : Deck, deckAct g p = q := by
   exact Quotient.eq''
+
+/-- Equality in the affine orbit quotient is exactly membership in the
+`KleinDeckGroup` orbit for the corresponding topological action. -/
+theorem quotientMap_eq_iff_orbit (p q : Plane) :
+    quotientMap p = quotientMap q ↔ p ∈ MulAction.orbit Deck q := by
+  rw [quotientMap_eq_iff, MulAction.mem_orbit_iff]
+  constructor
+  · rintro ⟨g, hg⟩
+    refine ⟨g⁻¹, ?_⟩
+    change deckAct g⁻¹ q = p
+    calc
+      deckAct g⁻¹ q = deckAct g⁻¹ (deckAct g p) := by rw [← hg]
+      _ = deckAct (g⁻¹ * g) p := (deckAct_mul g⁻¹ g p).symm
+      _ = p := by simp
+  · rintro ⟨g, hg⟩
+    refine ⟨g⁻¹, ?_⟩
+    change deckAct g q = p at hg
+    calc
+      deckAct g⁻¹ p = deckAct g⁻¹ (deckAct g q) := by rw [← hg]
+      _ = deckAct (g⁻¹ * g) q := (deckAct_mul g⁻¹ g q).symm
+      _ = q := by simp
+
+/-- The literal `ℝ²` quotient by the affine Klein deck action is a covering
+map. The proof combines the existing compact-intersection finiteness bound,
+freeness, and the exact orbit fibre criterion. -/
+theorem quotientMap_isQuotientCovering :
+    IsQuotientCoveringMap quotientMap Deck := by
+  exact quotientMap_isQuotient.isQuotientCoveringMap_of_properlyDiscontinuousSMul
+    (by intro p q; exact quotientMap_eq_iff_orbit p q)
+
+/-- The affine orbit projection is a topological covering map. -/
+theorem quotientMap_isCovering : IsCoveringMap quotientMap :=
+  quotientMap_isQuotientCovering.isCoveringMap
+
+/-- The flat split bilinear form of signature `(1,1)` on covering-plane
+displacements. -/
+def minkowskiPair (v w : Plane) : ℝ := -v.1 * w.1 + v.2 * w.2
+
+/-- In the null coordinates `v.2 + v.1` and `v.2 - v.1`, the plane form is
+the difference of squares. This fixes the Lorentzian sign convention used by
+the charge-to-cover readout. -/
+theorem minkowskiPair_lightcone (v : Plane) :
+    minkowskiPair v v = (v.2 + v.1) * (v.2 - v.1) := by
+  rcases v with ⟨x, y⟩
+  simp [minkowskiPair]
+  ring_nf
+
+/-- The two null directions and one positive/one negative directions of the
+covering-plane quadratic form. -/
+theorem minkowskiPair_signature_witnesses :
+    minkowskiPair (1, 0) (1, 0) = -1 ∧
+      minkowskiPair (0, 1) (0, 1) = 1 ∧
+      minkowskiPair (1, 1) (1, 1) = 0 ∧
+      minkowskiPair (1, -1) (1, -1) = 0 := by
+  norm_num [minkowskiPair]
+
+private theorem signR_sq (n : ℤ) : signR n * signR n = 1 := by
+  unfold signR signZ
+  split_ifs <;> norm_num
+
+/-- The linear part of each affine deck transformation preserves the
+Minkowski bilinear form. -/
+theorem deckLinearDiff_preserves_minkowski (g : Deck) (v w : Plane) :
+    minkowskiPair
+        (signR g.n * v.1, v.2)
+        (signR g.n * w.1, w.2) = minkowskiPair v w := by
+  have hs := signR_sq g.n
+  change -(signR g.n * v.1) * (signR g.n * w.1) + v.2 * w.2 = _
+  calc
+    -(signR g.n * v.1) * (signR g.n * w.1) + v.2 * w.2 =
+        -(signR g.n * signR g.n) * v.1 * w.1 + v.2 * w.2 := by ring
+    _ = -v.1 * w.1 + v.2 * w.2 := by rw [hs]; ring
+
+/-- Affine deck transformations preserve the Minkowski pairing of
+displacements. Translation parts disappear on differences, and the remaining
+linear action is the isometry proved above. -/
+theorem deckAction_difference_preserves_minkowski
+    (g : Deck) (p q r s : Plane) :
+    minkowskiPair (deckAction g p - deckAction g q)
+        (deckAction g r - deckAction g s) =
+      minkowskiPair (p - q) (r - s) := by
+  have hp : deckAction g p - deckAction g q =
+      (signR g.n * (p.1 - q.1), p.2 - q.2) := by
+    ext <;> (simp [deckAction] <;> ring)
+  have hr : deckAction g r - deckAction g s =
+      (signR g.n * (r.1 - s.1), r.2 - s.2) := by
+    ext <;> (simp [deckAction] <;> ring)
+  rw [hp, hr]
+  simpa [minkowskiPair] using deckLinearDiff_preserves_minkowski g (p - q) (r - s)
+
+/-- In particular, every deck element acts by an affine Lorentz isometry on
+the covering plane. This is the metric compatibility required for the local
+flat Lorentzian structure to descend through the Klein covering. -/
+theorem deckAction_is_affine_minkowski_isometry
+    (g : Deck) (p q : Plane) :
+    minkowskiPair (deckAction g p - deckAction g q)
+        (deckAction g p - deckAction g q) =
+      minkowskiPair (p - q) (p - q) := by
+  exact deckAction_difference_preserves_minkowski g p q p q
 
 /-- Freeness gives uniqueness of a deck element carrying one point to another. -/
 theorem deck_element_unique {g h : Deck} {p q : Plane}

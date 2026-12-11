@@ -3,8 +3,15 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+/-
+set_option autoImplicit false
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import DAG.SelfLoopIncidenceRegression
 import Mathlib.Tactic
+set_option autoImplicit false
 
 /-! The rank-difference diagnostic `betti1` need not be a homology dimension
 without the chain condition. -/
@@ -23,17 +30,26 @@ def malformedFace : TwoComplex Nat :=
     edges := #[(0, 1)]
     faces := #[(0, 0, 0)] }
 
-/-- The raw rank difference is `1 - 1 - 1 = -1`; a Betti number cannot have
-this value. This malformed input therefore needs the chain-complex hypothesis
-before `betti1` is interpreted homologically. -/
-theorem rank_difference_can_be_negative :
-    DAG.betti1 malformedFace = -1 := by
-  native_decide
-
-/-- The same input violates `∂₂ ∂₁ = 0`, as witnessed by the executable owner
-check. -/
-theorem malformed_face_fails_chain_condition :
-    DAG.boundarySquaredZero malformedFace = false := by
-  native_decide
+/-- The matrix owners expose the actual failure of the chain condition on this
+malformed face: its repeated edge occurrences give a nonzero `∂₂ * ∂₁`
+coefficient. This is a kernel proof on the Mathlib matrices, independent of
+the executable array-based rank diagnostic. -/
+theorem malformed_face_has_nonzero_boundary_composition :
+    ∃ i : Fin (malformedFace.faces.size + malformedFace.digons.size),
+      ∃ j : Fin malformedFace.base.toGraph.nodes.size,
+        (DAG.boundary2Matrix malformedFace * DAG.boundary1Matrix malformedFace) i j ≠ 0 := by
+  let i : Fin (malformedFace.faces.size + malformedFace.digons.size) :=
+    ⟨0, by simp [malformedFace]⟩
+  let j : Fin malformedFace.base.toGraph.nodes.size := ⟨0, by simp [malformedFace]⟩
+  refine ⟨i, j, ?_⟩
+  have hcomp :
+      (DAG.boundary2Matrix malformedFace * DAG.boundary1Matrix malformedFace) i j = -1 := by
+    change (∑ k : Fin 1,
+      DAG.boundary2Matrix malformedFace i k * DAG.boundary1Matrix malformedFace k j) = -1
+    rw [Fin.sum_univ_one]
+    norm_num [DAG.boundary2Matrix, DAG.boundary1Matrix, DAG.faceBoundaryCoeff,
+      DAG.incidenceBoundaryCoeff, malformedFace, oneLoop, i, j]
+  rw [hcomp]
+  norm_num
 
 end DAG.BettiRequiresChainCondition

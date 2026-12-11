@@ -1,0 +1,28 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.SU2DiscreteMagneticBasis
+import InfoGeometry.Nuclear.FermionicTwoBodyNumberConservation
+set_option autoImplicit false
+
+/-! Axiom dependency audit for the newly added exact, limited-scope bridges. -/
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.mem_twiceMagneticValues_iff
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.mem_twiceMagneticValues_valid
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.length_twiceMagneticValues
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.twiceMagneticValues_three_halves
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.twiceTriangleOk_spec
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.clebschGordanSelectionOk_spec
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.clebschGordanSelection_respects_projection
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.wigner3jSelection_projection
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.clebschGordanRacah_eq_zero_of_selection_failure
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.clebschGordanRacah_spin_half_singlet
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.clebschGordanRacah_spin_half_highest_triplet
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.twiceTriangleOk_spin_half_singlet
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.twiceTriangleOk_spin_half_triplet
+#print axioms InfoGeometry.Canonical.SU2DiscreteMagneticBasis.twiceTriangleOk_rejects_negative_spin
+#print axioms InfoGeometry.Nuclear.FermionicTwoBodyNumberConservation.totalNumber_comm_twoBodyWord
+#print axioms InfoGeometry.Nuclear.FermionicTwoBodyNumberConservation.totalNumber_comm_finiteOneBodyHamiltonian
+#print axioms InfoGeometry.Nuclear.FermionicTwoBodyNumberConservation.totalNumber_comm_finiteTwoBodyHamiltonian
+#print axioms InfoGeometry.Nuclear.FermionicTwoBodyNumberConservation.totalNumber_comm_finiteFermionicHamiltonian

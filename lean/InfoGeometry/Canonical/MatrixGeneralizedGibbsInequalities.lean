@@ -6,6 +6,8 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.MatrixGeneralizedGibbs
 import InfoGeometry.Canonical.MatrixRelativeEntropy
 
+set_option autoImplicit false
+
 /-!
 # Generalized Gibbs bath bounds and unitary passivity
 
@@ -75,6 +77,48 @@ theorem matrixEntropy_le_gibbs_of_charge_eq (Q : ι → Mat)
     rw [hcharge a, sub_self, mul_zero]
   rw [hzero] at h
   exact sub_nonpos.mp h
+
+/-- Under the same faithful-state and fixed-charge hypotheses, equality in
+the maximum-entropy bound characterizes the actual generalized Gibbs state.
+The forward direction uses the equality case of the full noncommutative
+Umegaki inequality, so it requires no common eigenbasis for the charges. -/
+theorem matrixEntropy_eq_gibbs_iff_of_charge_eq (Q : ι → Mat)
+    (hQ : ∀ a, (Q a).IsHermitian) (β : ι → ℝ)
+    (ρ : Mat) (hρ : IsStrictlyPositive ρ) (htρ : Matrix.trace ρ = 1)
+    (hcharge : ∀ a, (Matrix.trace (ρ * Q a)).re =
+      (Matrix.trace
+        (normalizedGibbsDensity (chargePencil Q β) (chargePencil_isHermitian Q hQ β) 1 *
+          Q a)).re) :
+    matrixEntropy ρ = matrixEntropy
+        (normalizedGibbsDensity (chargePencil Q β)
+          (chargePencil_isHermitian Q hQ β) 1) ↔
+      ρ = normalizedGibbsDensity (chargePencil Q β)
+        (chargePencil_isHermitian Q hQ β) 1 := by
+  let σ := normalizedGibbsDensity (chargePencil Q β)
+    (chargePencil_isHermitian Q hQ β) 1
+  have hσ : IsStrictlyPositive σ := by
+    dsimp [σ]
+    exact normalizedGibbsDensity_isStrictlyPositive _ _ _
+  have htσ : Matrix.trace σ = 1 := by
+    dsimp [σ]
+    exact trace_normalizedGibbsDensity _ _ _
+  constructor
+  · intro hentropy
+    have hzero : (∑ a, β a * ((Matrix.trace (ρ * Q a)).re -
+        (Matrix.trace (σ * Q a)).re)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro a _
+      rw [hcharge a, sub_self, mul_zero]
+    have hbalance := gibbs_charge_entropy_balance Q hQ β ρ htρ
+    rw [hzero] at hbalance
+    rw [hentropy, sub_self, zero_add] at hbalance
+    have hrelative :
+        (Matrix.trace (ρ * (CFC.log ρ - CFC.log σ))).re = 0 :=
+      hbalance.symm
+    exact (relativeLogTrace_eq_zero_iff ρ σ hρ hσ htρ htσ).mp hrelative
+  · intro hρσ
+    subst ρ
+    rfl
 
 /-- At positive scalar inverse temperature, a unitary operation cannot lower
 the expected energy of the corresponding Gibbs state. -/

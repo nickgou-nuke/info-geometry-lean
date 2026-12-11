@@ -40,13 +40,6 @@ theorem gen_sub_scalarPencil (σ γ : ℝ) :
     simp [gen, scalarPencil, Eplus, Eminus]
   ring
 
-/-- The positive generator reverses the second coordinate of the Clifford pencil. -/
-theorem gen_Eplus_conjugate (σ γ : ℝ) :
-    Eplus * gen (σ, γ) * Eplus = gen (σ, -γ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [gen, Eplus, Eminus, Matrix.mul_apply, Fin.sum_univ_two]
-
 /-- Coordinate form of the owner's mirror-conjugation theorem. -/
 theorem gen_J1_conjugate (σ γ : ℝ) :
     J1 * gen (σ, γ) * J1 = gen (-σ, -γ) := by

@@ -9,6 +9,7 @@ import InfoGeometry.Topology.KleinBottleOrbitQuotient
 import InfoGeometry.Topology.KleinBrillouinBase
 import InfoGeometry.Topology.KleinDeckNormalForm
 import Mathlib.Tactic
+set_option autoImplicit false
 
 /-!
 # Coordinate comparison of the Klein covering actions
@@ -18,9 +19,11 @@ whereas the Brillouin glide translates the first coordinate and reflects the
 second.  A coordinate swap with period rescaling identifies the two generator
 actions.  We also prove that each affine deck element maps to either the
 identity or the glide after passage to the Brillouin torus.  Quotient
-fibers are characterized exactly, and the induced quotient map is bijective.
-The affine quotient's quotient-map property, needed to establish continuity of
-the inverse, is not asserted here.
+fibers are characterized exactly, and the induced quotient map is a
+homeomorphism. The affine covering projection is also a covering map, and its
+deck action preserves a flat split-signature bilinear form on displacements.
+This file does not construct smooth manifold charts or identify the
+fundamental group of the quotient.
 -/
 
 namespace InfoGeometry.Topology.KleinAffineBrillouinConjugacy
@@ -192,6 +195,72 @@ theorem coverToTorus_deckAct_orbit (g : KleinAffineOrbitQuotient.Deck)
       rw [hreal]
       exact (circle_add_int_period (-(2 * Real.pi * u)) g.m).trans
         (by rw [AddCircle.coe_neg])
+
+/-- Even vertical deck parity acts trivially on the Brillouin torus. This is
+the orientation-preserving half of the affine deck action. -/
+theorem coverToTorus_deckAct_even (g : KleinAffineOrbitQuotient.Deck)
+    (hg : g.n % 2 = 0) (p : KleinAffineOrbitQuotient.Plane) :
+    coverToTorus (affineToBrillouinCover
+      (KleinAffineOrbitQuotient.deckAct g p)) =
+    coverToTorus (affineToBrillouinCover p) := by
+  rcases p with ⟨u, v⟩
+  have hnZ : g.n = 2 * (g.n / 2) := by omega
+  have hnR : (g.n : ℝ) = 2 * ((g.n / 2 : ℤ) : ℝ) := by
+    exact_mod_cast hnZ
+  have hsign : signR g.n = 1 := by
+    simp [signR, signZ, hg]
+  apply Prod.ext
+  · dsimp [coverToTorus, affineToBrillouinCover,
+      KleinAffineOrbitQuotient.deckAct, KleinQuotientDeckInvariants.deckAction]
+    have hreal : Real.pi * (v + (g.n : ℝ)) =
+        Real.pi * v + ((g.n / 2 : ℤ) : ℝ) * (2 * Real.pi) := by
+      rw [hnR]
+      ring
+    rw [hreal]
+    exact circle_add_int_period (Real.pi * v) (g.n / 2)
+  · dsimp [coverToTorus, affineToBrillouinCover,
+      KleinAffineOrbitQuotient.deckAct, KleinQuotientDeckInvariants.deckAction]
+    rw [hsign]
+    simp only [one_mul]
+    have hreal : (2 * Real.pi) * (u + (g.m : ℝ)) =
+        (2 * Real.pi) * u + (g.m : ℝ) * (2 * Real.pi) := by ring
+    rw [hreal]
+    exact circle_add_int_period ((2 * Real.pi) * u) g.m
+
+/-- Odd vertical deck parity acts by the fixed-point-free Brillouin glide.
+This is the orientation-reversing half of the affine deck action. -/
+theorem coverToTorus_deckAct_odd (g : KleinAffineOrbitQuotient.Deck)
+    (hg : g.n % 2 = 1) (p : KleinAffineOrbitQuotient.Plane) :
+    coverToTorus (affineToBrillouinCover
+      (KleinAffineOrbitQuotient.deckAct g p)) =
+    torusGlide (coverToTorus (affineToBrillouinCover p)) := by
+  rcases p with ⟨u, v⟩
+  have hnZ : g.n = 2 * (g.n / 2) + 1 := by omega
+  have hnR : (g.n : ℝ) = 2 * ((g.n / 2 : ℤ) : ℝ) + 1 := by
+    exact_mod_cast hnZ
+  have hsign : signR g.n = -1 := by
+    simp [signR, signZ, hg]
+  apply Prod.ext
+  · dsimp [coverToTorus, affineToBrillouinCover,
+      KleinAffineOrbitQuotient.deckAct, KleinQuotientDeckInvariants.deckAction,
+      torusGlide]
+    have hreal : Real.pi * (v + (g.n : ℝ)) =
+        (Real.pi * v + Real.pi) + ((g.n / 2 : ℤ) : ℝ) * (2 * Real.pi) := by
+      rw [hnR]
+      ring
+    rw [hreal]
+    exact (circle_add_int_period (Real.pi * v + Real.pi) (g.n / 2)).trans
+      (by rw [AddCircle.coe_add])
+  · dsimp [coverToTorus, affineToBrillouinCover,
+      KleinAffineOrbitQuotient.deckAct, KleinQuotientDeckInvariants.deckAction,
+      torusGlide]
+    rw [hsign]
+    simp only [neg_one_mul]
+    have hreal : (2 * Real.pi) * (-(u) + (g.m : ℝ)) =
+        -(2 * Real.pi * u) + (g.m : ℝ) * (2 * Real.pi) := by ring
+    rw [hreal]
+    exact (circle_add_int_period (-(2 * Real.pi * u)) g.m).trans
+      (by rw [AddCircle.coe_neg])
 
 /-- The Brillouin orbit projection is constant on every affine deck orbit. -/
 theorem orbitProjection_deckAct (g : KleinAffineOrbitQuotient.Deck)
@@ -434,5 +503,18 @@ noncomputable def affineQuotientToBrillouinQuotientHomeomorph :
       affineToBrillouinCover))
   rw [hfactor]
   exact KleinAffineOrbitQuotient.quotientMap_continuous
+
+/-- The affine Klein quotient is compact: its proved homeomorphism to the
+quotient of the compact Brillouin torus transports compactness. This is a
+topological compactness statement; smooth surface charts are separate. -/
+theorem affineQuotient_isCompact :
+    IsCompact (Set.univ : Set KleinAffineOrbitQuotient.KleinAffineQuotient) := by
+  let e := affineQuotientToBrillouinQuotientHomeomorph
+  have htarget : IsCompact
+      (Set.univ : Set KleinBottleOrbitQuotient.KleinBrillouinQuotient) :=
+    isCompact_univ
+  have himage := htarget.image e.symm.continuous
+  have huniv : Set.range e.symm = Set.univ := Set.range_eq_univ.mpr e.symm.surjective
+  simpa [e, Set.image_univ, huniv] using himage
 
 end InfoGeometry.Topology.KleinAffineBrillouinConjugacy

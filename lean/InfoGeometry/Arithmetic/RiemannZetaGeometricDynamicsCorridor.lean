@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Arithmetic.RiemannZetaEvidenceCorridor
@@ -133,12 +139,12 @@ theorem actual_zeta_entropy_gradient_eq_vonMangoldt
       -(L ↗ArithmeticFunction.vonMangoldt (beta : ℂ)).re := by
   exact actualZetaEntropyGradient_eq_neg_vonMangoldt hbeta
 
-/-- The actual zeta scalar metriplectic flow field is nonnegative for
- nonnegative mobility on `beta>1`. -/
+/-- The actual zeta scalar metriplectic flow field is nonnegative on
+`beta > 1`; its square mobility is nonnegative by construction. -/
 theorem actual_zeta_metriplectic_flow_nonnegative
-    {kappa beta : ℝ} (hkappa : 0 ≤ kappa) (hbeta : 1 < beta) :
+    {kappa beta : ℝ} (hbeta : 1 < beta) :
     0 ≤ actualZetaMetriplecticFlowField kappa beta := by
-  exact actualZetaMetriplecticFlowField_nonnegative hkappa hbeta
+  exact actualZetaMetriplecticFlowField_nonnegative hbeta
 
 /-! ## Dilation and unit-circle transport -/
 

@@ -13,10 +13,10 @@ import Mathlib.Tactic.Ring
 
 The theorem-safe core here is purely algebraic:
 
-* a nonzero abstract volume cell;
-* a minimal metriplectic interface with Liouville invariance as a field;
-* a 2D symplectic-area identity under linear maps;
-* a zero-gradient vacuum readout.
+* the infinitesimal Liouville identity for every quadratic Hamiltonian on
+  two-dimensional phase space;
+* the exact determinant criterion for preservation of symplectic area;
+* the exact zero set of a scalar metric flux.
 
 This does **not** formalize Gromov non-squeezing as a theorem.
 -/
@@ -25,58 +25,17 @@ set_option autoImplicit false
 
 namespace InfoGeometry.Prequantum.LiouvilleCapacity
 
-/-- An abstract nonzero volume cell. -/
-structure SymplecticVolume (A : Type*) [Ring A] where
-  I : A
-  is_non_degenerate : I ≠ 0
-
-/-- Minimal metriplectic packet with a real-valued metric channel. -/
-structure MetriplecticSystem (A : Type*) [Ring A] [Algebra ℝ A] where
-  poisson : A → A → A
-  metric : A → A → ℝ
-  liouville_invariance : ∀ X I, poisson X I = 0
-  metric_add_right : ∀ x y z, metric x (y + z) = metric x y + metric x z
-  metric_scale_right : ∀ (c : ℝ) x y,
-    metric x ((algebraMap ℝ A c) * y) = c * metric x y
-
 /-- Souriau-style grandcanonical potential. -/
 def S_potential {A : Type*} [Ring A] [Algebra ℝ A]
     (H N : A) (β μ : ℝ) : A :=
   - (algebraMap ℝ A β) * (H - (algebraMap ℝ A μ) * N)
 
-/-- The isotropic vacuum is the zero-gradient condition. -/
-def is_isotropic_vacuum (dμ : ℝ) : Prop :=
-  dμ = 0
-
-/-- The metric flux vanishes at isotropic vacuum. -/
-theorem vacuum_flux_vanishes {A : Type*} [Ring A] [Algebra ℝ A]
-    (M : MetriplecticSystem A) (X _H N : A) (β dμ : ℝ)
-    (h_vac : is_isotropic_vacuum dμ) :
-    dμ * (β * M.metric X N) = 0 := by
-  unfold is_isotropic_vacuum at h_vac
-  rw [h_vac]
-  ring
-
-/-- The stored volume cell is nonzero by construction. -/
-theorem volume_unit_indestructible {A : Type*} [Ring A]
-    (V : SymplecticVolume A) :
-    V.I ≠ 0 :=
-  V.is_non_degenerate
-
-/-- Liouville invariance: the conservative Poisson channel does not move the volume cell. -/
-theorem poisson_volume_unit_indestructible {A : Type*} [Ring A] [Algebra ℝ A]
-    (M : MetriplecticSystem A) (X I : A) :
-    M.poisson X I = 0 :=
-  M.liouville_invariance X I
-
-/-- At zero chemical gradient, dissipation vanishes and the Poisson channel preserves volume. -/
-theorem vacuum_flux_zero_and_poisson_volume_preserved
-    {A : Type*} [Ring A] [Algebra ℝ A]
-    (M : MetriplecticSystem A) (X H N I : A) (β dμ : ℝ)
-    (h_vac : is_isotropic_vacuum dμ) :
-    dμ * (β * M.metric X N) = 0 ∧ M.poisson X I = 0 :=
-  ⟨vacuum_flux_vanishes M X H N β dμ h_vac,
-    poisson_volume_unit_indestructible M X I⟩
+/-- The scalar metric flux vanishes exactly when at least one of its three
+factors vanishes. This records the full zero set, not just the vacuum case. -/
+theorem metric_flux_zero_iff {A : Type*}
+    (metric : A → A → ℝ) (X N : A) (β dμ : ℝ) :
+    dμ * (β * metric X N) = 0 ↔ dμ = 0 ∨ β = 0 ∨ metric X N = 0 := by
+  simp only [mul_eq_zero]
 
 /-- 2D phase-space vectors. -/
 structure Vector2D where
@@ -90,6 +49,8 @@ structure Matrix2D where
   c : ℝ
   d : ℝ
 
+instance : Inhabited Matrix2D := ⟨⟨1, 0, 0, 1⟩⟩
+
 /-- The 2D symplectic area form. -/
 def omega (x y : Vector2D) : ℝ :=
   x.x1 * y.x2 - x.x2 * y.x1
@@ -102,6 +63,67 @@ def det_2d (L : Matrix2D) : ℝ :=
 def apply (L : Matrix2D) (v : Vector2D) : Vector2D :=
   ⟨L.a * v.x1 + L.b * v.x2, L.c * v.x1 + L.d * v.x2⟩
 
+/-- Linear Hamiltonian vector field associated with
+`H(q,p) = (a q² + 2 b q p + c p²) / 2`, in canonical coordinates. -/
+def quadraticHamiltonianVectorField (a b c : ℝ) (v : Vector2D) : Vector2D :=
+  ⟨b * v.x1 + c * v.x2, -(a * v.x1 + b * v.x2)⟩
+
+/-- The Hamiltonian linearization is infinitesimally symplectic: the two terms
+are the derivative of the area pairing when both arguments evolve by this
+Hamiltonian vector field. This is the two-dimensional Liouville identity. -/
+theorem quadraticHamiltonianVectorField_infinitesimally_preserves_omega
+    (a b c : ℝ) (x y : Vector2D) :
+    omega (quadraticHamiltonianVectorField a b c x) y +
+      omega x (quadraticHamiltonianVectorField a b c y) = 0 := by
+  simp [omega, quadraticHamiltonianVectorField]
+  ring
+
+/-- Position shear parameterized by `t`, associated with the quadratic potential. -/
+def quadraticPositionShear (a t : ℝ) (v : Vector2D) : Vector2D :=
+  ⟨v.x1, v.x2 - (a * t) * v.x1⟩
+
+/-- Momentum shear parameterized by `t`, associated with the quadratic kinetic energy. -/
+def quadraticMomentumShear (c t : ℝ) (v : Vector2D) : Vector2D :=
+  ⟨v.x1 + (c * t) * v.x2, v.x2⟩
+
+/-- The position shears compose by addition of their parameters. -/
+theorem quadraticPositionShear_add (a t s : ℝ) (v : Vector2D) :
+    quadraticPositionShear a (t + s) v =
+      quadraticPositionShear a t (quadraticPositionShear a s v) := by
+  cases v <;> simp [quadraticPositionShear] <;> ring
+
+/-- Parameter zero is the identity position shear. -/
+theorem quadraticPositionShear_zero (a : ℝ) (v : Vector2D) :
+    quadraticPositionShear a 0 v = v := by
+  cases v
+  simp [quadraticPositionShear]
+
+/-- The momentum shears compose by addition of their parameters. -/
+theorem quadraticMomentumShear_add (c t s : ℝ) (v : Vector2D) :
+    quadraticMomentumShear c (t + s) v =
+      quadraticMomentumShear c t (quadraticMomentumShear c s v) := by
+  cases v <;> simp [quadraticMomentumShear] <;> ring
+
+/-- Parameter zero is the identity momentum shear. -/
+theorem quadraticMomentumShear_zero (c : ℝ) (v : Vector2D) :
+    quadraticMomentumShear c 0 v = v := by
+  cases v
+  simp [quadraticMomentumShear]
+
+/-- The position shear preserves the phase-space symplectic area. -/
+theorem quadraticPositionShear_preserves_omega (a t : ℝ)
+    (x y : Vector2D) :
+    omega (quadraticPositionShear a t x) (quadraticPositionShear a t y) = omega x y := by
+  simp [omega, quadraticPositionShear]
+  ring
+
+/-- The momentum shear preserves the phase-space symplectic area. -/
+theorem quadraticMomentumShear_preserves_omega (c t : ℝ)
+    (x y : Vector2D) :
+    omega (quadraticMomentumShear c t x) (quadraticMomentumShear c t y) = omega x y := by
+  simp [omega, quadraticMomentumShear]
+  ring
+
 /-- Basis vector `e₁`. -/
 def e1 : Vector2D := ⟨1, 0⟩
 
@@ -113,11 +135,6 @@ theorem symplectic_area_scales_by_det (L : Matrix2D) (x y : Vector2D) :
     omega (apply L x) (apply L y) = det_2d L * omega x y := by
   unfold omega apply det_2d
   ring
-
-/-- Backward-compatible name for the determinant scaling identity. -/
-theorem symplectic_preservation_eq_det_one (L : Matrix2D) (x y : Vector2D) :
-    omega (apply L x) (apply L y) = det_2d L * omega x y :=
-  symplectic_area_scales_by_det L x y
 
 /-- A unit-determinant 2D linear map preserves the symplectic area form. -/
 theorem symplectic_area_preserved_of_det_one (L : Matrix2D)
@@ -137,7 +154,7 @@ theorem symplectic_preservation_iff_det_one (L : Matrix2D) :
   · intro hdet x y
     calc
       omega (apply L x) (apply L y) = det_2d L * omega x y :=
-        symplectic_preservation_eq_det_one L x y
+        symplectic_area_scales_by_det L x y
       _ = omega x y := by rw [hdet, one_mul]
 
 /-- The split involution on the two-dimensional phase-space carrier. -/

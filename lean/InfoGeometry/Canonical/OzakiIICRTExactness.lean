@@ -6,7 +6,9 @@ Authors: InfoGeometry Engine Contributors
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Tactic
+set_option autoImplicit false
 
 /-!
 # Ozaki Scheme II CRT & Garner Mixed-Radix Exactness
@@ -23,15 +25,52 @@ Chinese Remainder Theorem reconstruction):
 * `garnerReconstruct` & `ozaki_ii_garner_exact_recovery`: constructive Garner
   mixed-radix CRT reconstruction proved over arbitrary pairwise-coprime positive
   moduli lists `ms : List ℕ` (without `native_decide`);
-* `gb10Moduli15`: verification that the 15-modulus GB10 table
+* `gb10Moduli15`: verification that the prototype's 15-modulus table
   `[256, 255, 253, 251, 247, 241, 239, 233, 229, 227, 223, 211, 199, 197, 193]`
   is strictly positive, pairwise coprime, exceeds `2¹¹⁴`, and exactly recovers
-  every integer dot product satisfying `|C| ≤ 2¹¹³`.
+  every integer dot product satisfying `|C| ≤ 2¹¹³`. These are **pairwise-coprime
+  moduli, not 15 primes**: the table contains `256` and values greater than `127`.
+  Consequently, the CRT recovery result alone does not give a finite-field channel
+  interpretation or establish a `p ≤ 127` byte-dot-product bound. The source-table
+  packed-dot and reciprocal-reduction refinement is recorded separately in
+  `BitwordCliffordPeirceAlgebra`.
 -/
 
 namespace InfoGeometry.Canonical.OzakiIICRTExactness
 
 open scoped BigOperators
+
+/-- Pointwise congruent integer representatives have congruent dot products.
+This is the algebraic residue step used by the Gauss/Garner recovery owners;
+it does not assert that the representatives are signed bytes or were produced
+by a particular quantizer. -/
+theorem int8_dot_product_residue_congruent {K : ℕ} (m : ℤ)
+    (a b a' b' : Fin K → ℤ)
+    (ha : ∀ i, a' i ≡ a i [ZMOD m])
+    (hb : ∀ i, b' i ≡ b i [ZMOD m]) :
+    (∑ i : Fin K, a' i * b' i) ≡ (∑ i : Fin K, a i * b i) [ZMOD m] := by
+  apply Int.ModEq.sum
+  intro i _
+  exact (ha i).mul (hb i)
+
+/-- A length-at-most-64 dot product of signed 53-bit integer mantissas has
+absolute value at most `2^112`. This is an integer range bound only; it does
+not model floating-point rounding or a tensor-core accumulator. -/
+theorem mantissa53_dot_product_abs_le_two_pow_112 {K : ℕ} (hK : K ≤ 64)
+    (a b : Fin K → ℤ) (ha : ∀ i, |a i| ≤ 2 ^ 53)
+    (hb : ∀ i, |b i| ≤ 2 ^ 53) :
+    |∑ i : Fin K, a i * b i| ≤ 2 ^ 112 := by
+  calc
+    |∑ i : Fin K, a i * b i|
+        ≤ ∑ i : Fin K, |a i * b i| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ i : Fin K, |a i| * |b i| := by simp [abs_mul]
+    _ ≤ ∑ _i : Fin K, (2 : ℤ) ^ 53 * 2 ^ 53 := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      exact mul_le_mul (ha i) (hb i) (abs_nonneg _) (by positivity)
+    _ = (K : ℤ) * 2 ^ 106 := by simp
+    _ ≤ 64 * 2 ^ 106 := by
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hK) (by positivity)
+    _ = 2 ^ 112 := by norm_num
 
 section OverflowAndRecovery
 
@@ -48,7 +87,7 @@ theorem int32_dot_product_no_overflow (K : ℕ) (hK : K ≤ 64)
         refine Finset.sum_le_sum fun i _ => ?_
         exact mul_le_mul (ha i) (hb i) (abs_nonneg _) (by norm_num)
     _ = (K : ℤ) * 128 ^ 2 := by simp [sq]
-    _ ≤ 64 * 128 ^ 2 := by nlinarith
+    _ ≤ 64 * 128 ^ 2 := mul_le_mul_of_nonneg_right (by exact_mod_cast hK) (by norm_num)
 
 theorem int32_dot_product_lt_two_pow_31 (K : ℕ) (hK : K ≤ 64)
     (a b : Fin K → ℤ) (ha : ∀ i, |a i| ≤ 128) (hb : ∀ i, |b i| ≤ 128) :
@@ -161,8 +200,8 @@ theorem symmetricCenter_range {M : ℕ} {x : ℤ} (hx0 : 0 ≤ x) (hxM : x < (M 
     -(M : ℤ) < 2 * symmetricCenter M x ∧ 2 * symmetricCenter M x ≤ (M : ℤ) := by
   unfold symmetricCenter
   split_ifs with h
-  · exact ⟨by linarith, h⟩
-  · constructor <;> linarith
+  · exact ⟨by linarith [hx0, hxM], h⟩
+  · constructor <;> linarith [hx0, hxM]
 
 theorem garnerAux_bounds :
     ∀ (ms : List ℕ) (rs : List ℤ) (P : ℕ) (acc : ℤ),
@@ -296,6 +335,96 @@ theorem ozaki_ii_garner_exact_recovery
   exact ozaki_ii_crt_exact_recovery C (symmetricCenter ms.prod raw) (ms.prod : ℤ)
     hMposZ h_bound hcenter_range hcenter_congr
 
+/-- Garner reconstruction preserves the residue assigned to each modulus,
+provided the modulus list is pairwise coprime and the accumulated prefix is
+coprime to every remaining modulus. -/
+theorem garnerAux_map_modEq_mem_of_residue_function :
+    ∀ (ms : List ℕ) (P : ℕ) (acc : ℤ) (r : ℕ → ℤ),
+      ms.Pairwise Nat.Coprime →
+      (∀ m ∈ ms, 0 < m) →
+      (∀ m ∈ ms, Nat.Coprime P m) →
+      ∀ m ∈ ms,
+        garnerAux P acc ms (ms.map r) ≡ r m [ZMOD (m : ℤ)]
+  | [], _, _, _, _, _, _, m, hm => by simp at hm
+  | m₀ :: ms, P, acc, r, hpair, hmpos, hcopP, m, hm => by
+      rw [List.pairwise_cons] at hpair
+      have hm₀ : 0 < m₀ := hmpos m₀ (by simp)
+      have hPm₀ : Nat.Coprime P m₀ := hcopP m₀ (by simp)
+      set r₀ : ℤ := r m₀
+      set u : ℤ := ((r₀ - acc) * modInvInt (P : ℤ) m₀) % (m₀ : ℤ)
+      set acc' : ℤ := acc + u * (P : ℤ)
+      have hprev :
+          garnerAux (P * m₀) acc' ms (ms.map r) ≡
+            acc' [ZMOD ((P * m₀ : ℕ) : ℤ)] :=
+        garnerAux_modEq_prev ms (ms.map r) (P * m₀) acc'
+      have hstep_m₀ :
+          garnerAux (P * m₀) acc' ms (ms.map r) ≡ r m₀ [ZMOD (m₀ : ℤ)] := by
+        have hm₀_dvd : (m₀ : ℤ) ∣ ((P * m₀ : ℕ) : ℤ) := by
+          push_cast
+          exact dvd_mul_left _ _
+        have h1 := hprev.of_dvd hm₀_dvd
+        have hinv : (P : ℤ) * modInvInt (P : ℤ) m₀ ≡ 1 [ZMOD (m₀ : ℤ)] :=
+          mul_modInvInt_modEq_one hm₀ (by simpa [Int.natAbs_natCast] using hPm₀)
+        have hu_mod :
+            u ≡ (r₀ - acc) * modInvInt (P : ℤ) m₀ [ZMOD (m₀ : ℤ)] :=
+          Int.mod_modEq _ _
+        have hacc' : acc' ≡ r₀ [ZMOD (m₀ : ℤ)] := by
+          calc
+            acc + u * (P : ℤ)
+                ≡ acc + ((r₀ - acc) * modInvInt (P : ℤ) m₀) * (P : ℤ) [ZMOD (m₀ : ℤ)] :=
+                  Int.ModEq.add_left acc (hu_mod.mul_right (P : ℤ))
+            _ = acc + (r₀ - acc) * ((P : ℤ) * modInvInt (P : ℤ) m₀) := by ring
+            _ ≡ acc + (r₀ - acc) * 1 [ZMOD (m₀ : ℤ)] :=
+                  Int.ModEq.add_left acc (Int.ModEq.mul_left (r₀ - acc) hinv)
+            _ = r₀ := by ring
+        exact h1.trans hacc'
+      simp only [List.mem_cons] at hm
+      rcases hm with rfl | hm_tail
+      · simpa [garnerAux, List.map_cons] using hstep_m₀
+      · have hcop_tail : ∀ k ∈ ms, Nat.Coprime (P * m₀) k := fun k hk =>
+          (hcopP k (by simp [hk])).mul_left (hpair.1 k hk)
+        simpa [garnerAux, List.map_cons] using
+          garnerAux_map_modEq_mem_of_residue_function ms (P * m₀) acc' r hpair.2
+            (fun k hk => hmpos k (by simp [hk])) hcop_tail m hm_tail
+
+/-- Exact Garner recovery from arbitrary residue representatives known to be
+congruent to the target modulo each modulus. This recovers the missing
+implication between per-modulus dot-product congruences and final CRT
+reconstruction; it does not construct byte quantization representatives. -/
+theorem ozaki_ii_garner_exact_recovery_of_residue_congruence
+    (ms : List ℕ) (hpos : ∀ m ∈ ms, 0 < m) (hpair : ms.Pairwise Nat.Coprime)
+    (C : ℤ) (h_bound : 2 * |C| < (ms.prod : ℤ))
+    (residue : ℕ → ℤ)
+    (hresidue : ∀ m ∈ ms, residue m ≡ C [ZMOD (m : ℤ)]) :
+    symmetricCenter ms.prod
+      (garnerReconstruct ms (ms.map fun m => residue m % (m : ℤ))) = C := by
+  set normalizedResidue : ℕ → ℤ := fun m => residue m % (m : ℤ)
+  set rs : List ℤ := ms.map normalizedResidue
+  set raw : ℤ := garnerReconstruct ms rs
+  have hMposN : 0 < ms.prod := List.prod_pos hpos
+  have hMposZ : (0 : ℤ) < (ms.prod : ℤ) := by exact_mod_cast hMposN
+  have hbounds : 0 ≤ raw ∧ raw < (ms.prod : ℤ) := by
+    simpa [raw, garnerReconstruct] using
+      garnerAux_bounds ms rs 1 0 Nat.one_pos hpos (le_refl 0) (by norm_num)
+  have hmem : ∀ m ∈ ms, raw ≡ C [ZMOD (m : ℤ)] := by
+    intro m hm
+    have hraw := garnerAux_map_modEq_mem_of_residue_function ms 1 0 normalizedResidue
+      hpair hpos (fun k _ => Nat.coprime_one_left k) m hm
+    have hnormalized : normalizedResidue m ≡ residue m [ZMOD (m : ℤ)] := by
+      exact Int.mod_modEq _ _
+    simpa [raw, rs, garnerReconstruct, normalizedResidue] using
+      hraw.trans (hnormalized.trans (hresidue m hm))
+  have hprod : raw ≡ C [ZMOD (ms.prod : ℤ)] :=
+    modEq_prod_of_forall_modEq raw C ms hpair hmem
+  have hcenter_congr : symmetricCenter ms.prod raw ≡ C [ZMOD (ms.prod : ℤ)] :=
+    (symmetricCenter_modEq ms.prod raw).trans hprod
+  have hcenter_range :
+      -(ms.prod : ℤ) < 2 * symmetricCenter ms.prod raw ∧
+        2 * symmetricCenter ms.prod raw ≤ (ms.prod : ℤ) :=
+    symmetricCenter_range hbounds.1 hbounds.2
+  exact ozaki_ii_crt_exact_recovery C (symmetricCenter ms.prod raw) (ms.prod : ℤ)
+    hMposZ h_bound hcenter_range hcenter_congr
+
 end GarnerCRT
 
 section GB10Moduli15
@@ -304,6 +433,18 @@ section GB10Moduli15
 `INT8 × INT8 → INT32` Ozaki Scheme II matrix multiplication. -/
 def gb10Moduli15 : List ℕ :=
   [256, 255, 253, 251, 247, 241, 239, 233, 229, 227, 223, 211, 199, 197, 193]
+
+/-- The prototype table explicitly contains the radix-256 channel. -/
+theorem gb10Moduli15_contains_256 : 256 ∈ gb10Moduli15 := by
+  decide
+
+/-- The prototype CRT table does not satisfy the separate small-modulus
+condition `m ≤ 127` used by the simple 224910 accumulator estimate. -/
+theorem gb10Moduli15_not_bounded_by_127 :
+    ¬ ∀ m ∈ gb10Moduli15, m ≤ 127 := by
+  intro h
+  have h256 := h 256 gb10Moduli15_contains_256
+  norm_num at h256
 
 theorem gb10Moduli15_pos : ∀ m ∈ gb10Moduli15, 0 < m := by
   decide
@@ -322,7 +463,7 @@ theorem gb10Moduli15_exact_fmd_recovery (C : ℤ) (hC : |C| ≤ 2 ^ 113) :
   apply ozaki_ii_garner_exact_recovery gb10Moduli15 gb10Moduli15_pos gb10Moduli15_pairwise_coprime
   have h2 : 2 * |C| ≤ (2 ^ 114 : ℤ) := by
     have : (2 : ℤ) * 2 ^ 113 = 2 ^ 114 := by norm_num
-    nlinarith
+    nlinarith [hC]
   exact lt_of_le_of_lt h2 gb10Moduli15_prod_gt_two_pow_114
 
 end GB10Moduli15

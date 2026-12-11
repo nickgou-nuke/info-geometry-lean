@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.NumberTheory.Divisors
 import Mathlib.NumberTheory.PrimeCounting
@@ -7,6 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Algebra.BigOperators.Ring.Finset
+set_option autoImplicit false
 
 noncomputable section
 
@@ -14,6 +20,38 @@ namespace InfoGeometry.Canonical.MathlibNumberTheoryBridges
 
 open scoped BigOperators
 open Finset
+
+/-! ## Finite circle sieve
+
+The geometric picture is represented here by its exact incidence relation:
+the rhythm with step `d` lands on the integer `n` precisely when `d ∣ n`.
+Only the finite arithmetic sieve is formalized; no infinite operator sum or
+analytic Euler-product consequence is asserted here. -/
+
+/-- Steps of circles whose first positive contact is `d` and which hit `n`
+before the `n`-step rhythm begins.  In arithmetic terms these are proper
+divisors at least two. -/
+def properCircleSteps (n : ℕ) : Finset ℕ :=
+  (Finset.Iic n).filter (fun d => 2 ≤ d ∧ d < n ∧ d ∣ n)
+
+/-- For `n ≥ 2`, no smaller circle rhythm hits `n` exactly when `n` is prime. -/
+theorem prime_iff_no_proper_circle_step {n : ℕ} (hn : 2 ≤ n) :
+    Nat.Prime n ↔ properCircleSteps n = ∅ := by
+  rw [Nat.prime_def_lt']
+  constructor
+  · rintro ⟨_, hprime⟩
+    apply Finset.filter_eq_empty_iff.mpr
+    intro d hdin
+    simp only [Finset.mem_Iic] at hdin
+    rintro ⟨hd2, hdnlt, hdvd⟩
+    exact hprime d hd2 hdnlt hdvd
+  · intro h
+    refine ⟨hn, ?_⟩
+    intro d hd2 hdnlt hdvd
+    have hmem : d ∈ properCircleSteps n := by
+      simp [properCircleSteps, Nat.le_of_lt hdnlt, hd2, hdnlt, hdvd]
+    rw [h] at hmem
+    simp at hmem
 
 /-- Prime logarithm is positive. -/
 theorem prime_log_pos (p : ℕ) (hp : Nat.Prime p) : 0 < Real.log (p : ℝ) := by

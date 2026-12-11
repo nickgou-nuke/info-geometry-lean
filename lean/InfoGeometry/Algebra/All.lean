@@ -253,6 +253,9 @@ import InfoGeometry.Algebra.CompactOctonionG2Derivations
 import InfoGeometry.Algebra.CompactE8MagicSquare
 import InfoGeometry.Algebra.H3ZornFreudenthalTKK5E8
 import InfoGeometry.Algebra.ElementaryShearRoundtrip
+import InfoGeometry.Algebra.IntegerSplitOctonionOrder
+import InfoGeometry.Algebra.IntegralZornAndSO4
+import InfoGeometry.Algebra.ZornDualLattice
 /-!
 # InfoGeometry.Algebra.All
 

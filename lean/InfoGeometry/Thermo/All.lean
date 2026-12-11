@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Thermal.FiniteMatrix
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Thermo.BuresWassersteinKMSCost
@@ -27,6 +32,11 @@ import InfoGeometry.Thermo.BipolarThreeCoordinateGENERIC
 import InfoGeometry.Thermo.BipolarGENERICRestriction
 import InfoGeometry.Potential.Thermo
 import InfoGeometry.Thermo.LambdaReductionAffinity
+import InfoGeometry.Thermo.RealMatrixGibbsMobility
+import InfoGeometry.Thermo.RealMatrixGibbsMobilityPositivity
+import InfoGeometry.Thermo.RealMatrixGibbsOnsager
+import InfoGeometry.Thermo.RealMatrixGibbsOnsagerEntropy
+import InfoGeometry.Thermo.RealMatrixGibbsSurprisal
 
 namespace InfoGeometry
 

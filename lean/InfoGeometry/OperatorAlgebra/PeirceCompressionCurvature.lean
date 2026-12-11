@@ -8,6 +8,7 @@ import InfoGeometry.Clifford.ChiralProjectorBerryCurvature
 import InfoGeometry.OperatorAlgebra.OperatorDefectCompletion
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
+set_option autoImplicit false
 
 /-!
 # Peirce compression and the operator-valued projector curvature
@@ -123,6 +124,29 @@ theorem compressed_commutator_eq_compressedGram {p : A}
         (compressedGram p x y - compressedGram p y x) := by rw [h]
     _ = p * InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator x y * p - compressedGram p x y +
         compressedGram p y x := by abel
+
+/-- The actual defect between compressing a bracket and taking the bracket of
+the compressed operators. -/
+def compressedBracketDefect (p x y : A) : A :=
+  InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator
+      (p * x * p) (p * y * p) -
+    p * InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator x y * p
+
+/-- The compression-bracket defect satisfies the cyclic Bianchi identity
+before taking any trace. -/
+theorem compressedBracketDefect_bianchi (p x y z : A) :
+    compressedBracketDefect p (InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator x y) z +
+      compressedBracketDefect p (InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator y z) x +
+      compressedBracketDefect p (InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator z x) y =
+      -(InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator
+          (compressedBracketDefect p x y) (p * z * p) +
+        InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator
+          (compressedBracketDefect p y z) (p * x * p) +
+        InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator
+          (compressedBracketDefect p z x) (p * y * p)) := by
+  dsimp [compressedBracketDefect,
+    InfoGeometry.Clifford.ChiralProjectorBerryCurvature.commutator]
+  noncomm_ring
 
 /-- Commuting ambient operators can have a compression bracket determined
 by the difference of their two ordered excursions; no nonvanishing is assumed. -/

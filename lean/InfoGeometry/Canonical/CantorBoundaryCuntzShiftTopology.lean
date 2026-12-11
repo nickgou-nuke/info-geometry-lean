@@ -1,7 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Topology.Constructions
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.CantorBoundaryCuntzShift
 import InfoGeometry.Canonical.CantorBoundaryFiniteReadout
+set_option autoImplicit false
 
 /-!
 # Product-topology facts for the two symbolic Cuntz branches
@@ -43,13 +49,21 @@ theorem left_right_branch_images_disjoint
   have hzero := congrFun h 0
   simp [prefixBit] at hzero
 
-alias continuous_leftShift := continuous_prefixBit
+theorem continuous_leftShift : Continuous leftShift := by
+  change Continuous (prefixBit false)
+  exact continuous_prefixBit false
 
-alias continuous_rightShift := continuous_prefixBit
+theorem continuous_rightShift : Continuous rightShift := by
+  change Continuous (prefixBit true)
+  exact continuous_prefixBit true
 
-alias leftShift_injective := injective_prefixBit
+theorem leftShift_injective : Function.Injective leftShift := by
+  change Function.Injective (prefixBit false)
+  exact injective_prefixBit false
 
-alias rightShift_injective := injective_prefixBit
+theorem rightShift_injective : Function.Injective rightShift := by
+  change Function.Injective (prefixBit true)
+  exact injective_prefixBit true
 
 theorem realBinaryReadout_prefixBit
     (b : Bool) (x : CantorBoundary) :

@@ -1,7 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Prequantum.JaynesKLPotential
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Probability.FiniteGibbsDeformationReadout
 import InfoGeometry.PositiveMeasure
+
+set_option autoImplicit false
 
 noncomputable section
 
@@ -224,6 +231,37 @@ theorem gibbsFreeEnergy_le
     nlinarith
   exact sub_nonneg.mp hdiff
 
+/-- At negative inverse temperature, the same finite Gibbs law maximizes the
+signed free-energy functional `⟨E⟩ - β⁻¹ H`. The direction reverses because
+the exact variational identity multiplies the free-energy gap by `β < 0`.
+This is finite-state algebra and does not model a thermalization process. -/
+theorem finiteFreeEnergy_le_gibbs_of_negative_beta
+    [Fintype X]
+    [Nonempty X]
+    (p energy : X → ℝ)
+    (β : ℝ)
+    (hβ : β < 0)
+    (hp : ∀ x, 0 < p x)
+    (hp_sum : ∑ x, p x = 1) :
+    finiteFreeEnergy p energy β ≤ gibbsFreeEnergy energy β := by
+  have hγ_pos : ∀ x, 0 < gibbsDistribution energy β x := by
+    intro x
+    unfold gibbsDistribution normalizedDistribution
+    exact div_pos
+      (gibbsWeight_pos energy β x)
+      (gibbsPartition_pos energy β)
+  have hKL :
+      0 ≤ finiteRelativeEntropy p (gibbsDistribution energy β) :=
+    finiteRelativeEntropy_nonneg
+      p (gibbsDistribution energy β)
+      hp hγ_pos hp_sum (sum_gibbsDistribution energy β)
+  rw [finite_gibbs_variational_identity
+    p energy β (ne_of_lt hβ) hp hp_sum] at hKL
+  have hdiff :
+      finiteFreeEnergy p energy β - gibbsFreeEnergy energy β ≤ 0 := by
+    nlinarith
+  exact sub_nonpos.mp hdiff
+
 /-- KL divergence to a Gibbs law vanishes exactly at the Gibbs law. -/
 theorem finiteRelativeEntropy_gibbs_eq_zero_iff
     [Fintype X]
@@ -264,6 +302,113 @@ theorem finiteFreeEnergy_eq_gibbsFreeEnergy_iff
       rw [hvar, hfree, sub_self, mul_zero]
     exact (finiteRelativeEntropy_gibbs_eq_zero_iff
       p energy β hp hp_sum).1 hKL
+  · rintro rfl
+    rfl
+
+/-- Equality in the negative-temperature variational bound characterizes the
+Gibbs law uniquely among strictly positive normalized finite laws. -/
+theorem finiteFreeEnergy_eq_gibbsFreeEnergy_iff_of_negative_beta
+    [Fintype X]
+    [Nonempty X]
+    (p energy : X → ℝ)
+    (β : ℝ)
+    (hβ : β < 0)
+    (hp : ∀ x, 0 < p x)
+    (hp_sum : ∑ x, p x = 1) :
+    finiteFreeEnergy p energy β = gibbsFreeEnergy energy β ↔
+      p = gibbsDistribution energy β := by
+  constructor
+  · intro hfree
+    have hvar := finite_gibbs_variational_identity
+      p energy β (ne_of_lt hβ) hp hp_sum
+    have hKL :
+        finiteRelativeEntropy p (gibbsDistribution energy β) = 0 := by
+      rw [hvar, hfree, sub_self, mul_zero]
+    exact (finiteRelativeEntropy_gibbs_eq_zero_iff
+      p energy β hp hp_sum).1 hKL
+  · rintro rfl
+    rfl
+
+/-- Among strictly positive normalized laws with the same mean energy as the
+finite Gibbs law, the Gibbs law maximizes Shannon entropy. This is the
+classical fixed-moment projection statement on the finite simplex. -/
+theorem finiteEntropy_le_gibbs_of_meanEnergy_eq
+    [Fintype X]
+    [Nonempty X]
+    (p energy : X → ℝ)
+    (β : ℝ)
+    (hp : ∀ x, 0 < p x)
+    (hp_sum : ∑ x, p x = 1)
+    (hmean : finiteMeanEnergy p energy = meanEnergy energy β) :
+    finiteEntropy p ≤ gibbsEntropy energy β := by
+  let q := gibbsDistribution energy β
+  have hq : ∀ x, 0 < q x := by
+    intro x
+    dsimp [q, gibbsDistribution, normalizedDistribution]
+    exact div_pos (gibbsWeight_pos energy β x)
+      (gibbsPartition_pos energy β)
+  have hq_sum : ∑ x, q x = 1 := by
+    dsimp [q]
+    exact sum_gibbsDistribution energy β
+  have hkl_nonneg := finiteRelativeEntropy_nonneg p q hp hq hp_sum hq_sum
+  have hkl_eq :
+      finiteRelativeEntropy p q = gibbsEntropy energy β - finiteEntropy p := by
+    have h := finiteRelativeEntropy_gibbs_eq p energy β hp hp_sum
+    have hq' : finiteRelativeEntropy p q =
+        -finiteEntropy p + β * meanEnergy energy β +
+          Real.log (gibbsPartition energy β) := by
+      simpa [q, hmean] using h
+    calc
+      finiteRelativeEntropy p q =
+          -finiteEntropy p + β * meanEnergy energy β +
+            Real.log (gibbsPartition energy β) := hq'
+      _ = gibbsEntropy energy β - finiteEntropy p := by
+        rw [gibbsEntropy_eq]
+        ring
+  rw [hkl_eq] at hkl_nonneg
+  linarith
+
+/-- Equality in the finite classical maximum-entropy theorem determines the
+Gibbs law uniquely. -/
+theorem finiteEntropy_eq_gibbs_iff_of_meanEnergy_eq
+    [Fintype X]
+    [Nonempty X]
+    (p energy : X → ℝ)
+    (β : ℝ)
+    (hp : ∀ x, 0 < p x)
+    (hp_sum : ∑ x, p x = 1)
+    (hmean : finiteMeanEnergy p energy = meanEnergy energy β) :
+    finiteEntropy p = gibbsEntropy energy β ↔
+      p = gibbsDistribution energy β := by
+  let q := gibbsDistribution energy β
+  have hq : ∀ x, 0 < q x := by
+    intro x
+    dsimp [q, gibbsDistribution, normalizedDistribution]
+    exact div_pos (gibbsWeight_pos energy β x)
+      (gibbsPartition_pos energy β)
+  have hq_sum : ∑ x, q x = 1 := by
+    dsimp [q]
+    exact sum_gibbsDistribution energy β
+  have hkl_eq :
+      finiteRelativeEntropy p q = gibbsEntropy energy β - finiteEntropy p := by
+    have h := finiteRelativeEntropy_gibbs_eq p energy β hp hp_sum
+    have hq' : finiteRelativeEntropy p q =
+        -finiteEntropy p + β * meanEnergy energy β +
+          Real.log (gibbsPartition energy β) := by
+      simpa [q, hmean] using h
+    calc
+      finiteRelativeEntropy p q =
+          -finiteEntropy p + β * meanEnergy energy β +
+            Real.log (gibbsPartition energy β) := hq'
+      _ = gibbsEntropy energy β - finiteEntropy p := by
+        rw [gibbsEntropy_eq]
+        ring
+  constructor
+  · intro hEntropy
+    have hzero : finiteRelativeEntropy p q = 0 := by
+      rw [hkl_eq, hEntropy, sub_self]
+    have hunique := finiteRelativeEntropy_eq_zero_iff p q hp hq hp_sum hq_sum
+    exact hunique.mp hzero
   · rintro rfl
     rfl
 

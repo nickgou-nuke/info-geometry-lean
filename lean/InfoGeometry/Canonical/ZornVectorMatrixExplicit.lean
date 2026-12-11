@@ -7,6 +7,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+set_option autoImplicit false
 
 /-!
 # Explicit Zorn vector matrices
@@ -393,6 +394,30 @@ theorem zornNorm_conj (z : ZornCoord) :
     zornNorm (zornConj z) = zornNorm z := by
   rcases z with ⟨a, b, x, y⟩
   simp [zornConj, zornNorm, zornMk, zornA, zornB, zornX, zornY, dot3]
+  ring
+
+/-- The principal split-octonion conjugation is involutive. -/
+@[simp] theorem zornConj_involutive (z : ZornCoord) :
+    zornConj (zornConj z) = z := by
+  rcases z with ⟨a, b, x, y⟩
+  simp [zornConj, zornMk, zornA, zornB, zornX, zornY]
+
+/-- Principal conjugation reverses the nonassociative Zorn product. -/
+theorem zornConj_mul (p q : ZornCoord) :
+    zornConj (zornMul p q) = zornMul (zornConj q) (zornConj p) := by
+  apply Prod.ext
+  · simp [zornConj, zornMul, zornMk, zornA, zornB, zornX, zornY, dot3]
+    ring
+  apply Prod.ext
+  · simp [zornConj, zornMul, zornMk, zornA, zornB, zornX, zornY, dot3]
+    ring
+  apply Prod.ext <;> funext i <;> fin_cases i <;>
+    simp [zornConj, zornMul, zornMk, zornA, zornB, zornX, zornY, cross3] <;> ring
+
+/-- The reduced norm is quadratic under real scalar multiplication. -/
+theorem zornNorm_smul (r : ℝ) (z : ZornCoord) :
+    zornNorm (r • z) = r ^ 2 * zornNorm z := by
+  simp [zornNorm, zornA, zornB, zornX, zornY, dot3]
   ring
 
 theorem isZornNull_iff_norm_eq_zero (z : ZornCoord) :

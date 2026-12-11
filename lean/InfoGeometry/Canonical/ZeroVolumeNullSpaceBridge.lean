@@ -1,108 +1,104 @@
-import Mathlib.Tactic
-import InfoGeometry.Algebra.FiniteSpinAlgebra
-import InfoGeometry.OperatorAlgebra.ModularWeightTrace
-import InfoGeometry.Canonical.KreinDrazinBoundarySupport
-
-/-!
-# Zero Volume Null Space Bridge
-
-This file recasts the informal "zero volume = modular kernel" slogan in the
-repo-native language of type III modular integration and algebraic Drazin
-splitting.
-
-The type III side is routed through `TypeIIIIntegrationDatum`:
-
-* there is no bare trace on the base algebra;
-* scalar readout is obtained from the crossed-product/core trace;
-* the compressed topological volume is read through the regular Drazin support.
-
-The modular-kernel side is the Drazin defect sector `q * x = x`.
-
-The equivalence between the zero-volume null space and the defect sector is
-kept theorem-safe by an explicit compatibility witness.  The bridge does not
-invent a trace on the type III base algebra.
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
 -/
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic
 
-noncomputable section
-
-open scoped ENNReal
+set_option autoImplicit false
 
 namespace InfoGeometry.Canonical.ZeroVolumeNullSpaceBridge
 
-open InfoGeometry.OperatorAlgebra
-open InfoGeometry.Canonical.KreinDrazinBoundarySupport
+abbrev Matrix2 := Matrix (Fin 2) (Fin 2) ℂ
 
-set_option linter.dupNamespace false
+/-- Projection onto the first coordinate of the two-dimensional carrier. -/
+def regularProjection : Matrix2 := !![(1 : ℂ), 0; 0, 0]
 
-section Core
+/-- Projection onto the second coordinate of the two-dimensional carrier. -/
+def defectProjection : Matrix2 := !![(0 : ℂ), 0; 0, 1]
 
-variable {M Core : Type*}
-variable [AddCommMonoid M] [Ring M] [Star M] [Mul Core]
+/-- Squared Hilbert–Schmidt size of the first projected row. -/
+def compressedVolume (A : Matrix2) : ℝ :=
+  ∑ i : Fin 2, ∑ j : Fin 2,
+    Complex.normSq ((regularProjection * A) i j)
 
-/--
-The zero-volume null-space bridge.
+theorem regularProjection_idempotent :
+    regularProjection * regularProjection = regularProjection := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [regularProjection, Matrix.mul_apply, Fin.sum_univ_two]
 
-`integration` carries the type III modular weight/core-trace data, while
-`drazin` carries the algebraic regular/defect split.
--/
-structure ZeroVolumeNullSpacePacket where
-  /-- Type III modular integration data routed through the crossed-product core. -/
-  integration : TypeIIIIntegrationDatum M Core
+theorem defectProjection_idempotent :
+    defectProjection * defectProjection = defectProjection := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [defectProjection, Matrix.mul_apply, Fin.sum_univ_two]
 
-  /-- Algebraic Drazin split of the base observable algebra. -/
-  drazin : AlgebraicDrazinSplit M
+theorem regular_defect_complementary :
+    regularProjection + defectProjection = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [regularProjection, defectProjection]
 
-  /--
-  Compatibility witness: the compressed topological volume vanishes exactly
-  on the Drazin defect sector.
-  -/
-  volume_vanishes_iff_defect_fixed :
-    ∀ x : M,
-      integration.coreTraceOfBase (drazin.p * x * drazin.p) = 0 ↔
-        drazin.q * x = x
-
-namespace ZeroVolumeNullSpacePacket
-
-variable (B : ZeroVolumeNullSpacePacket (M := M) (Core := Core))
-
-/-- The compressed topological volume readout. -/
-def topologicalVolume (x : M) : ℝ≥0∞ :=
-  B.integration.coreTraceOfBase (B.drazin.p * x * B.drazin.p)
-
-/-- The zero-volume null space. -/
-def zeroVolumeNullSpace : Set M :=
-  {x | B.topologicalVolume x = 0}
-
-/-- The modular kernel, i.e. the Drazin singular/defect sector. -/
-def modularKernel : Set M :=
-  {x | B.drazin.q * x = x}
-
-/-- The regular and defect projectors are orthogonal on both sides. -/
 theorem regular_defect_orthogonal :
-    B.drazin.p * B.drazin.q = 0 ∧ B.drazin.q * B.drazin.p = 0 :=
-  ⟨B.drazin.pq_zero, B.drazin.qp_zero⟩
+    regularProjection * defectProjection = 0 ∧
+      defectProjection * regularProjection = 0 := by
+  constructor
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [regularProjection, defectProjection, Matrix.mul_apply,
+        Fin.sum_univ_two]
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [regularProjection, defectProjection, Matrix.mul_apply,
+        Fin.sum_univ_two]
 
-/-- Readback: zero compressed volume is equivalent to the modular kernel. -/
-theorem zero_volume_iff_modularKernel (x : M) :
-    x ∈ B.zeroVolumeNullSpace ↔ x ∈ B.modularKernel := by
-  simpa [ZeroVolumeNullSpacePacket.zeroVolumeNullSpace,
-    ZeroVolumeNullSpacePacket.modularKernel,
-    ZeroVolumeNullSpacePacket.topologicalVolume] using
-    B.volume_vanishes_iff_defect_fixed x
+theorem compressedVolume_eq_projected_row_energy (A : Matrix2) :
+    compressedVolume A = Complex.normSq (A 0 0) + Complex.normSq (A 0 1) := by
+  simp [compressedVolume, regularProjection, Matrix.mul_apply,
+    Fin.sum_univ_two]
 
-/--
-The zero-volume null space coincides with the Drazin singular sector.
+theorem compressedVolume_nonneg (A : Matrix2) :
+    0 ≤ compressedVolume A := by
+  rw [compressedVolume_eq_projected_row_energy]
+  exact add_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
 
-This is the theorem-safe version of the draft statement: the equivalence is
-carried by the explicit compatibility witness on the packet.
--/
-theorem zero_volume_is_singular_sector :
-    B.zeroVolumeNullSpace = B.modularKernel := by
-  ext x
-  exact B.zero_volume_iff_modularKernel x
+/-- Vanishing projected Hilbert–Schmidt size is exactly membership in the
+defect subspace for every complex two-by-two matrix. -/
+theorem compressedVolume_eq_zero_iff_defect_fixed (A : Matrix2) :
+    compressedVolume A = 0 ↔ defectProjection * A = A := by
+  rw [compressedVolume_eq_projected_row_energy]
+  constructor
+  · intro h
+    have hsum := (add_eq_zero_iff_of_nonneg
+      (Complex.normSq_nonneg (A 0 0))
+      (Complex.normSq_nonneg (A 0 1))).mp h
+    have h00 : A 0 0 = 0 := Complex.normSq_eq_zero.mp hsum.1
+    have h01 : A 0 1 = 0 := Complex.normSq_eq_zero.mp hsum.2
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [defectProjection, Matrix.mul_apply, Fin.sum_univ_two, h00, h01]
+  · intro h
+    have h00 := congrArg (fun M : Matrix2 => M 0 0) h
+    have h01 := congrArg (fun M : Matrix2 => M 0 1) h
+    have h00' : A 0 0 = 0 := by
+      simpa [defectProjection, Matrix.mul_apply, Fin.sum_univ_two] using h00.symm
+    have h01' : A 0 1 = 0 := by
+      simpa [defectProjection, Matrix.mul_apply, Fin.sum_univ_two] using h01.symm
+    rw [h00', h01']
+    simp
 
-end ZeroVolumeNullSpacePacket
+private def zvMatA : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.of fun i j => if i = 0 ∧ j = 0 then 1 else 0
 
-end Core
+private def zvMatB : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+
+theorem zvMat_noncomm : zvMatA * zvMatB ≠ zvMatB * zvMatA := by
+  intro h
+  have h01 := congr_fun (congr_fun h 0) 1
+  simp only [zvMatA, zvMatB, Matrix.mul_apply, Matrix.of_apply, Fin.sum_univ_two] at h01
+  norm_num at h01
 
 end InfoGeometry.Canonical.ZeroVolumeNullSpaceBridge

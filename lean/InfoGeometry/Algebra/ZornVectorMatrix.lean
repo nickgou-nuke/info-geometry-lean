@@ -2673,5 +2673,171 @@ Zorn product is distributive and has a norm-composition law, but it is not
 associative.
 -/
 
+section TraceSurvival
+
+variable {R : Type*} [CommRing R]
+
+/-- The diagonal difference is a reduced trace with a chiral insertion. -/
+theorem trace_mul_chiral_diagonal (X : ZornVectorMatrix R) :
+    trace (mul (diagonal 1 (-1)) X) = X.a - X.b := by
+  simp [trace, mul, diagonal, ZornVec3.dot, _root_.sub_eq_add_neg]
+
+/-- Exact obstruction to ordinary cyclicity of the diagonal-difference readout. -/
+theorem chiral_readout_mul_sub_swap (X Y : ZornVectorMatrix R) :
+    ((mul X Y).a - (mul X Y).b) - ((mul Y X).a - (mul Y X).b) =
+      (2 : R) * (ZornVec3.dot X.v Y.w - ZornVec3.dot X.w Y.v) := by
+  simp only [mul, ZornVec3.dot, Fin.sum_univ_three]
+  ring
+
+/-- The two native upper/lower basis elements witness noncommutativity. -/
+theorem U_mul_V_self_ne_V_mul_U_self [Nontrivial R] (i : Fin 3) :
+    mul (U i : ZornVectorMatrix R) (V i) ≠ mul (V i) (U i) := by
+  intro h
+  rw [U_mul_V_self, V_mul_U_self] at h
+  have ha := congrArg ZornVectorMatrix.a h
+  exact one_ne_zero (by simpa only [E11, E22] using ha)
+
+/-- The same noncommuting pair gives different chiral readouts in characteristic
+different from two. -/
+theorem chiral_readout_mul_U_V_self_ne (h2 : (2 : R) ≠ 0) (i : Fin 3) :
+    (mul (U i : ZornVectorMatrix R) (V i)).a -
+        (mul (U i : ZornVectorMatrix R) (V i)).b ≠
+      (mul (V i : ZornVectorMatrix R) (U i)).a -
+        (mul (V i : ZornVectorMatrix R) (U i)).b := by
+  rw [U_mul_V_self, V_mul_U_self]
+  intro h
+  have hunit : (1 : R) = -1 := by
+    simpa only [E11, E22, _root_.sub_zero, _root_.zero_sub] using h
+  apply h2
+  calc
+    (2 : R) = 1 + 1 := by ring
+    _ = (-1 : R) + 1 := congrArg (fun r : R => r + 1) hunit
+    _ = 0 := by ring
+
+/-- No ordinary cyclicity law holds for the chiral readout when `2 ≠ 0`. -/
+theorem chiral_readout_not_cyclic (h2 : (2 : R) ≠ 0) :
+    ¬ ∀ X Y : ZornVectorMatrix R,
+      (mul X Y).a - (mul X Y).b = (mul Y X).a - (mul Y X).b := by
+  intro h
+  exact chiral_readout_mul_U_V_self_ne h2 0 (h (U 0) (V 0))
+
+/-- The full upper-sector associator, with the original Zorn operation order,
+is the determinant in the trace-zero diagonal line. -/
+theorem associator_upper_eq_diagonal (u v w : ZornVec3 R) :
+    associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0)) =
+      diagonal (-(ZornVec3.dot u (ZornVec3.cross v w)))
+        (ZornVec3.dot u (ZornVec3.cross v w)) := by
+  ext i <;>
+    (simp [associator, sub, add, neg, mul, offDiagonal, diagonal,
+      ZornVec3.dot, ZornVec3.cross, Fin.sum_univ_three]; try ring)
+
+/-- Exact chiral scalar detection of the upper-sector associator. -/
+theorem chiral_readout_associator_upper (u v w : ZornVec3 R) :
+    (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).a -
+      (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).b =
+      (-2 : R) * ZornVec3.dot u (ZornVec3.cross v w) := by
+  rw [associator_upper_eq_diagonal]
+  simp only [diagonal]
+  ring
+
+/-- The upper-sector associator vanishes exactly when its determinant does.
+This criterion has no characteristic restriction. -/
+theorem associator_upper_eq_zero_iff (u v w : ZornVec3 R) :
+    associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0)) = zero ↔
+      ZornVec3.dot u (ZornVec3.cross v w) = 0 := by
+  rw [associator_upper_eq_diagonal]
+  constructor
+  · intro h
+    have hb := congrArg ZornVectorMatrix.b h
+    simpa only [diagonal, zero] using hb
+  · intro h
+    rw [h]
+    simp [diagonal, zero]
+
+/-- In a domain, the chiral readout detects a nonzero upper-sector determinant
+provided that `2` does not vanish. -/
+theorem chiral_readout_associator_upper_ne_zero [NoZeroDivisors R]
+    (h2 : (2 : R) ≠ 0) (u v w : ZornVec3 R)
+    (hd : ZornVec3.dot u (ZornVec3.cross v w) ≠ 0) :
+    (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).a -
+      (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).b ≠ 0 := by
+  rw [chiral_readout_associator_upper]
+  exact mul_ne_zero (neg_ne_zero.mpr h2) hd
+
+/-- The quadratic norm also detects this associator along its diagonal line;
+this identity alone does not assert nonvanishing over rings with zero divisors. -/
+theorem norm_associator_upper (u v w : ZornVec3 R) :
+    norm (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))) =
+      -((ZornVec3.dot u (ZornVec3.cross v w)) ^ 2) := by
+  rw [associator_upper_eq_diagonal, norm_diagonal]
+  ring
+
+/-- Pairing the associator with the chiral diagonal through the polar trace
+pairing detects twice the determinant, without introducing a trace alias. -/
+theorem trace_pairing_associator_upper (u v w : ZornVec3 R) :
+    trace (mul (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0)))
+      (conj (diagonal 1 (-1)))) =
+      (2 : R) * ZornVec3.dot u (ZornVec3.cross v w) := by
+  rw [associator_upper_eq_diagonal]
+  simp only [trace, mul, diagonal, conj, ZornVec3.dot, Fin.sum_univ_three]
+  ring
+
+/-- A concrete real determinant-one triple has zero reduced trace but a
+nonzero associator, chiral readout `-2`, and quadratic norm `-1`. -/
+theorem real_associator_trace_survival_witness :
+    ∃ u v w : ZornVec3 ℝ,
+      ZornVec3.dot u (ZornVec3.cross v w) = 1 ∧
+      trace (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))) = 0 ∧
+      (associator (offDiagonal u (fun _ => 0))
+          (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).a -
+        (associator (offDiagonal u (fun _ => 0))
+          (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))).b = -2 ∧
+      norm (associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0))) = -1 ∧
+      associator (offDiagonal u (fun _ => 0))
+        (offDiagonal v (fun _ => 0)) (offDiagonal w (fun _ => 0)) ≠ zero := by
+  have hd : ZornVec3.dot (ZornVec3.basis 0 : ZornVec3 ℝ)
+      (ZornVec3.cross (ZornVec3.basis 1) (ZornVec3.basis 2)) = 1 := by
+    norm_num [ZornVec3.dot, ZornVec3.cross, ZornVec3.basis, Fin.sum_univ_three]
+  refine ⟨ZornVec3.basis 0, ZornVec3.basis 1, ZornVec3.basis 2, hd,
+    trace_associator _ _ _, ?_, ?_, ?_⟩
+  · rw [chiral_readout_associator_upper, hd]
+    norm_num
+  · rw [norm_associator_upper, hd]
+    norm_num
+  · intro h
+    have hzero := (associator_upper_eq_zero_iff _ _ _).mp h
+    rw [hd] at hzero
+    norm_num at hzero
+
+/-- The existing right-nested Jacobiator witness has chiral readout `12`. -/
+theorem chiral_readout_commutatorJacobiator_U_basis :
+    (commutatorJacobiator (U 0 : ZornVectorMatrix R) (U 1) (U 2)).a -
+      (commutatorJacobiator (U 0 : ZornVectorMatrix R) (U 1) (U 2)).b = 12 := by
+  rw [commutator_jacobi_U_zero_U_one_U_two]
+  simp only [diagonal]
+  ring
+
+/-- The concrete real Jacobiator is invisible to reduced trace and visible
+to the chiral readout; its trace-zero proof is reused from the general owner. -/
+theorem real_commutatorJacobiator_trace_survival :
+    trace (commutatorJacobiator (U 0 : ZornVectorMatrix ℝ) (U 1) (U 2)) = 0 ∧
+      (commutatorJacobiator (U 0 : ZornVectorMatrix ℝ) (U 1) (U 2)).a -
+        (commutatorJacobiator (U 0 : ZornVectorMatrix ℝ) (U 1) (U 2)).b ≠ 0 := by
+  refine ⟨trace_commutatorJacobiator _ _ _, ?_⟩
+  rw [chiral_readout_commutatorJacobiator_U_basis]
+  norm_num
+
+end TraceSurvival
+
 end ZornVectorMatrix
 end InfoGeometry.Algebra

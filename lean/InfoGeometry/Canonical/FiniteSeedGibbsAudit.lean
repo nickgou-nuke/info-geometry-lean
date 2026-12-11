@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.FiniteSeedGibbsColimit
+import InfoGeometry.Canonical.FiniteSeedGibbsCStarStates
+import InfoGeometry.Canonical.FiniteSeedGibbsTomitaClosability
+set_option autoImplicit false
+
+/-! Declaration-level axiom audit for the finite Gibbs transport owners. -/
+
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.concreteStep_preserves_isHermitian
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.gibbsDensity_concreteStep
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.gibbsFunctional_concreteStep
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.gibbsStageFunctional_compatible
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.rawMap_preserves_isHermitian
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.cfc_rawMap
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.gibbsDensity_rawMap
+#print axioms InfoGeometry.Canonical.CuntzMatrixCompatibleStateNet.gibbsFunctional_rawMap
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.stageGibbsUnit_transport
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_later_stage
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_relativeLogTrace_later_stage
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.relativeLogObservable_concreteStep
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.relativeLogObservable_stageInjection_succ
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.propagatedHamiltonian_relativeLogObservable_stageInjection
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.propagatedHamiltonian_relativeLogColimit_readback
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_star
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_positive
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_one
+#print axioms InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedGibbs_nonneg_complex
+#print axioms InfoGeometry.Canonical.FiniteSeedGibbsTomitaClosability.finiteSeedStageState_later_faithful
+#print axioms InfoGeometry.Canonical.FiniteSeedGibbsTomitaClosability.finiteSeedStageState_closable
+#print axioms InfoGeometry.Canonical.FiniteSeedGibbsTomitaClosability.finiteSeedCompatibleStageStates_closable
+#print axioms InfoGeometry.Canonical.MatrixGibbsEntropy.relativeLogTrace_between_normalizedGibbsDensities

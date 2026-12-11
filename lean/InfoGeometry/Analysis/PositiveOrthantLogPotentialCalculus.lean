@@ -1,10 +1,19 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import InfoGeometry.Analysis.LogVolumePathIntegral
 import InfoGeometry.Projective.Bridge
+set_option autoImplicit false
 
 /-!
 # Calculus of the finite positive-orthant logarithmic potential
@@ -36,6 +45,45 @@ noncomputable def coordinateCLM (i : α) : Chart α →L[ℝ] ℝ :=
 
 def coordinateLogPotential (i : α) : Chart α → ℝ :=
   fun x => Real.log (x i)
+
+/-- The actual second derivative of the negative logarithmic potential on the
+positive half-line.  This is the scalar Burg Hessian, stated for the
+derivative operator itself rather than as a numerical comparison. -/
+theorem deriv2_neg_log (y : ℝ) :
+    deriv^[2] (fun x : ℝ => -Real.log x) y = y⁻¹ ^ 2 := by
+  have hfirst : deriv (fun x : ℝ => -Real.log x) = fun x => -x⁻¹ := by
+    funext x
+    change deriv (-Real.log) x = _
+    rw [deriv.neg, Real.deriv_log]
+  change deriv (deriv (fun x : ℝ => -Real.log x)) y = _
+  rw [hfirst]
+  change deriv (-(fun x : ℝ => x⁻¹)) y = _
+  rw [deriv.neg, deriv_inv]
+  rw [neg_neg, inv_pow]
+
+/-- The actual second derivative of the entropy potential `y log y` on the
+positive half-line. -/
+theorem deriv2_mul_log_eq_inv (y : ℝ) :
+    deriv^[2] (fun x : ℝ => x * Real.log x) y = y⁻¹ := by
+  simpa using Real.deriv2_mul_log y
+
+/-- The two scalar Hessians differ at every positive point other than one. -/
+theorem neg_log_hessian_ne_entropy_hessian {y : ℝ}
+    (hy : 0 < y) (hy1 : y ≠ 1) :
+    deriv^[2] (fun x : ℝ => -Real.log x) y ≠
+      deriv^[2] (fun x : ℝ => x * Real.log x) y := by
+  rw [deriv2_neg_log y, deriv2_mul_log_eq_inv]
+  intro h
+  have hsq : y⁻¹ ^ 2 = y⁻¹ := h
+  have hfactor : y⁻¹ * (y⁻¹ - 1) = 0 := by nlinarith [hsq]
+  have hy0 : y⁻¹ ≠ 0 := inv_ne_zero (ne_of_gt hy)
+  have hone : y⁻¹ = 1 := by
+    rcases mul_eq_zero.mp hfactor with hz | hone
+    · exact (hy0 hz).elim
+    · linarith
+  have : y = 1 := by
+    apply (inv_eq_one).mp hone
+  exact hy1 this
 
 theorem coordinateCLM_apply (i : α) (x : Chart α) :
     coordinateCLM i x = x i := by

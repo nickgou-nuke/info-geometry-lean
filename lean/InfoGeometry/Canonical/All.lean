@@ -993,7 +993,6 @@ import InfoGeometry.Canonical.ProjectorEquivarianceTopCat
 import InfoGeometry.Canonical.FilteredGNSTomitaTopCatDescent
 import InfoGeometry.Canonical.MatrixCuntzStarTower
 import InfoGeometry.Canonical.FiniteMatrixCuntzObstruction
-import InfoGeometry.Canonical.ConcreteCuntzMatrixIsometries
 import InfoGeometry.Canonical.ConcreteCuntzFrameTopology
 import InfoGeometry.Canonical.ConcreteCuntzFrameIsometry
 import InfoGeometry.Canonical.CStarCuntzFamilyTopology
@@ -1066,7 +1065,6 @@ import InfoGeometry.Canonical.FiniteFibonacciQubitNoLeakage
 import InfoGeometry.Canonical.FiniteFibonacciQubitNoLeakageBridge
 import InfoGeometry.Canonical.SymmetryClosureConformalBlocks
 import InfoGeometry.Canonical.SuperBracketHestenesKreinClosure
-import InfoGeometry.Canonical.SuperBracketInvolutionParity
 import InfoGeometry.Canonical.OperatorCartanSuperbracketClosure
 import InfoGeometry.Canonical.CayleyMobiusBoundaryBraidClosure
 import InfoGeometry.Canonical.BoundaryLoopSuperClosure
@@ -1339,7 +1337,6 @@ import InfoGeometry.Canonical.DrazinDilationGapBridge
 import InfoGeometry.Canonical.BayesianMarkovChain
 import InfoGeometry.Canonical.BuresMetricStabilization
 import InfoGeometry.Canonical.MaximumCaliberKLSplit
-import InfoGeometry.Canonical.KLDivergenceDecomposition
 import InfoGeometry.Topology.MaximumCaliberPath
 import InfoGeometry.Canonical.ZeroVolumeNullSpaceBridge
 import InfoGeometry.Canonical.CayleyCriticalLineCircleBridge
@@ -1368,7 +1365,6 @@ import InfoGeometry.Canonical.SugawaraAlgebraicLemmas
 import InfoGeometry.Canonical.PrimeLeeYangHopfieldLimitBridge
 import InfoGeometry.Canonical.PrimeBinaryCantorSuperalgebraBridge
 import InfoGeometry.Canonical.PrimeCl11MellinHurwitzBridge
-import InfoGeometry.Canonical.PrimeLeeYangRHBridge
 import InfoGeometry.Canonical.PrimeHurwitzLimit
 import InfoGeometry.Canonical.PrimeCliffordWaveletXiLimit
 import InfoGeometry.Canonical.PrimeHurwitzCliffordCascadeLimit
@@ -1653,7 +1649,6 @@ import InfoGeometry.Canonical.MajoranaKitaevSpinorBridge
 import InfoGeometry.Canonical.MajoranaKreinCartanSplit
 import InfoGeometry.Canonical.MajoranaLiftPacketBridge
 import InfoGeometry.Canonical.MassieuNewtonKantorovichBridge
-import InfoGeometry.Canonical.MassieuOptimalTransport
 import InfoGeometry.Canonical.EmergentKillingField
 import InfoGeometry.Canonical.SouriauKillingLipschitzBridge
 import InfoGeometry.Canonical.SouriauDoubledQuadraticMomentMap
@@ -2126,7 +2121,6 @@ import InfoGeometry.Canonical.CuntzCantorBoundaryShift
 import InfoGeometry.Canonical.CantorBoundaryCuntzShift
 import InfoGeometry.Canonical.UHFBoundaryExactSequence
 import InfoGeometry.Canonical.UHFBoundaryOperatorTopology
-import InfoGeometry.Canonical.UHFBoundaryOperatorTopCat
 import InfoGeometry.Canonical.UHFColimitRepresentationBridge
 import InfoGeometry.Canonical.UHFCuntzGNSColimit
 import InfoGeometry.Canonical.UHFTomitaTakesakiColimitBridge
@@ -2470,6 +2464,29 @@ import InfoGeometry.Canonical.H3ZornTKKLieAlgebra
 import InfoGeometry.Canonical.NativeTitsE8Carrier
 import InfoGeometry.Canonical.ArnoldKohnoJordanDefect
 import InfoGeometry.Canonical.ReductiveShearCausalPoset
+import InfoGeometry.Canonical.AlbertStepEquivariance
+import InfoGeometry.Canonical.BerryPhase
+import InfoGeometry.Canonical.ChiralTorsionState
+import InfoGeometry.Canonical.CompressionRelativeCohomologyObstruction
+import InfoGeometry.Canonical.DiracTripleReality
+import InfoGeometry.Canonical.DirectedBlockEncoding
+import InfoGeometry.Canonical.HestenesMaxwellRealHodge
+import InfoGeometry.Canonical.HestenesNullRotationPolynomial
+import InfoGeometry.Canonical.HestenesPolynomialCurrentTransport
+import InfoGeometry.Canonical.LorentzianSolderingObstructions
+import InfoGeometry.Canonical.LorentzianVectorSolderingEquivariance
+import InfoGeometry.Canonical.OperatorCayleyDicksonEquivariance
+import InfoGeometry.Canonical.OperatorContentNetwork.DependencyArchetypePoset
+import InfoGeometry.Canonical.RealBreathingCone
+import InfoGeometry.Canonical.ReflexiveNilpotentFlowsCounterexample
+import InfoGeometry.Canonical.SplitOctonionSpinFactorJordan
+import InfoGeometry.Canonical.TorsionSpinorCurrent
+import InfoGeometry.Canonical.TorsionSpinorGammaBridge
+import InfoGeometry.Canonical.ZornCartanInvolution
+import InfoGeometry.Canonical.ZornDualMaxwellContinuity
+import InfoGeometry.Canonical.ZornDualMaxwellDifferential
+import InfoGeometry.Canonical.ZornPeirceParaHermitian
+import InfoGeometry.Canonical.ZornSpinFactorCoordinates
 
 namespace InfoGeometry
 

@@ -525,14 +525,6 @@ theorem minimumWeight_encode_of_four_dvd
   have hwt4 : hammingWeight (encode m) = 4 := by omega
   exact hno4 hwt4
 
-/-- Exhaustive finite certificate that every nonzero encoded message has
-Hamming weight at least eight for this explicit `Fin 12 → F₂` encoder. -/
-theorem minimumWeight_encode_finite :
-    ∀ m : Message, encode m ≠ 0 → 8 ≤ hammingWeight (encode m) := by
-  set_option maxHeartbeats 0 in
-    set_option maxRecDepth 1000000 in
-      decide +kernel
-
 /- The binary quadratic-residue square-root bound excludes weight four:
 `23 ≤ d^2 - d + 1` is incompatible with `d = 4`. -/
 theorem no_weight_four_encode_of_qr_bound
@@ -596,17 +588,6 @@ theorem minimumWeight_eq_eight
     (∀ w ∈ code, w ≠ 0 → 8 ≤ hammingWeight w) ∧
       (∃ w ∈ code, hammingWeight w = 8) :=
   ⟨minimumWeight_eight_lower_bound h4all hqr, exists_weight_eight⟩
-
-/-- Unconditional minimum-weight theorem for the concrete encoded Golay code.
-The lower bound is the finite certificate over the 4096-message carrier; the
-upper witness is the first basis generator. -/
-theorem minimumWeight_eq_eight_finite :
-    (∀ w ∈ code, w ≠ 0 → 8 ≤ hammingWeight w) ∧
-      (∃ w ∈ code, hammingWeight w = 8) := by
-  refine ⟨?_, exists_weight_eight⟩
-  intro w hw hne
-  rcases Finset.mem_image.mp hw with ⟨m, -, rfl⟩
-  exact minimumWeight_encode_finite m hne
 
 /-- The code submodule is contained in its bilinear orthogonal complement. -/
 theorem codeSubmodule_le_orthogonal :
@@ -777,6 +758,166 @@ theorem four_dvd_hammingWeight_encode :
   rw [hm]
   exact four_dvd_basis_sum (messageSupport m)
 
+private theorem cyclicGolayWord_ne_zero_of_encode_ne_zero
+    {m : Message} (hm : encode m ≠ 0) :
+    cyclicGolayWord m ≠ 0 := by
+  intro h0
+  apply hm
+  funext j
+  simp only [encode]
+  split
+  · exact congrFun h0 _
+  · simp [parityBit, h0]
+
+private theorem cyclicGolayWord_weight_ge_five
+    (m : Message) (hm : encode m ≠ 0) :
+    5 ≤ hammingWeight (cyclicGolayWord m) := by
+  classical
+  by_contra hlt
+  have hle : hammingWeight (cyclicGolayWord m) ≤ 4 := by omega
+  let w : Word23 := cyclicGolayWord m
+  let supp : Finset (Fin 23) := Finset.univ.filter fun i => w i ≠ 0
+  have hw0 : w ≠ 0 := cyclicGolayWord_ne_zero_of_encode_ne_zero hm
+  have hsupp_ne : supp.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    apply hw0
+    funext i
+    by_contra hi
+    have hmem : i ∈ supp := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩
+    rw [hemp] at hmem
+    simp at hmem
+  rcases InfoGeometry.Combinatorics.BinaryGolayRootField.exists_generator_root with ⟨a, ha⟩
+  have hchar : (1 : BinaryGolayRootField.RootField) + 1 = 0 := by
+    have hbase : (1 : F₂) + 1 = 0 := by decide
+    simpa only [map_add, map_zero, map_one] using
+      congrArg (algebraMap F₂ BinaryGolayRootField.RootField) hbase
+  have hnegone : -(1 : BinaryGolayRootField.RootField) = 1 :=
+    (neg_eq_iff_add_eq_zero).2 hchar
+  have heval :
+      Polynomial.eval₂ (algebraMap F₂ BinaryGolayRootField.RootField) a
+          (Polynomial.X ^ 23 + 1) = 0 := by
+    rcases BinaryCyclicGolayPolynomial.generator_dvd_x23_add_one with ⟨q, hq⟩
+    rw [hq, Polynomial.eval₂_mul, ha, zero_mul]
+  have hpow' : a ^ 23 + 1 = 0 := by
+    simpa [Polynomial.eval₂_add, Polynomial.eval₂_pow, Polynomial.eval₂_X] using heval
+  have ha23 : a ^ 23 = 1 := by
+    simpa [hnegone] using eq_neg_of_add_eq_zero_left hpow'
+  have hne1 : a ≠ 1 := by
+    intro hone
+    rw [hone] at ha
+    have ha' : (1 : BinaryGolayRootField.RootField) + 1 + 1 + 1 + 1 + 1 + 1 = 0 := by
+      simpa [Polynomial.eval₂_add, Polynomial.eval₂_pow, Polynomial.eval₂_X,
+        BinaryCyclicGolayPolynomial.generator] using ha
+    have hsum : (1 : BinaryGolayRootField.RootField) + 1 + 1 + 1 + 1 + 1 + 1 = 1 := by
+      simp [hchar]
+    rw [hsum] at ha'
+    exact one_ne_zero ha'
+  have : Fact (Nat.Prime 23) := ⟨by decide⟩
+  have hord : orderOf a = 23 := (orderOf_eq_prime_iff).2 ⟨ha23, hne1⟩
+  have hdiv : BinaryCyclicGolayPolynomial.generator ∣ wordPolynomial w := by
+    refine ⟨BinaryGolayPolynomialConvolution.messagePolynomial m, ?_⟩
+    rw [mul_comm]
+    exact wordPolynomial_cyclicGolayWord_eq_message_mul_generator m
+  have hvanish4 : ∀ j : Fin 4,
+      Polynomial.eval₂ (algebraMap F₂ BinaryGolayRootField.RootField)
+        (a ^ ((j : ℕ) + 1)) (wordPolynomial w) = 0 :=
+    BinaryGolayFrobeniusQRBridge.generator_dvd_polynomial_vanishes_at_first_four_qr_roots
+      ha ha23 (wordPolynomial w) hdiv
+  let e : supp ≃ Fin supp.card := supp.equivFin
+  let exponent : Fin supp.card → ℕ := fun i => ((e.symm i).1 : ℕ)
+  have hexp_inj : Function.Injective (fun i : Fin supp.card => a ^ exponent i) := by
+    intro i₁ i₂ hij
+    have hi₁ : exponent i₁ < orderOf a := by
+      rw [hord]
+      exact (e.symm i₁).1.isLt
+    have hi₂ : exponent i₂ < orderOf a := by
+      rw [hord]
+      exact (e.symm i₂).1.isLt
+    have heq : exponent i₁ = exponent i₂ :=
+      pow_injOn_Iio_orderOf hi₁ hi₂ hij
+    exact e.symm.injective (Subtype.ext (Fin.ext heq))
+  let coeff : Fin supp.card → BinaryGolayRootField.RootField := fun i => a ^ exponent i
+  have hvanish : ∀ j : Fin supp.card,
+      ∑ i : Fin supp.card, coeff i * (a ^ exponent i) ^ (j : ℕ) = 0 := by
+    intro j
+    have hj4 : (j : ℕ) < 4 := lt_of_lt_of_le j.isLt hle
+    have hj0 := hvanish4 ⟨(j : ℕ), hj4⟩
+    have heval_sum :
+        Polynomial.eval₂ (algebraMap F₂ BinaryGolayRootField.RootField)
+          (a ^ ((j : ℕ) + 1)) (wordPolynomial w) =
+        ∑ i : Fin supp.card, coeff i * (a ^ exponent i) ^ (j : ℕ) := by
+      unfold wordPolynomial
+      rw [Polynomial.eval₂_finsetSum]
+      simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_pow,
+        Polynomial.eval₂_X]
+      rw [← Finset.sum_filter_of_ne (p := fun x => w x ≠ 0)]
+      · change ∑ x ∈ supp, algebraMap F₂ BinaryGolayRootField.RootField (w x) *
+            (a ^ ((j : ℕ) + 1)) ^ (x : ℕ) =
+          ∑ i : Fin supp.card, coeff i * (a ^ exponent i) ^ (j : ℕ)
+        rw [← Finset.sum_coe_sort supp]
+        refine Fintype.sum_equiv e _ _ fun x => ?_
+        have hxne : w x.1 ≠ 0 := (Finset.mem_filter.mp x.2).2
+        have hx1 : w x.1 = 1 := by
+          rcases F₂_eq_zero_or_one (w x.1) with hz | ho
+          · exact absurd hz hxne
+          · exact ho
+        have hexp_x : exponent (e x) = (x.1 : ℕ) := by
+          simp [exponent, e.symm_apply_apply]
+        rw [hx1, map_one, one_mul, hexp_x]
+        dsimp only [coeff]
+        rw [hexp_x, ← pow_mul, ← pow_mul, ← pow_add]
+        congr 1
+        ring
+      · intro x _ hx0
+        intro hwx
+        exact hx0 (by simp [hwx])
+    exact heval_sum.symm.trans hj0
+  have hcoeff0 := BinaryBCHMinimumDistance.coefficients_eq_zero_of_consecutive_power_sums
+    a exponent hexp_inj coeff hvanish
+  let i0 : Fin supp.card := ⟨0, Finset.Nonempty.card_pos hsupp_ne⟩
+  have hi0 : a ^ exponent i0 = 0 := congrFun hcoeff0 i0
+  have ha0 : a ≠ 0 := by
+    intro h0
+    have : (1 : BinaryGolayRootField.RootField) = 0 := by
+      calc
+        (1 : BinaryGolayRootField.RootField) = a ^ 23 := ha23.symm
+        _ = 0 := by rw [h0, zero_pow (by decide)]
+    exact one_ne_zero this
+  exact pow_ne_zero (exponent i0) ha0 hi0
+
+private theorem hammingWeight_cyclicGolayWord_le_encode (m : Message) :
+    hammingWeight (cyclicGolayWord m) ≤ hammingWeight (encode m) := by
+  unfold hammingWeight
+  refine Finset.card_le_card_of_injOn Fin.castSucc ?_ ?_
+  · intro j hj
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+    simpa [encode, j.isLt] using hj
+  · intro i _ j _ hij
+    exact Fin.castSucc_injective 23 hij
+
+/-- Every nonzero extended binary Golay codeword has Hamming weight at least eight,
+proved from the BCH Vandermonde distance bound (`d_cyclic ≥ 5`) together with
+four-divisibility (`four_dvd_hammingWeight_encode`). -/
+theorem minimumWeight_encode_finite :
+    ∀ m : Message, encode m ≠ 0 → 8 ≤ hammingWeight (encode m) := by
+  intro m hm
+  have h5 : 5 ≤ hammingWeight (encode m) :=
+    le_trans (cyclicGolayWord_weight_ge_five m hm)
+      (hammingWeight_cyclicGolayWord_le_encode m)
+  have h4 : 4 ∣ hammingWeight (encode m) := four_dvd_hammingWeight_encode m
+  omega
+
+/-- Unconditional minimum-weight theorem for the concrete encoded Golay code.
+The lower bound follows from the BCH distance bound and four-divisibility; the
+upper witness is the first basis generator. -/
+theorem minimumWeight_eq_eight_finite :
+    (∀ w ∈ code, w ≠ 0 → 8 ≤ hammingWeight w) ∧
+      (∃ w ∈ code, hammingWeight w = 8) := by
+  refine ⟨?_, exists_weight_eight⟩
+  intro w hw hne
+  rcases Finset.mem_image.mp hw with ⟨m, -, rfl⟩
+  exact minimumWeight_encode_finite m hne
 
 theorem four_dvd_hammingWeight :
     ∀ w ∈ code, 4 ∣ hammingWeight w := by

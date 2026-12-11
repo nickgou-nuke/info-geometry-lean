@@ -5,6 +5,9 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Canonical.UHFInductiveColimitBoundary
 import InfoGeometry.Clifford.Cl11TensorTowerLimit
+import InfoGeometry.Clifford.Cl11SplitTowerMatrixEquiv
+
+set_option autoImplicit false
 
 /-!
 # Cantor word cylinders in the real `Cl(1,1)` tensor tower
@@ -29,6 +32,7 @@ open InfoGeometry.Canonical.UHFInductiveColimitBoundary
 open InfoGeometry.Clifford.TowerMatrix
 open InfoGeometry.Clifford.Cl11TensorTower
 open InfoGeometry.Clifford.Cl11TensorTowerLimit
+open InfoGeometry.Clifford.Cl11SplitTowerMatrixEquiv
 
 /-- Split a binary word into its first `n` coordinates and its last bit. -/
 def bitWordSuccEquiv (n : ℕ) : BitWord (n + 1) ≃ BitWord n × Bool where
@@ -103,6 +107,17 @@ abbrev BitWordMatrixStage (n : ℕ) := Matrix (BitWord n) (BitWord n) ℝ
 def wordStageEquiv (n : ℕ) : BitWordMatrixStage n ≃ₐ[ℝ] MatStage n :=
   Matrix.reindexAlgEquiv ℝ ℝ (bitWordIndexEquiv n)
 
+/-- Exact finite-stage algebra equivalence from real matrices indexed by
+length-`n` Cantor words to the repository's split Clifford algebra `Cl(n,n)`.
+The map composes the word-index equivalence, reindexing of the native tensor
+matrix stage to `Fin (2^n)`, and the existing split-Clifford matrix
+classification. -/
+noncomputable def wordStageCliffordEquiv (n : ℕ) :
+    BitWordMatrixStage n ≃ₐ[ℝ] InfoGeometry.CliffordTower.Clsplit n :=
+  (wordStageEquiv n).trans
+    ((Matrix.reindexAlgEquiv ℝ ℝ (idxEquivFinPowTwo n)).trans
+      (splitTowerEquivMatrix n).symm)
+
 @[simp] theorem wordStageEquiv_apply (n : ℕ) (A : BitWordMatrixStage n)
     (u v : BitWord n) :
     wordStageEquiv n A (bitWordIndexEquiv n u) (bitWordIndexEquiv n v) = A u v := by
@@ -111,6 +126,23 @@ def wordStageEquiv (n : ℕ) : BitWordMatrixStage n ≃ₐ[ℝ] MatStage n :=
 /-- The matrix unit at a finite Cantor word, viewed in the Clifford stage. -/
 def wordCylinderProjection (n : ℕ) (w : BitWord n) : BitWordMatrixStage n :=
   Matrix.single w w (1 : ℝ)
+
+/-- The Clifford-algebra idempotent associated with a finite Cantor cylinder.
+It is the image of the word-indexed diagonal matrix unit under the exact
+finite-stage algebra equivalence above. -/
+noncomputable def wordCylinderCliffordIdempotent (n : ℕ) (w : BitWord n) :
+    InfoGeometry.CliffordTower.Clsplit n :=
+  wordStageCliffordEquiv n (wordCylinderProjection n w)
+
+/-- Finite Cantor cylinders give genuine idempotents in the corresponding
+split Clifford algebra stage. -/
+theorem wordCylinderCliffordIdempotent_isIdempotent (n : ℕ) (w : BitWord n) :
+    wordCylinderCliffordIdempotent n w * wordCylinderCliffordIdempotent n w =
+      wordCylinderCliffordIdempotent n w := by
+  unfold wordCylinderCliffordIdempotent wordStageCliffordEquiv
+  rw [← map_mul]
+  congr 1
+  simp [wordCylinderProjection]
 
 /-- The transported cylinder projection in the real Clifford tensor stage. -/
 def towerCylinderProjection (n : ℕ) (w : BitWord n) : MatStage n :=

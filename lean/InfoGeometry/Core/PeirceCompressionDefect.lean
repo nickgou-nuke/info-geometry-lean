@@ -5,9 +5,12 @@ Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Algebra.Star.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NoncommRing
 import InfoGeometry.Core.IdempotencyDefect
 import InfoGeometry.Core.PeirceDecomposition
+
+set_option autoImplicit false
 
 /-!
 # Multiplication defects of an idempotent compression
@@ -54,6 +57,76 @@ theorem compression_square_defect (p x : A) (hp : p * p = p) :
   calc
     _ = p * x * ((1 - p) * (1 - p)) * x * p := by rw [hc]
     _ = _ := by simp only [mul_assoc]
+
+/-- For a self-adjoint idempotent and a self-adjoint operator, the square
+compression defect factors as the adjoint Gram operator of the complementary
+corner. This is the ordered-hypothesis form of the Kadison–Schwarz variance
+identity. -/
+theorem compression_square_defect_eq_star_gram [StarRing A]
+    (p x : A) (hp : p * p = p) (hp_star : star p = p) (hx_star : star x = x) :
+    p * (x * x) * p - (p * x * p) * (p * x * p) =
+      star ((1 - p) * x * p) * ((1 - p) * x * p) := by
+  rw [compression_square_defect p x hp]
+  have hcorner : star ((1 - p) * x * p) = p * x * (1 - p) := by
+    rw [star_mul, star_mul, hp_star, hx_star, star_sub, star_one, hp_star]
+    noncomm_ring
+  rw [hcorner]
+
+/-- **Sharp self-adjoint compression boundary:** in a star ring where
+`star a * a = 0` forces `a = 0`, zero square-compression defect is equivalent
+to vanishing of the complementary Peirce corner. The positivity/separation
+hypothesis is explicit; a bare `StarRing` does not supply it. -/
+theorem compression_square_defect_zero_iff_complementary_corner_zero [StarRing A]
+    (hfaithful : ∀ a : A, star a * a = 0 → a = 0)
+    (p x : A) (hp : p * p = p) (hp_star : star p = p) (hx_star : star x = x) :
+    p * (x * x) * p = (p * x * p) * (p * x * p) ↔ (1 - p) * x * p = 0 := by
+  rw [← sub_eq_zero, compression_square_defect_eq_star_gram p x hp hp_star hx_star]
+  constructor
+  · exact hfaithful _
+  · intro h
+    rw [h, mul_zero]
+
+/-- Faithfulness in the preceding iff is essential. In `M₂(ZMod 4)` with
+transpose star, a self-adjoint idempotent and self-adjoint operator can have
+zero compression defect while the complementary corner is nonzero: its
+nonzero entry is `2`, whose square vanishes modulo `4`. -/
+theorem nonfaithful_star_square_zero_counterexample :
+    let p : Matrix (Fin 2) (Fin 2) (ZMod 4) := !![1, 0; 0, 0]
+    let x : Matrix (Fin 2) (Fin 2) (ZMod 4) := !![0, 2; 2, 0]
+    p * p = p ∧ Matrix.transpose p = p ∧ Matrix.transpose x = x ∧
+      p * (x * x) * p = (p * x * p) * (p * x * p) ∧
+      (1 - p) * x * p ≠ 0 := by
+  decide
+
+/-- In a star-ordered ring the self-adjoint square-compression defect is
+nonnegative. -/
+theorem compression_square_defect_nonneg [StarRing A] [PartialOrder A]
+    [StarOrderedRing A] (p x : A) (hp : p * p = p)
+    (hp_star : star p = p) (hx_star : star x = x) :
+    0 ≤ p * (x * x) * p - (p * x * p) * (p * x * p) := by
+  rw [compression_square_defect_eq_star_gram p x hp hp_star hx_star]
+  exact star_mul_self_nonneg ((1 - p) * x * p)
+
+/-- Conjugation by an isometry is multiplicative on the ambient operator ring.
+Its value at `1` is the range projection `v * star v`. -/
+theorem isometry_conjugation_mul [StarRing A] (v x y : A)
+    (hv : star v * v = 1) :
+    (v * x * star v) * (v * y * star v) = v * (x * y) * star v := by
+  calc
+    (v * x * star v) * (v * y * star v) =
+        v * x * (star v * v) * y * star v := by noncomm_ring
+    _ = v * (x * y) * star v := by rw [hv]; noncomm_ring
+
+/-- Exact compression defect for conjugation by any operator in a
+noncommutative star ring. -/
+theorem operator_compression_mul_defect [StarRing A] (v x y : A) :
+    star v * (x * y) * v - (star v * x * v) * (star v * y * v) =
+      star v * x * (1 - v * star v) * y * v := by
+  calc
+    star v * (x * y) * v - (star v * x * v) * (star v * y * v) =
+        star v * x * y * v - star v * x * (v * star v) * y * v := by
+          noncomm_ring
+    _ = star v * x * (1 - v * star v) * y * v := by noncomm_ring
 
 /-! ## Defect transport through nested compression -/
 
@@ -544,6 +617,71 @@ theorem compression_square_eq_iff_commute
   have h := compression_adjoint_square_eq_iff_transfer_zero hproper p x hp hps
   rw [hxs] at h
   exact h.trans (selfAdjoint_transfer_zero_iff_commute p x hp hps hxs)
+
+/-- **Multiplicative-domain criterion for a corner compression.** In a star
+ring whose star-squares detect zero, compression by a self-adjoint idempotent
+is multiplicative on the entire operator ring exactly when the idempotent is
+central. The forward implication uses the polarized defect at `(star x, x)`
+and `(x, star x)` to eliminate both off-diagonal Peirce corners. -/
+theorem compression_mul_iff_commutes
+    (hproper : ∀ z : A, star z * z = 0 → z = 0)
+    (p : A) (hp : p * p = p) (hps : star p = p) :
+    (∀ x y : A, p * (x * y) * p = (p * x * p) * (p * y * p)) ↔
+      ∀ x : A, p * x = x * p := by
+  constructor
+  · intro hmul x
+    have hleak : star ((1 - p) * x * p) * ((1 - p) * x * p) = 0 := by
+      rw [← compression_adjoint_mul_defect p x x hp hps]
+      rw [hmul (star x) x]
+      noncomm_ring
+    have hleft : (1 - p) * x * p = 0 := hproper _ hleak
+    have hrightStar : star ((1 - p) * star x * p) *
+        ((1 - p) * star x * p) = 0 := by
+      rw [← compression_adjoint_mul_defect p (star x) (star x) hp hps]
+      rw [hmul (star (star x)) (star x)]
+      simp only [star_star]
+      noncomm_ring
+    have hright : (1 - p) * star x * p = 0 := hproper _ hrightStar
+    have hcross : p * x * (1 - p) = 0 := by
+      have h := congrArg star hright
+      simpa [hps, mul_assoc] using h
+    have hpx : p * x = p * x * p := by
+      calc
+        p * x = p * x * (p + (1 - p)) := by noncomm_ring
+        _ = p * x * p + p * x * (1 - p) := by noncomm_ring
+        _ = p * x * p := by rw [hcross, add_zero]
+    have hxp : x * p = p * x * p := by
+      calc
+        x * p = (p + (1 - p)) * x * p := by noncomm_ring
+        _ = p * x * p + (1 - p) * x * p := by noncomm_ring
+        _ = p * x * p := by rw [hleft, add_zero]
+    exact hpx.trans hxp.symm
+  · intro hcentral x y
+    have hx := hcentral x
+    have hy := hcentral y
+    have hcx : p * x * p = x * p := by
+      calc
+        p * x * p = x * p * p := by rw [hx]
+        _ = x * p := by noncomm_ring [hp]
+    have hcy : p * y * p = y * p := by
+      calc
+        p * y * p = y * p * p := by rw [hy]
+        _ = y * p := by noncomm_ring [hp]
+    have hprod : (p * x * p) * (p * y * p) = x * y * p := by
+      rw [hcx, hcy]
+      calc
+        (x * p) * (y * p) = x * (p * y) * p := by noncomm_ring
+        _ = x * (y * p) * p := by rw [hy]
+        _ = x * y * p := by noncomm_ring [hp]
+    calc
+      p * (x * y) * p = x * y * p := by
+        calc
+          p * (x * y) * p = (p * x) * y * p := by noncomm_ring
+          _ = (x * p) * y * p := by rw [hx]
+          _ = x * (p * y) * p := by noncomm_ring
+          _ = x * (y * p) * p := by rw [hy]
+          _ = x * y * p := by noncomm_ring [hp]
+      _ = (p * x * p) * (p * y * p) := hprod.symm
 
 /-- Noncommutation with the projection produces a nonzero square-compression
 defect: the obstruction itself is a new graded property of the operator. -/

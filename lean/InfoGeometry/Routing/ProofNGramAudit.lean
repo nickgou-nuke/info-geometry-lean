@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Routing.ProofNGram
+import InfoGeometry.LLM.CausalNGramMemoryAudit
+import InfoGeometry.LLM.ProofNGramTraffic
 
 /-! # Kernel audit and finite examples for causal tactic retrieval -/
 
@@ -74,5 +76,62 @@ theorem haveHave_budget_iff (k : ℕ) :
 
 #print axioms haveHave_card
 #print axioms haveHave_budget_iff
+
+section Traffic
+
+open InfoGeometry.LLM.ProofNGramTraffic
+open InfoGeometry.LLM.CausalNGramMemory
+open InfoGeometry.Epistemology.VariationalRG
+open InfoGeometry.Spectrometry.TableBalancing (diagonalScale)
+
+/-- In the training split the two histories are [have, have] and [apply, intro].
+The two actions are linarith and rfl. Only these four counts are hypotheses.
+The resulting obstruction holds for arbitrary other rows and actions. -/
+theorem two_history_dependence {X B E : Type*} [Fintype X] [Nonempty X] [DecidableEq X]
+    [Fintype B] [DecidableEq B] [Fintype E] [DecidableEq E]
+    (a : X → B) (f : X → E) (i k : B) (j l : E)
+    (hij : frequency (Finset.univ.filter fun x => a x = i) f j = 113)
+    (hil : frequency (Finset.univ.filter fun x => a x = i) f l = 0)
+    (hkj : frequency (Finset.univ.filter fun x => a x = k) f j = 0)
+    (hkl : frequency (Finset.univ.filter fun x => a x = k) f l = 161) :
+    joint a (uniformRows X) (hashKernel f) ≠
+      Matrix.vecMulVec (pushforward (hashKernel a) (uniformRows X)).p
+        (pushforward (hashKernel f) (uniformRows X)).p := by
+  intro hind
+  have hz := (joint_minors_zero_iff_independent a (uniformRows X) (hashKernel f)).mpr hind i k j l
+  simp only [uniform_joint_frequency, hij, hil, hkj, hkl, Nat.cast_zero, zero_div,
+    zero_mul, sub_zero] at hz
+  have hn : 0 < (Fintype.card X : ℝ) := by exact_mod_cast Fintype.card_pos
+  exact (ne_of_gt (by positivity)) hz
+
+/-- The two largest counts after [apply, intro] are change (1224) and rw (988).
+Doubling the second column reverses the preference, despite preserving support. -/
+theorem column_gain_reverses_order :
+    let M : Unit → Bool → ℝ := fun _ e => if e then 988 else 1224
+    let c : Bool → ℝ := fun e => if e then 2 else 1
+    (∀ e, 0 < c e) ∧ M () true < M () false ∧
+      diagonalScale (fun _ => 1) c M () false < diagonalScale (fun _ => 1) c M () true := by
+  intro M c
+  constructor
+  · intro e
+    cases e <;> norm_num [c]
+  · norm_num [M, c, diagonalScale]
+
+#print axioms address_before_action
+#print axioms support_decoder_iff_bucket_exact
+#print axioms positive_iff_recorded
+#print axioms scaled_positive_support
+#print axioms budget_iff_scaled_width
+#print axioms uniformRows
+#print axioms uniform_joint_frequency
+#print axioms uniform_joint_hits_maximal
+#print axioms sum_minors_eq_residual
+#print axioms joint_minors_zero_iff_independent
+#print axioms scaled_minor_zero_iff
+#print axioms joint_minors_zero_iff_log_interaction
+#print axioms two_history_dependence
+#print axioms column_gain_reverses_order
+
+end Traffic
 
 end InfoGeometry.Routing.ProofNGram.Audit

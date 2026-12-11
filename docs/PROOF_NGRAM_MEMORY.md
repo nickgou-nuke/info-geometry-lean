@@ -5,6 +5,10 @@ and [Qwen4](https://huggingface.co/blog/qwen4) into a finite formalizer experime
 A tactic head is the first word of a tactic, such as `rw`. It omits arguments,
 rewrite orientation and the proof of applicability.
 
+The [traffic analysis](PROOF_NGRAM_TRAFFIC.md) connects the lookup theorem
+to deterministic memory and stochastic routing. It also gives an exact
+independence test for sparse count tables and a replayable four-cell witness.
+
 ## Theorem contract
 
 In [ProofNGram](../lean/InfoGeometry/Routing/ProofNGram.lean), a finite set of row
@@ -42,9 +46,10 @@ base=e2aa23c786c63c8992e8936346ed5f7782e4e164
 python3 tools/infra/proof_ngram.py benchmark --rev "$base" --index /tmp/heads.json
 python3 tools/infra/proof_ngram.py benchmark --rev "$base" --topic
 python3 tools/infra/proof_ngram.py suggest --index /tmp/heads.json apply intro -k 3
+python3 tools/infra/proof_ngram.py traffic --index /tmp/heads.json -k 3
 ```
 
-The query returns `change`, `rw` and `exact`. The ranking orders observed
+The suggestion query returns `change`, `rw` and `exact`. The ranking orders observed
 continuations by decreasing count and breaks ties alphabetically. Shorter
 suffixes fill unoccupied slots without duplicating heads. The frequency
 theorem applies within a group. It gives no held-out guarantee for this

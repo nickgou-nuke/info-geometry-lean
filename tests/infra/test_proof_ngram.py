@@ -21,6 +21,43 @@ def fixture():
 
 
 class ProofNGramTests(unittest.TestCase):
+    def test_sparse_traffic_ignores_backoff_copies(self):
+        table = {(): {"rw": 4, "simp": 1}, ("intro",): {"rw": 4, "simp": 1},
+                 ("apply", "intro"): {"rw": 3, "simp": 1}, ("have", "intro"): {"rw": 1}}
+        self.assertEqual(ng.traffic(table, 1), {
+            "training_windows": 5, "contexts": 2, "observed_heads": 2,
+            "positive_cells": 3, "zero_cells": 1, "complete_recall_budget": 2,
+            "k": 1, "max_training_hits": 4, "independent": False,
+        })
+        self.assertEqual(ng.traffic(table, 0)["max_training_hits"], 0)
+        self.assertEqual(ng.traffic(table, 2)["max_training_hits"], 5)
+
+    def test_independence_requires_proportional_rows(self):
+        table = {("a", "x"): {"rw": 1, "simp": 2}, ("b", "x"): {"rw": 3, "simp": 6}}
+        self.assertTrue(ng.traffic(table, 1)["independent"])
+        table["b", "x"]["simp"] = 5
+        self.assertFalse(ng.traffic(table, 1)["independent"])
+        for bad in (0, -1, 2.5, True):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                ng.traffic({("a", "b"): {"rw": bad}}, 1)
+
+    def test_traffic_cli_and_malformed_indices(self):
+        _, index = ng.benchmark(fixture(), "example")
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory, redirect_stdout(out):
+            path = Path(directory) / "heads.json"
+            path.write_text(json.dumps(index), encoding="utf-8")
+            ng.main(["traffic", "--index", str(path), "-k", "1"])
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["split"], "file")
+            self.assertEqual(result["max_training_hits"], 1)
+            self.assertEqual(result["observed_heads"], 1)
+            entry = index["entries"][0]
+            for invalid in ([entry, entry], [dict(entry, counts=[1])], [dict(entry, history="rw")]):
+                path.write_text(json.dumps(dict(index, entries=invalid)), encoding="utf-8")
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    ng.load_index(path)
+
     def test_overlapping_windows_stop_at_boundaries(self):
         rows = ng.examples("  intro x\n  rw [h]\n  simp\n  rfl")
         self.assertEqual(

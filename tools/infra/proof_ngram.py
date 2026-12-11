@@ -216,11 +216,65 @@ def trace_counts(rows: list, env: str, build: str, goals: list, history: History
     return labels
 
 
-def load_table(path: Path) -> tuple[str, Table]:
+def validate_counts(counts: Mapping[str, int]) -> None:
+    if (not isinstance(counts, Mapping) or not counts
+            or any(not isinstance(head, str) or not head or type(n) is not int or n <= 0
+                   for head, n in counts.items())):
+        raise ValueError("Expected a nonempty mapping of heads to positive integer counts")
+
+
+def load_index(path: Path) -> tuple[str, str, Table]:
     index = json.loads(path.read_text(encoding="utf-8"))
-    if index["schema"] != SCHEMA:
+    if index["schema"] != SCHEMA or index["split"] not in ("file", "topic"):
         raise ValueError("Unknown index format")
-    return index["commit"], {tuple(row["history"]): row["counts"] for row in index["entries"]}
+    table = {}
+    for row in index["entries"]:
+        history, counts = row["history"], row["counts"]
+        if (not isinstance(history, list) or len(history) > 2
+                or not all(isinstance(h, str) and h for h in history)):
+            raise ValueError("Invalid tactic history")
+        key = tuple(history)
+        if key in table:
+            raise ValueError("Duplicate tactic history")
+        validate_counts(counts)
+        table[key] = counts
+    return index["commit"], index["split"], table
+
+
+def load_table(path: Path) -> tuple[str, Table]:
+    commit, _, table = load_index(path)
+    return commit, table
+
+
+def traffic(table: Table, k: int) -> dict:
+    """Exact statistics on the two-head training rows, excluding backoff copies."""
+    if k < 0:
+        raise ValueError("The shortlist budget must be nonnegative")
+    rows = {key: row for key, row in table.items() if len(key) == 2}
+    if not rows:
+        raise ValueError("No two-head histories in the index")
+    cols = Counter()
+    for row in rows.values():
+        validate_counts(row)
+        cols.update(row)
+    n = cols.total()
+    positive = sum(map(len, rows.values()))
+    cells = len(rows) * len(cols)
+    # n^2 times the joint-minus-product residual. Any structural zero
+    # among observed rows and columns already contradicts independence.
+    def is_product_row(row: Mapping[str, int]) -> bool:
+        total = sum(row.values())
+        return all(n * count == total * cols[head] for head, count in row.items())
+
+    independent = positive == cells and all(map(is_product_row, rows.values()))
+    hits = sum(sum(sorted(row.values(), reverse=True)[:k]) for row in rows.values())
+    return {
+        "training_windows": n, "contexts": len(rows), "observed_heads": len(cols),
+        "positive_cells": positive, "zero_cells": cells - positive,
+        "complete_recall_budget": max(map(len, rows.values())),
+        "k": k, "max_training_hits": hits,
+        "independent": independent,
+    }
 
 
 def suggest(args: argparse.Namespace) -> dict:
@@ -255,6 +309,9 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--rev", default="HEAD")
     bench.add_argument("--topic", action="store_true", help="Hold out whole first-level directories")
     bench.add_argument("--index", type=Path, help="Write the training-only table")
+    stats = commands.add_parser("traffic", help="Measure training support, capacity and independence")
+    stats.add_argument("--index", type=Path, required=True)
+    stats.add_argument("-k", type=int, default=3)
     query = commands.add_parser("suggest", help="Rank candidate heads without executing them")
     query.add_argument("--index", type=Path, required=True)
     query.add_argument("history", nargs="*", help="Previous tactic heads, oldest first")
@@ -273,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.index:
                 data = json.dumps(index, sort_keys=True, separators=(",", ":"))
                 args.index.write_text(data + "\n", encoding="utf-8")
+        elif args.command == "traffic":
+            commit, split, table = load_index(args.index)
+            result = {"source_commit": commit, "split": split, **traffic(table, args.k)}
         else:
             result = suggest(args)
     except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError, tarfile.TarError) as err:

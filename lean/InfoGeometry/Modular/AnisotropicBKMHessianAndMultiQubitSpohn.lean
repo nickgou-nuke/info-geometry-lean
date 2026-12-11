@@ -18,6 +18,8 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import InfoGeometry.OperatorAlgebra.NoncommutativeRenyi
 
+set_option autoImplicit false
+
 /-!
 # 3D Anisotropic Bogoliubov-Kubo-Mori Metric & Multi-Qubit Spohn Additivity
 
@@ -111,6 +113,31 @@ theorem bkmMetricTensor3_self (r_vec v : EuclideanSpace ℝ (Fin 3)) :
     rw [sq, real_inner_self_eq_norm_mul_norm v]
   rw [h_inner]
   ring
+
+/-- The full bilinear BKM tensor is invariant under every linear isometry of
+the Euclidean Bloch-coordinate carrier. Its coefficients depend only on the
+radial norm and the Euclidean inner products. -/
+theorem bkmMetricTensor3_linearIsometryEquiv_invariant
+    (e : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3))
+    (r_vec u v : EuclideanSpace ℝ (Fin 3)) :
+    bkmMetricTensor3 (e r_vec) (e u) (e v) =
+      bkmMetricTensor3 r_vec u v := by
+  simp only [bkmMetricTensor3, e.norm_map, e.inner_map_map]
+
+/-- Consequently the quadratic BKM form is invariant under every Euclidean
+linear isometry, in particular under the full orthogonal action on the Bloch
+ball. -/
+theorem bkmMetric3_linearIsometryEquiv_invariant
+    (e : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3))
+    (r_vec v : EuclideanSpace ℝ (Fin 3)) :
+    bkmMetric3 (e r_vec) (e v) = bkmMetric3 r_vec v := by
+  calc
+    bkmMetric3 (e r_vec) (e v) =
+        bkmMetricTensor3 (e r_vec) (e v) (e v) :=
+      (bkmMetricTensor3_self (e r_vec) (e v)).symm
+    _ = bkmMetricTensor3 r_vec v v :=
+      bkmMetricTensor3_linearIsometryEquiv_invariant e r_vec v v
+    _ = bkmMetric3 r_vec v := bkmMetricTensor3_self r_vec v
 
 /-- At the origin $\mathbf{r} = 0$, the BKM metric collapses to the isotropic Euclidean norm squared. -/
 theorem bkmMetric3_zero (v : EuclideanSpace ℝ (Fin 3)) :
@@ -235,6 +262,151 @@ theorem blochDensity3_trace (v : EuclideanSpace ℝ (Fin 3)) :
   rw [trace_fin2]
   simp only [mat2_00, mat2_11]
   ring
+
+/-- The square of the Euclidean Bloch-coordinate norm is the existing
+matrix Bloch norm square, for every `2 × 2` complex matrix. -/
+theorem blochVec_norm_sq_eq_blochNormSq (ρ : Mat2C) :
+    ‖blochVec ρ‖ ^ 2 = blochNormSq ρ := by
+  dsimp [blochVec]
+  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  have h0 : ‖(![blochX ρ, blochY ρ, blochZ ρ] : Fin 3 → ℝ) 0‖ ^ 2 =
+      (blochX ρ) ^ 2 := by simp [sq_abs]
+  have h1 : ‖(![blochX ρ, blochY ρ, blochZ ρ] : Fin 3 → ℝ) 1‖ ^ 2 =
+      (blochY ρ) ^ 2 := by simp [sq_abs]
+  have h2 : ‖(![blochX ρ, blochY ρ, blochZ ρ] : Fin 3 → ℝ) 2‖ ^ 2 =
+      (blochZ ρ) ^ 2 := by simp [sq_abs]
+  rw [h0, h1, h2]
+  dsimp [blochNormSq, coherenceSq, blochX, blochY]
+  have hnorm : Complex.normSq (ρ 0 1) =
+      (ρ 0 1).re ^ 2 + (ρ 0 1).im ^ 2 := by
+    rw [Complex.normSq_apply, sq, sq]
+  rw [hnorm]
+  calc
+    _ = (2 * (ρ 0 1).re) ^ 2 + (-2 * (ρ 0 1).im) ^ 2 +
+        (blochZ ρ) ^ 2 := Real.sq_sqrt (by positivity)
+    _ = (blochZ ρ) ^ 2 + 4 *
+        ((ρ 0 1).re ^ 2 + (ρ 0 1).im ^ 2) := by ring
+
+/-- The matrix-side open Bloch ball condition is exactly the Euclidean
+unit-ball condition on its three readout coordinates, together with the
+existing self-adjoint and unit-trace conditions. -/
+theorem inOpenBlochBall_iff_blochVec_norm_lt_one (ρ : Mat2C) :
+    InOpenBlochBall ρ ↔
+      IsSelfAdjoint ρ ∧ Matrix.trace ρ = 1 ∧ ‖blochVec ρ‖ < 1 := by
+  rw [InOpenBlochBall, ← blochVec_norm_sq_eq_blochNormSq,
+    sq_lt_one_iff_abs_lt_one, abs_of_nonneg (norm_nonneg _)]
+
+/-- Reading the three Bloch coordinates of the matrix constructed from a
+coordinate vector recovers that vector exactly. -/
+theorem blochVec_blochDensity3_eq (v : EuclideanSpace ℝ (Fin 3)) :
+    blochVec (blochDensity3 v) = v := by
+  ext i
+  fin_cases i <;>
+    simp [blochVec, blochDensity3, blochState, blochX, blochY, blochZ] <;> ring
+
+/-- The matrix parametrization is injective, since its three readout
+coordinates recover its input. -/
+theorem blochDensity3_injective : Function.Injective blochDensity3 := by
+  intro v w h
+  have hcoord := congrArg blochVec h
+  simpa only [blochVec_blochDensity3_eq] using hcoord
+
+/-- The matrix built from a Euclidean Bloch vector is self-adjoint. -/
+theorem blochDensity3_isSelfAdjoint (v : EuclideanSpace ℝ (Fin 3)) :
+    IsSelfAdjoint (blochDensity3 v) := by
+  apply ext_mat2
+  · simp [blochDensity3, blochState, Matrix.star_apply]
+  · simp [blochDensity3, blochState, Matrix.star_apply]
+    ring
+  · simp [blochDensity3, blochState, Matrix.star_apply]
+  · simp [blochDensity3, blochState, Matrix.star_apply]
+
+/-- The matrix Bloch norm of the parametrized state is the squared Euclidean
+radius. -/
+theorem blochNormSq_blochDensity3_eq_norm_sq (v : EuclideanSpace ℝ (Fin 3)) :
+    blochNormSq (blochDensity3 v) = ‖v‖ ^ 2 := by
+  rw [← blochVec_norm_sq_eq_blochNormSq, blochVec_blochDensity3_eq]
+
+/-- Every Euclidean vector of norm less than one parametrizes a state in the
+existing faithful open Bloch ball. -/
+theorem blochDensity3_mem_open_ball (v : EuclideanSpace ℝ (Fin 3))
+    (hv : ‖v‖ < 1) : InOpenBlochBall (blochDensity3 v) := by
+  refine ⟨blochDensity3_isSelfAdjoint v, blochDensity3_trace v, ?_⟩
+  rw [blochNormSq_blochDensity3_eq_norm_sq]
+  have hn : 0 ≤ ‖v‖ := norm_nonneg _
+  nlinarith [mul_pos (sub_pos.mpr hv) (by positivity : 0 < 1 + ‖v‖)]
+
+/-- Reconstruction of a faithful trace-one qubit matrix from its three Bloch
+coordinates. -/
+theorem blochDensity3_blochVec_eq_of_inOpenBlochBall {ρ : Mat2C}
+    (hρ : InOpenBlochBall ρ) : blochDensity3 (blochVec ρ) = ρ := by
+  rcases hρ with ⟨hsa, htr, _⟩
+  have hstar : star ρ = ρ := hsa.star_eq
+  have h00star : star (ρ 0 0) = ρ 0 0 := by
+    have h := congrArg (fun M : Mat2C => M 0 0) hstar
+    simpa [Matrix.star_apply] using h
+  have h11star : star (ρ 1 1) = ρ 1 1 := by
+    have h := congrArg (fun M : Mat2C => M 1 1) hstar
+    simpa [Matrix.star_apply] using h
+  have h00im : (ρ 0 0).im = 0 := by
+    have h := congrArg Complex.im h00star
+    simp only [Complex.star_def, Complex.conj_im] at h
+    linarith
+  have h11im : (ρ 1 1).im = 0 := by
+    have h := congrArg Complex.im h11star
+    simp only [Complex.star_def, Complex.conj_im] at h
+    linarith
+  have htr' : ρ 0 0 + ρ 1 1 = 1 := by
+    rw [trace_fin2] at htr
+    exact htr
+  have htr_re : (ρ 0 0).re + (ρ 1 1).re = 1 := by
+    have h := congrArg Complex.re htr'
+    simpa using h
+  have hz : blochZ ρ = (ρ 0 0).re - (ρ 1 1).re := by
+    simp [blochZ, Complex.sub_re]
+  have h00_re : (ρ 0 0).re = (1 + blochZ ρ) / 2 := by
+    rw [hz]
+    linarith
+  have h11_re : (ρ 1 1).re = (1 - blochZ ρ) / 2 := by
+    rw [hz]
+    linarith
+  have h00 : ρ 0 0 = (((1 + blochZ ρ) / 2 : ℝ) : ℂ) :=
+    Complex.ext (by simp [h00_re]) (by simp [h00im])
+  have h11 : ρ 1 1 = (((1 - blochZ ρ) / 2 : ℝ) : ℂ) :=
+    Complex.ext (by simp [h11_re]) (by simp [h11im])
+  have h10 : ρ 1 0 = star (ρ 0 1) := by
+    have h := congrArg (fun M : Mat2C => M 1 0) hstar
+    simpa [Matrix.star_apply] using h.symm
+  have h01coords :
+      (((blochX ρ : ℂ) - Complex.I * (blochY ρ : ℂ)) / 2) = ρ 0 1 := by
+    apply Complex.ext
+    · simp [blochX, blochY]
+    · simp [blochX, blochY]
+  have h10coords :
+      (((blochX ρ : ℂ) + Complex.I * (blochY ρ : ℂ)) / 2) = ρ 1 0 := by
+    rw [h10]
+    apply Complex.ext
+    · simp [blochX, blochY]
+    · simp [blochX, blochY]
+      ring
+  ext i j
+  fin_cases i <;> fin_cases j
+  · simpa [blochDensity3, blochState, blochVec, mat2_00, blochZ] using h00.symm
+  · simpa [blochDensity3, blochState, blochVec, mat2_01, blochX, blochY] using h01coords
+  · simpa [blochDensity3, blochState, blochVec, mat2_10, blochX, blochY] using h10coords
+  · simpa [blochDensity3, blochState, blochVec, mat2_11, blochZ] using h11.symm
+
+/-- The Euclidean open unit ball is equivalent to the existing carrier of
+faithful trace-one qubit density matrices. The forward map is `blochDensity3`
+and the inverse is the three-coordinate readout `blochVec`. -/
+noncomputable def blochOpenBallEquiv :
+    {v : EuclideanSpace ℝ (Fin 3) // ‖v‖ < 1} ≃
+      {ρ : Mat2C // InOpenBlochBall ρ} where
+  toFun v := ⟨blochDensity3 v.1, blochDensity3_mem_open_ball v.1 v.2⟩
+  invFun ρ := ⟨blochVec ρ.1,
+    ((inOpenBlochBall_iff_blochVec_norm_lt_one ρ.1).mp ρ.2).2.2⟩
+  left_inv v := Subtype.ext (blochVec_blochDensity3_eq v.1)
+  right_inv ρ := Subtype.ext (blochDensity3_blochVec_eq_of_inOpenBlochBall ρ.2)
 
 private lemma pauliSigmaX_val : pauliSigmaX = mat2 0 1 1 0 := by
   ext i j

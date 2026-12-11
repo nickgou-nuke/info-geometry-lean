@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 noncomputable section
 namespace InfoGeometry.Streaming.CausalMemory
@@ -66,7 +72,8 @@ theorem decay_pos (rate t : ℝ) : 0 < decay rate t := Real.exp_pos _
 
 theorem decay_le_one (rate t : ℝ) (hr : 0 ≤ rate) (ht : 0 ≤ t) : decay rate t ≤ 1 := by
   apply Real.exp_le_one_iff.mpr
-  nlinarith
+  rw [neg_mul]
+  exact neg_nonpos.mpr (mul_nonneg hr ht)
 
 theorem zero_transition_forgets_previous_state (u : ℕ → V) (x : V) (n : ℕ) :
     state 0 u x (n + 1) = u n := by simp [state]
@@ -114,5 +121,92 @@ theorem exponentialMemory_hasDerivAt (rate : ℝ) (u : ℝ → ℝ)
 
 @[simp] theorem exponentialMemory_zero (rate : ℝ) (u : ℝ → ℝ) :
     exponentialMemory rate u 0 = 0 := by simp [exponentialMemory]
+
+/-- A discrete bitemporal relation with separate world-validity and knowledge-time
+intervals and a non-empty provenance witness. -/
+@[ext]
+structure BitemporalRelation (Subject Predicate Object : Type*) where
+  subject : Subject
+  predicate : Predicate
+  object : Subject
+  validFrom : ℕ
+  validUntil : Option ℕ
+  recordedAt : ℕ
+  retractedAt : Option ℕ
+  provenance : Nonempty Object
+
+instance {Subject Predicate Object : Type*}
+    [Inhabited Subject] [Inhabited Predicate] [Inhabited Object] :
+    Inhabited (BitemporalRelation Subject Predicate Object) :=
+  ⟨⟨default, default, default, 0, none, 0, none, ⟨default⟩⟩⟩
+
+/-- Concrete witness inhabiting `BitemporalRelation` over `Unit`. -/
+def unitBitemporalRelationWitness : BitemporalRelation Unit Unit Unit :=
+  ⟨(), (), (), 0, none, 0, none, ⟨()⟩⟩
+
+namespace BitemporalRelation
+@[simp] theorem mk_subject {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).subject = s := rfl
+@[simp] theorem mk_predicate {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).predicate = p := rfl
+@[simp] theorem mk_object {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).object = o := rfl
+@[simp] theorem mk_validFrom {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).validFrom = vf := rfl
+@[simp] theorem mk_validUntil {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).validUntil = vu := rfl
+@[simp] theorem mk_recordedAt {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).recordedAt = ra := rfl
+@[simp] theorem mk_retractedAt {Subject Predicate Object : Type*}
+    (s : Subject) (p : Predicate) (o : Subject)
+    (vf : ℕ) (vu : Option ℕ) (ra : ℕ) (re : Option ℕ) (pr : Nonempty Object) :
+    (BitemporalRelation.mk s p o vf vu ra re pr).retractedAt = re := rfl
+end BitemporalRelation
+
+/-- Half-open optional upper-bound check: `none` denotes an unbounded interval
+and `some bound` holds strictly before `bound`. -/
+@[simp] def beforeOptionalEnd : Option ℕ → ℕ → Prop
+  | none, _ => True
+  | some bound, t => t < bound
+
+/-- World-time validity of a bitemporal relation on `[validFrom, validUntil)`. -/
+def worldValidAt {Subject Predicate Object : Type*}
+    (rel : BitemporalRelation Subject Predicate Object) (worldTime : ℕ) : Prop :=
+  rel.validFrom ≤ worldTime ∧ beforeOptionalEnd rel.validUntil worldTime
+
+/-- Knowledge-time validity of a bitemporal relation on `[recordedAt, retractedAt)`. -/
+def knownAt {Subject Predicate Object : Type*}
+    (rel : BitemporalRelation Subject Predicate Object) (knowledgeTime : ℕ) : Prop :=
+  rel.recordedAt ≤ knowledgeTime ∧ beforeOptionalEnd rel.retractedAt knowledgeTime
+
+/-- Joint bitemporal visibility at `(worldTime, knowledgeTime)`. -/
+def visibleAt {Subject Predicate Object : Type*}
+    (rel : BitemporalRelation Subject Predicate Object)
+    (worldTime knowledgeTime : ℕ) : Prop :=
+  worldValidAt rel worldTime ∧ knownAt rel knowledgeTime
+
+/-- A bitemporal relation is not visible at or after its recorded retraction time. -/
+theorem not_visible_after_recorded_retraction {Subject Predicate Object : Type*}
+    (rel : BitemporalRelation Subject Predicate Object)
+    (worldTime knowledgeTime retractionTime : ℕ)
+    (hretracted : rel.retractedAt = some retractionTime)
+    (hafter : retractionTime ≤ knowledgeTime) :
+    ¬ visibleAt rel worldTime knowledgeTime := by
+  intro hvis
+  have hk : knowledgeTime < retractionTime := by
+    simpa [visibleAt, knownAt, hretracted, beforeOptionalEnd] using hvis.2.2
+  exact absurd (hk.trans_le hafter) (lt_irrefl _)
 
 end InfoGeometry.Streaming.CausalMemory

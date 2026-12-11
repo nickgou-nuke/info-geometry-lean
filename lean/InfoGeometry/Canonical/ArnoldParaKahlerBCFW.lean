@@ -1578,7 +1578,7 @@ theorem operator_cyclotomic_degree_doubling_cyc6_and_riccati_galois_equivariance
     2. Strict associativity of the $\mathbb{Z}_3$-Galois fixed-point singlet subalgebra $\mathrm{Fix}(\tau_3) \subset \mathrm{OpZornMatrix}\;A$ and $\Phi_3$ singlet-octet split (`zornSinglet_closure_strict_associativity_and_octet_split`),
     3. Exact $\mathbb{Z}_3$ and $\mathbb{Z}_6$ Galois equivariance of `opZornRiccatiJacobian` and reduction of `opZornRiccati` on $\mathrm{Fix}(\tau_3)$ to the 1D scalar Riccati equation (`zornRiccatiJacobian_galois_equivariance_and_singlet_reduction`). -/
 theorem operator_cyclotomic_jordan_norm_singlet_associativity_and_riccati_jacobian_master_bridge
-    {A : Type*} [Ring A]
+    {A : Type*} [Ring A] [StarRing A]
     (a b a₁ c₁ d₁ b₁ a₂ c₂ d₂ b₂ a₃ c₃ d₃ b₃ c d q₀ : A)
     (X : OpZornMatrix A)
     (q δ : OpVec3 A) :
@@ -1621,7 +1621,7 @@ theorem operator_cyclotomic_jordan_norm_singlet_associativity_and_riccati_jacobi
     1. Order-2 signed reflection automorphism `zornReflZ2`, dihedral $S_3 = \mathbb{Z}_3 \rtimes \mathbb{Z}_2$ group law, and Zorn–Riccati reflection equivariance (`zornReflZ2_automorphism_dihedral_S3_and_riccati_equivariance`),
     2. Klein four-group $V_4 = \{I, K_x, K_y, K_z\}$ of multiplicative automorphisms, octahedral $S_4 = V_4 \rtimes S_3$ conjugation, Klein 4-character resolution onto $\mathcal{G}_0$, and the triality trio of 5-grading operators $\mathcal{D}_{5,x} + \mathcal{D}_{5,y} + \mathcal{D}_{5,z} = 0$ (`octahedral_S4_klein_character_resolution_and_triality_five_gradings`). -/
 theorem operator_dihedral_S3_octahedral_S4_klein_resolution_and_triality_five_gradings_master_bridge
-    {A : Type*} [Ring A]
+    {A : Type*} [Ring A] [StarRing A]
     (X Y : OpZornMatrix A)
     (u v q : OpVec3 A) :
     let G₀ := opGradeZero X.a X.b
@@ -1654,7 +1654,7 @@ theorem operator_dihedral_S3_octahedral_S4_klein_resolution_and_triality_five_gr
     2. Internal Zorn axial spinors $S_x, S_y, S_z$ ($S_a^2 = -1$), scaled idempotency and mutual orthogonality of the four discrete spin sector projectors $\Pi_0, \Pi_x, \Pi_y, \Pi_z$, and the Klein fusion rule $\Pi_z(\Pi_x(X) * \Pi_y(Y)) = 4 \bullet (\Pi_x(X) * \Pi_y(Y))$ (`zorn_internal_spinors_orthogonal_projectors_and_klein_fusion`),
     3. Strict associativity, $\mathbb{Z}_3$-triality cycling, and 1D Riccati axis decoupling of the three Klein-fixed quaternion subalgebras `quatSubalgX`, `quatSubalgY`, `quatSubalgZ` (`three_quaternion_galois_subalgebras_and_riccati_axis_decoupling`). -/
 theorem operator_quaternion_Q8_spin_double_cover_internal_spinors_and_klein_fusion_master_bridge
-    {A : Type*} [Ring A]
+    {A : Type*} [Ring A] [StarRing A]
     (v : OpVec3 A)
     (X Y : OpZornMatrix A) :
     let iQ : OpQuaternion A := OpQuaternion.spinI
@@ -1710,7 +1710,7 @@ theorem operator_quaternion_Q8_spin_double_cover_internal_spinors_and_klein_fusi
     1. Matrix inner derivations $\delta_D(X) = D X - X D$, Leibniz cocycle, Jacobi syzygy, path-curvature defect, idempotent stratum compression $P \delta_D(P) P = 0$, Connes curvature commutation $P \Omega_D(P) = \Omega_D(P) P$, second-variation identity $P \delta_D^2(P) P + 2 P \Omega_D(P) P = 0$, and the non-abelian Gauss–Codazzi curvature equation (`matrix_inner_derivation_idempotent_connes_curvature_and_gauss_codazzi`),
     2. Zorn–Connes vacuum idempotent 1-form $\delta_D(E_+) = \langle 0, -D.v, D.w, 0 \rangle$, Cartan singlet curvature collapse $\Omega_D^{\mathrm{Zorn}}(E_+) = \mathrm{opGradeZero}\;(-(D.v \cdot D.w))\;(-(D.w \cdot D.v))$, and noncommutative supertrace anomaly (`zorn_connes_vacuum_idempotent_derivation_and_curvature_collapse`). -/
 theorem operator_connes_idempotent_curvature_gauss_codazzi_and_zorn_vacuum_master_bridge
-    {A : Type*} [Ring A]
+    {A : Type*} [Ring A] [StarRing A]
     {n : Type*} [Fintype n] [DecidableEq n]
     (M₁ M₂ M₃ P : Matrix n n A) (hP : IsMatrixIdempotent P)
     (D : OpZornMatrix A) :

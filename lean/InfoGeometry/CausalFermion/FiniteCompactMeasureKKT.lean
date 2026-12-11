@@ -18,17 +18,10 @@ namespace InfoGeometry.CausalFermion
 open MeasureTheory
 
 variable {n d : ℕ}
+
+section
+
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-  [T2Space X] [BorelSpace X] [OpensMeasurableSpace X]
-  [SecondCountableTopology X] [TopologicalSpace.PseudoMetrizableSpace X]
-  [CompactSpace X]
-
-local instance compactProductBorelSpace : BorelSpace (X × X) := by
-  infer_instance
-
-local instance finiteCFSOperatorT2SpaceKKT : T2Space (FiniteCFSOperator n d) := by
-  change T2Space {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
-  infer_instance
 
 def compactPointMixLeftCoeff (t : ℝ) (ht1 : t ≤ 1) : NNReal :=
   ⟨1 - t, sub_nonneg.mpr ht1⟩
@@ -82,6 +75,20 @@ theorem compactPointMix_prod_expand (μ : ProbabilityMeasure X) (x : X)
   simp only [Measure.prod_add, Measure.add_prod, Measure.prod_smul_left,
     Measure.prod_smul_right, smul_add, smul_smul]
   ac_rfl
+
+end
+
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+  [T2Space X] [BorelSpace X] [OpensMeasurableSpace X]
+  [SecondCountableTopology X] [TopologicalSpace.PseudoMetrizableSpace X]
+  [CompactSpace X]
+
+local instance compactProductBorelSpace : BorelSpace (X × X) := by
+  infer_instance
+
+local instance finiteCFSOperatorT2SpaceKKT : T2Space (FiniteCFSOperator n d) := by
+  change T2Space {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
+  infer_instance
 
 /-- Product-measure energy for a continuous real kernel on a compact
 parameter space. -/

@@ -255,6 +255,18 @@ theorem radialMix_purity_lt (hn : n ≠ 0) (r : ℝ) (ρ : MatrixSpace n)
   exact scalar_radial_purity_lt _ _ _
     (lt_of_le_of_ne (purity_ge_uniformDensity hn ρ htr hsym) hne'.symm) hr₀ hr₁
 
+/-- A strict radial mixture of a noncentral trace-one symmetric state leaves
+its orthogonal conjugacy orbit because trace-square purity decreases strictly. -/
+theorem radialMix_ne_unitary_conjugate (U : unitary (MatrixSpace n))
+    (hn : n ≠ 0) (r : ℝ) (ρ : MatrixSpace n)
+    (htr : Matrix.trace ρ = 1) (hsym : ρ.transpose = ρ)
+    (hne : ρ ≠ uniformDensity n) (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
+    radialMix r ρ ≠ (U : MatrixSpace n) * ρ * star (U : MatrixSpace n) := by
+  intro heq
+  have hlt := radialMix_purity_lt hn r ρ htr hsym hne hr₀ hr₁
+  rw [heq, purity_unitary_conjugate] at hlt
+  exact (lt_irrefl _ hlt)
+
 /-! ## A genuine trace-zero orbit tangent orthogonal to the radial direction -/
 
 theorem trace_commutatorActionNative (K ρ : MatrixSpace n) :

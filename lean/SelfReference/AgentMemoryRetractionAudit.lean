@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import SelfReference.AgentMemoryPythonPort
+
+set_option autoImplicit false
+
+/-! Native axiom audit for constructed relationship identities and retraction. -/
+
+#print axioms SelfReference.AgentMemoryPythonPort.relationshipReference_le_max
+#print axioms SelfReference.AgentMemoryPythonPort.nextRelationshipReference_fresh
+#print axioms SelfReference.AgentMemoryPythonPort.nextRelationshipReference_nil
+#print axioms SelfReference.AgentMemoryPythonPort.nextRelationshipReference_single
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_head_live
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_head_already_retracted
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_head_invalid_time
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_success_preserves_coherence
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_success_returned_reference
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_success_returned_mem
+#print axioms SelfReference.AgentMemoryPythonPort.retractRelationshipAt_not_present

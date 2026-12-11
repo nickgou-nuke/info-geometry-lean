@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 /-!
 # InfoGeometry.Projective.KleinQuadricPlucker
@@ -25,6 +31,7 @@ structure Vec4 (R : Type*) where
   x1 : R
   x2 : R
   x3 : R
+  deriving Inhabited
 
 /-- Plucker coordinates on `Λ² R⁴`, ordered as `01,02,03,12,13,23`. -/
 structure Plucker6 (R : Type*) where
@@ -34,6 +41,7 @@ structure Plucker6 (R : Type*) where
   p12 : R
   p13 : R
   p23 : R
+  deriving Inhabited
 
 @[ext]
 theorem Plucker6.ext {R : Type*} {P Q : Plucker6 R}
@@ -355,6 +363,7 @@ Plücker point is represented by an explicit decomposable line.
 This is a chart theorem, not the global projective quotient converse.
 -/
 theorem kleinRel_exists_pluckerLine_of_p01_ne_zero
+    {R : Type*}
     [Field R]
     (P : Plucker6 R)
     (hK : Plucker6.kleinQ P = 0)
@@ -393,6 +402,7 @@ Plücker point is represented by an explicit decomposable line.
 This is a chart theorem, not the global projective quotient converse.
 -/
 theorem kleinRel_exists_pluckerLine_of_p02_ne_zero
+    {R : Type*}
     [Field R]
     (P : Plucker6 R)
     (hK : Plucker6.kleinQ P = 0)
@@ -430,6 +440,7 @@ Plücker point is represented by an explicit decomposable line.
 This is a chart theorem, not the global projective quotient converse.
 -/
 theorem kleinRel_exists_pluckerLine_of_p03_ne_zero
+    {R : Type*}
     [Field R]
     (P : Plucker6 R)
     (hK : Plucker6.kleinQ P = 0)
@@ -458,5 +469,36 @@ theorem kleinRel_exists_pluckerLine_of_p03_ne_zero
     ring_nf
   · field_simp [hp03]
     ring_nf
+
+/--
+Local converse on the affine `p12 ≠ 0` chart over a field. This is the fourth
+explicit coordinate chart needed to cover the Klein quadric with the three
+charts above and their coordinate complements.
+-/
+theorem kleinRel_exists_pluckerLine_of_p12_ne_zero
+    {R : Type*}
+    [Field R]
+    (P : Plucker6 R)
+    (hK : Plucker6.kleinQ P = 0)
+    (hp12 : P.p12 ≠ 0) :
+    ∃ X Y : Vec4 R, Plucker6.pluckerLine X Y = P := by
+  let X : Vec4 R :=
+    { x0 := P.p02 / P.p12, x1 := 1, x2 := 0, x3 := -(P.p23 / P.p12) }
+  let Y : Vec4 R :=
+    { x0 := -P.p01, x1 := 0, x2 := P.p12, x3 := P.p13 }
+  refine ⟨X, Y, ?_⟩
+  apply Plucker6.ext <;> dsimp [X, Y, Plucker6.pluckerLine]
+  · ring_nf
+  · field_simp [hp12]
+    ring
+  · have hK' : P.p01 * P.p23 - P.p02 * P.p13 + P.p03 * P.p12 = 0 := by
+      unfold Plucker6.kleinQ at hK
+      exact hK
+    field_simp [hp12]
+    linear_combination -hK'
+  · ring_nf
+  · ring_nf
+  · field_simp [hp12]
+    ring
 
 end InfoGeometry.Projective.KleinQuadricPlucker

@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Circulant
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+set_option autoImplicit false
 
 /-!
 # Native cyclic Fourier kernels and circulant spectra
@@ -204,4 +205,53 @@ theorem dft_star_comp_neg {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
   simp only [Equiv.neg_apply, star_mul, hchar, neg_mul, neg_neg]
   ring
 
+section HeisenbergWeyl
+
+variable {N : ℕ} [NeZero N]
+
+/-- **Heisenberg–Weyl translation intertwining** (finite Weil piece of Core A):
+the finite Fourier transform `𝓕` on `ZMod N → E` conjugates a translation of
+the argument into a modulation by the standard additive character:
+`𝓕 (Φ(· + a)) k = stdAddChar (a * k) • 𝓕 Φ k`.
+
+This is the finite-field shadow of the metaplectic fact that the symplectic
+`S` element acts as the Fourier transform on `L²` phase space; the continuous
+metaplectic / Segal–Bargmann and curved-Lorentzian CFT layers are separate
+(open) frontiers, not claimed here. -/
+theorem zmodDft_comp_add {E : Type*} [AddCommGroup E] [Module ℂ E]
+    (Φ : ZMod N → E) (a k : ZMod N) :
+    ZMod.dft (fun j => Φ (j + a)) k = ZMod.stdAddChar (a * k) • ZMod.dft Φ k := by
+  classical
+  rw [ZMod.dft_apply, ZMod.dft_apply]
+  rw [Fintype.sum_equiv (Equiv.subRight (-a))
+    (fun j => ZMod.stdAddChar (-(j * k)) • Φ (j + a))
+    (fun l => ZMod.stdAddChar (-((l - a) * k)) • Φ l)
+    (fun j => by
+      simp only [Equiv.subRight_apply, sub_neg_eq_add, add_sub_cancel_right])]
+  have h : ∀ l : ZMod N, ZMod.stdAddChar (-((l - a) * k)) • Φ l =
+      ZMod.stdAddChar (a * k) • (ZMod.stdAddChar (-(l * k)) • Φ l) := by
+    intro l
+    have h1 : -((l - a) * k) = -(l * k) + a * k := by ring
+    rw [h1, AddChar.map_add_eq_mul, mul_smul, smul_comm]
+  rw [Finset.sum_congr rfl (fun l _ => h l), Finset.smul_sum]
+
+/-- **Heisenberg–Weyl modulation intertwining**: `𝓕` conjugates a modulation by
+`stdAddChar (a * ·)` into a translation of the frequency:
+`𝓕 (stdAddChar (a * ·) • Φ) k = 𝓕 Φ (k - a)`. -/
+theorem zmodDft_mul_stdAddChar {E : Type*} [AddCommGroup E] [Module ℂ E]
+    (Φ : ZMod N → E) (a k : ZMod N) :
+    ZMod.dft (fun j => ZMod.stdAddChar (a * j) • Φ j) k = ZMod.dft Φ (k - a) := by
+  classical
+  rw [ZMod.dft_apply, ZMod.dft_apply]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← mul_smul, ← AddChar.map_add_eq_mul]
+  congr 1
+  ring
+
+end HeisenbergWeyl
+
 end InfoGeometry.LLM
+
+#print axioms InfoGeometry.LLM.zmodDft_comp_add
+#print axioms InfoGeometry.LLM.zmodDft_mul_stdAddChar

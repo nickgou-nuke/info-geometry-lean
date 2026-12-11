@@ -8,6 +8,7 @@ import InfoGeometry.Twistor.PenroseIncidence
 import Mathlib.Algebra.Polynomial.Laurent
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Quotient.Basic
+set_option autoImplicit false
 
 /-!
 # Homogeneity and the algebraic two-chart Cech calculation
@@ -169,6 +170,40 @@ theorem principalPart_surjective (n : ℕ) : Function.Surjective (principalPart 
   fun v => ⟨principalSection n v, principalPart_section n v⟩
 
 abbrev CechH1 (n : ℕ) := Laurent ⧸ boundaries n
+
+/-- Increasing the weight bound makes the chart-coboundary subspaces smaller. -/
+theorem boundaries_antitone {n m : ℕ} (hnm : n ≤ m) : boundaries m ≤ boundaries n := by
+  intro p hp
+  rcases Submodule.mem_sup.mp hp with ⟨a, ha, b, hb, hab⟩
+  apply Submodule.mem_sup.mpr
+  refine ⟨a, ha, b, ?_, hab⟩
+  intro k hk
+  apply hb k
+  have hweight : weight m ≤ weight n := by
+    dsimp [weight]
+    omega
+  exact lt_of_le_of_lt hweight hk
+
+/-- The quotient maps of the two-chart Cech models form a truncation map
+whenever the principal-part cutoff decreases from `m` to `n`. -/
+def cohomologyTruncation {n m : ℕ} (hnm : n ≤ m) : CechH1 m →ₗ[ℂ] CechH1 n :=
+  (boundaries m).liftQ ((boundaries n).mkQ) (by
+    rw [Submodule.ker_mkQ]
+    exact boundaries_antitone hnm)
+
+@[simp] theorem cohomologyTruncation_mk {n m : ℕ} (hnm : n ≤ m) (p : Laurent) :
+    cohomologyTruncation hnm ((boundaries m).mkQ p) = (boundaries n).mkQ p := by
+  rfl
+
+/-- Every class below the cutoff is represented by the same Laurent polynomial
+above the cutoff, so the induced cohomology truncation is surjective. -/
+theorem cohomologyTruncation_surjective {n m : ℕ} (hnm : n ≤ m) :
+    Function.Surjective (cohomologyTruncation hnm) := by
+  intro y
+  obtain ⟨p, hp⟩ := Submodule.mkQ_surjective (boundaries n) y
+  refine ⟨(boundaries m).mkQ p, ?_⟩
+  rw [cohomologyTruncation_mk]
+  exact hp
 
 def cohomologyCoordinates (n : ℕ) : CechH1 n ≃ₗ[ℂ] (Fin (n + 1) → ℂ) :=
   (Submodule.quotEquivOfEq (boundaries n) (LinearMap.ker (principalPart n))

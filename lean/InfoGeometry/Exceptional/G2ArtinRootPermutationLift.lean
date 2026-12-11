@@ -1,9 +1,16 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 /- SPDX-License-Identifier: Apache-2.0 -/
 
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.Zorn.G2CoordinateWeylAction
 import InfoGeometry.Exceptional.G2ArtinPresentation
+
+set_option autoImplicit false
 
 noncomputable section
 
@@ -60,6 +67,41 @@ def permMatrix (π : Equiv.Perm G2CoordinateRoot) :
     · intro hj
       exact (hj (Finset.mem_univ _)).elim
   exact h.symm
+
+/-- The permutation-matrix representation is faithful: its column indexed by `j`
+has its unique nonzero entry in row `σ j`, so equal matrices determine equal permutations. -/
+theorem permMatrix_injective : Function.Injective permMatrix := by
+  classical
+  intro σ τ h
+  apply Equiv.ext
+  intro j
+  have hentry : (1 : ℂ) = if τ j = σ j then 1 else 0 := by
+    simpa [permMatrix] using congrArg (fun M : Matrix G2CoordinateRoot G2CoordinateRoot ℂ =>
+      M (σ j) j) h
+  by_contra hne
+  have hne' : τ j ≠ σ j := Ne.symm hne
+  simp [hne'] at hentry
+
+/-- Permutation matrices preserve natural powers. This follows by induction from
+`permMatrix_mul`, and lets matrix-power identities be reflected back to the root action. -/
+theorem permMatrix_pow (σ : Equiv.Perm G2CoordinateRoot) (n : ℕ) :
+    permMatrix (σ ^ n) = (permMatrix σ) ^ n := by
+  induction n with
+  | zero => simp [permMatrix_one]
+  | succ n ih => rw [pow_succ, pow_succ, permMatrix_mul, ih]
+
+/-- A permutation power that moves a root cannot have identity permutation matrix. -/
+theorem permMatrix_pow_ne_one_of_moved (σ : Equiv.Perm G2CoordinateRoot) (n : ℕ)
+    (α : G2CoordinateRoot) (hmoved : (σ ^ n) α ≠ α) :
+    (permMatrix σ) ^ n ≠ 1 := by
+  intro hmatrix
+  have hrepresented : permMatrix (σ ^ n) = permMatrix 1 := by
+    calc
+      permMatrix (σ ^ n) = (permMatrix σ) ^ n := permMatrix_pow σ n
+      _ = 1 := hmatrix
+      _ = permMatrix 1 := permMatrix_one.symm
+  have hroot : σ ^ n = 1 := permMatrix_injective hrepresented
+  exact hmoved (by rw [hroot]; rfl)
 
 /-- 🏆 THEOREM 1: Involution permutations yield involution matrices: $P^2 = I$. -/
 theorem permMatrix_involution (π : Equiv.Perm G2CoordinateRoot) (hπ : π * π = 1) :

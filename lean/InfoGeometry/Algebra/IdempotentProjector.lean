@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic.NoncommRing
+
+set_option autoImplicit false
 
 /-!
 #### BUCKET 1: CLOSED FINITE THEOREMS
@@ -149,6 +156,29 @@ theorem peirce01_square_zero {p : R} (h : IsIdempotent p) (x : R) :
   set c := compIdempotent p
   have id : (c * x * p) * (c * x * p) = c * x * (p * c) * (x * p) := by noncomm_ring
   rw [id, h_ortho, mul_zero, zero_mul]
+
+/-- A corner element supported on orthogonal idempotents is square-zero.
+This is the two-projector form needed for off-diagonal character sectors:
+`x = e*x = x*f` and `f*e = 0` imply `x*x = 0`. -/
+theorem orthogonal_idempotent_corner_sq_zero {e f x : R}
+    (hfe : f * e = 0) (hleft : e * x = x) (hright : x * f = x) :
+    x * x = 0 := by
+  have hcorner : e * x * f = x := by rw [hleft, hright]
+  calc
+    x * x = (e * x * f) * (e * x * f) := by rw [hcorner]
+    _ = e * x * (f * e) * x * f := by noncomm_ring
+    _ = 0 := by rw [hfe]; simp
+
+/-- Orthogonal middle idempotents force a product of two corner elements to
+vanish. This records the position-selection rule without requiring a field,
+Fourier coefficients, or commutativity. -/
+theorem orthogonal_idempotent_corner_mul_eq_zero {f g y x : R}
+    (hfg : f * g = 0) (hx : x * f = x) (hy : g * y = y) :
+    x * y = 0 := by
+  calc
+    x * y = (x * f) * (g * y) := by rw [hx, hy]
+    _ = x * (f * g) * y := by noncomm_ring
+    _ = 0 := by rw [hfg]; simp
 
 /-! ### Structural Multiplicative Relations of Peirce Blocks -/
 

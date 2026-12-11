@@ -1,0 +1,48 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Combinatorics.LeechConstructionBGlideSplit
+set_option autoImplicit false
+
+/-! Declaration-level axiom audit for the source/sink glide-to-surface bridge. -/
+
+open InfoGeometry.Combinatorics.LeechConstructionBGlideSplit
+
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.quotientMap_isQuotientCovering
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.quotientMap_isCovering
+#print axioms InfoGeometry.Topology.KleinAffineBrillouinConjugacy.coverToTorus_deckAct_even
+#print axioms InfoGeometry.Topology.KleinAffineBrillouinConjugacy.coverToTorus_deckAct_odd
+#print axioms InfoGeometry.Topology.KleinAffineBrillouinConjugacy.affineQuotient_isCompact
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.minkowskiPair_lightcone
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.minkowskiPair_signature_witnesses
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.deckLinearDiff_preserves_minkowski
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.deckAction_difference_preserves_minkowski
+#print axioms InfoGeometry.Topology.KleinAffineOrbitQuotient.deckAction_is_affine_minkowski_isometry
+#print axioms glideStep_flips_side
+#print axioms quotient_identifies_opposite_sheets
+#print axioms glideOnSheetsInv_glideOnSheets
+#print axioms glideOnSheets_glideOnSheetsInv
+#print axioms glideOnSheets_bijective
+#print axioms glideIterate_lightconePlus
+#print axioms glideIterate_side
+#print axioms glideOnSheets_no_nontrivial_period
+#print axioms chargeSwap_dualRepresenter_equivariant
+#print axioms glide_difference_preserves_bilinear
+#print axioms constructionBGlideEquiv
+#print axioms constructionBGlide_difference_preserves_bilinear
+#print axioms constructionB_split_lightcone_diagonalization
+#print axioms constructionB_source_sink_same_quotient_class
+#print axioms chargeToKleinPlane_minkowski_norm
+#print axioms chargeToKleinPlane_glide
+#print axioms constructionB_glide_orientation_reversing_lorentz_isometry
+#print axioms chargeToKleinPlane_quotient_classification
+#print axioms chargeToKleinPlane_zero_class
+#print axioms chargeToKleinPlane_unit_class
+#print axioms klein_even_odd_classes_ne
+#print axioms kleinAffineQuotient_identifies_source_sink
+#print axioms quotientToKleinAffine_identifies_source_sink
+#print axioms quotientToCompactKlein_identifies_source_sink
+#print axioms source_sink_locally_distinct_globally_identified
+#print axioms source_sink_opposite_local_sides_same_global_surface

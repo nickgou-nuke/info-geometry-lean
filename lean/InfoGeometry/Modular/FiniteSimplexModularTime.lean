@@ -1,6 +1,12 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.OperatorAlgebra.FiniteRelativeModularLogBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Probability.AitchisonFinite
+set_option autoImplicit false
 
 /-!
 # Finite simplex modular time
@@ -51,6 +57,34 @@ theorem phase_chain (p : PositiveSimplex n) (t : ℝ) (i j k : Fin n) :
 
 def flow (p : PositiveSimplex n) (t : ℝ) (A : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin n) (Fin n) ℂ := fun i j => phase p t i j * A i j
+
+/-- The diagonal density operator associated to a positive probability vector. -/
+def densityMatrix (p : PositiveSimplex n) : Matrix (Fin n) (Fin n) ℂ :=
+  Matrix.diagonal (fun i => (p.val i : ℂ))
+
+/-- Its real-time imaginary-power unitary `ρ^(it)` in the eigenbasis of `ρ`. -/
+def modularUnitary (p : PositiveSimplex n) (t : ℝ) : Matrix (Fin n) (Fin n) ℂ :=
+  Matrix.diagonal (fun i => Complex.exp (Complex.I * (t : ℂ) * (Real.log (p.val i) : ℂ)))
+
+/-- The entrywise flow is exactly unitary conjugation `ρ^(it) A ρ^(-it)`.
+This owner treats `ρ` as the diagonal matrix of a strictly positive finite
+probability vector; it does not assert a general spectral theorem. -/
+theorem flow_eq_modular_conjugation (p : PositiveSimplex n) (t : ℝ)
+    (A : Matrix (Fin n) (Fin n) ℂ) :
+    flow p t A = modularUnitary p t * A * modularUnitary p (-t) := by
+  ext i j
+  simp only [flow, modularUnitary, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  unfold phase
+  have hexp : Complex.exp (Complex.I * (t : ℂ) *
+      ((Real.log (p.val i) - Real.log (p.val j) : ℝ) : ℂ)) =
+      Complex.exp (Complex.I * (t : ℂ) * (Real.log (p.val i) : ℂ)) *
+        Complex.exp (Complex.I * ((-t : ℝ) : ℂ) * (Real.log (p.val j) : ℂ)) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [hexp]
+  ring
 
 theorem flow_compose (p : PositiveSimplex n) (s t : ℝ) (A : Matrix (Fin n) (Fin n) ℂ) :
     flow p s (flow p t A) = flow p (s + t) A := by
@@ -162,6 +196,6 @@ theorem flow_hasDerivAt (p : PositiveSimplex n) (A : Matrix (Fin n) (Fin n) ℂ)
   have h := flow_entry_hasDerivAt p A i j
   convert h using 1
   simp only [Matrix.smul_apply, smul_eq_mul, relativeLogAction_entry]
-  ring
+  exact (mul_assoc (-Complex.I) _ _).symm
 
 end InfoGeometry.Modular.FiniteSimplexModularTime

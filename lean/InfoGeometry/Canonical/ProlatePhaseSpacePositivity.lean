@@ -27,6 +27,20 @@ theorem phaseHamiltonian_eq' (x y l : ℝ) :
   dsimp [phaseHamiltonian]
   ring
 
+/-- Symmetric cutoff factorization of the prolate phase Hamiltonian. -/
+theorem phaseHamiltonian_eq_cutoff_product (x y l : ℝ) :
+    phaseHamiltonian x y l = l ^ 4 - (x ^ 2 - l ^ 2) * (y ^ 2 - l ^ 2) := by
+  dsimp [phaseHamiltonian]
+  ring
+
+/-- The phase Hamiltonian is negative exactly when the two cutoff excesses
+have product greater than the fourth power of the cutoff. -/
+theorem phaseHamiltonian_neg_iff_cutoff_product (x y l : ℝ) :
+    phaseHamiltonian x y l < 0 ↔
+      l ^ 4 < (x ^ 2 - l ^ 2) * (y ^ 2 - l ^ 2) := by
+  rw [phaseHamiltonian_eq_cutoff_product]
+  constructor <;> intro h <;> linarith
+
 /-- Nonnegativity in the time-limited region `x^2 ≤ l^2` (i.e. `|x| ≤ l`). -/
 theorem phaseHamiltonian_nonneg_of_x (x y l : ℝ) (h : x ^ 2 ≤ l ^ 2) :
     0 ≤ phaseHamiltonian x y l := by

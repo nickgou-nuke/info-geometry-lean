@@ -1,7 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.NuclearBdGTwoLevelExact
 import InfoGeometry.Canonical.SplitCliffordTwoModeCAR
+set_option autoImplicit false
 
 /-!
 # Normalized two-level BdG eigenmode and CAR-preserving Bogoliubov ladder
@@ -109,6 +115,16 @@ def bogoliubovAnnihilation (u v : ℝ) : M4R :=
 def bogoliubovCreation (u v : ℝ) : M4R :=
   u • a1Dag + v • a2
 
+/-- The complementary annihilation mode for the same two-mode Bogoliubov
+rotation.  Its relative minus sign makes it anticommute with
+`bogoliubovAnnihilation` in the original Jordan–Wigner CAR algebra. -/
+def bogoliubovDualAnnihilation (u v : ℝ) : M4R :=
+  u • a2 - v • a1Dag
+
+/-- The matrix-transpose creation partner of `bogoliubovDualAnnihilation`. -/
+def bogoliubovDualCreation (u v : ℝ) : M4R :=
+  u • a2Dag - v • a1
+
 /-- The annihilation operator is nilpotent for all coefficients. -/
 theorem bogoliubovAnnihilation_sq (u v : ℝ) :
     bogoliubovAnnihilation u v *
@@ -118,7 +134,7 @@ theorem bogoliubovAnnihilation_sq (u v : ℝ) :
     norm_num [bogoliubovAnnihilation, a1, a2Dag,
       Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three] <;> ring
+      Matrix.cons_val_two, Matrix.cons_val_three]; ring
 
 /-- The creation operator is nilpotent for all coefficients. -/
 theorem bogoliubovCreation_sq (u v : ℝ) :
@@ -129,7 +145,7 @@ theorem bogoliubovCreation_sq (u v : ℝ) :
     norm_num [bogoliubovCreation, a1Dag, a2,
       Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three] <;> ring
+      Matrix.cons_val_two, Matrix.cons_val_three]; ring
 
 /-- Exact CAR preservation under a normalized real Bogoliubov rotation. -/
 theorem bogoliubov_CAR_of_normalized
@@ -141,7 +157,7 @@ theorem bogoliubov_CAR_of_normalized
     norm_num [bogoliubovAnnihilation, bogoliubovCreation,
       a1, a1Dag, a2, a2Dag, Matrix.mul_apply,
       Fin.sum_univ_four] <;>
-    nlinarith
+    nlinarith [huv]
 
 /-- The creation matrix is the transpose of the annihilation matrix. -/
 theorem bogoliubovCreation_eq_transpose (u v : ℝ) :
@@ -151,6 +167,99 @@ theorem bogoliubovCreation_eq_transpose (u v : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [bogoliubovAnnihilation, bogoliubovCreation,
       a1, a1Dag, a2, a2Dag]
+
+/-- The dual Bogoliubov creation matrix is the transpose of its annihilation
+matrix in this real matrix representation. -/
+theorem bogoliubovDualCreation_eq_transpose (u v : ℝ) :
+    bogoliubovDualCreation u v =
+      (bogoliubovDualAnnihilation u v)ᵀ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [bogoliubovDualAnnihilation, bogoliubovDualCreation,
+      a1, a1Dag, a2, a2Dag]
+
+/-- The complementary annihilation mode is square-zero for arbitrary real
+coefficients. This is a product identity in the concrete `M₄(ℝ)` carrier. -/
+theorem bogoliubovDualAnnihilation_sq (u v : ℝ) :
+    bogoliubovDualAnnihilation u v * bogoliubovDualAnnihilation u v = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [bogoliubovDualAnnihilation, a1Dag, a2,
+      Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three]; ring
+
+/-- The complementary creation mode is square-zero, by transposing the
+annihilation square-zero identity. -/
+theorem bogoliubovDualCreation_sq (u v : ℝ) :
+    bogoliubovDualCreation u v * bogoliubovDualCreation u v = 0 := by
+  have ht := congrArg Matrix.transpose (bogoliubovDualAnnihilation_sq u v)
+  rw [Matrix.transpose_mul, ← bogoliubovDualCreation_eq_transpose] at ht
+  simpa using ht
+
+/-- The first transformed annihilator anticommutes with the complementary
+annihilator, for arbitrary real coefficients. -/
+theorem bogoliubovAnnihilation_dualAnnihilation_anticommute (u v : ℝ) :
+    bogoliubovAnnihilation u v * bogoliubovDualAnnihilation u v +
+        bogoliubovDualAnnihilation u v * bogoliubovAnnihilation u v = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [bogoliubovAnnihilation, bogoliubovDualAnnihilation,
+      a1, a1Dag, a2, a2Dag, Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three] <;> ring
+
+/-- The transformed annihilator anticommutes with the other mode's creator. -/
+theorem bogoliubovAnnihilation_dualCreation_anticommute (u v : ℝ) :
+    bogoliubovAnnihilation u v * bogoliubovDualCreation u v +
+      bogoliubovDualCreation u v * bogoliubovAnnihilation u v = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [bogoliubovAnnihilation, bogoliubovDualCreation,
+      a1, a1Dag, a2, a2Dag, Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three]
+
+/-- The transformed creator anticommutes with the complementary annihilator;
+this follows by transposing the preceding cross relation. -/
+theorem bogoliubovCreation_dualAnnihilation_anticommute (u v : ℝ) :
+    bogoliubovCreation u v * bogoliubovDualAnnihilation u v +
+      bogoliubovDualAnnihilation u v * bogoliubovCreation u v = 0 := by
+  have ht := congrArg Matrix.transpose
+    (bogoliubovAnnihilation_dualCreation_anticommute u v)
+  rw [Matrix.transpose_add, Matrix.transpose_mul,
+    Matrix.transpose_mul] at ht
+  have hdual : (bogoliubovDualCreation u v)ᵀ = bogoliubovDualAnnihilation u v := by
+    rw [bogoliubovDualCreation_eq_transpose, Matrix.transpose_transpose]
+  rw [hdual, ← bogoliubovCreation_eq_transpose] at ht
+  simpa [add_comm] using ht
+
+/-- The transformed creators anticommute; transpose transports the original
+annihilator cross relation to this one. -/
+theorem bogoliubovCreation_dualCreation_anticommute (u v : ℝ) :
+    bogoliubovCreation u v * bogoliubovDualCreation u v +
+      bogoliubovDualCreation u v * bogoliubovCreation u v = 0 := by
+  have ht := congrArg Matrix.transpose
+    (bogoliubovAnnihilation_dualAnnihilation_anticommute u v)
+  rw [Matrix.transpose_add, Matrix.transpose_mul,
+    Matrix.transpose_mul] at ht
+  rw [← bogoliubovCreation_eq_transpose,
+    ← bogoliubovDualCreation_eq_transpose] at ht
+  simpa [add_comm] using ht
+
+/-- The complementary transformed mode obeys its own CAR when the real
+Bogoliubov coefficients are normalized. -/
+theorem bogoliubovDual_CAR_of_normalized
+    (u v : ℝ) (huv : u ^ 2 + v ^ 2 = 1) :
+    bogoliubovDualAnnihilation u v * bogoliubovDualCreation u v +
+      bogoliubovDualCreation u v * bogoliubovDualAnnihilation u v = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [bogoliubovDualAnnihilation, bogoliubovDualCreation,
+      a1, a1Dag, a2, a2Dag, Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three] <;>
+    nlinarith [huv]
 
 /-- The coefficients constructed from the BdG eigenvector give an exact CAR
 pair without an additional normalization hypothesis. -/

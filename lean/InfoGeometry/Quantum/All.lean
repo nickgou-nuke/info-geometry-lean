@@ -54,13 +54,7 @@ import InfoGeometry.Quantum.ProjectiveRayBridge
 import InfoGeometry.Quantum.Qutrit
 import InfoGeometry.Quantum.QutritBraidIncidenceBridge
 import InfoGeometry.Quantum.QutritCircuitGeometry
-import InfoGeometry.Quantum.QutritDensityMatrix
 import InfoGeometry.Quantum.QutritGates
-import InfoGeometry.Quantum.QutritMeasurement
-import InfoGeometry.Quantum.QutritMobiusFiniteFlowClassification
-import InfoGeometry.Quantum.QutritMobiusTripotentOrientationBridge
-import InfoGeometry.Quantum.QutritProjectiveColorBridge
-import InfoGeometry.Quantum.QutritProjectiveGeometryOwnerBridge
 import InfoGeometry.Quantum.QutritPrimitiveWeyl
 import InfoGeometry.Quantum.RealKCategory
 import InfoGeometry.Quantum.RealKMonodromy
@@ -79,6 +73,7 @@ import InfoGeometry.Quantum.WeldedProjectorCorrelationBridge
 import InfoGeometry.Quantum.ZeroPointEnergy
 import InfoGeometry.Quantum.ThermofieldDouble
 import InfoGeometry.Quantum.PenroseOnsagerYangAll
+import InfoGeometry.Quantum.ContextReduction
 
 namespace InfoGeometry
 

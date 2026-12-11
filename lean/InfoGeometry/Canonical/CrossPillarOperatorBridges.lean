@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.OperatorAlgebra.PeirceDefectBridge
 import InfoGeometry.OperatorAlgebra.KreinSchurAndHalmosDilation
+import InfoGeometry.OperatorAlgebra.CStarModuleKSGNS
 import InfoGeometry.Canonical.ComplexMatrixTomitaCommutantDuality
 import InfoGeometry.Modular.ConnesCocycle
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -18,7 +19,7 @@ import InfoGeometry.Categorical.AgentTraceMarkovBridge
 /-!
 # Cross-Pillar Operator Bridges
 
-Connects four distinct repository pillars directly into the canonical operator-algebra
+Connects five distinct repository pillars directly into the canonical operator-algebra
 and categorical backbone without duplicating carriers or conflating mathematical domains:
 
 1. **Bridge A (Peirce Defect Backbone ↔ Halmos/Julia Unitary Dilation & Feshbach Corners):**
@@ -39,6 +40,10 @@ and categorical backbone without duplicating carriers or conflating mathematical
    Transports finite Souriau–Gibbs equilibrium distributions on `Fin m` through
    `AgentTraceMarkovBridge.traceKernel`, combining Souriau–Koszul–Fisher variance positivity
    with Fisher metric contraction and Csiszár `f`-divergence Data Processing Inequality.
+5. **Bridge E (CPTP Channels ↔ KSGNS Stinespring Correspondence):**
+   Packages unitary conjugacy as a completely positive map, proves the modular-flow time
+   slice is unital and trace-preserving, and identifies the KSGNS cyclic expectation of that
+   CPTP channel with the zero-dissipation Schrödinger–GKSL orbit.
 -/
 
 set_option autoImplicit false
@@ -483,6 +488,87 @@ theorem souriauGibbs_agentTrace_fisher_contraction_and_dpi
     (fun i => (souriauGibbsProb hm e₁ β₁).pos i |>.le) (souriauGibbsProb hm e₁ β₁).sum_one).2.1
 
 end BridgeD_AgentSouriauMarkov
+
+/-! ## Bridge E: CPTP Channels ↔ KSGNS Stinespring Correspondence -/
+
+section BridgeE_CPTPKSGNS
+
+open scoped CStarAlgebra
+
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+
+/-- Every unitary conjugacy `a ↦ u a u*` is a completely positive map, since it is a
+non-unital star algebra homomorphism. -/
+noncomputable def unitaryConjugationCP (u : unitary A) : A →CP A :=
+  Unitary.conjStarAlgAut ℂ A u
+
+@[simp] theorem unitaryConjugationCP_apply (u : unitary A) (a : A) :
+    unitaryConjugationCP u a = (u : A) * a * star (u : A) := by
+  change (Unitary.conjStarAlgAut ℂ A u) a = _
+  rw [Unitary.conjStarAlgAut_apply]
+
+@[simp] theorem unitaryConjugationCP_one (u : unitary A) :
+    unitaryConjugationCP u 1 = 1 := by
+  rw [unitaryConjugationCP_apply, mul_one]
+  simp
+
+end BridgeE_CPTPKSGNS
+
+section BridgeE_MatrixGKSL
+
+open scoped CStarAlgebra Matrix.Norms.L2Operator MatrixOrder
+open InfoGeometry.Canonical.ComplexMatrixTomitaCommutantDuality
+open InfoGeometry.Modular.SchrodingerGKSLFlowBridge
+
+/-- Unitary conjugacy preserves the finite-matrix trace. -/
+theorem unitaryConjugationCP_trace {n : ℕ} (u : unitary (HSMat n)) (X : HSMat n) :
+    Matrix.trace (unitaryConjugationCP u X) = Matrix.trace X := by
+  rw [unitaryConjugationCP_apply,
+    Matrix.trace_mul_comm ((u : HSMat n) * X) (star (u : HSMat n)), ← mul_assoc,
+    Unitary.coe_star_mul_self, one_mul]
+
+/-- The Tomita modular-flow time slice packaged as a completely positive map. -/
+noncomputable def modularFlowCP {n : ℕ} (H : HSMat n) (hH : H.IsHermitian) (t : ℝ) :
+    HSMat n →CP HSMat n :=
+  unitaryConjugationCP (matrixModUnitary H hH t)
+
+@[simp] theorem modularFlowCP_one {n : ℕ} (H : HSMat n) (hH : H.IsHermitian) (t : ℝ) :
+    modularFlowCP H hH t 1 = 1 := by
+  rw [modularFlowCP, unitaryConjugationCP_one]
+
+theorem modularFlowCP_apply {n : ℕ} (H : HSMat n) (hH : H.IsHermitian) (t : ℝ) (X : HSMat n) :
+    modularFlowCP H hH t X =
+      NormedSpace.exp ((Complex.I * (t : ℂ)) • H) * X *
+        NormedSpace.exp ((-(Complex.I * (t : ℂ))) • H) := by
+  change matrixModularFlow H hH t X = _
+  exact matrixModularFlow_apply H hH t X
+
+/-- The CPTP modular-flow slice is exactly the zero-dissipation Schrödinger–GKSL orbit. -/
+theorem modularFlowCP_eq_gkslFlow {n : ℕ} (H : HSMat n) (hH : H.IsHermitian) (t : ℝ)
+    (X : HSMat n) :
+    modularFlowCP H hH t X =
+      gkslFlow (-H) (Fin.elim0 : Fin 0 → HSMat n) t X := by
+  rw [modularFlowCP_apply, ← matrixModularFlow_apply H hH t X]
+  exact matrixModularFlow_eq_gkslFlow_zeroDissipation H hH t X
+
+/-- The KSGNS cyclic expectation of the modular-flow channel recovers the GKSL orbit. -/
+theorem modularFlowCP_ksgns_cyclic_recovery {n : ℕ} (H : HSMat n) (hH : H.IsHermitian)
+    (t : ℝ) (X : HSMat n) :
+    MulOpposite.unop (inner ((HSMat n)ᵐᵒᵖ)
+      (ksgnsCyclicVector (modularFlowCP H hH t))
+      (ksgnsLeftRep (modularFlowCP H hH t) X
+        (ksgnsCyclicVector (modularFlowCP H hH t)))) =
+      gkslFlow (-H) (Fin.elim0 : Fin 0 → HSMat n) t X := by
+  rw [ksgns_cyclic_recovery_unop, modularFlowCP_eq_gkslFlow]
+
+/-- The modular-flow channel preserves the real matrix trace at every time. -/
+theorem modularFlowCP_trace {n : ℕ} (H : HSMat n) (hH : H.IsHermitian) (t : ℝ)
+    (X : HSMat n) :
+    (Matrix.trace (modularFlowCP H hH t X)).re = (Matrix.trace X).re := by
+  rw [modularFlowCP_eq_gkslFlow]
+  exact realTrace_gkslFlow (-H) (Fin.elim0 : Fin 0 → HSMat n) X t
+
+end BridgeE_MatrixGKSL
 
 end InfoGeometry.Canonical.CrossPillarOperatorBridges
 

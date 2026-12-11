@@ -158,6 +158,40 @@ def toRotorCocycle
   map_one x := by rw [J.map_one x]; exact weightReadout.map_one
   map_mul g h x := by rw [J.map_mul g h x]; exact weightReadout.map_mul _ _
 
+/-- Read a cocycle through any monoid homomorphism, including scalar characters. -/
+def map {G X A R : Type*} [Group G] [MulAction G X] [Monoid A] [Monoid R]
+    (J : MatrixAutomorphyFactor G X A) (ρ : A →* R) :
+    MatrixAutomorphyFactor G X R where
+  toFun g x := ρ (J g x)
+  map_one x := by
+    rw [J.map_one]
+    exact ρ.map_one
+  map_mul g h x := by
+    rw [J.map_mul]
+    exact ρ.map_mul _ _
+
+section Slash
+
+variable {G X B V : Type*} [Group G] [MulAction G X]
+  [Group B] [MulAction B V]
+
+/-- Twisted pullback for an already certified group-valued automorphy factor. -/
+def slash (J : MatrixAutomorphyFactor G X B) (f : X → V) (g : G) : X → V :=
+  fun x => (J g x)⁻¹ • f (g • x)
+
+@[simp] theorem slash_one (J : MatrixAutomorphyFactor G X B) (f : X → V) :
+    J.slash f 1 = f := by
+  funext x
+  simp [slash, J.map_one]
+
+/-- The two inverse factors reverse order, giving the right slash-action law. -/
+theorem slash_mul (J : MatrixAutomorphyFactor G X B) (f : X → V) (g h : G) :
+    J.slash (J.slash f g) h = J.slash f (g * h) := by
+  funext x
+  simp only [slash, J.map_mul, mul_inv_rev, mul_smul]
+
+end Slash
+
 end MatrixAutomorphyFactor
 
 end InfoGeometry.Algebraic.Cartan

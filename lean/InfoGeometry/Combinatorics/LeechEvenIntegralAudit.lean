@@ -1,0 +1,56 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Combinatorics.LeechEvenIntegral
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.four_dvd_sq_sub_bit
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.hammingWeight_eq_sum
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.four_dvd_normSq_sub_weight
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.cast_inner
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.golayA_four_dvd_normSq
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.golayA_two_dvd_inner
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.bitLift_sq
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.bitLift_cast
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.sum_wordLift
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.two_dvd_lift_inner
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.normSq_even
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.normSq_odd
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.bitLift_quadratic_nonneg
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.bitLift_quadratic_eq_zero_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_coordinate_correction_eq_zero_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_coordinate_correction_eq_one_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.evenNumerator_normSq_ge_32_of_codeword_ne_zero
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.evenNumerator_correction_sum_eq_zero_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.evenNumerator_normSq_eq_32_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.evenNumerator_normSq_eq_32_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.two_dvd_sum_sq_of_even_sum
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.two_le_sum_sq_of_even_sum_nonzero
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.even_zeroCodeword_normSq_ge_32
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.even_zeroCodeword_normSq_eq_32_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.int_eq_zero_or_unit_of_sq_le_two
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.sum_sq_eq_two_has_two_unit_coordinates
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddBranch_coordinate_correction
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_coordinate_correction_nonneg
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_normSq_ge_32
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_normSq_eq_32_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_correction_sum_eq_one_iff
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.oddNumerator_normSq_eq_32_iff_single_exception
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.numerator_normSq_ge_32_of_ne_zero
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.scaled_normSq_ge_four_of_ne_zero
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.minimum_scaled_normSq_eq_four
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.two_dvd_sq_sub_self
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.leech_sixteen_dvd_normSq
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.innerNumerator
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.inner_even_even
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.inner_even_odd
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.inner_odd_odd
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.innerNumerator_comm
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.leech_eight_dvd_inner
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.scaledInnerProduct
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.scaledInnerProduct_eq
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.scaled_normSq_is_even_integer
+#print axioms InfoGeometry.Combinatorics.LeechEvenIntegral.scaled_innerProduct_is_integer

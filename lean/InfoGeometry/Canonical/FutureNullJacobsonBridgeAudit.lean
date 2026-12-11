@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.FutureNullJacobsonBridge
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.FutureNullJacobsonBridge.agreement_on_future_null_implies_agreement_on_all_null
+#print axioms InfoGeometry.Canonical.FutureNullJacobsonBridge.null_data_without_trace_does_not_determine_form
+#print axioms InfoGeometry.Canonical.FutureNullJacobsonBridge.jacobson_proportionality_of_future_null_data
+#print axioms InfoGeometry.Canonical.FutureNullJacobsonBridge.trace_normalization_of_jacobson_proportionality
+#print axioms InfoGeometry.Canonical.FutureNullJacobsonBridge.jacobson_equality_of_future_null_data_of_trace_eq

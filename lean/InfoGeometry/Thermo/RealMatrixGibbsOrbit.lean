@@ -93,6 +93,75 @@ theorem density_commute (K J : Mat) (hKJ : Commute K J) :
     Commute (density K) J :=
   hKJ.exp_left.smul_left (partition K)⁻¹
 
+/-- An orthogonal conjugation fixes the Gibbs expectation functional exactly
+when its matrix commutes with the density. -/
+theorem expectation_unitary_stabilizer_iff (U : unitary Mat) (K : Mat) :
+    (∀ A : Mat,
+      expectation K ((U : Mat) * A * star (U : Mat)) = expectation K A) ↔
+      Commute (density K) (U : Mat) := by
+  constructor
+  · intro h
+    let ρ := density K
+    have hunit : (U : Mat) * star (U : Mat) = 1 :=
+      Unitary.coe_mul_star_self U
+    have htrace : ∀ A : Mat,
+        Matrix.trace (((U : Mat) * ρ * star (U : Mat)) * A) =
+          Matrix.trace (ρ * A) := by
+      intro A
+      have hA := h (star (U : Mat) * A * (U : Mat))
+      have hconj :
+          (U : Mat) * (star (U : Mat) * A * (U : Mat)) * star (U : Mat) = A := by
+        calc
+          (U : Mat) * (star (U : Mat) * A * (U : Mat)) * star (U : Mat) =
+              (U : Mat) * (star (U : Mat) * A) := by simp [mul_assoc]
+          _ = A := by rw [← mul_assoc, hunit, one_mul]
+      rw [hconj] at hA
+      unfold expectation at hA
+      have hcycle :
+          Matrix.trace (ρ * (star (U : Mat) * A * (U : Mat))) =
+            Matrix.trace (((U : Mat) * ρ * star (U : Mat)) * A) := by
+        calc
+          Matrix.trace (ρ * (star (U : Mat) * A * (U : Mat))) =
+              Matrix.trace ((ρ * star (U : Mat) * A) * (U : Mat)) := by
+                congr 1; simp [mul_assoc]
+          _ = Matrix.trace ((U : Mat) * (ρ * star (U : Mat) * A)) :=
+                Matrix.trace_mul_comm _ _
+          _ = Matrix.trace (((U : Mat) * ρ * star (U : Mat)) * A) := by
+                congr 1; simp [mul_assoc]
+      exact hcycle.symm.trans hA.symm
+    have heq : (U : Mat) * ρ * star (U : Mat) = ρ :=
+      (Matrix.ext_iff_trace_mul_right).2 htrace
+    have hcomm : ρ * (U : Mat) = (U : Mat) * ρ := by
+      calc
+        ρ * (U : Mat) =
+            ((U : Mat) * ρ * star (U : Mat)) * (U : Mat) :=
+              (congrArg (fun X => X * (U : Mat)) heq).symm
+        _ = (U : Mat) * ρ := by simp [mul_assoc]
+    exact hcomm
+  · intro h A
+    let ρ := density K
+    have hunit : star (U : Mat) * (U : Mat) = 1 :=
+      Unitary.coe_star_mul_self U
+    have hconj : star (U : Mat) * ρ * (U : Mat) = ρ := by
+      calc
+        star (U : Mat) * ρ * (U : Mat) =
+            star (U : Mat) * (ρ * (U : Mat)) := by simp [mul_assoc]
+        _ = star (U : Mat) * ((U : Mat) * ρ) := by rw [h.eq]
+        _ = ρ := by rw [← mul_assoc, hunit, one_mul]
+    unfold expectation
+    have hcycle :
+        Matrix.trace (ρ * ((U : Mat) * A * star (U : Mat))) =
+          Matrix.trace ((star (U : Mat) * ρ * (U : Mat)) * A) := by
+      calc
+        Matrix.trace (ρ * ((U : Mat) * A * star (U : Mat))) =
+            Matrix.trace ((ρ * (U : Mat) * A) * star (U : Mat)) := by
+              congr 1; simp [mul_assoc]
+        _ = Matrix.trace (star (U : Mat) * (ρ * (U : Mat) * A)) :=
+              Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((star (U : Mat) * ρ * (U : Mat)) * A) := by
+              congr 1; simp [mul_assoc]
+    rw [hcycle, hconj]
+
 end InfoGeometry.Thermo.RealMatrixGibbsOrbit
 
 namespace InfoGeometry.Thermo.RealDensityRadialFlow

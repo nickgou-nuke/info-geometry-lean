@@ -1,4 +1,10 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
+set_option autoImplicit false
 
 /-!
 # Canonical alternatives to counterexample-driven claims
@@ -33,8 +39,8 @@ theorem positive_normalization_sum_not_additive
   have ha0 : a ≠ 0 := ne_of_gt ha
   have hb0 : b ≠ 0 := ne_of_gt hb
   field_simp [hab, ha0, hb0] at h
-  have hpos : 0 < x * b ^ 2 + y * a ^ 2 := by
-    positivity
+  have hpos : 0 < x * b ^ 2 + y * a ^ 2 :=
+    add_pos (mul_pos hx (sq_pos_of_pos hb)) (mul_pos hy (sq_pos_of_pos ha))
   linarith
 
 theorem common_scaling_division_invariant
@@ -333,6 +339,166 @@ theorem idempotent_endomorphism_split
   refine ⟨hP_apply, ?_, ?_⟩
   · rw [map_sub, hP_apply, sub_self]
   · abel
+
+/-! ## Invariant-subspace consequences of projectors and kernels -/
+
+/-- A nontrivial idempotent commuting with an operator produces a nontrivial
+closed invariant subspace on a complex Hilbert space.  This is the precise
+operator-theoretic step used when applying an invariant-subspace hypothesis
+to a Peirce projector. -/
+theorem invariant_subspace_hypothesis_trivializes_commuting_idempotents
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (T P : H →L[ℂ] H)
+    (hISP : ∀ S : Submodule ℂ H, IsClosed (S : Set H) →
+      (∀ x ∈ S, T x ∈ S) → S = ⊥ ∨ S = ⊤)
+    (hP : P * P = P) (hcomm : P * T = T * P) : P = 0 ∨ P = 1 := by
+  let S : Submodule ℂ H := LinearMap.range (P : H →ₗ[ℂ] H)
+  let K : H →ₗ[ℂ] H := ((1 : H →L[ℂ] H) - P : H →L[ℂ] H)
+  have hSker : S = LinearMap.ker K := by
+    ext y
+    simp only [S, LinearMap.mem_range, LinearMap.mem_ker,
+      ContinuousLinearMap.coe_coe]
+    constructor
+    · rintro ⟨x, rfl⟩
+      have hPx : P (P x) = P x := by
+        have hx := congrArg (fun f : H →L[ℂ] H => f x) hP
+        simpa [mul_apply_eq_comp] using hx
+      change P x - P (P x) = 0
+      rw [hPx, sub_self]
+    · intro hy
+      change y - P y = 0 at hy
+      exact ⟨y, (sub_eq_zero.mp hy).symm⟩
+  have hclosed : IsClosed (S : Set H) := by
+    rw [hSker]
+    have hpre : (LinearMap.ker K : Set H) =
+        ((1 : H →L[ℂ] H) - P) ⁻¹' ({0} : Set H) := by
+      ext x
+      change (x - P x = 0 ↔ x - P x = 0)
+      rfl
+    rw [hpre]
+    exact isClosed_singleton.preimage ((1 : H →L[ℂ] H) - P).continuous
+  have hinv : ∀ y ∈ S, T y ∈ S := by
+    rintro y ⟨x, rfl⟩
+    refine ⟨T x, ?_⟩
+    have hx := congrArg (fun f : H →L[ℂ] H => f x) hcomm
+    simpa [mul_apply_eq_comp] using hx
+  rcases hISP S hclosed hinv with hbot | htop
+  · left
+    ext x
+    have hx : P x ∈ S := ⟨x, rfl⟩
+    rw [hbot, Submodule.mem_bot] at hx
+    exact hx
+  · right
+    ext x
+    have hx : x ∈ S := by rw [htop]; trivial
+    rw [hSker, LinearMap.mem_ker] at hx
+    exact (sub_eq_zero.mp hx).symm
+
+/-- An operator satisfying the invariant-subspace dichotomy on a complex
+Hilbert space of dimension at least two has no eigenvectors.  The dimension
+hypothesis is stated as properness of each one-dimensional span, avoiding any
+finite-dimensional assumption on the ambient space. -/
+theorem invariant_subspace_hypothesis_forbids_eigenvectors
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (T : H →L[ℂ] H)
+    (hISP : ∀ S : Submodule ℂ H, IsClosed (S : Set H) →
+      (∀ x ∈ S, T x ∈ S) → S = ⊥ ∨ S = ⊤)
+    (hDim : ∀ v : H, Submodule.span ℂ ({v} : Set H) ≠ ⊤)
+    (lam : ℂ) :
+    LinearMap.ker ((T - lam • (1 : H →L[ℂ] H) : H →ₗ[ℂ] H)) = ⊥ := by
+  rw [Submodule.eq_bot_iff]
+  intro v hv
+  by_contra hv0
+  have hTv : T v = lam • v := by
+    have hzero : T v - lam • v = 0 := hv
+    exact sub_eq_zero.mp hzero
+  let S : Submodule ℂ H := Submodule.span ℂ ({v} : Set H)
+  letI : FiniteDimensional ℂ S :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_singleton v)
+  have hclosed : IsClosed (S : Set H) := Submodule.closed_of_finiteDimensional S
+  have hinv : ∀ x ∈ S, T x ∈ S := by
+    intro x hx
+    rcases Submodule.mem_span_singleton.mp hx with ⟨c, rfl⟩
+    rw [map_smul, hTv, smul_smul]
+    exact Submodule.smul_mem S (c * lam)
+      (Submodule.subset_span (Set.mem_singleton v))
+  rcases hISP S hclosed hinv with hbot | htop
+  · have hvS : v ∈ S := Submodule.subset_span (Set.mem_singleton v)
+    rw [hbot, Submodule.mem_bot] at hvS
+    exact hv0 hvS
+  · exact hDim v htop
+
+/-- Every complex endomorphism of a finite-dimensional Hilbert space of
+dimension at least two has a nontrivial closed invariant subspace. The
+construction is the span of an eigenvector; this uses the finite-dimensional
+eigenvalue theorem and makes no claim about arbitrary infinite-dimensional
+operators. -/
+theorem finite_dimensional_complex_operator_has_nontrivial_closed_invariant
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [FiniteDimensional ℂ H] [Nontrivial H]
+    (T : H →L[ℂ] H)
+    (hDim : ∀ v : H, Submodule.span ℂ ({v} : Set H) ≠ ⊤) :
+    ∃ S : Submodule ℂ H,
+      IsClosed (S : Set H) ∧ S ≠ ⊥ ∧ S ≠ ⊤ ∧ ∀ x ∈ S, T x ∈ S := by
+  let Tlin : Module.End ℂ H := T
+  obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue Tlin
+  obtain ⟨v, hv, hv0⟩ := hμ.exists_hasEigenvector
+  have hTv : T v = μ • v := by
+    simpa [Tlin] using (Module.End.mem_eigenspace_iff.mp hv)
+  let S : Submodule ℂ H := Submodule.span ℂ ({v} : Set H)
+  haveI : FiniteDimensional ℂ S :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_singleton v)
+  have hclosed : IsClosed (S : Set H) := Submodule.closed_of_finiteDimensional S
+  have hinv : ∀ x ∈ S, T x ∈ S := by
+    intro x hx
+    rcases Submodule.mem_span_singleton.mp hx with ⟨c, rfl⟩
+    rw [map_smul, hTv, smul_smul]
+    exact Submodule.smul_mem S (c * μ)
+      (Submodule.subset_span (Set.mem_singleton v))
+  refine ⟨S, hclosed, ?_, ?_, hinv⟩
+  · intro hbot
+    have hvS : v ∈ S := Submodule.subset_span (Set.mem_singleton v)
+    rw [hbot, Submodule.mem_bot] at hvS
+    exact hv0 hvS
+  · exact hDim v
+
+/-- A nonzero continuous square-zero operator on a complex Hilbert space has a
+nontrivial closed invariant kernel. This turns the algebraic
+`range N ≤ ker N` observation above into a subspace covered by the Hilbert ISP
+hypothesis. -/
+theorem nonzero_square_zero_continuous_map_has_closed_invariant_kernel
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (N : H →L[ℂ] H) (hN : N * N = 0) (hN0 : N ≠ 0) :
+    let S : Submodule ℂ H := LinearMap.ker (N : H →ₗ[ℂ] H)
+    IsClosed (S : Set H) ∧ (∀ x ∈ S, N x ∈ S) ∧ S ≠ ⊥ ∧ S ≠ ⊤ := by
+  intro S
+  have hex : ∃ x : H, N x ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hN0 (ContinuousLinearMap.ext h)
+  rcases hex with ⟨x₀, hx₀⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hpre : (S : Set H) = N ⁻¹' ({0} : Set H) := by
+      ext x
+      simp [S]
+    rw [hpre]
+    exact isClosed_singleton.preimage N.continuous
+  · intro x hx
+    rw [LinearMap.mem_ker]
+    have hNx : N (N x) = 0 := by
+      have h := congrArg (fun f : H →L[ℂ] H => f x) hN
+      simpa [mul_apply_eq_comp] using h
+    exact hNx
+  · intro hbot
+    have hmem : N x₀ ∈ S := by
+      rw [LinearMap.mem_ker]
+      have h := congrArg (fun f : H →L[ℂ] H => f x₀) hN
+      simpa [mul_apply_eq_comp] using h
+    rw [hbot, Submodule.mem_bot] at hmem
+    exact hx₀ hmem
+  · intro htop
+    have hx : x₀ ∈ S := by rw [htop]; trivial
+    exact hx₀ (by simpa [S, LinearMap.mem_ker] using hx)
 
 theorem finite_matrix_ccr_impossible
     {K : Type*} [Field K] [CharZero K]

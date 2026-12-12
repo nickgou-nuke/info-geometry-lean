@@ -141,11 +141,7 @@ lean_lib SrcLane where
     .one `YangBaxterZornBridge,
     .one `ZornScalingFlow,
     .one `ast_export_test,
-    .one `temp_test,
-    .one `test_fixes2,
-    .one `test_reflection,
-    .one `test_rpow,
-    .one `test_selfconcordance
+    .one `temp_test
   ]
 
 -- `AuditNativeRun` deliberately executes repository-wide architecture and

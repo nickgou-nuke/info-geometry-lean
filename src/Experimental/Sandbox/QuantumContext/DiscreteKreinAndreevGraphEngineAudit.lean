@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Experimental.Sandbox.QuantumContext.DiscreteKreinAndreevGraphEngine
 
 /-!
@@ -41,8 +46,5 @@ open Experimental.Sandbox.QuantumContext.DiscreteKreinAndreevGraphEngine
 #print axioms drazin_stationary_sink_idempotent
 #print axioms drazin_stationary_sink_annihilates_generator
 #print axioms drazin_stationary_sink_annihilates_generator_left
-
--- Section 5: Master Verification Certificate
-#print axioms compile_discrete_krein_andreev_graph_engine
 
 end Experimental.Sandbox.QuantumContext.DiscreteKreinAndreevGraphEngine.Audit

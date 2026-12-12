@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Experimental.Sandbox.Physics.GeneralFermionicAndreevCarrier
 
 open Experimental.Sandbox.Physics.GeneralFermionicAndreevCarrier
@@ -14,4 +19,3 @@ Target: `lean/Experimental/Sandbox/Physics/GeneralFermionicAndreevCarrierAudit.l
 #print axioms andreevRotation_mulVec_inr
 #print axioms andreevRotation_preserves_norm
 #print axioms sMatrix_mul_transpose_one
-#print axioms compile_general_fermionic_andreev

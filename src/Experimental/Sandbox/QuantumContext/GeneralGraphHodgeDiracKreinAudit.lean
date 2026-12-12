@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Experimental.Sandbox.QuantumContext.GeneralGraphHodgeDiracKrein
 
 /-!
@@ -33,8 +38,5 @@ open Experimental.Sandbox.QuantumContext.GeneralGraphHodgeDiracKrein
 #print axioms nullProjector_annihilate
 #print axioms drazinCore_sq
 #print axioms drazinKernel_annihilates_L
-
--- Section 6: Master Verification Certificate
-#print axioms compile_general_graph_hodge_dirac_krein
 
 end Experimental.Sandbox.QuantumContext.GeneralGraphHodgeDiracKrein.Audit

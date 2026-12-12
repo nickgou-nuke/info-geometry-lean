@@ -33,3 +33,4 @@ import InfoGeometry.Routing.FunctionalRouteObstructions
 import InfoGeometry.Routing.SinkhornPipelineCompatibility
 import InfoGeometry.Routing.PlanarRotationInvariants
 import InfoGeometry.Routing.EngramConditionalMemory
+import InfoGeometry.Routing.BalancedContext

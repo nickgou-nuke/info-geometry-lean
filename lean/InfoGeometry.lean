@@ -5387,6 +5387,7 @@ import InfoGeometry.Clifford.QuadraticPolarBridge
 import InfoGeometry.Clifford.RealCantorOpLimit
 import InfoGeometry.Clifford.RealFockBoundedCoordinateAction
 import InfoGeometry.Clifford.RealFockCompletedCoordinateAction
+import InfoGeometry.Clifford.RealFockCompletedMultiModeCAR
 import InfoGeometry.Clifford.RealFockCompletedSameModeCAR
 import InfoGeometry.Clifford.RealFockCoordinateTransport
 import InfoGeometry.Clifford.RealFockHilbertCompletion
@@ -7055,6 +7056,7 @@ import InfoGeometry.LatticeGauge.FiniteResamplingTests
 import InfoGeometry.Lie.All
 import InfoGeometry.Lie.BRSTCohomology
 import InfoGeometry.Lie.BaezG2SplitOctonion
+import InfoGeometry.Lie.BekaertStableComplementFaithfulness
 import InfoGeometry.Lie.CanonicalZornAbelianIdeal
 import InfoGeometry.Lie.CanonicalZornCartanAdjointRootBrackets
 import InfoGeometry.Lie.CanonicalZornCartanAdjointRootVanishing
@@ -7957,6 +7959,7 @@ import InfoGeometry.OperatorAlgebra.PeirceSpine.CyclotomicBridge
 import InfoGeometry.OperatorAlgebra.PeirceSpine.DefectLevelSet
 import InfoGeometry.OperatorAlgebra.PeirceSpine.DefectLevelSetAudit
 import InfoGeometry.OperatorAlgebra.PeirceSpine.DefectParity
+import InfoGeometry.OperatorAlgebra.PeirceCutBoundary
 import InfoGeometry.OperatorAlgebra.PeirceDefectBridge
 import InfoGeometry.Canonical.PeirceFrechetOperatorArchetypes
 import InfoGeometry.OperatorAlgebra.PeirceDefectMatrixWitness
@@ -8081,6 +8084,7 @@ import InfoGeometry.OperatorAlgebra.SplitOctonions.IntegerOrder
 import InfoGeometry.OperatorAlgebra.SplitTorusLogRouting
 import InfoGeometry.OperatorAlgebra.StableAlgebraicSemantics
 import InfoGeometry.OperatorAlgebra.StateTangentVector
+import InfoGeometry.OperatorAlgebra.SubmoduleCharpoly
 import InfoGeometry.OperatorAlgebra.SugawaraAffineBridge
 import InfoGeometry.OperatorAlgebra.SugawaraVirasoroComm
 import InfoGeometry.OperatorAlgebra.SuperCartan

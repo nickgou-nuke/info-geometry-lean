@@ -470,23 +470,10 @@ python3 tools/infra/dgx_spark_hybrid_orchestrator.py \
   --hyp-max-pass 2
 ```
 
-Low-memory backend profiles (for machines where Leanstral is too heavy):
-
-```bash
-set -a
-source tools/infra/profiles/dgx_spark_lowmem_7b.env
-set +a
-bash tools/infra/deploy_spark_models.sh
-```
-
-If dual endpoints still OOM:
-
-```bash
-set -a
-source tools/infra/profiles/dgx_spark_ultralow_single_7b.env
-set +a
-bash tools/infra/deploy_spark_models.sh
-```
+The former local two-model deployment recipe has been retired. It launched
+Qwen 3.6 and DeepSeek-Prover, whose model files and dedicated host launchers
+have been removed. `deploy_spark_models.sh` is no longer included. The Qwen
+3.8 and Qwen 4 services are managed outside this repository.
 
 ### Dual-Hypothesis Agent Lane
 

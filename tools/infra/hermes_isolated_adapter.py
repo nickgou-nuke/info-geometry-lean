@@ -101,7 +101,7 @@ def check_backends():
                 print(f"Error: Backend at {url} returned status {response.status_code}")
                 sys.exit(1)
         except Exception as e:
-            print(f"Error: Cannot connect to proof backend at {url}. Is deploy_spark_models.sh running?")
+            print(f"Error: Cannot connect to proof backend at {url}. Is the configured backend running?")
             print(e)
             sys.exit(1)
     print("Pre-flight: All Asymmetric Backends are ACTIVE.")

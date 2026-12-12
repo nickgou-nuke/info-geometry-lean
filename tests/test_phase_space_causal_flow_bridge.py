@@ -90,7 +90,8 @@ class PhaseSpaceCausalFlowBridgeTests(unittest.TestCase):
             example (R : PolarizedRecompositionData H α βplus βminus) :
                 R.couplingLogDefect = PolarizedRecompositionData.generalizedMetricTwistShadow R := by
               exact
-                (phaseTransport_descends_to_generalizedMetricTwistShadow (H := H) (R := R))
+                (InfoGeometry.Canonical.GeneralizedMetricRecompositionBridge.PolarizedRecompositionData.generalizedMetricTwistShadow_eq_couplingLogDefect
+                  (R := R)).symm
 
             end Leaves
 

@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from tools.infra.arango_raw_infotree_ingest import (
     import_accounting_failures,
     live_count_failures,
@@ -31,7 +33,7 @@ def test_raw_infotree_edges_preserve_projection_descent(tmp_path: Path) -> None:
     write_jsonl(tmp_path / "raw_infotree_contexts.jsonl", [{"contextKey": "c0", "nodeKey": "n0", "contextKind": "commandCtx"}])
     write_jsonl(tmp_path / "raw_infotree_payloads.jsonl", [{"payloadKey": "p0", "nodeKey": "n1", "kind": "tactic"}])
     write_jsonl(tmp_path / "raw_infotree_payload_fields.jsonl", [{"fieldKey": "pf0", "payloadKey": "p0", "nodeKey": "n1", "field": "goalsBefore"}])
-    write_jsonl(tmp_path / "raw_infotree_decl_links.jsonl", [{"linkKey": "dl0", "nodeKey": "n1", "declName": "A.foo"}])
+    write_jsonl(tmp_path / "raw_infotree_decl_links.jsonl", [{"linkKey": "dl0", "nodeKey": "n1", "declName": "A.foo", "declKey": "d_" + "a" * 40}])
     write_jsonl(tmp_path / "raw_infotree_env_refs.jsonl", [{"envRefKey": "er0", "nodeKey": "n0", "role": "env", "present": True}])
     write_jsonl(tmp_path / "raw_infotree_mctx_refs.jsonl", [{"mctxRefKey": "mr0", "mctxKey": "mc0", "nodeKey": "n1"}])
     write_jsonl(tmp_path / "raw_infotree_mctx_decls.jsonl", [{"declKey": "md0", "mctxKey": "mc0", "nodeKey": "n1", "mvarId": "m.1"}])
@@ -79,6 +81,9 @@ def test_raw_infotree_edges_preserve_projection_descent(tmp_path: Path) -> None:
     assert edges["raw_infotree_node_context_edges"][0]["_to"] == "raw_infotree_contexts/c0"
     assert edges["raw_infotree_node_payload_edges"][0]["_to"] == "raw_infotree_payloads/p0"
     assert edges["raw_infotree_payload_field_edges"][0]["_from"] == "raw_infotree_payloads/p0"
+    # The raw export preserves the declaration key/name observation. It does
+    # not bind that key to any compiled declaration-graph generation.
+    assert "raw_infotree_decl_dag_edges" not in edges
     assert edges["raw_infotree_node_mctx_ref_edges"][0]["_to"] == "raw_infotree_mctx_refs/mr0"
     assert edges["raw_infotree_mctx_decl_edges"][0]["_from"] == "raw_infotree_mctx_refs/mr0"
     lctx_refs = edges["raw_infotree_source_lctx_ref_edges"]
@@ -150,6 +155,19 @@ def test_generation_completion_requires_exact_live_collection_counts() -> None:
     assert live_count_failures(expected, {"nodes_g_x": 5, "edges_g_x": 2}) == [
         "edges_g_x: expected=3 actual=2"
     ]
+
+
+def test_generation_remap_rejects_unbound_compiled_declaration_target() -> None:
+    from tools.infra.arango_raw_infotree_ingest import remap_edge_collections
+
+    edge = {
+        "_from": "raw_infotree_decl_links/dl0",
+        "_to": "decls/d_" + "a" * 40,
+    }
+    with pytest.raises(ValueError, match="unexpected InfoTree edge endpoint"):
+        remap_edge_collections(edge, {
+            "raw_infotree_decl_links": "raw_infotree_decl_links_g_build1",
+        })
 
 
 def test_shared_context_paths_preserve_expanded_membership(tmp_path: Path) -> None:

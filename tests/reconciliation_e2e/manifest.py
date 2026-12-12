@@ -1166,7 +1166,7 @@ TIER2_CHECKS: tuple[CheckSpec, ...] = (
         {
             "kind": "contract_probe",
             "candidate_files": ["lean/InfoGeometry/OperatorAlgebra/DerivationExteriorCalculus.lean", "lean/InfoGeometry/OperatorAlgebra/DerivationDifferentialForms.lean"],
-            "required_patterns": [r"\bceExteriorDerivative_succ_comp\b|\bactionExteriorDerivative_succ_comp\b|\bd_succ_comp_d_eq_zero\b"],
+            "required_patterns": [r"\bceExteriorDerivative_comp_eq_zero\b|\bactionExteriorDerivative_comp_eq_zero\b|\bd_succ_comp_d_eq_zero\b"],
             "co_occur": True,
         },
     ),

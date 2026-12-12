@@ -1567,3 +1567,15 @@ import InfoGeometry.LLM.EngramFeshbachRecovery
 import InfoGeometry.LLM.MonitorObservability
 import InfoGeometry.LLM.MonitorScalingEvidence
 import InfoGeometry.Supergeometry.PeirceDeWittSupertraceBerezinian
+import InfoGeometry.Canonical.GolayLeechDecoder
+import InfoGeometry.Combinatorics.GolayDecoder
+import InfoGeometry.LLM.EngramAddress
+import InfoGeometry.LLM.EngramAudit
+import InfoGeometry.LLM.EngramDP
+import InfoGeometry.LLM.EngramFusion
+import InfoGeometry.LLM.EngramGolay
+import InfoGeometry.LLM.EngramGolayAudit
+import InfoGeometry.LLM.EngramGolayRadius
+import InfoGeometry.LLM.EngramOverlap
+import InfoGeometry.LLM.EngramResidueCode
+import InfoGeometry.LLM.EngramV41Audit

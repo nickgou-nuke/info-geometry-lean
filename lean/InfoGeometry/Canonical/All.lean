@@ -2498,6 +2498,7 @@ import InfoGeometry.Canonical.EpistemicCompileBridgeAudit
 import InfoGeometry.Canonical.EpistemicCompileDeepClosureAudit
 import InfoGeometry.Canonical.EpistemicCompileIntegrationAudit
 import InfoGeometry.Canonical.EpistemicCompileCompleteAudit
+import InfoGeometry.Canonical.GolayLeechDecoder
 
 namespace InfoGeometry
 

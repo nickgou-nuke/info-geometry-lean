@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Experimental.Sandbox.Topology.KleinBieberbachWeyl
 
 open Experimental.Sandbox.Topology.KleinBieberbachWeyl
@@ -21,4 +26,3 @@ open Experimental.Sandbox.Topology.KleinBieberbachWeyl
 #print axioms crosscapProj_iwasawa_to_cartan
 #print axioms casimirTwo_iwasawa_filtered
 #print axioms kreinEta_eq_tits_glide_differential
-#print axioms compile_klein_bieberbach_weyl

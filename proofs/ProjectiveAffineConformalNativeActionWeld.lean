@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib
 
 import InfoGeometry.Canonical.ProjectiveAffineConformalClosure55
@@ -32,7 +37,7 @@ open InfoGeometry.Projective.Cl55NullBoundaryBridge
 def projectiveNullBoundaryDatum55 :
     ProjectiveNullBoundaryDatum ℝ ℝ ProjectiveAffineConformalClosure55.PACSplit55 where
   q := ProjectiveAffineConformalClosure55.Q55
-  zero := pacSplit55Zero
+  zero := InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero
   scale := fun u X => ProjectiveAffineConformalClosure55.smul55 (u : ℝ) X
   scale_one := by
     intro X
@@ -108,7 +113,7 @@ noncomputable def boundaryEquiv :
         apply X.nonzero
         have h' := congrArg pac55ToV55 h
         have hzero : pac55ToV55 (v55ToPac55 X.Z) =
-            pac55ToV55 pacSplit55Zero := h'
+            pac55ToV55 InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero := h'
         have hvec : X.Z = (0 : InfoGeometry.Clifford.Clifford55.V55) := by
           simpa [pac55ToV55_v55ToPac55, pac55ToV55_pacSplit55Zero] using hzero
         exact hvec }
@@ -467,19 +472,22 @@ noncomputable def transportedNativePACBoundaryPermutationRepresentation :
   simp [reflectV]
 
 @[simp] theorem reflectU_zero :
-    reflectU pacSplit55Zero = pacSplit55Zero := by
-  simp [reflectU, pacSplit55Zero]
+    reflectU InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero =
+      InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero := by
+  simp [reflectU, InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero]
 
 @[simp] theorem reflectV_zero :
-    reflectV pacSplit55Zero = pacSplit55Zero := by
-  simp [reflectV, pacSplit55Zero]
+    reflectV InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero =
+      InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero := by
+  simp [reflectV, InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero]
 
 noncomputable def pacReflectUBoundaryHom :
     InfoGeometry.Projective.ProjectiveNullBoundaryDatum.BoundaryHom
       projectiveNullBoundaryDatum55 projectiveNullBoundaryDatum55 where
   toFun := reflectU
   map_zero := by
-    change reflectU pacSplit55Zero = pacSplit55Zero
+    change reflectU InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero =
+      InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero
     exact reflectU_zero
   map_null := by
     intro X hX
@@ -489,11 +497,12 @@ noncomputable def pacReflectUBoundaryHom :
   map_ne_zero := by
     intro X hX hzero
     apply hX
-    change reflectU X = pacSplit55Zero at hzero
+    change reflectU X = InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero at hzero
     calc
       X = reflectU (reflectU X) := (reflectU_involutive X).symm
-      _ = reflectU pacSplit55Zero := congrArg reflectU hzero
-      _ = pacSplit55Zero := reflectU_zero
+      _ = reflectU InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero :=
+        congrArg reflectU hzero
+      _ = InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero := reflectU_zero
   map_scale := by
     intro u X
     exact reflectU_smul (u : ℝ) X
@@ -503,7 +512,8 @@ noncomputable def pacReflectVBoundaryHom :
       projectiveNullBoundaryDatum55 projectiveNullBoundaryDatum55 where
   toFun := reflectV
   map_zero := by
-    change reflectV pacSplit55Zero = pacSplit55Zero
+    change reflectV InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero =
+      InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero
     exact reflectV_zero
   map_null := by
     intro X hX
@@ -513,11 +523,12 @@ noncomputable def pacReflectVBoundaryHom :
   map_ne_zero := by
     intro X hX hzero
     apply hX
-    change reflectV X = pacSplit55Zero at hzero
+    change reflectV X = InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero at hzero
     calc
       X = reflectV (reflectV X) := (reflectV_involutive X).symm
-      _ = reflectV pacSplit55Zero := congrArg reflectV hzero
-      _ = pacSplit55Zero := reflectV_zero
+      _ = reflectV InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero :=
+        congrArg reflectV hzero
+      _ = InfoGeometry.Canonical.PACNativeCliffordBridge.pacSplit55Zero := reflectV_zero
   map_scale := by
     intro u X
     exact reflectV_smul (u : ℝ) X

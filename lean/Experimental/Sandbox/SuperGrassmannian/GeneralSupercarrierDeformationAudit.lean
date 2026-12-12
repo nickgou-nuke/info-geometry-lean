@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Experimental.Sandbox.SuperGrassmannian.GeneralSupercarrierDeformation
 
 /-!
@@ -18,4 +23,3 @@ open Experimental.Sandbox.SuperGrassmannian.GeneralSupercarrierDeformation
 #print axioms chiral_mode_mul
 #print axioms superTrace_chiral_square
 #print axioms scale_chiral_commutator
-#print axioms compile_general_supercarrier_deformation

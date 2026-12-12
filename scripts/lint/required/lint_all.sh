@@ -38,5 +38,7 @@ step "5/8 @[pseudo] attribution" python3 scripts/lint/required/pseudo_attributio
 step "6/8 module documentation" python3 scripts/lint/required/module_doc_lint.py "${scope[@]}"
 step "7/8 theorem declarations, docstrings, and Lean linters" python3 scripts/lint/required/theorem_lint.py "${theorem_scope[@]}"
 step "7/8 no-hypothesis mandate" python3 tools/quality/check_no_hypothesis_mandate.py
-step "8/8 transitive import closure" python3 scripts/lint/required/transitive_import_lint.py "${scope[@]}"
+step "8/8 transitive import closure" python3 scripts/lint/required/transitive_import_lint.py --source-root "$LEAN_SOURCE_ROOT" "${scope[@]}"
 step "9/9 repository structural linter" python3 scripts/lint/required/repo_structure_lint.py
+step "10/10 diff-only non-vacuity gate" env LEAN_SOURCE_ROOT="$LEAN_SOURCE_ROOT" python3 scripts/lint/required/nonvacuity_diff_gate.py
+step "11/11 staged proof-proxy gate" python3 tools/quality/proof_proxy_staged_gate.py --strict

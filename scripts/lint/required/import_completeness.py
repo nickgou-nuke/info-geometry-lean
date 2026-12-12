@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse, re, subprocess, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
-IMPORT=re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)")
+IMPORT=re.compile(r"^\s*(?:public\s+|meta\s+)?import\s+([^\s-]+(?:\.[^\s-]+)*)")
+def _strip_guillemets(name: str) -> str:
+    return ".".join(part.replace("«", "").replace("»", "") for part in name.split("."))
 def main()->int:
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument("files",nargs="*"); ap.add_argument("--all",action="store_true"); ns=ap.parse_args()
     if ns.files: paths=[Path(p) if Path(p).is_absolute() else ROOT/p for p in ns.files]
@@ -20,7 +22,7 @@ def main()->int:
         for n,line in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
             m=IMPORT.match(line)
             if not m: continue
-            name=m.group(1)
+            name=_strip_guillemets(m.group(1))
             if name in seen: errors.append(f"{path.relative_to(ROOT)}:{n}: duplicate import {name}")
             seen.add(name)
             rel=Path(*name.split(".")).with_suffix(".lean")

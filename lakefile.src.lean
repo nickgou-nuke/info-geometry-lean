@@ -75,6 +75,9 @@ lean_lib OAI where
     -- OAI.CategoryTheory.Globular.Model.
   ]
 
+lean_lib proofs where
+  globs := #[.submodules `proofs]
+
 @[default_target]
 lean_lib SrcLane where
   srcDir := "src"

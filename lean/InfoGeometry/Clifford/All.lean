@@ -9,6 +9,7 @@ import InfoGeometry.Clifford.CliffordCentralizerTwistedCore
 import InfoGeometry.Clifford.RealDoubledChiralCl11Atom
 import InfoGeometry.Clifford.ShirokovBasisFreeCore
 import InfoGeometry.Clifford.BottPeriodicity
+import InfoGeometry.Clifford.Cl44Cl11Periodicity
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.OpSignatureBridge
 import InfoGeometry.Clifford.OctonionParavectorBridge

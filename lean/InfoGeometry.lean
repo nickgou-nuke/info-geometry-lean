@@ -8681,7 +8681,7 @@ import InfoGeometry.Physics.PauliMomentumLinearEquivBridge
 import InfoGeometry.Physics.PauliNambuShell
 import InfoGeometry.Physics.PauliWeylCausalPacket
 import InfoGeometry.Physics.PellisFineStructure
-import InfoGeometry.Physics.PellisfineStructure
+import InfoGeometry.Physics.PellisFineStructureCompat
 import InfoGeometry.Physics.PenroseEikonalTwistorRay
 import InfoGeometry.Physics.PenroseEikonalTwistorRayAudit
 import InfoGeometry.Physics.PenroseQuantizedTwistorSplitOctonion

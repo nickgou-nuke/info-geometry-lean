@@ -4636,8 +4636,8 @@ theorem plabicWord_cpt_unitary
       rw [hOne, mul_one]
       exact ⟨rfl, rfl⟩
   | cons g gs ih =>
-      simp only [List.mem_cons, forall_eq_or_imp] at hL
-      have ih_gs := ih hL.2
+      have hg := hL g List.mem_cons_self
+      have ih_gs := ih (fun x hx => hL x (List.mem_cons_of_mem g hx))
       dsimp [plabicWord]
       rw [hMul]
       refine ⟨?_, ?_⟩
@@ -4646,11 +4646,11 @@ theorem plabicWord_cpt_unitary
               noncomm_ring
           _ = g * 1 * thetaCPT P Phi1 g := by rw [ih_gs.1]
           _ = g * thetaCPT P Phi1 g := by noncomm_ring
-          _ = 1 := hL.1.1
+          _ = 1 := hg.1
       · calc (thetaCPT P Phi1 (plabicWord gs) * thetaCPT P Phi1 g) * (g * plabicWord gs)
           _ = thetaCPT P Phi1 (plabicWord gs) * (thetaCPT P Phi1 g * g) * plabicWord gs := by
               noncomm_ring
-          _ = thetaCPT P Phi1 (plabicWord gs) * 1 * plabicWord gs := by rw [hL.1.2]
+          _ = thetaCPT P Phi1 (plabicWord gs) * 1 * plabicWord gs := by rw [hg.2]
           _ = thetaCPT P Phi1 (plabicWord gs) * plabicWord gs := by noncomm_ring
           _ = 1 := ih_gs.2
 
@@ -4787,7 +4787,7 @@ theorem plabic_twisted_pin_cpt_master_poset
   have hPN3 := stage_PN3_twisted_pin_cpt_anti_automorphism_and_edge_negation
     hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X 0 0 0
   have hPN5 := stage_PN5_universal_cpt_word_inversion_and_unitarity
-    hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X [] (by simp)
+    hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X [] (fun _ h => by cases h)
   have hPN6 := stage_PN6_cpt_transformation_table_of_geometric_observables
     hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X
   exact ⟨PlabicTwistedPinCPTStage.causalEdge_acyclic,
@@ -5299,7 +5299,7 @@ theorem stage_AD6_bitwise_clifford_transformer_compiler_and_master_synthesis
   have hAD1 := stage_AD1_jaynesian_colimit_and_peirce_haag_duality_split
     (R := R) hP A C X 0 (0 : R) M₂
   have hAD2 := stage_AD2_first_quantized_amari_dual_flatness_and_twisted_pin_cpt_inversion
-    hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X Y 0 [] (by simp)
+    hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X Y 0 [] (fun _ h => by cases h)
   have hAD3 := stage_AD3_multiplicative_balancing_monodromy_and_hua_bergman_dikin_metric hP A C
   have hAd5 := stage_Ad5_eigenvalue_four_and_universal_five_graded_quintic_law hH X
   have hBC23 := BitwiseCliffordCompiler.stage_BC2_BC3_n_bit_symplectic_clifford_product_and_causal_signature

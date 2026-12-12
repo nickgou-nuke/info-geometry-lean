@@ -1,0 +1,899 @@
+{
+  "acyclic": true,
+  "antichain_counts_by_size": {
+    "0": 1,
+    "1": 12,
+    "2": 17,
+    "3": 5,
+    "4": 1
+  },
+  "cover_edge_count": 19,
+  "cover_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      10,
+      11
+    ]
+  ],
+  "four_chain_cover": [
+    [
+      0,
+      1,
+      3,
+      9,
+      11
+    ],
+    [
+      2,
+      6,
+      7,
+      10
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      5
+    ]
+  ],
+  "height_increments_on_covers": {
+    "1": 17,
+    "2": 2
+  },
+  "height_is_rank_function": false,
+  "height_two_jump_edges": [
+    [
+      3,
+      9
+    ],
+    [
+      4,
+      10
+    ]
+  ],
+  "incomparable_pairs": [
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      9,
+      10
+    ]
+  ],
+  "is_graded": false,
+  "is_lattice": false,
+  "join_of_9_and_10": 11,
+  "longest_path_height": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5
+  ],
+  "maximal_lower_bounds_of_9_and_10": [
+    3,
+    4,
+    5
+  ],
+  "maximum_antichains": [
+    [
+      3,
+      4,
+      5,
+      6
+    ]
+  ],
+  "missing_joins": [
+    {
+      "minimal_upper_bounds": [
+        4,
+        5
+      ],
+      "pair": [
+        1,
+        2
+      ]
+    },
+    {
+      "minimal_upper_bounds": [
+        7,
+        9
+      ],
+      "pair": [
+        2,
+        3
+      ]
+    },
+    {
+      "minimal_upper_bounds": [
+        9,
+        10
+      ],
+      "pair": [
+        3,
+        4
+      ]
+    },
+    {
+      "minimal_upper_bounds": [
+        7,
+        9
+      ],
+      "pair": [
+        3,
+        5
+      ]
+    },
+    {
+      "minimal_upper_bounds": [
+        8,
+        10
+      ],
+      "pair": [
+        4,
+        5
+      ]
+    }
+  ],
+  "missing_meets": [
+    {
+      "maximal_lower_bounds": [
+        1,
+        2
+      ],
+      "pair": [
+        4,
+        5
+      ]
+    },
+    {
+      "maximal_lower_bounds": [
+        1,
+        2
+      ],
+      "pair": [
+        4,
+        7
+      ]
+    },
+    {
+      "maximal_lower_bounds": [
+        3,
+        5
+      ],
+      "pair": [
+        7,
+        9
+      ]
+    },
+    {
+      "maximal_lower_bounds": [
+        4,
+        5
+      ],
+      "pair": [
+        8,
+        10
+      ]
+    },
+    {
+      "maximal_lower_bounds": [
+        3,
+        4,
+        5
+      ],
+      "pair": [
+        9,
+        10
+      ]
+    }
+  ],
+  "reflexive_closure_count": 61,
+  "saturated_bottom_top_chain_lengths": [
+    4,
+    5
+  ],
+  "saturated_bottom_top_chains": [
+    [
+      0,
+      1,
+      3,
+      7,
+      10,
+      11
+    ],
+    [
+      0,
+      1,
+      3,
+      9,
+      11
+    ],
+    [
+      0,
+      1,
+      4,
+      8,
+      9,
+      11
+    ],
+    [
+      0,
+      1,
+      4,
+      10,
+      11
+    ],
+    [
+      0,
+      1,
+      5,
+      7,
+      10,
+      11
+    ],
+    [
+      0,
+      1,
+      5,
+      8,
+      9,
+      11
+    ],
+    [
+      0,
+      2,
+      4,
+      8,
+      9,
+      11
+    ],
+    [
+      0,
+      2,
+      4,
+      10,
+      11
+    ],
+    [
+      0,
+      2,
+      5,
+      7,
+      10,
+      11
+    ],
+    [
+      0,
+      2,
+      5,
+      8,
+      9,
+      11
+    ],
+    [
+      0,
+      2,
+      6,
+      7,
+      10,
+      11
+    ]
+  ],
+  "status": "all_assertions_passed",
+  "strict_closure": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      1,
+      10
+    ],
+    [
+      1,
+      11
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      2,
+      9
+    ],
+    [
+      2,
+      10
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      3,
+      10
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      4,
+      11
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      10,
+      11
+    ]
+  ],
+  "strict_closure_count": 49,
+  "transitive_reduction_equals_input_edges": true,
+  "triple_antichains": [
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      3,
+      4,
+      6
+    ],
+    [
+      3,
+      5,
+      6
+    ],
+    [
+      3,
+      6,
+      8
+    ],
+    [
+      4,
+      5,
+      6
+    ]
+  ],
+  "underlying_undirected_cover_graph_nonplanarity_certificate": {
+    "internally_vertex_disjoint": true,
+    "k33_minor_branch_sets": {
+      "1": [
+        1
+      ],
+      "2": [
+        2,
+        6,
+        7
+      ],
+      "3": [
+        3
+      ],
+      "4": [
+        4
+      ],
+      "5": [
+        5
+      ],
+      "9": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "left_branch_vertices": [
+      1,
+      2,
+      9
+    ],
+    "paths": [
+      {
+        "endpoints": [
+          1,
+          3
+        ],
+        "internal_vertices": [],
+        "path": [
+          1,
+          3
+        ]
+      },
+      {
+        "endpoints": [
+          1,
+          4
+        ],
+        "internal_vertices": [],
+        "path": [
+          1,
+          4
+        ]
+      },
+      {
+        "endpoints": [
+          1,
+          5
+        ],
+        "internal_vertices": [],
+        "path": [
+          1,
+          5
+        ]
+      },
+      {
+        "endpoints": [
+          2,
+          3
+        ],
+        "internal_vertices": [
+          6,
+          7
+        ],
+        "path": [
+          2,
+          6,
+          7,
+          3
+        ]
+      },
+      {
+        "endpoints": [
+          2,
+          4
+        ],
+        "internal_vertices": [],
+        "path": [
+          2,
+          4
+        ]
+      },
+      {
+        "endpoints": [
+          2,
+          5
+        ],
+        "internal_vertices": [],
+        "path": [
+          2,
+          5
+        ]
+      },
+      {
+        "endpoints": [
+          9,
+          3
+        ],
+        "internal_vertices": [],
+        "path": [
+          9,
+          3
+        ]
+      },
+      {
+        "endpoints": [
+          9,
+          4
+        ],
+        "internal_vertices": [
+          11,
+          10
+        ],
+        "path": [
+          9,
+          11,
+          10,
+          4
+        ]
+      },
+      {
+        "endpoints": [
+          9,
+          5
+        ],
+        "internal_vertices": [
+          8
+        ],
+        "path": [
+          9,
+          8,
+          5
+        ]
+      }
+    ],
+    "right_branch_vertices": [
+      3,
+      4,
+      5
+    ],
+    "subdivision_edge_count": 14,
+    "subdivision_edges": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        10,
+        11
+      ]
+    ],
+    "subdivision_vertex_count": 11,
+    "type": "K3,3 subdivision"
+  },
+  "unequal_length_saturated_chain_certificate": [
+    [
+      0,
+      1,
+      3,
+      9,
+      11
+    ],
+    [
+      0,
+      1,
+      3,
+      7,
+      10,
+      11
+    ]
+  ],
+  "unique_bottom": 0,
+  "unique_top": 11,
+  "verification": "exact finite enumeration and explicit graph certificates",
+  "vertices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "width": 4
+}

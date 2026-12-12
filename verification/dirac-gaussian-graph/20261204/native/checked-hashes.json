@@ -1,0 +1,15 @@
+{
+  "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+  "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+  "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+  "InfoGeometry.Canonical.OrientedPfaffianMatching": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+  "InfoGeometry.Canonical.MajoranaPfaffian4": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+  "InfoGeometry.Canonical.RealPauliPfaffianKernel": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+  "InfoGeometry.Canonical.RealDiracLinearLift": "7766a1206bef596433ab8d39030776d64c14398243f73f19f0065b03316c39e4",
+  "InfoGeometry.Canonical.DiracFactorizationContracts": "9c23a214ff468508642539181a6a042d85dae7f3b29ba970b1a7611109d7197e",
+  "InfoGeometry.Geometry.RealSiegelSpace": "e6e1b482b9b65d45d21a9dfc419c43300e2182592a5ecc5350ea5f7143e83e3b",
+  "InfoGeometry.OperatorAlgebra.RealMatrixSplit": "b5402f5b4f485e19a1375caf4a546d904745a57302fb2dd8748f4d8d791e6ee8",
+  "InfoGeometry.Architecture.MatrixSymmetricConeFisherRao": "c70bd269973531e00a406cbb2ebaaf527c7246e3eb683803d96bc66678d33e04",
+  "InfoGeometry.Geometry.RealGaussianSqueeze": "f3fab57810ae225f066f81de1540680831e8edb04435bf83768ab73c7ba95fd1",
+  "InfoGeometry.OperatorAlgebra.RealGraphNormalization": "19cac66902e7122930a8754f285a158f14800d624e1ce972c192cd628a7b2158"
+}

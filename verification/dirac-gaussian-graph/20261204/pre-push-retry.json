@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "bash",
+    ".githooks/pre-push",
+    "origin",
+    "https://github.com/nickgou-nuke/info-geometry-lean.git"
+  ],
+  "cwd": "/workspace/scratch/b077ec2e4715/info-geometry-lean",
+  "stdin": "refs/heads/feat/dirac-gaussian-graph-contracts 4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39 refs/heads/feat/dirac-gaussian-graph-contracts fdffdeeb85f827f608f185fa7d31b30f45ac312a\n",
+  "source_sha": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+  "remote_sha": "fdffdeeb85f827f608f185fa7d31b30f45ac312a",
+  "started_utc": "2026-12-04T09:24:27.475088+00:00",
+  "status": "PASS",
+  "toolchain_bin": "/workspace/scratch/b077ec2e4715/fmd-dec4-runtime/lean-4.34.1-linux/bin",
+  "restored_path_dependencies": {
+    "Stacks": "012108f61d7f92a6ffc35ec3f263b6da5d438125",
+    "Atlas": "34ffed396f376454c1a9b297f3fd74c5c801fb50",
+    "HomotopyHypothesis": "6766fc567cfbf82a49843c698826c0d6aa47f7b5"
+  },
+  "return_code": 0,
+  "finished_utc": "2026-12-04T09:28:26.057303+00:00"
+}

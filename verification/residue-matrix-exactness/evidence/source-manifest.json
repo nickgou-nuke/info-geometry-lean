@@ -1,0 +1,45 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "sources": {
+    "InfoGeometry.Canonical.ResidueMatrixExactness": "99bd4bb708e212d7116c17dcd5d3f5a5566364888be3af65b0b6aab9879440ce"
+  },
+  "repository_head": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "compile_order": [
+    "InfoGeometry.Canonical.ResidueMatrixExactness"
+  ],
+  "owners": [
+    "InfoGeometry.Canonical.ResidueMatrixExactness"
+  ],
+  "source_lane": "lean",
+  "requested_owners": [
+    "InfoGeometry.Canonical.ResidueMatrixExactness"
+  ],
+  "compiled_owners": [
+    "InfoGeometry.Canonical.ResidueMatrixExactness"
+  ],
+  "audited_owners": [
+    "InfoGeometry.Canonical.ResidueMatrixExactness"
+  ],
+  "audit_requested": true,
+  "owner_warnings_as_errors": true,
+  "mathlib_package_pins": {
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "baseline_ref": null,
+  "baseline_git_blobs": {},
+  "verification_tool_sha256": {
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/check_operator_geometry.py": "e2156c16426f88b492ad78b8b5e21d33013c04a23232a5cb6034251dd4bd2bbe",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/ResidueMatrixDeclarationAudit.lean": "b5cd08cb193635fcb3233854d222fee371abaf7a9025a4dbbabdf56ff1d06254",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/operator_geometry_dependency_order.py": "90305a21f77790cadd3d6b16123d60839c9dd293d41468d39c60e7d7399ad2ec"
+  },
+  "scope": "complete selected source closure, not a whole-repository build"
+}

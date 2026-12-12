@@ -1,0 +1,66 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "sources": {
+    "InfoGeometry.Canonical.DiracFactorizationContracts": "af7a2cc60b64e81f88fa488bbfcb48d1136b75a0695acaeceb42437333bde629",
+    "InfoGeometry.Canonical.RealDiracLinearLift": "7766a1206bef596433ab8d39030776d64c14398243f73f19f0065b03316c39e4",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Canonical.MajoranaPfaffian4": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+    "InfoGeometry.Geometry.RealGaussianSqueeze": "5885de96078012141e4ccf30d568bb8bbba417b59aee57b2008a0eff0eb01088",
+    "InfoGeometry.Geometry.RealSiegelSpace": "e6e1b482b9b65d45d21a9dfc419c43300e2182592a5ecc5350ea5f7143e83e3b",
+    "InfoGeometry.Architecture.MatrixSymmetricConeFisherRao": "c70bd269973531e00a406cbb2ebaaf527c7246e3eb683803d96bc66678d33e04",
+    "InfoGeometry.OperatorAlgebra.RealMatrixSplit": "b5402f5b4f485e19a1375caf4a546d904745a57302fb2dd8748f4d8d791e6ee8"
+  },
+  "repository_head": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "compile_order": [
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching",
+    "InfoGeometry.Canonical.MajoranaPfaffian4",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel",
+    "InfoGeometry.Canonical.RealDiracLinearLift",
+    "InfoGeometry.Canonical.DiracFactorizationContracts",
+    "InfoGeometry.Geometry.RealSiegelSpace",
+    "InfoGeometry.OperatorAlgebra.RealMatrixSplit",
+    "InfoGeometry.Architecture.MatrixSymmetricConeFisherRao",
+    "InfoGeometry.Geometry.RealGaussianSqueeze"
+  ],
+  "owners": [
+    "InfoGeometry.Canonical.DiracFactorizationContracts",
+    "InfoGeometry.Geometry.RealGaussianSqueeze"
+  ],
+  "source_lane": "lean",
+  "requested_owners": [
+    "InfoGeometry.Canonical.DiracFactorizationContracts",
+    "InfoGeometry.Geometry.RealGaussianSqueeze"
+  ],
+  "compiled_owners": [
+    "InfoGeometry.Canonical.DiracFactorizationContracts",
+    "InfoGeometry.Geometry.RealGaussianSqueeze"
+  ],
+  "audited_owners": [],
+  "audit_requested": false,
+  "owner_warnings_as_errors": true,
+  "mathlib_package_pins": {
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "baseline_ref": null,
+  "baseline_git_blobs": {},
+  "verification_tool_sha256": {
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/check_operator_geometry.py": "e2156c16426f88b492ad78b8b5e21d33013c04a23232a5cb6034251dd4bd2bbe",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45"
+  },
+  "scope": "complete selected source closure, not a whole-repository build"
+}

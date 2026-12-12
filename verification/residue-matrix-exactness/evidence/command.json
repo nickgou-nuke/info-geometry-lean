@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/check_operator_geometry.py",
+    "--repo",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean",
+    "--work-dir",
+    "/workspace/scratch/b077ec2e4715/ozaki_native_check_03",
+    "--owner",
+    "InfoGeometry.Canonical.ResidueMatrixExactness",
+    "--mathlib",
+    "/workspace/scratch/882633407e39/runtime-support-20261203/mathlib",
+    "--lean",
+    "/workspace/scratch/882633407e39/runtime-support-20261203/lean-4.34.1-linux/bin/lean",
+    "--owner-warnings-as-errors",
+    "--audit",
+    "--audit-source",
+    "/workspace/scratch/b077ec2e4715/info-geometry-lean/tools/quality/ResidueMatrixDeclarationAudit.lean"
+  ],
+  "cwd": "/workspace/scratch/b077ec2e4715/info-geometry-lean",
+  "started_utc": "2026-12-03T13:59:52.907646+00:00",
+  "source_commit": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "exit_code": 0,
+  "completed_utc": "2026-12-03T14:03:00.741719+00:00"
+}

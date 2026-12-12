@@ -1,0 +1,20 @@
+{
+  "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+  "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+  "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+  "InfoGeometry.Canonical.OrientedPfaffianMatching": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+  "InfoGeometry.Canonical.MajoranaPfaffian4": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+  "InfoGeometry.Canonical.RealPauliPfaffianKernel": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+  "InfoGeometry.Canonical.RealCelestialPunctureLorentz": "a4572bf56fc45b9504b846acfb55d899a5aad6a5c61109d59779ca6a2385a4b8",
+  "InfoGeometry.Geometry.RealMinkowskiCausalOrder": "a3f7145760fa10783d1adc903c74a4f9639714cca7d2c2982fd2cc0187394a26",
+  "InfoGeometry.Clifford.Clifford55": "5b48356bb6ec82699c15865b40fdb4a00b36e43bcd8dcc941cf966c202444aa2",
+  "InfoGeometry.GrandUnification.ArchetypeDictionary": "56e89f5d9d2eeab72457d1870cd65fb50284e79a7e88f700256bd6866f9d5b67",
+  "InfoGeometry.Krein.KreinSpace": "07642db17ce86fdd1bc67d226dd0c7c75fc07033c8610a3da200bfdbda06cdab",
+  "InfoGeometry.Cartan.Involution": "d407100337b0684f5dac751bc5372155fb1a86315395a05347419f26d855729c",
+  "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "71a2dcad64a19921e86d5297a7039ad64af7aa1b7cf762f950861a26fa1fecd6",
+  "InfoGeometry.Krein.DoubledSpace": "538cf13cbf7d6de1146821a8feae4f4b5c53bd594feb4fc17dcc6199f82dcab8",
+  "InfoGeometry.Convex.ProjectiveRays": "954c88a31177f673221773066efb2224ed68e6bf2a456d7d0d25931d6fef17fd",
+  "InfoGeometry.Twistor.NullProjective": "2f706ac6e568051885eae7da812f6acebcf09b3c0971363f92821cde6583670b",
+  "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": "17bdf4d523f2d614ad07ad346b0ae56af4913036e5dfde9074f100ee5933c3ea",
+  "InfoGeometry.Twistor.RealPuncturedCelestialCone": "45aa9659550f4814b69c2a73478931b3195f71a7fef1568f3ce52875ea25c36c"
+}

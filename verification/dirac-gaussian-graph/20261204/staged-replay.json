@@ -1,0 +1,34 @@
+{
+  "source_sha": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+  "base_sha": "e2aa23c786c63c8992e8936346ed5f7782e4e164",
+  "head_tree": "2e84ce9abce40ca498ca6c6aad48bc64d2ade363",
+  "changed_lean_paths": [
+    "lean/InfoGeometry/All.lean",
+    "lean/InfoGeometry/Canonical/DiracFactorizationContracts.lean",
+    "lean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean",
+    "lean/InfoGeometry/Geometry/RealGaussianSqueeze.lean",
+    "lean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean"
+  ],
+  "changed_all_files": [
+    "lean/InfoGeometry/All.lean"
+  ],
+  "hook_command": [
+    "bash",
+    ".githooks/pre-commit"
+  ],
+  "cwd": "/workspace/scratch/b077ec2e4715/info-geometry-lean",
+  "git_environment": {
+    "GIT_DIR": "/workspace/scratch/b077ec2e4715/fmd-dec4-staged-replay.git",
+    "GIT_WORK_TREE": "/workspace/scratch/b077ec2e4715/info-geometry-lean"
+  },
+  "isolation": "Independent disposable Git directory and index; full original worktree read-only; objects borrowed from the original checkout. Original HEAD and index are not reset.",
+  "started_utc": "2026-12-04T09:16:51.994623+00:00",
+  "status": "PASS",
+  "index_tree_before": "2e84ce9abce40ca498ca6c6aad48bc64d2ade363",
+  "stage_zero_entries": "100644 0a6c0bff5cbc6365515d24164ab6b7a1930bb8d0 0\tlean/InfoGeometry/All.lean\n100644 17d9ee2da19ea546845519633f8e76eb1c69b4d2 0\tlean/InfoGeometry/Canonical/DiracFactorizationContracts.lean\n100644 89ccac19bc508c013c1482d36a7829fe0d8269d2 0\tlean/InfoGeometry/Canonical/DiracGaussianGraphDeclarationAudit.lean\n100644 c054151d515264918eb87b5bd9a91a2ab2b6aa57 0\tlean/InfoGeometry/Geometry/RealGaussianSqueeze.lean\n100644 67ce89cd234b97401bffd130f6b4ecb533eef71e 0\tlean/InfoGeometry/OperatorAlgebra/RealGraphNormalization.lean",
+  "return_code": 0,
+  "index_tree_after": "2e84ce9abce40ca498ca6c6aad48bc64d2ade363",
+  "restored_replay_head": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+  "original_head_unchanged": true,
+  "finished_utc": "2026-12-04T09:18:34.273152+00:00"
+}

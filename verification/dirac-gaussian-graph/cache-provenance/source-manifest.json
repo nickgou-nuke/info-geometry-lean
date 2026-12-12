@@ -1,0 +1,87 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "sources": {
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz": "a4572bf56fc45b9504b846acfb55d899a5aad6a5c61109d59779ca6a2385a4b8",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel": "4d0f0ded14dc916d0a7d981395412377fe5149528461358c8d527ab9bd133a9b",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge": "87b5937e5a7790dabe1513d4fbbe65dfad498efb34203498b73570b6005c96b3",
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct": "003429a54410320311b32f83c7ee094cc6b593a6446076ef965e0c9d2a6b0d33",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Canonical.MajoranaPfaffian4": "0c94988e0ddb9db43179e72ffb0023245454187470afba6a777682360e71fadd",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching": "c74a90eda6e4ad5c24cb57ea9e35e8ff059ad4360aea82618c669e1176cc49a5",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder": "a3f7145760fa10783d1adc903c74a4f9639714cca7d2c2982fd2cc0187394a26",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone": "45aa9659550f4814b69c2a73478931b3195f71a7fef1568f3ce52875ea25c36c",
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice": "17bdf4d523f2d614ad07ad346b0ae56af4913036e5dfde9074f100ee5933c3ea",
+    "InfoGeometry.Clifford.Clifford55": "5b48356bb6ec82699c15865b40fdb4a00b36e43bcd8dcc941cf966c202444aa2",
+    "InfoGeometry.Twistor.NullProjective": "2f706ac6e568051885eae7da812f6acebcf09b3c0971363f92821cde6583670b",
+    "InfoGeometry.Convex.ProjectiveRays": "954c88a31177f673221773066efb2224ed68e6bf2a456d7d0d25931d6fef17fd",
+    "InfoGeometry.Krein.DoubledSpace": "538cf13cbf7d6de1146821a8feae4f4b5c53bd594feb4fc17dcc6199f82dcab8",
+    "InfoGeometry.Krein.KreinSpace": "07642db17ce86fdd1bc67d226dd0c7c75fc07033c8610a3da200bfdbda06cdab",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "56e89f5d9d2eeab72457d1870cd65fb50284e79a7e88f700256bd6866f9d5b67",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "71a2dcad64a19921e86d5297a7039ad64af7aa1b7cf762f950861a26fa1fecd6",
+    "InfoGeometry.Cartan.Involution": "d407100337b0684f5dac751bc5372155fb1a86315395a05347419f26d855729c"
+  },
+  "repository_head": "debc9d7bf34b3f1ce2a0b774d4f8b7653caf7af2",
+  "compile_order": [
+    "InfoGeometry.Clifford.Cl3ComplexMatrixProduct",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra",
+    "InfoGeometry.Clifford.GullDoranPseudoscalarBridge",
+    "InfoGeometry.Canonical.OrientedPfaffianMatching",
+    "InfoGeometry.Canonical.MajoranaPfaffian4",
+    "InfoGeometry.Canonical.RealPauliPfaffianKernel",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Clifford.Clifford55",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary",
+    "InfoGeometry.Krein.KreinSpace",
+    "InfoGeometry.Cartan.Involution",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier",
+    "InfoGeometry.Krein.DoubledSpace",
+    "InfoGeometry.Convex.ProjectiveRays",
+    "InfoGeometry.Twistor.NullProjective",
+    "InfoGeometry.Twistor.Cl55MinkowskiCelestialSlice",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone"
+  ],
+  "owners": [
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone"
+  ],
+  "source_lane": "lean",
+  "requested_owners": [
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone"
+  ],
+  "compiled_owners": [
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone"
+  ],
+  "audited_owners": [
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone"
+  ],
+  "audit_requested": true,
+  "owner_warnings_as_errors": true,
+  "mathlib_package_pins": {
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "baseline_ref": null,
+  "baseline_git_blobs": {},
+  "verification_tool_sha256": {
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/check_operator_geometry.py": "e2156c16426f88b492ad78b8b5e21d33013c04a23232a5cb6034251dd4bd2bbe",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/ThreePunctureCelestialDeclarationAudit.lean": "2c9b058cf14725cf7a587f0d5ac8c1710fda6ddeff84db4f7a31aabf7a9d4de9",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/operator_geometry_dependency_order.py": "90305a21f77790cadd3d6b16123d60839c9dd293d41468d39c60e7d7399ad2ec"
+  },
+  "scope": "complete selected source closure, not a whole-repository build"
+}

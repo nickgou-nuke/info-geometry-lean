@@ -1,0 +1,41 @@
+{
+  "reviewer": "fmd_gate_repair",
+  "review_type": "independent read-only evidence and current-source review; reviewer ran no tests, builds or gates",
+  "verdict": "PASS",
+  "reviewed_local_source_commit": "4d040539439ccbf5dd1e3a98e82a6dd45d2fdd39",
+  "source_count": 13,
+  "declarations": 132,
+  "theorems": 113,
+  "definitions": 19,
+  "per_owner": {
+    "InfoGeometry.Canonical.DiracFactorizationContracts": {
+      "theorems": 25,
+      "definitions": 4,
+      "total": 29
+    },
+    "InfoGeometry.Geometry.RealGaussianSqueeze": {
+      "theorems": 26,
+      "definitions": 4,
+      "total": 30
+    },
+    "InfoGeometry.OperatorAlgebra.RealGraphNormalization": {
+      "theorems": 62,
+      "definitions": 11,
+      "total": 73
+    }
+  },
+  "findings": [
+    "All 13 source hashes agree across manifest, checked hashes, snapshot and current source.",
+    "All recorded verification-tool hashes match; copied audit matches source.",
+    "All 13 compile entries occur in dependency order; recorded invocation is fresh and uses warnings-as-errors for the owners.",
+    "All 132 audit records are unique, safe and total; allowed transitive axiom union is exactly Classical.choice, Quot.sound, propext.",
+    "Dependency-order node set exactly matches audit records; 290 dependency edges, 176 Hasse edges, 14 layers."
+  ],
+  "audit_sha256": "7aae1af8c0daf4081935d75f5ccf3e3319d00b99e695ad7a88e87d3d538f579c",
+  "dependency_order_sha256": "db4d412b92470ef7a27270eff7e467972e0d4988907fc257344345d88f18185e",
+  "boundaries": [
+    "Source-hash binding applies to repaired worktree content; repository_head fdffdee was recorded before the local repair commit.",
+    "The three owners are warning-free; inherited dependency warnings remain.",
+    "Selected closure and declaration-DAG acceptance are not a whole-repository build or physical causality result."
+  ]
+}

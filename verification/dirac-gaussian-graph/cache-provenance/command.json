@@ -1,0 +1,32 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/check_operator_geometry.py",
+    "--repo",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean",
+    "--work-dir",
+    "/workspace/scratch/c234ebbea610/verification/independent-celestial-qa",
+    "--owner",
+    "InfoGeometry.Canonical.RealCelestialPunctureLorentz",
+    "--owner",
+    "InfoGeometry.Geometry.RealMinkowskiCausalOrder",
+    "--owner",
+    "InfoGeometry.Twistor.RealPuncturedCelestialCone",
+    "--mathlib",
+    "/workspace/scratch/882633407e39/runtime-support-20261203/mathlib",
+    "--lean",
+    "/workspace/scratch/882633407e39/runtime-support-20261203/lean-4.34.1-linux/bin/lean",
+    "--owner-warnings-as-errors",
+    "--audit",
+    "--audit-source",
+    "/workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/ThreePunctureCelestialDeclarationAudit.lean"
+  ],
+  "shell_rendering": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/check_operator_geometry.py --repo /workspace/scratch/c234ebbea610/info-geometry-lean --work-dir /workspace/scratch/c234ebbea610/verification/independent-celestial-qa --owner InfoGeometry.Canonical.RealCelestialPunctureLorentz --owner InfoGeometry.Geometry.RealMinkowskiCausalOrder --owner InfoGeometry.Twistor.RealPuncturedCelestialCone --mathlib /workspace/scratch/882633407e39/runtime-support-20261203/mathlib --lean /workspace/scratch/882633407e39/runtime-support-20261203/lean-4.34.1-linux/bin/lean --owner-warnings-as-errors --audit --audit-source /workspace/scratch/c234ebbea610/info-geometry-lean/tools/quality/ThreePunctureCelestialDeclarationAudit.lean",
+  "cwd": "/workspace/scratch/c234ebbea610/info-geometry-lean",
+  "frozen_source_commit": "debc9d7bf34b3f1ce2a0b774d4f8b7653caf7af2",
+  "started_utc": "2026-12-03T12:56:03.311519+00:00",
+  "incremental": false,
+  "base_ref": null,
+  "completed_utc": "2026-12-03T13:02:23.933252+00:00",
+  "exit_code": 0
+}

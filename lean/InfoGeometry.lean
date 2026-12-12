@@ -7037,6 +7037,8 @@ import InfoGeometry.LLM.ProofNGramRecallAudit
 import InfoGeometry.LLM.ProofNGramSmoothing
 import InfoGeometry.LLM.ProofNGramTraffic
 import InfoGeometry.LLM.ProofSamplingShadow
+import InfoGeometry.LLM.ProofTrafficRigidity
+import InfoGeometry.LLM.ProofTrafficRigidityAudit
 import InfoGeometry.LLM.QuantumTransformerColimitAudit
 import InfoGeometry.LLM.QuantumTransformerFoundationsAudit
 import InfoGeometry.LLM.RouterComposition
@@ -7051,6 +7053,12 @@ import InfoGeometry.LLM.SpinTransformerMeanField
 import InfoGeometry.LLM.SpinTransformerPathEntropy
 import InfoGeometry.LLM.SpinTransformerQuenchRelax
 import InfoGeometry.LLM.SubgroupLogCompression
+import InfoGeometry.LLM.TrafficConnected
+import InfoGeometry.LLM.TrafficCoordinates
+import InfoGeometry.LLM.TrafficFactor
+import InfoGeometry.LLM.TrafficLogarithm
+import InfoGeometry.LLM.TrafficPartialIsometry
+import InfoGeometry.LLM.TrafficTrace
 import InfoGeometry.LLM.TransformerPhysicsEngine
 import InfoGeometry.LLM.TrialityMoE
 import InfoGeometry.LLM.WallpaperMirrorAttentionBridge

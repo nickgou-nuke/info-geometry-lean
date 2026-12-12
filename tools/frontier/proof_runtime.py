@@ -27,6 +27,63 @@ PROOF_PRINT_MODE_CHOICES = (
 
 ProofPrintMode = Literal["goal-target", "proof-state", "decl-value"]
 
+APPROVED_PROOF_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
+
+
+def validate_decl_trust(response: dict[str, Any]) -> dict[str, Any] | None:
+    """Fail-closed trust decision for a compiler ``validateDecl`` response.
+
+    This is a consumer-side consistency check, not a second proof checker: the
+    Lean RPC computes the transitive axiom footprint and remains authoritative.
+    Missing fields are reported as incomplete instead of inheriting protocol
+    defaults, so an older or malformed response cannot be mistaken for a
+    validated declaration.
+    """
+    method = response.get("method")
+    if not isinstance(method, str) or not method.endswith("validateDecl"):
+        return None
+
+    result = response.get("result")
+    required = (
+        "declFound",
+        "hasSorry",
+        "axiomDependencies",
+        "hasUnapprovedAxioms",
+        "isUnsafe",
+        "isPartial",
+    )
+    if not isinstance(result, dict) or any(key not in result for key in required):
+        return {"status": "incomplete", "reasons": ["missingValidationEvidence"]}
+
+    reasons: list[str] = []
+    if response.get("ok") is not True:
+        reasons.append("compilerRejected")
+    if result["declFound"] is not True:
+        reasons.append("declarationNotFound")
+    if result["hasSorry"] is not False:
+        reasons.append("proofHolePresentOrUnknown")
+    if result["hasUnapprovedAxioms"] is not False:
+        reasons.append("unapprovedAxiomPresentOrUnknown")
+    if result["isUnsafe"] is not False:
+        reasons.append("unsafeDeclarationOrUnknown")
+    if result["isPartial"] is not False:
+        reasons.append("partialDeclarationOrUnknown")
+
+    dependencies = result["axiomDependencies"]
+    if not isinstance(dependencies, list) or not all(
+        isinstance(name, str) for name in dependencies
+    ):
+        reasons.append("invalidAxiomFootprint")
+    else:
+        unapproved = sorted(set(dependencies) - APPROVED_PROOF_AXIOMS)
+        if unapproved:
+            reasons.append("unapprovedAxiomDependencies")
+
+    return {
+        "status": "accepted" if not reasons else "rejected",
+        "reasons": reasons,
+    }
+
 
 @dataclass(frozen=True)
 class BridgeCallSpec:
@@ -99,6 +156,9 @@ def summarize_bridge_response(response: dict[str, Any]) -> dict[str, Any]:
         "version": response.get("version"),
         "timingsMs": response.get("timingsMs"),
     }
+    trust_verdict = validate_decl_trust(response)
+    if trust_verdict is not None:
+        summary["trustVerdict"] = trust_verdict
     if response.get("ok") is False:
         summary["error"] = response.get("error")
         return summary
@@ -109,6 +169,14 @@ def summarize_bridge_response(response: dict[str, Any]) -> dict[str, Any]:
         summary["declFound"] = result.get("declFound")
     if "hasSorry" in result:
         summary["hasSorry"] = result.get("hasSorry")
+    if "axiomDependencies" in result:
+        summary["axiomDependencies"] = result.get("axiomDependencies")
+    if "hasUnapprovedAxioms" in result:
+        summary["hasUnapprovedAxioms"] = result.get("hasUnapprovedAxioms")
+    if "isUnsafe" in result:
+        summary["isUnsafe"] = result.get("isUnsafe")
+    if "isPartial" in result:
+        summary["isPartial"] = result.get("isPartial")
     declaration_value = result.get("declarationValue")
     if isinstance(declaration_value, str):
         summary["declarationValueLength"] = len(declaration_value)

@@ -119,7 +119,255 @@ static void cpu_exp_sym_64(const double *X, double *E) {
     }
 }
 
+static int all_finite(const double *x, size_t count) {
+    for (size_t i = 0; i < count; ++i)
+        if (!isfinite(x[i])) return 0;
+    return 1;
+}
+
 /* ---------------- Device Higham [13/13] Pade Matrix Exponential ---------------- */
+
+/* Fused scaling-and-squaring implementation.  The six 64x64 work matrices
+ * A, A2, A4, A6, Q, and R live in one block's dynamic shared memory from the
+ * initial load through the final output.  Q/R are reused for the rational
+ * solve and squaring, so the kernel has no global intermediate-matrix
+ * roundtrips.  For N_DIM=64 and padded stride 65 this requires 200,708 bytes
+ * per block (about 196.4 KiB), not 32 KiB total. */
+__global__ void pade13_fused_kernel(
+    const double *__restrict__ X_in,
+    double *__restrict__ L_log,
+    double *__restrict__ rho_out,
+    double *__restrict__ rho_bar,
+    const double *__restrict__ rho_prev,
+    double *__restrict__ max_trace_error_per_node,
+    double A_mass,
+    int do_mass_norm,
+    int n_batch) {
+    extern __shared__ double smem[];
+    constexpr int stride = N_DIM + 1;
+    constexpr int mat_size = N_DIM * stride;
+    double *A = smem;
+    double *A2 = A + mat_size;
+    double *A4 = A2 + mat_size;
+    double *A6 = A4 + mat_size;
+    double *Q = A6 + mat_size;
+    double *R = Q + mat_size;
+    double *col_sums = R + mat_size;
+    double *diag_buf = col_sums + N_DIM;
+    int *s_piv = reinterpret_cast<int *>(diag_buf + N_DIM);
+
+    const int b = static_cast<int>(blockIdx.x);
+    if (b >= n_batch) return;
+    const int tid = static_cast<int>(threadIdx.x);
+    const size_t base = static_cast<size_t>(b) * N_DIM * N_DIM;
+
+    double col_sum = 0.0;
+    for (int i = 0; i < N_DIM; ++i) {
+        const double x = X_in[base + static_cast<size_t>(i) * N_DIM + tid];
+        A[i * stride + tid] = x;
+        col_sum += fabs(x);
+    }
+    col_sums[tid] = col_sum;
+    __syncthreads();
+
+    if (tid == 0) {
+        double norm1 = 0.0;
+        for (int j = 0; j < N_DIM; ++j)
+            if (col_sums[j] > norm1) norm1 = col_sums[j];
+        constexpr double theta13 = 2.685960175574076;
+        int s = 0;
+        if (norm1 > theta13) s = static_cast<int>(ceil(log2(norm1 / theta13)));
+        *s_piv = s;
+    }
+    __syncthreads();
+
+    const int s = *s_piv;
+    const double scale = s > 0 ? ldexp(1.0, -s) : 1.0;
+    for (int i = 0; i < N_DIM; ++i) A[i * stride + tid] *= scale;
+    __syncthreads();
+
+    /* A2 = A*A; A4 = A2*A2; A6 = A2*A4. */
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A[i * stride + k], A[k * stride + tid], acc);
+        A2[i * stride + tid] = acc;
+    }
+    __syncthreads();
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A2[i * stride + k], A2[k * stride + tid], acc);
+        A4[i * stride + tid] = acc;
+    }
+    __syncthreads();
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A2[i * stride + k], A4[k * stride + tid], acc);
+        A6[i * stride + tid] = acc;
+    }
+    __syncthreads();
+
+    constexpr double b0  = 64764752532480000.0;
+    constexpr double b1  = 32382376266240000.0;
+    constexpr double b2  = 7771770303897600.0;
+    constexpr double b3  = 1187353796428800.0;
+    constexpr double b4  = 129060195264000.0;
+    constexpr double b5  = 10559470521600.0;
+    constexpr double b6  = 670442572800.0;
+    constexpr double b7  = 33522128640.0;
+    constexpr double b8  = 1323241920.0;
+    constexpr double b9  = 40840800.0;
+    constexpr double b10 = 960960.0;
+    constexpr double b11 = 16380.0;
+    constexpr double b12 = 182.0;
+    constexpr double b13 = 1.0;
+
+    /* Q = T_odd; R = A6*T_odd + b7*A6 + b5*A4 + b3*A2 + b1*I. */
+    for (int i = 0; i < N_DIM; ++i)
+        Q[i * stride + tid] = b13 * A6[i * stride + tid] +
+                              b11 * A4[i * stride + tid] +
+                              b9 * A2[i * stride + tid];
+    __syncthreads();
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A6[i * stride + k], Q[k * stride + tid], acc);
+        R[i * stride + tid] = acc + b7 * A6[i * stride + tid] +
+            b5 * A4[i * stride + tid] + b3 * A2[i * stride + tid] +
+            ((i == tid) ? b1 : 0.0);
+    }
+    __syncthreads();
+
+    /* Q = U = A*R.  A is then reused for T_even. */
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A[i * stride + k], R[k * stride + tid], acc);
+        Q[i * stride + tid] = acc;
+    }
+    __syncthreads();
+
+    /* A = T_even; R = V = A6*T_even + b6*A6 + b4*A4 + b2*A2 + b0*I. */
+    for (int i = 0; i < N_DIM; ++i)
+        A[i * stride + tid] = b12 * A6[i * stride + tid] +
+                              b10 * A4[i * stride + tid] +
+                              b8 * A2[i * stride + tid];
+    __syncthreads();
+    for (int i = 0; i < N_DIM; ++i) {
+        double acc = 0.0;
+        for (int k = 0; k < N_DIM; ++k)
+            acc = fma(A6[i * stride + k], A[k * stride + tid], acc);
+        R[i * stride + tid] = acc + b6 * A6[i * stride + tid] +
+            b4 * A4[i * stride + tid] + b2 * A2[i * stride + tid] +
+            ((i == tid) ? b0 : 0.0);
+    }
+    __syncthreads();
+
+    /* Form Q=V-U and R=V+U, then solve Q*R^{-1}=exp(A) by Gauss--Jordan. */
+    for (int i = 0; i < N_DIM; ++i) {
+        const double v = R[i * stride + tid];
+        const double u = Q[i * stride + tid];
+        Q[i * stride + tid] = v - u;
+        R[i * stride + tid] = v + u;
+    }
+    __syncthreads();
+
+    for (int k = 0; k < N_DIM; ++k) {
+        if (tid == 0) {
+            int best = k;
+            double best_v = fabs(Q[k * stride + k]);
+            for (int r = k + 1; r < N_DIM; ++r) {
+                const double candidate = fabs(Q[r * stride + k]);
+                if (candidate > best_v) { best_v = candidate; best = r; }
+            }
+            *s_piv = best;
+        }
+        __syncthreads();
+        const int pivot = *s_piv;
+        if (pivot != k) {
+            double tmp = Q[k * stride + tid];
+            Q[k * stride + tid] = Q[pivot * stride + tid];
+            Q[pivot * stride + tid] = tmp;
+            tmp = R[k * stride + tid];
+            R[k * stride + tid] = R[pivot * stride + tid];
+            R[pivot * stride + tid] = tmp;
+        }
+        __syncthreads();
+        if (tid == 0) col_sums[0] = 1.0 / Q[k * stride + k];
+        __syncthreads();
+        const double inv_pivot = col_sums[0];
+        Q[k * stride + tid] *= inv_pivot;
+        R[k * stride + tid] *= inv_pivot;
+        __syncthreads();
+        col_sums[tid] = Q[tid * stride + k];
+        __syncthreads();
+        for (int r = 0; r < N_DIM; ++r) {
+            if (r != k) {
+                const double factor = col_sums[r];
+                Q[r * stride + tid] -= factor * Q[k * stride + tid];
+                R[r * stride + tid] -= factor * R[k * stride + tid];
+            }
+        }
+        __syncthreads();
+    }
+
+    double *cur = R;
+    double *next = Q;
+    for (int it = 0; it < s; ++it) {
+        for (int i = 0; i < N_DIM; ++i) {
+            double acc = 0.0;
+            for (int k = 0; k < N_DIM; ++k)
+                acc = fma(cur[i * stride + k], cur[k * stride + tid], acc);
+            next[i * stride + tid] = acc;
+        }
+        __syncthreads();
+        double *tmp = cur;
+        cur = next;
+        next = tmp;
+    }
+
+    for (int i = tid + 1; i < N_DIM; ++i) {
+        const double sym = 0.5 * (cur[tid * stride + i] + cur[i * stride + tid]);
+        cur[tid * stride + i] = sym;
+        cur[i * stride + tid] = sym;
+    }
+    __syncthreads();
+    diag_buf[tid] = cur[tid * stride + tid];
+    __syncthreads();
+    for (int step = N_DIM / 2; step > 0; step >>= 1) {
+        if (tid < step) diag_buf[tid] += diag_buf[tid + step];
+        __syncthreads();
+    }
+
+    const double trace = diag_buf[0];
+    const double ratio = do_mass_norm ? A_mass / trace : 1.0;
+    const double log_ratio = do_mass_norm ? log(ratio) : 0.0;
+    if (do_mass_norm && max_trace_error_per_node != nullptr) {
+        diag_buf[tid] = ratio * cur[tid * stride + tid];
+        __syncthreads();
+        for (int step = N_DIM / 2; step > 0; step >>= 1) {
+            if (tid < step) diag_buf[tid] += diag_buf[tid + step];
+            __syncthreads();
+        }
+        if (tid == 0) {
+            const double error = fabs(diag_buf[0] - A_mass);
+            if (error > max_trace_error_per_node[b])
+                max_trace_error_per_node[b] = error;
+        }
+        __syncthreads();
+    }
+    for (int i = 0; i < N_DIM; ++i) {
+        const size_t idx = base + static_cast<size_t>(i) * N_DIM + tid;
+        const double val = ratio * cur[i * stride + tid];
+        rho_out[idx] = val;
+        if (rho_bar != nullptr && rho_prev != nullptr)
+            rho_bar[idx] = 2.0 * val - rho_prev[idx];
+        if (do_mass_norm && L_log != nullptr && i == tid)
+            L_log[idx] += log_ratio;
+    }
+}
 
 /* Step 1: Compute A = 2^{-s} X, A2 = A^2, A4 = A2^2, A6 = A2*A4,
  * and V - U, V + U using 66.5 KB dynamic shared memory + global A1/A2/A4/A6 buffers.
@@ -280,18 +528,16 @@ __global__ void pade13_poly_kernel(
 }
 
 /* Step 2: Pivoted Gauss-Jordan solve (V - U) R = (V + U) + s squarings entirely in 66.5 KB SMEM,
- * optionally applying Step B trace normalization A_target / Tr(exp) and updating L_q in place! */
+ * optionally applying Step B trace normalization A_target / Tr(exp) and updating L_q in place. */
 __global__ void pade13_solve_square_norm_kernel(
     const double *__restrict__ g_Q,
     const double *__restrict__ g_R,
     const int *__restrict__ g_s,
     double *__restrict__ L_log,   /* optional in/out: log state updated by +log(A/Z) I */
-    double *__restrict__ mu_arr,  /* optional in/out: mu_q += (1/gamma)*log(A/Z) */
     double *__restrict__ rho_out, /* normalized exp output */
     double *__restrict__ rho_bar, /* optional over-relaxation output 2*rho_out - rho_prev */
     const double *__restrict__ rho_prev,
     double A_mass,
-    double gamma_step,
     int do_mass_norm,
     int n_batch) {
     extern __shared__ double smem[];
@@ -341,7 +587,13 @@ __global__ void pade13_solve_square_norm_kernel(
         }
         __syncthreads();
 
-        double inv_kk = 1.0 / Q[k * stride + k];
+        /* Broadcast the pivot inverse before any thread overwrites Q[k,k].
+         * Loading Q[k,k] independently here races with thread `tid == k`
+         * writing its normalized diagonal entry.  col_k is scratch until the
+         * pivot column is copied below. */
+        if (tid == 0) col_k[0] = 1.0 / Q[k * stride + k];
+        __syncthreads();
+        double inv_kk = col_k[0];
         Q[k * stride + tid] *= inv_kk;
         R[k * stride + tid] *= inv_kk;
         __syncthreads();
@@ -397,10 +649,11 @@ __global__ void pade13_solve_square_norm_kernel(
     double ratio = do_mass_norm ? (A_mass / Z) : 1.0;
     double log_ratio = do_mass_norm ? log(ratio) : 0.0;
 
-    if (do_mass_norm && tid == 0 && mu_arr != nullptr) {
-        mu_arr[b] += log_ratio / gamma_step;
-    }
-
+    /* This mirror path enforces the local trace constraint by scaling the
+     * primal exponential and shifting its carried log-state.  Do not also
+     * update a chemical-potential array here: mirror_log_step_kernel would
+     * add that scalar shift again on the next iteration.  The separate PDHG
+     * path retains its explicit baryon multiplier update. */
     for (int i = 0; i < N_DIM; ++i) {
         double val = ratio * cur[i * stride + tid];
         size_t idx = base + (size_t)i * N_DIM + tid;
@@ -724,18 +977,28 @@ __global__ void sum_diag_from_products_kernel(
 /* ---------------- Main Experiment & Benchmark ---------------- */
 
 int main(void) {
+    int pade_finite = 1;
     cudaDeviceProp prop;
     CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
     printf("GPU: %s (sm_%d%d), OptInSMEM=%zu B\n",
            prop.name, prop.major, prop.minor, prop.sharedMemPerBlockOptin);
 
     size_t pade_smem = (2 * N_DIM * (N_DIM + 1) + 2 * N_DIM) * sizeof(double) + sizeof(int);
+    size_t pade_fused_smem =
+        (6 * N_DIM * (N_DIM + 1) + 2 * N_DIM) * sizeof(double) + sizeof(int);
+    if (pade_fused_smem > prop.sharedMemPerBlockOptin) {
+        fprintf(stderr, "Fused Pade needs %zu shared bytes/block; device opt-in limit is %zu\n",
+                pade_fused_smem, prop.sharedMemPerBlockOptin);
+        return 2;
+    }
     size_t jacobi_smem =
         (2 * N_DIM * (N_DIM + 1) + 32 * 2 + N_DIM * 2) * sizeof(double) + 64 * sizeof(int);
     CUDA_CHECK(cudaFuncSetAttribute(
         pade13_poly_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, (int)pade_smem));
     CUDA_CHECK(cudaFuncSetAttribute(
         pade13_solve_square_norm_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, (int)pade_smem));
+    CUDA_CHECK(cudaFuncSetAttribute(
+        pade13_fused_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, (int)pade_fused_smem));
     CUDA_CHECK(cudaFuncSetAttribute(
         batched_spectral_lambert_prox_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, (int)jacobi_smem));
 
@@ -759,16 +1022,45 @@ int main(void) {
         double *hE_gpu = (double *)malloc(sz * sizeof(double));
         double *hE_ref = (double *)malloc(N_DIM * N_DIM * sizeof(double));
         for (int b = 0; b < TB; ++b) {
-            double sc = (b == 0) ? 0.4 : (0.5 + 0.6 * b);
-            for (int i = 0; i < N_DIM; ++i) {
-                for (int j = i; j < N_DIM; ++j) {
-                    double v = sc * exp(-0.08 * (j - i)) * prng_next(&trng);
-                    hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + j] = v;
-                    hX[(size_t)b * N_DIM * N_DIM + j * N_DIM + i] = v;
+            /* Several deterministic cases write only their diagonal or 2x2
+             * blocks.  Clear the full matrix first so the intended spectrum
+             * is independent of allocator contents. */
+            memset(hX + (size_t)b * N_DIM * N_DIM, 0,
+                   (size_t)N_DIM * N_DIM * sizeof(double));
+            if (b == 0) {
+                for (int i = 0; i < N_DIM; ++i)
+                    hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + i] =
+                        0.1 * (i + 1) / N_DIM;
+            } else if (b == 6) {
+                /* Orthogonal 2x2 rotations of paired eigenvalues spanning
+                 * [-50, 50], giving a non-diagonal stiff symmetric matrix. */
+                for (int p = 0; p < N_DIM / 2; ++p) {
+                    const int i = 2 * p, j = i + 1;
+                    const double d0 = -50.0 + 100.0 * i / (N_DIM - 1);
+                    const double d1 = -50.0 + 100.0 * j / (N_DIM - 1);
+                    const double angle = 0.13 + 0.017 * p;
+                    const double c = cos(angle), s = sin(angle);
+                    hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + i] = c*c*d0 + s*s*d1;
+                    hX[(size_t)b * N_DIM * N_DIM + j * N_DIM + j] = s*s*d0 + c*c*d1;
+                    hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + j] = c*s*(d0-d1);
+                    hX[(size_t)b * N_DIM * N_DIM + j * N_DIM + i] = c*s*(d0-d1);
+                }
+            } else if (b == 7) {
+                for (int i = 0; i < N_DIM; ++i)
+                    hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + i] =
+                        -50.0 + 100.0 * i / (N_DIM - 1);
+            } else {
+                const double sc = 0.5 + 0.6 * b;
+                for (int i = 0; i < N_DIM; ++i) {
+                    for (int j = i; j < N_DIM; ++j) {
+                        const double v = sc * exp(-0.08 * (j - i)) * prng_next(&trng);
+                        hX[(size_t)b * N_DIM * N_DIM + i * N_DIM + j] = v;
+                        hX[(size_t)b * N_DIM * N_DIM + j * N_DIM + i] = v;
+                    }
                 }
             }
         }
-        double *dX, *dA1, *dA2, *dA4, *dA6, *dQ, *dR, *dE;
+        double *dX, *dA1, *dA2, *dA4, *dA6, *dQ, *dR, *dE, *dE_fused;
         int *ds;
         CUDA_CHECK(cudaMalloc(&dX, sz * sizeof(double)));
         CUDA_CHECK(cudaMalloc(&dA1, sz * sizeof(double)));
@@ -778,33 +1070,64 @@ int main(void) {
         CUDA_CHECK(cudaMalloc(&dQ, sz * sizeof(double)));
         CUDA_CHECK(cudaMalloc(&dR, sz * sizeof(double)));
         CUDA_CHECK(cudaMalloc(&dE, sz * sizeof(double)));
+        CUDA_CHECK(cudaMalloc(&dE_fused, sz * sizeof(double)));
         CUDA_CHECK(cudaMalloc(&ds, TB * sizeof(int)));
         CUDA_CHECK(cudaMemcpy(dX, hX, sz * sizeof(double), cudaMemcpyHostToDevice));
 
         pade13_poly_kernel<<<TB, N_DIM, pade_smem>>>(dX, dA1, dA2, dA4, dA6, dQ, dR, ds, TB);
         pade13_solve_square_norm_kernel<<<TB, N_DIM, pade_smem>>>(
-            dQ, dR, ds, nullptr, nullptr, dE, nullptr, nullptr, 1.0, 1.0, 0, TB);
+            dQ, dR, ds, nullptr, dE, nullptr, nullptr, 1.0, 0, TB);
+        pade13_fused_kernel<<<TB, N_DIM, pade_fused_smem>>>(
+            dX, nullptr, dE_fused, nullptr, nullptr, nullptr, 1.0, 0, TB);
         CUDA_CHECK(cudaMemcpy(hE_gpu, dE, sz * sizeof(double), cudaMemcpyDeviceToHost));
+        double *hE_fused = (double *)malloc(sz * sizeof(double));
+        CUDA_CHECK(cudaMemcpy(hE_fused, dE_fused, sz * sizeof(double), cudaMemcpyDeviceToHost));
 
-        double max_rel = 0.0;
+        double max_rel_two_kernel = 0.0;
+        double max_rel_fused = 0.0;
+        double max_rel_between = 0.0;
+        double max_stiff_diagonal_rel = 0.0;
+        pade_finite = all_finite(hE_gpu, sz) && all_finite(hE_fused, sz);
         for (int b = 0; b < TB; ++b) {
             cpu_exp_sym_64(hX + (size_t)b * N_DIM * N_DIM, hE_ref);
-            double err2 = 0.0, ref2 = 0.0;
+            if (!all_finite(hE_ref, N_DIM * N_DIM)) pade_finite = 0;
+            double err2 = 0.0, fused_err2 = 0.0, between_err2 = 0.0, ref2 = 0.0;
             for (int k = 0; k < N_DIM * N_DIM; ++k) {
-                double d = hE_gpu[(size_t)b * N_DIM * N_DIM + k] - hE_ref[k];
+                const size_t idx = (size_t)b * N_DIM * N_DIM + k;
+                double d = hE_gpu[idx] - hE_ref[k];
                 err2 += d * d;
+                d = hE_fused[idx] - hE_ref[k];
+                fused_err2 += d * d;
+                d = hE_fused[idx] - hE_gpu[idx];
+                between_err2 += d * d;
                 ref2 += hE_ref[k] * hE_ref[k];
             }
-            double rel = sqrt(err2 / ref2);
-            if (rel > max_rel) max_rel = rel;
+            const double rel = sqrt(err2 / ref2);
+            const double fused_rel = sqrt(fused_err2 / ref2);
+            const double between_rel = sqrt(between_err2 / ref2);
+            if (!isfinite(ref2) || !(ref2 > 0.0) || !isfinite(rel) ||
+                !isfinite(fused_rel) || !isfinite(between_rel))
+                pade_finite = 0;
+            if (rel > max_rel_two_kernel) max_rel_two_kernel = rel;
+            if (fused_rel > max_rel_fused) max_rel_fused = fused_rel;
+            if (between_rel > max_rel_between) max_rel_between = between_rel;
         }
-        printf("Pade [13/13] exp(X) self-test (8 random 64x64 sym, up to ||X||_1~20): max rel_frob=%.3e\n",
-               max_rel);
+        for (int i = 0; i < N_DIM; ++i) {
+            const double eig = -50.0 + 100.0 * i / (N_DIM - 1);
+            const double expected = exp(eig);
+            const double got = hE_fused[(size_t)7 * N_DIM * N_DIM + i * N_DIM + i];
+            const double rel = fabs(got - expected) / expected;
+            if (!isfinite(got) || !isfinite(rel)) pade_finite = 0;
+            if (rel > max_stiff_diagonal_rel) max_stiff_diagonal_rel = rel;
+        }
+        printf("Pade [13/13] exp(X), spectra/norms from 0.1 to 50: two-kernel rel=%.3e, fused rel=%.3e, fused-vs-two-kernel=%.3e, stiff diagonal max rel=%.3e\n",
+               max_rel_two_kernel, max_rel_fused, max_rel_between, max_stiff_diagonal_rel);
         cudaFree(dX); cudaFree(dA1); cudaFree(dA2); cudaFree(dA4);
-        cudaFree(dA6); cudaFree(dQ); cudaFree(dR); cudaFree(dE); cudaFree(ds);
-        free(hX); free(hE_gpu); free(hE_ref);
-        if (max_rel > 1e-12) {
-            fprintf(stderr, "FAIL: Pade [13/13] exp rel_frob=%.3e > 1e-12\n", max_rel);
+        cudaFree(dA6); cudaFree(dQ); cudaFree(dR); cudaFree(dE); cudaFree(dE_fused); cudaFree(ds);
+        free(hX); free(hE_gpu); free(hE_fused); free(hE_ref);
+        if (!pade_finite || max_rel_two_kernel > 1e-12 || max_rel_fused > 1e-12 ||
+            max_rel_between > 1e-12 || max_stiff_diagonal_rel > 1e-12) {
+            fprintf(stderr, "FAIL: Pade [13/13] exp comparison is non-finite or exceeds 1e-12 relative Frobenius error\n");
             return 1;
         }
     }
@@ -935,9 +1258,7 @@ int main(void) {
 
     /* Workspace buffers */
     double *d_L, *d_rho_cur, *d_rho_next, *d_rho_bar, *d_grad, *d_mu, *d_lam;
-    double *d_contrib, *d_res, *d_min_nu;
-    double *d_A1, *d_A2, *d_A4, *d_A6, *d_Q, *d_R;
-    int *d_s;
+    double *d_contrib, *d_res, *d_min_nu, *d_mass_err;
 
     CUDA_CHECK(cudaMalloc(&d_L, n_elems * sizeof(double)));
     CUDA_CHECK(cudaMalloc(&d_rho_cur, n_elems * sizeof(double)));
@@ -949,14 +1270,7 @@ int main(void) {
     CUDA_CHECK(cudaMalloc(&d_contrib, (size_t)M_SYM * N_OMEGA * sizeof(double)));
     CUDA_CHECK(cudaMalloc(&d_res, M_SYM * sizeof(double)));
     CUDA_CHECK(cudaMalloc(&d_min_nu, N_OMEGA * sizeof(double)));
-
-    CUDA_CHECK(cudaMalloc(&d_A1, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_A2, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_A4, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_A6, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_Q, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_R, n_elems * sizeof(double)));
-    CUDA_CHECK(cudaMalloc(&d_s, N_OMEGA * sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&d_mass_err, N_OMEGA * sizeof(double)));
 
     cudaEvent_t ev0, ev1;
     CUDA_CHECK(cudaEventCreate(&ev0));
@@ -978,6 +1292,7 @@ int main(void) {
     CUDA_CHECK(cudaMemcpy(d_rho_cur, h_rho0, n_elems * sizeof(double), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMemset(d_mu, 0, N_OMEGA * sizeof(double)));
     CUDA_CHECK(cudaMemset(d_lam, 0, M_SYM * sizeof(double)));
+    CUDA_CHECK(cudaMemset(d_mass_err, 0, N_OMEGA * sizeof(double)));
 
     dim3 ggrid(N_OMEGA, 8);
 
@@ -985,11 +1300,9 @@ int main(void) {
     for (int it = 0; it < N_ITERS; ++it) {
         mirror_log_step_kernel<<<ggrid, N_DIM>>>(
             d_L, d_H, d_P, d_w, d_mu, d_lam, tau, beta, N_OMEGA);
-        pade13_poly_kernel<<<N_OMEGA, N_DIM, pade_smem>>>(
-            d_L, d_A1, d_A2, d_A4, d_A6, d_Q, d_R, d_s, N_OMEGA);
-        pade13_solve_square_norm_kernel<<<N_OMEGA, N_DIM, pade_smem>>>(
-            d_Q, d_R, d_s, d_L, d_mu, d_rho_next, d_rho_bar, d_rho_cur,
-            A_mass, gamma, 1, N_OMEGA);
+        pade13_fused_kernel<<<N_OMEGA, N_DIM, pade_fused_smem>>>(
+            d_L, d_L, d_rho_next, d_rho_bar, d_rho_cur, d_mass_err,
+            A_mass, 1, N_OMEGA);
         euler_coupled_sym_partial_kernel<<<pgrid, 128>>>(d_P, d_rho_bar, d_w, d_contrib, N_OMEGA);
         euler_coupled_sym_reduce_update_kernel<<<1, 32>>>(
             d_contrib, d_c, d_lam, d_res, d_sigma_md, 1, N_OMEGA);
@@ -1009,13 +1322,25 @@ int main(void) {
     double h_res_md[M_SYM];
     CUDA_CHECK(cudaMemcpy(h_res_md, d_res, M_SYM * sizeof(double), cudaMemcpyDeviceToHost));
 
-    double max_mass_err_md = 0.0, rms_md = 0.0;
+    double max_mass_err_md = 0.0, max_abs_res_md = 0.0, rms_md = 0.0;
+    double h_mass_err_md[N_OMEGA];
+    CUDA_CHECK(cudaMemcpy(h_mass_err_md, d_mass_err,
+                          N_OMEGA * sizeof(double), cudaMemcpyDeviceToHost));
+    int finite_md = all_finite(h_rho_md, n_elems) &&
+                    all_finite(h_res_md, M_SYM) &&
+                    all_finite(h_mass_err_md, N_OMEGA);
+    for (int q = 0; q < N_OMEGA; ++q)
+        if (h_mass_err_md[q] > max_mass_err_md) max_mass_err_md = h_mass_err_md[q];
     for (int q = 0; q < N_OMEGA; ++q) {
         double tr = 0.0;
         for (int i = 0; i < N_DIM; ++i) tr += h_rho_md[(size_t)q * mat_sz + i * N_DIM + i];
         if (fabs(tr - A_mass) > max_mass_err_md) max_mass_err_md = fabs(tr - A_mass);
     }
-    for (int a = 0; a < M_SYM; ++a) rms_md += h_res_md[a] * h_res_md[a];
+    for (int a = 0; a < M_SYM; ++a) {
+        const double abs_res = fabs(h_res_md[a]);
+        if (abs_res > max_abs_res_md) max_abs_res_md = abs_res;
+        rms_md += h_res_md[a] * h_res_md[a];
+    }
     rms_md = sqrt(rms_md / M_SYM);
 
     /* ---------- Ozaki II CRT numerical comparison on final synthetic contractions ---------- */
@@ -1033,6 +1358,7 @@ int main(void) {
     euler_coupled_sym_reduce_update_kernel<<<1, 32>>>(d_contrib, d_c, d_lam, d_res, nullptr, 0, N_OMEGA);
     double h_res_oz[M_SYM];
     CUDA_CHECK(cudaMemcpy(h_res_oz, d_res, M_SYM * sizeof(double), cudaMemcpyDeviceToHost));
+    int finite_oz = all_finite(h_res_oz, M_SYM);
     double max_oz_diff = 0.0;
     for (int a = 0; a < M_SYM; ++a) {
         double d = fabs(h_res_oz[a] - h_res_md[a]);
@@ -1071,15 +1397,23 @@ int main(void) {
     euler_coupled_sym_partial_kernel<<<pgrid, 128>>>(d_P, d_rho_cur, d_w, d_contrib, N_OMEGA);
     euler_coupled_sym_reduce_update_kernel<<<1, 32>>>(d_contrib, d_c, d_lam, d_res, nullptr, 0, N_OMEGA);
     CUDA_CHECK(cudaMemcpy(h_res_pdhg, d_res, M_SYM * sizeof(double), cudaMemcpyDeviceToHost));
+    int finite_pdhg = all_finite(h_rho_pdhg, n_elems) &&
+                      all_finite(h_min_nu, N_OMEGA) &&
+                      all_finite(h_res_pdhg, M_SYM);
 
-    double max_mass_err_pdhg = 0.0, rms_pdhg = 0.0, global_min_nu = 1e30;
+    double max_mass_err_pdhg = 0.0, max_abs_res_pdhg = 0.0;
+    double rms_pdhg = 0.0, global_min_nu = 1e30;
     for (int q = 0; q < N_OMEGA; ++q) {
         if (h_min_nu[q] < global_min_nu) global_min_nu = h_min_nu[q];
         double tr = 0.0;
         for (int i = 0; i < N_DIM; ++i) tr += h_rho_pdhg[(size_t)q * mat_sz + i * N_DIM + i];
         if (fabs(tr - A_mass) > max_mass_err_pdhg) max_mass_err_pdhg = fabs(tr - A_mass);
     }
-    for (int a = 0; a < M_SYM; ++a) rms_pdhg += h_res_pdhg[a] * h_res_pdhg[a];
+    for (int a = 0; a < M_SYM; ++a) {
+        const double abs_res = fabs(h_res_pdhg[a]);
+        if (abs_res > max_abs_res_pdhg) max_abs_res_pdhg = abs_res;
+        rms_pdhg += h_res_pdhg[a] * h_res_pdhg[a];
+    }
     rms_pdhg = sqrt(rms_pdhg / M_SYM);
 
     /* Compare final densities between Mirror Descent (Pade) and Chambolle-Pock PDHG (Lambert-W) */
@@ -1095,17 +1429,22 @@ int main(void) {
            N_ITERS, N_OMEGA);
     printf("Initial shared J^pi constraint RMS     : %.3e\n", rms_init);
     printf("Zero-Log Matrix Mirror Descent (Pade)  : %.3f ms (%.2f us/mat-iter) | "
-           "max|Tr-64|=%.3e | J^pi RMS=%.3e (%.1fx)\n",
+           "max|Tr-64|=%.3e | J^pi max=%.3e RMS=%.3e (%.1fx)\n",
            ms_md, (ms_md * 1000.0) / (N_ITERS * N_OMEGA),
-           max_mass_err_md, rms_md, rms_init / rms_md);
+           max_mass_err_md, max_abs_res_md, rms_md, rms_init / rms_md);
     printf("PDHG + Lambert-W_0 (14-sweep Jacobi)   : %.3f ms (%.2f us/mat-iter) | "
-           "max|Tr-64|=%.3e | J^pi RMS=%.3e (%.1fx) | min_nu=%.3e\n",
+           "max|Tr-64|=%.3e | J^pi max=%.3e RMS=%.3e (%.1fx) | min_nu=%.3e\n",
            ms_pdhg, (ms_pdhg * 1000.0) / (N_ITERS * N_OMEGA),
-           max_mass_err_pdhg, rms_pdhg, rms_init / rms_pdhg, global_min_nu);
+           max_mass_err_pdhg, max_abs_res_pdhg, rms_pdhg,
+           rms_init / rms_pdhg, global_min_nu);
     printf("Ozaki II CRT (S=16) vs FP64 constraint : max|dRes|=%.3e\n", max_oz_diff);
     printf("Mirror (Pade) vs PDHG (Lambert-W) rho  : rel_frob=%.3e\n", rel_solvers);
 
-    int ok = (max_mass_err_md < 1e-11) && (rms_md < 1e-4) && (rms_pdhg < 1e-4) &&
+    int ok = pade_finite && finite_md && finite_pdhg && finite_oz && isfinite(rel_solvers) &&
+             isfinite(rms_md) && isfinite(rms_pdhg) && isfinite(max_oz_diff) &&
+             isfinite(global_min_nu) &&
+             (max_mass_err_md < 1e-11) && (max_abs_res_md < 1e-6) &&
+             (max_mass_err_pdhg < 1e-11) && (max_abs_res_pdhg < 1e-6) &&
              (global_min_nu > 0.0) && (max_oz_diff < 1e-12);
 
     cudaFree(d_H); cudaFree(d_P); cudaFree(d_w); cudaFree(d_c);
@@ -1113,8 +1452,7 @@ int main(void) {
     cudaFree(d_L); cudaFree(d_rho_cur); cudaFree(d_rho_next); cudaFree(d_rho_bar);
     cudaFree(d_grad); cudaFree(d_mu); cudaFree(d_lam);
     cudaFree(d_contrib); cudaFree(d_res); cudaFree(d_min_nu);
-    cudaFree(d_A1); cudaFree(d_A2); cudaFree(d_A4); cudaFree(d_A6);
-    cudaFree(d_Q); cudaFree(d_R); cudaFree(d_s);
+    cudaFree(d_mass_err);
     free(h_H); free(h_P); free(h_P_tiled); free(h_rho0); free(h_L0);
     free(h_rho_gt); free(h_w); free(h_c); free(h_rho_md); free(h_rho_pdhg);
     cudaEventDestroy(ev0); cudaEventDestroy(ev1);

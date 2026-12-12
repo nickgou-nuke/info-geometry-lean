@@ -272,8 +272,12 @@ int main(int argc, char **argv) {
         {"single_512_cplx",     512,  512,  512,     1, 10, true},
         {"single_1024_real",   1024, 1024, 1024,     1, 10, false},
         {"single_1024_cplx",   1024, 1024, 1024,     1,  6, true},
-        {"single_2048_real",   2048, 2048, 2048,     1,  6, false},
-        {"single_2048_cplx",   2048, 2048, 2048,     1,  4, true},
+        {"single_2048_real",    2048, 2048, 2048,     1,  6, false},
+        {"single_2048_cplx",    2048, 2048, 2048,     1,  4, true},
+        {"fmd_unfold_4096x256_r", 4096, 256, 4096,    1,  6, false},
+        {"fmd_unfold_4096x256_z", 4096, 256, 4096,    1,  4, true},
+        {"thin_8192x64_real",     8192,  64,   64,    1, 15, false},
+        {"thin_8192x64_cplx",     8192,  64,   64,    1, 10, true},
     };
     int n_cases = (int)(sizeof(cases) / sizeof(cases[0]));
     for (int i = 0; i < n_cases; ++i) {

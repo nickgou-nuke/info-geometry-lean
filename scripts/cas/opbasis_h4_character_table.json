@@ -1,0 +1,1749 @@
+{
+  "artifact_sha256": "acdf004525e5f6650718b852b2f2db319730ecf316da28143954d3a0647abff2",
+  "authority": "CAS candidate data only; Lean kernel proofs are required for theorem claims",
+  "cas_checks": {
+    "character_table_orthogonality_checked": true,
+    "class_partition_checked": true,
+    "generator_relations_checked": 46,
+    "group_order_checked": true,
+    "opbasis_class_representative_round_trips_checked": 20,
+    "sage_version": "10.9"
+  },
+  "conjugacy_classes": [
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 0,
+      "opbasis_generator_word": [],
+      "representative": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 1
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 1,
+      "opbasis_generator_word": [
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 4
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 2,
+      "opbasis_generator_word": [
+        "H4_R5",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 3,
+      "opbasis_generator_word": [
+        "H4_R5",
+        "H4_P3",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 4,
+      "opbasis_generator_word": [
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 6
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 5,
+      "opbasis_generator_word": [
+        "H4_R3",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 24
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 6,
+      "opbasis_generator_word": [
+        "H4_R4",
+        "H4_R3",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ]
+      ],
+      "size": 32
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 7,
+      "opbasis_generator_word": [
+        "H4_R3",
+        "H4_R5",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "size": 32
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 8,
+      "opbasis_generator_word": [
+        "H4_R3",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 24
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 9,
+      "opbasis_generator_word": [
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 4
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 10,
+      "opbasis_generator_word": [
+        "H4_R5",
+        "H4_R0",
+        "H4_P2",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 11,
+      "opbasis_generator_word": [
+        "H4_R5",
+        "H4_R0",
+        "H4_P3",
+        "H4_P2",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "size": 24
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 12,
+      "opbasis_generator_word": [
+        "H4_R0",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 13,
+      "opbasis_generator_word": [
+        "H4_R1",
+        "H4_R0",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 32
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 14,
+      "opbasis_generator_word": [
+        "H4_R2",
+        "H4_R1",
+        "H4_R0",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "size": 48
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 15,
+      "opbasis_generator_word": [
+        "H4_R0",
+        "H4_R4",
+        "H4_R3",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "size": 48
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 16,
+      "opbasis_generator_word": [
+        "H4_R0",
+        "H4_R3",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 32
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 17,
+      "opbasis_generator_word": [
+        "H4_R5",
+        "H4_R0",
+        "H4_P3",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 18,
+      "opbasis_generator_word": [
+        "H4_R0",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "size": 12
+    },
+    {
+      "generator_word_round_trip_checked": true,
+      "index": 19,
+      "opbasis_generator_word": [
+        "H4_P3",
+        "H4_P2",
+        "H4_P1",
+        "H4_P0"
+      ],
+      "representative": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "size": 1
+    }
+  ],
+  "generator_script_sha256": "d53cd292e5056a7fd9a59a962bc3809e8b39a449de4c73f6dd6576325489fe3e",
+  "group": {
+    "carrier": "subgroup of GL_4(Z) generated by the listed signed permutation matrices",
+    "checked_relations": [
+      {
+        "checked": true,
+        "name": "H4_P0^2 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_P0 H4_P1 = H4_P1 H4_P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_P0 H4_P2 = H4_P2 H4_P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_P0 H4_P3 = H4_P3 H4_P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_P1^2 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_P1 H4_P2 = H4_P2 H4_P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_P1 H4_P3 = H4_P3 H4_P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_P2^2 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_P2 H4_P3 = H4_P3 H4_P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_P3^2 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0^2 = H4_P0 H4_P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0 P0 H4_R0^-1 = P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0 P1 H4_R0^-1 = P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0 P2 = P2 H4_R0"
+      },
+      {
+        "checked": true,
+        "name": "H4_R0 P3 = P3 H4_R0"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1^2 = H4_P0 H4_P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1 P0 H4_R1^-1 = P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1 P2 H4_R1^-1 = P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1 P1 = P1 H4_R1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R1 P3 = P3 H4_R1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2^2 = H4_P0 H4_P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2 P0 H4_R2^-1 = P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2 P3 H4_R2^-1 = P0"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2 P1 = P1 H4_R2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R2 P2 = P2 H4_R2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3^2 = H4_P1 H4_P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3 P1 H4_R3^-1 = P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3 P2 H4_R3^-1 = P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3 P0 = P0 H4_R3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R3 P3 = P3 H4_R3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4^2 = H4_P1 H4_P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4 P1 H4_R4^-1 = P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4 P3 H4_R4^-1 = P1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4 P0 = P0 H4_R4"
+      },
+      {
+        "checked": true,
+        "name": "H4_R4 P2 = P2 H4_R4"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5^4 = 1"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5^2 = H4_P2 H4_P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5 P2 H4_R5^-1 = P3"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5 P3 H4_R5^-1 = P2"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5 P0 = P0 H4_R5"
+      },
+      {
+        "checked": true,
+        "name": "H4_R5 P1 = P1 H4_R5"
+      }
+    ],
+    "generator_order": [
+      "H4_P0",
+      "H4_P1",
+      "H4_P2",
+      "H4_P3",
+      "H4_R0",
+      "H4_R1",
+      "H4_R2",
+      "H4_R3",
+      "H4_R4",
+      "H4_R5"
+    ],
+    "generators": {
+      "H4_P0": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_P1": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_P2": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_P3": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "H4_R0": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_R1": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_R2": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "H4_R3": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "H4_R4": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ]
+      ],
+      "H4_R5": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ]
+      ]
+    },
+    "matrix_action": "column vectors; left action; ordinary matrix product",
+    "matrix_serialization": "4x4 row-major integer arrays",
+    "name": "H(4), the four-dimensional hypercubic group with reflections",
+    "order": 384
+  },
+  "irreducible_characters": {
+    "column_orthogonality_checked": true,
+    "degree_square_sum_checked": true,
+    "degrees": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      6,
+      6,
+      6,
+      6,
+      8,
+      8
+    ],
+    "row_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "row_orthogonality_checked": true,
+    "values": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        1
+      ],
+      [
+        2,
+        -2,
+        0,
+        0,
+        2,
+        0,
+        -1,
+        1,
+        0,
+        -2,
+        2,
+        -2,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        2,
+        0,
+        2
+      ],
+      [
+        2,
+        2,
+        0,
+        0,
+        2,
+        0,
+        -1,
+        -1,
+        0,
+        2,
+        2,
+        2,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        2,
+        0,
+        2
+      ],
+      [
+        3,
+        -3,
+        -1,
+        1,
+        3,
+        1,
+        0,
+        0,
+        -1,
+        -3,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        3,
+        -3,
+        1,
+        -1,
+        3,
+        -1,
+        0,
+        0,
+        1,
+        -3,
+        -1,
+        1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        -1,
+        3
+      ],
+      [
+        3,
+        3,
+        -1,
+        -1,
+        3,
+        -1,
+        0,
+        0,
+        -1,
+        3,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        3
+      ],
+      [
+        3,
+        3,
+        1,
+        1,
+        3,
+        1,
+        0,
+        0,
+        1,
+        3,
+        -1,
+        -1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        4,
+        2,
+        -2,
+        2,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -2,
+        0,
+        0,
+        2,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        -4
+      ],
+      [
+        4,
+        2,
+        2,
+        -2,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -2,
+        0,
+        0,
+        -2,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        -4
+      ],
+      [
+        4,
+        -2,
+        -2,
+        -2,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        2,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        -4
+      ],
+      [
+        4,
+        -2,
+        2,
+        2,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        2,
+        0,
+        0,
+        -2,
+        1,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        -4
+      ],
+      [
+        6,
+        0,
+        -2,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        2,
+        0,
+        2,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        6
+      ],
+      [
+        6,
+        0,
+        0,
+        -2,
+        -2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        -2,
+        6
+      ],
+      [
+        6,
+        0,
+        0,
+        2,
+        -2,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        6
+      ],
+      [
+        6,
+        0,
+        2,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        6
+      ],
+      [
+        8,
+        4,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        -4,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -8
+      ],
+      [
+        8,
+        -4,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        4,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -8
+      ]
+    ]
+  },
+  "lean_alignment": {
+    "alignment_scope": "Lean proves the matrix realization, faithfulness, and indexed generator formulas. Character values and conjugacy-class enumeration remain CAS data; generation of H4 by this ten-element list is not yet a Lean theorem.",
+    "carrier": "H4 = SignVector \u22ca[signPermAction] Equiv.Perm (Fin 4)",
+    "entry_formula_theorem": "h4Matrix_apply",
+    "faithfulness_theorem": "h4GeneralLinearHom_injective",
+    "integer_matrix_hom": "h4GeneralLinearHom",
+    "matrix_entry_convention": "row i, column j; column vectors; left action",
+    "ordered_generator_list": "opbasisH4Generators",
+    "ordered_rotation_planes": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "owner": "InfoGeometry.Algebra.HyperoctahedralH4",
+    "owner_source_sha256": "db26daee4e42861b35857ba879072eab823bae6f26304fad7cc7274134e66e7d",
+    "quarter_turn_matrix_theorem": "coordinateQuarterTurn_matrix",
+    "reflection_matrix_theorem": "coordinateReflection_matrix"
+  },
+  "schema": "info-geometry-lean/opbasis-h4-character-data/v1",
+  "source": {
+    "opbasis_module": "opbasis.reps._reverseMap",
+    "opbasis_module_sha256": "f0b0f5f23b28735c6800d01c3e2f6b04c43962bf5aa28b00f56ae765af650ecf",
+    "opbasis_version": "1.1.2",
+    "paper_doi": "10.1140/epjc/s10052-026-15323-w"
+  }
+}

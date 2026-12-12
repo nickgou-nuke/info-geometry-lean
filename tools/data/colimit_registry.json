@@ -99,13 +99,18 @@
     {
       "id": "categorical.apex-uniqueness",
       "title": "Generic apex uniqueness for two colimiting cocones",
-      "file": "lean/InfoGeometry/Categorical/TypedCategoryArchetype.lean",
+      "file": "lean/InfoGeometry/Canonical/CategoryTheoryConeUniqueness.lean",
       "role": "apex_uniqueness",
       "genuineness": "genuine_colimit",
       "category": "any category C",
       "diagram": "a single diagram with two supplied IsColimit witnesses",
-      "decls": ["ColimitCoconePairDatum", "colimitCoconePairDatum_apex_inversePair"],
-      "notes": "This is the existing generic comparison theorem the proposed ColimitFusion interface would re-export; the underlying owner is InfoGeometry.Canonical.CategoryTheoryConeUniqueness.colimitCocone_apex_inversePair. It requires two actual IsColimit witnesses and does not manufacture a colimit."
+      "decls": [
+        "limitCone_apex_inversePair",
+        "colimitCocone_apex_inversePair",
+        "limitCone_apex_hom_ext",
+        "colimitCocone_apex_hom_ext"
+      ],
+      "notes": "Generic comparison theorem identifying limit/colimit apexes up to canonical inverse pair; requires two actual IsLimit/IsColimit witnesses and does not manufacture a colimit."
     },
     {
       "id": "canonical.uhf-inductive-boundary",
@@ -431,45 +436,6 @@
       "notes": "Presents the tower via ModuleCat.directLimitCocone with an IsColimit proof; the Spectral/Colimit/Basic.lean header names this file the colimit owner."
     },
     {
-      "id": "ncg.categorical-inductive-colimit-kms",
-      "title": "Inductive colimit KMS/GNS bridge",
-      "file": "lean/InfoGeometry/NCG/CategoricalInductiveColimitKMSBridge.lean",
-      "role": "transport",
-      "genuineness": "genuine_colimit",
-      "category": "Module R systems; GNS inner product; modular flow",
-      "diagram": "preorder-indexed inductive systems with compatible states",
-      "decls": [
-        "InductiveSystem",
-        "InductiveCocone",
-        "eval_comm",
-        "ModularFlow",
-        "modular_flow_intertwine",
-        "state_eval_comm",
-        "state_modular_invariant",
-        "gnsInnerColimit",
-        "gnsInnerColimit_trans_compat",
-        "kms_colimit_descent",
-        "StarAlgebraCocone"
-      ],
-      "notes": "Colimit descent of modular flow and KMS boundary states; checked algebraically over supplied cocones."
-    },
-    {
-      "id": "ncg.categorical-colimit-kms-state-lift-capstone",
-      "title": "KMS state lift capstone over a colimit boundary",
-      "file": "lean/InfoGeometry/NCG/CategoricalColimitKMSStateLiftCapstone.lean",
-      "role": "transport",
-      "genuineness": "genuine_colimit",
-      "category": "state functionals on a module colimit boundary",
-      "diagram": "compatible stage states",
-      "decls": [
-        "CompatibleStageStates",
-        "colimit_lift_evaluation",
-        "colimit_modular_flow_invariance",
-        "colimit_kms_boundary_descent"
-      ],
-      "notes": "Uses the bridge owner definitions; capstone packaging only."
-    },
-    {
       "id": "canonical.tensor-tower-colimit",
       "title": "Tensor tower colimit compatibility (finite chain/cone)",
       "file": "lean/InfoGeometry/Canonical/TensorTowerColimit.lean",
@@ -529,6 +495,390 @@
         "splitCliffordFockAction_mul_assoc"
       ],
       "notes": "Associativity of the descended Fock action with direct-limit Clifford multiplication; this is a representation closure theorem, not a new colimit construction."
+    },
+    {
+      "id": "canonical.filtered-direct-inverse-dual-limit-bridge",
+      "title": "Algebraic dual-module projective limit and colimit readback bridge",
+      "file": "lean/InfoGeometry/Canonical/FilteredDirectInverseDualLimitBridge.lean",
+      "role": "inverse_system",
+      "genuineness": "genuine_colimit",
+      "category": "ModuleCat R (opposite preorder dual diagram)",
+      "diagram": "contravariant dualModuleDiagram I^op ⥤ ModuleCat R",
+      "decls": [
+        "IsDualInverseFamily",
+        "dualModuleDiagram",
+        "dualInverseFamilyEquivSections",
+        "projectiveLimitEquivDualInverseFamily",
+        "dualInverseFamilyToProjectiveLimit",
+        "dualInverseFamilyColimitMap",
+        "colimitHomEquivDualInverseFamily",
+        "colimitHomEquivDualProjectiveLimit",
+        "colimitHomEquivDualProjectiveLimit_stage"
+      ],
+      "notes": "Promotes the algebraic dual-module projective limit equivalence Hom(colimit A_i, R) ≃ limit Hom(A_i, R) into active lean/ without topological duality claims."
+    },
+    {
+      "id": "canonical.colimit-registry-gap-closures",
+      "title": "Constructive closures for registered colimit comparison gaps",
+      "file": "lean/InfoGeometry/Canonical/ColimitRegistryGapClosures.lean",
+      "role": "canonical_owner",
+      "genuineness": "genuine_colimit",
+      "category": "ModuleCat, RingCat, StarRingEquiv, DirectLimit, AlgHom",
+      "diagram": "sequential and filtered colimit presentations across Cl(1,1), UHF, Tensor, and SplitClifford",
+      "decls": [
+        "sequentialCarrier_eq_directLimitModule",
+        "sequentialCarrierIsoDirectLimitModule",
+        "cl11NativeModuleColimitEquivLimit",
+        "cl11NativeModuleColimitIsoLimit",
+        "cl11RingColimit",
+        "cl11RingColimitRingEquivLimit",
+        "cl11RingColimitStarRingEquivLimit",
+        "directLimitTensorInductiveLimit",
+        "descendToSuppliedLimit",
+        "descendToSuppliedLimit_unique",
+        "universalLimitFunctional",
+        "universalLimitFunctional_extends",
+        "universalLimitFunctional_unique",
+        "uhfColimitToBoundaryFun",
+        "uhfColimitToBoundaryFun_injective",
+        "uhfColimitToBoundaryFun_range",
+        "uhfColimitRingEquivCylinderSubring",
+        "splitCliffordModuleCoconeEquivInfinity",
+        "splitClifford_vs_cl11_soldering_classification"
+      ],
+      "notes": "Provides kernel-checked carrier comparisons, universal-property witnesses, and ring/star-ring equivalences resolving the open gaps in this registry."
+    },
+    {
+      "id": "canonical.filtered-inductive-colimit-bott-bridge",
+      "title": "Filtered inductive colimit Bott periodicity bridge",
+      "file": "lean/InfoGeometry/Canonical/FilteredInductiveColimitBottPeriodicityBridge.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "real split Cl(1,1) and injective linear module chains",
+      "diagram": "N-indexed Bott-step injective bonding chains",
+      "decls": [
+        "real_split_bivector_sq",
+        "bottStepEquiv_injective",
+        "iteratedBond",
+        "iteratedBond_injective",
+        "iteratedBond_ne_zero",
+        "bott_antiunitary_critical_line_and_euler_pos"
+      ],
+      "notes": "Replaces an empty active stub with k-step injective bonding survival, split bivector square identity, and critical-line fixed locus theorem."
+    },
+    {
+      "id": "canonical.filtered-inductive-colimit-hestenes-krein-bridge",
+      "title": "Filtered inductive colimit Hestenes-Krein synthesis bridge",
+      "file": "lean/InfoGeometry/Canonical/FilteredInductiveColimitHestenesKreinSynthesisBridge.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "real Cl(1,1)-involutive injective module chains",
+      "diagram": "N-indexed HestenesKreinChainSystem",
+      "decls": [
+        "HestenesKreinChainSystem",
+        "stageBivector",
+        "stageBivector_sq",
+        "bond_intertwines_stageBivector",
+        "iteratedBond_intertwines_stageBivector",
+        "iteratedBond_preserves_nonzero",
+        "planarCl11HestenesKreinChainSystem"
+      ],
+      "notes": "Replaces an empty active stub with HestenesKreinChainSystem synthesis, iterated bivector intertwining, and a concrete planar model witness."
+    },
+    {
+      "id": "canonical.gns-colimit-representation",
+      "title": "Completed GNS Hilbert colimit representation identification",
+      "file": "lean/InfoGeometry/Canonical/GNSColimitRepresentation.lean",
+      "role": "completion",
+      "genuineness": "hilbert_completion",
+      "category": "Hilbert spaces (LinearIsometryEquiv over C)",
+      "diagram": "compatible C*-state GNS completion vs cocone GNS space",
+      "decls": [
+        "gnsHilbertColimitEquivCoconeGNS",
+        "gnsHilbertColimitEquivCoconeGNS_apply_stage",
+        "gnsHilbertColimitEquivCoconeGNS_unique"
+      ],
+      "notes": "Unitary equivalence GNSHilbertColimit ≃ₗᵢ[ℂ] Ω.functional.GNS under explicit DenseCoconeGNSData, with uniqueness."
+    },
+    {
+      "id": "canonical.split-clifford-matrix-limit-soldering",
+      "title": "Split Clifford to UHF bit-word matrix colimit soldering",
+      "file": "lean/InfoGeometry/Canonical/SplitCliffordMatrixLimitSoldering.lean",
+      "role": "canonical_owner",
+      "genuineness": "algebraic_direct_limit",
+      "category": "real matrix/Clifford direct-limit rings",
+      "diagram": "SplitGammaMatrix vs Cl11/UHF bit-word tower",
+      "decls": [
+        "gradedTensorSuccessor_not_algHom",
+        "canonicalCliffordUHFColimitEquiv"
+      ],
+      "notes": "Proves the recursive gradedTensorSuccessor obstruction alongside the untwisted bit-word RingEquiv canonicalCliffordUHFColimitEquiv."
+    },
+    {
+      "id": "canonical.uhf-inductive-boundary-inverse-limit",
+      "title": "Cantor boundary as TopCat projective inverse limit",
+      "file": "lean/InfoGeometry/Canonical/UHFInductiveColimitBoundaryInverseLimit.lean",
+      "role": "inverse_system",
+      "genuineness": "genuine_colimit",
+      "category": "TopCat (N^op prefix restriction diagram)",
+      "diagram": "contravariant finite bitword prefix restrictions",
+      "decls": [
+        "prefixDiagram",
+        "prefixCone",
+        "prefixConeIsLimit",
+        "prefixBoundaryLimitIso",
+        "prefixBoundaryLimitIso_hom_comp"
+      ],
+      "notes": "Categorical IsLimit identification TopCat.of CantorBoundary ≅ limit prefixDiagram."
+    },
+    {
+      "id": "categorical.four-dim-colimit-continuum-synthesis",
+      "title": "4D colimit-continuum dual projective limit and retraction synthesis",
+      "file": "lean/InfoGeometry/Categorical/FourDimColimitContinuumSynthesis.lean",
+      "role": "canonical_owner",
+      "genuineness": "genuine_colimit",
+      "category": "AddCommGroup.DirectLimit; N^op inverse sections; retraction towers",
+      "diagram": "4D dyadic spacetime refinement and dual projective sections",
+      "decls": [
+        "ConcreteProjectiveLimit",
+        "inverseSystemFunctor",
+        "BidirectionalRetractionSectionTower",
+        "directLimitSuperClosure_faithful_of_retractions"
+      ],
+      "notes": "Unifies AddCommGroup.DirectLimit hom duality with bidirectional retraction-section towers."
+    },
+    {
+      "id": "canonical.inductive-colimit-bridge",
+      "title": "Generic sequential inductive-colimit readout interface",
+      "file": "lean/InfoGeometry/Canonical/InductiveColimitBridge.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "N-indexed types with cocone readout",
+      "diagram": "SequentialColimitSystem and CompatibleFiniteEquivalenceTower",
+      "decls": [
+        "SequentialColimitSystem",
+        "toLimit_bondSeq",
+        "CompatibleProofFamily",
+        "transported_stage_property_to_same_limit",
+        "finite_equiv_to_colimit"
+      ],
+      "notes": "Stage-to-limit property transport interface over supplied cocone readouts."
+    },
+    {
+      "id": "algebra.osp12-inductive-colimit",
+      "title": "osp(1|2) operator superalgebra DirectLimit tower",
+      "file": "lean/InfoGeometry/Algebra/OSp12InductiveColimit.lean",
+      "role": "quotient_realization",
+      "genuineness": "algebraic_direct_limit",
+      "category": "DirectLimitSuperClosure over OSp12.Op V",
+      "diagram": "N-indexed ring homomorphisms on OSp12.Op V",
+      "decls": [
+        "Limit",
+        "ofStage",
+        "ofStage_apply_bond",
+        "directLimit_Ep_Em"
+      ],
+      "notes": "Direct-limit closure preserving osp(1|2) superbracket relations."
+    },
+    {
+      "id": "canonical.super-virasoro-inductive-colimit",
+      "title": "Split-Clifford N=1 Super-Virasoro finite-window DirectLimit closure",
+      "file": "lean/InfoGeometry/Canonical/SplitCliffordSuperVirasoroInductiveColimit.lean",
+      "role": "quotient_realization",
+      "genuineness": "algebraic_direct_limit",
+      "category": "DirectLimitSuperClosure over Module.End k V",
+      "diagram": "N-indexed endomorphism rings with truncated Super-Virasoro modes",
+      "decls": [
+        "Limit",
+        "ofStage",
+        "ofStage_apply_bond",
+        "directLimit_superBracket_GG_of_boundaryDefect_zero"
+      ],
+      "notes": "Direct-limit transport of truncated LG and GG Super-Virasoro brackets when boundary defects vanish."
+    },
+    {
+      "id": "canonical.categorical-riemann-inductive-colimit",
+      "title": "Categorical Riemann filtered prime-tower inductive colimit bridge",
+      "file": "lean/InfoGeometry/Canonical/CategoricalRiemannInductiveColimitBridge.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "N-indexed filtered prime towers",
+      "diagram": "finite Euler product and Chaitin/Kraft sequences over FilteredPrimeTower",
+      "decls": [
+        "FilteredPrimeTower",
+        "finiteEulerProduct",
+        "colimitEulerSequence",
+        "categorical_colimit_riemann_non_vanishing",
+        "grand_categorical_colimit_riemann_duality"
+      ],
+      "notes": "Filtered prime-tower Euler product and Kraft bound stage-to-sequence bridge."
+    },
+    {
+      "id": "canonical.primon-inductive-colimit-limit",
+      "title": "Primon colimit root and critical-line transfer bridge",
+      "file": "lean/InfoGeometry/Canonical/PrimonInductiveColimitLimitBridge.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "PrimonColimitDatum carrier and strip-zero hypotheses",
+      "diagram": "unit-circle / critical-line primon root conditions",
+      "decls": [
+        "PrimonColimitDatum",
+        "primon_colimit_roots_on_unit_circle",
+        "primon_colimit_root_to_critical_line",
+        "conditional_primon_colimit_strip_zero_transfer"
+      ],
+      "notes": "Conditional transfer of primon colimit roots to the critical line under PrimonColimitDatum hypotheses."
+    },
+    {
+      "id": "canonical.proper-carrier-inductive-colimit",
+      "title": "Proper carrier inductive colimit cone and dual-positivity readback",
+      "file": "lean/InfoGeometry/Canonical/ProperCarrierInductiveColimit.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "supplied ProperCarrierColimitPacket and stage packets",
+      "diagram": "self-dual cone membership vs stage readback",
+      "decls": [
+        "ProperCarrierColimitPacket",
+        "ProperCarrierStagePacket",
+        "properCarrier_inductiveColimit_selfDualCone",
+        "properCarrier_inductiveColimit_mem_iff_exists_stage"
+      ],
+      "notes": "Stage readback and self-dual cone membership over supplied ProperCarrierColimitPacket data."
+    },
+    {
+      "id": "canonical.two-sheeted-yang-mills-inductive-colimit",
+      "title": "Two-sheeted Yang-Mills star-homomorphism operator intertwining",
+      "file": "lean/InfoGeometry/Canonical/TwoSheetedYangMillsInductiveColimit.lean",
+      "role": "transport",
+      "genuineness": "chain_cone_compatibility",
+      "category": "noncommutative StarRingHom transitions on Peirce generators",
+      "diagram": "two-sheeted Peirce-Cartan operator intertwining",
+      "decls": [
+        "opZig",
+        "opZag",
+        "starRingHom_intertwines_two_sheeted_tower",
+        "star_hom_two_sheeted_operator_identities"
+      ],
+      "notes": "Intertwining of noncommutative Peirce/Dirac/Krein/Casimir/dipole generators under StarRingHom transitions."
+    },
+    {
+      "id": "canonical.two-sheeted-yang-mills-inductive-colimit-audit",
+      "title": "Two-sheeted Yang-Mills inductive colimit axiom audit",
+      "file": "lean/InfoGeometry/Canonical/TwoSheetedYangMillsInductiveColimitAudit.lean",
+      "role": "audit",
+      "genuineness": "audit_surface",
+      "category": "axiom audit companion (#print axioms)",
+      "diagram": "companion audit for TwoSheetedYangMillsInductiveColimit",
+      "decls": [],
+      "notes": "Axiom-audit companion file (#print axioms) for TwoSheetedYangMillsInductiveColimit."
+    },
+    {
+      "id": "canonical.uhf-inductive-boundary-topology",
+      "title": "UHF Cantor boundary topology and dense cylinder star-subalgebra",
+      "file": "lean/InfoGeometry/Canonical/UHFInductiveColimitBoundaryTopology.lean",
+      "role": "completion",
+      "genuineness": "topological_colimit_dense_subalgebra",
+      "category": "compact Cantor topology and C(CantorBoundary, C)",
+      "diagram": "Stone-Weierstrass density of finite-cylinder star subalgebra",
+      "decls": [
+        "continuous_boundaryPrefix",
+        "continuous_cylinder",
+        "cantorBoundary_compact",
+        "cylinderContinuousStarSubalgebra_dense",
+        "cylinderColimitToContinuousMapStarAlgHom_denseRange"
+      ],
+      "notes": "Topology, compactness, point separation, and dense range into C(CantorBoundary, C) for UHF cylinder observables."
+    },
+    {
+      "id": "clifford.inductive-colimit-crystal",
+      "title": "Clifford inductive colimit crystal direct-limit realization",
+      "file": "lean/InfoGeometry/Clifford/InductiveColimitCrystal.lean",
+      "role": "quotient_realization",
+      "genuineness": "algebraic_direct_limit",
+      "category": "DirectLimitSuperClosure crystal carrier",
+      "diagram": "stabilizing finite Clifford atom stages in CrystalCarrier",
+      "decls": [
+        "AtomStage",
+        "CrystalCarrier",
+        "bindAtoms",
+        "intoCrystal",
+        "bindAtoms_same_crystal_site",
+        "bindAtoms_normalizedTrace_stable"
+      ],
+      "notes": "Algebraic DirectLimitSuperClosure crystal realization with trace and log-det stability along atom stages."
+    },
+    {
+      "id": "external.auto.braid-inductive-colimit-category",
+      "title": "Braid generator and word colimit in Type category",
+      "file": "lean/InfoGeometry/External/Auto/BraidInductiveColimitCategory.lean",
+      "role": "canonical_owner",
+      "genuineness": "genuine_colimit",
+      "category": "Type (CategoryTheory.Limits.colimit)",
+      "diagram": "N-indexed Fin n generator and List (Fin n) braid word diagrams",
+      "decls": [
+        "braidGeneratorDiagram",
+        "braidGeneratorColimit",
+        "braidWordDiagram",
+        "braidWordColimit",
+        "braid_inductive_colimit_category_synthesis"
+      ],
+      "notes": "Categorical Limits.colimit construction for braid generators and finite braid words with injective boundary embedding."
+    },
+    {
+      "id": "external.auto.braid-inductive-colimit-complement",
+      "title": "Finite-to-infinite braid generator and word inductive complement",
+      "file": "lean/InfoGeometry/External/Auto/BraidInductiveColimitComplement.lean",
+      "role": "quotient_realization",
+      "genuineness": "chain_cone_compatibility",
+      "category": "Type (Fin n and List (Fin n) boundary cocone into N)",
+      "diagram": "compatible stage embeddings finiteSuccEmbed and finiteToInfinite",
+      "decls": [
+        "FiniteBraidGenerators",
+        "InfiniteBraidGenerators",
+        "finiteSuccEmbed",
+        "finiteToInfinite",
+        "braid_inductive_colimit_complement_synthesis"
+      ],
+      "notes": "Concrete N-valued infinite braid generator/word boundary cocone and injective stage embeddings."
+    },
+    {
+      "id": "external.auto.uhf-inductive-colimit",
+      "title": "Legacy auto diagonal UHF cylinder model (reconciled)",
+      "file": "lean/InfoGeometry/External/Auto/UHFInductiveColimit.lean",
+      "role": "legacy_duplicate",
+      "genuineness": "chain_cone_compatibility",
+      "category": "CantorBoundary -> C diagonal cylinder functions",
+      "diagram": "DiagAlg n -> DiagAlg (n+1) duplicate retained for Topology imports",
+      "decls": [
+        "BitWord",
+        "DiagAlg",
+        "CantorBoundary",
+        "diagEmbedSucc",
+        "cylinder",
+        "CylinderColimit",
+        "uhf_inductive_colimit_synthesis"
+      ],
+      "notes": "Legacy auto-generated duplicate of UHFInductiveColimitBoundary retained for Topology consumers; formally reconciled in JaynesianColimitPosetAndUHFReconciliation.lean."
+    },
+    {
+      "id": "canonical.jaynesian-colimit-poset-and-uhf-reconciliation",
+      "title": "Promoted Jaynesian direct-limit quotient, conceptual poset DAGs, and external UHF reconciliation",
+      "file": "lean/InfoGeometry/Canonical/JaynesianColimitPosetAndUHFReconciliation.lean",
+      "role": "canonical_owner",
+      "genuineness": "algebraic_direct_limit",
+      "category": "DirectLimit, Quotient(ColimitRel), ConcreteProjectiveLimit, Curated Poset DAGs",
+      "diagram": "JaynesianColimitCarrier ≃ _root_.DirectLimit, External UHF = Boundary, acyclic J1-J7 and E1-E8 DAGs",
+      "decls": [
+        "external_cylinderColimit_eq_boundary",
+        "uhfColimitToBoundaryFun_range_eq_external_cylinderColimit",
+        "DirectedStarRingSystem",
+        "JaynesianColimitCarrier",
+        "jaynesianCarrierEquivMathlibDirectLimit",
+        "jaynesianColimitToProjectiveLimitEquiv",
+        "JaynesianColimitStage",
+        "ColimitPhylogeneticEpoch"
+      ],
+      "notes": "Promotes JaynesianColimitCarrier, curated acyclic poset DAGs, and exact reconciliation between External/Auto/UHFInductiveColimit and UHFInductiveColimitBoundary."
     }
   ],
   "comparisons": [
@@ -587,25 +937,18 @@
     },
     {
       "id": "cmp.sequential-filtered-reexport",
-      "kind": "interface_overlap",
-      "status": "structural_overlap",
-      "between": ["spectral.sequential-module", "categorical.filtered-direct-limit-owner"],
-      "decls": [],
-      "notes": "Both expose Mathlib `colimit` on ModuleCat diagrams; for N-indexed diagrams the carriers are the same construction. Canonicalization action is a thin re-export/unification, not a new carrier or a new universal property."
-    },
-    {
-      "id": "cmp.kms-colimit-descent",
-      "kind": "state_descent",
+      "kind": "canonical_equiv",
       "status": "proved_in_source",
       "between": [
-        "ncg.categorical-inductive-colimit-kms",
-        "ncg.categorical-colimit-kms-state-lift-capstone"
+        "spectral.sequential-module",
+        "categorical.filtered-direct-limit-owner",
+        "canonical.colimit-registry-gap-closures"
       ],
       "decls": [
-        "ncg.categorical-inductive-colimit-kms::kms_colimit_descent",
-        "ncg.categorical-colimit-kms-state-lift-capstone::colimit_kms_boundary_descent"
+        "canonical.colimit-registry-gap-closures::sequentialCarrier_eq_directLimitModule",
+        "canonical.colimit-registry-gap-closures::sequentialCarrierIsoDirectLimitModule"
       ],
-      "notes": "KMS/modular-flow descent on the colimit boundary; checked over the bridge owner definitions."
+      "notes": "SequentialModule.Carrier and FilteredDirectLimitOwner.DirectLimitModule coincide definitionally on N-indexed ModuleCat.{0} R diagrams and carry an explicit Iso.refl."
     },
     {
       "id": "cmp.uhf-diagonal-cylinder",
@@ -614,6 +957,124 @@
       "between": ["canonical.uhf-inductive-boundary"],
       "decls": ["canonical.uhf-inductive-boundary::diagonal_uhf_colimit_synthesis"],
       "notes": "Finite diagonal observables pass to compatible cylinder families on the Cantor boundary. This is a function-space readout, not an algebra completion or a matrix-tower equivalence."
+    },
+    {
+      "id": "cmp.dual-projective-limit",
+      "kind": "canonical_equiv",
+      "status": "proved_in_source",
+      "between": ["canonical.filtered-direct-inverse-dual-limit-bridge"],
+      "decls": [
+        "canonical.filtered-direct-inverse-dual-limit-bridge::projectiveLimitEquivDualInverseFamily",
+        "canonical.filtered-direct-inverse-dual-limit-bridge::colimitHomEquivDualProjectiveLimit"
+      ],
+      "notes": "Universal algebraic duality Hom(colimit A_i, R) ≃ limit Hom(A_i, R) in ModuleCat R."
+    },
+    {
+      "id": "cmp.cl11-ring-star-equiv",
+      "kind": "star_alg_equiv",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.cl11-filtered-inductive-inverse-bridge",
+        "clifford.cl11-tensor-tower-limit",
+        "canonical.colimit-registry-gap-closures"
+      ],
+      "decls": [
+        "canonical.colimit-registry-gap-closures::cl11NativeModuleColimitIsoLimit",
+        "canonical.colimit-registry-gap-closures::cl11RingColimitRingEquivLimit",
+        "canonical.colimit-registry-gap-closures::cl11RingColimitStarRingEquivLimit"
+      ],
+      "notes": "Upgrades the Cl(1,1) ModuleCat limitReadout to a ModuleCat Iso and proves StarRingEquiv coherence between the RingCat colimit and Cl11TensorTowerLimit.Limit."
+    },
+    {
+      "id": "cmp.tensor-expectation-universal",
+      "kind": "universal_property",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.tensor-colimit-expectation",
+        "canonical.colimit-registry-gap-closures"
+      ],
+      "decls": [
+        "canonical.colimit-registry-gap-closures::directLimitTensorInductiveLimit",
+        "canonical.colimit-registry-gap-closures::descendToSuppliedLimit_unique",
+        "canonical.colimit-registry-gap-closures::universalLimitFunctional_unique"
+      ],
+      "notes": "Supplies a genuine DirectLimit witness for TensorInductiveLimit with unique AlgHom descent and unique functional extension."
+    },
+    {
+      "id": "cmp.gns-completed-unitary-equiv",
+      "kind": "unitary_equiv",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.filtered-gns-hilbert-colimit",
+        "canonical.gns-colimit-representation"
+      ],
+      "decls": [
+        "canonical.gns-colimit-representation::gnsHilbertColimitEquivCoconeGNS",
+        "canonical.gns-colimit-representation::gnsHilbertColimitEquivCoconeGNS_unique"
+      ],
+      "notes": "Unitary LinearIsometryEquiv between GNSHilbertColimit and any cocone GNS space with dense cocone image."
+    },
+    {
+      "id": "cmp.uhf-ring-cylinder-equiv",
+      "kind": "canonical_equiv",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.uhf-categorical-colimit",
+        "canonical.uhf-inductive-boundary",
+        "canonical.colimit-registry-gap-closures"
+      ],
+      "decls": [
+        "canonical.colimit-registry-gap-closures::uhfColimitToBoundaryFun_injective",
+        "canonical.colimit-registry-gap-closures::uhfColimitToBoundaryFun_range",
+        "canonical.colimit-registry-gap-closures::uhfColimitRingEquivCylinderSubring"
+      ],
+      "notes": "Ring equivalence between Ring.DirectLimit of DiagAlg and the cylinder subring inside CantorBoundary -> C."
+    },
+    {
+      "id": "cmp.clifford-direct-vs-cl11",
+      "kind": "linear_equiv_and_soldering",
+      "status": "proved_in_source",
+      "between": [
+        "spectral.native-module-colimit",
+        "canonical.split-clifford-matrix-limit-soldering",
+        "canonical.colimit-registry-gap-closures"
+      ],
+      "decls": [
+        "canonical.colimit-registry-gap-closures::splitCliffordModuleCoconeEquivInfinity",
+        "canonical.colimit-registry-gap-closures::splitClifford_vs_cl11_soldering_classification",
+        "canonical.split-clifford-matrix-limit-soldering::canonicalCliffordUHFColimitEquiv"
+      ],
+      "notes": "Identifies SplitCliffordModuleCocone.pt linearly with SplitCliffordInfinity while separating gradedTensorSuccessor obstruction from bit-word soldering."
+    },
+    {
+      "id": "cmp.external-uhf-reconciliation",
+      "kind": "canonical_equiv",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation",
+        "external.auto.uhf-inductive-colimit",
+        "canonical.uhf-inductive-boundary",
+        "canonical.colimit-registry-gap-closures"
+      ],
+      "decls": [
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation::external_cylinderColimit_eq_boundary",
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation::uhfColimitToBoundaryFun_range_eq_external_cylinderColimit"
+      ],
+      "notes": "Definitional/extensional reconciliation of External/Auto/UHFInductiveColimit with UHFInductiveColimitBoundary and the Ring.DirectLimit range theorem."
+    },
+    {
+      "id": "cmp.jaynesian-quotient-direct-limit",
+      "kind": "canonical_equiv",
+      "status": "proved_in_source",
+      "between": [
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation",
+        "categorical.four-dim-colimit-continuum-synthesis"
+      ],
+      "decls": [
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation::jaynesianCarrierEquivMathlibDirectLimit",
+        "canonical.jaynesian-colimit-poset-and-uhf-reconciliation::jaynesianColimitToProjectiveLimitEquiv"
+      ],
+      "notes": "Identifies the eventual-equality quotient JaynesianColimitCarrier with Mathlib _root_.DirectLimit and dualizes functions on it into ConcreteProjectiveLimit."
     }
   ],
   "gaps": [
@@ -628,61 +1089,71 @@
     },
     {
       "id": "gap.sequential-filtered-reexport",
-      "status": "open_candidate",
-      "description": "SequentialModule and FilteredDirectLimitOwner both wrap the same Mathlib colimit for ModuleCat diagrams. Make one the canonical surface and expose the other as a compatibility alias with a named declaration; avoid two competing public interfaces without a comparison.",
-      "entries": ["spectral.sequential-module", "categorical.filtered-direct-limit-owner"],
-      "probe": ["carrierIso", "carrierEquiv", "directLimit.*Iso"],
-      "suggested_next": "Add a re-export theorem/abbrev (e.g. SequentialModule.Carrier = FilteredDirectLimitOwner.DirectLimitModule for N-indexed diagrams) with a source-level identity proof, or mark one interface as the compatibility alias in its header."
+      "status": "resolved_in_source",
+      "description": "Resolved by ColimitRegistryGapClosures: SequentialModule.Carrier and FilteredDirectLimitOwner.DirectLimitModule coincide definitionally on N-indexed diagrams with Iso.refl `sequentialCarrierIsoDirectLimitModule`.",
+      "entries": ["spectral.sequential-module", "categorical.filtered-direct-limit-owner", "canonical.colimit-registry-gap-closures"],
+      "probe": ["^sequentialCarrierIsoDirectLimitModule$", "^sequentialCarrier_eq_directLimitModule$", "carrierIso", "carrierEquiv"],
+      "resolution_decls": ["sequentialCarrierIsoDirectLimitModule", "sequentialCarrier_eq_directLimitModule"],
+      "suggested_next": "Resolved in source; keep synchronized in colimit_ledger."
     },
     {
       "id": "gap.cl11-ring-star-coherence",
-      "status": "open_candidate",
-      "description": "The Cl(1,1) lane has a native ModuleCat colimit (Cl11FilteredInductiveInverseColimitBridge.nativeModuleColimit) and a DirectLimit carrier with transported multiplication/star (Cl11TensorTowerLimit.Limit). limitReadout is only a module map; no source-level theorem in the registered owners states that it preserves multiplication, star, or grading, and no inverse/iso is registered.",
+      "status": "resolved_in_source",
+      "description": "Resolved by ColimitRegistryGapClosures: `cl11NativeModuleColimitIsoLimit` upgrades `limitReadout` to a ModuleCat Iso and `cl11RingColimitStarRingEquivLimit` identifies the RingCat colimit with `Cl11TensorTowerLimit.Limit` as a StarRingEquiv.",
       "entries": [
         "canonical.cl11-filtered-inductive-inverse-bridge",
         "clifford.cl11-tensor-tower-limit",
-        "canonical.cl11-tensor-inductive-limit"
+        "canonical.cl11-tensor-inductive-limit",
+        "canonical.colimit-registry-gap-closures"
       ],
-      "probe": ["[Cc]l11.*(Iso|Equiv)", "tensorTower.*(Iso|Equiv)"],
-      "suggested_next": "State the comparison goal as a star-algebra homomorphism (or equivalence, if an inverse exists) from the ModuleCat colimit carrier to Limit, with a stage law; prove multiplication and star compatibility from ofStage_apply_bond and the transported instances."
+      "probe": ["^cl11RingColimitStarRingEquivLimit$", "^cl11NativeModuleColimitEquivLimit$", "[Cc]l11.*(Iso|Equiv)"],
+      "resolution_decls": ["cl11RingColimitStarRingEquivLimit", "cl11NativeModuleColimitEquivLimit"],
+      "suggested_next": "Resolved in source; keep synchronized in colimit_ledger."
     },
     {
       "id": "gap.tensor-expectation-universal-promotion",
-      "status": "open_candidate",
-      "description": "TensorColimitExpectation.TensorInductiveLimit is explicitly supplied carrier data without a universal property. Any downstream use that treats it as the universal tensor colimit is a categorical conflation until an owner proves the universal property (or a comparison to a genuine colimit).",
-      "entries": ["canonical.tensor-colimit-expectation"],
-      "probe": ["TensorInductiveLimit.*(IsColimit|hom_ext|desc|unique)"],
-      "suggested_next": "Either prove the universal property for a concrete tensor tower instance, or add an explicit compatibility theorem mapping the supplied carrier to the genuine colimit owner (TowerColimit/FilteredDirectLimitOwner)."
+      "status": "resolved_in_source",
+      "description": "Resolved by ColimitRegistryGapClosures: `directLimitTensorInductiveLimit` constructs a genuine DirectLimit model with `descendToSuppliedLimit_unique` (AlgHom universal property) and `universalLimitFunctional_unique`.",
+      "entries": ["canonical.tensor-colimit-expectation", "canonical.colimit-registry-gap-closures"],
+      "probe": ["^directLimitTensorInductiveLimit$", "^descendToSuppliedLimit_unique$", "^universalLimitFunctional_unique$"],
+      "resolution_decls": ["directLimitTensorInductiveLimit", "descendToSuppliedLimit_unique", "universalLimitFunctional_unique"],
+      "suggested_next": "Resolved in source; supplied TensorInductiveLimit instances continue to require explicit descent hypotheses unless instantiated with `directLimitTensorInductiveLimit`."
     },
     {
       "id": "gap.gns-completed-identification",
-      "status": "open_candidate",
-      "description": "FilteredGNSHilbertColimit is a completed Hilbert colimit with dense stage images. Identification with any other completed GNS representation requires a compatible isometry and a dense-image (or surjectivity) proof; no such comparison is registered.",
-      "entries": ["canonical.filtered-gns-hilbert-colimit", "canonical.filtered-iso-hilbert-completion"],
-      "probe": ["GNSHilbertColimit.*(Iso|Equiv)", "FilteredGNSCofinalTail.*(Iso|Equiv)"],
-      "suggested_next": "If a second completed representation exists for the same state family, state the isometry and prove dense range from the existing dense_iUnion_range lemma and stage naturality."
+      "status": "resolved_in_source",
+      "description": "Resolved by GNSColimitRepresentation: `gnsHilbertColimitEquivCoconeGNS` gives a LinearIsometryEquiv with uniqueness `gnsHilbertColimitEquivCoconeGNS_unique` under `DenseCoconeGNSData`.",
+      "entries": ["canonical.filtered-gns-hilbert-colimit", "canonical.filtered-iso-hilbert-completion", "canonical.gns-colimit-representation"],
+      "probe": ["^gnsHilbertColimitEquivCoconeGNS$", "^gnsHilbertColimitEquivCoconeGNS_unique$"],
+      "resolution_decls": ["gnsHilbertColimitEquivCoconeGNS", "gnsHilbertColimitEquivCoconeGNS_unique"],
+      "suggested_next": "Resolved in source; keep synchronized in colimit_ledger."
     },
     {
       "id": "gap.uhf-ring-vs-cylinder",
-      "status": "open_candidate",
-      "description": "UHFCategoricalColimit uses Ring.DirectLimit of DiagAlg, while UHFInductiveColimitBoundary realizes the diagonal observables as cylinder functions on CantorBoundary. The registered owners contain a transport (diagonal_uhf_colimit_synthesis) but no registered algebra isomorphism between these two carrier presentations; any identification needs a named comparison theorem preserving multiplication.",
+      "status": "resolved_in_source",
+      "description": "Resolved by ColimitRegistryGapClosures: `uhfColimitToBoundaryFun` is injective with range `CylinderColimit`, giving `uhfColimitRingEquivCylinderSubring : UHFColimitRing _ ≃+* cylinderColimitSubring`.",
       "entries": [
         "canonical.uhf-categorical-colimit",
-        "canonical.uhf-inductive-boundary"
+        "canonical.uhf-inductive-boundary",
+        "canonical.colimit-registry-gap-closures"
       ],
-      "probe": ["UHFColimitRing.*(Iso|Equiv|Cylinder)", "CylinderColimit.*(Ring|Iso|Equiv)"],
-      "suggested_next": "Search consumers first; if needed, construct the evaluation map from Ring.DirectLimit to cylinder functions and prove it is a ring homomorphism with the expected stage law, or record the one-way morphism explicitly."
+      "probe": ["^uhfColimitRingEquivCylinderSubring$", "^uhfColimitToBoundaryFun_range$"],
+      "resolution_decls": ["uhfColimitRingEquivCylinderSubring", "uhfColimitToBoundaryFun_range"],
+      "suggested_next": "Resolved in source; keep synchronized in colimit_ledger."
     },
     {
       "id": "gap.clifford-direct-vs-cl11",
-      "status": "open_candidate",
-      "description": "Spectral.Colimit.NativeModuleColimit provides the Mathlib directLimitCocone/IsColimit owner for the split Clifford tower, while Cl11 owners use a DirectLimit carrier. The relationship between these two presentations for the overlapping tower is not registered as a comparison theorem.",
+      "status": "resolved_in_source",
+      "description": "Resolved by ColimitRegistryGapClosures + SplitCliffordMatrixLimitSoldering: `splitCliffordModuleCoconeEquivInfinity` linearly identifies the two split-Clifford module colimits while `splitClifford_vs_cl11_soldering_classification` pairs the graded-tensor obstruction with `canonicalCliffordUHFColimitEquiv`.",
       "entries": [
         "spectral.native-module-colimit",
-        "clifford.cl11-tensor-tower-limit"
+        "clifford.cl11-tensor-tower-limit",
+        "canonical.split-clifford-matrix-limit-soldering",
+        "canonical.colimit-registry-gap-closures"
       ],
-      "probe": ["splitClifford.*(Iso|Equiv)", "Cl11.*splitClifford.*(Iso|Equiv)"],
-      "suggested_next": "Check whether these towers are the same diagram; if yes, state the comparison through the two universal properties rather than unfolding carriers."
+      "probe": ["^splitCliffordModuleCoconeEquivInfinity$", "^splitClifford_vs_cl11_soldering_classification$"],
+      "resolution_decls": ["splitCliffordModuleCoconeEquivInfinity", "splitClifford_vs_cl11_soldering_classification"],
+      "suggested_next": "Resolved in source; keep synchronized in colimit_ledger."
     }
   ],
   "guardrails": [

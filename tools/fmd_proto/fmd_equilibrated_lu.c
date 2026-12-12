@@ -399,7 +399,166 @@ static void solve_equilibrated_ir(const cmat64_t *S, int n_refine, cmat64_t *X_o
     }
 }
 
-int main(void) {
+/* ------------------------------------------------------------------------
+ * Rapidity-boosted overlap conditioning test (run with --rapidity).
+ *
+ * Model (vector representation, matching
+ * lean/InfoGeometry/Canonical/RelativisticOverlapSectorScaling.lean):
+ *   rest-frame vectors chi_i in light-cone components (c1, c0a, c0b, c2),
+ *   boost Lambda(zeta) = e^{zeta} P1 + P0 + e^{-zeta} P2, so
+ *   G(zeta)_ij = e^{zeta_i+zeta_j} c1_i c1_j + (c0a_i c0a_j + c0b_i c0b_j)
+ *                + e^{-(zeta_i+zeta_j)} c2_i c2_j,
+ *   S(zeta) = K o G(zeta)  (Hadamard product with a Hermitian positive-definite
+ *   Gaussian orbital kernel K_ij = exp(-(r_i-r_j)^2 / (4 s^2)) e^{i(phi_j-phi_i)}).
+ * Collision kinematics: zeta_i = +Z for i < N/2, -Z otherwise, Z in [0, 6].
+ *   "mixed": all three sectors populated (the general case);
+ *   "pure" : only the outgoing sector c1 populated, where S(zeta) = D S(0) D exactly.
+ * The Lean module proves that the mixed case is in general NOT a two-sided
+ * diagonal rescaling of S(0); this test measures how much equilibration recovers.
+ * ------------------------------------------------------------------------ */
+
+static double mat_norm1(const cmat64_t *A, const double *rs, const double *cs) {
+    double best = 0.0;
+    for (int j = 0; j < N_FMD; ++j) {
+        double col = 0.0;
+        for (int i = 0; i < N_FMD; ++i) {
+            double w = (rs ? rs[i] : 1.0) * (cs ? cs[j] : 1.0);
+            col += w * hypot(A->re[i][j], A->im[i][j]);
+        }
+        if (col > best) best = col;
+    }
+    return best;
+}
+
+static void build_rapidity_overlap(cmat64_t *S, double Z, int pure, uint64_t seed) {
+    double c1[N_FMD], c0a[N_FMD], c0b[N_FMD], c2[N_FMD], r[N_FMD], phi[N_FMD], zeta[N_FMD];
+    uint64_t st = seed;
+    for (int i = 0; i < N_FMD; ++i) {
+        double u[6];
+        for (int k = 0; k < 6; ++k) {
+            st = st * 6364136223846793005ULL + 1442695040888963407ULL;
+            u[k] = (double)(st >> 11) / (double)(1ULL << 53);
+        }
+        c1[i] = 0.5 + u[0];
+        c0a[i] = pure ? 0.0 : (u[1] - 0.5);
+        c0b[i] = pure ? 0.0 : (u[2] - 0.5);
+        c2[i] = pure ? 0.0 : (0.5 + u[3]);
+        r[i] = 1.7 * (double)i + 0.3 * u[4];
+        phi[i] = 6.283185307179586 * u[5];
+        zeta[i] = (i < N_FMD / 2) ? Z : -Z;
+    }
+    const double s2 = 4.0 * 1.4 * 1.4;
+    for (int i = 0; i < N_FMD; ++i) {
+        for (int j = 0; j < N_FMD; ++j) {
+            double d = r[i] - r[j];
+            double kmod = exp(-d * d / s2);
+            double g = exp(zeta[i] + zeta[j]) * c1[i] * c1[j] + c0a[i] * c0a[j] + c0b[i] * c0b[j]
+                       + exp(-(zeta[i] + zeta[j])) * c2[i] * c2[j];
+            S->re[i][j] = kmod * g * cos(phi[j] - phi[i]);
+            S->im[i][j] = kmod * g * sin(phi[j] - phi[i]);
+        }
+    }
+}
+
+typedef struct {
+    double kappa_raw, kappa_eq, res_fp64, res_naive32, res_eq_ir2, logdet_diff, berr_eq_ir2;
+} rapidity_row_t;
+
+static rapidity_row_t rapidity_case(double Z, int pure) {
+    rapidity_row_t row;
+    static cmat64_t S, LU64, Sinv, I64, Xn, Xe;
+    build_rapidity_overlap(&S, Z, pure, 20261205ULL);
+    memset(&I64, 0, sizeof(I64));
+    for (int i = 0; i < N_FMD; ++i) I64.re[i][i] = 1.0;
+    LU64 = S;
+    int piv[N_FMD];
+    double ld = 0.0;
+    if (lu64_factor(&LU64, piv, &ld, NULL, NULL) != 0) {
+        fprintf(stderr, "singular rapidity overlap at Z=%g\n", Z);
+        exit(2);
+    }
+    lu64_solve_mat(&LU64, piv, &I64, &Sinv);
+    double fdummy;
+    residual_norms(&S, &Sinv, &fdummy, &row.res_fp64);
+
+    double u[N_FMD], v[N_FMD], iu[N_FMD], iv[N_FMD];
+    compute_equilibration(&S, u, v);
+    for (int i = 0; i < N_FMD; ++i) { iu[i] = 1.0 / u[i]; iv[i] = 1.0 / v[i]; }
+    double normS = mat_norm1(&S, NULL, NULL);
+    row.kappa_raw = normS * mat_norm1(&Sinv, NULL, NULL);
+    /* (D_L S D_R)^{-1} = D_R^{-1} S^{-1} D_L^{-1} */
+    row.kappa_eq = mat_norm1(&S, u, v) * mat_norm1(&Sinv, iv, iu);
+
+    static cmat32_t S32;
+    for (int i = 0; i < N_FMD; ++i)
+        for (int j = 0; j < N_FMD; ++j) {
+            S32.re[i][j] = (float)S.re[i][j];
+            S32.im[i][j] = (float)S.im[i][j];
+        }
+    int piv32[N_FMD];
+    if (lu32_factor(&S32, piv32, NULL, NULL, NULL) != 0) {
+        row.res_naive32 = INFINITY;
+    } else {
+        lu32_solve_rhs64(&S32, piv32, &I64, &Xn);
+        residual_norms(&S, &Xn, &fdummy, &row.res_naive32);
+    }
+    double logdet_est = 0.0;
+    solve_equilibrated_ir(&S, 2, &Xe, &logdet_est);
+    double frob_eq = 0.0;
+    residual_norms(&S, &Xe, &frob_eq, &row.res_eq_ir2);
+    row.logdet_diff = fabs(ld - logdet_est);
+    double normXe = mat_norm1(&Xe, NULL, NULL);
+    row.berr_eq_ir2 = frob_eq / (normS * normXe);
+    return row;
+}
+
+static int run_rapidity_test(void) {
+    printf("Rapidity-boosted overlap conditioning (A=%d, zeta_i = +/-Z, vector-rep weights e^{+/-zeta})\n", N_FMD);
+    printf("%-6s %3s %11s %11s %11s %11s %11s %11s %11s\n",
+           "model", "Z", "kappa1(S)", "kappa1(DSD)", "res FP64", "res FP32", "res eq+2IR", "berr eq2IR", "|d logdet|");
+    int fail = 0;
+    double pure_eq0 = 0.0, pure_eq_max = 0.0, pure_raw_max = 0.0;
+    double max_eq_fp64_ratio = 0.0, max_logdet_diff = 0.0, max_berr = 0.0;
+    for (int pure = 1; pure >= 0; --pure) {
+        for (int z = 0; z <= 6; ++z) {
+            rapidity_row_t r = rapidity_case((double)z, pure);
+            printf("%-6s %3d %11.3e %11.3e %11.3e %11.3e %11.3e %11.3e %11.3e\n",
+                   pure ? "pure" : "mixed", z, r.kappa_raw, r.kappa_eq, r.res_fp64,
+                   r.res_naive32, r.res_eq_ir2, r.berr_eq_ir2, r.logdet_diff);
+            if (!(isfinite(r.kappa_raw) && isfinite(r.kappa_eq) &&
+                  isfinite(r.res_eq_ir2) && isfinite(r.logdet_diff) && isfinite(r.berr_eq_ir2))) {
+                fail = 1;
+            }
+            double ratio = r.res_eq_ir2 / (r.res_fp64 > 1e-16 ? r.res_fp64 : 1e-16);
+            if (ratio > max_eq_fp64_ratio) max_eq_fp64_ratio = ratio;
+            if (r.logdet_diff > max_logdet_diff) max_logdet_diff = r.logdet_diff;
+            if (r.berr_eq_ir2 > max_berr) max_berr = r.berr_eq_ir2;
+            if (r.res_eq_ir2 > 10.0 * r.res_fp64 + 1e-13) fail = 1;
+            if (r.logdet_diff > 1e-3) fail = 1;
+            if (pure) {
+                if (z == 0) pure_eq0 = r.kappa_eq;
+                if (r.kappa_eq > pure_eq_max) pure_eq_max = r.kappa_eq;
+                if (r.kappa_raw > pure_raw_max) pure_raw_max = r.kappa_raw;
+            }
+        }
+    }
+    /* Note: 6 Ruiz passes give ~8x drift in pure kappa1(DSD) at Z=6 (vs >1e10x reduction from raw),
+     * and unscaled max|I - S X| scales with ||S||*||X|| so eq+2IR tracks the FP64 LU floor (~5e-10). */
+    if (pure_eq_max > 20.0 * pure_eq0) fail = 1;
+    printf("pure-sector kappa1(DSD): Z=0 %.3e, max %.3e (ratio %.2f vs raw max %.3e)\n",
+           pure_eq0, pure_eq_max, pure_eq_max / pure_eq0, pure_raw_max);
+    printf("max (eq+2IR / FP64) residual ratio: %.2f, max scaled berr: %.3e, max |d log|det||: %.3e\n",
+           max_eq_fp64_ratio, max_berr, max_logdet_diff);
+    if (fail) {
+        fprintf(stderr, "FAIL: rapidity conditioning/accuracy/logdet check failed\n");
+        return 1;
+    }
+    printf("PASS: RAPIDITY_TEST_DONE\n");
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc > 1 && strcmp(argv[1], "--rapidity") == 0) return run_rapidity_test();
     printf("FMD A=%d Complex Overlap Benchmark (NEON=%d)\n", N_FMD, USE_NEON);
     cmat64_t S, I64, X64, X_naive32, X_ir0, X_ir1, X_ir2;
     build_test_overlap(&S, 20261202ULL);

@@ -28,8 +28,8 @@ typedef cublasStatus_t (*cublasZgemmStridedBatched_fn)(
 
 struct Config {
     bool enabled = true;
-    int num_moduli = 16;
-    int min_dim = 256;
+    int num_moduli = 0; /* 0 = auto (S=15 for max_dim <= 1024, S=16 for max_dim > 1024) */
+    int min_dim = 250;  /* N_crit harmonic-mean threshold */
     int thresh_m = 1;
     int thresh_n = 1;
     int thresh_k = 1;
@@ -53,6 +53,22 @@ int parse_env_int(const char *name, int fallback) {
     return atoi(v);
 }
 
+int parse_num_moduli_env() {
+    const char *v = getenv("OZAKI2_NUM_MODULI");
+    if (!v || !*v || strcmp(v, "auto") == 0) return 0;
+    int nm = atoi(v);
+    if (nm <= 0) return 0;
+    return (nm <= 15) ? 15 : 16;
+}
+
+int select_moduli(int m, int n, int k) {
+    if (g_cfg.num_moduli == 15 || g_cfg.num_moduli == 16) {
+        return g_cfg.num_moduli;
+    }
+    int max_dim = (m > n) ? ((m > k) ? m : k) : ((n > k) ? n : k);
+    return (max_dim <= 1024) ? 15 : 16;
+}
+
 void init_interceptor() {
     if (g_cfg.loaded) return;
     pthread_mutex_lock(&g_init_mu);
@@ -61,9 +77,8 @@ void init_interceptor() {
         if (mode && (strcmp(mode, "dgemm") == 0 || strcmp(mode, "passthrough") == 0)) {
             g_cfg.enabled = false;
         }
-        int nm = parse_env_int("OZAKI2_NUM_MODULI", 16);
-        g_cfg.num_moduli = (nm <= 15) ? 15 : 16;
-        g_cfg.min_dim = parse_env_int("OZAKI2_MIN_DIM", 256);
+        g_cfg.num_moduli = parse_num_moduli_env();
+        g_cfg.min_dim = parse_env_int("OZAKI2_MIN_DIM", 250);
         g_cfg.thresh_m = parse_env_int("OZAKI2_THRESHOLD_M", 1);
         g_cfg.thresh_n = parse_env_int("OZAKI2_THRESHOLD_N", 1);
         g_cfg.thresh_k = parse_env_int("OZAKI2_THRESHOLD_K", 1);
@@ -76,7 +91,7 @@ void init_interceptor() {
         g_real_gemm_ex = (ozaki2::cublasGemmStridedBatchedExFn)dlsym(RTLD_NEXT, "cublasGemmStridedBatchedEx");
         if (g_cfg.verbose) {
             fprintf(stderr,
-                    "[ozaki2_preload] initialized: enabled=%d S=%d min_dim=%d thresh=(%d,%d,%d)\n",
+                    "[ozaki2_preload] initialized: enabled=%d S=%d (0=auto) min_dim=%d thresh=(%d,%d,%d)\n",
                     (int)g_cfg.enabled, g_cfg.num_moduli, g_cfg.min_dim,
                     g_cfg.thresh_m, g_cfg.thresh_n, g_cfg.thresh_k);
         }
@@ -88,11 +103,12 @@ void init_interceptor() {
 bool should_intercept(cublasHandle_t handle, int m, int n, int k) {
     init_interceptor();
     if (g_in_ozaki2 || !g_cfg.enabled || !g_real_gemm_ex) return false;
-    int max_dim = (m > n) ? ((m > k) ? m : k) : ((n > k) ? n : k);
-    if (max_dim < g_cfg.min_dim) return false;
     if (m < g_cfg.thresh_m || n < g_cfg.thresh_n || k < g_cfg.thresh_k) return false;
     /* Guard INT32 accumulation K * 128^2 < 2^31 -> K <= 65536 */
     if (k > 65536) return false;
+    double denom = (double)m * (double)n + (double)n * (double)k + (double)k * (double)m;
+    if (denom <= 0.0) return false;
+    if (3.0 * (double)m * (double)n * (double)k < (double)g_cfg.min_dim * denom) return false;
     cublasPointerMode_t pmode = CUBLAS_POINTER_MODE_HOST;
     if (cublasGetPointerMode(handle, &pmode) != CUBLAS_STATUS_SUCCESS) return false;
     return pmode == CUBLAS_POINTER_MODE_HOST;
@@ -121,13 +137,14 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasDgemm_v2(
         return g_real_dgemm(handle, transa, transb, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc);
     }
     if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+    int S = select_moduli(m, n, k);
     if (g_cfg.verbose) {
         fprintf(stderr, "[ozaki2_preload] cublasDgemm_v2 (%dx%dx%d, S=%d)\n",
-                m, n, k, g_cfg.num_moduli);
+                m, n, k, S);
     }
     ReentrancyGuard guard;
     return ozaki2::run_dgemm_strided_batched(
-        handle, g_real_gemm_ex, g_cfg.num_moduli,
+        handle, g_real_gemm_ex, S,
         transa, transb, m, n, k,
         *alpha, A, lda, 0, B, ldb, 0, *beta, C, ldc, 0, 1);
 }
@@ -150,13 +167,14 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasDgemmStri
             alpha, A, lda, strideA, B, ldb, strideB, beta, C, ldc, strideC, batchCount);
     }
     if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+    int S = select_moduli(m, n, k);
     if (g_cfg.verbose) {
         fprintf(stderr, "[ozaki2_preload] cublasDgemmStridedBatched (%dx%dx%d x %d, S=%d)\n",
-                m, n, k, batchCount, g_cfg.num_moduli);
+                m, n, k, batchCount, S);
     }
     ReentrancyGuard guard;
     return ozaki2::run_dgemm_strided_batched(
-        handle, g_real_gemm_ex, g_cfg.num_moduli,
+        handle, g_real_gemm_ex, S,
         transa, transb, m, n, k,
         *alpha, A, lda, strideA, B, ldb, strideB, *beta, C, ldc, strideC, batchCount);
 }
@@ -176,13 +194,14 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasZgemm_v2(
         return g_real_zgemm(handle, transa, transb, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc);
     }
     if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+    int S = select_moduli(m, n, k);
     if (g_cfg.verbose) {
         fprintf(stderr, "[ozaki2_preload] cublasZgemm_v2 (%dx%dx%d, S=%d)\n",
-                m, n, k, g_cfg.num_moduli);
+                m, n, k, S);
     }
     ReentrancyGuard guard;
     return ozaki2::run_zgemm_strided_batched(
-        handle, g_real_gemm_ex, g_cfg.num_moduli,
+        handle, g_real_gemm_ex, S,
         transa, transb, m, n, k,
         *alpha, A, lda, 0, B, ldb, 0, *beta, C, ldc, 0, 1);
 }
@@ -203,14 +222,15 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasGemmEx(
     bool is_c64 = (Atype == CUDA_C_64F && Btype == CUDA_C_64F && Ctype == CUDA_C_64F);
     if ((is_f64 || is_c64) && should_intercept(handle, m, n, k)) {
         if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+        int S = select_moduli(m, n, k);
         if (g_cfg.verbose) {
             fprintf(stderr, "[ozaki2_preload] cublasGemmEx (%s %dx%dx%d, S=%d)\n",
-                    is_f64 ? "D" : "Z", m, n, k, g_cfg.num_moduli);
+                    is_f64 ? "D" : "Z", m, n, k, S);
         }
         ReentrancyGuard guard;
         if (is_f64) {
             return ozaki2::run_dgemm_strided_batched(
-                handle, g_real_gemm_ex, g_cfg.num_moduli,
+                handle, g_real_gemm_ex, S,
                 transa, transb, m, n, k,
                 *reinterpret_cast<const double *>(alpha),
                 reinterpret_cast<const double *>(A), lda, 0,
@@ -219,7 +239,7 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasGemmEx(
                 reinterpret_cast<double *>(C), ldc, 0, 1);
         }
         return ozaki2::run_zgemm_strided_batched(
-            handle, g_real_gemm_ex, g_cfg.num_moduli,
+            handle, g_real_gemm_ex, S,
             transa, transb, m, n, k,
             *reinterpret_cast<const cuDoubleComplex *>(alpha),
             reinterpret_cast<const cuDoubleComplex *>(A), lda, 0,
@@ -257,14 +277,15 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasGemmStrid
     bool is_c64 = (Atype == CUDA_C_64F && Btype == CUDA_C_64F && Ctype == CUDA_C_64F);
     if ((is_f64 || is_c64) && batchCount > 0 && should_intercept(handle, m, n, k)) {
         if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+        int S = select_moduli(m, n, k);
         if (g_cfg.verbose) {
             fprintf(stderr, "[ozaki2_preload] cublasGemmStridedBatchedEx (%s %dx%dx%d x %d, S=%d)\n",
-                    is_f64 ? "D" : "Z", m, n, k, batchCount, g_cfg.num_moduli);
+                    is_f64 ? "D" : "Z", m, n, k, batchCount, S);
         }
         ReentrancyGuard guard;
         if (is_f64) {
             return ozaki2::run_dgemm_strided_batched(
-                handle, g_real_gemm_ex, g_cfg.num_moduli,
+                handle, g_real_gemm_ex, S,
                 transa, transb, m, n, k,
                 *reinterpret_cast<const double *>(alpha),
                 reinterpret_cast<const double *>(A), lda, strideA,
@@ -273,7 +294,7 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasGemmStrid
                 reinterpret_cast<double *>(C), ldc, strideC, batchCount);
         }
         return ozaki2::run_zgemm_strided_batched(
-            handle, g_real_gemm_ex, g_cfg.num_moduli,
+            handle, g_real_gemm_ex, S,
             transa, transb, m, n, k,
             *reinterpret_cast<const cuDoubleComplex *>(alpha),
             reinterpret_cast<const cuDoubleComplex *>(A), lda, strideA,
@@ -305,13 +326,14 @@ extern "C" __attribute__((visibility("default"))) cublasStatus_t cublasZgemmStri
             alpha, A, lda, strideA, B, ldb, strideB, beta, C, ldc, strideC, batchCount);
     }
     if (!alpha || !beta) return CUBLAS_STATUS_INVALID_VALUE;
+    int S = select_moduli(m, n, k);
     if (g_cfg.verbose) {
         fprintf(stderr, "[ozaki2_preload] cublasZgemmStridedBatched (%dx%dx%d x %d, S=%d)\n",
-                m, n, k, batchCount, g_cfg.num_moduli);
+                m, n, k, batchCount, S);
     }
     ReentrancyGuard guard;
     return ozaki2::run_zgemm_strided_batched(
-        handle, g_real_gemm_ex, g_cfg.num_moduli,
+        handle, g_real_gemm_ex, S,
         transa, transb, m, n, k,
         *alpha, A, lda, strideA, B, ldb, strideB, *beta, C, ldc, strideC, batchCount);
 }

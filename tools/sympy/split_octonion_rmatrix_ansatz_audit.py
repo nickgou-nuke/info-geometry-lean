@@ -12,7 +12,7 @@ nonzero.  That blocks the stronger claim that Peirce nilpotency alone certifies
 an R-matrix/Yang-Baxter solution.
 
 Lean companion obstruction:
-    SplitOctonionPeirceYangBaxterBridge.peirceWitt_nonassociative_obstruction
+    SplitOctonionPeirceYangBaxterBridge.peirceWitt_associator_exact_and_nonzero
 """
 
 from __future__ import annotations

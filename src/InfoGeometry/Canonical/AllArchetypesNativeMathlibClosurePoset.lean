@@ -2345,7 +2345,7 @@ theorem conformalNetFiveFoldAdvanceArchetypeClaim_all
   | ad2_first_quantized_amari_dual_flatness_and_twisted_pin_cpt_inversion =>
       intro P Phi1 X Y W hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X
       have h := ConformalNetFiveFoldAdvance.stage_AD2_first_quantized_amari_dual_flatness_and_twisted_pin_cpt_inversion
-        hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X Y W [] (by simp)
+        hP hP_star hPhi_sq hPhi_star hPhi_P hX_star hPhi_X Y W [] (fun _ h => by cases h)
       exact ⟨h.1, h.2.1, h.2.2.1⟩
   | ad3_multiplicative_balancing_monodromy_and_hua_bergman_dikin_metric =>
       intro P A C hP
@@ -6840,8 +6840,8 @@ theorem commonScaleReadoutDependencyNativeMathlibClosureClaim_proved :
 
 /-! The QuantumProjectorField owner proves sector conservation, square-root
 inversion under nonnegativity assumptions, rank-one factorization and minor
-vanishing, a scale-invariant scalar correlator, a four-node causal chain, and
-generic Peirce-ring identities. -/
+vanishing, a scale-invariant scalar correlator, and generic Peirce-ring
+identities. -/
 
 def quantumProjectorFieldNativeMathlibClosureClaim : Prop :=
   (∀ (ε k : ℝ),
@@ -6865,34 +6865,31 @@ def quantumProjectorFieldNativeMathlibClosureClaim : Prop :=
     DetectorGeometry.QuantumProjectorField.fluxCorrelator
         ((Real.sqrt s)⁻¹ * a) (s * V) =
       DetectorGeometry.QuantumProjectorField.fluxCorrelator a V) ∧
-  (DetectorGeometry.QuantumProjectorField.causallyPrecedes .fieldProjector .sqrtInversion ∧
-    DetectorGeometry.QuantumProjectorField.causallyPrecedes .sqrtInversion .rankOneSVD ∧
-    DetectorGeometry.QuantumProjectorField.causallyPrecedes .rankOneSVD .fluxMeter) ∧
   (∀ {B : Type*} [Ring B] (P A C X : B), P * P = P →
-    evenGrade P (DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-      .fieldProjector) =
-        DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-          .fieldProjector ∧
-    DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-      .sqrtInversion * DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-        .sqrtInversion =
-      DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X .fluxMeter ∧
-    P * DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-      .rankOneSVD * P =
-        DetectorGeometry.QuantumProjectorField.quantumProjectorFieldOperator P A C X
-          .rankOneSVD)
+    InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade P
+        (InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade P X) =
+      InfoGeometry.OperatorAlgebra.PeirceSpine.evenGrade P X ∧
+    InfoGeometry.OperatorAlgebra.PeirceSpine.genPhi P A C *
+        InfoGeometry.OperatorAlgebra.PeirceSpine.genPhi P A C =
+      InfoGeometry.OperatorAlgebra.PeirceSpine.genV P A C ∧
+    P * (InfoGeometry.OperatorAlgebra.PeirceSpine.conePlus P A *
+        InfoGeometry.OperatorAlgebra.PeirceSpine.coneMinus P C) * P =
+      InfoGeometry.OperatorAlgebra.PeirceSpine.conePlus P A *
+        InfoGeometry.OperatorAlgebra.PeirceSpine.coneMinus P C)
 
 theorem quantumProjectorFieldNativeMathlibClosureClaim_proved :
     quantumProjectorFieldNativeMathlibClosureClaim := by
   refine ⟨DetectorGeometry.QuantumProjectorField.field_sector_conservation,
     ?_, DetectorGeometry.QuantumProjectorField.rank_one_factorization_identity,
     DetectorGeometry.QuantumProjectorField.rank_one_matrix_minor,
-    ?_, DetectorGeometry.QuantumProjectorField.canonical_chain, ?_⟩
+    ?_, ?_⟩
   · exact DetectorGeometry.QuantumProjectorField.square_root_inversion_parabola
-  · exact DetectorGeometry.QuantumProjectorField.flux_correlator_invariant
+  · exact fun s a V hs _ =>
+      DetectorGeometry.QuantumProjectorField.flux_correlator_invariant s a V hs
   · intro B _ P A C X hP
-    exact DetectorGeometry.QuantumProjectorField.quantumProjectorField_operator_identities
-      hP A C X
+    exact ⟨DetectorGeometry.QuantumProjectorField.evenGrade_idempotent hP X,
+      DetectorGeometry.QuantumProjectorField.genPhi_sq_eq_genV hP A C,
+      DetectorGeometry.QuantumProjectorField.peirce11_absorbed_by_P hP A C⟩
 
 /-! The RepresentationTheoryOfObservation owner proves postcomposition
 preserves invariance, quadratic evenness, the Poisson metric in square-root

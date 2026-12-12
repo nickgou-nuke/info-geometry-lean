@@ -23,7 +23,7 @@ if __package__:
 else:
     import proof_ngram as ng
 
-POLICIES = ("empirical", "balanced", "blend")
+POLICIES = ("empirical", "balanced", "blend", "tie_break")
 TOLERANCE = 1e-13
 BUDGETS = (1, 3, 5)
 
@@ -69,6 +69,12 @@ class Rankings:
         if history not in self.empirical:
             return self.fallback.copy()
         scores = self.empirical[history]
+        if policy == "tie_break":
+            balanced = _normalize(self.balanced[history])
+            return [head for _, _, head in sorted(
+                (-round(emp, 12), -round(bal, 12), head)
+                for emp, bal, head in zip(scores, balanced, self.heads)
+            )]
         if policy != "empirical":
             balanced = _normalize(self.balanced[history])
             scores = balanced if policy == "balanced" else _normalize(

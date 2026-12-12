@@ -63,6 +63,27 @@ class ProofNGramBalanceTests(unittest.TestCase):
         self.assertEqual(stats["H(A|K)"], 0.25)
         self.assertEqual(stats["have_have"], {"windows": 2, "support": 2, "H(A|have,have)": 1})
 
+    def test_tie_break_preserves_counts_and_uses_balanced_on_ties(self):
+        # Context `a` has equal counts for "exact" and "rw", while `b` makes "exact" rare overall
+        # so Sinkhorn balancing gives "exact" a higher balanced conditional probability than "rw".
+        a, b = ("have", "have"), ("apply", "intro")
+        table = {
+            a: {"exact": 2, "rw": 2, "simp": 5},
+            b: {"rw": 90, "simp": 10},
+        }
+        model = balance.fit(table)
+        self.assertEqual(model.rank(a, "empirical"), ["simp", "exact", "rw"])
+        self.assertEqual(model.rank(a, "balanced")[0], "exact")
+        self.assertEqual(model.rank(a, "tie_break"), ["simp", "exact", "rw"])
+        # Flip head names to confirm "tie_break" follows balanced probability, not alphabetical order.
+        table_alpha = {
+            a: {"apply": 2, "zebra": 2, "mid": 5},
+            b: {"apply": 90, "mid": 10},
+        }
+        model_alpha = balance.fit(table_alpha)
+        self.assertEqual(model_alpha.rank(a, "empirical"), ["mid", "apply", "zebra"])
+        self.assertEqual(model_alpha.rank(a, "tie_break"), ["mid", "zebra", "apply"])
+
     def test_topic_cli_keeps_unknown_labels_and_excludes_unknown_histories(self):
         paths = [f"lean/InfoGeometry/T{i}/F.lean" for i in range(100)]
         train = next(p for p in paths if not ng.heldout(p, True))

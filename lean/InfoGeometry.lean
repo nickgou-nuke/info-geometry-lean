@@ -7026,6 +7026,8 @@ import InfoGeometry.LLM.NonCommutativeDAG
 import InfoGeometry.LLM.PinCPTBridge
 import InfoGeometry.LLM.PositionalEncodingRepresentation
 import InfoGeometry.LLM.PromptDefectRegularization
+import InfoGeometry.LLM.ProofNGramRecall
+import InfoGeometry.LLM.ProofNGramRecallAudit
 import InfoGeometry.LLM.ProofSamplingShadow
 import InfoGeometry.LLM.QuantumTransformerColimitAudit
 import InfoGeometry.LLM.QuantumTransformerFoundationsAudit

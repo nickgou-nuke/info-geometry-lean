@@ -78,6 +78,19 @@ lean_lib OAI where
 lean_lib proofs where
   globs := #[.submodules `proofs]
 
+lean_lib Coxeter where
+  srcDir := "external_refs/lean-coxeter"
+  roots := #[
+    `Coxeter.Basic,
+    `Coxeter.PermutationRepresentation,
+    `Coxeter.StrongExchange,
+    `Coxeter.Bruhat,
+    `Coxeter.Data.List.Lemmas,
+    `Coxeter.LinearAlgebra.BilinearForm,
+    `Coxeter.LinearAlgebra.TwoDim,
+    `Coxeter.Order.Directed
+  ]
+
 @[default_target]
 lean_lib SrcLane where
   srcDir := "src"

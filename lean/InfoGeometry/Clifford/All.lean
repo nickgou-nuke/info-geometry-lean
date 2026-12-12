@@ -176,6 +176,7 @@ import InfoGeometry.Clifford.RealConformalChirality
 import InfoGeometry.Clifford.RealConformalGeometry
 import InfoGeometry.Clifford.RealConformalIncidence
 import InfoGeometry.Clifford.RealConformalWitt
+import InfoGeometry.Clifford.Cl44SpinTriality
 
 namespace InfoGeometry
 

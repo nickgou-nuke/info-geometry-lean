@@ -34,3 +34,9 @@ import InfoGeometry.Routing.SinkhornPipelineCompatibility
 import InfoGeometry.Routing.PlanarRotationInvariants
 import InfoGeometry.Routing.EngramConditionalMemory
 import InfoGeometry.Routing.BalancedContext
+import InfoGeometry.Routing.MonitorRisk
+import InfoGeometry.Routing.MonitorEvidence
+import InfoGeometry.Routing.MonitorDynamics
+import InfoGeometry.Routing.MonitorTraffic
+import InfoGeometry.Routing.MonitorJoint
+import InfoGeometry.Routing.MonitorScaling

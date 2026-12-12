@@ -238,6 +238,8 @@ import InfoGeometry.Physics.LifshitzReciprocalSymmetry
 import InfoGeometry.Physics.SinkhornPythagorean
 import InfoGeometry.Physics.TransportBirkhoff
 import InfoGeometry.Physics.TransportPolytope
+import InfoGeometry.Physics.NuclearFeshbachResponseDeriv
+import InfoGeometry.Physics.NuclearFeshbachMetric
 
 /-!
 # Physics Umbrella

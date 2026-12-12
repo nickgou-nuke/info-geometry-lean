@@ -2487,6 +2487,7 @@ import InfoGeometry.Canonical.ZornDualMaxwellContinuity
 import InfoGeometry.Canonical.ZornDualMaxwellDifferential
 import InfoGeometry.Canonical.ZornPeirceParaHermitian
 import InfoGeometry.Canonical.ZornSpinFactorCoordinates
+import InfoGeometry.Canonical.LeechModularThetaForm
 
 namespace InfoGeometry
 

@@ -1025,7 +1025,8 @@ lean_lib InfoGeometryTestSuite where
     .one `polarized_z2_e2e.Tier2_R4,
     .one `polarized_z2_e2e.Tier3_CrossFeature,
     .one `polarized_z2_e2e.Tier4_Applications,
-    .one `E7E8Tier2AxiomAudit
+    .one `E7E8Tier2AxiomAudit,
+    .one `WikiArithmeticBridgesAudit
   ]
 
 lean_lib AuditNativeScoped where

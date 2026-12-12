@@ -3435,6 +3435,7 @@ import InfoGeometry.Canonical.KroneckerAnticommutation
 import InfoGeometry.Canonical.LLN
 import InfoGeometry.Canonical.LambdaCausalNetNegativeGrammarBridge
 import InfoGeometry.Canonical.LandauerDissipationNativeBridge
+import InfoGeometry.Canonical.LatticeChannel
 import InfoGeometry.Canonical.LeeYangAsanoClosedBoundedNative
 import InfoGeometry.Canonical.LeeYangAsanoInductiveContraction
 import InfoGeometry.Canonical.LeeYangAsanoKleinV4Compactification

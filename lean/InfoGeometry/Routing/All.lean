@@ -40,3 +40,5 @@ import InfoGeometry.Routing.MonitorDynamics
 import InfoGeometry.Routing.MonitorTraffic
 import InfoGeometry.Routing.MonitorJoint
 import InfoGeometry.Routing.MonitorScaling
+import InfoGeometry.Routing.EngramSyndrome
+import InfoGeometry.Routing.EngramSyndromeAudit

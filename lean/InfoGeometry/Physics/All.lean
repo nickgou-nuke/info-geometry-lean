@@ -240,6 +240,7 @@ import InfoGeometry.Physics.TransportBirkhoff
 import InfoGeometry.Physics.TransportPolytope
 import InfoGeometry.Physics.NuclearFeshbachResponseDeriv
 import InfoGeometry.Physics.NuclearFeshbachMetric
+import InfoGeometry.Physics.NuclearFeshbachDerivative
 
 /-!
 # Physics Umbrella

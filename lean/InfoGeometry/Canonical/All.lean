@@ -2488,6 +2488,16 @@ import InfoGeometry.Canonical.ZornDualMaxwellDifferential
 import InfoGeometry.Canonical.ZornPeirceParaHermitian
 import InfoGeometry.Canonical.ZornSpinFactorCoordinates
 import InfoGeometry.Canonical.LeechModularThetaForm
+import InfoGeometry.Canonical.BisognanoUnruhKleinCPT
+import InfoGeometry.Canonical.SouriauMassieuLogSumExpFisher
+import InfoGeometry.Canonical.BohrSommerfeldHolonomyQuantization
+import InfoGeometry.Canonical.CartanCylinderWalk
+import InfoGeometry.Canonical.CayleyDilatationConjugation
+import InfoGeometry.Canonical.GolayProtectedWalk
+import InfoGeometry.Canonical.EpistemicCompileBridgeAudit
+import InfoGeometry.Canonical.EpistemicCompileDeepClosureAudit
+import InfoGeometry.Canonical.EpistemicCompileIntegrationAudit
+import InfoGeometry.Canonical.EpistemicCompileCompleteAudit
 
 namespace InfoGeometry
 

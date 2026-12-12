@@ -5519,7 +5519,15 @@ import InfoGeometry.Combinatorics.BinaryPCGolayBridge
 import InfoGeometry.Combinatorics.BinaryQuadraticResidueBound
 import InfoGeometry.Combinatorics.ExtendedBinaryGolay
 import InfoGeometry.Combinatorics.GolayConstructionA
+import InfoGeometry.Combinatorics.GolaySystematic
+import InfoGeometry.Combinatorics.GolayPuncture
+import InfoGeometry.Combinatorics.GolayLookup
+import InfoGeometry.Combinatorics.GolaySextets
+import InfoGeometry.Combinatorics.GolayOctads
 import InfoGeometry.Combinatorics.LeechLattice
+import InfoGeometry.Combinatorics.LeechBall
+import InfoGeometry.Combinatorics.LorentzianLeechII125
+import InfoGeometry.Combinatorics.LorentzianLeechCl11Dynamics
 import InfoGeometry.Combinatorics.MHVTriplets
 import InfoGeometry.Compatibility.All
 import InfoGeometry.Compatibility.MathlibModularShadow
@@ -6654,6 +6662,8 @@ import InfoGeometry.Geometry.SuperKaehlerGromovWittenBridge
 import InfoGeometry.Geometry.TrifactorReadouts
 import InfoGeometry.Geometry.WeakMTWCurvature
 import InfoGeometry.Geometry.WindingSnap
+import InfoGeometry.Geometry.SiegelSplitCliffordBridge
+import InfoGeometry.Geometry.ModuliM04BranchedCover
 import InfoGeometry.GrandUnification.AlgebraicSouriauTomita
 import InfoGeometry.GrandUnification.AlgebraicSouriauTomitaChecks
 import InfoGeometry.GrandUnification.AnnihilationAnalyticBridge
@@ -6697,6 +6707,7 @@ import InfoGeometry.GrandUnification.TypeDCuntzTiltBridge
 import InfoGeometry.GrandUnification.UVCoordinateSymmetry
 import InfoGeometry.GrandUnification.VirasoroDrazinWittenUnification
 import InfoGeometry.GrandUnification.WeylCharacterCantorBridge
+import InfoGeometry.GrandUnification.RiemannThetaHalfCharBridge
 import InfoGeometry.Graph.DarwinCommitTaxonomy
 import InfoGeometry.Graph.DarwinPeirceKernel
 import InfoGeometry.Graph.CategoricalCharacterDistance
@@ -7065,6 +7076,9 @@ import InfoGeometry.LLM.TrialityMoE
 import InfoGeometry.LLM.WallpaperMirrorAttentionBridge
 import InfoGeometry.LLM.ZModFourierBridge
 import InfoGeometry.LLM.WalshCharacterGeometry
+import InfoGeometry.LLM.MonitorObservability
+import InfoGeometry.LLM.MonitorScalingEvidence
+import InfoGeometry.LLM.EngramFeshbachRecovery
 import InfoGeometry.LanglandsGWBridge
 import InfoGeometry.LatticeGauge.FiniteGibbsModel
 import InfoGeometry.LatticeGauge.FinitePlaquette
@@ -7666,7 +7680,11 @@ import InfoGeometry.Nuclear.WaleckaZornFunctionalCalculus
 import InfoGeometry.Nuclear.WaleckaZornFunctionalCalculusTests
 import InfoGeometry.Nuclear.WaleckaZornSoloviev
 import InfoGeometry.Nuclear.WaleckaZornTests
+import InfoGeometry.Nuclear.GolayPairTransfer
+import InfoGeometry.Nuclear.GolayPairTransferAudit
 import InfoGeometry.Nuclear.ZornSolovievBridge
+import InfoGeometry.Nuclear.EquitablePairingCertificate
+import InfoGeometry.Nuclear.AdaptivePairingPower
 import InfoGeometry.NuclearHamiltonian
 import InfoGeometry.NuclearPhysics.NuclearQuasiphononKreinSUSY
 import InfoGeometry.NuclearPhysics.NuclearQuasiphononKreinSUSYAudit
@@ -8893,6 +8911,7 @@ import InfoGeometry.Physics.ZornTkkAlgebraicClosure
 import InfoGeometry.Physics.ZornTkkAnomalyCancellation
 import InfoGeometry.Physics.ZornTkkHypothesisDistillation
 import InfoGeometry.Physics.ZornTkkOrchestration
+import InfoGeometry.Physics.NuclearFeshbachDerivative
 import InfoGeometry.Prequantum
 import InfoGeometry.Prequantum.All
 import InfoGeometry.Prequantum.FiniteSymmetryAtoms
@@ -9342,6 +9361,11 @@ import InfoGeometry.Quantum.WittenIndexVacuum
 import InfoGeometry.Quantum.YSystemIntegrability
 import InfoGeometry.Quantum.ZeroPointEnergy
 import InfoGeometry.Quantum.ZornDiagonalPurity
+import InfoGeometry.Quantum.GolayLogical
+import InfoGeometry.Quantum.GolayPauli
+import InfoGeometry.Quantum.GolayCartan
+import InfoGeometry.Quantum.FockProjectiveSupertrace
+import InfoGeometry.Quantum.FockKMSModularBridge
 import InfoGeometry.Quantum.ZornDiagonalPurityTests
 import InfoGeometry.QuantumAlgebra.CyclotomicGaloisRootSystemBridge
 import InfoGeometry.QuantumAlgebra.FibonacciNativeComplete
@@ -9659,6 +9683,8 @@ import InfoGeometry.RootSystem.D4TrialityAction
 import InfoGeometry.Rotary.RotarySpiralBridge
 import InfoGeometry.Routing.AttentionReadoutCompressionAudit
 import InfoGeometry.Routing.CausalDrazinAudit
+import InfoGeometry.Routing.EngramSyndrome
+import InfoGeometry.Routing.EngramSyndromeAudit
 import InfoGeometry.Routing.FunctionalRouteObstructionsAudit
 import InfoGeometry.SLT.ConditionalExpectation
 import InfoGeometry.Sandbox.ChernIsomorphismSandbox
@@ -11234,6 +11260,7 @@ import InfoGeometry.Twistor.WittenIncidence
 import InfoGeometry.Twistor.WittenParkeTaylor
 import InfoGeometry.Twistor.WittenSpinorBCFW
 import InfoGeometry.Twistor.WittenSpinorHelicity
+import InfoGeometry.Twistor.CayleyPenroseCompactification
 import InfoGeometry.TwistorSmoothness
 import InfoGeometry.Unified.UnifiedInversionMatrix
 import InfoGeometry.UnifiedPipelineArchitecture
@@ -11268,3 +11295,11 @@ import InfoGeometry.Canonical.WheelerItFromBitSingleCommutatorForgottenArchetype
 import InfoGeometry.Canonical.VietaIKKTLaxBerryDarkMatterTemperleyLiebHodgePoset
 import InfoGeometry.Canonical.SYKParafermionGolayPeterWeylWignerHurwitzPoset
 import InfoGeometry.Canonical.WheelerGodelKitaevFriedmanFoamMasterPoset
+import InfoGeometry.Canonical.CartanCylinderWalk
+import InfoGeometry.Canonical.GolayProtectedWalk
+import InfoGeometry.Canonical.CayleyDilatationConjugation
+import InfoGeometry.Canonical.EpistemicCompileBridgeAudit
+import InfoGeometry.Canonical.BohrSommerfeldHolonomyQuantization
+import InfoGeometry.Canonical.EpistemicCompileDeepClosureAudit
+import InfoGeometry.Canonical.EpistemicCompileIntegrationAudit
+import InfoGeometry.Canonical.EpistemicCompileCompleteAudit

@@ -9,12 +9,20 @@ remain authoritative. The current bounded filename scan
 returned 664 paths; the pattern is a filename heuristic, includes overlapping concepts, and is not
 a count of distinct mathematical constructions or a complete inventory.
 
-The main synthesis owner is
-[`InductiveCategoricalColimitInverseLimitUnificationPoset.lean`](../lean/InfoGeometry/Canonical/InductiveCategoricalColimitInverseLimitUnificationPoset.lean).
-It composes existing owners and proves finite-stage bridge statements. A second integrated owner,
-[`ColimitInverseLimitOntologyTaxonomyPhylogenesisPoset.lean`](../lean/InfoGeometry/Canonical/ColimitInverseLimitOntologyTaxonomyPhylogenesisPoset.lean),
-contains complementary explicit-setoid duality and conditional retraction/section results. Its
-ranked DAG is a curated formal ordering, not Git phylogeny. The source history below is limited to
+The main `src/` synthesis owner is
+[`InductiveCategoricalColimitInverseLimitUnificationPoset.lean`](../src/InfoGeometry/Canonical/InductiveCategoricalColimitInverseLimitUnificationPoset.lean).
+It composes existing owners and proves finite-stage bridge statements. A second integrated `src/` owner,
+[`ColimitInverseLimitOntologyTaxonomyPhylogenesisPoset.lean`](../src/InfoGeometry/Canonical/ColimitInverseLimitOntologyTaxonomyPhylogenesisPoset.lean),
+contains complementary explicit-setoid duality and conditional retraction/section results. Their
+curated conceptual poset DAGs (`JaynesianColimitStage`, `ColimitInverseLimitParadigm`,
+`ColimitTaxonomicClade`, `ColimitPhylogeneticEpoch`), `JaynesianColimitCarrier` eventual-equality
+quotient equivalence to `_root_.DirectLimit`, Hom-duality into `ConcreteProjectiveLimit`, and the
+formal reconciliation of [`External/Auto/UHFInductiveColimit.lean`](../lean/InfoGeometry/External/Auto/UHFInductiveColimit.lean)
+with [`UHFInductiveColimitBoundary.lean`](../lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.lean)
+and [`ColimitRegistryGapClosures.lean`](../lean/InfoGeometry/Canonical/ColimitRegistryGapClosures.lean)
+are promoted into active `lean/` by
+[`JaynesianColimitPosetAndUHFReconciliation.lean`](../lean/InfoGeometry/Canonical/JaynesianColimitPosetAndUHFReconciliation.lean).
+These ranked DAGs are curated formal orderings, not Git phylogeny. The source history below is limited to
 selected owner paths and representative commits; it is not a complete repository history.
 
 ## Ontology: carriers and maps
@@ -46,8 +54,9 @@ and depends on the given underlying module diagram.
 
 ### 2. Algebraic dual of an inductive system
 
-`FilteredDirectInverseColimitReadback.lean` owns the contravariant diagram of algebraic dual
-modules, its categorical limit, and the readback maps. A transition `A i →ₗ[R] A j` induces the
+`FilteredDirectInverseColimitReadback.lean` (and the active `lean/` bridge
+[`FilteredDirectInverseDualLimitBridge.lean`](../lean/InfoGeometry/Canonical/FilteredDirectInverseDualLimitBridge.lean))
+own the contravariant diagram of algebraic dual modules, its categorical limit, and the readback maps. A transition `A i →ₗ[R] A j` induces the
 reverse map `Hom(A j, R) →ₗ[R] Hom(A i, R)` by precomposition. Thus a compatible family of stage
 functionals is a cone over the opposite diagram.
 
@@ -55,7 +64,7 @@ The owner proves the correspondence between:
 
 - compatible families of stage functionals;
 - morphisms out of the inductive colimit into `R`;
-- elements of the categorical limit of the dual modules.
+- elements of the categorical limit of the dual modules (`dualModuleDiagram`, `projectiveLimitEquivDualInverseFamily`, `colimitHomEquivDualProjectiveLimit`).
 
 This is the algebraic universal-property statement `Hom(colimit Aᵢ, R) ≃ limit Hom(Aᵢ, R)` in the
 formalized setting. It is not a claim about continuous duals, Hilbert adjoints, reflexivity, or a
@@ -100,7 +109,9 @@ index theorem, or a geometric Gauss–Bonnet theorem.
 | Concrete direct limits | `FilteredDirectLimitOperator`, `FilteredDirectInverseColimit`, `JaynesianNilpotentInductiveColimitPoset` | Eventual-equality quotient; proved equivalence to Mathlib's algebraic `DirectLimit`; separate additive direct-limit/module-colimit comparison | Quotient has no ring structure merely from its `Type` definition; the two category carriers are not asserted identical |
 | Categorical module colimits | `FilteredDirectInverseColimit` | `ModuleCat` diagram, colimit cocone, universal descent | Requires the stated directed-system hypotheses |
 | Categorical ring colimits | `Categorical/FilteredDirectLimitOwner`, `CuntzMatrixRingModuleComparisonBridge` | Generic RingCat descent plus a concrete noncommutative Cuntz-tower equivalence to its explicit algebraic carrier | The explicit ring equivalence and trace/star transport are for that tower; no blanket RingCat/ModuleCat identification |
-| Dual projective limits | `FilteredDirectInverseColimitReadback` | Opposite diagram of algebraic duals and compatible functional families | Not continuous/topological duality |
+| Dual projective limits | `FilteredDirectInverseColimitReadback`, `FilteredDirectInverseDualLimitBridge` | Opposite diagram of algebraic duals and compatible functional families (`Hom(colimit Aᵢ, R) ≃ limit Hom(Aᵢ, R)`) | Not continuous/topological duality |
+| Colimit comparison closures | [`ColimitRegistryGapClosures.lean`](../lean/InfoGeometry/Canonical/ColimitRegistryGapClosures.lean), [`JaynesianColimitPosetAndUHFReconciliation.lean`](../lean/InfoGeometry/Canonical/JaynesianColimitPosetAndUHFReconciliation.lean) | Closes `gap.sequential-filtered-reexport`, `gap.cl11-ring-star-coherence`, `gap.tensor-expectation-universal-promotion`, `gap.uhf-ring-vs-cylinder`, `gap.clifford-direct-vs-cl11`, and reconciles `External/Auto/UHFInductiveColimit.lean` with `UHFInductiveColimitBoundary.lean` | Carrier-level equivalences and universal witnesses; does not claim Hilbert/C* completion of `RingCat` objects |
+| Bott & Hestenes–Krein bridges | [`FilteredInductiveColimitBottPeriodicityBridge.lean`](../lean/InfoGeometry/Canonical/FilteredInductiveColimitBottPeriodicityBridge.lean), [`FilteredInductiveColimitHestenesKreinSynthesisBridge.lean`](../lean/InfoGeometry/Canonical/FilteredInductiveColimitHestenesKreinSynthesisBridge.lean) | `k`-step injective chain survival, split `Cl(1,1)` bivector squares, and `HestenesKreinChainSystem` intertwining | Stage/chain algebraic bridges with concrete finite witnesses |
 | Topological inverse limits | `FilteredTopologicalDirectInverseColimit`, Cantor boundary owners | Limits in `TopCat`, finite-prefix projections | Does not imply every observable is a cylinder observable |
 | Cylinder observable systems | Main synthesis owner; UHF diagonal owners | Pullback turns inverse restrictions into direct observable maps | A compatible cocone map is not automatically an isomorphism |
 | Filtered/finite interchange | `Categorical/Holonomy.lean` | Filtered colimit commutes with finite limits in the formalized module setting | Finite-shape and filteredness assumptions are essential |
@@ -147,6 +158,14 @@ Earlier and adjacent direct-limit, superclosure, Clifford, and faithful-embeddin
 other paths. The table intentionally reports only commits observed in a bounded path query; commit
 dates describe repository history, not a mathematical dependency order. The Lean causal graph above
 is the formalized dependency claim.
+
+In the current colimit registry ([`tools/data/colimit_registry.json`](../tools/data/colimit_registry.json)),
+validated by [`tools/infra/colimit_ledger.py`](../tools/infra/colimit_ledger.py) against active `lean/`
+sources, all `48` registered entries (covering `18/18` active `*InductiveColimit*.lean` files) and
+`15` comparison edges pass with `0` validation errors, all `7/7` tracked colimit comparison gaps
+(`gap.module-descent-uniqueness` through `gap.clifford-direct-vs-cl11`) have
+`"status": "resolved_in_source"`, and [`External/Auto/UHFInductiveColimit.lean`](../lean/InfoGeometry/External/Auto/UHFInductiveColimit.lean)
+is registered and formally reconciled in [`JaynesianColimitPosetAndUHFReconciliation.lean`](../lean/InfoGeometry/Canonical/JaynesianColimitPosetAndUHFReconciliation.lean).
 
 ## Reproducible inspection commands
 

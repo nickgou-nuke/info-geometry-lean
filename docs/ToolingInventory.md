@@ -573,8 +573,8 @@ This is a smaller compatibility/utilities lane.
   Bubblewrap/sandbox preflight helper.
 - `tools/infra/create_evidence_bundle.sh`, `verify_evidence_bundle.sh`, `verify_certificate_hash_binding.sh`, `verify_replay.sh`
   Evidence and replay verification helpers.
-- `tools/infra/deploy_spark_models.sh`, `fix_hf_permissions.sh`, `qwen_vllm_service.sh`
-  Local model-service deployment and permission helpers.
+- `tools/infra/fix_hf_permissions.sh`
+  Hugging Face cache permission helper. Local model-service launchers were retired.
 - `tools/infra/hive_ping.sh`, `hive_with_env.sh`
   Hive runtime helpers.
 - `tools/infra/identity_protocol_smoke.sh`

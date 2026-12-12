@@ -63,6 +63,26 @@ python3 tools/infra/run_locked_lake_build.py --wait-for-build-lock \
   InfoGeometry.OperatorAlgebra.KasparovKreinDIIIBridge
 ```
 
+For everyday multi-agent work, submit one owner at a time through this wrapper.
+Lake reuses artifacts whose traces are current and rebuilds stale prerequisites
+of the requested module. After the owner passes, submit any direct consumer
+that exercises its changed interface as a separate request. For a quick check
+against already-built imports, use `run_locked_lean.py` with the owner path.
+
+Inspect the build queue from any session that shares the build lock filesystem.
+
+```bash
+python3 tools/infra/run_locked_lake_build.py --queue-status
+```
+
+The queue reports the recorded exclusive owner and live waiting requests in
+first-in, first-out order. Blocking calls to the common lock use this order
+whether submitted by a person, an agent, or Hive's BuildBee. Keep one request
+outstanding per agent so each agent can take a turn. Shared read-only checks
+can run together after admission. A later reader cannot pass a queued writer.
+Use umbrella targets and explicit default builds for validation that needs
+their wider coverage.
+
 A successful compilation of that module does not by itself prove a general
 Class-DIII equivalence, an infinite-dimensional classification, or a physical
 bulk-boundary theorem. The declared types determine what is established.

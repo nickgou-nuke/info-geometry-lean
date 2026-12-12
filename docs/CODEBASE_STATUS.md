@@ -1,121 +1,72 @@
 # Codebase Status
 
-> Status: `generated/historical report`
-> Audited: 2026-08-28 (historical snapshot; `8,130+` Lake jobs)
-> Note: Dated snapshot from 2026-08-28 (`8,130+` Lake jobs). Superseded by the maintained routing and latest scoped verification record in [docs/README.md](README.md) (`2026-11-25`, 5 umbrella targets / `31,041` Lake jobs).
+> Status: `maintained local guide`
+> Source reviewed: 2026-12-02 at [`d40faf2c3a`](https://github.com/nickgou-nuke/info-geometry-lean/commit/d40faf2c3a)
+> Scope: live repository inventory and architectural summary at `d40faf2c3a`, combined with the latest recorded scoped umbrella build verification (`2026-11-25` on `616205f5cf`, `31,041` Lake jobs). This status refresh is a source/link audit, not a fresh whole-repository CI rebuild.
 > See: [README.md](../README.md), [docs/README.md](README.md), [docs/REPOSITORY_BOUNDARY_POLICY.md](REPOSITORY_BOUNDARY_POLICY.md)
 
-This file is a dated historical prose status snapshot from 2026-08-28; consult [docs/README.md](README.md) for current authority and newer scoped verification records.
+## Observed Live Surface (`d40faf2c3a`, 2026-12-02)
 
-Snapshot date: 2026-08-28 (Europe/Sofia)
+- **Toolchain & package:** Lean `leanprover/lean4:v4.34.1` ([`lean-toolchain`](../lean-toolchain)), package `infogeometry` ([`lakefile.lean`](../lakefile.lean)).
+- **Lean library (`lean/InfoGeometry/`):** `18,509` `.lean` files across `208` subdirectories (`All.lean`, `AllExhaustive.lean`, `Canonical/All.lean`, `Audit.lean`, `Meta/`, `Foundations/InfoGeometryCoreLibrary.lean`, `SuperMetriplectic/All.lean`, plus `src/InfoGeometry/` containing `16,879` `.lean` files).
+- **Tooling, verification & CAS cross-check surfaces:**
+  - `tools/infra/` (`544` `.py` files): locked Lean/Lake build wrappers, DAG/Arango refresh scripts, Lean-to-Julia contract exporters (`export_lean_julia_contracts.py`), and Darwin phylogeny pipeline (`darwin_phylogeny_pipeline.py`).
+  - `tools/quality/` (`130` `.py` files): Pauli seal audit, vacuity gates, translation-registry checks, and OpenGauss screeners.
+  - `tools/repository_evolution/` (`24` `.py` files): source-first refactoring map, `repo-phylogeny/v2` exporter, fossil overlay, DNA character trees, and latent taxonomy.
+  - Finite CAS cross-check suites: `tools/gap/` (`125` files), `tools/sage/` (`139` files), `tools/sympy/` (`925` files).
+- **Latest recorded scoped umbrella build provenance:** See [docs/README.md](README.md) (`2026-11-25` working-tree `.olean` verification on top of `616205f5cf`: `InfoGeometry.SuperMetriplectic.All`, `InfoGeometry.Foundations.InfoGeometryCoreLibrary`, `InfoGeometry.Canonical.All`, `InfoGeometry.All`, and `InfoGeometry.Audit`, `31,041` Lake jobs). Modules added between `2026-11-26` and `2026-12-02` carry their own per-module/PR verification records; validate modified targets via `python3 tools/infra/run_locked_lean.py` or `python3 tools/infra/run_locked_lake_build.py`.
 
-## Verified Scope Of This Refresh
+## Foundational Theorem Clusters (Maintained Spine)
 
-This documentation repair audited the current repository structure against:
+1. **Master Arithmetic Identity & Souriau–Bost–Connes Transition** (`InfoGeometry.Arithmetic.UnifiedCapstone`, `InfoGeometry.Canonical.SouriauBostConnesTransition`, `InfoGeometry.Canonical.SouriauBostConnesKMSAndTraceIdeal`): Euler product $\prod_p (1 - p^{-\beta})^{-1} = \zeta(\beta)$ for $\beta > 1$, Möbius dual $\zeta(\beta)^{-1}$, zero-temperature crystallization, profinite $\widehat{\mathbb{Z}}^\times$ low-temperature KMS phase separation, and Souriau–Fisher log-energy variance asymptotics (`14/14` proved archetypes D1–D7; unconditional RH and full $C^*$-algebraic $\mathrm{KMS}_\beta$ classification remain explicit open frontiers).
+2. **Cantor Crystal, Cuntz $\mathcal{O}_2$ & Double-Cylinder Erlangen 2.0 Colimit** (`InfoGeometry.Canonical.ConcreteHilbertSewnAnomaly`, `InfoGeometry.Canonical.ConcreteHilbertCuntzO2`, `InfoGeometry.Categorical.CantorDoubleCylinderColimitAlgebra`): completed $\ell^2$ Cuntz $\mathcal{O}_2$ branch decomposition $S_L S_L^* + S_R S_R^* = I$, $\mathrm{Cl}(1,1)$ sewing involutions $(J_{\ell_2}, \varepsilon_{\ell_2})$, non-zero sewn Cantor vacuum $\Omega_{\mathrm{sewn}}$, vanishing chiral expectation on $J_{\ell_2}$-paired families, and swap-invariant noncommutativity of $\varinjlim M_{2^n}(\mathbb{R})$.
+3. **Peirce Defect Spine, Two-Sheeted Krein & Lattice OS Transfer Semigroups** (`InfoGeometry.OperatorAlgebra.PeirceDefectBridge`, `InfoGeometry.Canonical.PeirceTetraktysColimitCoercivity`, `InfoGeometry.Canonical.PeircePolygonKreinBottMasterSynthesis`, `InfoGeometry.OperatorAlgebra.OsterwalderSchraderPeirceColimitBridge`): associative-ring idempotency defect calculus, `Cl(1,1)^{⊗n}` inductive colimit `Limit`, multi-period `Cl(5,5)` Bott spinor embeddings, all-`m` Penrose/Fibonacci and Eisenstein–Chebyshev towers, lattice Elitzur gauge projection, and multi-site Osterwalder–Schrader reflection positivity with spectral mass gap.
+4. **Dissipative Quantum Information Geometry & Noncommutative Iwasawa KAN** (`InfoGeometry.Modular.BlochBallUmegakiAndQuantumSpohn`, `InfoGeometry.Modular.SchrodingerGKSLFlowBridge`, `InfoGeometry.Algebra.NoncommutativeWeylCartanKANPolarEquivariance`, `InfoGeometry.Canonical.WeylTraceKANPolarEquivariance`): open-Bloch-ball Umegaki coherence Pythagoras, forward GKSL Kolmogorov generator ODE and quantum Spohn relaxation, plus the $(\mathcal{K}\mathcal{P}, \preceq)$ diamond poset for Weyl–Cartan trace-determinant splits and Iwasawa $K A N$ / polar equivariance.
+5. **Unified Leibniz–Derivation–Fréchet–Onsager Architecture & Classical Erlangen Pillars** (`InfoGeometry.Canonical.LeibnizDerivationFrechetOnsagerCapstone`, `InfoGeometry.Erlangen.KleinIcosahedralQuinticModularJ`, `InfoGeometry.Erlangen.BirkhoffHilbertConeMetric`, `InfoGeometry.Erlangen.SmoothCartanGeometry`): closed Gaps A–D unifying 39 `*Derivation` lanes, Fréchet–CE–Onsager forms, and trajectory Second Law monotonicity, alongside $A_5 \subset \mathrm{PSU}(2)$ / modular $j$-invariant, Birkhoff–Hilbert projective cone contraction, and smooth Cartan geometries.
+6. **Thermodynamic LLM & Attention Geometry** (`InfoGeometry.LLM/`): split-signature $\mathrm{Cl}(1,1)$ Krein query–key interaction energy, softmax as Gibbs/KMS equilibrium, MoE routing under Bregman divergence, and continuous-depth scaling limits.
 
-- `lakefile.lean`
-- `lean/`
-- `src/igf/`
-- `tools/`
+## Recent Developments (`2026-11-26` – `2026-12-02`)
 
-This refresh specifically validates a **fresh full build** of the codebase (8,130+ jobs passing cleanly with 0 errors, 0 sorries, and 0 custom axioms).
-
-## Observed Live Surface
-
-Lean:
-
-- package: `infogeometry`
-- entry file: `lean/InfoGeometry.lean`
-- full umbrella: `lean/InfoGeometry/All.lean`
-- canonical audit/architecture anchors:
-  - `lean/InfoGeometry/Audit.lean`
-  - `lean/InfoGeometry/Meta/`
-
-## Capstone Theorem Closures (2026-08-28)
-
-1. **Master Identity & Anomaly Cancellation** (`InfoGeometry.Arithmetic.UnifiedCapstone`):
-   - $\det(1 - e^{-\beta H})^{-1} = \prod_{p} (1 - p^{-\beta})^{-1} = \sum_{n} n^{-\beta} = \zeta(\beta)$ for $\operatorname{Re}(\beta) > 1$.
-   - Fermionic Möbius dual: $\sum_{n} \mu(n) n^{-\beta} = \zeta(\beta)^{-1}$.
-   - Affine projective closure: $\zeta(\beta) \cdot \zeta(\beta)^{-1} = 1$.
-   - Cayley critical line compactification: $|\mathcal{C}_{1/2}(s)|^2 = 1 \iff \operatorname{Re}(s) = 1/2$.
-
-2. **Souriau–Bost–Connes Transition Theorem** (`InfoGeometry.GrandUnification.SouriauBostConnesTransitionTheorem`):
-   - Ground state algebra isomorphic to Fibonacci fusion category $\mathcal{N}$ with $R$-matrix entries $\{e^{4\pi i/5}, e^{-2\pi i/5}\}$.
-   - Order parameter is the quantum dimension $\phi = \frac{1 + \sqrt{5}}{2}$ satisfying $\phi^2 = \phi + 1$.
-
-3. **Supergraded Superalgebra of the Cantor Crystal** (`InfoGeometry.Quantum.CantorCrystalSuperalgebraCapstone`):
-   - Cuntz $\mathcal{O}_2$ grading operator $K = S_L S_L^* - S_R S_R^*$ satisfying $K^2 = 1$.
-   - Bosonic projections $[P, K] = 0$ and fermionic hopping $\{T_{LR}, K\} = 0$.
-   - Vanishing Witten Index in KMS state: $\text{WittenIndex}(\phi_{\text{KMS}}) = \operatorname{Tr}(K \cdot \rho) = 0$.
-
-4. **Spectral Distance & Mass Gap Contraction** (`InfoGeometry.Analysis.SpectralDistance`):
-   - Spectral gap $\lambda_{\text{gap}} = \ln 2 > 0$.
-   - Strict exponential decay on excited subspace: $\|e^{-s H} v\| \le 2^{-s} \|v\| < \|v\|$ for all $s > 0$.
-
-5. **Bost-Connes Criticality & Spontaneous Symmetry Breaking** (`InfoGeometry.Arithmetic.BostConnesCriticality`, `InfoGeometry.Canonical.BostConnesPhaseTransitionGaloisSSBCapstone`):
-   - Divergence of harmonic series $\sum n^{-1} = \infty$ and prime reciprocals $\sum p^{-1} = \infty$.
-   - Non-trace-class at $\beta = 1$ (Zeta pole).
-   - Strict phase separation: high-temperature ($\beta \le 1$) unique KMS vs low-temperature ($\beta > 1$) Galois SSB into $\operatorname{Gal}(\mathbb{Q}^{\text{ab}}/\mathbb{Q}) \cong \hat{\mathbb{Z}}^\times$.
-
-6. **Logarithmic Conformal Field Theory (logCFT)** (`InfoGeometry.Critical.LogCFTCritical`, `InfoGeometry.Critical.LogarithmicCFTCapstone`):
-   - Virasoro generator $L_0 = h \cdot I + N$ developing a rank-2 Jordan cell with nilpotent square zero $N^2 = 0$.
-   - $\mathfrak{osp}(1|2)$ superparity protection of the Jordan cell against smooth deformations.
-
-7. **The Hilbert-Pólya Trinity & Boson-Fermion Role-Swap** (`InfoGeometry.Arithmetic.HilbertPolyaThreeOperatorsOneObjectCapstone`, `InfoGeometry.Arithmetic.BosonFermionMobiusDualityCapstone`):
-   - Unification of the three operators: Bost-Connes Hamiltonian $H$, Hodge Laplacian $\Delta = D^2$, and chiral Dirac $D = \partial + \partial^*$.
-   - Boson-Fermion duality via Möbius inversion $\mu * \zeta = 1$:
-     - Bosonic sector: $\operatorname{Tr}_{\text{Sym}}(e^{-s H}) = \zeta(s)$ (pole at $s = 1$).
-     - Fermionic sector: $\operatorname{Tr}_{\wedge}(\Gamma e^{-s H}) = \sum \mu(n) n^{-s} = 1/\zeta(s)$ (poles at $\zeta(s) = 0$).
-   - Möbius-twisted Hamiltonian $H_F = \Gamma \cdot H = \operatorname{diag}(\mu(n) \ln n)$.
-
-8. **Fock Space Trace Derivation of KMS State & Universal Colimit Lift** (`InfoGeometry.Canonical.BostConnesFockSpaceKMSDerivationCapstone`, `InfoGeometry.NCG.CategoricalColimitKMSStateLiftCapstone`):
-   - Direct derivation of KMS state $\phi_\beta(S_n S_m^*) = \delta_{n,m} \frac{n^{-\beta}}{Z(\beta)}$ from Fock trace $\operatorname{Tr}(A e^{-\beta H})$.
-   - Universal categorical lift across inductive filtered colimit cocones $\varinjlim A_i = A_\infty$.
-
-9. **Two-Tier Uroboros Master Identity** (`InfoGeometry.Arithmetic.UroborosMasterIdentityTwoTierCapstone`):
-   - Tier 1: Finite-stage algebraic duality $\det(I - T_P) \cdot \det(I - T_P)^{-1} = 1$ for any finite prime set $P$.
-   - Tier 2: Analytic Euler product limit $\det(1 - e^{-\beta H})^{-1} = \zeta(\beta)$ and projective closure $\zeta(\beta) \cdot \zeta(\beta)^{-1} = 1$ for $\operatorname{Re}(\beta) > 1, \zeta(\beta) \neq 0$.
-
-10. **Thermodynamic LLM Theory Lane** (`InfoGeometry.LLM/`, 26 modules):
-   - Query-Key attention as interaction energy in split-signature $Cl(1,1)$ Krein space.
-   - Softmax attention weight as exact KMS/Gibbs thermal equilibrium.
-   - MoE router as maximum-entropy Gibbs distribution under Bregman divergence.
+- **Smooth Yang–Mills `Cl(1,1)` Tower, Dirac–Kähler Spin Tower, Palatini–Cartan Gravity & OS Pre-Hilbert Reconstruction:**
+  - `lean/InfoGeometry/Canonical/YangMillsContinuumCl11TowerBridge.lean`: `ymRealifyHom : Mat4C →ₐ[ℝ] MatStage 3`, `exteriorFormToCl11Stage4`, `a → 0` Wilson plaquette convergence inside `MatStage 7` and `Cl11TensorTowerLimit.Limit`.
+  - `lean/InfoGeometry/Canonical/YangMillsDiracKahlerSpinTowerBridge.lean`: `Λ•(ℝ^{1,1}) ≅ Cl(1,1) ≅ M₂(ℝ)` and `Λ•(ℝ^{1,3}) ≅ Cl(3,1) ≅ M₄(ℝ)` Lorentzian Hodge star, bilinear trace formula, Bogomolny inequalities, and `2×2` chiral spin tower.
+  - `lean/InfoGeometry/Canonical/RealDiracPalatiniVariationBridge.lean` & `lean/InfoGeometry/Canonical/DoubledMinkowskiSpinToGravityCapstone.lean`: real Dirac–Palatini–Cartan variational field equations, Einstein–Cartan torsion lock, and MacDowell–Mansouri / doubled-Minkowski spin-to-gravity capstone.
+  - `lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderContinuumReconstruction.lean`: abstract `OSForm` and strictly positive-definite `OSQuotient`, Glimm–Jaffe dyadic contraction, and $a \to 0^+$ critical-coupling mass-gap scaling limit (distinct from full 4D interacting continuum Wightman Yang–Mills).
+- **Chiral Split-Octonion Zorn Operators, `Cl(4,3)` Incidence & Souriau–Neeb–Weinstein Foliation:**
+  - `lean/InfoGeometry/Canonical/ZornChiralCircularFourVectorOperatorsBridge.lean`: wires chiral circular 4-vector operators directly on `ZornMatrix R`, proving `Cl(4,3)` anticommutation, visible nonassociativity, and hyperplane non-incidence `IsUnit (L Z(x, p)) ↔ minkPair x p ≠ 0`.
+  - `lean/InfoGeometry/Canonical/TwoSheetedSplitOctonionDiracOperatorSystem.lean`, `lean/InfoGeometry/Canonical/ErlangenTwoZeroOperatorRing.lean`, `lean/InfoGeometry/Canonical/DaviauLochakChiralDiracBridge.lean`, and `lean/InfoGeometry/Canonical/PolarizedWeylDiracLorentzColorBridge.lean`.
+  - `lean/InfoGeometry/Canonical/SouriauNeebWeinsteinFoliationBridge.lean`: wires Barbaresco's transverse symplectic–metric bifoliation, Neeb's coadjoint central extension, and Weinstein's cocycle groupoid to `CartanSouriauAffineCocycle.Datum`, proving Fisher–Souriau Hessian positivity, strict finite-support Gibbs max-entropy, and `SU(1,1)` Poincaré-disk moment maps.
+- **Constructive Tomita–Takesaki Duality, UHF Powers States, Twisted Crossed Products & Klein Crosscaps:**
+  - `lean/InfoGeometry/Modular/ComplexMatrixTomitaDuality.lean`, `lean/InfoGeometry/Algebra/UHFPowersModularState.lean`, `lean/InfoGeometry/OperatorAlgebra/TwistedCrossedProduct.lean`, and `lean/InfoGeometry/Canonical/FilteredGNSTomitaFormResolvent.lean`.
+  - `lean/InfoGeometry/Canonical/KleinBottleTomitaCrosscapBridge.lean`, `lean/InfoGeometry/Topology/KleinRealOperatorDescent.lean`, and `lean/InfoGeometry/Topology/KleinPeirceDifferential.lean` (continuous twisted odd differential on real Klein–Krein sections).
+- **Infinite Bost–Connes Euler–Hecke Recurrences & Riemann Zeta Zero Equivalences:**
+  - `lean/InfoGeometry/Arithmetic/BostConnesEulerProductKMSClassification.lean`: infinite Euler product of `partitionSeries`, conditional Hecke scaling recurrences, and normalized infinite-Euler-product Hecke character functional `bcEulerCharacterFunction`.
+  - `lean/InfoGeometry/Arithmetic/RiemannZetaZeroLocationEquivalences.lean`: critical-strip confinement, functional-equation zero symmetry, bounded box finiteness, and exact global equivalences `riemannHypothesis_iff_halfStrip_zeroFree`, `riemannHypothesis_iff_liCayley_unitCircle`, and `riemannHypothesis_iff_liCayley_le_one`.
+  - `lean/InfoGeometry/Canonical/PolarizedThroatGradedPowerAndPrimonBridge.lean`: algebraic polarized spheres, Krein involution, superalgebraic primon gas, and Klein `V₄` scattering unitarity.
+- **Kaplansky–Kato Grassmannians, Modular Parabolic–Cyclotomic Synthesis & Arnold SDiff Closures:**
+  - `lean/InfoGeometry/Canonical/KaplanskyKatoGrassmannianBridge.lean`: star-ring Kaplansky retraction, Krein null-cone obstruction, unconditional C*-algebra retraction & oblique fiber norm `‖P + u‖^2 = 1 + ‖u‖^2`, Kato bare & polar unitary intertwiners, holomorphic self-adjoint freeze, sharpness witnesses, and bimodule homotopy.
+  - `lean/InfoGeometry/Canonical/ModularParabolicCyclotomicSynthesis.lean`: 4-node `ModularParabolicNambuArchetype` diamond poset linking dual nilpotent roots `(d, B)`, double/triple parabolic shears `Λ₆` / `w_J`, `PresentedGroup` / `SL(2, ℤ)` representations, left-multiplication Jordan lift, and Nambu 3-brackets.
+  - `lean/InfoGeometry/Canonical/ArnoldSDiffFlowErlangenMainClosure.lean` & `lean/InfoGeometry/Canonical/ArnoldSDiffFlowErlangenBridgeClosure.lean`.
+- **Quantum Many-Body / Plabic / Sign-Free TQD & Dual-Engine Lean–Julia Contracts:**
+  - `lean/InfoGeometry/Canonical/FermionicSlaterBitmaskCARBridge.lean`, `lean/InfoGeometry/Canonical/PlabicPluckerSlaterBridge.lean`, `lean/InfoGeometry/Canonical/PlabicDiracGaugeAndHolonomyBridge.lean` (separating Kasteleyn `ℤ/2` vertex-gauge covariance from periodic `U(1)` Peierls-phase lattice holonomy), and `lean/InfoGeometry/Canonical/TwistedQuantumDoubleSignFree.lean` (finite SSE diagonal/permutation invariance and two-qubit off-diagonal sign witness).
+  - Dual-engine Julia contract suite (`docs/DUAL_ENGINE_LEAN_JULIA_PIPELINE.md`, `tools/infra/export_lean_julia_contracts.py`, `tools/infra/julia_contracts/`): `NuclearGrassmann.jl`, `NuclearRecouplingInterface.jl`, `SU2SpinNetwork.jl`, and `chakravala/ChakravalaGA.jl`.
+- **Continuous-Depth Attention & Upstream PR #482–#490 Bridges:**
+  - `lean/InfoGeometry/LLM/ContinuousDepthTransformerScalingLimit.lean`: discrete Grönwall Neural ODE convergence (`L → ∞`) and Doeblin exponential attention-consensus decay (`t → ∞`).
+  - Integrated contract bridges: `docs/KLEIN_PEIRCE_DIFFERENTIAL_CONTRACT.md`, `docs/CRAIK_CRIMINALE_REAL_BRIDGE.md`, `docs/OPERATOR_VALUED_DEPHASING_CONTRACT.md`, `docs/NULL_CONE_INFORMATION_GEOMETRY.md`, `docs/TRIAXIAL_ANHARMONIC_ACTION_CONTRACT.md`, `docs/SOUTO_MOBIUS_AUDIT.md`, `docs/SPIN_COEFFICIENT_OPERATOR_GEOMETRY_CONTRACT.md`, and `docs/verification/PLASTIC_DISTORTION_CONTRACT.md`.
 
 ## Documentation Truth Model
 
 Current authority order:
 
-1. `lean/` and `lakefile.lean` (The absolute truth layer; `2026-07-09` was a historical build-cleanup milestone — check live compilation via `run_locked_lean.py` / `run_locked_lake_build.py` and the latest scoped verification record in [docs/README.md](README.md))
-2. `src/igf/` and maintained scripts under `tools/`
-3. this file
-4. maintained entry docs listed in [README.md](../README.md) and [docs/README.md](README.md)
-5. generated reports and reference-memory notes
+1. `lean/`, `src/`, and `lakefile.lean` (the kernel-checked truth layer; verify live compilation via `tools/infra/run_locked_lean.py` / `tools/infra/run_locked_lake_build.py` and the latest scoped verification record in [docs/README.md](README.md)).
+2. `src/igf/` and maintained scripts under `tools/` (`tools/infra/`, `tools/quality/`, `tools/repository_evolution/`).
+3. Maintained entry docs listed in [README.md](../README.md) and [docs/README.md](README.md), plus this status guide.
+4. Generated reports (`reports/`, `artifacts/dag/`) and `reference memory` / `historical` notes (`docs/black_books/` remains untouched research material by design).
 
-## Markdown Corpus Result
+## Native Lean Proof Closure Mandate
 
-The repository contains a large Markdown corpus, but most of it is not current
-authority.
+Replacing witness-gated and external-certificate scaffolding with native Lean proofs remains the top-priority mandate:
 
-After the 2026-07-09 build cleanup:
-
-- canonical docs were aligned around the currently compiling code surface.
-- `docs/black_books/` remains untouched by design.
-
-## Current Risks
-
-- Historical handover and archive docs remain useful for provenance, but should
-  not drive current edits, as many reflect pre-compilation states.
-- The environment is currently stable and locked in, so future edits must preserve the `InfoGeometry.All` build matrix.
-
-## UTMOST MANDATE: Native Lean proof closure over witness/certificate scaffolding
-
-Effective immediately, replacing witness-gated and external-certificate leftovers with native Lean proofs is the top-priority mandate.
-
-Policy requirements:
-- Witness packets, certificate fields, external certificates, and assumption interfaces are temporary scaffolding only.
-- They are not final mathematical closure and not promotion authority.
-- Every promoted proposition must be discharged by native Lean derivation chains in-repo (owner -> translator -> mathlib-rooted proof path).
-- When a native Lean proof is not yet available, the gap must be recorded explicitly as open closure debt; do not package it as complete.
-- **Do not “resolve” debt with wording.** Progress must be structural, not just textual.
-- **Do not remove debt labels** unless there is a native explicit Lean proof term checked by the kernel closing that specific debt.
-- **Real progress** = replacing certificate/witness fields with theorem-backed native derivations.
+- Witness packets, certificate fields, external certificates, and assumption interfaces are temporary scaffolding only—never final mathematical closure or promotion authority.
+- Promoted propositions must be discharged by native Lean derivation chains in-repo (`owner -> translator -> Mathlib-rooted proof path`).
+- When a native Lean proof is not yet available, record the gap explicitly as open closure debt; never resolve debt with prose wording or remove debt labels without a kernel-checked proof term.

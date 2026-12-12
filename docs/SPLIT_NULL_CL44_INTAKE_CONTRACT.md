@@ -82,6 +82,35 @@ and consumers.
 | `Clifford.Cl44Witt` | Native half-normalized Witt generators and CAR |
 | `Clifford.Cl44VolumeElement` | Native volume-square and generator anticommutation identities |
 
+## Left-regular operator correction
+
+`Lie.CanonicalZornRegularNorm.leftRegular_composition_defect_apply` now
+connects the associative endomorphism composition directly to the source
+associator:
+
+\[
+(L_X L_Y-L_{XY})(Z)=-((XY)Z-X(YZ)).
+\]
+
+Thus `X ↦ L_X` is an injective linear map, but it is not an algebra
+homomorphism in general. On the seven-dimensional imaginary carrier,
+`SplitOctonionCliffordAction` separately proves the Clifford square law and
+constructs the native Clifford algebra representation; the full 128-dimensional
+Clifford algebra cannot inject into the 64-dimensional endomorphism algebra of
+the 8-dimensional carrier, as `SplitOctonionCliffordNoninjective` proves.
+Consequently, “Clifford action” is accurate while “faithful Cl(4,3) subalgebra
+inside M₈(ℝ)” is not.
+
+The phase-pair owner `Lie.CanonicalZornWittRegularBridge` already proves
+`zornNormFun (wittZornEquiv (x,p)) = wittPairing x p`, primal/dual quadratic
+operator laws, a general quadratic identity for the combined element, and the
+determinant-zero criterion. Its primal relation specializes to
+`L_X^2 = x₀ L_X`; therefore `x₀ = 0` gives a square-zero operator and `x₀ = 1`
+gives an idempotent on that primal sector. These statements do not imply that
+the full phase-pair element is an idempotent merely because one coordinate is
+one. The existing triality owners remain separate until an explicit
+intertwiner with this exact phase-pair operator action is proved.
+
 The generic real `DiracSpinor16` carrier is `ZornMatrix ℝ × ZornMatrix ℝ`.
 It must not be confused with a complex Dirac carrier restricted to real
 scalars, which has real dimension 32. A quadratic isometry used to transport

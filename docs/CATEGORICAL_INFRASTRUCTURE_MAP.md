@@ -1,5 +1,7 @@
 # Categorical Infrastructure Map
 
+> Status: `maintained local guide`
+> Source reviewed: 2026-12-02 at [`d40faf2c3a`](https://github.com/nickgou-nuke/info-geometry-lean/commit/d40faf2c3a)
 > This document exists because LLM coding agents repeatedly lose context about
 > what is already formalized and write redundant matrix-level code when the
 > categorical infrastructure already exists. Read this before adding any new
@@ -241,22 +243,18 @@ The Georgiev–Hadjiivanov–Todorov work describes:
 | Continuous weights | `Weight := ℝ` | `Algebra/OSp12.lean` |
 | f shifts weight by -2 | `spinor_f_matrix_sl2_weight_module_connection` | `Algebra/OSp12.lean` |
 
-**What is missing (the real open debt):**
+**Closed categorical coherence:** The Fibonacci fusion category is formalized as a full Mathlib `Category`, `MonoidalCategory`, and non-symmetric `BraidedCategory` typeclass instance on `FibObject → ℕ` in `Categorical/FibonacciMonoidalBraidedInstance.lean` via faithful transport (`induced` / `ofFaithful`), establishing Hom equivalences and non-trivial squared braiding.
 
-1. **Full Braided Category Instance — CLOSED** — the Fibonacci fusion category as a
-   full Mathlib `Category`, `MonoidalCategory`, and non-symmetric `BraidedCategory`
-   typeclass instance on `FibObject → ℕ` is formalized in
-   `Categorical/FibonacciMonoidalBraidedInstance.lean` via faithful transport
-   (`induced` / `ofFaithful`), establishing Hom equivalences and non-trivial squared braiding.
+**What remains open in this lane:**
 
-2. **Colimit identification** — the theorem that the colimit of finite
+1. **Colimit identification** — the theorem that the colimit of finite
    Fibonacci braid matrices (via `TensorTowerColimit`) acts as the
    Hadjiivanov monodromy on the parafermion Hilbert space.
 
-3. **Analytic exchange algebra** — the full Todorov–Hadjiivanov exchange
+2. **Analytic exchange algebra** — the full Todorov–Hadjiivanov exchange
    algebra (explicitly marked as incomplete in `ExchangeSMatrixBridge.lean`).
 
-4. **Staged vs. Universal Grothendieck Distinction (Clarified)** — Universal
+3. **Staged vs. Universal Grothendieck Distinction (Clarified)** — Universal
    `K₀(Fib)` completion over `Algebra/Grothendieck.lean` is proved in
    `Algebra/FibonacciGrothendieckRing.lean` (`fibonacciK0AddEquiv`, `k0Mul`,
    `k0Mul_tau_tau`, `tensorTauK0_eq_k0Mul_tau`). Meanwhile,
@@ -342,26 +340,16 @@ When adding new content:
 
 ## 9. Build Status
 
-| Layer | Status |
-|-------|--------|
-| `Algebra.Grothendieck` | ✅ Builds (clean) |
-| `Algebra.OSp12` | ✅ Builds (clean) |
-| `Algebra.FibonacciParafermion` | ✅ Builds (clean) |
-| `Algebra.All` | ✅ Builds (8108 jobs) |
-| `Categorical.FibonacciBraiding` | ✅ Builds |
-| `Categorical.FibonacciMonoidalBraidedInstance` | ✅ Builds (clean) |
-| `Canonical.TensorTowerColimit` | ✅ Builds |
-| `Canonical.ErlangenColimitResolution` | ✅ Builds |
-| `Clifford.LogCftMonodromy` | ✅ Builds |
-| `Quantum.RealKCategory` | ✅ Builds |
-| `InfoGeometry.Modular.GKSLGibbsAndDuallyFlatSpinCumulants` | ✅ Builds (clean, 4 archetypes) |
-| `InfoGeometry.Modular.BlochBallUmegakiAndQuantumSpohn` | ✅ Builds (clean, 4 archetypes) |
-| `InfoGeometry.Algebra.NoncommutativeWeylCartanKANPolarEquivariance` | ✅ Builds (clean, 4 archetypes) |
-| `InfoGeometry.All` | ❌ Fails (pre-existing in `Arithmetic/`, `Canonical/`) |
+Build verification is tracked against maintained scoped checks rather than static table counts:
+
+- Latest recorded 5-umbrella verification (`2026-11-25` on top of `616205f5cf`): `InfoGeometry.SuperMetriplectic.All`, `InfoGeometry.Foundations.InfoGeometryCoreLibrary`, `InfoGeometry.Canonical.All`, `InfoGeometry.All`, and `InfoGeometry.Audit` cleared (`31,041` Lake jobs; see [docs/README.md](README.md)).
+- Validate any newly added or modified module at the current checkout (`d40faf2c3a`) with:
+  - `python3 tools/infra/run_locked_lean.py lean/InfoGeometry/Path/To/Module.lean`
+  - `python3 tools/infra/run_locked_lake_build.py --wait-for-build-lock InfoGeometry.Path.To.Module`
 
 ---
 
-## 10. Key Debts Marked Bucket 3
+## 10. Key Open Debts in the Spinor / GHT Lane
 
 - `spinor_f_matrix_sl2_weight_module_connection` — documented in `OSp12.lean`
 - `fibonacciFusion_on_module` — Fibonacci F-matrix on the spinor module,
@@ -369,11 +357,8 @@ When adding new content:
 - Colimit identification with Hadjiivanov monodromy — undocumented but implicit
 - Analytic Todorov–Hadjiivanov exchange algebra — documented in
   `ExchangeSMatrixBridge.lean`
-- Full `BraidedCategory` instance — **CLOSED** (fully formalized in `Categorical.FibonacciMonoidalBraidedInstance`, 0 sorry, 0 axiom)
 
----
-
-*Last updated: 2026-06-02*
+*(The full `BraidedCategory` instance on Fibonacci multiplicity vectors is closed in `Categorical/FibonacciMonoidalBraidedInstance.lean` with 0 `sorry` and 0 custom axioms.)*
 
 ## 11. Finite metriplectic and central-root witness layer
 
@@ -508,10 +493,10 @@ Status:
 - Full orbit classification (zero/null/generic) open boundary.
 
 ### GAP / Sage / SymPy tool layer
-Directories:
-- `tools/gap/` (33 files) — finite field shadows for all split-algebra and group identities.
-- `tools/sage/` (19 files) — exact rational/GF witnesses.
-- `tools/sympy/` (14 files) — Pin(5,5), Klein spinor orbit, strata.
+Directories (observed at `d40faf2c3a`, 2026-12-02):
+- `tools/gap/` (125 files) — finite field shadows for all split-algebra and group identities.
+- `tools/sage/` (139 files) — exact rational/GF witnesses.
+- `tools/sympy/` (925 files) — Pin(5,5), Klein spinor orbit, strata, and symbolic checks.
 
 These tools provide cross-verification but are not part of the Lean build.
 
@@ -604,7 +589,7 @@ Status: **CLOSED** (0 sorry, 0 axiom).
 ### Section 14: Epistemic Colimit, Birkhoff Poset, and Souriau–Bost–Connes Verified Matrix Capstones
 - `proofs/MasterEpistemicColimitSynthesis.lean` — **CLOSED** (`0 sorry`, `0 axiom`): proves `blockEmbed` ($M_2(R) \to M_4(R)$) preserves involutions, Peirce idempotents, Witt nilpotent cones, Jordan anticommutators, Lie brackets, and genuine non-commutativity (`blockEmbed_preserves_noncommutativity`), together with `ColimitCoconeSystem.lift_stage_property_to_colimit` and `compile_master_epistemic_colimit_synthesis`.
 - `proofs/BirkhoffPosetOperatorProjector.lean` — **CLOSED** (`0 sorry`, `0 axiom`): proves the 5-archetype poset hierarchy in $M_2(\mathbb{R})$, including `PeirceIdempotents.peirce_decomposition`, `matrix_two_noncommutative`, `birkhoff_2x2_decomposition`, and `IdempotentProjector.certified_defect_zero`.
-- `lean/InfoGeometry/Canonical/SouriauBostConnesTransition.lean` — **SCOPED FINITE/LOCAL CAPSTONE** (`0 sorry`, `0 axiom`): exports `souriau_bost_connes_transition_verified` packaging finite prime Weyl denominator identities, Cayley critical-line/unit-circle equivalence, conditional RH Lee–Yang readout, finite Yang–Baxter parameters, and Dirac-sea step nilpotence, while explicitly deferring analytic Bost–Connes partition convergence to Bucket 3 per `docs/SOURIAU_BOST_CONNES_TRANSITION_STATUS.md`.
+- `lean/InfoGeometry/Canonical/SouriauBostConnesTransition.lean` — **CLOSED 14/14 ARCHETYPES (D1–D7)** (`0 sorry`, `0 axiom`): exports `souriau_bost_connes_transition_verified` alongside analytic Dirichlet/Euler-product convergence, zero-temperature crystallization, Souriau–Fisher metric asymptotics, Cuntz $\mathcal{O}_2$ decomposition, Fibonacci braided category instance, and infinite $\ell^2$ sewn anomaly cancellation; extended by [`SouriauBostConnesKMSAndTraceIdeal.lean`](../lean/InfoGeometry/Canonical/SouriauBostConnesKMSAndTraceIdeal.lean) and [`BostConnesEulerProductKMSClassification.lean`](../lean/InfoGeometry/Arithmetic/BostConnesEulerProductKMSClassification.lean), while unconditional Riemann Hypothesis and full infinite $C^*$-algebraic $\mathrm{KMS}_\beta$ classification remain explicit open frontiers per [`SOURIAU_BOST_CONNES_TRANSITION_STATUS.md`](SOURIAU_BOST_CONNES_TRANSITION_STATUS.md).
 
 ### Section 15: Inductive Bott–Clifford Colimit Quotient, Hodge–Parabolic Tower & Normed Lindblad Semigroup
 - `lean/InfoGeometry/Algebra/NoncommutativeHodgeParabolicTowerSynthesis.lean` — **CLOSED** (`0 sorry`, `0 axiom`): constructs the all-scales Hodge–Parabolic light-cone nilpotent generator `hodgeNilpotent`, `hodgeMonodromy`, 1-step vacuum evacuation (`wittDelta`), $k$-step coexact leakage, and supertrace winding detection.
@@ -674,16 +659,16 @@ Closes the noncommutative off-diagonal $M_2(\mathbb{C})$ coherence gap left expl
 
 ## 18. Graded Clifford Grace Contraction, Coherence Pullback Metric, and Noncommutative Peirce–Bruhat–Banach Spine
 
-* **Chevalley $\mathbb{N}$-graded Clifford Grace Contraction**: [GradedGraceContraction.lean](lean/InfoGeometry/Clifford/GradedGraceContraction.lean) recovers linear $\mathbb{N}$-grading on `CliffordAlgebra Q` via `CliffordAlgebra.equivExterior Q` (`cliffordGradeProj`), proves `CliffordAlgebra.ι` injectivity (`clifford_ι_injective`), constructs golden-ratio contraction `graceOperator Q` ($\varphi^{-k}$ grade weights grounded in `rat_linear_independent_one_goldenRatio`), proves the Minkowski `Cl(3,1)` indefiniteness refutation (`not_nonneg_cliffordKreinPairing_Q31`), and resolves it via `kreinFlip31` and `graceBladeInner`.
-* **Coherence Pullback Metric & Palatini UV Confinement**: [CoherencePullbackMetricAndPalatiniConfinement.lean](lean/InfoGeometry/InformationGeometry/CoherencePullbackMetricAndPalatiniConfinement.lean) defines `coherenceMetricMatrix` from Fréchet differentials `fderiv ℝ Ψ x` with `C^\infty` immersion witness `canonicalLinearCoherence31` and proves the $G_{\mathrm{eff}}(x) \le \varphi^2 G_0$ Palatini UV bound.
-* **Noncommutative Peirce–Bruhat–Aporia Poset**: [PeirceBruhatAporiaTowerAndMatrixGeometry.lean](lean/InfoGeometry/OperatorAlgebra/PeirceBruhatAporiaTowerAndMatrixGeometry.lean) formalizes the six-stage `CoagulationArchetype` diamond poset (`binaryCut_commutant_characterization`, `fourfold_peirce_noncomm_mul_blocks`, `chartBruhatRingEquiv`, `idempotencyDefect_newtonPeirceStep_iterate_factor`, `all_depth_meta_tower_covariant_constancy_and_bruhat_invariance`, concrete `M₂(Mat2C)` / `M₂(Mat2Z)` noncommutative witnesses, and `peirce_bruhat_aporia_executable_certified_compilation`).
-* **Banach Newton–Peirce Super-Convergence**: [BanachNewtonPeirceConvergence.lean](lean/InfoGeometry/OperatorAlgebra/BanachNewtonPeirceConvergence.lean) closes analytic convergence over norm-one-free `[NormedRing B] [CompleteSpace B]` whenever `‖idempotencyDefect x‖ < 1 / 6`, constructing an idempotent limit preserving commutators, supports, annihilators, and intertwiners (`banach_newtonPeirce_limit_idempotent_and_intertwiner`) with a non-nilpotent `(Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)` witness (`non_nilpotent_oblique_clm_banach_convergence_witness`).
-* **Clifford–Krein–Peirce–Grace Bridge**: [CliffordKreinPeirceBruhatBridge.lean](lean/InfoGeometry/Clifford/CliffordKreinPeirceBruhatBridge.lean) unifies `ChiralInvolution` with Peirce–Bruhat–Maurer–Cartan towers, identifies `endToMatrix kreinPlus = peirceCut2 (B := ℝ)`, contrasts spacelike `Eplus` vs timelike `Eminus` defects in `Cl(1,1)`, derives the exact `-(φ⁻¹ / 4)` defect tower of `graceOperator Q31 cl31Chiral0.Pleft`, and heals `graceContractedClmCut` via Banach Newton–Peirce convergence (`graceContractedClmCut_non_nilpotent_and_banach_healed`).
-* **Porous Berezin–Toeplitz & Multiscale Diamond Poset**: [PorousBerezinToeplitzAndMultiscalePoset.lean](lean/InfoGeometry/OperatorAlgebra/PorousBerezinToeplitzAndMultiscalePoset.lean) upgrades linear chains into the diamond causal poset `PorousGaborArchetype` (`two_distinct_valid_topological_schedules`), couples porous variance `P - P * Q * P` and `porousSymCompress` with Lie commutator leakage and `idempotencyDefect` (`porousSymCompress_variance_and_idempotencyDefect`), establishes Berezin–Toeplitz intertwining (`berezinOp_pow_eq_pullback`), multiscale pore-escape telescoping (`multiscale_projection_isometry_telescoping`), finite Morita synthesis/frame/Gram duality (`morita_toeplitz_multiplier_intertwining`), discrete Cayley–Fourier / Weyl noncommutativity (`cayley_fourier_noncommutativity_and_coherent_gabor`), and the `4 → 3 → 2 → 1` Clifford–Cantor rank contraction ladder (`two_scale_clifford_cantor_contraction_ladder`).
-* **C* Fractal Uncertainty & Banach Porosity Healing**: [CStarFractalUncertaintyAndBanachPorosity.lean](lean/InfoGeometry/OperatorAlgebra/CStarFractalUncertaintyAndBanachPorosity.lean) proves the C*-projection norm dichotomy (`norm_sa_idempotent_eq_zero_or_one`), Berezin–Toeplitz isometric conjugation (`norm_toeplitzOp_pow_eq_berezinOp_pow`), polynomial Fractal Uncertainty decay (`multiscaleLoc_fup_polynomial_decay`), Banach Newton–Peirce healing of `porousSymCompress` (`cstar_porousSymCompress_banach_healing`), and concrete rational Pythagorean `M₂(ℂ)` witnesses (`concrete_mat2c_pythagorean_fup_example`).
-* **Koszul–Maurer–Cartan, Twisted Cocycles & Artin Braid Poset**: [KoszulMaurerCartanCocycleBraidPoset.lean](lean/InfoGeometry/OperatorAlgebra/KoszulMaurerCartanCocycleBraidPoset.lean) formalizes the seven-node `KoszulCocycleBraidArchetype` diamond poset, Koszul curvature/dressing/Bianchi identities (`koszul_curvature_multiplication`, `differential_bianchi_identity`), twisted group 1-cocycles (`braided_pow_cocycle`), infinite-order `M₂(M₂(ℤ))` parabolic monodromy (`blkQ_unit_cocycle_and_infinite_order`), non-abelian `BraidGroup 3 →* (M₂(M₂(ℂ)))ˣ` (`quaternionicBraidGroup3Hom`), and `koszul_cocycle_braid_executable_certified_compilation`.
-* **Coherence JKO Flow, Wootters–Eguchi Bridge & Noncommutative Skew Torsion**: [CoherenceJKOFlowAndEguchiBridge.lean](lean/InfoGeometry/InformationGeometry/CoherenceJKOFlowAndEguchiBridge.lean) establishes unique proximal JKO minimization (`jkoGraceResolvent_is_unique_minimizer`), Otto–Villani Euler–Lagrange stationarity (`jkoGraceResolvent_otto_villani_stationarity`), the grade-1 Wootters–Eguchi pullback divergence identity (`wootters_eguchi_kl_grace_bridge`), algebraic Milnor–Riemann pair symmetry (`milnor_riemann_pair_symmetry`), and non-vanishing dual curvature sum on `Module.End ℝ (Fin 2 → ℝ)` (`noncommSkewConn_dual_curvature_sum_nonzero`).
-* **Freed–Wick Reflection Positivity, Projective Anomaly & McKean–Singer Index Poset**: [FreedWickReflectionAndTopologicalIndexPoset.lean](lean/InfoGeometry/OperatorAlgebra/FreedWickReflectionAndTopologicalIndexPoset.lean) formalizes the six-node `FreedQFTArchetype` diamond poset: Osterwalder–Schrader trace reflection positivity vs indefinite failure (`osTraceForm_nonneg_of_reflect_invariant`, `osTraceForm_pauliZ2_pauliX2_negative`), Euclidean vs Cayley unitary step (`cayleyStep2_solves_cayley_and_unitary`), irremovable `M₂(ℂ)ˣ` Pauli projective anomaly killed in `M₂(M₂(ℂ))ˣ` (`pauliProjUnit_anomaly_irremovable`, `doubledPauliHom`), Krein BRST cohomology (`hilbert_selfAdj_nilpotent_zero`, `krein_brst_witness`), McKean–Singer supertrace invariance (`superTrace_heatKernelPoly_invariant`, `diracJump3_invariant_index`), and `freed_wick_topological_executable_certified_compilation`.
+* **Chevalley $\mathbb{N}$-graded Clifford Grace Contraction**: [GradedGraceContraction.lean](../lean/InfoGeometry/Clifford/GradedGraceContraction.lean) recovers linear $\mathbb{N}$-grading on `CliffordAlgebra Q` via `CliffordAlgebra.equivExterior Q` (`cliffordGradeProj`), proves `CliffordAlgebra.ι` injectivity (`clifford_ι_injective`), constructs golden-ratio contraction `graceOperator Q` ($\varphi^{-k}$ grade weights grounded in `rat_linear_independent_one_goldenRatio`), proves the Minkowski `Cl(3,1)` indefiniteness refutation (`not_nonneg_cliffordKreinPairing_Q31`), and resolves it via `kreinFlip31` and `graceBladeInner`.
+* **Coherence Pullback Metric & Palatini UV Confinement**: [CoherencePullbackMetricAndPalatiniConfinement.lean](../lean/InfoGeometry/InformationGeometry/CoherencePullbackMetricAndPalatiniConfinement.lean) defines `coherenceMetricMatrix` from Fréchet differentials `fderiv ℝ Ψ x` with `C^\infty` immersion witness `canonicalLinearCoherence31` and proves the $G_{\mathrm{eff}}(x) \le \varphi^2 G_0$ Palatini UV bound.
+* **Noncommutative Peirce–Bruhat–Aporia Poset**: [PeirceBruhatAporiaTowerAndMatrixGeometry.lean](../lean/InfoGeometry/OperatorAlgebra/PeirceBruhatAporiaTowerAndMatrixGeometry.lean) formalizes the six-stage `CoagulationArchetype` diamond poset (`binaryCut_commutant_characterization`, `fourfold_peirce_noncomm_mul_blocks`, `chartBruhatRingEquiv`, `idempotencyDefect_newtonPeirceStep_iterate_factor`, `all_depth_meta_tower_covariant_constancy_and_bruhat_invariance`, concrete `M₂(Mat2C)` / `M₂(Mat2Z)` noncommutative witnesses, and `peirce_bruhat_aporia_executable_certified_compilation`).
+* **Banach Newton–Peirce Super-Convergence**: [BanachNewtonPeirceConvergence.lean](../lean/InfoGeometry/OperatorAlgebra/BanachNewtonPeirceConvergence.lean) closes analytic convergence over norm-one-free `[NormedRing B] [CompleteSpace B]` whenever `‖idempotencyDefect x‖ < 1 / 6`, constructing an idempotent limit preserving commutators, supports, annihilators, and intertwiners (`banach_newtonPeirce_limit_idempotent_and_intertwiner`) with a non-nilpotent `(Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)` witness (`non_nilpotent_oblique_clm_banach_convergence_witness`).
+* **Clifford–Krein–Peirce–Grace Bridge**: [CliffordKreinPeirceBruhatBridge.lean](../lean/InfoGeometry/Clifford/CliffordKreinPeirceBruhatBridge.lean) unifies `ChiralInvolution` with Peirce–Bruhat–Maurer–Cartan towers, identifies `endToMatrix kreinPlus = peirceCut2 (B := ℝ)`, contrasts spacelike `Eplus` vs timelike `Eminus` defects in `Cl(1,1)`, derives the exact `-(φ⁻¹ / 4)` defect tower of `graceOperator Q31 cl31Chiral0.Pleft`, and heals `graceContractedClmCut` via Banach Newton–Peirce convergence (`graceContractedClmCut_non_nilpotent_and_banach_healed`).
+* **Porous Berezin–Toeplitz & Multiscale Diamond Poset**: [PorousBerezinToeplitzAndMultiscalePoset.lean](../lean/InfoGeometry/OperatorAlgebra/PorousBerezinToeplitzAndMultiscalePoset.lean) upgrades linear chains into the diamond causal poset `PorousGaborArchetype` (`two_distinct_valid_topological_schedules`), couples porous variance `P - P * Q * P` and `porousSymCompress` with Lie commutator leakage and `idempotencyDefect` (`porousSymCompress_variance_and_idempotencyDefect`), establishes Berezin–Toeplitz intertwining (`berezinOp_pow_eq_pullback`), multiscale pore-escape telescoping (`multiscale_projection_isometry_telescoping`), finite Morita synthesis/frame/Gram duality (`morita_toeplitz_multiplier_intertwining`), discrete Cayley–Fourier / Weyl noncommutativity (`cayley_fourier_noncommutativity_and_coherent_gabor`), and the `4 → 3 → 2 → 1` Clifford–Cantor rank contraction ladder (`two_scale_clifford_cantor_contraction_ladder`).
+* **C* Fractal Uncertainty & Banach Porosity Healing**: [CStarFractalUncertaintyAndBanachPorosity.lean](../lean/InfoGeometry/OperatorAlgebra/CStarFractalUncertaintyAndBanachPorosity.lean) proves the C*-projection norm dichotomy (`norm_sa_idempotent_eq_zero_or_one`), Berezin–Toeplitz isometric conjugation (`norm_toeplitzOp_pow_eq_berezinOp_pow`), polynomial Fractal Uncertainty decay (`multiscaleLoc_fup_polynomial_decay`), Banach Newton–Peirce healing of `porousSymCompress` (`cstar_porousSymCompress_banach_healing`), and concrete rational Pythagorean `M₂(ℂ)` witnesses (`concrete_mat2c_pythagorean_fup_example`).
+* **Koszul–Maurer–Cartan, Twisted Cocycles & Artin Braid Poset**: [KoszulMaurerCartanCocycleBraidPoset.lean](../lean/InfoGeometry/OperatorAlgebra/KoszulMaurerCartanCocycleBraidPoset.lean) formalizes the seven-node `KoszulCocycleBraidArchetype` diamond poset, Koszul curvature/dressing/Bianchi identities (`koszul_curvature_multiplication`, `differential_bianchi_identity`), twisted group 1-cocycles (`braided_pow_cocycle`), infinite-order `M₂(M₂(ℤ))` parabolic monodromy (`blkQ_unit_cocycle_and_infinite_order`), non-abelian `BraidGroup 3 →* (M₂(M₂(ℂ)))ˣ` (`quaternionicBraidGroup3Hom`), and `koszul_cocycle_braid_executable_certified_compilation`.
+* **Coherence JKO Flow, Wootters–Eguchi Bridge & Noncommutative Skew Torsion**: [CoherenceJKOFlowAndEguchiBridge.lean](../lean/InfoGeometry/InformationGeometry/CoherenceJKOFlowAndEguchiBridge.lean) establishes unique proximal JKO minimization (`jkoGraceResolvent_is_unique_minimizer`), Otto–Villani Euler–Lagrange stationarity (`jkoGraceResolvent_otto_villani_stationarity`), the grade-1 Wootters–Eguchi pullback divergence identity (`wootters_eguchi_kl_grace_bridge`), algebraic Milnor–Riemann pair symmetry (`milnor_riemann_pair_symmetry`), and non-vanishing dual curvature sum on `Module.End ℝ (Fin 2 → ℝ)` (`noncommSkewConn_dual_curvature_sum_nonzero`).
+* **Freed–Wick Reflection Positivity, Projective Anomaly & McKean–Singer Index Poset**: [FreedWickReflectionAndTopologicalIndexPoset.lean](../lean/InfoGeometry/OperatorAlgebra/FreedWickReflectionAndTopologicalIndexPoset.lean) formalizes the six-node `FreedQFTArchetype` diamond poset: Osterwalder–Schrader trace reflection positivity vs indefinite failure (`osTraceForm_nonneg_of_reflect_invariant`, `osTraceForm_pauliZ2_pauliX2_negative`), Euclidean vs Cayley unitary step (`cayleyStep2_solves_cayley_and_unitary`), irremovable `M₂(ℂ)ˣ` Pauli projective anomaly killed in `M₂(M₂(ℂ))ˣ` (`pauliProjUnit_anomaly_irremovable`, `doubledPauliHom`), Krein BRST cohomology (`hilbert_selfAdj_nilpotent_zero`, `krein_brst_witness`), McKean–Singer supertrace invariance (`superTrace_heatKernelPoly_invariant`, `diracJump3_invariant_index`), and `freed_wick_topological_executable_certified_compilation`.
 
 ---
 
@@ -774,7 +759,7 @@ Completes three previously absent Felix Klein Erlangen pillars via native Mathli
 ## 22. Unified Leibniz–Derivation–Fréchet–Onsager Architecture & Closed Gaps A–D
 
 **Owner Files:**
-- Umbrella Capstone: [`lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstone.lean`](../lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstone.lean) (+ [`...Audit.lean`](../lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstoneAudit.lean)), wired into [`lean/InfoGeometry/Canonical/All.lean`](../lean/InfoGeometry/Canonical/All.lean) for static reachability (`audit_default_lean_sources.py`: 0 M1–M5 `missing_from_all`; all 14 M1–M5 bridge, capstone, and audit modules build and pass kernel axiom checks at `317f5f3537de`, while `SuperMetriplectic.All`, `Canonical.All` Lake build, and untouched `Foundations/InfoGeometryCoreLibrary.lean` remain blocked/unverified on unrelated upstream `RelativeSurprisalOperatorLift`, `MobiusKleinStatisticalZornPacket`, `G2FlagFactorizationRecursion`, and `NoncommutativeDiracSheetMixingAndEntropyTower`).
+- Umbrella Capstone: [`lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstone.lean`](../lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstone.lean) (+ [`...Audit.lean`](../lean/InfoGeometry/Canonical/LeibnizDerivationFrechetOnsagerCapstoneAudit.lean)), wired into [`lean/InfoGeometry/Canonical/All.lean`](../lean/InfoGeometry/Canonical/All.lean) (all 14 M1–M5 bridge, capstone, and audit modules built and passed kernel axiom checks at `317f5f3537de`; the unrelated upstream blockers on `SuperMetriplectic.All`, `Canonical.All`, and `InfoGeometryCoreLibrary` were subsequently cleared in the `2026-11-25` 5-umbrella verification on `616205f5cf`).
 - Gap A (`SuperMetriplectic` ↔ Onsager/Parity & Peirce `cutDerivation`): [`lean/InfoGeometry/SuperMetriplectic/CartanOnsagerParityBridge.lean`](../lean/InfoGeometry/SuperMetriplectic/CartanOnsagerParityBridge.lean), [`lean/InfoGeometry/SuperMetriplectic/PeirceCutCartanDerivationBridge.lean`](../lean/InfoGeometry/SuperMetriplectic/PeirceCutCartanDerivationBridge.lean) (+ paired `*Audit.lean`, aggregated in [`SuperMetriplectic/All.lean`](../lean/InfoGeometry/SuperMetriplectic/All.lean)).
 - Gap B (Concrete BKM Parity Reciprocity & Arbitrary-Degree Fréchet–CE–Onsager Unification): [`lean/InfoGeometry/Canonical/CEBKMParityUnificationBridge.lean`](../lean/InfoGeometry/Canonical/CEBKMParityUnificationBridge.lean) (+ [`...Audit.lean`](../lean/InfoGeometry/Canonical/CEBKMParityUnificationBridgeAudit.lean)).
 - Gap C (Trajectory-Level Fréchet Chain-Rule Second Law): [`lean/InfoGeometry/Canonical/BKMMetriplecticTrajectorySecondLaw.lean`](../lean/InfoGeometry/Canonical/BKMMetriplecticTrajectorySecondLaw.lean) (+ non-clobbering [`BKMMetriplecticTrajectorySecondLawGapCAudit.lean`](../lean/InfoGeometry/Canonical/BKMMetriplecticTrajectorySecondLawGapCAudit.lean), complementing [`BKMOnsagerMobilityBridge.lean`](../lean/InfoGeometry/Canonical/BKMOnsagerMobilityBridge.lean); note `BKMMetriplecticTrajectorySecondLawAudit.lean` belongs to `RegularSupportSecondLaw` per commit `41d8b01527`).
@@ -792,3 +777,32 @@ Connects the four ontology pillars (`Leibniz`, `Derivation`, `Fréchet`, `Onsage
 - Keep `star` anti-automorphism parity (`IsSelfAdjoint Q`, zero reversible curvature when `A₁, A₂, Q` are all self-adjoint) distinct from involutive `*`-automorphism `τ` parity (`τ Q = -Q`, non-degenerate `T`-odd curvature).
 - Gap C proves the Fréchet chain-rule Second Law (`HasDerivAt`/`AntitoneOn`) on supplied differentiable curves (`Matrix.Norms.L2Operator` section-scoped in Layer 3), while global non-equilibrium ODE existence (Picard–Lindelöf) remains external.
 - Preserves zero-diamond carrier discipline (`ZornMatrix ℝ` has global `canonicalZornNonUnitalNonAssocRing` and lacks global `IsScalarTower`/`SMulCommClass`; no global `NonUnitalNonAssocRing`/`IsScalarTower`/`SMulCommClass` on `SplitOctonion`, `NCZorn`, or `OpZorn`, no global Fano `Mul` on `Fin 7 → R`, and general `(J, circ)` wrapped cleanly), distinguishes injective-only proper sub-types (`OuterDerivation`, `StarDerivation`, `InvolutiveDerivation`, `KreinStarDerivation`, `IsSquareZeroRingDifferential`) from full equivalences, requires `[CommRing F]` for `ScalarDerivation`, uses `{d₁, d₂}` super-anticommutator closure for odd Peirce superderivations, and enforces `a ∈ grade g` via guarded `GradedBraidedDerivation`.
+
+---
+
+## 23. Recent Categorical, Operator, Tomita, Grassmannian & Dual-Engine Extensions (`2026-11-26` – `2026-12-02`)
+
+**Owner Files (verified at `d40faf2c3a`):**
+- **Kaplansky–Kato Grassmannian & C*-Fiber Norms:** [`KaplanskyKatoGrassmannianBridge.lean`](../lean/InfoGeometry/Canonical/KaplanskyKatoGrassmannianBridge.lean) — star-ring Kaplansky retraction `kaplanskyZ` / `kaplanskyProj`, Krein null-cone obstruction `not_isUnit_kaplanskyZ_of_triple_zero`, unconditional `[CStarAlgebra A]` retraction `cstarKaplanskyProj` and oblique fiber norm `‖P + u‖^2 = 1 + ‖u‖^2`, Kato bare/polar unitary intertwiner, holomorphic self-adjoint freeze, sharpness witnesses, and bimodule homotopy.
+- **Modular Parabolic–Cyclotomic & Nambu Synthesis:** [`ModularParabolicCyclotomicSynthesis.lean`](../lean/InfoGeometry/Canonical/ModularParabolicCyclotomicSynthesis.lean) — 4-node `ModularParabolicNambuArchetype` diamond poset connecting dual nilpotent roots `(d, B)`, parabolic shears `Λ₆` and `w_J`, `PresentedGroup` / `SL(2, ℤ)` representations, left-multiplication Jordan lift, and antisymmetric Nambu 3-brackets.
+- **Souriau–Neeb–Weinstein Coadjoint Groupoid Foliation:** [`SouriauNeebWeinsteinFoliationBridge.lean`](../lean/InfoGeometry/Canonical/SouriauNeebWeinsteinFoliationBridge.lean) — wires linear coadjoint actions and Souriau 1-cocycles into `CartanSouriauAffineCocycle.Datum` (`AffineActionGroupoid`), Neeb's central extension `ℝ × g`, algebraic left-trivialized KKS + cocycle 2-form, Fisher–Souriau Hessian positivity, strict finite-support Gibbs max-entropy optimality, and `SU(1,1)` Poincaré-disk moment maps.
+- **Zorn Chiral-Circular `Cl(4,3)` & Split-Octonion Operator Systems:** [`ZornChiralCircularFourVectorOperatorsBridge.lean`](../lean/InfoGeometry/Canonical/ZornChiralCircularFourVectorOperatorsBridge.lean) and [`TwoSheetedSplitOctonionDiracOperatorSystem.lean`](../lean/InfoGeometry/Canonical/TwoSheetedSplitOctonionDiracOperatorSystem.lean) — operate directly on `ZornMatrix R` (`Module.End R (ZornMatrix R)`), avoiding duplicate `ZornOct` carriers.
+- **Constructive Tomita–Takesaki Matrix Duality, UHF Powers & Twisted Crossed Products:** [`ComplexMatrixTomitaDuality.lean`](../lean/InfoGeometry/Modular/ComplexMatrixTomitaDuality.lean), [`UHFPowersModularState.lean`](../lean/InfoGeometry/Algebra/UHFPowersModularState.lean), [`TwistedCrossedProduct.lean`](../lean/InfoGeometry/OperatorAlgebra/TwistedCrossedProduct.lean), [`FilteredGNSTomitaFormResolvent.lean`](../lean/InfoGeometry/Canonical/FilteredGNSTomitaFormResolvent.lean), and [`KleinBottleTomitaCrosscapBridge.lean`](../lean/InfoGeometry/Canonical/KleinBottleTomitaCrosscapBridge.lean).
+- **Smooth Yang–Mills `Cl(1,1)` Tower, Dirac–Kähler & OS Pre-Hilbert Reconstruction:** [`YangMillsContinuumCl11TowerBridge.lean`](../lean/InfoGeometry/Canonical/YangMillsContinuumCl11TowerBridge.lean), [`YangMillsDiracKahlerSpinTowerBridge.lean`](../lean/InfoGeometry/Canonical/YangMillsDiracKahlerSpinTowerBridge.lean), [`RealDiracPalatiniVariationBridge.lean`](../lean/InfoGeometry/Canonical/RealDiracPalatiniVariationBridge.lean), [`DoubledMinkowskiSpinToGravityCapstone.lean`](../lean/InfoGeometry/Canonical/DoubledMinkowskiSpinToGravityCapstone.lean), and [`OsterwalderSchraderContinuumReconstruction.lean`](../lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderContinuumReconstruction.lean).
+- **Fermionic CAR, Plabic Kasteleyn–Dirac / `U(1)` Holonomy & Finite Sign-Free TQD:** [`FermionicSlaterBitmaskCARBridge.lean`](../lean/InfoGeometry/Canonical/FermionicSlaterBitmaskCARBridge.lean) (reusing `SplitClifford.CARPair`), [`PlabicPluckerSlaterBridge.lean`](../lean/InfoGeometry/Canonical/PlabicPluckerSlaterBridge.lean), [`PlabicDiracGaugeAndHolonomyBridge.lean`](../lean/InfoGeometry/Canonical/PlabicDiracGaugeAndHolonomyBridge.lean), and [`TwistedQuantumDoubleSignFree.lean`](../lean/InfoGeometry/Canonical/TwistedQuantumDoubleSignFree.lean).
+- **Dual-Engine Lean–Julia Contracts:** [`DUAL_ENGINE_LEAN_JULIA_PIPELINE.md`](DUAL_ENGINE_LEAN_JULIA_PIPELINE.md) and [`tools/infra/export_lean_julia_contracts.py`](../tools/infra/export_lean_julia_contracts.py) (`NuclearGrassmann.jl`, `NuclearRecouplingInterface.jl`, `SU2SpinNetwork.jl`, `chakravala/ChakravalaGA.jl`).
+
+**Boundary Guardrails:**
+- `SouriauNeebWeinsteinFoliationBridge` proves strictly algebraic skew-symmetry and vertical/coadjoint reduction of `leftTrivSymplecticForm` without claiming smooth manifold `dΩ = 0`.
+- `TwistedQuantumDoubleSignFree` establishes finite-matrix SSE diagonal/permutation invariance, a two-qubit off-diagonal sign witness, and finite graph-gauge rigidity; it does not construct closed-manifold TQD Hamiltonians or global 3-cocycle cancellation.
+- `OsterwalderSchraderContinuumReconstruction` proves `OSQuotient` strict positive definiteness, Glimm–Jaffe dyadic contraction, and the 1D/lattice critical-coupling $a \to 0^+$ scaling limit; 4D interacting continuum Wightman Yang–Mills remains an open frontier.
+
+---
+
+## 24. Colimit Registry Gap Closures & Promoted Active `lean/` Bridges (`2026-12-02`)
+
+**Owner Files:**
+- **Dual-Module Projective Limit Promotion:** [`FilteredDirectInverseDualLimitBridge.lean`](../lean/InfoGeometry/Canonical/FilteredDirectInverseDualLimitBridge.lean) — promotes `IsDualInverseFamily`, `dualModuleDiagram`, `projectiveLimitEquivDualInverseFamily`, and `colimitHomEquivDualProjectiveLimit` (`Hom(colimit Aᵢ, R) ≃ limit Hom(Aᵢ, R)`) into active `lean/`.
+- **Colimit Registry Gap Closures:** [`ColimitRegistryGapClosures.lean`](../lean/InfoGeometry/Canonical/ColimitRegistryGapClosures.lean) — proves `sequentialCarrierIsoDirectLimitModule` (`gap.sequential-filtered-reexport`), `cl11NativeModuleColimitIsoLimit` / `cl11RingColimitStarRingEquivLimit` (`gap.cl11-ring-star-coherence`), `directLimitTensorInductiveLimit` / `descendToSuppliedLimit_unique` / `universalLimitFunctional_unique` (`gap.tensor-expectation-universal-promotion`), `uhfColimitRingEquivCylinderSubring` (`gap.uhf-ring-vs-cylinder`), and `splitCliffordModuleCoconeEquivInfinity` / `splitClifford_vs_cl11_soldering_classification` (`gap.clifford-direct-vs-cl11`). Together with `gnsHilbertColimitEquivCoconeGNS` in [`GNSColimitRepresentation.lean`](../lean/InfoGeometry/Canonical/GNSColimitRepresentation.lean), all `7/7` tracked gaps in [`tools/data/colimit_registry.json`](../tools/data/colimit_registry.json) are `resolved_in_source` (`48` entries covering `18/18` active `*InductiveColimit*.lean` files, `15` comparisons, `0` validation errors via [`tools/infra/colimit_ledger.py`](../tools/infra/colimit_ledger.py)).
+- **Jaynesian Quotient, Conceptual Poset DAGs & External UHF Reconciliation:** [`JaynesianColimitPosetAndUHFReconciliation.lean`](../lean/InfoGeometry/Canonical/JaynesianColimitPosetAndUHFReconciliation.lean) — promotes `DirectedStarRingSystem`, `JaynesianColimitCarrier`, `jaynesianCarrierEquivMathlibDirectLimit`, `jaynesianColimitToProjectiveLimitEquiv`, and the curated acyclic poset DAGs (`JaynesianColimitStage`, `ColimitInverseLimitParadigm`, `ColimitTaxonomicClade`, `ColimitPhylogeneticEpoch`) into active `lean/`, and proves exact definitional/extensional reconciliation between [`External/Auto/UHFInductiveColimit.lean`](../lean/InfoGeometry/External/Auto/UHFInductiveColimit.lean), [`UHFInductiveColimitBoundary.lean`](../lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.lean), and `uhfColimitToBoundaryFun`.
+- **Bott & Hestenes–Krein Inductive Colimit Bridges:** [`FilteredInductiveColimitBottPeriodicityBridge.lean`](../lean/InfoGeometry/Canonical/FilteredInductiveColimitBottPeriodicityBridge.lean) (`real_split_bivector_sq`, `bottStepEquiv_injective`, `iteratedBond_injective`, `bott_antiunitary_critical_line_and_euler_pos`) and [`FilteredInductiveColimitHestenesKreinSynthesisBridge.lean`](../lean/InfoGeometry/Canonical/FilteredInductiveColimitHestenesKreinSynthesisBridge.lean) (`HestenesKreinChainSystem`, `stageBivector_sq`, `iteratedBond_intertwines_stageBivector`, `planarCl11HestenesKreinChainSystem`).

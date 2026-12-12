@@ -1154,9 +1154,21 @@ coverage, not a fresh kernel build of that large owner.
   all-depth mode formulas. The formal conclusions are operator equalities;
   “retrocausal correction,” “soliton,” and “wave propagation” are not dynamics
   supplied by these types.
-- A77–A82 cover homogenized channels, parity perturbations, two-state chart
-  sandwiches, star reversal, and compressed decoder operators. The chart and
-  decoder names do not by themselves construct a statistical model, code, or
+- A77's former conjunction aggregator had no consumers and merely repackaged
+  owner results. Its channel value-at-one identity and noninjectivity theorems
+  are owned by `PeirceSpine/HomogenizedKernels.lean`
+  (`hProj_one`, `hProjV_not_injective`, `hProjPhi_not_injective`,
+  `hProjJ_not_injective`, `hProjSig_not_injective`); its conditional unit-defect
+  exclusions are owned by `PeirceSpine/DefectLevelExclusions.lean`
+  (`genV_ne_zero_of_unit_defect`, `unit_defect_excludes_submitted_cubic`,
+  `unit_defect_excludes_submitted_geometric_remainder`). The unused aggregator
+  is removed; these defining results remain the reusable API.
+- A78–A82 component results are owned by `GradedDefect`, `WilsonPlaquette`,
+  `LogarithmicPullback`, `TwoStateSandwich`, `StarGrading`, `IdealChartPairing`,
+  and `BlockTriangularIntervention`. Their unused conjunction summaries were
+  removed from `TelegrapherTwoStateMasterPoset`; the colimit consumer now calls
+  the exact component theorems it transports. These chart and decoder operators
+  do not by themselves construct a statistical model, code, or
   error-correction guarantee.
 - A83's proposed commutator-curvature expression is corrected by the exact
   mixed-curvature formulas in `Tetraktys.lean`, including

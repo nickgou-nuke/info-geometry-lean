@@ -8460,18 +8460,15 @@ replacement below is also now kernel-checked.
 
 The former `Canonical.HopfTest.octonionic_hopf_fibration_s8` theorem was a
 scope counterexample: despite its name, it depended only on scalars `n1`,
-`n2` with `n1 + n2 = 1`, and never used the ordinary-octonion carrier declared
-in the same file. It proved neither an ordinary- nor split-octonion
-fibration. Replaced that surface in `Canonical.HopfTest` with three split
-composition-algebra statements: multiplicativity of the split quadratic norm,
-the two ordered conjugation-norm identities, and nullity of both nonzero
-zero-divisor factors. These reuse the native proved composition-algebra and
-conjugation interfaces. It also transports the split norm-zero locus exactly
-to the canonical Zorn determinant cone by the existing carrier equivalence;
-no projective fibration equivalence is asserted. The new owner passes the
-semantic-vacuity scan with zero findings and its locked build passed (8,975
-jobs, exit 0). Existing imported warnings remain; no warning-free claim is
-made.
+`n2` with `n1 + n2 = 1`, and never used an octonion carrier. It proved neither
+an ordinary- nor split-octonion fibration. The later `Canonical.HopfTest`
+module replaced that theorem with four adapter theorems over existing
+composition, conjugation, zero-divisor, and Zorn-transport results. A consumer
+search found no uses of those adapter names, and the corresponding owner
+results already live in `SplitOctonionManivelCompositionBridge` and
+`SplitOctonionConjugation`. The adapter module and its aggregate imports have
+therefore been removed. The native split-octonion composition and null-cone
+owners remain; no projective octonionic fibration equivalence is asserted.
 
 The remaining split geometric owners include `Canonical.SplitOctonionNullCone`,
 which proves closure and rescaling of its Zorn determinant-zero locus; it does

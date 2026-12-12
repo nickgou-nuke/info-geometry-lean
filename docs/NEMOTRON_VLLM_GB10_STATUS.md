@@ -1,5 +1,9 @@
 # Nemotron Nano 3 via vLLM on DGX Spark / GB10
 
+> Retired on 2026-12-12: the local Nemotron model files and dedicated launchers
+> were removed from this workstation. The former launcher commands below no
+> longer exist; this page is historical context only.
+
 > Status: `reference memory`
 > Audited: 2026-05-02
 > Note: Re-audit against current code before using for policy, design claims, or status.
@@ -30,15 +34,10 @@ Community evidence cited by the operator points to a stronger backend diagnosis:
 - do not auto-route planner traffic to that lane without an explicit health check
 - treat any manual vLLM Nemotron bring-up as experimental
 
-## Launcher behavior
+## Launcher status
 
-`/home/goutev/bin/start-nemotron3-vllm.sh` now fails closed by default.
-
-To force an experimental launch anyway:
-
-```bash
-NEMOTRON_ALLOW_UNSUPPORTED_VLLM=1 /home/goutev/bin/start-nemotron3-vllm.sh
-```
+The Nemotron vLLM and llama.cpp launchers and their disabled user services have
+been removed. Do not follow historical bring-up instructions from this page.
 
 ## Suggested alternatives
 

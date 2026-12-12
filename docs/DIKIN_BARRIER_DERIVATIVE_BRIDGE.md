@@ -9,11 +9,10 @@ curvature bound and exact standard squared self-concordance region.
 Owners read: `Convex.BinaryBarrierCoordinateHessian` (nonlinear coordinate
 defect and counterexample), `Convex.BinaryBarrierChartCurvature` (constructive
 replacement), `Quantum.DikinApolloniusTrap` (potential and metric),
-`Analysis.LogOddsSimplexGeometry` (actual logistic trajectory). Consumers
-`Canonical.DikinApolloniusTrapCapstone` and
-`Canonical.CantorBernoulliGrandCanonicalBoundary` currently use metric
-positivity and the conditional contraction estimate. Their theorems remain
-unchanged. Maintained Lean reference searches found no actual second-derivative
+`Analysis.LogOddsSimplexGeometry` (actual logistic trajectory).
+`Canonical.CantorBernoulliGrandCanonicalBoundary` uses metric positivity and
+the conditional contraction estimate directly from the owner. Maintained Lean
+reference searches found no actual second-derivative
 identification for `dikinScaleBarrier` in those references.
 
 No global standard self-concordance, no automatic preservation of a Hessian

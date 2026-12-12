@@ -184,6 +184,16 @@ Full-graph invariant:
 - Traversal depths such as `--backward-depth` and `--forward-depth` limit only a
   requested query packet; they never authorize shortening the stored graph.
 
+Selection may be by declaration namespace or by defining source module. The
+`module:InfoGeometry` selector includes declarations contributed by modules
+under `InfoGeometry.*` even when a file deliberately uses a top-level Lean
+namespace such as `SouriauHellinger`; imported Mathlib declarations remain out
+because their defining module does not match. This is a different graph scope
+from the historical `--namespace InfoGeometry` filter and must be recorded as
+such in its immutable generation receipt. Do not replace the canonical graph
+with it unless the intended index contract is explicitly the repository-owned
+module closure.
+
 The pinned repository workflow does not run `lake update` as part of this
 sequence. Dependency and toolchain pins are compatibility state; refresh only
 the declaration graph and generated graph artifacts.

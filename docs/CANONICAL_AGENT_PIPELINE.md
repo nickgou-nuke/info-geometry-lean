@@ -235,6 +235,22 @@ investigation; they do not prove the Lean proposition. The
 [AutoMath adapter](AUTOMATH_COLLECTIVE_PIPELINE.md) is another candidate path,
 not a new proof authority or implicit promotion mechanism.
 
+`InfoGeometry.Meta.AgentOrchestratorQueueSemantics` formalizes first-pending
+selection and the normal-return branch rules for Researcher, Algebraist,
+Formalist, Critic, and final task status. Its pure transition functions take
+environment and process outcomes as inputs; the Lean theorems establish how
+those inputs determine skipped, passed, and failed stages, snapshot checks, and
+the terminal status. The Lean trace ends at the task-status decision. In the
+Python runner, the archivist report is appended afterward. JSON and filesystem
+effects, actual subprocess execution, locks, timestamps, and concurrent
+runtime remain on the Python side. The former
+`InfoGeometry.Meta.AgentWorkflowControlPlane` draft stored unverified check and
+artifact records and treated them as QMS acceptance input. It did not establish
+that checks ran or justify their outcomes, so it has been removed. The current
+Lean module is a finite pure control-flow semantics for the specified branches;
+it is not an end-to-end refinement of the Python runner or the QMS acceptance
+workflow.
+
 The tracked [Archon workflow](../.archon/workflows/agent-orchestrator-definite-sequence.yaml)
 calls this Python queue. Its [shell wrapper](../scripts/run_agent_orchestrator_archon.sh)
 requires a separately provisioned checkout at `<repo>/archon` and a compatible

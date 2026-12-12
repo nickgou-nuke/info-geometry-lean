@@ -137,6 +137,43 @@ reference/declaration bridges, and the first structural local-context
 declaration bridge before attempting full payload fidelity. It is therefore
 **loss-audited**, not yet **fully lossless**.
 
+`raw_infotree_decl_links` records observed declaration names and keys. The raw
+InfoTree generation does not itself identify a compatible compiled declaration
+graph generation, so these observations are not emitted as cross-layer DAG
+edges. A future join must bind an immutable declaration-generation receipt and
+check exact key/name membership before adding edges; a syntactically valid
+`declKey` alone is not endpoint evidence. This keeps compiler-environment
+references (including Lean/Init/Std declarations) in the raw observation layer
+without creating dangling edges into the repository-only declaration index.
+This graph-contract correction is recorded in immutable InfoTree generation
+schema v2, and the generation fingerprint includes that schema marker so v1
+receipts cannot be mistaken for v2 graphs.
+
+The read-only declaration-join audit also reports whether each source path in
+the raw receipt occurs as `relFile` in the selected declaration generation.
+This is a scope diagnostic only: equal build fingerprints identify a Lean
+environment, not equal source sets or source contents. Missing source coverage
+is therefore kept distinct from absent referenced declarations, and neither
+result creates an edge or classifies an unmatched reference as external.
+
+An observed read-only audit on 2026-11-29 compared raw generation
+`569bb4220de48643c33354fb` with declaration generation
+`kmm_2411_03265_20261128`. Their build fingerprints were identical, but the
+declaration generation contained zero declarations from
+`lean/InfoGeometry/Canonical/SouriauHellingerSquareRootBridge.lean`; all 1,536
+raw declaration links therefore had no target in that selected generation.
+This demonstrates why a matching environment fingerprint alone cannot justify
+an edge. The result identifies a source-coverage gap for this generation pair,
+not absence of those declarations from every repository graph.
+
+The declaration indexer now also accepts `module:InfoGeometry` as a selector.
+Unlike the historical `InfoGeometry` namespace selector, it chooses constants
+by their defining Lean module, so a repository file may use a top-level
+namespace and still enter the indexed declaration set. This does not itself
+create InfoTree-to-declaration edges: a future immutable declaration
+generation must still pass the exact key/name join audit before any such edge
+is materialized.
+
 Current known limitations:
 
 - `InfoTree.context` carries `PartialContextInfo` in Lean 4.28. Stage 1 emits a

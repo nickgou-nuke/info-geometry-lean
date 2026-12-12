@@ -77,7 +77,7 @@ This specification governs the mathematical reconciliation of **Requirement R1**
     "modularInnerIdeal"
   ],
   "acceptance_theorems": [
-    "actionExteriorDerivative_succ_comp",
+    "actionExteriorDerivative_comp_eq_zero",
     "pullbackActionForm_actionExteriorDerivative",
     "pullbackRangeForm_injective",
     "pullbackRangeForm_actionExteriorDerivative",
@@ -126,7 +126,7 @@ This specification governs the mathematical reconciliation of **Requirement R1**
     "derivationDeRhamComplex"
   ],
   "acceptance_theorems": [
-    "ceExteriorDerivative_succ_comp",
+    "ceExteriorDerivative_comp_eq_zero",
     "ceWedge_assoc",
     "lieDeriv_ceWedge",
     "ceExteriorDerivative_ceWedge",
@@ -335,8 +335,21 @@ Every Leibniz derivation wrapper in the repository satisfies `D (x * y) = D x * 
    - `DerivationLieLane.toLieActionLane K` satisfies `ActionOperatorForm K.toLieActionLane n ≡ DerivationOperatorForm K n` definitionally (`rfl`).
 2. **Tier 2 — Faithful Quotient / Range Factorization (`DerivationLieLane R A`)**:
    - `fullDerivationLieLane R A`, `lieSubalgebraLane S`, `rangeDerivationLieLane act` (`L := act.range`), and `quotientDerivationLieLane act` (`L := L ⧸ act.ker`, equivalent via `LieHom.quotKerEquivRange act`).
-   - `pullbackRangeForm` pulls `DerivationOperatorForm (rangeDerivationLieLane act) n` back to `ActionOperatorForm` injectively and `(d_n, ∧)`-equivariantly for forms vanishing on `ker(act)`.
+   - `pullbackRangeForm` pulls `DerivationOperatorForm (rangeDerivationLieLane act) n` back to `ActionOperatorForm` injectively and commutes with `d_n`; `pullbackRangeForm_vanishes_on_kernel` proves that every form in its image vanishes when any input lies in `ker(act)`. `existsUnique_quotientFactorization` formalizes the existential-unique factorization property for one linear map through `L ⧸ ker(g)`, but its current proof inherits `Classical.choice` from Mathlib's quotient lift. It is therefore not a constructive result under a no-choice standard. Arbitrary-degree descent of kernel-vanishing action forms to the faithful range remains open.
 3. **Tier 3 — Adapter Inventory (All 14 Surfaces)**:
+
+The checked-in `src/` mirror lane has also received an R1 owner-standard pass
+for the corresponding algebra, geometry, NCG, modular, operator-form, optics,
+and thermodynamic files: each selected owner now disables auto-implicit binder
+creation, and the former per-file suppressions of unused-variable linters were
+removed. Unused section assumptions are excluded at the affected declarations
+with `omit`; the source curvature owner additionally now contains the zero
+`AlgebraDerivation` inhabitant and the associative noncommutative cubic
+Chern--Simons transgression identity already present in the `lean/` owner.
+This is a bounded mirror pass, not full R1 closure: there is still no
+`src/InfoGeometry/OperatorAlgebra/DerivationExteriorCalculus.lean`, and the
+converse descent theorem for arbitrary kernel-vanishing action forms remains
+open as stated in Tier 2 above.
 
 | # | Wrapper / Predicate | Scalar Ring | Target in Spine | Owner Milestone |
 |---|---|---|---|---|
@@ -344,7 +357,7 @@ Every Leibniz derivation wrapper in the repository satisfies `D (x * y) = D x * 
 | 2 | `LieActionLane R A` | `[CommRing R]` | Tier 1 direct carrier | Existing (`Algebra/DerivationLieLane.lean`) |
 | 3 | `DerivationLieLane R A` | `[CommRing R]` | `toLieActionLane` (Tier 1) | Existing (`Algebra/DerivationLieLane.lean`) |
 | 4 | `Geometry.AssociativeGaugeConnection.IsLeibniz` | `[Ring R]` (`[CommRing R]` for `derivations R A`) | `associativeIsLeibnizToDerivations` | M1A (`DerivationExteriorCalculus.lean`) |
-| 5 | `NonAssocIteratedLeibniz.IsDerivation` | `[CommSemiring R]` (`[CommRing R]` with `LinearMap.mul`) | `iteratedIsDerivation_iff_isLeibniz` | M1A (`DerivationExteriorCalculus.lean`) |
+| 5 | `NonAssocIteratedLeibniz.IsDerivation` | `[CommSemiring R]` (`[CommRing R]` with `LinearMap.mul`) | `iteratedDerivationToDerivations` | M1A (`DerivationExteriorCalculus.lean`) |
 | 6 | `AlternativeDerivations.NonAssocDerivation` | `[Ring R]` (`[CommRing R]` for `derivations R A`) | `nonAssocDerivationEquivDerivations` | M1A (`DerivationExteriorCalculus.lean`) |
 | 7 | `NCG.Calculus.NCDerivation A` | `ℤ` | `ncDerivationEquivDerivations` (commutator-preserving) | M1A (`DerivationExteriorCalculus.lean`) |
 | 8 | `NCG.DerivationDifferential.System` / `LieSystem` | `ℤ` | `lieSystemRangeSubalgebra` / `lieSystemToDerivationLieLane` (unconditional, no `bracket_self` needed); `lieSystemToLieActionLane` (with `hself`); `innerLieActionLane` | M1A (`DerivationExteriorCalculus.lean`) |
@@ -396,7 +409,7 @@ Primary-source reference: Felix Klein, *Vergleichende Betrachtungen über neuere
 - **Infinite-dimensional analytic Hodge star & Hestenes–Krein operator construction** on general noncommutative `DerivationOperatorForm K n` (requires infinite-dimensional Riemannian/spectral metric volume theory not present in `DerivationLieLane`).
 - **Infinite-stage direct-limit gauge connection**: `TensorStageExactConnection` constructs stagewise exact connections and direct-limit cocone descent of cut curvature (`ofStage`), NOT a global connection on the direct limit itself.
 - **Full periodic cyclic homology ($S$-operator / SBI exact sequence)** beyond low-degree Hochschild coboundaries (`b₁ ∘ b₀ = 0` in `Physics/ConnesCyclicCohomology.lean`) and cyclic 1-cocycles (`NCG/NoncommutativeCyclicCocycle.lean`).
-- **Mirror lane `src/` sync**: `src/InfoGeometry/NCG/NoncommutativeConnectionCurvature.lean` lags `lean/` and is deferred to M3 hygiene sync.
+- **Source-lane Tier 2 owner**: `src/InfoGeometry/OperatorAlgebra/DerivationExteriorCalculus.lean` is absent. The converse characterization of kernel-vanishing action forms as pullbacks is proved/open only at the `lean/` owner boundary, not available from the `src/` lane.
 
 ---
 

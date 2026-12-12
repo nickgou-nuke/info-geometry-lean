@@ -16,7 +16,8 @@ Euler--Arnold Navier--Stokes equation. Those remain open debts.
   - `Physics.ArnoldHydrodynamicsBeltrami` — Lamb vector, Beltrami alignment,
     helicity density, viscous decay, ABC flow.
   - `Physics.ArnoldNavierStokesVorticityDepletion` — energy/helicity
-    dissipation, scale barrier, blow-up immunity.
+    dissipation and scale-barrier inequalities in a scalar mode model; these
+    finite identities do not constitute a fluid blow-up immunity theorem.
   - `Physics.ArnoldCoadjointOrbitsChern` — KKS form, coadjoint action, Casimir
     stabilization, helicity self-pairing.
   - `Canonical.Stratum34TopologicalClosureBridge` — finite traceless matrix

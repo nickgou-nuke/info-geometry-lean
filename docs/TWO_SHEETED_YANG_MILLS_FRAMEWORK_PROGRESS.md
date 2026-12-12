@@ -1,6 +1,6 @@
 # Two-Sheeted Yang–Mills Framework Progress
 
-Status reviewed: 2026-11-15 against `abd5826b3676fab6231c66b646ec1cc5aeed6732` plus scoped working-tree kernel verification of `InfoGeometry.Foundations.InfoGeometryCoreLibrary` and `InfoGeometry.OperatorAlgebra.PeirceBiSandwich.All` (this scoped check covers the named targets and is not a whole-repository CI rebuild).
+Status reviewed: 2026-12-02 against `d40faf2c3a` (incorporating historical 2026-11-15 scoped working-tree kernel verification of `InfoGeometry.Foundations.InfoGeometryCoreLibrary` and `InfoGeometry.OperatorAlgebra.PeirceBiSandwich.All` at `abd5826b3676fab6231c66b646ec1cc5aeed6732`; not a whole-repository CI rebuild).
 
 This note documents the established operator-algebraic Peirce defect spine and
 its kernel-checked bridges to matrix exterior-algebra Yang–Mills connection
@@ -262,7 +262,7 @@ the covariant Bianchi / self-dual Yang–Mills identity
    - $\mathcal{E}\mathcal{C}_3$ (`EC3_TranscendentQuartet`): Transcendent quartet algebra $(\Phi, J, V, \Sigma)$ with universal creation lock ($\mathrm{genV} = 0 \leftrightarrow \mathrm{genSig} = 0 \leftrightarrow \mathrm{qgtPlus} = 0 \wedge \mathrm{qgtMinus} = 0$) (`transcendent_quartet_algebra`, `transcendent_creation_lock_iff`), Bruhat unipotent tilt and Maurer–Cartan Bianchi identity $\nabla_A V = 0$ (`bruhat_tilt_and_maurer_cartan_bianchi`), and non-commutative fiber trace (`noncomm_fiber_trace_genSig_and_supertrace`).
    - $\mathcal{E}\mathcal{C}_4$ (`EC4_AporiaDefectTower`): Socratic aporia boundary defect $\delta(P + \Phi) = V$ (`socratic_aporia_bridge_and_pinching`), meta-cognitive defect iteration $\delta^{n+1}(P + \Phi) = \delta^n(V)$ and Newton–Peirce tower (`meta_cognitive_defect_and_newton_tower`), infinite non-periodic aporia orbit in $M_2(M_2(\mathbb{Z}))$ (`infinite_nonperiodic_aporia_orbit_nestedMatZ`), and transport across $Cl$-tower morphisms and colimits (`clTower_and_colimit_aporia_transport`).
    - $\mathcal{E}\mathcal{C}_5$ (`EC5_MasterCoagulation`): Bounded acyclic causal poset `SolveEtCoagulaNode`, covering relation `Covers`, strict rank monotonicity `ecRank_strictMono`, irreflexivity/acyclicity (`covers_irreflexive`, `covers_acyclic`), and `master_solve_et_coagula_noncommutative_synthesis`.
-   *Scope boundary*: The poset structures the algebraic transformation pipeline from binary cut to colimit transport; it is not a spacetime causal causal-set model.
+   *Scope boundary*: The poset structures the algebraic transformation pipeline from binary cut to colimit transport; it is not a spacetime causal-set model.
 
 9. **Infinite-Dimensional Hilbert-Space Sewn Boundary Anomaly Cancellation on $H_{\ell_2}$ (`InfoGeometry.Canonical.ConcreteHilbertSewnAnomaly`)**:
    Lifts the two-sheet modular swap involution $J$ and chiral fundamental symmetry $\varepsilon$ from the fiber $\mathrm{DoubledSpace}\ E = \mathrm{WithLp}\ 2\ (E \times E)$ onto the completed binary Cantor boundary Hilbert space $H_{\ell_2}(E) := \ell_2(\mathrm{BinaryCantorBoundary} \to \mathrm{DoubledSpace}\ E)$ with native inner product `lp.instInnerProductSpace`:
@@ -334,15 +334,17 @@ associative-ring idempotency defect (established: PeirceDefectBridge)
   → doubled Minkowski/Krein circular split-octonion Weyl connection, curvature action & colimit bridge (established: DoubledMinkowskiCircularChiralYangMillsBridge)
   → canonical Krein–circular Peirce Weyl connection, non-Abelian self-dual Yang–Mills & Bogomolnyi synthesis (established: DoubledMinkowskiCircularPeirceYangMills)
   → OS lattice transfer-semigroup Peirce cut, Cl(1,1)^{⊗n} limit clustering & Virasoro L₀ Jordan obstruction (established: OsterwalderSchraderPeirceColimitBridge)
+  → OS pre-Hilbert quotient, Glimm–Jaffe dyadic contraction & critical-coupling mass-gap scaling (established: OsterwalderSchraderContinuumReconstruction)
+  → smooth C² Yang–Mills Cl(1,1) tower, Dirac–Kähler Hodge duality & Palatini–Cartan gravity (established: YangMillsContinuumCl11TowerBridge, YangMillsDiracKahlerSpinTowerBridge, RealDiracPalatiniVariationBridge, DoubledMinkowskiSpinToGravityCapstone)
+  → Zorn Cl(4,3) chiral-circular operators, Klein crosscap / Peirce differential & Kaplansky–Kato C* retraction (established: ZornChiralCircularFourVectorOperatorsBridge, KleinBottleTomitaCrosscapBridge, KleinPeirceDifferential, KaplanskyKatoGrassmannianBridge)
 ```
 
 In particular, a nonzero `genV` proves failure of Peirce-projectability for the
 given operator. As proved in `BipartiteSeparabilityAndPeirceEntanglement`, single-cut
 Peirce defect is mathematically decoupled from bipartite tensor entanglement: product
 states can have nonzero `genV`, while entangled states also exhibit reduced state
-idempotency defect. Establishing continuum 4D quantum Yang–Mills with a mass gap,
-continuous $L^2(\mathbb{R})$ Bourgain–Dyatlov FUP, and HTTP 404 Drive doc recovery
-remain active open frontiers.
+idempotency defect. Establishing continuum 4D interacting quantum Yang–Mills with a mass gap
+and continuous $L^2(\mathbb{R})$ Bourgain–Dyatlov FUP remain active open frontiers.
 
 ### 14. Lattice OS Transfer Semigroup, Multi-Site Reflection Positivity & Log-CFT Jordan Obstruction (`OsterwalderSchraderPeirceColimitBridge`)
 
@@ -355,7 +357,32 @@ This bridge connects the lattice Osterwalder–Schrader transfer semigroup, Peir
 3. **Arbitrary Finite-Site ($N$-Site) Reflection Positivity & Mass Gap**: `multiSite_os_reflection_positivity` proves nonnegative reflection positivity of the $N$-site Euclidean kernel for positive couplings `∀ s, 0 < J s`; `multiSiteSpectralMassGap_pos` and `multiSite_wilson_clustering_le_exp_gap` prove strict spectral mass-gap positivity and exponential correlation clustering.
 4. **Log-CFT Jordan Secular Growth Obstruction**: `virasoroL0Cell_pow` proves `(virasoroL0Cell h)^L = !![h^L, L * h^(L-1); 0, h^L]` (`virasoroL0Cell_pow_apply_01`) and `virasoroL0Cell_not_hermitian` proves non-Hermiticity of the rank-2 Jordan cell, separating defective logarithmic monodromy from self-adjoint OS transfer semigroups.
 
-Latest 4-gate check on `InfoGeometry.OperatorAlgebra.OsterwalderSchraderPeirceColimitBridge`: `opengauss_screener.py` passed (`0 traps`), `run_locked_lake_build.py` exited `0`, `axiom_check.lean` reported `✓ all 72 declarations clean` (`PASS`), and `proof_proxy_staged_gate.py` returned `ok`. Continuity to 4D continuum Yang–Mills remains open.
+Latest 4-gate check on `InfoGeometry.OperatorAlgebra.OsterwalderSchraderPeirceColimitBridge`: `opengauss_screener.py` passed (`0 traps`), `run_locked_lake_build.py` exited `0`, `axiom_check.lean` reported `✓ all 72 declarations clean` (`PASS`), and `proof_proxy_staged_gate.py` returned `ok`. Continuity to 4D continuum quantum Yang–Mills remains open.
+
+### 15. Osterwalder–Schrader Pre-Hilbert Reconstruction, Dyadic Contraction & Critical-Coupling Scaling (`OsterwalderSchraderContinuumReconstruction`)
+
+Owner module: `lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderContinuumReconstruction.lean`.
+
+- **Abstract Reflection-Positive Quotient (`OSForm`, `OSQuotient`):** Proves reflection-positive Cauchy–Schwarz (`os_cauchy_schwarz`), null radical invariance (`os_null_left`), and strict positive definiteness `osQuotInner_eq_zero_iff : osQuotInner B q q = 0 ↔ q = 0` on `OSQuotient B := E ⧸ osNullSubmodule B`, instantiated on positive-coupling `N`-site OS bilinears (`multiSiteOSForm`).
+- **Glimm–Jaffe / OS Dyadic Contraction (`os_semigroup_dyadic_bound`):** Proves contraction `B.toFun (T k x) (T k x) ≤ B.toFun x x` for bounded symmetric linear semigroups via dyadic Cauchy–Schwarz iteration.
+- **Analytic Mass-Gap Continuum Scaling Limit (`a → 0⁺`):** Defines `criticalCoupling m_phys a`, proves `tanh (criticalCoupling m_phys a) = exp (-a * m_phys)` and `spectralMassGap (criticalCoupling m_phys a) = a * m_phys`, and establishes Wilson clustering convergence `(Real.tanh (criticalCoupling m_phys a)) ^ Nat.floor (t / a) → Real.exp (-m_phys * t)` as `a → 0⁺`, paired with 4D lattice plaquette curvature/action convergence (`tendsto_wilsonPlaquette_curvature`, `tendsto_wilsonPlaquetteAction`).
+*Scope boundary*: Pre-Hilbert reconstruction, 1D/lattice critical-coupling scaling, and classical 4D lattice plaquette limits only; does not establish continuum 4D interacting Wightman quantum Yang–Mills existence.
+
+### 16. Smooth Yang–Mills `Cl(1,1)` Tower, Dirac–Kähler Spin Tower, Palatini–Cartan Gravity & Erlangen 2.0 Operator Rings
+
+Owner modules:
+- `lean/InfoGeometry/Canonical/YangMillsContinuumCl11TowerBridge.lean`: `ymRealifyHom : Mat4C →ₐ[ℝ] MatStage 3`, `exteriorFormToCl11Stage4`, `ymConnectionFormToTower` / `ymCurvatureFormToTower` in `MatStage 7`, `a → 0` convergence of Wilson plaquette 2-forms and Hilbert–Schmidt action, and injective transport into `Cl11TensorTowerLimit.Limit`.
+- `lean/InfoGeometry/Canonical/YangMillsDiracKahlerSpinTowerBridge.lean`: `Λ•(ℝ^{1,1}) ≅ Cl(1,1) ≅ M₂(ℝ)` and `Λ•(ℝ^{1,3}) ≅ Cl(3,1) ≅ M₄(ℝ)` Lorentzian Hodge star (`⋆₄ F(E, B) = F(-B, E)`), master bilinear trace formula `Tr(F(E, B) * F(E', B')) = E · E' - B · B'`, Euclidean–Lorentzian Bogomolny bounds, and left-tensor spin tower `spinTowerStep A := I₂ ⊗ₖ A`.
+- `lean/InfoGeometry/Canonical/RealDiracPalatiniVariationBridge.lean` & `lean/InfoGeometry/Canonical/DoubledMinkowskiSpinToGravityCapstone.lean`: graded Cartan–Bianchi split inside `Cl(3,1) ≅ M₄(ℝ)`, directional `HasDerivAt` Palatini `δe` variation (`2 R + Λ E₀ = 0`), Einstein–Cartan torsion–spin lock `T = κ_EC J₅`, and end-to-end BdG spin-to-Cartan–Palatini capstone.
+- `lean/InfoGeometry/Canonical/TwoSheetedSplitOctonionDiracOperatorSystem.lean` & `lean/InfoGeometry/Canonical/ErlangenTwoZeroOperatorRing.lean`: zero-scalar dynamical pole generation on `End_ℝ(ZornMatrix ℝ) ≅ M₈(ℝ)` (`LOp zornPlus + LOp zornMinus = 1` scaled by `dot v w`), coupled two-sheeted Dirac–Maxwell system, and `OperatorRing` Jordan–Lie / Koszul–Fisher / GENERIC metriplectic tower across `MatStage n`.
+*Scope boundary*: Classical/finite-matrix/algebraic exterior-form and spin-tower bridges; not a proof of continuum quantum Yang–Mills or nonperturbative quantum gravity.
+
+### 17. Zorn `Cl(4,3)` Incidence, Klein Crosscap / Peirce Differential & Kaplansky–Kato `C*` Retraction
+
+Owner modules:
+- `lean/InfoGeometry/Canonical/ZornChiralCircularFourVectorOperatorsBridge.lean`: lifts primal/dual 4-vector circular Zorn generators on `ZornMatrix R` into `Module.End R (ZornMatrix R)`, recovering `Cl(4,3)` anticommutation, visible nonassociativity, and hyperplane non-incidence `IsUnit (L Z(x, p)) ↔ minkPair x p ≠ 0`.
+- `lean/InfoGeometry/Canonical/KleinBottleTomitaCrosscapBridge.lean` & `lean/InfoGeometry/Topology/KleinPeirceDifferential.lean`: Tomita–Takesaki inversion `J` and glide reflection `Ω` crosscap fixed subalgebra, Frobenius–Schur anyon selection, and continuous square-zero twisted odd differential on real Klein–Krein sections.
+- `lean/InfoGeometry/Canonical/KaplanskyKatoGrassmannianBridge.lean`: star-ring Kaplansky retraction `kaplanskyZ`/`kaplanskyProj`, Krein null-cone obstruction `not_isUnit_kaplanskyZ_of_triple_zero`, unconditional `[CStarAlgebra A]` retraction `cstarKaplanskyProj` and oblique fiber norm `‖P + u‖^2 = 1 + ‖u‖^2`, Kato bare/polar unitary intertwiners, holomorphic self-adjoint freeze, sharpness witnesses, and bimodule homotopy.
 
 ## Worktree and verification boundary
 
@@ -403,3 +430,14 @@ and tower results only, not the unproved carrier maps above.
 - `lean/InfoGeometry/Canonical/DoubledMinkowskiCircularPeirceYangMills.lean`
 - `src/InfoGeometry/Canonical/DoubledMinkowskiCircularPeirceYangMills.lean`
 - `lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderPeirceColimitBridge.lean`
+- `lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderContinuumReconstruction.lean`
+- `lean/InfoGeometry/Canonical/YangMillsContinuumCl11TowerBridge.lean`
+- `lean/InfoGeometry/Canonical/YangMillsDiracKahlerSpinTowerBridge.lean`
+- `lean/InfoGeometry/Canonical/RealDiracPalatiniVariationBridge.lean`
+- `lean/InfoGeometry/Canonical/DoubledMinkowskiSpinToGravityCapstone.lean`
+- `lean/InfoGeometry/Canonical/TwoSheetedSplitOctonionDiracOperatorSystem.lean`
+- `lean/InfoGeometry/Canonical/ErlangenTwoZeroOperatorRing.lean`
+- `lean/InfoGeometry/Canonical/ZornChiralCircularFourVectorOperatorsBridge.lean`
+- `lean/InfoGeometry/Canonical/KleinBottleTomitaCrosscapBridge.lean`
+- `lean/InfoGeometry/Topology/KleinPeirceDifferential.lean`
+- `lean/InfoGeometry/Canonical/KaplanskyKatoGrassmannianBridge.lean`

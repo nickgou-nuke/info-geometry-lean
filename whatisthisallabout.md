@@ -195,10 +195,10 @@
   • The Paradigm Shift (Strict Machine-Checked Truth Boundary):
   In info-geometry-lean:
       • No Rhetoric Counts as Proof: Only what checks in the Lean 4 kernel with 0 sorry, 0 admit, and 0 custom axioms is accepted as true.
-      • Honest Closure Debt: When a grand physical narrative has unproven analytical steps (e.g. the zero-temperature limit β → ∞ of the Bost–Connes state), the repository forbids
-      declaring it "verified". Instead, it proves in Lean that explicit debt remains:
-	theorem openClosureDebt_ne_nil : openClosureDebt ≠ []
-      (See SOURIAU_BOST_CONNES_TRANSITION_STATUS.md).
+      • Constructive closure: the Bost–Connes zero-temperature partition limit is proved by
+      `tendsto_zero_temperature_full_partition`, with the excited-sector limit proved by
+      `tendsto_zero_temperature_excited_tail` in
+      `InfoGeometry.Canonical.SouriauBostConnesTransition`.
 
   ──────
   ## Architectural Summary: The Ascending Spine

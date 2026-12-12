@@ -129,7 +129,7 @@ Before `run_locked_lean.py` launches a Lean elaboration, the lane pipeline queri
 - Look up each symbol in the ontology.
 - If coverage < threshold (e.g. 0.8), abort with "not answerable: missing terms X, Y" instead of producing a vacuous proof.
 
-This elevates existing vacuity audits (`find_vacuous.py`, `structural_vacuity_linter.py`, `audit_conductive_wires_vacuous_nodes.py`) from post-hoc audits to **pre-flight gates**.
+This proposed ontology gate is not implemented by the existing source scanners. In particular, `audit_conductive_wires_vacuous_nodes.py` returns graph-connected name-pattern candidates for source review; it does not inspect Lean proof terms, classify vacuity, or block elaboration. Keep this as an implementation proposal until a compiler-backed gate is wired into the build and its coverage is demonstrated.
 
 ### 3.4 Portable export (Ossie-style)
 

@@ -123,6 +123,17 @@ hyperbolic torus automorphism to our split-octonionic Zorn matrix algebra and
 Madelung quantum fluid is formalized in
 `InfoGeometry/Canonical/ZornNavierStokesHydrodynamicBridge.lean`.
 
+`external_refs/grh-lean` is the full upstream checkout at `72fead1` from
+`https://github.com/lsernau/grh-lean`. Its readable and compact Lake projects
+are configured for the containing codebase's Lean `v4.34.1` and Mathlib commit
+`d13f23b723b8a846827a245b89c10fc7d3f11612`. The upstream proof was authored and checked against newer pins; a full replay under the aligned pins has not yet been performed.
+
+`external_refs/GRH_distillation` is the full upstream checkout at `cb86f1c`
+from `https://github.com/JoseBrox/GRH_distillation`. At this revision it is a
+research blueprint/manuscript and audit repository with no Lean source,
+`lean-toolchain`, or Lake project to port. Its documents describe a distinct,
+incomplete proof program rather than a shortened compilable Lean edition.
+
 `external_refs/grh-lean-verification` is a full-history nested checkout at
 `6abee46` (`6abee46e94d983f940e711e83297891bfb150b4d`) from
 `https://github.com/mrubinst/grh-lean-verification`. It contains Michael

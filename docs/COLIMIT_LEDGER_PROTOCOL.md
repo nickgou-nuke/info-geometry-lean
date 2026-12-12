@@ -38,7 +38,7 @@ python3 tools/infra/colimit_ledger.py
 4. **Retain existing owners until comparison obligations are discharged.**
    Prefer a compatibility re-export over replacing a carrier.
 5. **One generic interface.** The generic apex-uniqueness theorem already
-   exists (`InfoGeometry.Categorical.TypedCategoryArchetype.colimitCoconePairDatum_apex_inversePair`,
+   exists (`InfoGeometry.Canonical.CategoryTheoryConeUniqueness.colimitCocone_apex_inversePair`,
    backed by `InfoGeometry.Canonical.CategoryTheoryConeUniqueness`). New
    "colimit fusion" APIs must re-export it, not rebuild it.
 6. **No builds in the ledger run.** `olean_status` is inherited evidence from

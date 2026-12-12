@@ -24,5 +24,11 @@ It does **not** accept global realization claims without explicit data and proof
 
 ## Theorem debt policy
 
-- If a proof is missing, expose it as explicit theorem debt (`sorry`) in the owner surface.
-- Do not hide missing proofs behind wrapper certificates, `True` fields, or vacuous packets.
+- Do not add `sorry`, `admit`, custom axioms, or vacuous wrapper declarations to
+  promoted Lean owners.
+- Keep an unproved target in its theorem contract until a constructive proof
+  has been completed in the owning module.
+- Record the exact statement, hypotheses, proof dependencies, and remaining
+  work in the task contract; do not encode missing work as a theorem in Lean.
+- Audit declaration axiom dependencies. The permitted foundational axioms are
+  `propext`, `Classical.choice`, and `Quot.sound`.

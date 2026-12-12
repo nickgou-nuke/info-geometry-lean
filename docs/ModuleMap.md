@@ -1,8 +1,8 @@
 # Module Map
 
-> Status: `reference memory`
-> Audited: 2026-11-26 (note: partial curated map — consult [docs/README.md](README.md) for current authority and inspect `lean/InfoGeometry/` directly for exhaustive listings)
-> Note: Maintained as a discovery index; inspect actual Lean owners before claiming coverage.
+> Status: `maintained local guide`
+> Source reviewed: 2026-12-02 at [`d40faf2c3a`](https://github.com/nickgou-nuke/info-geometry-lean/commit/d40faf2c3a)
+> Note: Maintained as a discovery index across `lean/InfoGeometry/` (`18,509` `.lean` files in `208` subdirectories) and `src/InfoGeometry/` (`16,879` `.lean` files); inspect actual Lean owners before claiming theorem coverage.
 > See: [README.md](../README.md), [docs/README.md](README.md), [docs/rn_tomita_typeiii_coverage_matrix.md](rn_tomita_typeiii_coverage_matrix.md), [docs/CODEBASE_STATUS.md](CODEBASE_STATUS.md)
 
 This is the short practical map of the current codebase.
@@ -12,61 +12,60 @@ This is the short practical map of the current codebase.
 Lean:
 
 - `lean/InfoGeometry.lean`
+- `lean/InfoGeometry/Library.lean`
+- `lean/InfoGeometry/Canonical/All.lean`
 - `lean/InfoGeometry/All.lean`
+- `lean/InfoGeometry/AllExhaustive.lean`
 - `lean/InfoGeometry/Audit.lean`
 - `lean/InfoGeometry/Meta/`
 
-Python:
+Python & Dual-Engine Tooling:
 
 - `src/igf/cli.py`
-- `src/igf/pipeline/`
-- `src/igf/graph/`
-- `src/igf/artifacts/`
-- `tools/infra/`
-- `tools/frontier/`
-- `tools/docs/`
-- `tools/leantrail/`
+- `src/igf/pipeline/`, `src/igf/graph/`, `src/igf/artifacts/`, `src/igf/config/`, `src/igf/policy/`
+- `tools/infra/` (including `darwin_phylogeny_pipeline.py`, `export_lean_julia_contracts.py`, and `julia_contracts/`)
+- `tools/repository_evolution/` (`refactoring_map.py`, `phylogeny_export.py`, `git_fossil_overlay.py`, `dna_character_tree.py`, `latent_taxonomy.py`)
+- `tools/quality/`, `tools/frontier/`, `tools/docs/`, `tools/alexandria/`, `tools/leantrail/`
 
 ## Major Lean Families Present
 
-The following is a curated subset of the subdirectories under `lean/InfoGeometry/` (consult [docs/README.md](README.md) for current authority, [docs/rn_tomita_typeiii_coverage_matrix.md](rn_tomita_typeiii_coverage_matrix.md) for the Tomita–Takesaki / modular-flow / GNS ontology, and inspect `lean/InfoGeometry/` directly for exhaustive listings):
+The following thematic groups organize the core active subtrees under `lean/InfoGeometry/` (208 subdirectories total — inspect `lean/InfoGeometry/` directly for exhaustive listings, and [docs/rn_tomita_typeiii_coverage_matrix.md](rn_tomita_typeiii_coverage_matrix.md) for the Tomita–Takesaki / modular-flow / GNS ontology):
 
-- `Algebra`
-- `Algebraic`
-- `Analysis`
-- `Arithmetic`
-- `Automorphic`
-- `Canonical`
-- `Categorical`
-- `Clifford`
-- `Compatibility`
-- `Convex`
-- `Core`
-- `ExponentialFamily`
-- `Foundations`
-- `Geometry`
-- `GrandCanonical`
-- `InformationGeometry`
-- `Interpretation`
-- `Krein`
-- `Lie`
-- `LLM`
-- `Measure`
-- `Meta`
-- `Modular`
-- `NCG`
-- `OperatorAlgebra`
-- `Projective`
-- `Quantum`
-- `QuantumContext`
-- `SuperMetriplectic`
-- `Thermodynamics`
-- `Tomita`
-- `Topological`
-- `Twistor`
-- `Volume`
+- **Foundations, Architecture & Verification:** `Architecture`, `Canonical`, `Compatibility`, `Core`, `Foundations`, `Lint`, `Meta`, `ProofTelemetry`, `Verification`
+- **Algebra, Clifford, Lie & Exceptional:** `Albert`, `Algebra`, `Algebraic`, `Cartan`, `Clifford`, `CliffordWeyl`, `Exceptional`, `Hestenes`, `Jordan`, `JordanDecomposition`, `Lie`, `Noncommutative`, `RootSystem`, `SplitOctonions`, `Superalgebra`, `TKK`, `Weyl`
+- **Category Theory, Colimits & Topology:** `Cantor`, `Categorical`, `Category`, `CategoryTheory`, `Cohomology`, `ColimitContinuum`, `Erlangen`, `Graph`, `HodgeCohomology`, `KTheory`, `Order`, `Topological`, `Topology`, `Twistor`
+- **Analysis, Information Geometry & Measure:** `Amari`, `Analysis`, `Analytic`, `Convex`, `ExponentialFamily`, `Geometry`, `InformationGeometry`, `Measure`, `MeasureProjective`, `MeasureTheory`, `OptimalTransport`, `Optimization`, `Probability`, `Projective`, `Riemannian`, `Statistical`, `Volume`
+- **Operator Algebras, Modular, Tomita & Arithmetic:** `Adelic`, `Arithmetic`, `Automorphic`, `BostConnes`, `GrandCanonical`, `IndexTheory`, `Krein`, `Modular`, `NCG`, `OperatorAlgebra`, `OperatorAlgebras`, `Peirce`, `Spectral`, `Tomita`, `TraceFormula`
+- **Physics, Gauge, Gravity, Nuclear & Thermodynamic ML:** `AQFT`, `Attention`, `CFT`, `CondensedMatter`, `Conformal`, `Cosmology`, `Gauge`, `Hydrodynamics`, `Instanton`, `Integrable`, `LLM`, `LatticeGauge`, `Nuclear`, `NuclearPhysics`, `NuclearReactions`, `Physics`, `Quantum`, `QuantumContext`, `QuantumGravity`, `SLT`, `Spacetime`, `StandardModel`, `SuperGrassmannian`, `SuperMetriplectic`, `Supergeometry`, `Supersymmetry`, `Thermodynamics`
 
-Selected bridge surfaces that connect these families:
+Selected bridge surfaces that connect these families (including `2026-11-26`–`2026-12-02` additions):
+
+- `lean/InfoGeometry/Canonical/ZornChiralCircularFourVectorOperatorsBridge.lean`
+- `lean/InfoGeometry/Canonical/SouriauNeebWeinsteinFoliationBridge.lean`
+- `lean/InfoGeometry/Canonical/KaplanskyKatoGrassmannianBridge.lean`
+- `lean/InfoGeometry/Canonical/ModularParabolicCyclotomicSynthesis.lean`
+- `lean/InfoGeometry/Canonical/YangMillsContinuumCl11TowerBridge.lean`
+- `lean/InfoGeometry/Canonical/YangMillsDiracKahlerSpinTowerBridge.lean`
+- `lean/InfoGeometry/Canonical/RealDiracPalatiniVariationBridge.lean`
+- `lean/InfoGeometry/Canonical/DoubledMinkowskiSpinToGravityCapstone.lean`
+- `lean/InfoGeometry/Canonical/ErlangenTwoZeroOperatorRing.lean`
+- `lean/InfoGeometry/Canonical/TwoSheetedSplitOctonionDiracOperatorSystem.lean`
+- `lean/InfoGeometry/OperatorAlgebra/OsterwalderSchraderContinuumReconstruction.lean`
+- `lean/InfoGeometry/Arithmetic/BostConnesEulerProductKMSClassification.lean`
+- `lean/InfoGeometry/Arithmetic/RiemannZetaZeroLocationEquivalences.lean`
+- `lean/InfoGeometry/Canonical/FermionicSlaterBitmaskCARBridge.lean`
+- `lean/InfoGeometry/Canonical/PlabicPluckerSlaterBridge.lean`
+- `lean/InfoGeometry/Canonical/PlabicDiracGaugeAndHolonomyBridge.lean`
+- `lean/InfoGeometry/Canonical/TwistedQuantumDoubleSignFree.lean`
+- `lean/InfoGeometry/Modular/ComplexMatrixTomitaDuality.lean`
+- `lean/InfoGeometry/Algebra/UHFPowersModularState.lean`
+- `lean/InfoGeometry/OperatorAlgebra/TwistedCrossedProduct.lean`
+- `lean/InfoGeometry/Canonical/FilteredGNSTomitaFormResolvent.lean`
+- `lean/InfoGeometry/Canonical/KleinBottleTomitaCrosscapBridge.lean`
+- `lean/InfoGeometry/Topology/KleinPeirceDifferential.lean`
+- `lean/InfoGeometry/Canonical/ArnoldSDiffFlowErlangenMainClosure.lean`
+- `lean/InfoGeometry/LLM/ContinuousDepthTransformerScalingLimit.lean`
+- `lean/InfoGeometry/Canonical/PolarizedThroatGradedPowerAndPrimonBridge.lean`
 
 - `lean/InfoGeometry/Canonical/MoebiusVirasoroBridge.lean`
 - `lean/InfoGeometry/Canonical/PrimeExteriorSugawaraBridge.lean`
@@ -149,20 +148,13 @@ The practical rule is simple:
   related families for the actual theorem surface
 - use umbrella files only after you know the owner path you care about
 
-## Major Python Families Present
+## Tooling, Evolution & Dual-Engine Families Present
 
-`src/igf/` currently exposes:
-
-- `config`
-  environment and configuration loading
-- `artifacts`
-  artifact I/O, manifests, normalization adapters
-- `graph`
-  Arango collections, clients, query running, indexes
-- `pipeline`
-  build, validate, ingest, verify, report, orchestration
-- `policy`
-  claim-scope policy support
+- `src/igf/` (`config`, `artifacts`, `graph`, `pipeline`, `policy`)
+- `tools/repository_evolution/` (`refactoring_map.py`, `phylogeny_export.py`, `git_fossil_overlay.py`, `dna_character_tree.py`, `latent_taxonomy.py` — see [../tools/repository_evolution/README.md](../tools/repository_evolution/README.md))
+- `tools/infra/darwin_phylogeny_pipeline.py` & `evolution_*.py` / `darwin_*.py` (see [DARWIN_PIPELINE_BLUEPRINT.md](DARWIN_PIPELINE_BLUEPRINT.md))
+- `tools/infra/julia_contracts/` & `tools/infra/export_lean_julia_contracts.py` (`NuclearGrassmann.jl`, `NuclearRecouplingInterface.jl`, `SU2SpinNetwork.jl`, `chakravala/ChakravalaGA.jl` — see [DUAL_ENGINE_LEAN_JULIA_PIPELINE.md](DUAL_ENGINE_LEAN_JULIA_PIPELINE.md))
+- `tools/alexandria/` & `tools/infra/` Auto-Ontology scripts (see [AUTO_ONTOLOGY_AGENT_OPERATIONS.md](AUTO_ONTOLOGY_AGENT_OPERATIONS.md))
 
 ## Current Operator Commands
 
@@ -204,5 +196,5 @@ If you need onboarding:
 
 If you need current status:
 
-- [README.md](README.md) (current authority and latest scoped verification records)
-- [CODEBASE_STATUS.md](CODEBASE_STATUS.md) (dated historical snapshot from `2026-08-28`)
+- [README.md](README.md) (documentation map and latest scoped verification provenance)
+- [CODEBASE_STATUS.md](CODEBASE_STATUS.md) (live surface inventory and developments through `2026-12-02`)

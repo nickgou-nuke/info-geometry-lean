@@ -386,8 +386,12 @@ For the latest condensation sequence on the operatorial DIII lane, see
 21. [tools/alexandria/README.md](tools/alexandria/README.md)
 22. [docs/alexandria/README.md](docs/alexandria/README.md)
 23. [tools/frontier/README.md](tools/frontier/README.md)
-24. [docs/root-archive/FORMALIZATION_PROTOCOL.md](docs/root-archive/FORMALIZATION_PROTOCOL.md) for reference protocol history
-25. [docs/root-archive/BIBLIOGRAPHY.md](docs/root-archive/BIBLIOGRAPHY.md)
+24. [docs/DUAL_ENGINE_LEAN_JULIA_PIPELINE.md](docs/DUAL_ENGINE_LEAN_JULIA_PIPELINE.md)
+25. [docs/DARWIN_PIPELINE_BLUEPRINT.md](docs/DARWIN_PIPELINE_BLUEPRINT.md) and [tools/repository_evolution/README.md](tools/repository_evolution/README.md)
+26. [docs/AUTO_ONTOLOGY_AGENT_OPERATIONS.md](docs/AUTO_ONTOLOGY_AGENT_OPERATIONS.md)
+27. [docs/COLIMIT_INVERSE_LIMIT_ONTOLOGY_TAXONOMY_PHYLOGENESIS.md](docs/COLIMIT_INVERSE_LIMIT_ONTOLOGY_TAXONOMY_PHYLOGENESIS.md)
+28. [docs/root-archive/FORMALIZATION_PROTOCOL.md](docs/root-archive/FORMALIZATION_PROTOCOL.md) for reference protocol history
+29. [docs/root-archive/BIBLIOGRAPHY.md](docs/root-archive/BIBLIOGRAPHY.md)
 
 If you are operating as an agent inside this repo, also use:
 - [skills/info-geometry-repo/SKILL.md](skills/info-geometry-repo/SKILL.md)
@@ -524,6 +528,9 @@ python3 tools/infra/generate_representation_depth_graph.py
 - `README.md`, `lean/DAG/README.md`, `tools/README.md`, and `tools/infra/README.md` are operational docs.
 - `tools/alexandria/README.md` and `docs/alexandria/README.md` are the maintained guides for the isolated `retrieval_context_only` PDF-to-DAG-brain literature pipeline.
 - `tools/frontier/README.md` is the maintained operator guide for server-backed semantic snapshots and proof-print tooling.
+- [tools/repository_evolution/README.md](tools/repository_evolution/README.md) and [docs/DARWIN_PIPELINE_BLUEPRINT.md](docs/DARWIN_PIPELINE_BLUEPRINT.md) govern source-first refactoring maps, `repo-phylogeny/v2`, and Darwinian taxonomy/lineage exports.
+- [docs/DUAL_ENGINE_LEAN_JULIA_PIPELINE.md](docs/DUAL_ENGINE_LEAN_JULIA_PIPELINE.md) documents the Lean-to-Julia algebraic contract exporter (`tools/infra/export_lean_julia_contracts.py`).
+- [docs/AUTO_ONTOLOGY_AGENT_OPERATIONS.md](docs/AUTO_ONTOLOGY_AGENT_OPERATIONS.md) records the Auto-Ontology REST/MCP/PostgreSQL service topology.
 - [docs/RepositoryMemoryMap.md](docs/RepositoryMemoryMap.md) classifies which docs and tools are current, generated, compatibility-only, or reference memory.
 - [docs/MarkdownCorpusGovernance.md](docs/MarkdownCorpusGovernance.md) defines markdown classification/hygiene rules and excludes Black Books from cleanup rewrites.
 - [docs/root-archive/PAULI_MANDATE.md](docs/root-archive/PAULI_MANDATE.md) is the archived anti-cheat closure policy surface for theorem claims.
@@ -538,5 +545,5 @@ python3 tools/infra/generate_representation_depth_graph.py
 
 ## Current Codebase Status
 
-Status pointer refreshed: 2026-11-26 (Europe/Sofia). See [docs/README.md](docs/README.md) for current authority routing and the latest scoped build verification (`2026-11-25`, 5 umbrella targets), and [docs/rn_tomita_typeiii_coverage_matrix.md](docs/rn_tomita_typeiii_coverage_matrix.md) for the Tomita–Takesaki / GNS / RN coverage map. Note that [docs/CODEBASE_STATUS.md](docs/CODEBASE_STATUS.md) is a dated historical snapshot (`2026-08-28`).
+Status pointer refreshed: `2026-12-02` at [`d40faf2c3a`](https://github.com/nickgou-nuke/info-geometry-lean/commit/d40faf2c3a). At this revision, `lean/InfoGeometry/` holds `18,509` `.lean` files across `208` subdirectories (alongside `16,879` `.lean` files in `src/InfoGeometry/`), paired with the dual-engine Lean–Julia contracts (`tools/infra/julia_contracts/`), Darwinian repository evolution/phylogeny pipelines (`tools/repository_evolution/`, `tools/infra/darwin_phylogeny_pipeline.py`), Auto-Ontology tooling, and `2026-11-26`–`2026-12-02` theorem lanes covering smooth Yang–Mills `Cl(1,1)` / Dirac–Kähler / Palatini–Cartan bridges, OS pre-Hilbert reconstruction, infinite Bost–Connes Euler–Hecke recurrences & RH Li–Cayley equivalences, Kaplansky–Kato Grassmannians, Souriau–Neeb–Weinstein foliations, Zorn `Cl(4,3)` operators, modular parabolic–cyclotomic synthesis, Plabic/Slater/TQD finite bridges, and continuous-depth transformer scaling. See [docs/README.md](docs/README.md) for current authority routing and the `2026-11-25` 5-umbrella scoped build record (`31,041` Lake jobs on `616205f5cf`), [docs/CODEBASE_STATUS.md](docs/CODEBASE_STATUS.md) for the full live summary, and [docs/rn_tomita_typeiii_coverage_matrix.md](docs/rn_tomita_typeiii_coverage_matrix.md) for the Tomita–Takesaki / GNS / RN coverage map.
 Active cleanup and improvement execution plan: [docs/CleanupImprovementProgram.md](docs/CleanupImprovementProgram.md).

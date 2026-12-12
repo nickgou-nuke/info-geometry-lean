@@ -194,13 +194,22 @@ theorem appendixPentagonContexts_admissible
   rcases pentagonGamma_all_isUnit zi zj zk zl zm h_il h_ik h_km h_jm h_jl with
     ⟨hu5, hu4, hu3, hu2, hu1⟩
   intro F hF
-  simp only [appendixPentagonContexts, List.mem_cons, List.not_mem_nil, or_false] at hF
-  rcases hF with rfl | rfl | rfl | rfl | rfl
-  · exact hu5
-  · exact hu4
-  · exact hu3
-  · exact hu2
-  · exact hu1
+  dsimp only [appendixPentagonContexts] at hF
+  cases hF with
+  | head => exact hu5
+  | tail _ hF =>
+    cases hF with
+    | head => exact hu4
+    | tail _ hF =>
+      cases hF with
+      | head => exact hu3
+      | tail _ hF =>
+        cases hF with
+        | head => exact hu2
+        | tail _ hF =>
+          cases hF with
+          | head => exact hu1
+          | tail _ hF => cases hF
 
 end PentagonAdmissibility
 

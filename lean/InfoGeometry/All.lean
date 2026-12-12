@@ -1579,3 +1579,4 @@ import InfoGeometry.LLM.EngramGolayRadius
 import InfoGeometry.LLM.EngramOverlap
 import InfoGeometry.LLM.EngramResidueCode
 import InfoGeometry.LLM.EngramV41Audit
+import InfoGeometry.Twistor.PenroseTwistorSynthesisBridge

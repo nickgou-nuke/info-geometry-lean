@@ -136,3 +136,4 @@ import InfoGeometry.Twistor.RealConformalPlucker
 import InfoGeometry.Twistor.SiegelPureSpinorThetaBridge
 import InfoGeometry.Twistor.CayleyPenroseUnitaryHopf
 import InfoGeometry.Twistor.CayleyPenroseCompactification
+import InfoGeometry.Twistor.PenroseTwistorSynthesisBridge

@@ -9,7 +9,8 @@ import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic
 import InfoGeometry.Potential.Thermo
-import InfoGeometry.ExponentialFamily.Bernoulli
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import InfoGeometry.Prequantum.JaynesKLPotential
 import InfoGeometry.Arithmetic.AmariZetaDuallyFlatGeometry
 import InfoGeometry.Krein.FiniteCovarianceMajoranaBlock
@@ -127,8 +128,11 @@ theorem fisherExp_eq_logistic_mul_complement (θ : ℝ) :
 /-! ## Native Hessian readout -/
 
 theorem deriv_massieu (θ : ℝ) :
-    deriv massieu θ = logistic θ :=
-  InfoGeometry.ExponentialFamily.Bernoulli.deriv_logPartition θ
+    deriv massieu θ = logistic θ := by
+  have hbase : HasDerivAt (fun x : ℝ => 1 + Real.exp x) (Real.exp θ) θ :=
+    (Real.hasDerivAt_exp θ).const_add 1
+  have hne : 1 + Real.exp θ ≠ 0 := (by positivity : 0 < 1 + Real.exp θ).ne'
+  exact (hbase.log hne).deriv
 
 theorem deriv_logistic (θ : ℝ) :
     deriv logistic θ = fisherExp θ := by

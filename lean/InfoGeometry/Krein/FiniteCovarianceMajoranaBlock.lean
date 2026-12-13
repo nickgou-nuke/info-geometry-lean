@@ -1,4 +1,11 @@
-import Mathlib
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.LinearAlgebra.Matrix.Trace
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic
 
@@ -137,5 +144,17 @@ theorem covarianceMajorana_split_quaternionic_relations
   ⟨fundamentalSymmetry_sq hc hc1,
    complexAxis_sq,
    complexAxis_anticommutes_fundamentalSymmetry hc hc1⟩
+
+/-- At zero covariance the two products have opposite upper right entries. -/
+theorem complexAxis_fundamentalSymmetry_zero_noncommutes :
+    complexAxis * fundamentalSymmetry 0 ≠ fundamentalSymmetry 0 * complexAxis := by
+  intro h
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
+  norm_num [complexAxis, fundamentalSymmetry, covarianceProjection,
+    Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two] at h01
+
+theorem exists_noncommuting_covariance_axes :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A :=
+  ⟨complexAxis, fundamentalSymmetry 0, complexAxis_fundamentalSymmetry_zero_noncommutes⟩
 
 end InfoGeometry.Krein.FiniteCovarianceMajoranaBlock

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 800" width="1480" height="800" role="img" aria-labelledby="title desc">
+<title id="title">Möbius multipliers and the five adjoint weights</title>
+<desc id="desc">The unit circle and positive real multipliers share only 1. The table records the weight of each matrix unit for the selected diagonal Cartan element.</desc>
+<rect width="1480" height="800" fill="#edf2f6"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<rect x="32" y="32" width="692" height="736" rx="20" fill="#ffffff"/>
+<rect x="756" y="32" width="692" height="736" rx="20" fill="#ffffff"/>
+<text x="66" y="84" fill="#066b60" font-size="17" font-weight="700" text-anchor="start">A   /   PROJECTIVE ACTION</text>
+<text x="66" y="136" fill="#142d43" font-size="34" font-weight="700" text-anchor="start">Möbius multiplier classes</text>
+<text x="66" y="179" fill="#465e72" font-size="21" font-weight="400" text-anchor="start">Two fixed points are placed at 0 and ∞.</text>
+<text x="66" y="211" fill="#465e72" font-size="21" font-weight="400" text-anchor="start">The action is u ↦ μu for μ ≠ 0.</text>
+<rect x="62" y="244" width="632" height="338" rx="12" fill="#fff4e8"/>
+<text x="80" y="275" fill="#973a22" font-size="17" font-weight="700" text-anchor="start">Nonzero multipliers</text>
+<circle cx="251" cy="408" r="127" fill="#deebff" stroke="#184c9f" stroke-width="2.5"/>
+<circle cx="505" cy="408" r="127" fill="#d6f5ee" stroke="#066b60" stroke-width="2.5"/>
+<text x="251" y="376" fill="#184c9f" font-size="26" font-weight="700" text-anchor="middle">U</text>
+<text x="251" y="411" fill="#184c9f" font-size="23" font-weight="400" text-anchor="middle">|μ| = 1</text>
+<text x="251" y="455" fill="#184c9f" font-size="23" font-weight="700" text-anchor="middle">Elliptic</text>
+<text x="505" y="376" fill="#066b60" font-size="26" font-weight="700" text-anchor="middle">P</text>
+<text x="505" y="411" fill="#066b60" font-size="19" font-weight="400" text-anchor="middle">μ real, μ &gt; 0</text>
+<text x="505" y="455" fill="#066b60" font-size="22" font-weight="700" text-anchor="middle">Hyperbolic</text>
+<path d="M378 300V408" stroke="#142d43" stroke-width="2"/>
+<circle cx="378" cy="408" r="7" fill="#142d43"/>
+<rect x="304" y="275" width="148" height="38" rx="12" fill="#142d43"/>
+<text x="378" y="301" fill="#ffffff" font-size="17" font-weight="700" text-anchor="middle">Identity  μ = 1</text>
+<text x="378" y="565" fill="#973a22" font-size="20" font-weight="700" text-anchor="middle">Outside U ∪ P   ·   Strictly loxodromic</text>
+<text x="66" y="618" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">Only the identity belongs to both U and P.</text>
+<text x="66" y="656" fill="#142d43" font-size="19" font-weight="700" text-anchor="start">Broad loxodromic includes hyperbolic.</text>
+<text x="66" y="700" fill="#465e72" font-size="20" font-weight="400" text-anchor="start">A parabolic map has a single fixed point and lies</text>
+<text x="66" y="731" fill="#465e72" font-size="20" font-weight="400" text-anchor="start">outside this multiplier family.</text>
+<text x="790" y="84" fill="#066b60" font-size="17" font-weight="700" text-anchor="start">B   /   LIE ALGEBRA</text>
+<text x="790" y="136" fill="#142d43" font-size="34" font-weight="700" text-anchor="start">Five adjoint weights</text>
+<text x="790" y="179" fill="#465e72" font-size="21" font-weight="400" text-anchor="start">H = diag(1, 0, −1) has three diagonal entries.</text>
+<text x="790" y="211" fill="#465e72" font-size="18" font-weight="400" text-anchor="start">The grade of Eᵢⱼ is the row weight minus the column weight.</text>
+<text x="1144" y="254" fill="#465e72" font-size="18" font-weight="700" text-anchor="middle">Column weight</text>
+<text x="861" y="370" fill="#465e72" font-size="18" font-weight="700" text-anchor="middle">Row</text>
+<text x="861" y="396" fill="#465e72" font-size="18" font-weight="700" text-anchor="middle">weight</text>
+<text x="1000" y="291" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="1144" y="291" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">0</text>
+<text x="1288" y="291" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">−1</text>
+<text x="915" y="350" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<rect x="931" y="306" width="138" height="70" rx="8" fill="#edf1f5"/>
+<text x="1000" y="352" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">0</text>
+<rect x="1075" y="306" width="138" height="70" rx="8" fill="#cef3ed"/>
+<text x="1144" y="352" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<rect x="1219" y="306" width="138" height="70" rx="8" fill="#066b60"/>
+<text x="1288" y="352" fill="#ffffff" font-size="29" font-weight="700" text-anchor="middle">2</text>
+<text x="915" y="426" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">0</text>
+<rect x="931" y="382" width="138" height="70" rx="8" fill="#dbeaff"/>
+<text x="1000" y="428" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">−1</text>
+<rect x="1075" y="382" width="138" height="70" rx="8" fill="#edf1f5"/>
+<text x="1144" y="428" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">0</text>
+<rect x="1219" y="382" width="138" height="70" rx="8" fill="#cef3ed"/>
+<text x="1288" y="428" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<text x="915" y="502" fill="#465e72" font-size="21" font-weight="700" text-anchor="middle">−1</text>
+<rect x="931" y="458" width="138" height="70" rx="8" fill="#174b94"/>
+<text x="1000" y="504" fill="#ffffff" font-size="29" font-weight="700" text-anchor="middle">−2</text>
+<rect x="1075" y="458" width="138" height="70" rx="8" fill="#dbeaff"/>
+<text x="1144" y="504" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">−1</text>
+<rect x="1219" y="458" width="138" height="70" rx="8" fill="#edf1f5"/>
+<text x="1288" y="504" fill="#142d43" font-size="29" font-weight="700" text-anchor="middle">0</text>
+<text x="790" y="587" fill="#465e72" font-size="18" font-weight="700" text-anchor="start">Grade</text>
+<text x="790" y="630" fill="#142d43" font-size="18" font-weight="700" text-anchor="start">dim gl₃</text>
+<text x="790" y="667" fill="#142d43" font-size="18" font-weight="700" text-anchor="start">dim sl₃</text>
+<text x="941" y="587" fill="#465e72" font-size="20" font-weight="700" text-anchor="middle">−2</text>
+<text x="941" y="630" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="941" y="667" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="1042" y="587" fill="#465e72" font-size="20" font-weight="700" text-anchor="middle">−1</text>
+<text x="1042" y="630" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="1042" y="667" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="1143" y="587" fill="#465e72" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<text x="1143" y="630" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">3</text>
+<text x="1143" y="667" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="1244" y="587" fill="#465e72" font-size="20" font-weight="700" text-anchor="middle">1</text>
+<text x="1244" y="630" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="1244" y="667" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="1345" y="587" fill="#465e72" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="1345" y="630" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="1345" y="667" fill="#142d43" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="790" y="721" fill="#465e72" font-size="19" font-weight="400" text-anchor="start">Trace zero removes one dimension from grade zero.</text>
+</g>
+</svg>

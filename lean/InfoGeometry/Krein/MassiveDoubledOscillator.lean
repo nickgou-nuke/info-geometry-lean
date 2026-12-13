@@ -32,7 +32,7 @@ theorem massiveOperator_square (ω : ℝ) :
   apply ContinuousLinearMap.ext
   intro u
   simp only [massiveOperator, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smul_apply]
+    smul_apply]
   rw [map_smul, smul_smul]
   rw [show clockAxis (E := E) (clockAxis (E := E) u) = -u by
     have h := congrArg (fun T : DoubledSpace E →L[ℝ] DoubledSpace E => T u)

@@ -88,7 +88,7 @@ theorem topologicalSort_spec {Node : Type*} [PartialOrder Node]
       (topologicalSort nodes).Pairwise (fun earlier later => ¬ later ≤ earlier) := by
   generalize card_eq : nodes.card = size
   induction size using Nat.strong_induction_on generalizing nodes with
-  | h size induction =>
+  | ind size induction =>
   by_cases nonempty : nodes.Nonempty
   · let minimal := chooseMinimal nodes nonempty
     let remainder := nodes.erase minimal

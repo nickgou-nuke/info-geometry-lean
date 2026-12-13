@@ -74,7 +74,7 @@ theorem zeroModeRestriction_sq_of_anticommute
   apply Subtype.ext
   change Γ (Γ x.1) = x.1
   have hx := congrArg (fun A : Module.End ℝ V => A x.1) hΓ
-  simpa only [Module.End.mul_apply, Module.End.one_apply] using hx
+  simpa only [Module.End.mul_apply, one_apply_eq_self] using hx
 
 /-- The chiral symmetry on the horizon is an actual linear equivalence
 whose underlying map is the canonical zero-mode restriction. -/

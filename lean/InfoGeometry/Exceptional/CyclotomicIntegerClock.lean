@@ -64,7 +64,7 @@ theorem clock_period : clock ^ 12 = 1 :=
   pow_twelve_of_quartic clock clock_quartic
 
 theorem clock_order : orderOf clock = 12 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) clock_period
+  apply orderOf_eq_of_pow_and_pow_div_prime clock_period
   intro prime prime_is_prime divides
   have bound : prime ≤ 12 := Nat.le_of_dvd (by decide) divides
   have possibilities : prime = 2 ∨ prime = 3 := by

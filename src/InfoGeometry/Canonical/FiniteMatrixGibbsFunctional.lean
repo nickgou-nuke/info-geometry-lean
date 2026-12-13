@@ -109,7 +109,7 @@ theorem weightedTrace_nonneg_complex {n : Type*} [Fintype n] [DecidableEq n] [No
             symm
             exact Matrix.trace_mul_cycle S (star X * X) (star S)
       _ = Matrix.trace (star (X * star S) * (X * star S)) := by
-            simp [Matrix.star_mul, Matrix.mul_assoc]
+            simp [star_mul, Matrix.mul_assoc]
   rw [weightedTrace_apply, htrace]
   have hp : 0 ≤ star (X * star S) * (X * star S) :=
     CStarAlgebra.nonneg_iff_eq_star_mul_self.mpr ⟨X * star S, rfl⟩
@@ -155,7 +155,7 @@ theorem gibbsFunctional_star {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n
       Matrix.trace (D * star X) = Matrix.trace (star X * D) :=
         Matrix.trace_mul_comm D (star X)
       _ = Matrix.trace (star (D * X)) := by
-        simp [Matrix.star_mul, hD]
+        simp [star_mul, hD]
       _ = star (Matrix.trace (D * X)) := by
         rw [← Matrix.trace_conjTranspose]
         rfl

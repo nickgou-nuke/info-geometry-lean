@@ -95,7 +95,7 @@ theorem chiralProjector_sum (Γ : Module.End R H) :
   rw [← smul_add]
   have h : (1 + Γ) + (1 - Γ) = (2 : R) • (1 : Module.End R H) := by
     ext x
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, two_smul]
     abel
   rw [h, smul_smul, invOf_mul_self, one_smul]
@@ -111,7 +111,7 @@ theorem kreinFundamentalSymmetry_eq (Γ : Module.End R H) :
   rw [← smul_sub]
   have h : (1 + Γ) - (1 - Γ) = (2 : R) • Γ := by
     ext x
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, two_smul]
     abel
   rw [h, smul_smul, invOf_mul_self, one_smul]
@@ -126,7 +126,7 @@ theorem chiralProjectorPlus_sq (hΓ : Γ * Γ = 1) :
   dsimp [chiralProjectorPlus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_smul, map_add]
+    one_apply_eq_self, map_smul, map_add]
   have hΓ_app : Γ (Γ x) = x := by
     have h : (Γ * Γ) x = (1 : Module.End R H) x := by rw [hΓ]
     exact h
@@ -148,7 +148,7 @@ theorem chiralProjectorMinus_sq (hΓ : Γ * Γ = 1) :
   dsimp [chiralProjectorMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, map_smul, map_sub]
+    one_apply_eq_self, map_smul, map_sub]
   have hΓ_app : Γ (Γ x) = x := by
     have h : (Γ * Γ) x = (1 : Module.End R H) x := by rw [hΓ]
     exact h
@@ -172,7 +172,7 @@ theorem chiralProjector_orthogonal (hΓ : Γ * Γ = 1) :
   · dsimp [chiralProjectorPlus, chiralProjectorMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply, map_smul, map_add, map_sub]
     have hΓ_app : Γ (Γ x) = x := by
       have h : (Γ * Γ) x = (1 : Module.End R H) x := by rw [hΓ]
       exact h
@@ -183,7 +183,7 @@ theorem chiralProjector_orthogonal (hΓ : Γ * Γ = 1) :
   · dsimp [chiralProjectorPlus, chiralProjectorMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply, map_smul, map_add, map_sub]
     have hΓ_app : Γ (Γ x) = x := by
       have h : (Γ * Γ) x = (1 : Module.End R H) x := by rw [hΓ]
       exact h
@@ -199,7 +199,7 @@ theorem dirac_comp_projectorPlus (hodd : Γ * D = - (D * Γ)) :
   dsimp [chiralProjectorPlus, chiralProjectorMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+    LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
   have hodd_app : Γ (D x) = - (D (Γ x)) := by
     have h : (Γ * D) x = (- (D * Γ)) x := by rw [hodd]
     exact h
@@ -212,7 +212,7 @@ theorem dirac_comp_projectorMinus (hodd : Γ * D = - (D * Γ)) :
   dsimp [chiralProjectorPlus, chiralProjectorMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+    LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
   have hodd_app : Γ (D x) = - (D (Γ x)) := by
     have h : (Γ * D) x = (- (D * Γ)) x := by rw [hodd]
     exact h
@@ -438,7 +438,7 @@ theorem exchange_swaps_projectors (κ : Module.End R H)
   · dsimp [chiralProjectorPlus, chiralProjectorMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
     have hκ_app : κ (Γ x) = - (Γ (κ x)) := by
       have h : (κ * Γ) x = (- (Γ * κ)) x := by rw [hκ_anti_Γ]
       exact h
@@ -448,7 +448,7 @@ theorem exchange_swaps_projectors (κ : Module.End R H)
   · dsimp [chiralProjectorPlus, chiralProjectorMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
     have hκ_app : κ (Γ x) = - (Γ (κ x)) := by
       have h : (κ * Γ) x = (- (Γ * κ)) x := by rw [hκ_anti_Γ]
       exact h
@@ -504,7 +504,7 @@ theorem hestenes_phase_commutes_chiral_blocks (K : Module.End R H)
     dsimp [chiralProjectorPlus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_smul, map_add]
+      one_apply_eq_self, map_smul, map_add]
     have hK_app : K (Γ x) = Γ (K x) := by
       have h : (K * Γ) x = (Γ * K) x := by rw [hK_comm_Γ]
       exact h
@@ -513,7 +513,7 @@ theorem hestenes_phase_commutes_chiral_blocks (K : Module.End R H)
     dsimp [chiralProjectorMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_smul, map_sub]
+      one_apply_eq_self, map_smul, map_sub]
     have hK_app : K (Γ x) = Γ (K x) := by
       have h : (K * Γ) x = (Γ * K) x := by rw [hK_comm_Γ]
       exact h
@@ -574,7 +574,7 @@ theorem exteriorGrade3_sq :
     exteriorGrade3.toLinearMap * exteriorGrade3.toLinearMap = 1 := by
   apply LinearMap.ext
   intro x
-  simpa [Module.End.mul_apply, Module.End.one_apply] using
+  simpa [Module.End.mul_apply, one_apply_eq_self] using
     exteriorGrade3_involutive x
 
 theorem exteriorGrade3_odd :

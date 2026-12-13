@@ -526,22 +526,46 @@ theorem nestedXXXBetheSystem_shift {r : ℕ} (D : NestedXXXBetheData r)
       · rfl
     have hRHS : ∀ a k, nestedRHS D' lam' a k = nestedRHS D lam a k := by
       intro a k
-      dsimp [nestedRHS]
-      have htwist : D'.twist a = D.twist a := rfl
-      rw [htwist]
-      congr 1
-      · congr 1
-        · congr 1
-          split_ifs
-          · exact Finset.prod_congr rfl fun j _ => by rw [hsub2]
-          · rfl
-        · refine Finset.prod_congr rfl fun j _ => ?_
-          split_ifs
-          · rfl
-          · rw [hsub2]
-      · split_ifs
+      have hprev_eq :
+          (if hprev : 0 < a.val then
+              ∏ j : Fin (D'.magnonCount ⟨a.val - 1, by omega⟩),
+                (lam' a k - lam' ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+                (lam' a k - lam' ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+            else 1) =
+          (if hprev : 0 < a.val then
+              ∏ j : Fin (D.magnonCount ⟨a.val - 1, by omega⟩),
+                (lam a k - lam ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+                (lam a k - lam ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+            else 1) := by
+        split_ifs
         · exact Finset.prod_congr rfl fun j _ => by rw [hsub2]
         · rfl
+      have hsame_eq :
+          (∏ j : Fin (D'.magnonCount a),
+              if j = k then 1 else (lam' a k - lam' a j + Complex.I) / (lam' a k - lam' a j - Complex.I)) =
+          (∏ j : Fin (D.magnonCount a),
+              if j = k then 1 else (lam a k - lam a j + Complex.I) / (lam a k - lam a j - Complex.I)) := by
+        refine Finset.prod_congr rfl fun j _ => ?_
+        split_ifs
+        · rfl
+        · rw [hsub2]
+      have hnext_eq :
+          (if hnext : a.val + 1 < r then
+              ∏ j : Fin (D'.magnonCount ⟨a.val + 1, hnext⟩),
+                (lam' a k - lam' ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+                (lam' a k - lam' ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+            else 1) =
+          (if hnext : a.val + 1 < r then
+              ∏ j : Fin (D.magnonCount ⟨a.val + 1, hnext⟩),
+                (lam a k - lam ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+                (lam a k - lam ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+            else 1) := by
+        split_ifs
+        · exact Finset.prod_congr rfl fun j _ => by rw [hsub2]
+        · rfl
+      dsimp only [nestedRHS]
+      have htwist : D'.twist a = D.twist a := rfl
+      rw [htwist, hprev_eq, hsame_eq, hnext_eq]
     exact ⟨fun h a k => by rw [← hLHS, ← hRHS]; exact h a k,
       fun h a k => by rw [hLHS, hRHS]; exact h a k⟩
 
@@ -556,21 +580,46 @@ theorem nestedXXXBetheSystem_perm {r : ℕ} (D : NestedXXXBetheData r)
     intro a k; rfl
   have hRHS_eq : ∀ a k, nestedRHS D lam' a k = nestedRHS D lam a (σ a k) := by
     intro a k
-    dsimp [nestedRHS]
-    congr 1
-    · congr 1
-      · congr 1
-        split_ifs with hprev
-        · exact Fintype.prod_equiv (σ ⟨a.val - 1, by omega⟩) _ _ fun _ => rfl
-        · rfl
-      · refine Fintype.prod_equiv (σ a) _ _ fun j => ?_
-        by_cases hj : j = k
-        · subst hj; simp
-        · have hne : σ a j ≠ σ a k := fun h => hj ((σ a).injective h)
-          simp [hj, hne, lam']
-    · split_ifs with hnext
+    have hprev_eq :
+        (if hprev : 0 < a.val then
+            ∏ j : Fin (D.magnonCount ⟨a.val - 1, by omega⟩),
+              (lam' a k - lam' ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+              (lam' a k - lam' ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+          else 1) =
+        (if hprev : 0 < a.val then
+            ∏ j : Fin (D.magnonCount ⟨a.val - 1, by omega⟩),
+              (lam a (σ a k) - lam ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+              (lam a (σ a k) - lam ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+          else 1) := by
+      split_ifs with hprev
+      · exact Fintype.prod_equiv (σ ⟨a.val - 1, by omega⟩) _ _ fun _ => rfl
+      · rfl
+    have hsame_eq :
+        (∏ j : Fin (D.magnonCount a),
+            if j = k then 1 else (lam' a k - lam' a j + Complex.I) / (lam' a k - lam' a j - Complex.I)) =
+        (∏ j : Fin (D.magnonCount a),
+            if j = σ a k then 1 else (lam a (σ a k) - lam a j + Complex.I) / (lam a (σ a k) - lam a j - Complex.I)) := by
+      refine Fintype.prod_equiv (σ a) _ _ fun j => ?_
+      by_cases hj : j = k
+      · subst hj; simp
+      · have hne : σ a j ≠ σ a k := fun h => hj ((σ a).injective h)
+        simp [hj, hne, lam']
+    have hnext_eq :
+        (if hnext : a.val + 1 < r then
+            ∏ j : Fin (D.magnonCount ⟨a.val + 1, hnext⟩),
+              (lam' a k - lam' ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+              (lam' a k - lam' ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+          else 1) =
+        (if hnext : a.val + 1 < r then
+            ∏ j : Fin (D.magnonCount ⟨a.val + 1, hnext⟩),
+              (lam a (σ a k) - lam ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+              (lam a (σ a k) - lam ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+          else 1) := by
+      split_ifs with hnext
       · exact Fintype.prod_equiv (σ ⟨a.val + 1, hnext⟩) _ _ fun _ => rfl
       · rfl
+    dsimp only [nestedRHS]
+    rw [hprev_eq, hsame_eq, hnext_eq]
   refine ⟨?_, ?_⟩
   · constructor
     · rintro ⟨h1, h2, h3, h4⟩
@@ -702,33 +751,61 @@ theorem nestedXXXBetheSystem_neg_conj {r : ℕ} (D : NestedXXXBetheData r)
       · simp
     have hRHS : ∀ a k, nestedRHS D' lam' a k = star (nestedRHS D lam a k) := by
       intro a k
-      dsimp [nestedRHS]
       have hexp_conj : Complex.exp (-D'.twist a) = star (Complex.exp (-D.twist a)) := by
         dsimp [D']
         rw [← Complex.exp_conj]
         simp
-      rw [hexp_conj, map_mul, map_mul, map_mul]
-      congr 1
-      · congr 1
-        · congr 1
-          split_ifs
-          · rw [map_prod]
-            refine Finset.prod_congr rfl fun j _ => ?_
-            rw [hcross_num, hcross_den, neg_div_neg_eq]
-            exact (map_div₀ (starRingEnd ℂ) _ _).symm
-          · simp
-        · rw [map_prod]
-          refine Finset.prod_congr rfl fun j _ => ?_
-          split_ifs
-          · simp
-          · rw [hsame_num, hsame_den, neg_div_neg_eq]
-            exact (map_div₀ (starRingEnd ℂ) _ _).symm
-      · split_ifs
-        · rw [map_prod]
+      have hprev_eq :
+          (if hprev : 0 < a.val then
+              ∏ j : Fin (D'.magnonCount ⟨a.val - 1, by omega⟩),
+                (lam' a k - lam' ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+                (lam' a k - lam' ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+            else 1) =
+          star (if hprev : 0 < a.val then
+              ∏ j : Fin (D.magnonCount ⟨a.val - 1, by omega⟩),
+                (lam a k - lam ⟨a.val - 1, by omega⟩ j - Complex.I / 2) /
+                (lam a k - lam ⟨a.val - 1, by omega⟩ j + Complex.I / 2)
+            else 1) := by
+        dsimp only [D']
+        split_ifs
+        · simp only [Complex.star_def, map_prod]
           refine Finset.prod_congr rfl fun j _ => ?_
           rw [hcross_num, hcross_den, neg_div_neg_eq]
           exact (map_div₀ (starRingEnd ℂ) _ _).symm
         · simp
+      have hsame_eq :
+          (∏ j : Fin (D'.magnonCount a),
+              if j = k then 1 else (lam' a k - lam' a j + Complex.I) / (lam' a k - lam' a j - Complex.I)) =
+          star (∏ j : Fin (D.magnonCount a),
+              if j = k then 1 else (lam a k - lam a j + Complex.I) / (lam a k - lam a j - Complex.I)) := by
+        dsimp only [D']
+        simp only [Complex.star_def, map_prod]
+        refine Finset.prod_congr rfl fun j _ => ?_
+        split_ifs
+        · simp
+        · rw [hsame_num, hsame_den, neg_div_neg_eq]
+          exact (map_div₀ (starRingEnd ℂ) _ _).symm
+      have hnext_eq :
+          (if hnext : a.val + 1 < r then
+              ∏ j : Fin (D'.magnonCount ⟨a.val + 1, hnext⟩),
+                (lam' a k - lam' ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+                (lam' a k - lam' ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+            else 1) =
+          star (if hnext : a.val + 1 < r then
+              ∏ j : Fin (D.magnonCount ⟨a.val + 1, hnext⟩),
+                (lam a k - lam ⟨a.val + 1, hnext⟩ j - Complex.I / 2) /
+                (lam a k - lam ⟨a.val + 1, hnext⟩ j + Complex.I / 2)
+            else 1) := by
+        dsimp only [D']
+        split_ifs
+        · simp only [Complex.star_def, map_prod]
+          refine Finset.prod_congr rfl fun j _ => ?_
+          rw [hcross_num, hcross_den, neg_div_neg_eq]
+          exact (map_div₀ (starRingEnd ℂ) _ _).symm
+        · simp
+      dsimp only [nestedRHS]
+      rw [hexp_conj, hprev_eq, hsame_eq, hnext_eq]
+      simp only [Complex.star_def, map_mul]
     exact ⟨fun h a k => star_injective (by rw [← hLHS, ← hRHS]; exact h a k),
       fun h a k => by rw [hLHS, hRHS, h a k]⟩
 

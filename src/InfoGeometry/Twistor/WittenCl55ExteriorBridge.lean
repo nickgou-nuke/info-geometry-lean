@@ -172,7 +172,7 @@ theorem numberSpinor_apply_complement (ψ : Spinor) :
   have h := congrArg (fun T : SpinorEnd => T ψ) numberSpinor_add_exteriorEuler
   exact eq_sub_of_add_eq (by
     simpa only [LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply] using h)
+      one_apply_eq_self] using h)
 
 /-- A four-mode real homogeneous form has the native eigenvalue `5-r`.
 The scalar subtraction is in `ℝ`, so no hidden natural-number truncation occurs. -/
@@ -193,7 +193,7 @@ theorem firstFourExterior_realHelicity (ψ : ExteriorAlgebra ℝ (Fin 4 → ℝ)
       (1 / 2 : ℝ) • numberSpinor (firstFourExterior ψ) -
         (3 / 2 : ℝ) • firstFourExterior ψ := by
   simp only [realFermionicHelicity, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, map_sub, map_smul]
+    one_apply_eq_self, map_sub, map_smul]
   rw [numberSpinor_apply_complement, firstFourExterior_euler]
   module
 

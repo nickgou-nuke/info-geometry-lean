@@ -2392,7 +2392,8 @@ private def towerEquivClsplitAux :
               (Cl11KoszulTower (n + 1)).grading 0 := by
             rw [← zmod2_one_add_one]
             exact SetLike.GradedMul.mul_mem (him m₁) (him m₂)
-          simpa using SetLike.GradedMul.mul_mem h0 ih_x
+          rw [← zero_add i]
+          exact SetLike.GradedMul.mul_mem h0 ih_x
       have he_symm_mem : ∀ (i : ZMod 2) {y : (Cl11KoszulTower (n + 1)).Carrier},
           y ∈ (Cl11KoszulTower (n + 1)).grading i →
           eTotal.symm y ∈ CliffordAlgebra.evenOdd (InfoGeometry.CliffordTower.Qsplit (n + 1)) i := by
@@ -2415,8 +2416,15 @@ private def towerEquivClsplitAux :
               rw [AlgEquiv.symm_apply_eq]
               dsimp only [eCongr]
               rw [gradedTensorCongr_tmul, AlgEquiv.apply_symm_apply, AlgEquiv.symm_apply_apply]
-            change eSplit.symm (eSwap.symm (eCongr.symm (a ᵍ⊗ₜ[ℝ] b))) ∈
-              CliffordAlgebra.evenOdd (InfoGeometry.CliffordTower.Qsplit (n + 1)) (i₁ + i₂)
+            have heTotal_symm :
+                ∀ z : (Cl11KoszulTower (n + 1)).Carrier,
+                  eTotal.symm z = eSplit.symm (eSwap.symm (eCongr.symm z)) := by
+              intro z
+              apply (AlgEquiv.symm_apply_eq eTotal).mpr
+              dsimp only [eTotal]
+              erw [AlgEquiv.trans_apply, AlgEquiv.trans_apply,
+                AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply]
+            erw [heTotal_symm]
             rw [heCongr_symm, add_comm i₁ i₂, comm_symm_eq,
               GradedTensorProduct.comm_coe_tmul_coe _ _ ⟨ih.1.symm a, ha'⟩
                 ⟨q11ToSplitClifford b, hb'⟩,

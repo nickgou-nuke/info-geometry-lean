@@ -1456,26 +1456,31 @@ theorem mat2_crosscap_J_and_CPT_corner_actions :
     U ≠ 0 ∧
     tomitaCPT mat2SheetPreservingCrosscapDatum U ≠ U := by
   dsimp
+  have hCPT (X : Matrix (Fin 2) (Fin 2) ℝ) :
+      tomitaCPT mat2SheetPreservingCrosscapDatum X =
+        (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) * X * !![0, 1; 1, 0] := by
+    simp [tomitaCPT, mat2SheetPreservingCrosscapDatum, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_eq_transpose_of_trivial]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2SheetPreservingCrosscapDatum, Matrix.mul_apply, Matrix.vecMul,
-        dotProduct, Fin.sum_univ_two, Matrix.transpose_apply]
+        dotProduct, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2SheetPreservingCrosscapDatum, Matrix.mul_apply, Matrix.vecMul,
-        dotProduct, Fin.sum_univ_two, Matrix.transpose_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [tomitaCPT, mat2SheetPreservingCrosscapDatum, Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_eq_transpose_of_trivial]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [tomitaCPT, mat2SheetPreservingCrosscapDatum, Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_eq_transpose_of_trivial]
+        dotProduct, Fin.sum_univ_two]
+  · rw [hCPT]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
+  · rw [hCPT]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
   · intro h
     have h01 := congrFun (congrFun h 0) 1
     simp at h01
   · intro h
+    rw [hCPT] at h
     have h01 := congrFun (congrFun h 0) 1
-    simp [tomitaCPT, mat2SheetPreservingCrosscapDatum, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] at h01
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
 
 /-- In the concrete sheet-preserving `M₂(ℝ)` crosscap, the fixed locus rejects each
 pure Peirce soul corner but contains their coupled difference.  The coupling is
@@ -1515,16 +1520,19 @@ theorem mat2_crosscap_paired_soul_fixed_locus :
     rw [hGlideV, hCPTV] at h
     have h10 := congrFun (congrFun h 1) 0
     norm_num at h10
-  · change mat2SheetPreservingCrosscapDatum.glide
-      ((!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) -
-       !![0, 0; 1, 0]) =
-      tomitaCPT mat2SheetPreservingCrosscapDatum
-       ((!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) -
-        !![0, 0; 1, 0])
-    ext i j
-    fin_cases i <;> fin_cases j <;>
+  · unfold InCrosscapSubalgebra
+    have hGlide (X : Matrix (Fin 2) (Fin 2) ℝ) :
+        mat2SheetPreservingCrosscapDatum.glide X =
+          (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℝ) * X * !![1, 0; 0, -1] := rfl
+    have hCPT (X : Matrix (Fin 2) (Fin 2) ℝ) :
+        tomitaCPT mat2SheetPreservingCrosscapDatum X =
+          (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) * X * !![0, 1; 1, 0] := by
       simp [tomitaCPT, mat2SheetPreservingCrosscapDatum, Matrix.star_eq_conjTranspose,
         Matrix.conjTranspose_eq_transpose_of_trivial]
+    rw [hGlide, hCPT]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Complete coordinate classification of the crosscap fixed locus for the concrete
 `M₂(ℝ)` sheet-preserving glide: the diagonal entries agree and the off-diagonal

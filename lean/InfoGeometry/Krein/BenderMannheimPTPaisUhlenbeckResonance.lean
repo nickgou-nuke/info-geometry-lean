@@ -984,6 +984,58 @@ lemma oscOp_secularMode (a b ω t : ℝ) :
   unfold secularMode
   ring
 
+private lemma not_diag_of_poly_sq_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (ω : ℂ)
+    (hN_ne : A ^ 2 + ω ^ 2 • (1 : Matrix (Fin n) (Fin n) ℂ) ≠ 0)
+    (hN_sq : (A ^ 2 + ω ^ 2 • (1 : Matrix (Fin n) (Fin n) ℂ)) ^ 2 = 0) :
+    ¬ ∃ (Q R : Matrix (Fin n) (Fin n) ℂ) (d : Fin n → ℂ),
+        Q * R = 1 ∧ Q * A * R = Matrix.diagonal d := by
+  rintro ⟨Q, R, d, hQR, hdiag⟩
+  have hRQ : R * Q = 1 := right_inv_of_mul_eq_one hQR
+  let N := A ^ 2 + ω ^ 2 • (1 : Matrix (Fin n) (Fin n) ℂ)
+  have hQNR : Q * N * R = Matrix.diagonal (fun i => d i ^ 2 + ω ^ 2) := by
+    have h1 : Q * (A * A) * R = Matrix.diagonal (fun i => d i * d i) := by
+      have hassoc : Q * (A * A) * R = (Q * A * R) * (Q * A * R) := by
+        calc
+          Q * (A * A) * R = Q * (A * (1 * A)) * R := by rw [Matrix.one_mul]
+          _ = Q * (A * ((R * Q) * A)) * R := by rw [hRQ]
+          _ = (Q * A * R) * (Q * A * R) := by simp only [Matrix.mul_assoc]
+      rw [hassoc, hdiag, Matrix.diagonal_mul_diagonal]
+    have h2 : ω ^ 2 • (1 : Matrix (Fin n) (Fin n) ℂ) = Matrix.diagonal (fun _ => ω ^ 2) := by
+      ext i j
+      by_cases hij : i = j <;> simp [Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply, hij]
+    calc
+      Q * N * R = Q * (A * A) * R + ω ^ 2 • (Q * R) := by
+        simp [N, pow_two, Matrix.mul_add, Matrix.add_mul]
+      _ = Matrix.diagonal (fun i => d i * d i) + Matrix.diagonal (fun _ => ω ^ 2) := by
+        rw [h1, hQR, h2]
+      _ = Matrix.diagonal (fun i => d i ^ 2 + ω ^ 2) := by
+        ext i j
+        by_cases hij : i = j <;> simp [Matrix.diagonal_apply, hij, pow_two]
+  have hQNR_sq : (Q * N * R) ^ 2 = 0 := by
+    calc
+      (Q * N * R) ^ 2 = Q * (N * (R * Q) * N) * R := by
+        simp only [pow_two, Matrix.mul_assoc]
+      _ = Q * N ^ 2 * R := by rw [hRQ, Matrix.mul_one, ← pow_two]
+      _ = 0 := by rw [hN_sq, Matrix.mul_zero, Matrix.zero_mul]
+  have hD_zero : Q * N * R = 0 := by
+    rw [hQNR, pow_two, Matrix.diagonal_mul_diagonal] at hQNR_sq
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      have hii := congrArg (fun X : Matrix (Fin n) (Fin n) ℂ => X i i) hQNR_sq
+      simp only [Matrix.diagonal_apply_eq, Matrix.zero_apply] at hii
+      have hi0 : d i ^ 2 + ω ^ 2 = 0 := mul_self_eq_zero.mp hii
+      rw [hQNR]
+      simp [hi0]
+    · rw [hQNR]
+      simp [hij]
+  have hN_zero : N = 0 := by
+    calc
+      N = (R * Q) * N * (R * Q) := by rw [hRQ, Matrix.one_mul, Matrix.mul_one]
+      _ = R * (Q * N * R) * Q := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hD_zero, Matrix.mul_zero, Matrix.zero_mul]
+  exact hN_ne hN_zero
+
 /-- **Equal-Frequency Pais–Uhlenbeck Jordan Cell & Secular Linear-in-`t` Growth**:
 1. The `4 × 4` companion matrix `A = paisUhlenbeckEqualDrift ω` satisfies
    `(A² + ω² I) ≠ 0` (`(0, 2)` entry is `1`) and `(A² + ω² I)² = 0` identically;
@@ -1010,50 +1062,7 @@ theorem paisUhlenbeck_equalFreq_jordan_and_secular_resonance (ω : ℂ) :
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [A, pow_two, paisUhlenbeckEqualDrift, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
-  refine ⟨hN_ne, hN_sq, ?_, ?_⟩
-  · rintro ⟨Q, R, d, hQR, hdiag⟩
-    have hRQ : R * Q = 1 := right_inv_of_mul_eq_one hQR
-    have hQNR : Q * N * R = Matrix.diagonal (fun i => d i ^ 2 + ω ^ 2) := by
-      calc
-        Q * N * R = Q * (A * A) * R + ω ^ 2 • (Q * R) := by
-          simp [N, pow_two, Matrix.mul_add, Matrix.add_mul]
-        _ = (Q * A * R) * (Q * A * R) + ω ^ 2 • 1 := by
-          rw [hQR]
-          have hassoc : Q * (A * A) * R = (Q * A * R) * (Q * A * R) := by
-            calc
-              Q * (A * A) * R = Q * (A * (1 * A)) * R := by rw [Matrix.one_mul]
-              _ = Q * (A * ((R * Q) * A)) * R := by rw [hRQ]
-              _ = (Q * A * R) * (Q * A * R) := by simp only [Matrix.mul_assoc]
-          rw [hassoc]
-        _ = Matrix.diagonal d * Matrix.diagonal d + Matrix.diagonal (fun _ => ω ^ 2) := by
-          rw [hdiag]
-          congr 1
-          ext i j; by_cases hij : i = j <;> simp [hij]
-        _ = Matrix.diagonal (fun i => d i ^ 2 + ω ^ 2) := by
-          rw [Matrix.diagonal_mul_diagonal]
-          ext i j; by_cases hij : i = j <;> simp [hij, pow_two]
-    have hQNR_sq : (Q * N * R) ^ 2 = 0 := by
-      calc
-        (Q * N * R) ^ 2 = Q * (N * (R * Q) * N) * R := by
-          simp only [pow_two, Matrix.mul_assoc]
-        _ = Q * N ^ 2 * R := by rw [hRQ, Matrix.mul_one, ← pow_two]
-        _ = 0 := by rw [hN_sq, Matrix.mul_zero, Matrix.zero_mul]
-    have hD_zero : Q * N * R = 0 := by
-      rw [hQNR, pow_two, Matrix.diagonal_mul_diagonal] at hQNR_sq
-      ext i j
-      by_cases hij : i = j
-      · subst hij
-        have hii := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℂ => X i i) hQNR_sq
-        simp at hii
-        rw [hQNR]
-        simp [hii]
-      · rw [hQNR]; simp [hij]
-    have hN_zero : N = 0 := by
-      calc
-        N = (R * Q) * N * (R * Q) := by rw [hRQ, Matrix.one_mul, Matrix.mul_one]
-        _ = R * (Q * N * R) * Q := by simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hD_zero, Matrix.mul_zero, Matrix.zero_mul]
-    exact hN_ne hN_zero
+  refine ⟨hN_ne, hN_sq, not_diag_of_poly_sq_zero A ω hN_ne hN_sq, ?_⟩
   · intro a b ωr
     have hev_osc : oscOp ωr (secularMode a b ωr) = fun t : ℝ => -2 * ωr * b * Real.sin (ωr * t) := by
       ext t; exact oscOp_secularMode a b ωr t

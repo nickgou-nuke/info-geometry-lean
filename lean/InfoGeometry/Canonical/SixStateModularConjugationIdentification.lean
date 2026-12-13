@@ -55,7 +55,7 @@ theorem theta_mul_theta :
 
 theorem modularConjugation_involutive (X : SixStateOperator) :
     modularConjugation (modularConjugation X) = X := by
-  simp only [modularConjugation, Matrix.star_mul, star_star, theta_star]
+  simp only [modularConjugation, star_mul, star_star, theta_star]
   calc
     KleinSixStateBundle.theta *
         (KleinSixStateBundle.theta * (X * KleinSixStateBundle.theta)) *
@@ -68,7 +68,7 @@ theorem modularConjugation_involutive (X : SixStateOperator) :
 theorem modularConjugation_leftAction (A X : SixStateOperator) :
     modularConjugation (leftAction A X) =
       rightAction (theta * star A * theta) (modularConjugation X) := by
-  simp only [modularConjugation, leftAction, rightAction, Matrix.star_mul,
+  simp only [modularConjugation, leftAction, rightAction, star_mul,
     theta_star]
   calc
     KleinSixStateBundle.theta * (star X * star A) *

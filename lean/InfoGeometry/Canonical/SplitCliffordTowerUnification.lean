@@ -2788,7 +2788,6 @@ theorem diagV4ClsplitAuto_bond (n : ℕ) (g : V4) (x : Clsplit n) :
       exact (hst _).symm
     · rw [diagV4Fun_T, map_neg, hst, ← map_neg]
       congr 2
-      ext <;> simp
     · simp only [diagV4Fun_PT_succ, neg_zero]
       exact (hst _).symm
   exact AlgHom.congr_fun hhom x
@@ -3531,11 +3530,11 @@ theorem localCl11AlgebraHom_v4_equivariant {Op : Type*} [Ring Op] [Algebra ℝ O
     have hP_i0 : cl11V4Auto (Multiplicative.ofAdd InfoGeometry.Geometry.KleinFourTag.P)
         (CliffordAlgebra.ι q11 (1, 0)) = CliffordAlgebra.ι q11 (1, 0) := by
       rw [cl11V4Auto_P, splitReflectionCliffordAuto_ι]
-      congr 1; ext <;> simp [splitReflection]
+      congr 1
     have hP_i1 : cl11V4Auto (Multiplicative.ofAdd InfoGeometry.Geometry.KleinFourTag.P)
         (CliffordAlgebra.ι q11 (0, 1)) = -CliffordAlgebra.ι q11 (0, 1) := by
       rw [cl11V4Auto_P, splitReflectionCliffordAuto_ι, ← map_neg]
-      congr 1; ext <;> simp [splitReflection]
+      congr 1
     have hP0 : P.bitOperator false * localCl11Positive P * P.bitOperator false =
         localCl11Positive P := by
       change P.bitOperator false * P.bitOperator false * P.bitOperator false = P.bitOperator false
@@ -3592,11 +3591,11 @@ theorem localCl11AlgebraHom_v4_equivariant {Op : Type*} [Ring Op] [Algebra ℝ O
     have hPT_i0 : cl11V4Auto (Multiplicative.ofAdd InfoGeometry.Geometry.KleinFourTag.PT)
         (CliffordAlgebra.ι q11 (1, 0)) = -CliffordAlgebra.ι q11 (1, 0) := by
       rw [cl11V4Auto_PT, splitReflectionFirstCoordinateCliffordAuto_ι, ← map_neg]
-      congr 1; ext <;> simp [splitReflectionFirstCoordinate]
+      congr 1
     have hPT_i1 : cl11V4Auto (Multiplicative.ofAdd InfoGeometry.Geometry.KleinFourTag.PT)
         (CliffordAlgebra.ι q11 (0, 1)) = CliffordAlgebra.ι q11 (0, 1) := by
       rw [cl11V4Auto_PT, splitReflectionFirstCoordinateCliffordAuto_ι]
-      congr 1; ext <;> simp [splitReflectionFirstCoordinate]
+      congr 1
     have hPT0 : localCl11Negative P * localCl11Positive P * (-localCl11Negative P) =
         -localCl11Positive P := by
       have hanti : localCl11Negative P * localCl11Positive P =

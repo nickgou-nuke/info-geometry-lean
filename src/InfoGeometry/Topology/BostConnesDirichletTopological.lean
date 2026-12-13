@@ -33,7 +33,7 @@ def bostConnesPartialPartitionFunction (modes : Finset ℕ) (beta : ℝ) : ℝ :
 theorem continuous_bostConnesPartialPartitionFunction (modes : Finset ℕ) :
     Continuous (bostConnesPartialPartitionFunction modes) := by
   unfold bostConnesPartialPartitionFunction
-  refine continuous_finset_sum (s := modes) ?_
+  refine continuous_finsetSum (s := modes) ?_
   intro n hn
   exact continuous_bostConnesDirichletTerm n
 

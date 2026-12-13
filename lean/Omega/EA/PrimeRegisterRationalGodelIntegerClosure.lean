@@ -19,7 +19,7 @@ theorem paper_prime_register_rational_godel_integer_closure (a b : ℕ) (ha : 0 
       (a.factorization.prod (· ^ ·) = a) ∧ (b.factorization.prod (· ^ ·) = b) := by
   have ha0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   have hb0 : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-  refine ⟨?_, Nat.factorization_prod_pow_eq_self ha.ne', Nat.factorization_prod_pow_eq_self hb.ne'⟩
+  refine ⟨?_, Nat.prod_factorization_pow_eq_self ha.ne', Nat.prod_factorization_pow_eq_self hb.ne'⟩
   intro w hw
   rcases hw with ⟨z, hz, hquad⟩
   have hz0 : z ≠ 0 := by

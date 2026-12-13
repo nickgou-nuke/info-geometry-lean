@@ -130,7 +130,7 @@ theorem mirrorConjugateContinuous_smul
       a • mirrorConjugateContinuous K T := by
   ext v
   simp [mirrorConjugateContinuous, mirrorContinuous, mirrorSymmContinuous,
-    ContinuousLinearMap.smul_apply]
+    smul_apply]
 
 theorem mirrorConjugateContinuous_commutator
     (T U : ContinuousOperator V) :

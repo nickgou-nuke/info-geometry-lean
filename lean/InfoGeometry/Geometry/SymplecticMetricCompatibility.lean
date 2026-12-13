@@ -167,7 +167,7 @@ theorem mul_sq_eq_one_iff_anticommute (I K : Module.End ℝ E)
     apply LinearMap.ext
     intro x
     have hx := congrArg I (congrArg (fun A : Module.End ℝ E => A (K x)) h)
-    simpa only [Module.End.mul_apply, Module.End.one_apply, LinearMap.neg_apply,
+    simpa only [Module.End.mul_apply, one_apply_eq_self, LinearMap.neg_apply,
       hII, hKK] using hx.symm
   · intro h
     have ha (x : E) : I (K x) = -(K (I x)) := by

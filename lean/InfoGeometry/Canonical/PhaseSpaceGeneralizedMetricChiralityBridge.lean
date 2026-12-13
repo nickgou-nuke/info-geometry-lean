@@ -262,7 +262,7 @@ chirality `+1` projector. -/
         (toDoubledCopyRho_comp_ofMetricPolarization (E := E) metric)
   rw [GeneralizedMetricDatum.plusProjector, InfoGeometry.Cartan.Pplus, gradePlusProj]
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.map_smul, LinearMap.map_add, Module.End.one_apply]
+    LinearMap.map_smul, LinearMap.map_add, one_apply_eq_self]
   rw [hpol]
   rfl
 
@@ -282,7 +282,7 @@ chirality `-1` projector. -/
         (toDoubledCopyRho_comp_ofMetricPolarization (E := E) metric)
   rw [GeneralizedMetricDatum.minusProjector, InfoGeometry.Cartan.Pminus, gradeMinusProj]
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-    LinearMap.map_smul, LinearMap.map_sub, Module.End.one_apply]
+    LinearMap.map_smul, LinearMap.map_sub, one_apply_eq_self]
   rw [hpol]
   rfl
 

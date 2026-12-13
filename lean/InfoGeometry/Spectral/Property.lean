@@ -24,7 +24,7 @@ namespace Property
 
 variable {X : Type u} {P Q R : Property X}
 
-@[simp] theorem mem_def (x : X) (P : Property X) : x ∈ P ↔ P x :=
+theorem mem_def (x : X) (P : Property X) : x ∈ P ↔ Set.Mem P x :=
   Iff.rfl
 
 theorem ext (h : ∀ x, x ∈ P ↔ x ∈ Q) : P = Q := by

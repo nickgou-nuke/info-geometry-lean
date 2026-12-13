@@ -60,7 +60,7 @@ theorem colorLieActionLinear_commutator (A B : Matrix (Fin 3) (Fin 3) ℂ) :
       calc
         colorLieActionLinear ((A₁ + A₂) * B - B * (A₁ + A₂)) =
             colorLieActionLinear ((A₁ * B - B * A₁) +
-              (A₂ * B - B * A₂)) := by congr 1; noncomm_ring
+              (A₂ * B - B * A₂)) := by apply congrArg colorLieActionLinear; noncomm_ring
         _ = colorLieActionLinear (A₁ * B - B * A₁) +
               colorLieActionLinear (A₂ * B - B * A₂) :=
                 colorLieActionLinear.map_add _ _
@@ -76,7 +76,7 @@ theorem colorLieActionLinear_commutator (A B : Matrix (Fin 3) (Fin 3) ℂ) :
                 colorLieActionLinear
                   ((Matrix.single r s a * B₁ - B₁ * Matrix.single r s a) +
                    (Matrix.single r s a * B₂ - B₂ * Matrix.single r s a)) := by
-                    congr 1; noncomm_ring
+                    apply congrArg colorLieActionLinear; noncomm_ring
             _ = colorLieActionLinear
                   (Matrix.single r s a * B₁ - B₁ * Matrix.single r s a) +
                 colorLieActionLinear

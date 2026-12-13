@@ -53,7 +53,7 @@ theorem chiralProjectorPlus_sq {Γ : Module.End ℝ M} (hΓ_sq : Γ * Γ = 1) :
   apply LinearMap.ext
   intro x
   have hΓ : Γ (Γ x) = x := by
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using
       congrArg (fun T : Module.End ℝ M => T x) hΓ_sq
   simp only [chiralProjectorPlus_apply, Module.End.mul_apply, LinearMap.map_smul, LinearMap.map_add]
   rw [hΓ]
@@ -64,7 +64,7 @@ theorem chiralProjectorMinus_sq {Γ : Module.End ℝ M} (hΓ_sq : Γ * Γ = 1) :
   apply LinearMap.ext
   intro x
   have hΓ : Γ (Γ x) = x := by
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using
       congrArg (fun T : Module.End ℝ M => T x) hΓ_sq
   simp only [chiralProjectorMinus_apply, Module.End.mul_apply, LinearMap.map_smul, LinearMap.map_sub]
   rw [hΓ]
@@ -75,7 +75,7 @@ theorem chiralProjector_orthogonal_plus_minus {Γ : Module.End ℝ M} (hΓ_sq : 
   apply LinearMap.ext
   intro x
   have hΓ : Γ (Γ x) = x := by
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using
       congrArg (fun T : Module.End ℝ M => T x) hΓ_sq
   simp only [chiralProjectorPlus_apply, chiralProjectorMinus_apply, Module.End.mul_apply,
     LinearMap.map_smul, LinearMap.map_sub, LinearMap.zero_apply]
@@ -87,7 +87,7 @@ theorem chiralProjector_orthogonal_minus_plus {Γ : Module.End ℝ M} (hΓ_sq : 
   apply LinearMap.ext
   intro x
   have hΓ : Γ (Γ x) = x := by
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using
       congrArg (fun T : Module.End ℝ M => T x) hΓ_sq
   simp only [chiralProjectorPlus_apply, chiralProjectorMinus_apply, Module.End.mul_apply,
     LinearMap.map_smul, LinearMap.map_add, LinearMap.zero_apply]
@@ -99,7 +99,7 @@ theorem chiralProjector_sum (Γ : Module.End ℝ M) :
   apply LinearMap.ext
   intro x
   simp only [chiralProjectorPlus_apply, chiralProjectorMinus_apply, LinearMap.add_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   module
 
 /-! ## 2. Intertwining and Commutation Identities -/

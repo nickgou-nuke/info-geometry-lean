@@ -288,7 +288,7 @@ theorem mat2ToStage_star (n : ℕ) (hn : 1 ≤ n) (M : Matrix (Fin 2) (Fin 2) �
 theorem normalizedTrace_bondMap {m n : ℕ} (hmn : m ≤ n) (A : Stage m) :
     normalizedTrace n (bondMap stageBond m n hmn A) = normalizedTrace m A := by
   refine Nat.le_induction
-    (P := fun t ht => normalizedTrace t (bondMap stageBond m t ht A) = normalizedTrace m A)
+    (motive := fun t ht => normalizedTrace t (bondMap stageBond m t ht A) = normalizedTrace m A)
     (by simp [bondMap_refl])
     (fun t hmt ih => by
       rw [bondMap_succ stageBond m t hmt, RingHom.comp_apply]

@@ -103,7 +103,7 @@ theorem particleProj_add_holeProj (M : ModularSignCPTDatum H) :
     particleProj M + holeProj M = 1 := by
   ext v
   simp only [particleProj, holeProj, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+    smul_apply, ContinuousLinearMap.sub_apply,
     ContinuousLinearMap.one_apply, ← smul_add]
   have hv : (v + M.eps v) + (v - M.eps v) = (2 : ℝ) • v := by
     rw [two_smul]
@@ -116,7 +116,7 @@ theorem particleProj_idempotent (M : ModularSignCPTDatum H) :
   ext v
   have heps : M.eps (M.eps v) = v := by
     simpa using congrArg (fun T : EndR H => T v) M.eps_square
-  simp only [particleProj, ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [particleProj, ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.add_apply, ContinuousLinearMap.one_apply, map_smul, map_add, heps]
   module
 
@@ -125,7 +125,7 @@ theorem holeProj_idempotent (M : ModularSignCPTDatum H) :
   ext v
   have heps : M.eps (M.eps v) = v := by
     simpa using congrArg (fun T : EndR H => T v) M.eps_square
-  simp only [holeProj, ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [holeProj, ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply, map_smul, map_sub, heps]
   module
 
@@ -135,7 +135,7 @@ theorem particleProj_mul_holeProj_eq_zero (M : ModularSignCPTDatum H) :
   have heps : M.eps (M.eps v) = v := by
     simpa using congrArg (fun T : EndR H => T v) M.eps_square
   simp only [particleProj, holeProj, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+    smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
     ContinuousLinearMap.zero_apply, map_smul, map_sub, heps]
   module
@@ -150,7 +150,7 @@ theorem cpt_swaps_particle_hole (M : ModularSignCPTDatum H) :
     have h1 := congrArg (fun T : EndR H => T (M.J v)) M.J_eps_anticomm
     simpa [ContinuousLinearMap.comp_apply, hJ] using h1
   simp only [particleProj, holeProj, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+    smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
     map_smul, map_add, hJ, hJeps, sub_eq_add_neg]
   rfl
@@ -170,7 +170,7 @@ theorem modularRotor_add (M : ModularSignCPTDatum H) (θ φ : ℝ) :
   have hK : M.Kmod (M.Kmod v) = -v := by
     simpa using congrArg (fun T : EndR H => T v) M.Kmod_square
   simp only [modularRotor, ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, map_add, map_smul, hK]
+    smul_apply, ContinuousLinearMap.one_apply, map_add, map_smul, hK]
   rw [Real.cos_add, Real.sin_add]
   module
 
@@ -189,7 +189,7 @@ theorem modularRotor_cpt_conjugation (M : ModularSignCPTDatum H) (θ : ℝ) :
             have h1 := congrArg (fun T : EndR H => T v) M.eps_J_anticomm
             simpa [M.Kmod_eq, ContinuousLinearMap.comp_apply] using h1
   simp only [modularRotor, ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, map_add, map_smul,
+    smul_apply, ContinuousLinearMap.one_apply, map_add, map_smul,
     hJ, hJK, Real.cos_neg, Real.sin_neg]
   module
 

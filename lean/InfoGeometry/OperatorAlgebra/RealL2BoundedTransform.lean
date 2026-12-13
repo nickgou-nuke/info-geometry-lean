@@ -203,7 +203,7 @@ theorem boundedTransform_isSelfAdjoint : IsSelfAdjoint boundedTransform := by
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   calc
     _ = ∑' n, inner ℝ (boundedTransform x (pairSwap n)) (y (pairSwap n)) :=
-      (pairSwapEquiv.tsum_eq _).symm
+      (pairSwapEquiv.tsum_eq (fun n => inner ℝ (boundedTransform x n) (y n))).symm
     _ = _ := by
       apply tsum_congr
       intro n
@@ -268,7 +268,7 @@ theorem dirac_symmetric (x y : D_max) :
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   calc
     _ = ∑' n, inner ℝ (dirac x (pairSwap n)) (y.1 (pairSwap n)) :=
-      (pairSwapEquiv.tsum_eq _).symm
+      (pairSwapEquiv.tsum_eq (fun n => inner ℝ (dirac x n) (y.1 n))).symm
     _ = _ := by
       apply tsum_congr
       intro n

@@ -682,20 +682,20 @@ noncomputable def homogeneousGradePairCarrier (k l : ℕ) : Submodule ℝ (GA Q)
   fixedGradeCarrier Q k ⊔ fixedGradeCarrier Q l
 
 /-- Ordinary centralizer of a fixed homogeneous grade, in paper notation `Z^m`. -/
-def fixedGradeCentralizer (m : ℕ) : Set (GA Q) :=
+noncomputable def fixedGradeCentralizer (m : ℕ) : Set (GA Q) :=
   centralizerSet Q (fixedGradeCarrier Q m : Set (GA Q))
 
 /-- Grade-twisted centralizer of a fixed homogeneous grade, in paper notation
 `Ž^m`. -/
-def fixedGradeTwistedCentralizer (m : ℕ) : Set (GA Q) :=
+noncomputable def fixedGradeTwistedCentralizer (m : ℕ) : Set (GA Q) :=
   twistedCentralizerSet Q (fixedGradeCarrier Q m : Set (GA Q))
 
 /-- Ordinary centralizer of a sum of homogeneous grade carriers. -/
-def homogeneousGradePairCentralizer (k l : ℕ) : Set (GA Q) :=
+noncomputable def homogeneousGradePairCentralizer (k l : ℕ) : Set (GA Q) :=
   centralizerSet Q (homogeneousGradePairCarrier Q k l : Set (GA Q))
 
 /-- Grade-twisted centralizer of a sum of homogeneous grade carriers. -/
-def homogeneousGradePairTwistedCentralizer (k l : ℕ) : Set (GA Q) :=
+noncomputable def homogeneousGradePairTwistedCentralizer (k l : ℕ) : Set (GA Q) :=
   twistedCentralizerSet Q (homogeneousGradePairCarrier Q k l : Set (GA Q))
 
 /-- Twisted centralization of a direct sum is equivalent to twisted
@@ -1326,7 +1326,7 @@ def twistedPairStabilizer (i j : Fin 4) : Set (GA Q)ˣ :=
 
 /-- Geometric group carrier preserving a quaternion-type pair under the second
 twisted adjoint action. -/
-def modifiedTwistedPairStabilizer (i j : Fin 4) : Set (GA Q)ˣ :=
+noncomputable def modifiedTwistedPairStabilizer (i j : Fin 4) : Set (GA Q)ˣ :=
   stabilizes Q (modifiedTwistedAdjointAction Q) (jointPairSubmodule Q i j : Set (GA Q))
 
 /-- Reversion-norm carrier for the reverse-fixed sector. Identifying this with

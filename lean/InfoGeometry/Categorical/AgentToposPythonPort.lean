@@ -90,7 +90,8 @@ Heyting adjunction.  With `x=z=1/2` and `y=0`, the right side is true while
 the left side is false. -/
 theorem scoreImp_fails_heyting_adjunction :
     ¬ (scoreAnd half half ≤ zero ↔ half ≤ scoreImp half zero) := by
-  norm_num [scoreAnd, scoreImp, scoreOr, scoreNot, half, zero]
+  simp only [scoreAnd, scoreImp, scoreOr, scoreNot, half, zero, ← Subtype.coe_le_coe]
+  norm_num
 
 /-- The source complement is involutive on the exact rational carrier. -/
 theorem scoreNot_involutive (x : TruthScore) : scoreNot (scoreNot x) = x := by

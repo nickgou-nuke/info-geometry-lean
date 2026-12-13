@@ -124,7 +124,7 @@ theorem FaithfulDensityOperator.kuboMoriIntegrand_self_eq_trace_star_mul_self
     _ = finiteOperatorTrace
         (D.rpow (s / 2) *
           (D.rpow (s / 2) * star A * D.rpow (1 - s) * A)) := by
-      congr 1
+      simp only [mul_assoc]
     _ = finiteOperatorTrace
         ((D.rpow (s / 2) * star A * D.rpow (1 - s) * A) *
           D.rpow (s / 2)) := finiteOperatorTrace_mul_comm _ _
@@ -135,12 +135,13 @@ theorem FaithfulDensityOperator.kuboMoriIntegrand_self_eq_trace_star_mul_self
     _ = finiteOperatorTrace
         ((D.rpow (s / 2) * star A * D.rpow ((1 - s) / 2)) *
           (D.rpow ((1 - s) / 2) * A * D.rpow (s / 2))) := by
-      congr 1
+      simp only [mul_assoc]
     _ = finiteOperatorTrace
         (star (D.rpow ((1 - s) / 2) * A * D.rpow (s / 2)) *
           (D.rpow ((1 - s) / 2) * A * D.rpow (s / 2))) := by
-      congr 1
-      simp [mul_assoc]
+      refine congrArg finiteOperatorTrace ?_
+      refine congrArg (· * (D.rpow ((1 - s) / 2) * A * D.rpow (s / 2))) ?_
+      simp only [star_mul, mul_assoc, D.star_rpow]
 
 theorem FaithfulDensityOperator.rpow_sandwich_ne_zero
     (D : FaithfulDensityOperator n)

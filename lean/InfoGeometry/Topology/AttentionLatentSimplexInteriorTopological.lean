@@ -19,8 +19,9 @@ theorem isOpen_latentSimplexInterior :
   rw [hset]
   apply isOpen_iInter_of_finite
   intro i
-  exact isOpen_Ioi.preimage
-    ((continuous_apply i).comp continuous_subtype_val)
+  exact isOpen_lt continuous_const
+    (show Continuous (fun p : stdSimplex ℝ n => (p : n → ℝ) i) from
+      (continuous_apply i).comp continuous_subtype_val)
 
 theorem latentSimplexMap_mem_interior
     (logits : X → n → ℝ)

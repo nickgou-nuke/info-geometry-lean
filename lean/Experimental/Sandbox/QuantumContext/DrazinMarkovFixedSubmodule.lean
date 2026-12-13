@@ -32,7 +32,7 @@ theorem fixedVector_iff_mem_complementaryProjection_range
   have hNull :
       IsModuleEndDrazinNullCycle (1 - T) 1 x ↔ x - T x = 0 := by
     simp [IsModuleEndDrazinNullCycle, pow_one, LinearMap.sub_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   rw [hNull]
   constructor
   · intro hT

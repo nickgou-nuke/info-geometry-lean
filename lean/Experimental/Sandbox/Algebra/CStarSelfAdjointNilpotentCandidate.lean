@@ -21,7 +21,7 @@ namespace InfoGeometry.Experimental.CStarSelfAdjointNilpotent
 theorem selfAdjoint_square_zero_eq_zero
     {A : Type*} [NormedRing A] [StarRing A] [CStarRing A]
     (x : A) (hstar : star x = x) (hsquare : x * x = 0) : x = 0 := by
-  apply (CStarRing.star_mul_self_eq_zero_iff x).mp
+  apply star_mul_self_eq_zero.mp
   simpa only [hstar] using hsquare
 
 end InfoGeometry.Experimental.CStarSelfAdjointNilpotent

@@ -59,7 +59,7 @@ theorem padFun_bdgKreinPair (i j : ℕ) (h : i ≤ j) (x y : BdgTowerState i) :
   | zero => simp [padFun, Nat.leRecOn_self]
   | succ d ih =>
     simp only [padFun]
-    rw [Nat.leRecOn_succ (n := i) (m := i + d) (h1 := Nat.le_add_right i d) (h2 := h)]
+    rw [Nat.leRecOn_succ (n := i) (m := i + d) (hm := Nat.le_add_right i d)]
     change bdgKreinPair (padSum (padFun i (i + d) (Nat.le_add_right i d) x))
       (padSum (padFun i (i + d) (Nat.le_add_right i d) y)) = bdgKreinPair x y
     rw [padSum_bdgKreinPair]

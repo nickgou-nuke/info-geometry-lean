@@ -5,7 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Krein.RealDoubledOperatorAdjointTransport
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
 /-!
 # Compactness under the real doubled-carrier transport

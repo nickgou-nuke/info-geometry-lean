@@ -291,13 +291,13 @@ private theorem ad_sub_smul_comm {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     (D - b • (1 : Module.End ℝ L)) * (D - a • (1 : Module.End ℝ L))
   ext x
   simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, map_sub, map_smul]
+    one_apply_eq_self, map_sub, map_smul]
   module
 
 private theorem ad_linear_factor_on_eig {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     {D : Module.End ℝ L} {j c : ℝ} {x : L} (hx : D x = j • x) :
     (D - c • (1 : Module.End ℝ L)) x = (j - c) • x := by
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hx, sub_smul]
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hx, sub_smul]
 
 /-- Generalized 5-factor polynomial annihilator on any real Lie algebra:
 if `(S : Submodule ℝ L)` lies inside the supremum of five weight submodules for `ad h`

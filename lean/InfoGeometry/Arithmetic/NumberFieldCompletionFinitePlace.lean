@@ -127,7 +127,6 @@ theorem norm_uniformizer_adicCompletion (v : HeightOneSpectrum R)
       (v.valuedAdicCompletion_surjective K)))
   rw [FinitePlace.norm_def, hval,
     WithZeroMulInt.toNNReal_neg_apply _ (by simp)]
-  rw [WithZero.toAdd_unzero_eq_log (by simp)]
   simp
 
 open Function NumberField in
@@ -162,7 +161,6 @@ theorem finitePlace_unitDecomposition (v : HeightOneSpectrum R)
       exact_mod_cast HeightOneSpectrum.one_lt_absNorm v
     rw [FinitePlace.norm_def, WithZeroMulInt.toNNReal_neg_apply _ (by simp [π.ne_zero]),
       NNReal.coe_zpow] at hπ
-    rw [WithZero.toAdd_unzero_eq_log (by simp [π.ne_zero])] at hπ
     have hlog : WithZero.log (Valued.v π.val) = -1 :=
       zpow_right_injective₀ (zero_lt_one.trans hq) hq.ne' (by simpa using hπ)
     rw [hord, hlog, neg_neg]

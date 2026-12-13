@@ -89,7 +89,8 @@ theorem collapsedCovariance_eq :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [secondObservation, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.vecMul, dotProduct, Matrix.transpose_apply, Fin.sum_univ_succ]
+      Matrix.vecMul, dotProduct, Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail,
+      Function.swap, Fin.sum_univ_succ]
 
 theorem collapsedPrecision_eq :
     coarsePrecision firstPrecision secondPrecision secondObservation =

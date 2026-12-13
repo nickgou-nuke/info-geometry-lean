@@ -780,6 +780,7 @@ theorem pullbackFormFamily_exteriorGradeProj_ne {A : Type*} [AddCommGroup A] [Mo
   have hmem : ExteriorAlgebra.ιMulti R j v ∈ ⋀[R]^j K.L :=
     ExteriorAlgebra.ιMulti_range R j ⟨v, rfl⟩
   rw [exteriorGradeProj_of_mem_ne hjk hmem, map_zero]
+  rfl
 
 theorem cliffordAlternatingEval_cliffordGradeProj {A : Type*} [AddCommGroup A] [Module R A]
     {K : LieActionLane R A}

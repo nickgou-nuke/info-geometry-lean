@@ -103,22 +103,27 @@ theorem kms_condition (A B : n → n → ℂ) (t : ℝ) :
     sys.thermalExpectation (fun i j => ∑ k, sys.timeEvolve A t i k * B k j) =
     sys.thermalExpectation (fun i j => ∑ k, B i k * sys.timeEvolve A (t + I * sys.β) k j) := by
   dsimp [thermalExpectation, timeEvolve]
-  congr 1
-  -- Step 1: Expand LHS to sum over (i, k)
-  have hL : (∑ i : n, Complex.exp (-sys.β * sys.E i) * ∑ k : n, A i k * Complex.exp (I * t * (sys.E i - sys.E k)) * B k i) =
-            ∑ i : n, ∑ k : n, Complex.exp (-sys.β * sys.E i) * (A i k * Complex.exp (I * t * (sys.E i - sys.E k)) * B k i) := by
-    apply sum_congr rfl; intro i _; exact Finset.mul_sum (univ : Finset n) (fun k => A i k * Complex.exp (I * ↑t * (↑(sys.E i) - ↑(sys.E k))) * B k i) (Complex.exp (-↑sys.β * ↑(sys.E i)))
-  -- Step 2: Expand RHS to sum over (i, k)
-  have hR : (∑ i : n, Complex.exp (-sys.β * sys.E i) * ∑ k : n, B i k * (A k i * Complex.exp (I * (t + I * sys.β) * (sys.E k - sys.E i)))) =
-            ∑ i : n, ∑ k : n, Complex.exp (-sys.β * sys.E i) * (B i k * (A k i * Complex.exp (I * (t + I * sys.β) * (sys.E k - sys.E i)))) := by
-    apply sum_congr rfl; intro i _; exact Finset.mul_sum (univ : Finset n) (fun k => B i k * (A k i * Complex.exp (I * (↑t + I * ↑sys.β) * (↑(sys.E k) - ↑(sys.E i))))) (Complex.exp (-↑sys.β * ↑(sys.E i)))
+  refine congrArg ((1 / (sys.Z : ℂ)) * ·) ?_
+  have hL :
+      (∑ i : n, Complex.exp (-sys.β * sys.E i) *
+        ∑ k : n, A i k * Complex.exp (I * t * (sys.E i - sys.E k)) * B k i) =
+      ∑ i : n, ∑ k : n,
+        Complex.exp (-sys.β * sys.E i) *
+          (A i k * Complex.exp (I * t * (sys.E i - sys.E k)) * B k i) := by
+    simp only [Finset.mul_sum]
+  have hR :
+      (∑ i : n, Complex.exp (-sys.β * sys.E i) *
+        ∑ k : n, B i k * (A k i * Complex.exp (I * (t + I * sys.β) * (sys.E k - sys.E i)))) =
+      ∑ i : n, ∑ k : n,
+        Complex.exp (-sys.β * sys.E i) *
+          (B i k * (A k i * Complex.exp (I * (t + I * sys.β) * (sys.E k - sys.E i)))) := by
+    simp only [Finset.mul_sum]
   rw [hL, hR, Finset.sum_comm]
-  apply sum_congr rfl; intro i _
-  apply sum_congr rfl; intro k _
+  refine sum_congr rfl fun i _ => sum_congr rfl fun k _ => ?_
   have h1 : Complex.exp (-sys.β * sys.E k) * Complex.exp (I * t * (sys.E k - sys.E i)) =
             Complex.exp (-sys.β * sys.E i) * Complex.exp (I * (t + I * sys.β) * (sys.E k - sys.E i)) := by
     rw [← Complex.exp_add, ← Complex.exp_add]
-    congr 1
+    refine congrArg Complex.exp ?_
     have hI2 : I ^ 2 = -1 := I_sq
     calc -sys.β * sys.E k + I * t * (sys.E k - sys.E i)
       _ = -sys.β * sys.E k + I * t * (sys.E k - sys.E i) + (I ^ 2 + 1) * (sys.β * (sys.E k - sys.E i)) := by rw [hI2]; ring

@@ -47,7 +47,7 @@ theorem projection_reflection_involution (p : Module.End ℝ V)
     (hp : IsIdempotentElem p) : IsRealInvolution (1 - (2 : ℝ) • p) := by
   ext x
   have hpx : p (p x) = p x := LinearMap.congr_fun hp x
-  simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.smul_apply, map_sub, map_smul, hpx, LinearMap.id_apply]
   module
 
@@ -58,7 +58,7 @@ theorem projection_reflection_skewAdjoint (p : Module.End ℝ V)
   intro x y
   change B (x - (2 : ℝ) • p x) y = B x (-(y - (2 : ℝ) • p y))
   have hadj : B (p x) y = B x y - B x (p y) := by
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, map_sub] using hAdj x y
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, map_sub] using hAdj x y
   simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
     map_neg, smul_eq_mul, hadj]
   exact reflection_pairing_polynomial (B x y) (B x (p y))
@@ -68,7 +68,7 @@ theorem projection_reflection_on_range (p : Module.End ℝ V)
     (hp : IsIdempotentElem p) (x : LinearMap.range p) :
     (1 - (2 : ℝ) • p) x.val = -x.val := by
   have hx := (LinearMap.IsIdempotentElem.mem_range_iff hp).mp x.property
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply, hx]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply, hx]
   module
 
 /-- The complementary range is the positive boost eigenspace. -/
@@ -78,8 +78,8 @@ theorem projection_reflection_on_complement (p : Module.End ℝ V)
   have hx : p x.val = 0 := by
     have hfixed :=
       (LinearMap.IsIdempotentElem.mem_range_iff (IsIdempotentElem.one_sub hp)).mp x.property
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_self] using hfixed
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply,
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_self] using hfixed
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply,
     hx, smul_zero, sub_zero]
 
 /-- Skew-adjointness with an involutive axis reverses the bilinear pairing. -/

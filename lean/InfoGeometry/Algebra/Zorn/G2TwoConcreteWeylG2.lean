@@ -96,7 +96,6 @@ theorem c_pow_three_ne_one : c ^ 3 ≠ 1 := by
 
 theorem c_orderOf : orderOf c = 6 := by
   apply orderOf_eq_of_pow_and_pow_div_prime (n := 6)
-  · norm_num
   · exact c_pow_six
   · intro p hp hdiv
     have hp_le : p ≤ 6 := Nat.le_of_dvd (by norm_num) hdiv
@@ -524,7 +523,7 @@ theorem weylNF_image_card :
     _ = 12 := by rw [Fintype.card_prod, ZMod.card, Fintype.card_bool]
 
 /-- The 12-element Weyl group W(G₂) as a concrete subtype of SplitOctF2Aut. -/
-def weylG2Subgroup : Subgroup SplitOctF2Aut :=
+noncomputable def weylG2Subgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure {s, t}
 
 theorem s_mem_weylG2Subgroup : s ∈ weylG2Subgroup := by

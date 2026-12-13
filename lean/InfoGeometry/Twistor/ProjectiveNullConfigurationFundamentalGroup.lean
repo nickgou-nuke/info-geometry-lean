@@ -46,10 +46,11 @@ theorem fundamentalGroup_map_comp
   unfold FundamentalGroup.map
   apply MonoidHom.ext
   intro q
-  change Path.Homotopic.Quotient.map q (f.comp g) =
+  ext
+  change Path.Homotopic.Quotient.map q.asHom (f.comp g) =
     Path.Homotopic.Quotient.map
-      (Path.Homotopic.Quotient.map q g) f
-  refine Quotient.inductionOn q ?_
+      (Path.Homotopic.Quotient.map q.asHom g) f
+  refine Quotient.inductionOn q.asHom ?_
   intro r
   rfl
 
@@ -129,8 +130,9 @@ theorem fundamentalGroupWordMap_nil_heq
     unfold FundamentalGroup.map
     apply MonoidHom.ext
     intro q
-    change Path.Homotopic.Quotient.map q (ContinuousMap.id (Unordered Q n)) = q
-    refine Quotient.inductionOn q ?_
+    ext
+    change Path.Homotopic.Quotient.map q.asHom (ContinuousMap.id (Unordered Q n)) = q.asHom
+    refine Quotient.inductionOn q.asHom ?_
     intro r
     rfl
   exact heq_of_eq (hmap'.trans hid)

@@ -201,8 +201,7 @@ theorem doubledCylinderEvaluationResolvent_eq_binaryQuinticEvaluationResolvent
       binaryQuinticEvaluationResolvent v z := by
   unfold doubledCylinderEvaluationResolvent binaryQuinticEvaluationResolvent
     binaryQuinticResolventTuple
-  congr 1
-  funext k
+  refine Finset.prod_congr rfl fun k _ => ?_
   rw [doubledCylinderComplexReadout_orbit]
   rfl
 

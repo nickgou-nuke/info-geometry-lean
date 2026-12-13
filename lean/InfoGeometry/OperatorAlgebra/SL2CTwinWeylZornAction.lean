@@ -43,7 +43,7 @@ theorem act_one (Z : TwinWeylBlock) : act (1, 1) Z = Z := by
 theorem act_mul (g h : ChiralLorentzPair) (Z : TwinWeylBlock) :
     act (g.1 * h.1, g.2 * h.2) Z = act g (act h Z) := by
   apply zornBlock_ext <;>
-    simp [act, spinAction, Matrix.star_mul, mul_assoc]
+    simp [act, spinAction, star_mul, mul_assoc]
 
 theorem sheetExchange_act (g : ChiralLorentzPair) (Z : TwinWeylBlock) :
     sheetExchange * act g Z * sheetExchange =

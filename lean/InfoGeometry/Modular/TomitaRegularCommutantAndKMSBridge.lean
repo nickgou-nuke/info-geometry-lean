@@ -539,6 +539,11 @@ theorem seedFunctional_stage_modularOp_kms {k : ℕ}
         (ComplexMatrixTomitaDuality.modularOp_kms_identity (gibbsDensityFactor H hH β) X Y)).trans
       (seedFunctional_stage_eq_normalized_tomitaState H hH β v (Y * X)).symm)
 
+section
+attribute [local irreducible]
+  InfoGeometry.Canonical.FiniteSeedRepresentedRealTime.seedRealTimeAut
+  InfoGeometry.Canonical.AlgebraicKMSStateColimit.finiteSeedCompatibleStageStates
+
 set_option maxHeartbeats 2500000 in
 /-- Cohesive stage-`k` bridge packaging algebraic finite-stage Tomita duality, the Gibbs
 polar density factor, the `modularOp = gibbsImaginaryTimeAlgEquiv` identification, and
@@ -564,6 +569,8 @@ structure StageKTomitaAndKMSBridge {k : ℕ} (H : MatrixStage k) (hH : H.IsHermi
   kmsState :
     InfoGeometry.Geometry.IsKMSState
       (fun t => (seedRealTimeAut H hH β t).toAlgEquiv) β
+
+end
 
 set_option maxHeartbeats 2500000 in
 /-- Constructive inhabitant of `StageKTomitaAndKMSBridge` for any Hermitian stage-`k`

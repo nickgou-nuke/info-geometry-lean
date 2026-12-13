@@ -524,7 +524,13 @@ theorem hasDerivAt_scalarQSeries {a : ℕ → ℂ} {C : ℝ} {r : ℕ}
     have h1 : ‖a n‖ ≤ |C| * ((n : ℝ) + 1) ^ r :=
       (ha n).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity))
     exact mul_le_mul h1 hle_e (Real.exp_pos _).le (by positivity)
+  change HasDerivAt (fun w : ℂ => ∑' n : ℕ, a n * Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * w))
+      (∑' n : ℕ, a n * (2 * Real.pi * Complex.I * (n : ℂ)) *
+        Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * z)) z
   exact hasDerivAt_tsum_of_isPreconnected hu hs_open hs_conv.isPreconnected
+    (g := fun n w => a n * Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * w))
+    (g' := fun n y => a n * (2 * Real.pi * Complex.I * (n : ℂ)) *
+      Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * y))
     (fun n y _ => hterm_deriv n y) hbound hz_mem hsumm0 hz_mem
 
 /-! ## 3. Scalar-Block `SL(2, ℝ)` Action & Functional-Calculus Automorphy -/

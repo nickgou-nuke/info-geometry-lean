@@ -275,7 +275,8 @@ theorem axialCartanCompositionAut_commute
 
 @[simp] theorem axialCartanFlow_neg_apply (k : Fin 3 → ℝ) (t : ℝ) (Z : CZ) :
     (axialCartanFlow k t).symm Z = axialCartanFlow k (-t) Z := by
-  ext <;> simp [axialCartanFlow]
+  apply (axialCartanFlow k t).injective
+  rw [LinearEquiv.apply_symm_apply, ← axialCartanFlow_add, add_neg_cancel, axialCartanFlow_zero]
 
 /-- Reversing the parameter gives the inverse automorphism in the subgroup. -/
 theorem axialCartanCompositionAut_neg

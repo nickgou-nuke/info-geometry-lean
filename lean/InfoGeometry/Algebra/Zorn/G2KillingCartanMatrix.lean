@@ -35,7 +35,7 @@ def skewGen (i j : Fin 7) : Matrix (Fin 7) (Fin 7) ℝ :=
 
 theorem skewGen_transpose (i j : Fin 7) : (skewGen i j)ᵀ = - skewGen i j := by
   ext a b
-  dsimp [skewGen, Matrix.transpose_apply, Matrix.of_apply, Matrix.neg_apply]
+  dsimp [skewGen, Matrix.transpose_apply, Matrix.of_apply, Matrix.neg_apply, Function.swap]
   have h_and1 : (b = i ∧ a = j) ↔ (a = j ∧ b = i) := and_comm
   have h_and2 : (b = j ∧ a = i) ↔ (a = i ∧ b = j) := and_comm
   rw [if_congr h_and1 rfl rfl, if_congr h_and2 rfl rfl]
@@ -178,7 +178,7 @@ THEOREM (Symmetry of the Killing-Cartan Matrix):
 theorem killingMatrix_symmetric :
     killingMatrixᵀ = killingMatrix := by
   ext i j
-  dsimp [Matrix.transpose_apply, killingMatrix]
+  dsimp [Matrix.transpose_apply, killingMatrix, Function.swap]
   by_cases h : (j.val / 2) = (i.val / 2)
   · have h_symm : (i.val / 2) = (j.val / 2) := h.symm
     rw [if_pos h, if_pos h_symm]

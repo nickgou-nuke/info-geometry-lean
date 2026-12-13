@@ -140,7 +140,8 @@ private theorem coordinateFrame_symm_single (U : Spinor ≃ₗ[ℂ] Spinor)
   by_cases h : i = j
   · subst i
     simp
-  · simp [Pi.single_apply, h, Ne.symm h]
+  · rw [coordinateFrame_symm_apply, Pi.single_eq_of_ne h, Pi.single_eq_of_ne h,
+      (frameSmoothEquiv U false).symm.map_zero]
 
 /-- Every entry of the full operator-valued matrix obeys the concrete frame
 comparison, preserving arbitrary noncommutative coefficient operators. -/

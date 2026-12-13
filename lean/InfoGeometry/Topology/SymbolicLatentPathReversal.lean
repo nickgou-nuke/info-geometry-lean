@@ -12,13 +12,11 @@ on symbolic latent paths.
 def symbolicPathReversalParameter : C(SymbolicPathDomain, SymbolicPathDomain) :=
   {
     toFun := fun t =>
-      ⟨1 - (t : ℝ), by
-        constructor <;> linarith [t.property.1, t.property.2]⟩
+      ⟨1 - (t : ℝ), ⟨sub_nonneg.mpr t.property.2, sub_le_self (1 : ℝ) t.property.1⟩⟩
     continuous_toFun :=
       (continuous_const.sub continuous_subtype_val).subtype_mk (by
         intro t
-        dsimp
-        constructor <;> linarith [t.property.1, t.property.2])
+        exact ⟨sub_nonneg.mpr t.property.2, sub_le_self (1 : ℝ) t.property.1⟩)
   }
 
 theorem symbolicPathReversalParameter_apply
@@ -33,19 +31,19 @@ theorem symbolicPathReversalParameter_involutive
     symbolicPathReversalParameter
         (symbolicPathReversalParameter t) = t := by
   apply Subtype.ext
-  dsimp [symbolicPathReversalParameter]
+  change 1 - (1 - (t : ℝ)) = (t : ℝ)
   ring
 
 theorem symbolicPathReversalParameter_zero :
     symbolicPathReversalParameter 0 = (1 : SymbolicPathDomain) := by
   apply Subtype.ext
-  dsimp [symbolicPathReversalParameter]
+  change (1 : ℝ) - 0 = 1
   norm_num
 
 theorem symbolicPathReversalParameter_one :
     symbolicPathReversalParameter 1 = (0 : SymbolicPathDomain) := by
   apply Subtype.ext
-  dsimp [symbolicPathReversalParameter]
+  change (1 : ℝ) - 1 = 0
   norm_num
 
 def reverseSymbolicLatentPath

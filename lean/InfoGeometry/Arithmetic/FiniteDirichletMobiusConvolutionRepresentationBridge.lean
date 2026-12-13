@@ -129,12 +129,14 @@ theorem zeta_mul_moebius_eq_one :
 /-- 🏆 THEOREM 7: Evaluation of the convolution unit: $(\mu * \zeta)(1) = 1$. -/
 theorem moebius_mul_zeta_apply_one :
     ((moebius : ArithmeticFunction ℂ) * (zeta : ArithmeticFunction ℂ)) 1 = 1 := by
-  rw [moebius_mul_zeta_eq_one, one_apply, if_pos rfl]
+  rw [moebius_mul_zeta_eq_one, ArithmeticFunction.one_apply]
+  simp
 
 /-- 🏆 THEOREM 8: Annihilation on non-units: $(\mu * \zeta)(k) = 0$ for $k > 1$. -/
 theorem moebius_mul_zeta_apply_ne_one {k : ℕ} (hk : k ≠ 1) :
     ((moebius : ArithmeticFunction ℂ) * (zeta : ArithmeticFunction ℂ)) k = 0 := by
-  rw [moebius_mul_zeta_eq_one, one_apply, if_neg hk]
+  rw [moebius_mul_zeta_eq_one, ArithmeticFunction.one_apply]
+  simp [hk]
 
 /-- 🏆 THEOREM 3: Möbius shift is the arithmetic shift for the Möbius function $\mu$. -/
 theorem arithmeticShift_moebius_eq_mobius (N : ℕ) (f : ℝ → ℂ) :

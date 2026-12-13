@@ -91,21 +91,21 @@ theorem shear_support_idempotent : IsIdempotent (shear * star shear) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [shear, Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_apply, Fin.sum_univ_two]
+    Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail, Function.swap]
 
 theorem shear_is_odd : oddPart (shear * star shear) shear = shear := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [oddPart, peirce10, peirce01, compIdempotent, shear,
       Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_apply, Fin.sum_univ_two]
+    Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail, Function.swap]
 
 theorem star_shear_is_odd : oddPart (shear * star shear) (star shear) = star shear := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [oddPart, peirce10, peirce01, compIdempotent, shear,
       Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_apply, Fin.sum_univ_two]
+    Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail, Function.swap]
 
 theorem shear_sum_is_odd :
     oddPart (shear * star shear) (shear + star shear) = shear + star shear := by

@@ -85,7 +85,7 @@ theorem T_pow_two_ne_one : T ^ 2 ≠ (1 : M6C) := by
   exact TwelveFoldSpectralBridge.masterTwelve_four_ne_one
 
 theorem T_order : orderOf T = 6 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) T_pow_six
+  apply orderOf_eq_of_pow_and_pow_div_prime T_pow_six
   intro p hp hpdvd
   have hp_le : p ≤ 6 := Nat.le_of_dvd (by norm_num) hpdvd
   interval_cases p
@@ -107,7 +107,7 @@ theorem OmegaChi_pow_two_ne_one : OmegaChi ^ 2 ≠ (1 : M6C) := by
   exact TwelveFoldSpectralBridge.masterTwelve_six_ne_one
 
 theorem OmegaChi_order : orderOf OmegaChi = 4 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) OmegaChi_pow_four
+  apply orderOf_eq_of_pow_and_pow_div_prime OmegaChi_pow_four
   intro p hp hpdvd
   have hp_le : p ≤ 4 := Nat.le_of_dvd (by norm_num) hpdvd
   interval_cases p
@@ -123,7 +123,7 @@ theorem Gamma_ne_one : Gamma ≠ (1 : M6C) := by
   exact TwelveFoldSpectralBridge.masterTwelve_six_ne_one
 
 theorem Gamma_order : orderOf Gamma = 2 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) Gamma_pow_two
+  apply orderOf_eq_of_pow_and_pow_div_prime Gamma_pow_two
   intro p hp hpdvd
   have hp_le : p ≤ 2 := Nat.le_of_dvd (by norm_num) hpdvd
   interval_cases p
@@ -141,7 +141,7 @@ theorem X_ne_one : X ≠ (1 : M6C) := by
   exact W_pow_eight_ne_one
 
 theorem X_order : orderOf X = 3 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) X_pow_three
+  apply orderOf_eq_of_pow_and_pow_div_prime X_pow_three
   intro p hp hpdvd
   have hp_le : p ≤ 3 := Nat.le_of_dvd (by norm_num) hpdvd
   interval_cases p

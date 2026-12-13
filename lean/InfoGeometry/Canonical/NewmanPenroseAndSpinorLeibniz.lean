@@ -1278,12 +1278,12 @@ theorem spinFrame_rotation_and_boost_actions (Φ Ψ : Fin 2 → ℂ) (hov : star
       Complex.exp (Complex.I * (θ : ℂ) / 2) := by
     rw [← Complex.exp_conj]
     simp only [map_neg, map_div₀, map_mul, map_ofNat, Complex.conj_I, Complex.conj_ofReal]
-    congr 1; ring
+    exact congrArg Complex.exp (by ring)
   have hconj_p : starRingEnd ℂ (Complex.exp (Complex.I * (θ : ℂ) / 2)) =
       Complex.exp (-(Complex.I * (θ : ℂ) / 2)) := by
     rw [← Complex.exp_conj]
     simp only [map_div₀, map_mul, map_ofNat, Complex.conj_I, Complex.conj_ofReal]
-    congr 1; ring
+    exact congrArg Complex.exp (by ring)
   have hdet_inv : Matrix.det M * Matrix.det Minv = 1 := by
     rw [← Matrix.det_mul, show M * Minv = 1 from by
       dsimp [Minv]; rw [Matrix.mul_smul, Matrix.mul_adjugate, det_spinFrameMatrix, smul_smul,
@@ -1299,11 +1299,11 @@ theorem spinFrame_rotation_and_boost_actions (Φ Ψ : Fin 2 → ℂ) (hov : star
   · rw [hRv, star_smul, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
       Complex.star_def, hconj_p, ← mul_assoc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, one_mul]; rfl
   · rw [hRu, hRv, star_smul, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
-      Complex.star_def, hconj_m, ← mul_assoc, ← Complex.exp_add]
-    congr 1; congr 1; ring
+      Complex.star_def, hconj_m, ← mul_assoc, ← Complex.exp_add,
+      show Complex.I * (θ : ℂ) / 2 + Complex.I * (θ : ℂ) / 2 = Complex.I * (θ : ℂ) by ring]; rfl
   · rw [hRv, hRu, star_smul, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
-      Complex.star_def, hconj_p, ← mul_assoc, ← Complex.exp_add]
-    congr 1; congr 1; ring
+      Complex.star_def, hconj_p, ← mul_assoc, ← Complex.exp_add,
+      show -(Complex.I * (θ : ℂ) / 2) + -(Complex.I * (θ : ℂ) / 2) = -(Complex.I * (θ : ℂ)) by ring]; rfl
   · dsimp [B, tetradBoost, boostDiagonal]
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_fin_two_of]
     have hexp1 : (Real.exp (a / 2) : ℂ) * (Real.exp (-a / 2) : ℂ) - 0 * 0 = 1 := by

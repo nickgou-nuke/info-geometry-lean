@@ -272,7 +272,7 @@ theorem closedImmersionFormula_of_comp (hij : (i ≫ j) ≫ sQ = sX)
   have h4 : ∀ x, cap k sP (toddClass (fieldChowSituation k) sP (normalClass k sQ j))
       (cap k sP (toddClass (fieldChowSituation k) sP (-normalClass k sQ j)) x) = x := fun x ↦ by
     rw [← Module.End.mul_apply, ← cap_mul, toddClass_mul_toddClass_neg, cap_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
   rwa [h4, h4] at h3
 
 end Composition

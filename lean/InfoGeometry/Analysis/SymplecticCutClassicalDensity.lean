@@ -73,23 +73,25 @@ theorem continuous_classicalDensity (a b d : ℝ) :
 /-- Integrability follows from decay on the two half-lines. -/
 theorem integrable_classicalDensity (a : ℝ) {b d : ℝ} (hb : 0 < b) (hd : 0 < d) :
     Integrable (classicalDensity a b d) := by
+  classical
   change Integrable ((Iic (0 : ℝ)).piecewise
     (fun c => exp (d * c) / (a * (b + d)))
     (fun c => exp ((-b) * c) / (a * (b + d))))
-  apply Integrable.piecewise measurableSet_Iic
+  apply Integrable.piecewise measurableSet_Iic.nullMeasurableSet
   · exact (integrableOn_exp_mul_Iic hd 0).div_const _
-  · simpa only [compl_Iic, IntegrableOn] using
-      (integrableOn_exp_mul_Ioi (neg_neg_of_pos hb) 0).div_const (a * (b + d))
+  · rw [IntegrableOn, compl_Iic]
+    exact (integrableOn_exp_mul_Ioi (neg_neg_of_pos hb) 0).div_const (a * (b + d))
 
 /-- Integrating the cut level reconstructs the classical volume, equation (3.7). -/
 theorem integral_classicalDensity {a b d : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hd : 0 < d) :
     (∫ c, classicalDensity a b d c) = 1 / (a * b * d) := by
+  classical
   have hleft := (integrableOn_exp_mul_Iic hd 0).div_const (a * (b + d))
   have hright : IntegrableOn (fun c : ℝ => exp ((-b) * c) / (a * (b + d)))
       (Iic (0 : ℝ))ᶜ := by
-    simpa only [compl_Iic, IntegrableOn] using
-      (integrableOn_exp_mul_Ioi (neg_neg_of_pos hb) 0).div_const (a * (b + d))
+    rw [IntegrableOn, compl_Iic]
+    exact (integrableOn_exp_mul_Ioi (neg_neg_of_pos hb) 0).div_const (a * (b + d))
   change (∫ c, (Iic (0 : ℝ)).piecewise
     (fun c => exp (d * c) / (a * (b + d)))
     (fun c => exp ((-b) * c) / (a * (b + d))) c) = _
@@ -98,7 +100,6 @@ theorem integral_classicalDensity {a b d : ℝ} (ha : 0 < a) (hb : 0 < b)
     integral_exp_mul_Ioi (neg_neg_of_pos hb)]
   simp only [mul_zero, exp_zero]
   field_simp [ha.ne', hb.ne', hd.ne', (add_pos hb hd).ne']
-  <;> ring
 
 /-- The derivative from the negative chamber is positive for positive parameters. -/
 theorem hasDerivWithinAt_classicalDensity_left (a b d : ℝ) :

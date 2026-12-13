@@ -51,12 +51,12 @@ def kerProjection (P : Module.End K V) (hP : P * P = P) : V →ₗ[K] LinearMap.
 
 @[simp] theorem kerProjection_complement (P : Module.End K V) (hP : P * P = P)
     (v : V) : kerProjection P hP ((1 - P) v) = kerProjection P hP v := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub,
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub,
     kerProjection_projection, sub_zero]
 
 @[simp] theorem complement_subtype (P : Module.End K V) (v : LinearMap.ker P) :
     (1 - P) (v : V) = (v : V) := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.mem_ker.mp v.property, sub_zero]
 
 /-- Extend the inverse of a complementary linear equivalence by zero. -/
@@ -98,7 +98,7 @@ theorem denominator_subtype (P H : Module.End K V) (E : K)
     denominator P H E (v : V) = (complementShift P hP H E v : V) := by
   simp only [denominator, LinearMap.sub_apply, LinearMap.smul_apply,
     Module.End.mul_apply, complementShift,
-    LinearMap.comp_apply, Submodule.subtype_apply, Module.End.one_apply,
+    LinearMap.comp_apply, Submodule.subtype_apply, one_apply_eq_self,
     Submodule.coe_sub, Submodule.coe_smul, coe_kerProjection,
     LinearMap.mem_ker.mp v.property, sub_zero]
 
@@ -108,7 +108,7 @@ theorem kerProjection_denominator (P H : Module.End K V) (E : K)
       complementShift P hP H E (kerProjection P hP v) := by
   simp only [denominator, LinearMap.sub_apply, LinearMap.smul_apply,
     Module.End.mul_apply, map_sub, map_smul, kerProjection_projection,
-    complementShift, Module.End.one_apply, LinearMap.comp_apply,
+    complementShift, one_apply_eq_self, LinearMap.comp_apply,
     Submodule.subtype_apply, coe_kerProjection, sub_zero]
 
 theorem denominator_mul_liftInverse (P H : Module.End K V) (E : K)
@@ -119,7 +119,7 @@ theorem denominator_mul_liftInverse (P H : Module.End K V) (E : K)
   intro v
   rw [Module.End.mul_apply, liftInverse_apply, denominator_subtype P H E hP, ← he]
   simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
-    coe_kerProjection, LinearMap.sub_apply, Module.End.one_apply]
+    coe_kerProjection, LinearMap.sub_apply, one_apply_eq_self]
 
 theorem liftInverse_mul_denominator (P H : Module.End K V) (E : K)
     (hP : P * P = P) (e : LinearMap.ker P ≃ₗ[K] LinearMap.ker P)
@@ -130,7 +130,7 @@ theorem liftInverse_mul_denominator (P H : Module.End K V) (E : K)
   rw [Module.End.mul_apply, liftInverse_apply, kerProjection_denominator P H E hP,
     ← he]
   simp only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
-    coe_kerProjection, LinearMap.sub_apply, Module.End.one_apply]
+    coe_kerProjection, LinearMap.sub_apply, one_apply_eq_self]
 
 /-- Native complementary invertibility gives the exact nuclear spectral
 reduction without postulating an inverse on the full ambient space. -/

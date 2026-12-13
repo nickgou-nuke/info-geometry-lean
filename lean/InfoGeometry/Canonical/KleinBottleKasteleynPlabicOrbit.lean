@@ -177,7 +177,7 @@ section TwistedCommutantAndWallpaper
 lemma rowParityTau_sq (R : Type*) [CommRing R] :
     rowParityTau R * rowParityTau R = 1 := by
   ext ψ ⟨m, n⟩
-  simp only [Module.End.mul_apply, Module.End.one_apply, rowParityTau,
+  simp only [Module.End.mul_apply, one_apply_eq_self, rowParityTau,
     LinearMap.coe_mk, AddHom.coe_mk]
   rw [← mul_assoc, paritySign_sq, one_mul]
 
@@ -758,7 +758,7 @@ lemma kleinBottle_bipartite_kasteleyn_master_witness_N1 :
   · intro h
     have hval := congrArg (fun T : Module.End ℤ (FiniteCoverState ℤ 1) => T deltaZeroZero (1, 0)) h
     simp only [finDressedGlideUG, finRowParityTau, finBareGlideUG, coverGlide,
-      finEvenSign, deltaZeroZero, Module.End.mul_apply, Module.End.one_apply,
+      finEvenSign, deltaZeroZero, Module.End.mul_apply, one_apply_eq_self,
       LinearMap.coe_mk, AddHom.coe_mk] at hval
     revert hval
     decide

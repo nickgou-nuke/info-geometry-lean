@@ -1258,7 +1258,7 @@ private theorem shift3_orth (i j : Fin 3) :
 private theorem shift3_partition :
     (∑ i : Fin 3, shift3S i * shift3Sdag i) = 1 := by
   ext f n
-  simp only [Module.End.one_apply, shift3S, shift3Sdag, Fin.sum_univ_three]
+  simp only [one_apply_eq_self, shift3S, shift3Sdag, Fin.sum_univ_three]
   have hmod : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
   rcases hmod with h0 | h1 | h2
   · simp [h0]; exact congrArg f (by omega)

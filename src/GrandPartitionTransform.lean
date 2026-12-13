@@ -32,7 +32,7 @@ theorem grandPartition_eq_product (n : ℕ) (q : R) (b : ℕ → R) :
 theorem grandPartition_eq_sum (n : ℕ) (q : R) (b : ℕ → R) :
     grandPartition n q b =
       ∑ m ∈ range (n + 1), q ^ m * canonicalPartition b n m := by
-  rw [grandPartition, grandPartitionPoly_as_sum, eval_finset_sum]
+  rw [grandPartition, grandPartitionPoly_as_sum, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro m hm
   rw [eval_mul, eval_C, eval_pow, eval_X]

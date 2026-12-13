@@ -72,13 +72,13 @@ theorem norm_orderedProduct_le {A : Type*} [NormedRing A] [NormOneClass A]
     (h : ∀ T ∈ operators, ‖T‖ ≤ ρ) :
     ‖operators.prod‖ ≤ ρ ^ operators.length := by
   let bound : NNReal := ⟨ρ, hρ⟩
-  have hnn : (operators.map nnnorm).prod ≤ bound ^ (operators.map nnnorm).length := by
+  have hnn : (operators.map nnNorm).prod ≤ bound ^ (operators.map nnNorm).length := by
     apply List.prod_le_pow_length
     intro r hr
     obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hr
     exact h T hT
   have htotal : ‖operators.prod‖₊ ≤ bound ^ operators.length :=
-    operators.nnnorm_prod_le.trans (by simpa using hnn)
+    operators.nnNorm_prod_le.trans (by simpa using hnn)
   exact_mod_cast htotal
 
 /-- A positive-length ordered product of uniformly strict contractions is

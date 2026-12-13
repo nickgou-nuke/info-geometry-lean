@@ -162,29 +162,25 @@ theorem exists_positive_exactCurvatureEnergy :
     ∃ frame : Fin 2 → limitDerivationsLane.L,
       0 < curvatureEnergy frame
         (exteriorDerivativeZero limitDerivationsLane (ofStage 2 p)) := by
-  let frame : Fin 2 → limitDerivationsLane.L :=
-    ![limitInnerLieHom (ofStage 2 x), limitInnerLieHom (ofStage 2 (star x))]
-  refine ⟨frame, lt_of_le_of_ne (curvatureEnergy_nonneg frame _) ?_⟩
-  intro hz
-  have hF := (curvatureEnergy_eq_zero_iff frame _).mp hz.symm 0 1
-  apply denseMode_limitExactCurvature_ne_zero
-  simpa [frame, limitExactCurvature] using hF
+  refine ⟨fun i => limitInnerLieHom (ofStage 2 (![x, star x] i)), ?_⟩
+  rw [curvatureEnergy_ofStage, stageCurvatureEnergy_pos_iff]
+  refine ⟨0, 1, ?_⟩
+  have h0 : (![x, star x] : Fin 2 → Stage 2) 0 = x := rfl
+  have h1 : (![x, star x] : Fin 2 → Stage 2) 1 = star x := rfl
+  rw [h0, h1]
+  exact denseMode_exactCurvature_ne_zero
 
 /-- The dense stage-two frame has strictly positive normalized curvature
 energy, and every subsequent tensor refinement has the same positive value. -/
 theorem denseMode_stageCurvatureEnergy_positive (m : ℕ) (h : 2 ≤ m) :
     0 < stageCurvatureEnergy m (bondMap stageBond 2 m h p)
       (fun i : Fin 2 => bondMap stageBond 2 m h (![x, star x] i)) := by
-  rw [stageCurvatureEnergy_bondMap, ← curvatureEnergy_ofStage]
-  let frame : Fin 2 → limitDerivationsLane.L :=
-    fun i => limitInnerLieHom (ofStage 2 (![x, star x] i))
-  change 0 < curvatureEnergy frame
-    (exteriorDerivativeZero limitDerivationsLane (ofStage 2 p))
-  refine lt_of_le_of_ne (curvatureEnergy_nonneg frame _) ?_
-  intro hz
-  have hF := (curvatureEnergy_eq_zero_iff frame _).mp hz.symm 0 1
-  apply denseMode_limitExactCurvature_ne_zero
-  simpa [frame, limitExactCurvature] using hF
+  rw [stageCurvatureEnergy_pos_iff]
+  refine ⟨0, 1, ?_⟩
+  have h0 : (![x, star x] : Fin 2 → Stage 2) 0 = x := rfl
+  have h1 : (![x, star x] : Fin 2 → Stage 2) 1 = star x := rfl
+  rw [h0, h1]
+  exact denseMode_tail_exactCurvature_ne_zero m h
 
 end InfoGeometry.Canonical.TensorColimitCurvatureEnergy
 

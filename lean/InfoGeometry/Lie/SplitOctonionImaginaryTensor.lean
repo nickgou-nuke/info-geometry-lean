@@ -400,7 +400,7 @@ theorem imaginaryCommutatorForm_swap_last_two (X Y Z : Imaginary) :
 /-! ## The genuine alternating three-form -/
 
 noncomputable def imaginaryCommutatorMultilinear :
-    MultilinearMap ℝ (fun _ : Fin 3 => Imaginary) ℝ :=
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 => Imaginary) ℝ :=
   MultilinearMap.mk'
     (fun v => imaginaryCommutatorForm (v 0) (v 1) (v 2)) (by
       intro m i x y

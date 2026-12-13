@@ -75,7 +75,7 @@ structure TriangularDecomposition where
 namespace TriangularDecomposition
 
 variable {𝕜 𝓰} in
-def ofBasis {ι : Type*} [Nontrivial 𝕜] [Module.IsTorsionFree 𝕜 𝓰] [IsCancelMulZero 𝕜]
+noncomputable def ofBasis {ι : Type*} [Nontrivial 𝕜] [Module.IsTorsionFree 𝕜 𝓰] [IsCancelMulZero 𝕜]
     (B : Basis ι 𝕜 𝓰) (Bp : SignType → Set ι)
     (Bp_disj : Pairwise (fun ε₁ ε₂ ↦ Disjoint (Bp ε₁) (Bp ε₂)))
     (Bp_cover : ⋃ ε, Bp ε = Set.univ) :
@@ -94,7 +94,7 @@ def ofBasis {ι : Type*} [Nontrivial 𝕜] [Module.IsTorsionFree 𝕜 𝓰] [IsC
               + ∑ᶠ i ∈ Bp 0, B.repr X i • B i := by
         nth_rw 1 [← B.finsum_repr_smul_basis X]
         have supp_finite_aux : (Function.support (fun i ↦ B.repr X i • B i)).Finite :=
-          (Finsupp.finite_support (B.repr X)).subset
+          Set.Finite.subset (B.repr X).hasFiniteSupport
             (smul_support_subset_left (fun i ↦ B i) (fun i ↦ B.repr X i))
         have supp_finite (ε : SignType) := supp_finite_aux.inter_of_right (Bp ε)
         rw [← finsum_mem_union' (Bp_disj (by simp)) (supp_finite 1) (supp_finite (-1))]

@@ -47,8 +47,11 @@ variable {B : Type*} [CStarAlgebra B]
 /-- The functional calculus evaluates the actual operator polynomial. -/
 theorem cfc_quadratic_defect (V : B) (c : ℝ) (hV : IsSelfAdjoint V) :
     cfc (fun x : ℝ => x ^ 2 - c * x) V = V ^ 2 - c • V := by
-  rw [cfc_sub (fun x : ℝ => x ^ 2) (fun x : ℝ => c * x) V
-      (continuousOn_id.pow 2) (continuousOn_const.mul continuousOn_id),
+  have hf1 : ContinuousOn (fun x : ℝ => x ^ 2) (spectrum ℝ V) :=
+    (continuous_pow 2).continuousOn
+  have hf2 : ContinuousOn (fun x : ℝ => c * x) (spectrum ℝ V) :=
+    (continuous_const.mul continuous_id').continuousOn
+  rw [cfc_sub (fun x : ℝ => x ^ 2) (fun x : ℝ => c * x) V hf1 hf2,
     cfc_pow_id (R := ℝ) V 2 hV, cfc_const_mul_id c V hV]
 
 variable [PartialOrder B] [StarOrderedRing B]
@@ -59,7 +62,7 @@ theorem nonneg_quadratic_defect_iff_spectrum (V : B) (c : ℝ) (hV : 0 ≤ V) :
     0 ≤ V ^ 2 - c • V ↔ ∀ x ∈ spectrum ℝ V, x = 0 ∨ c ≤ x := by
   have hsa : IsSelfAdjoint V := hV.isSelfAdjoint
   have hf : ContinuousOn (fun x : ℝ => x ^ 2 - c * x) (spectrum ℝ V) :=
-    (continuousOn_id.pow 2).sub (continuousOn_const.mul continuousOn_id)
+    ((continuous_pow 2).sub (continuous_const.mul continuous_id')).continuousOn
   rw [← cfc_quadratic_defect V c hsa,
     cfc_nonneg_iff (fun x : ℝ => x ^ 2 - c * x) V hf hsa]
   constructor

@@ -1321,12 +1321,12 @@ private lemma collectiveProj3_defect_diag_formula (S₀ : PairConfig 12 2) (G δ
   have hdef : compressionDefect P H' =
       δ ^ 2 • ((P * slotNumberOp k * (1 - P)) * ((1 - P) * slotNumberOp k * P)) := by
     rw [hcomp, hcorner, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq]
-    congr 1
+    refine congrArg (fun M : Matrix (PairConfig 12 2) (PairConfig 12 2) ℝ => δ ^ 2 • M) ?_
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_sub, Matrix.transpose_one,
       hPs, slotNumberOp_symm]
     simp only [mul_assoc]
   rw [hdef, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-  congr 1
+  refine congrArg (fun x : ℝ => δ ^ 2 * x) ?_
   have h1mP : (1 - P) * (1 - P) = 1 - P := by noncomm_ring [hP]
   have hmid : (P * slotNumberOp k * (1 - P)) * ((1 - P) * slotNumberOp k * P) =
       P * slotNumberOp k * P - P * slotNumberOp k * P * slotNumberOp k * P := by

@@ -670,7 +670,7 @@ def castroGramSchmidtVecs {N : ℕ} (S : CastroFiniteGramSystem N) : Fin N → (
   @InnerProductSpace.gramSchmidtNormed ℂ (Fin N → ℂ) _
     (G.toNormedAddCommGroup S.posDef)
     (G.toInnerProductSpace S.posDef.posSemidef)
-    (Fin N) _ _ _ (Pi.basisFun ℂ (Fin N))
+    (Fin N) _ _ (Pi.basisFun ℂ (Fin N))
 
 /-- Matrix `U : Matrix (Fin N) (Fin N) ℂ` whose `n`-th column is `castroGramSchmidtVecs S n`
 (corresponding to Castro Eq. 37 coefficients `a_{mn} = U m n`). -/
@@ -691,7 +691,7 @@ theorem castroGramSchmidt_orthonormal {N : ℕ} (S : CastroFiniteGramSystem N) :
     (Pi.basisFun ℂ (Fin N)).linearIndependent
   have horth : @Orthonormal ℂ (Fin N → ℂ) _ hn.toSeminormedAddCommGroup hi (Fin N)
       (castroGramSchmidtVecs S) :=
-    @InnerProductSpace.gramSchmidtNormed_orthonormal ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+    @InnerProductSpace.gramSchmidtNormed_orthonormal ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
       (Pi.basisFun ℂ (Fin N)) hli
   intro m n
   by_cases hmn : m = n
@@ -717,10 +717,10 @@ theorem castroGramSchmidt_span {N : ℕ} (S : CastroFiniteGramSystem N) :
   let hn := G.toNormedAddCommGroup S.posDef
   let hi := G.toInnerProductSpace S.posDef.posSemidef
   change Submodule.span ℂ (Set.range (@InnerProductSpace.gramSchmidtNormed ℂ (Fin N → ℂ) _
-      hn hi (Fin N) _ _ _ (Pi.basisFun ℂ (Fin N)))) = ⊤
-  rw [@InnerProductSpace.span_gramSchmidtNormed_range ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+      hn hi (Fin N) _ _ (Pi.basisFun ℂ (Fin N)))) = ⊤
+  rw [@InnerProductSpace.span_gramSchmidtNormed_range ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
       (Pi.basisFun ℂ (Fin N)),
-    @InnerProductSpace.span_gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+    @InnerProductSpace.span_gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
       (Pi.basisFun ℂ (Fin N)),
     (Pi.basisFun ℂ (Fin N)).span_eq]
 
@@ -734,15 +734,15 @@ theorem castroGramSchmidt_triangular {N : ℕ} (S : CastroFiniteGramSystem N)
   let hi := G.toInnerProductSpace S.posDef.posSemidef
   have htri :
       (Pi.basisFun ℂ (Fin N)).repr
-        (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+        (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
           (Pi.basisFun ℂ (Fin N)) n) m = 0 :=
-    @InnerProductSpace.gramSchmidt_triangular ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+    @InnerProductSpace.gramSchmidt_triangular ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
       n m hnm (Pi.basisFun ℂ (Fin N))
   rw [Pi.basisFun_repr] at htri
   change (@norm (Fin N → ℂ) hn.toNorm
-      (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+      (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
         (Pi.basisFun ℂ (Fin N)) n) : ℂ)⁻¹ *
-      (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _ _
+      (@InnerProductSpace.gramSchmidt ℂ (Fin N → ℂ) _ hn hi (Fin N) _ _
         (Pi.basisFun ℂ (Fin N)) n m) = 0
   rw [htri, mul_zero]
 

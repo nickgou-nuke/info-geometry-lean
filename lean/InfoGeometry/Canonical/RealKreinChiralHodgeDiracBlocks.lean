@@ -61,7 +61,7 @@ theorem hestenes_commutes_projectorPlus {Γ K : Module.End ℝ M} (hΓK : Γ * K
   dsimp [chiralProjectorPlus]
   apply LinearMap.ext
   intro x
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.map_smul, LinearMap.map_add, Module.End.mul_apply]
   have h : Γ (K x) = K (Γ x) := by
     simpa only [Module.End.mul_apply] using
@@ -73,7 +73,7 @@ theorem hestenes_commutes_projectorMinus {Γ K : Module.End ℝ M} (hΓK : Γ * 
   dsimp [chiralProjectorMinus]
   apply LinearMap.ext
   intro x
-  simp only [LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.map_smul, LinearMap.map_sub, Module.End.mul_apply]
   have h : Γ (K x) = K (Γ x) := by
     simpa only [Module.End.mul_apply] using
@@ -215,7 +215,7 @@ theorem sheetExchange_swaps_projectorPlus {Γ : Module.End ℝ M}
   apply LinearMap.ext
   intro x
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-    Module.End.one_apply, LinearMap.map_smul, LinearMap.map_add, Module.End.mul_apply]
+    one_apply_eq_self, LinearMap.map_smul, LinearMap.map_add, Module.End.mul_apply]
   have h : datum.κ (Γ x) = - Γ (datum.κ x) := by
     simpa only [Module.End.mul_apply, LinearMap.neg_apply] using
       congrArg (fun T : Module.End ℝ M => T x) datum.anticomm
@@ -229,7 +229,7 @@ theorem sheetExchange_swaps_projectorMinus {Γ : Module.End ℝ M}
   apply LinearMap.ext
   intro x
   simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-    Module.End.one_apply, LinearMap.map_smul, LinearMap.map_sub, Module.End.mul_apply]
+    one_apply_eq_self, LinearMap.map_smul, LinearMap.map_sub, Module.End.mul_apply]
   have h : datum.κ (Γ x) = - Γ (datum.κ x) := by
     simpa only [Module.End.mul_apply, LinearMap.neg_apply] using
       congrArg (fun T : Module.End ℝ M => T x) datum.anticomm

@@ -109,7 +109,7 @@ theorem explicit_coarse_covariance :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [observation, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ,
-      Matrix.vecMul, dotProduct]
+      Matrix.vecMul, dotProduct, Matrix.vecHead, Matrix.vecTail, Function.swap]
 
 theorem explicit_coarse_precision :
     coarsePrecision fineMatrix coarseWeight observation =

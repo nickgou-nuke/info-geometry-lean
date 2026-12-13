@@ -106,13 +106,16 @@ theorem linearMean_transpose_quadratic (Q : Matrix m n ℝ) (S : Matrix n n ℝ)
 
 variable [DecidableEq m]
 
+private theorem measurable_multivariateGaussian_left (S : Matrix m m ℝ) :
+    Measurable (fun μ : EuclideanSpace ℝ m => multivariateGaussian μ S) := by
+  fun_prop
+
 /-- Gaussian channel with rectangular mean and an inverse precision parameter.
 For positive definite `R`, its pointwise covariance is exactly `R⁻¹`. -/
 def gaussianKernel (Q : Matrix m n ℝ) (R : Matrix m m ℝ) :
     Kernel (EuclideanSpace ℝ n) (EuclideanSpace ℝ m) where
   toFun x := multivariateGaussian (linearMean Q x) R⁻¹
-  measurable' := measurable_multivariateGaussian.comp
-    ((measurable_linearMean Q).prodMk measurable_const)
+  measurable' := (measurable_multivariateGaussian_left R⁻¹).comp (measurable_linearMean Q)
 
 @[simp]
 theorem gaussianKernel_apply (Q : Matrix m n ℝ) (R : Matrix m m ℝ)

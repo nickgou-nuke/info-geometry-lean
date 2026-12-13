@@ -167,7 +167,7 @@ theorem thermalKrausR_unital {γ θ t : ℝ} (hγ : 0 ≤ γ) (ht : 0 ≤ t) :
   rw [Fin.sum_univ_four]
   ext i j
   fin_cases i <;> fin_cases j
-  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
+  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.one_apply]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h0 : Real.sqrt (boltzmannPlus θ) * Real.sqrt (boltzmannPlus θ) = boltzmannPlus θ := h_bp_mul
@@ -189,15 +189,15 @@ theorem thermalKrausR_unital {γ θ t : ℝ} (hγ : 0 ≤ γ) (ht : 0 ≤ t) :
         _ = boltzmannMinus θ * (1 - Real.exp (-γ * t)) := by rw [h_bm_mul, h_1e_mul]
     rw [h0, h2, h3]
     linear_combination h_bsum
-  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
+  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.one_apply]
     simp_rw [Fin.sum_univ_two]
     dsimp
     ring
-  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
+  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.one_apply]
     simp_rw [Fin.sum_univ_two]
     dsimp
     ring
-  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
+  · dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.one_apply]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h0 : (Real.sqrt (boltzmannPlus θ) * Real.sqrt (Real.exp (-γ * t))) *
@@ -273,7 +273,7 @@ theorem gkslPropagator_eq_kraus_sum (γ θ t : ℝ) (hγ : 0 < γ) (ht : 0 ≤ t
             thermalKrausR γ θ t 3 * ρ * (thermalKrausR γ θ t 3)ᵀ) 0 0
     rw [gksl_propagator_00 _ _ _ _ h_pos]
     rw [h_sum_rates, hp0]
-    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.trace]
+    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.trace]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h_rhs : (Real.sqrt (boltzmannPlus θ) * ρ 0 0 + 0 * ρ 1 0) * Real.sqrt (boltzmannPlus θ) +
@@ -314,7 +314,7 @@ theorem gkslPropagator_eq_kraus_sum (γ θ t : ℝ) (hγ : 0 < γ) (ht : 0 ≤ t
             thermalKrausR γ θ t 3 * ρ * (thermalKrausR γ θ t 3)ᵀ) 0 1
     rw [gksl_propagator_01]
     rw [h_sum_rates]
-    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply]
+    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h_rhs : (Real.sqrt (boltzmannPlus θ) * ρ 0 1) *
@@ -366,7 +366,7 @@ theorem gkslPropagator_eq_kraus_sum (γ θ t : ℝ) (hγ : 0 < γ) (ht : 0 ≤ t
             thermalKrausR γ θ t 3 * ρ * (thermalKrausR γ θ t 3)ᵀ) 1 0
     rw [gksl_propagator_10]
     rw [h_sum_rates]
-    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply]
+    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h_rhs : (Real.sqrt (boltzmannPlus θ) * Real.sqrt (Real.exp (-γ * t)) * ρ 1 0) *
@@ -418,7 +418,7 @@ theorem gkslPropagator_eq_kraus_sum (γ θ t : ℝ) (hγ : 0 < γ) (ht : 0 ≤ t
             thermalKrausR γ θ t 3 * ρ * (thermalKrausR γ θ t 3)ᵀ) 1 1
     rw [gksl_propagator_11 _ _ _ _ h_pos]
     rw [h_sum_rates, hp1]
-    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Matrix.transpose_apply, Matrix.trace]
+    dsimp [thermalKrausR, mat2, Matrix.mul_apply, Function.swap, Matrix.trace]
     simp_rw [Fin.sum_univ_two]
     dsimp
     have h_rhs : (0 * ρ 0 0 + Real.sqrt (boltzmannPlus θ) * Real.sqrt (Real.exp (-γ * t)) * ρ 1 0) * 0 +
@@ -493,7 +493,7 @@ theorem kms_complete_positivity_noncommuting_witness :
     V_KKT 0 * (V_KKT 1)ᵀ ≠ (V_KKT 1) * (V_KKT 0)ᵀ := by
   intro h
   have h02 := congrArg (fun M => M 0 2) h
-  dsimp [V_KKT, toMatR, V_KKT_Z, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two] at h02
+  dsimp [V_KKT, toMatR, V_KKT_Z, Matrix.mul_apply, Function.swap, Fin.sum_univ_two] at h02
   norm_num at h02
 
 end InfoGeometry.OperatorAlgebra.PeirceBiSandwich.KMSCompletePositivityAndKrausSemigroup

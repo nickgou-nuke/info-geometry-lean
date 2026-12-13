@@ -26,8 +26,8 @@ theorem paper_xi_terminal_ellipse_area_euler_prime_law :
   · have hnum_ne_zero : A.det.num ≠ 0 := by
       intro hnum
       exact hdet (Rat.zero_of_num_zero hnum)
-    exact Nat.factorization_prod_pow_eq_self (Int.natAbs_ne_zero.mpr hnum_ne_zero)
-  · exact Nat.factorization_prod_pow_eq_self A.det.den_ne_zero
+    exact Nat.prod_factorization_pow_eq_self (Int.natAbs_ne_zero.mpr hnum_ne_zero)
+  · exact Nat.prod_factorization_pow_eq_self A.det.den_ne_zero
 
 end
 end Omega.Zeta

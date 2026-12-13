@@ -112,7 +112,7 @@ lemma xiLimitDefectPotentialL1_integral (D : XiLimitDefectPotentialL1SumruleData
   classical
   unfold XiLimitDefectPotentialL1SumruleData.defectPotential
     XiLimitDefectPotentialL1SumruleData.weightedSum
-  rw [MeasureTheory.integral_finset_sum (Finset.univ : Finset (Fin D.n))]
+  rw [MeasureTheory.integral_finsetSum (Finset.univ : Finset (Fin D.n))]
   · calc
       Finset.sum (Finset.univ : Finset (Fin D.n)) (fun i => ∫ x, D.summand i x)
           = Finset.sum (Finset.univ : Finset (Fin D.n)) (fun i => 2 * Real.pi * D.weight i) := by

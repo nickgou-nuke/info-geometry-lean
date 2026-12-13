@@ -133,10 +133,10 @@ theorem planeComplex_commutes_bivectorI (a b : ℝ) :
 theorem pauliRealFourVector_commutes_spinComplexStructure (t x y z : ℝ) :
     pauliRealFourVector t x y z * pauliSpinComplexStructure =
       pauliSpinComplexStructure * pauliRealFourVector t x y z := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [pauliRealFourVector, pauliSpinComplexStructure, Matrix.mul_apply,
-      Fin.sum_univ_two, planeComplex_commutes_bivectorI] <;> ring
+      Fin.sum_univ_two, planeComplex_commutes_bivectorI, Matrix.smul_mul, Matrix.mul_smul]
 
 theorem pauliMinkowskiSquare_eq (t x y z : ℝ) :
     pauliMinkowskiSquare t x y z = t ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by

@@ -38,7 +38,7 @@ noncomputable def rowNormalizeContinuousMap (n : Nat) :
           ((continuous_apply i).comp continuous_subtype_val)
       have hden : Continuous (fun M : PositiveRowSumMatrix n =>
           ∑ k : Fin n, M.1 i k) := by
-        refine continuous_finset_sum Finset.univ ?_
+        refine continuous_finsetSum Finset.univ ?_
         intro k hk
         exact (continuous_apply k).comp
           ((continuous_apply i).comp continuous_subtype_val)
@@ -66,7 +66,7 @@ noncomputable def colNormalizeContinuousMap (n : Nat) :
           ((continuous_apply i).comp continuous_subtype_val)
       have hden : Continuous (fun M : PositiveColSumMatrix n =>
           ∑ k : Fin n, M.1 k j) := by
-        refine continuous_finset_sum Finset.univ ?_
+        refine continuous_finsetSum Finset.univ ?_
         intro k hk
         exact (continuous_apply j).comp
           ((continuous_apply k).comp continuous_subtype_val)

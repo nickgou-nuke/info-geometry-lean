@@ -65,7 +65,9 @@ local instance admissibleSecondCountableTopology :
     SecondCountableTopology (FiniteCFSOperator n d) := by
   change SecondCountableTopology
     {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
-  exact TopologicalSpace.Subtype.secondCountableTopology (admissibleOperator n)
+  exact TopologicalSpace.secondCountableTopology_induced
+    {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
+    (Matrix (Fin d) (Fin d) ℂ) Subtype.val
 
 /-- Operator-pair spectral action with CFS target-list normalization `2*n`.
 The first and second root-modulus moments include algebraic multiplicity. -/

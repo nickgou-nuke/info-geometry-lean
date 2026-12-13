@@ -72,6 +72,11 @@ private theorem attentionStageDensityInv_mul_local (k : ℕ)
   rw [hdiag]
   exact Matrix.diagonal_one
 
+private lemma star_conj_mul {A : Type*} [Ring A] [StarRing A] (C X Y : A) :
+    star C * star X * C * Y = star (star C * X * C) * Y := by
+  simp only [star_mul, star_star]
+  noncomm_ring
+
 private theorem complex_matrix_gns_congruence_adjoint
     (n : ℕ) (C ρ ρinv X Y : MatrixStage n)
     (hinv : ρinv * ρ = 1) :
@@ -104,9 +109,7 @@ private theorem complex_matrix_gns_congruence_adjoint
   calc
     Matrix.trace (star (star C * X * C) * Y * ρ) =
         Matrix.trace (star C * star X * C * Y * ρ) := by
-          simp only [star_mul, star_star]
-          congr 1
-          noncomm_ring
+          rw [← star_conj_mul C X Y]
     _ = Matrix.trace (star X * C * Y * ρ * star C) := hleft
     _ = Matrix.trace (star X * (C * Y * ρ * star C * ρinv) * ρ) := hright.symm
 
@@ -184,10 +187,8 @@ theorem attentionSelectedColimit_congruence_pairing_adjointIdentity
             stageInjection m (star C' * star X * C' * Y) := by
                 rw [← stageInjection_star m C', ← stageInjection_star m X]
                 simp only [← stageInjection_mul]
-          _ = stageInjection m (star (star C' * X * C') * Y) := by
-                congr 1
-                simp only [star_mul, star_star]
-                noncomm_ring
+          _ = stageInjection m (star (star C' * X * C') * Y) :=
+                congrArg (stageInjection m) (star_conj_mul C' X Y)
       have hright :
           star (stageInjection m X) *
             (stageInjection m C' * stageInjection m Y *

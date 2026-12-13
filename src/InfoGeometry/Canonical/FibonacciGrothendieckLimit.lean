@@ -56,7 +56,7 @@ def fibFusionTensorTau : fibFusionClass →+ fibFusionClass where
 /-- Iterated tensor-by-`τ` map between finite Grothendieck stages. -/
 def fibFusionTensorMap (m n : Nat) (h : m ≤ n) : fibFusionClass →+ fibFusionClass :=
   Nat.leRecOn h
-    (C := fun _ => fibFusionClass →+ fibFusionClass)
+    (motive := fun _ => fibFusionClass →+ fibFusionClass)
     (fun {_} ih => fibFusionTensorTau.comp ih)
     (AddMonoidHom.id fibFusionClass)
 
@@ -65,9 +65,9 @@ theorem fibFusionTensorMap_refl (m : Nat) :
     fibFusionTensorMap m m le_rfl = AddMonoidHom.id fibFusionClass := by
   simpa [fibFusionTensorMap] using
     (Nat.leRecOn_self
-      (C := fun _ => fibFusionClass →+ fibFusionClass)
+      (motive := fun _ => fibFusionClass →+ fibFusionClass)
       (next := fun {_} ih => fibFusionTensorTau.comp ih)
-      (x := AddMonoidHom.id fibFusionClass))
+      (base := AddMonoidHom.id fibFusionClass))
 
 @[simp]
 theorem fibFusionTensorMap_succ (m n : Nat) (h : m ≤ n) :
@@ -84,7 +84,7 @@ theorem fibFusionTensorMap_apply_trans
       fibFusionTensorMap n k hnk (fibFusionTensorMap m n hmn x) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       fibFusionTensorMap m t (Nat.le_trans hmn ht) x =
         fibFusionTensorMap n t ht (fibFusionTensorMap m n hmn x))
     ?base ?succ k hnk
@@ -207,7 +207,7 @@ theorem fibFusionLZeroReadout_tensorMap
       fibFusionLZeroReadout L m x := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       fibFusionLZeroReadout L t (fibFusionTensorMap m t ht x) =
         fibFusionLZeroReadout L m x)
     ?base ?succ n h

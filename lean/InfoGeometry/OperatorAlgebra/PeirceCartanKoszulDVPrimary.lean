@@ -469,7 +469,8 @@ def peirceEvenForm {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     map_update_add' := fun v i x y => by
       simp only [ω.map_update_add, PeirceSpine.evenGrade_add]
     map_update_smul' := fun v i c x => by
-      simp only [ω.map_update_smul, PeirceSpine.evenGrade, smul_add, mul_smul_comm, smul_mul_assoc]
+      simp only [ω.map_update_smul, PeirceSpine.evenGrade, smul_add, mul_smul_comm, smul_mul_assoc,
+        RingHom.id_apply]
     map_eq_zero_of_eq' := fun v {i j} hv hij => by
       rw [ω.map_eq_zero_of_eq v hv hij]
       simp [PeirceSpine.evenGrade] }
@@ -482,7 +483,8 @@ def peirceOddForm {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     map_update_add' := fun v i x y => by
       simp only [ω.map_update_add, PeirceSpine.oddGrade_add]
     map_update_smul' := fun v i c x => by
-      simp only [ω.map_update_smul, PeirceSpine.oddGrade, smul_add, mul_smul_comm, smul_mul_assoc]
+      simp only [ω.map_update_smul, PeirceSpine.oddGrade, smul_add, mul_smul_comm, smul_mul_assoc,
+        RingHom.id_apply]
     map_eq_zero_of_eq' := fun v {i j} hv hij => by
       rw [ω.map_eq_zero_of_eq v hv hij]
       simp [PeirceSpine.oddGrade] }

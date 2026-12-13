@@ -60,7 +60,8 @@ theorem rindler_boost_add (X : RealSpacetime4x4) (η ξ : ℝ) :
   cases X with
   | mk t x y z =>
     simp only [rindler_boost]
-    congr 1
+    rw [RealSpacetime4x4.mk.injEq]
+    refine ⟨?_, rfl, rfl, ?_⟩
     · rw [Real.cosh_add, Real.sinh_add]
       ring
     · rw [Real.cosh_add, Real.sinh_add]
@@ -72,7 +73,8 @@ theorem rindler_boost_inverse (X : RealSpacetime4x4) (η : ℝ) :
   cases X with
   | mk t x y z =>
     simp only [rindler_boost]
-    congr 1
+    rw [RealSpacetime4x4.mk.injEq]
+    refine ⟨?_, rfl, rfl, ?_⟩
     · have h := Real.cosh_sq_sub_sinh_sq η
       rw [Real.cosh_neg, Real.sinh_neg]
       ring_nf

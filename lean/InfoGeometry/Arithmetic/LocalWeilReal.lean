@@ -18,16 +18,16 @@ namespace InfoGeometry.Arithmetic.LocalWeilReal
 abelianizations. The two inclusions commute after passage to the
 abelianization, which makes the componentwise inverse multiplicative. -/
 def abelianizationProdEquiv (G H : Type*) [Group G] [Group H] :
-    Abelianization (G × H) ≃* Abelianization G × Abelianization H := by
-  let toF : Abelianization (G × H) →* Abelianization G × Abelianization H :=
-    Abelianization.lift
-      ((Abelianization.of.comp (MonoidHom.fst G H)).prod
-        (Abelianization.of.comp (MonoidHom.snd G H)))
-  let fL : Abelianization G →* Abelianization (G × H) :=
-    Abelianization.lift (Abelianization.of.comp (MonoidHom.inl G H))
-  let fR : Abelianization H →* Abelianization (G × H) :=
-    Abelianization.lift (Abelianization.of.comp (MonoidHom.inr G H))
-  let invF : Abelianization G × Abelianization H →* Abelianization (G × H) :=
+    Group.Abelianization (G × H) ≃* Group.Abelianization G × Group.Abelianization H := by
+  let toF : Group.Abelianization (G × H) →* Group.Abelianization G × Group.Abelianization H :=
+    Group.Abelianization.lift
+      ((Group.Abelianization.of.comp (MonoidHom.fst G H)).prod
+        (Group.Abelianization.of.comp (MonoidHom.snd G H)))
+  let fL : Group.Abelianization G →* Group.Abelianization (G × H) :=
+    Group.Abelianization.lift (Group.Abelianization.of.comp (MonoidHom.inl G H))
+  let fR : Group.Abelianization H →* Group.Abelianization (G × H) :=
+    Group.Abelianization.lift (Group.Abelianization.of.comp (MonoidHom.inr G H))
+  let invF : Group.Abelianization G × Group.Abelianization H →* Group.Abelianization (G × H) :=
     { toFun := fun p => fL p.1 * fR p.2
       map_one' := by simp [fL, fR]
       map_mul' := by
@@ -43,19 +43,19 @@ def abelianizationProdEquiv (G H : Type*) [Group G] [Group H] :
   · intro x
     refine QuotientGroup.induction_on x ?_
     rintro ⟨g, h⟩
-    change Abelianization.of (g, 1) * Abelianization.of (1, h) =
-      Abelianization.of (g, h)
+    change Group.Abelianization.of (g, 1) * Group.Abelianization.of (1, h) =
+      Group.Abelianization.of (g, h)
     calc
-      Abelianization.of (g, 1) * Abelianization.of (1, h) =
-          Abelianization.of ((g, 1) * (1, h)) := (map_mul _ _ _).symm
-      _ = Abelianization.of (g, h) := by congr 1; ext <;> simp
+      Group.Abelianization.of (g, 1) * Group.Abelianization.of (1, h) =
+          Group.Abelianization.of ((g, 1) * (1, h)) := (map_mul _ _ _).symm
+      _ = Group.Abelianization.of (g, h) := by congr 1; ext <;> simp
   · rintro ⟨a, b⟩
     refine QuotientGroup.induction_on a ?_
     intro g
     refine QuotientGroup.induction_on b ?_
     intro h
-    change toF (fL (Abelianization.of g) * fR (Abelianization.of h)) =
-      (Abelianization.of g, Abelianization.of h)
+    change toF (fL (Group.Abelianization.of g) * fR (Group.Abelianization.of h)) =
+      (Group.Abelianization.of g, Group.Abelianization.of h)
     rw [map_mul]
     simp [toF, fL, fR]
 
@@ -487,14 +487,14 @@ theorem Ver_weil_ker_iff (g : WeilReal (-1)) :
       rw [hsign] at hval
       have hpos : 0 < Complex.normSq (z : ℂ) :=
         Complex.normSq_pos.mpr z.ne_zero
-      simp only [isJ, val, if_true] at hval
+      simp only [isJ, val, ite_true] at hval
       linarith
     · rintro ⟨hfalse, _⟩
       cases hfalse
 
 /-- Every transfer-kernel element becomes the identity in the abelianization. -/
 theorem ab_of_eq_one_of_mem_ker (g : WeilReal (-1))
-    (hg : g ∈ (Ver (-1)).ker) : Abelianization.of g = 1 := by
+    (hg : g ∈ (Ver (-1)).ker) : Group.Abelianization.of g = 1 := by
   rcases (Ver_weil_ker_iff g).mp hg with ⟨hJ, hnorm⟩
   obtain ⟨z, hz⟩ := hilbert90_circle g.val hnorm
   have hg_eq : g = inclC (-1) g.val := by
@@ -503,9 +503,9 @@ theorem ab_of_eq_one_of_mem_ker (g : WeilReal (-1))
     | false => rfl
     | true => exact (Bool.noConfusion hJ)
   calc
-    Abelianization.of g = Abelianization.of (inclC (-1) g.val) :=
-      congrArg Abelianization.of hg_eq
-    _ = Abelianization.of
+    Group.Abelianization.of g = Group.Abelianization.of (inclC (-1) g.val) :=
+      congrArg Group.Abelianization.of hg_eq
+    _ = Group.Abelianization.of
           (j (-1) * inclC (-1) z * (j (-1))⁻¹ * (inclC (-1) z)⁻¹) := by
         rw [j_commutator, hz]
     _ = 1 := by
@@ -514,14 +514,14 @@ theorem ab_of_eq_one_of_mem_ker (g : WeilReal (-1))
 
 /-- The transfer induced on the abelianization is injective. -/
 theorem lift_Ver_weil_injective :
-    Function.Injective (Abelianization.lift (Ver (-1))) := by
+    Function.Injective (Group.Abelianization.lift (Ver (-1))) := by
   intro x y hxy
-  have h1 : Abelianization.lift (Ver (-1)) (x * y⁻¹) = 1 := by
+  have h1 : Group.Abelianization.lift (Ver (-1)) (x * y⁻¹) = 1 := by
     rw [map_mul, map_inv, hxy, mul_inv_cancel]
   have h2 : x * y⁻¹ = 1 := by
     refine QuotientGroup.induction_on (x * y⁻¹) ?_ h1
     intro g hg
-    change Abelianization.of g = 1
+    change Group.Abelianization.of g = 1
     change Ver (-1) g = 1 at hg
     have hker : g ∈ (Ver (-1)).ker := by
       rw [MonoidHom.mem_ker]
@@ -531,15 +531,15 @@ theorem lift_Ver_weil_injective :
 
 /-- The transfer induced on the abelianization is surjective. -/
 theorem lift_Ver_weil_surjective :
-    Function.Surjective (Abelianization.lift (Ver (-1))) := by
+    Function.Surjective (Group.Abelianization.lift (Ver (-1))) := by
   intro r
   obtain ⟨g, hg⟩ := Ver_weil_surjective r
-  exact ⟨Abelianization.of g, by simpa using hg⟩
+  exact ⟨Group.Abelianization.of g, by simpa using hg⟩
 
 /-- The abelianization of the non-split real Weil group is the multiplicative
 group of nonzero real numbers. -/
-noncomputable def abEquivRealUnits : Abelianization (WeilReal (-1)) ≃* ℝˣ :=
-  MulEquiv.ofBijective (Abelianization.lift (Ver (-1)))
+noncomputable def abEquivRealUnits : Group.Abelianization (WeilReal (-1)) ≃* ℝˣ :=
+  MulEquiv.ofBijective (Group.Abelianization.lift (Ver (-1)))
     ⟨lift_Ver_weil_injective, lift_Ver_weil_surjective⟩
 
 /-- Signed norm: the conjugation coset is sent to the negative norm. Unlike `Ver`,
@@ -623,14 +623,14 @@ theorem signedNorm_ker_iff (ε : ℤˣ) (g : WeilReal ε) :
         simpa using congrArg (fun u : ℝˣ => (u : ℝ)) h
       rw [h1] at hv
       have hp : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
-      simp only [isJ, val, if_true] at hv
+      simp only [isJ, val, ite_true] at hv
       linarith
     · intro h
       cases h.1
 
 /-- The signed-norm kernel is killed in the abelianization by Hilbert 90. -/
 theorem ab_of_eq_one_of_mem_signedNorm_ker (ε : ℤˣ) (g : WeilReal ε)
-    (hg : g ∈ (signedNorm ε).ker) : Abelianization.of g = 1 := by
+    (hg : g ∈ (signedNorm ε).ker) : Group.Abelianization.of g = 1 := by
   rcases (signedNorm_ker_iff ε g).mp hg with ⟨hJ, hnorm⟩
   obtain ⟨z, hz⟩ := hilbert90_circle g.val hnorm
   have hg_eq : g = inclC ε g.val := by
@@ -638,23 +638,23 @@ theorem ab_of_eq_one_of_mem_signedNorm_ker (ε : ℤˣ) (g : WeilReal ε)
     cases b with
     | false => rfl
     | true => exact (Bool.noConfusion hJ)
-  calc Abelianization.of g = Abelianization.of (inclC ε g.val) := congrArg _ hg_eq
-    _ = Abelianization.of (j ε * inclC ε z * (j ε)⁻¹ * (inclC ε z)⁻¹) := by
+  calc Group.Abelianization.of g = Group.Abelianization.of (inclC ε g.val) := congrArg _ hg_eq
+    _ = Group.Abelianization.of (j ε * inclC ε z * (j ε)⁻¹ * (inclC ε z)⁻¹) := by
       rw [j_commutator, hz]
     _ = 1 := by
       simp only [map_mul, map_inv]
-      rw [mul_comm (Abelianization.of (j ε))]
+      rw [mul_comm (Group.Abelianization.of (j ε))]
       simp [mul_assoc]
 
 theorem lift_signedNorm_injective (ε : ℤˣ) :
-    Function.Injective (Abelianization.lift (signedNorm ε)) := by
+    Function.Injective (Group.Abelianization.lift (signedNorm ε)) := by
   intro x y hxy
-  have h1 : Abelianization.lift (signedNorm ε) (x * y⁻¹) = 1 := by
+  have h1 : Group.Abelianization.lift (signedNorm ε) (x * y⁻¹) = 1 := by
     rw [map_mul, map_inv, hxy, mul_inv_cancel]
   have h2 : x * y⁻¹ = 1 := by
     refine QuotientGroup.induction_on (x * y⁻¹) ?_ h1
     intro g hg
-    change Abelianization.of g = 1
+    change Group.Abelianization.of g = 1
     change signedNorm ε g = 1 at hg
     exact ab_of_eq_one_of_mem_signedNorm_ker ε g (by
       rw [MonoidHom.mem_ker]
@@ -662,15 +662,15 @@ theorem lift_signedNorm_injective (ε : ℤˣ) :
   exact eq_of_mul_inv_eq_one h2
 
 theorem lift_signedNorm_surjective (ε : ℤˣ) :
-    Function.Surjective (Abelianization.lift (signedNorm ε)) := by
+    Function.Surjective (Group.Abelianization.lift (signedNorm ε)) := by
   intro r
   obtain ⟨g, hg⟩ := signedNorm_surjective ε r
-  exact ⟨Abelianization.of g, by simpa using hg⟩
+  exact ⟨Group.Abelianization.of g, by simpa using hg⟩
 
 /-- Both real Weil cocycles have the same abelianization, `ℝˣ`; the transfer map is
 not the correct abelianization map for the split cocycle. -/
-noncomputable def abEquivRealUnitsAll (ε : ℤˣ) : Abelianization (WeilReal ε) ≃* ℝˣ :=
-  MulEquiv.ofBijective (Abelianization.lift (signedNorm ε))
+noncomputable def abEquivRealUnitsAll (ε : ℤˣ) : Group.Abelianization (WeilReal ε) ≃* ℝˣ :=
+  MulEquiv.ofBijective (Group.Abelianization.lift (signedNorm ε))
     ⟨lift_signedNorm_injective ε, lift_signedNorm_surjective ε⟩
 
 /-- **Exact image of the split transfer:** `Ver 1` reaches exactly the positive
@@ -697,23 +697,23 @@ theorem split_transfer_image_iff_positive (r : ℝˣ) :
 /-- For the split cocycle, transfer sends the nontrivial component class `j` to `1`.
 Thus this transfer cannot be injective on the abelianization. -/
 theorem split_transfer_not_injective :
-    ¬ Function.Injective (Abelianization.lift (Ver 1)) := by
+    ¬ Function.Injective (Group.Abelianization.lift (Ver 1)) := by
   intro hinj
-  have hmap : Abelianization.lift (Ver 1) (Abelianization.of (j 1)) =
-      Abelianization.lift (Ver 1) 1 := by
-    have hl : Abelianization.lift (Ver 1) (Abelianization.of (j 1)) = Ver 1 (j 1) := by simp
+  have hmap : Group.Abelianization.lift (Ver 1) (Group.Abelianization.of (j 1)) =
+      Group.Abelianization.lift (Ver 1) 1 := by
+    have hl : Group.Abelianization.lift (Ver 1) (Group.Abelianization.of (j 1)) = Ver 1 (j 1) := by simp
     rw [hl, map_one]
     apply Units.ext
     simp [Ver, j, normSqUnit, signToReal]
-  have hclass : Abelianization.of (j 1) = 1 := hinj hmap
-  have hproj := congrArg (Abelianization.lift (proj 1)) hclass
+  have hclass : Group.Abelianization.of (j 1) = 1 := hinj hmap
+  have hproj := congrArg (Group.Abelianization.lift (proj 1)) hclass
   have hne : proj 1 (j 1) ≠ 1 := by change (-1 : ℤˣ) ≠ 1; norm_num
   exact hne (by simpa using hproj)
 
 /-- At the split cocycle, transfer misses all negative real units: every group element,
 and hence every abelianization class, is sent to a positive real number. -/
 theorem split_transfer_not_surjective :
-    ¬ Function.Surjective (Abelianization.lift (Ver 1)) := by
+    ¬ Function.Surjective (Group.Abelianization.lift (Ver 1)) := by
   intro hsurj
   obtain ⟨x, hx⟩ := hsurj (-1 : ℝˣ)
   have himage : ∃ g : WeilReal 1, Ver 1 g = (-1 : ℝˣ) := by
@@ -726,7 +726,7 @@ theorem split_transfer_not_surjective :
 /-- Transfer on the abelianization is bijective precisely for the nonsplit cocycle.
 The quotient abelianization itself is isomorphic to `ℝˣ` in both cases. -/
 theorem lift_Ver_bijective_iff (ε : ℤˣ) :
-    Function.Bijective (Abelianization.lift (Ver ε)) ↔ ε = -1 := by
+    Function.Bijective (Group.Abelianization.lift (Ver ε)) ↔ ε = -1 := by
   rcases Int.units_eq_one_or ε with rfl | rfl
   · constructor
     · intro h

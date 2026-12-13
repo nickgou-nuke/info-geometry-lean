@@ -432,9 +432,8 @@ def h3OctonionTraceAdjoint (T : Module.End ℝ (H3Octonion ℝ)) : Module.End �
 theorem h3OctonionTraceAdjoint_pair (T : Module.End ℝ (H3Octonion ℝ)) (x y : H3Octonion ℝ) :
     traceBilin (h3OctonionTraceAdjoint T x) y = traceBilin x (T y) := by
   conv_lhs => rw [basisVec_decomposition y]
-  conv_rhs => rw [basisVec_decomposition y]
+  conv_rhs => rw [basisVec_decomposition y, map_sum]; simp only [map_smul]
   dsimp [h3OctonionTraceAdjoint]
-  simp only [map_sum, map_smul]
   have hsum_l : ∀ (s : Finset (Fin 27)) (A : Fin 27 → H3Octonion ℝ) (v : H3Octonion ℝ),
       traceBilin (∑ k ∈ s, A k) v = ∑ k ∈ s, traceBilin (A k) v := by
     intro s A v
@@ -453,7 +452,7 @@ theorem h3OctonionTraceAdjoint_pair (T : Module.End ℝ (H3Octonion ℝ)) (x y :
     rw [hsum_r Finset.univ]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [traceBilin_smul_right, hsum_l Finset.univ]
-    congr 1
+    refine congrArg (coordFun y j * ·) ?_
     rw [Finset.sum_eq_single j]
     · rw [traceBilin_smul_left, traceBilin_symm (h3OctonionDualBasisVec j),
         traceBilin_basisVec_dual]
@@ -467,7 +466,7 @@ theorem h3OctonionTraceAdjoint_pair (T : Module.End ℝ (H3Octonion ℝ)) (x y :
       ∑ j : Fin 27, coordFun y j * traceBilin x (T (basisVec j)) := by
     rw [hsum_r Finset.univ]
     refine Finset.sum_congr rfl fun j _ => traceBilin_smul_right _ _ _
-  rw [hl, hr]
+  exact hl.trans hr.symm
 
 def h3OctonionTraceInverseAdjoint (e : H3Octonion ℝ ≃ₗ[ℝ] H3Octonion ℝ) :
     Module.End ℝ (H3Octonion ℝ) :=

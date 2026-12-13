@@ -320,7 +320,7 @@ theorem mem_codeSubmodule_iff_exists_sysEncode (w : Word24) :
     exact ⟨toPolyMsg u, rfl⟩
 
 theorem mem_code_iff_exists_sysEncode (w : Word24) :
-    w ∈ code ↔ ∃ u : Message, sysEncode u = w := by
+    w ∈ ExtendedBinaryGolay.code ↔ ∃ u : Message, sysEncode u = w := by
   rw [mem_code_iff_mem_codeSubmodule, mem_codeSubmodule_iff_exists_sysEncode]
 
 theorem syndrome_eq_zero_iff (r : Word24) :

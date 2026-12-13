@@ -983,7 +983,7 @@ private def hodgeStar4EuclAlt (η : FourSpace [⋀^Fin 2]→L[ℝ] Mat4C) :
     ring
   map_update_smul' m i c x := by
     ext a b
-    simp only [plucker2_update_smul, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
+    simp only [plucker2_update_smul, RingHom.id_apply, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
     push_cast
     ring
   map_eq_zero_of_eq' v i j hv hij := by
@@ -1188,7 +1188,7 @@ private def hodgeStar4MinkowskiAlt (η : FourSpace [⋀^Fin 2]→L[ℝ] Mat4C) :
     ring
   map_update_smul' m i c x := by
     ext a b
-    simp only [plucker2_update_smul, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
+    simp only [plucker2_update_smul, RingHom.id_apply, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
     push_cast
     ring
   map_eq_zero_of_eq' v i j hv hij := by
@@ -1964,7 +1964,7 @@ private def waveBaseForm : FourSpace [⋀^Fin 2]→L[ℝ] Mat4C :=
         ring
       map_update_smul' := fun m i c x => by
         ext a b
-        simp only [plucker2_update_smul, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
+        simp only [plucker2_update_smul, RingHom.id_apply, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul]
         push_cast
         ring
       map_eq_zero_of_eq' := fun v i j hv hij => by

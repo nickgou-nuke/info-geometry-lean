@@ -103,7 +103,7 @@ theorem simpleWeylGenerators_mem_flagGeneratedSubgroup :
   rw [← casGeneratedSubgroup_eq_flagGeneratedSubgroup]
   exact ⟨hs, ht⟩
 
-def concreteBNGeneratorSubgroup : Subgroup SplitOctF2Aut :=
+noncomputable def concreteBNGeneratorSubgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure
     ((unipotentSubgroup : Set SplitOctF2Aut) ∪ {s, t})
 

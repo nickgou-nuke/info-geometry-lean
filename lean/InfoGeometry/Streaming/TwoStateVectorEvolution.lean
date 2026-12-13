@@ -48,7 +48,7 @@ def weakValueAt (t : τ) (A : Operator ι) : ℂ :=
 @[simp] theorem weakValueAt_one (t : τ) :
     weakValueAt p t (1 : Operator ι) = 1 := by
   unfold weakValueAt numeratorAt overlapAt
-  simp only [Module.End.one_apply]
+  simp only [one_apply_eq_self]
   exact div_self (p.regular t)
 
 theorem weakValueAt_add (t : τ) (A B : Operator ι) :

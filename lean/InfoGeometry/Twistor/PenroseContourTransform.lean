@@ -119,7 +119,7 @@ theorem maxwellRepresentative_homogeneous :
       c ^ 6 * (Z.2 0 ^ 3 * Z.2 1 ^ 3) := by ring
   rw [hden, mul_div_mul_comm]
   congr 1
-  simp only [zpow_neg, zpow_ofNat]
+  simp only [_root_.zpow_neg, zpow_ofNat]
   field_simp [hc]
 
 def maxwellKernel (X : ComplexSpacetime) : Laurent :=

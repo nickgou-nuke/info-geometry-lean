@@ -119,9 +119,8 @@ def abstractSpinorRep (L : Type*) [AddCommGroup L] [Module ℝ L] :
     fun v => by
       apply LinearMap.ext
       intro w
-      dsimp
-      rw [spinorAction_sq]
-      rfl
+      change spinorAction v (spinorAction v w) = (Qsplit L v) • w
+      rw [spinorAction_sq, ← Algebra.smul_def]
   ⟩
 
 end

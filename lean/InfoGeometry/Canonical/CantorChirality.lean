@@ -31,31 +31,33 @@ def ChiralityOp : CantorOp :=
 /-- The chirality operator squares to the identity (`Γ² = 1`). -/
 theorem ChiralityOp_sq_eq_one : ChiralityOp * ChiralityOp = 1 := by
   ext f x
-  dsimp [ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear, S_L_op, star_S_L_op, S_R_op, star_S_R_op]
   by_cases h : x 0 = false
-  · simp [h, prependBit_tail_of_head]
+  · simp [ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear,
+      S_L_op, star_S_L_op, S_R_op, star_S_R_op, prependBit_zero, h,
+      tail_prependBit, prependBit_tail_of_head]
   · have h_true : x 0 = true := by
       cases hx : x 0
       · contradiction
       · rfl
-    simp [h_true, prependBit_tail_of_head]
+    simp [ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear,
+      S_L_op, star_S_L_op, S_R_op, star_S_R_op, prependBit_zero, h_true,
+      tail_prependBit, prependBit_tail_of_head]
 
 /-- The chirality operator anticommutes with the boundary Dirac operator (`{D, Γ} = 0`). -/
 theorem DiracOp_anticommute_ChiralityOp :
     DiracOp * ChiralityOp + ChiralityOp * DiracOp = 0 := by
   ext f x
-  dsimp [DiracOp, ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear, S_L_op, star_S_L_op, S_R_op, star_S_R_op]
   by_cases h : x 0 = false
-  · have h_true : (prependBit true (tail x)) 0 = true := by
-      simp [prependBit]
-    simp [h, tail_prependBit, prependBit_tail_of_head]
+  · simp [DiracOp, ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear,
+      S_L_op, star_S_L_op, S_R_op, star_S_R_op, prependBit_zero, h,
+      tail_prependBit, prependBit_tail_of_head]
   · have h_true : x 0 = true := by
       cases hx : x 0
       · contradiction
       · rfl
-    have h_false : (prependBit false (tail x)) 0 = false := by
-      simp [prependBit]
-    simp [h, tail_prependBit, prependBit_tail_of_head]
+    simp [DiracOp, ChiralityOp, S_L_linear, star_S_L_linear, S_R_linear, star_S_R_linear,
+      S_L_op, star_S_L_op, S_R_op, star_S_R_op, prependBit_zero, h_true,
+      tail_prependBit, prependBit_tail_of_head]
 
 end InfoGeometry.Canonical.CantorChirality
 

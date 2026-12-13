@@ -31,16 +31,16 @@ def FoldBoundaryStokesTorsorData.solutionSet {n : ℕ} (D : FoldBoundaryStokesTo
 def FoldBoundaryStokesTorsorData.solutionSetIsTorsorByH1 {n : ℕ}
     (D : FoldBoundaryStokesTorsorData n) : Prop :=
   ∃ F₀ : FoldBoundaryStokesFlow D,
-    D.solutionSet F₀ ∧
-      ∀ F, D.solutionSet F →
+    F₀ ∈ D.solutionSet ∧
+      ∀ F, F ∈ D.solutionSet →
         ∃! h : FoldBoundaryStokesH1 D, F = fun i => F₀ i + h i
 
 /-- The cohomological formulation uses the same coordinatewise translation model. -/
 def FoldBoundaryStokesTorsorData.solutionSetIsTorsorByH1Cohomology {n : ℕ}
     (D : FoldBoundaryStokesTorsorData n) : Prop :=
   ∃ F₀ : FoldBoundaryStokesFlow D,
-    D.solutionSet F₀ ∧
-      ∀ F, D.solutionSet F →
+    F₀ ∈ D.solutionSet ∧
+      ∀ F, F ∈ D.solutionSet →
         ∃! h : FoldBoundaryStokesH1Cohomology D, F = fun i => F₀ i + h i
 
 /-- The vector-valued boundary Stokes solution set is a coordinatewise affine torsor, hence both
@@ -50,11 +50,11 @@ theorem paper_fold_boundary_stokes_torsor_h1_h1 (n : ℕ) (D : FoldBoundaryStoke
   intro _
   classical
   let F₀ : FoldBoundaryStokesFlow D := fun i => (D.coordinateData i).orthogonalVector
-  have hF₀ : D.solutionSet F₀ := by
+  have hF₀ : F₀ ∈ D.solutionSet := by
     intro i
     exact (paper_fold_boundary_hodge_stokes_orthogonal_vector (D.coordinateData i)).1
   have htorsor :
-      ∀ F, D.solutionSet F →
+      ∀ F, F ∈ D.solutionSet →
         ∃! h : FoldBoundaryStokesH1 D, F = fun i => F₀ i + h i := by
     intro F hF
     let h : FoldBoundaryStokesH1 D := fun i =>

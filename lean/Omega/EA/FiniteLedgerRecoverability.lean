@@ -23,7 +23,7 @@ theorem primeRegisterFiniteLedger_reconstruction (S : Finset Nat) (n : Nat) :
   · calc
       n = n.factorization.prod (· ^ ·) := by
         symm
-        exact Nat.factorization_prod_pow_eq_self hn
+        exact Nat.prod_factorization_pow_eq_self hn
       _ = (n.factorization.filter fun p => p ∈ S).prod (· ^ ·) *
           (n.factorization.filter fun p => p ∉ S).prod (· ^ ·) := by
         symm

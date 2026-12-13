@@ -37,8 +37,8 @@ theorem hasDerivAt_finiteTrigonometricPolynomial
     simpa [C] using ((hasDerivAt_id (t : ℂ)).comp_ofReal.const_mul C)
   have hexp : HasDerivAt
       (fun x : ℝ => Complex.exp (C * (x : ℂ)))
-      (Complex.exp (C * (t : ℂ)) * C) t := by
-    exact (Complex.hasDerivAt_exp (C * (t : ℂ))).comp t hlin
+      (Complex.exp (C * (t : ℂ)) * C) t :=
+    hlin.cexp
   simpa [C, mul_assoc, mul_left_comm, mul_comm] using hexp.const_mul (a n)
 
 theorem deriv_finiteTrigonometricPolynomial
@@ -112,7 +112,7 @@ theorem finiteTrigonometricPolynomial_lipschitz_of_coeff_norm_le_one
     (N : ℕ) (a : ℕ → ℂ)
     (ha : ∀ n ∈ Finset.range (N + 1), ‖a n‖ ≤ 1) :
     LipschitzWith (derivativeBound N) (finiteTrigonometricPolynomial N a) := by
-  apply lipschitzWith_of_nnnorm_deriv_le
+  apply lipschitzWith_of_nnNorm_deriv_le
   · exact fun t => (hasDerivAt_finiteTrigonometricPolynomial N a t).differentiableAt
   · intro t
     apply NNReal.coe_le_coe.1

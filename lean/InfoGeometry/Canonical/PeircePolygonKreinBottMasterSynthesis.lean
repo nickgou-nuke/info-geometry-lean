@@ -703,7 +703,7 @@ theorem limit_all_m_polygon_fibonacci_and_lucas_trace_coercivity_tower
       0 ≤ tau (star Y * polygonFibSeq P A (star A) k * Y) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
         intro Y
         rcases k with _ | _ | j
         · simp
@@ -3579,7 +3579,7 @@ theorem dressedCurv_polygonFibSeq_and_eisensteinSeq_of_genV_fixed
   have hOne : dressedCurv U U_inv 1 = 1 := by
     unfold dressedCurv; rw [mul_one, hUinvU]
   induction m using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     rcases k with _ | _ | n
     · simp [polygonFibSeq, eisensteinSeq, hZero]
     · simp [polygonFibSeq, eisensteinSeq, hOne]

@@ -24,7 +24,8 @@ def chain3 : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 0, 0, 1; 0, 0, 0]
 theorem chain3_penrose : IsMoorePenroseInverse chain3 chain3.transpose := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [chain3, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.transpose_apply, Fin.sum_univ_succ, Matrix.star_eq_conjTranspose]
+      Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+      Fin.sum_univ_succ, Matrix.star_eq_conjTranspose]
 
 /-- Full matrix equalities, including the off-diagonal entries. -/
 theorem chain3_supports :

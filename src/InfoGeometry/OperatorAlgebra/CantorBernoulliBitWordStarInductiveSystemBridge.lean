@@ -100,7 +100,7 @@ def bitWordStarMap (T : BitWordStarData) {i j : ℕ} (hij : i ≤ j) :
     bitWordStarMap T (le_refl i) =
       StarAlgHom.id ℂ (BitWordMatrixStage i) := by
   dsimp [bitWordStarMap]
-  exact Nat.leRecOn_self (C := fun k =>
+  exact Nat.leRecOn_self (motive := fun k =>
     BitWordMatrixStage i →⋆ₐ[ℂ] BitWordMatrixStage k)
     (StarAlgHom.id ℂ (BitWordMatrixStage i))
 
@@ -109,7 +109,7 @@ theorem bitWordStarMap_succ (T : BitWordStarData)
     bitWordStarMap T (Nat.le.step hij) =
       (T j).comp (bitWordStarMap T hij) := by
   dsimp [bitWordStarMap]
-  exact Nat.leRecOn_succ (C := fun k =>
+  exact Nat.leRecOn_succ (motive := fun k =>
     BitWordMatrixStage i →⋆ₐ[ℂ] BitWordMatrixStage k)
     hij (StarAlgHom.id ℂ (BitWordMatrixStage i))
 

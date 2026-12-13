@@ -76,47 +76,56 @@ theorem kappaEnd_sq : kappaEnd * kappaEnd = (1 : Module.End ℝ Coord) := by
 
 theorem symmetrizeEnd_apply (X : Coord) : symmetrizeEnd X = symmetrize X := by
   ext i
-  fin_cases i <;> dsimp [symmetrizeEnd, symmetrize, kappaEnd, kappa]
+  simp only [symmetrizeEnd, LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
+    kappaEnd_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+  fin_cases i <;> dsimp [symmetrize, kappa]
 
 theorem antisymmetrizeEnd_apply (X : Coord) :
     antisymmetrizeEnd X = antisymmetrize X := by
   ext i
-  fin_cases i <;> dsimp [antisymmetrizeEnd, antisymmetrize, kappaEnd, kappa]
+  simp only [antisymmetrizeEnd, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
+    kappaEnd_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+  fin_cases i <;> dsimp [antisymmetrize, kappa]
 
 theorem symmetrizeEnd_sq :
     symmetrizeEnd * symmetrizeEnd = symmetrizeEnd := by
   apply LinearMap.ext
   intro X
+  simp only [mul_apply_eq_comp, symmetrizeEnd_apply]
   ext i
-  fin_cases i <;> dsimp [symmetrizeEnd, kappaEnd, kappa] <;> ring
+  fin_cases i <;> dsimp [symmetrize, kappa] <;> ring
 
 theorem antisymmetrizeEnd_sq :
     antisymmetrizeEnd * antisymmetrizeEnd = antisymmetrizeEnd := by
   apply LinearMap.ext
   intro X
+  simp only [mul_apply_eq_comp, antisymmetrizeEnd_apply]
   ext i
-  fin_cases i <;> dsimp [antisymmetrizeEnd, kappaEnd, kappa] <;> ring
+  fin_cases i <;> dsimp [antisymmetrize, kappa] <;> ring
 
 theorem symmetrizeEnd_add_antisymmetrizeEnd :
     symmetrizeEnd + antisymmetrizeEnd = (1 : Module.End ℝ Coord) := by
   apply LinearMap.ext
   intro X
+  simp only [LinearMap.add_apply, one_apply_eq_self, symmetrizeEnd_apply, antisymmetrizeEnd_apply]
   ext i
-  fin_cases i <;> dsimp [symmetrizeEnd, antisymmetrizeEnd, kappaEnd, kappa] <;> ring
+  fin_cases i <;> dsimp [symmetrize, antisymmetrize, kappa] <;> ring
 
 theorem symmetrizeEnd_mul_antisymmetrizeEnd :
     symmetrizeEnd * antisymmetrizeEnd = (0 : Module.End ℝ Coord) := by
   apply LinearMap.ext
   intro X
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, symmetrizeEnd_apply, antisymmetrizeEnd_apply]
   ext i
-  fin_cases i <;> dsimp [symmetrizeEnd, antisymmetrizeEnd, kappaEnd, kappa] <;> ring
+  fin_cases i <;> dsimp [symmetrize, antisymmetrize, kappa] <;> ring
 
 theorem antisymmetrizeEnd_mul_symmetrizeEnd :
     antisymmetrizeEnd * symmetrizeEnd = (0 : Module.End ℝ Coord) := by
   apply LinearMap.ext
   intro X
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, symmetrizeEnd_apply, antisymmetrizeEnd_apply]
   ext i
-  fin_cases i <;> dsimp [symmetrizeEnd, antisymmetrizeEnd, kappaEnd, kappa] <;> ring
+  fin_cases i <;> dsimp [symmetrize, antisymmetrize, kappa] <;> ring
 
 def VPlus : Submodule ℝ Coord :=
   LinearMap.ker (kappaEnd - 1)
@@ -132,11 +141,11 @@ theorem mem_VPlus_iff (X : Coord) :
   · intro h
     ext i
     have hi := congrFun h i
-    dsimp [kappaEnd] at hi
+    simp [kappaEnd] at hi
     linarith
   · intro h
     ext i
-    dsimp [kappaEnd]
+    simp [kappaEnd]
     have hi := congrFun h i
     linarith
 
@@ -148,12 +157,12 @@ theorem mem_VMinus_iff (X : Coord) :
   · intro h
     ext i
     have hi := congrFun h i
-    dsimp [kappaEnd] at hi
+    simp [kappaEnd] at hi
     simp only [Pi.neg_apply]
     linarith
   · intro h
     ext i
-    dsimp [kappaEnd]
+    simp [kappaEnd]
     have hi := congrFun h i
     simp only [Pi.neg_apply] at hi
     linarith

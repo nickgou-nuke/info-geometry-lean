@@ -46,13 +46,15 @@ theorem continuous_expertPoissonFreeEnergy {K : ℕ}
     (ε : NonzeroTemperature) :
     Continuous (expertPoissonFreeEnergy (K := K) M ε) := by
   unfold expertPoissonFreeEnergy
-  apply continuous_finset_sum
-  intro k hk
   have hfree : Continuous (fun θ : Theta =>
       FiniteGibbs.freeEnergy M.gibbsModel θ ε.1) := by
-    exact (continuous_poissonFreeEnergy M hmean).comp
-      (continuous_id.prodMk continuous_const)
-  exact hfree.comp (continuous_apply k)
+    simpa [Function.comp_def] using
+      (continuous_poissonFreeEnergy M hmean).comp
+        (continuous_id.prodMk (continuous_const : Continuous (fun _ : Theta => ε)))
+  change Continuous (fun v : ExpertVector Theta K =>
+    ∑ k ∈ (Finset.univ : Finset (Fin K)),
+      FiniteGibbs.freeEnergy M.gibbsModel (v k) ε.1)
+  exact continuous_finsetSum Finset.univ (fun k _ => hfree.comp (continuous_apply k))
 
 noncomputable def expertPoissonFreeEnergyOnModuli {K : ℕ}
     (M : PoissonModel (Data := Data) (Theta := Theta))

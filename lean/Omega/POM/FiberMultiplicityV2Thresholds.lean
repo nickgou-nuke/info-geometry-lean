@@ -19,7 +19,7 @@ lemma pom_fiber_multiplicity_v2_thresholds_fib_add_three_mod_two (n : Nat) :
 lemma pom_fiber_multiplicity_v2_thresholds_fib_add_two_odd_iff (ell : Nat) :
     Odd (Nat.fib (ell + 2)) ↔ ell % 3 ≠ 1 := by
   induction ell using Nat.strong_induction_on with
-  | h ell ih =>
+  | ind ell ih =>
       by_cases hlt : ell < 3
       · interval_cases ell <;> norm_num [Nat.fib_add_two]
       · have hprev : ell - 3 < ell := by omega

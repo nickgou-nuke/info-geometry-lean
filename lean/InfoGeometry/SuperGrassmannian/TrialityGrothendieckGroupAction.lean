@@ -114,7 +114,7 @@ private theorem inducedHom_one {A : Type*} [Ring A] :
     inducedHom (A := A) (1 : Equiv.Perm (Fin 3)) =
     AddMonoidHom.id (MotiveGroup A) := by
   change grothendieckFunctor (ringReindex A 1).toAddMonoidHom = _
-  rw [ringReindex_one, RingEquiv.toAddMonoidHom_refl, grothendieckFunctor_id]
+  rw [ringReindex_one, RingEquiv.toAddMonoidHom_refl', grothendieckFunctor_id]
 
 private def inducedMulEquiv {A : Type*} [Ring A] (σ : Equiv.Perm (Fin 3)) :
     Multiplicative (MotiveGroup A) ≃* Multiplicative (MotiveGroup A) where

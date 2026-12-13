@@ -82,7 +82,7 @@ theorem chiralProjectorPlus_mul_hodgeDirac_eq_hodgeDirac_mul_minus
       -(exteriorHodgeDirac3 v φ (exteriorGrade3.toLinearMap ψ)) :=
     exteriorHodgeDirac3_odd v φ ψ
   simp only [chiralProjectorPlus, chiralProjectorMinus,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     Module.End.mul_apply, LinearMap.smul_apply, map_smul, map_sub]
   rw [hodd]
   module
@@ -97,7 +97,7 @@ theorem chiralProjectorMinus_mul_hodgeDirac_eq_hodgeDirac_mul_plus
       -(exteriorHodgeDirac3 v φ (exteriorGrade3.toLinearMap ψ)) :=
     exteriorHodgeDirac3_odd v φ ψ
   simp only [chiralProjectorPlus, chiralProjectorMinus,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     Module.End.mul_apply, LinearMap.smul_apply, map_smul, map_add]
   rw [hodd]
   module

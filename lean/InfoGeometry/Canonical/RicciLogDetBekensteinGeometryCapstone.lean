@@ -110,7 +110,8 @@ def ricciCurvature (t : ℝ) : ℝ :=
 theorem ricci_curvature_eq_neg_second_deriv {t : ℝ} (ht : 0 < t) :
     deriv (fun x => deriv logDetMetric x) t = 2 / (t ^ 2) := by
   have h_deriv1 : (fun x => deriv logDetMetric x) =ᶠ[𝓝 t] (fun x => -2 / x) := by
-    have h_nhds : {x : ℝ | 0 < x} ∈ 𝓝 t := isOpen_Ioi.mem_nhds ht
+    have h_nhds : {x : ℝ | 0 < x} ∈ 𝓝 t :=
+      (isOpen_Ioi (a := (0 : ℝ))).mem_nhds ht
     filter_upwards [h_nhds] with x hx
     exact (hasDerivAt_logDetMetric hx).deriv
   have h_hasDeriv : HasDerivAt (fun x => deriv logDetMetric x) (2 / (t ^ 2)) t :=

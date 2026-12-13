@@ -128,9 +128,8 @@ theorem paper_pom_centralizer_det_norm_mod5 :
         exact hp_ne_five hp_eq
       have hg2 : degree g = 2 := by
         dsimp [g]
-        compute_degree
-        · norm_num
-          exact hfive_ne_zero
+        rw [Polynomial.degree_neg]
+        exact Polynomial.degree_C_mul_X_pow 2 hfive_ne_zero
       have hodd : Fintype.card (ZMod p) % 2 = 1 := by
         rw [ZMod.card]
         exact (Nat.Prime.mod_two_eq_one_iff_ne_two hp).mpr hp_two

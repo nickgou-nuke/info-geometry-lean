@@ -846,7 +846,7 @@ def ofFiniteSUSYSystem (m : ℕ) (F : FiniteSUSYSystem m) (h_herm : F.A_dag = F.
     Q_odd := fun _ => by
       apply ContinuousLinearMap.ext; intro x
       apply WithLp.ofLp_injective 2
-      exact Prod.ext (by simp [Q_op, K_op]) (by simp [Q_op, K_op]; exact (neg_neg _).symm)
+      exact Prod.ext (by simp [Q_op, K_op]) (by simp [Q_op, K_op])
     superalgebra := fun i j => by
       have hij : i = j := Subsingleton.elim i j
       subst hij

@@ -264,7 +264,8 @@ theorem commuting_gramians_not_normal :
   constructor
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.transpose_apply, Fin.sum_univ_two]
+      norm_num [Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.transpose_apply,
+        Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two]
   · exact shear_transpose_noncommute
 
 end RealMatrices

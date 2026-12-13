@@ -135,7 +135,7 @@ private theorem eq_zero_of_cartan8_eigenvector
           lam • ((splitE8Cartan8Basis.repr x) (Sum.inr q) • e8RootVec q) := by
         conv_lhs => rw [← hrep]
         rw [smul_add]
-        congr 1
+        apply congrArg (lam • hpart + ·)
         rw [Finset.smul_sum]
       rw [h1, hc0 a] at heq
       have hsub : lam • hpart + ∑ q : Fin 240, lam • (splitE8Cartan8Basis.repr x (Sum.inr q) •
@@ -144,7 +144,7 @@ private theorem eq_zero_of_cartan8_eigenvector
         lam • hpart + ∑ q : Fin 240, (splitE8Cartan8Basis.repr x (Sum.inr q) *
           (lam - (cartan8Weight q a : ℝ))) • e8RootVec q := by
         rw [add_sub_assoc, ← Finset.sum_sub_distrib]
-        congr 1
+        apply congrArg (lam • hpart + ·)
         refine Finset.sum_congr rfl fun q _ => ?_
         rw [smul_smul, ← sub_smul]
         congr 1; ring
@@ -2139,7 +2139,7 @@ private theorem e8Serre_adH_posVec_mem (i : Fin 8) :
     ∀ p : Fin 120, ⁅e8SerreH i, e8SerrePosVec p⁆ ∈ e8SerrePosSpan := by
   intro p
   induction hp_val : p.val using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
     subst hp_val
     cases hp : e8PosParent p with
     | none =>

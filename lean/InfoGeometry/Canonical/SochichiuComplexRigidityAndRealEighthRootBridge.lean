@@ -83,6 +83,24 @@ private lemma nambu3_smul_left (c : ℂ) (A B C : Matrix (Fin 2) (Fin 2) ℂ) :
   unfold nambu3
   simp only [smul_mul_assoc, mul_smul_comm, ← smul_add, ← smul_sub]
 
+private lemma lieComm_pauli12 : lieComm pauli1 pauli2 = (2 * Complex.I) • pauli3 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [lieComm, pauli1, pauli2, pauli3] <;> ring
+
+private lemma lieComm_pauli23 : lieComm pauli2 pauli3 = (2 * Complex.I) • pauli1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [lieComm, pauli1, pauli2, pauli3] <;> ring
+
+private lemma lieComm_pauli31 : lieComm pauli3 pauli1 = (2 * Complex.I) • pauli2 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [lieComm, pauli1, pauli2, pauli3] <;>
+    (ring_nf; try simp only [Complex.I_sq]; try norm_num)
+
+private lemma nambu3_pauli123 :
+    nambu3 pauli1 pauli2 pauli3 = (6 * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [nambu3, pauli1, pauli2, pauli3] <;> ring
+
 theorem nambu3_pauliLinear_12 (μ₀ μ₁ μ₂ μ₃ : ℂ) :
     nambu3 (μ₀ • (1 : Matrix (Fin 2) (Fin 2) ℂ) + μ₁ • pauli1 + μ₂ • pauli2 + μ₃ • pauli3)
         pauli1 pauli2 =
@@ -123,8 +141,7 @@ theorem nambu3_pauliLinear_31 (μ₀ μ₁ μ₂ μ₃ : ℂ) :
   have h1 : nambu3 (1 : Matrix (Fin 2) (Fin 2) ℂ) pauli3 pauli1 = (2 * Complex.I) • pauli2 := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [nambu3, pauli1, pauli2, pauli3] <;>
-      ring_nf <;>
-      try simp [Complex.I_sq]
+      (ring_nf; try simp only [Complex.I_sq]; try norm_num)
   have h2 : nambu3 pauli1 pauli3 pauli1 = 0 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [nambu3, pauli1, pauli3]
   have h3 : nambu3 pauli2 pauli3 pauli1 = (6 * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
@@ -162,12 +179,7 @@ theorem sochichiu_nonconstant_T4_M2C_rigidity (μ₀ μ₁ μ₂ μ₃ c : ℂ) 
     (h123 : nambu3 (c • pauli1) (c • pauli2) (c • pauli3) =
       Complex.I • (μ₀ • 1 + μ₁ • pauli1 + μ₂ • pauli2 + μ₃ • pauli3)) :
     μ₁ = 0 ∧ μ₂ = 0 ∧ μ₃ = 0 ∧ c = -(2 * μ₀)⁻¹ ∧ μ₀ ^ 4 = -(3 / 4 : ℂ) := by
-  have hp123 : nambu3 pauli1 pauli2 pauli3 =
-      (6 * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [nambu3, pauli1, pauli2, pauli3] <;>
-      ring
+  have hp123 := nambu3_pauli123
   rw [nambu3_mat2c_scale_two, nambu3_pauliLinear_12] at h12
   rw [nambu3_mat2c_scale_two, nambu3_pauliLinear_23] at h23
   rw [nambu3_mat2c_scale_two, nambu3_pauliLinear_31] at h31
@@ -283,40 +295,29 @@ theorem sochichiu_spin_half_parametric_euclidean (t₄ : ℂ) (ht₄ : t₄ ^ 4 
     intro h
     rw [h] at ht₄
     norm_num at ht₄
-  have hp12 : lieComm pauli1 pauli2 = (2 * Complex.I) • pauli3 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [lieComm, pauli1, pauli2, pauli3] <;> ring
-  have hp23 : lieComm pauli2 pauli3 = (2 * Complex.I) • pauli1 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [lieComm, pauli1, pauli2, pauli3] <;> ring
-  have hp31 : lieComm pauli3 pauli1 = (2 * Complex.I) • pauli2 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [lieComm, pauli1, pauli2, pauli3] <;>
-      ring_nf <;>
-      try simp [Complex.I_sq]
-  have hp123 : nambu3 pauli1 pauli2 pauli3 =
-      (6 * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [nambu3, pauli1, pauli2, pauli3] <;>
-      ring
+  have hp12 := lieComm_pauli12
+  have hp23 := lieComm_pauli23
+  have hp31 := lieComm_pauli31
+  have hp123 := nambu3_pauli123
   refine ⟨exists_noncomm_mat2_complex, ?_⟩
   dsimp
   have hN123 : nambu3 (-(1 / (2 * t₄)) • pauli1) (-(1 / (2 * t₄)) • pauli2)
       (-(1 / (2 * t₄)) • pauli3) = Complex.I • (t₄ • (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
     rw [nambu3_mat2c_scale_three, hp123, smul_smul, smul_smul]
-    congr 1
+    refine congrArg (· • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ?_
     calc (-(1 / (2 * t₄))) ^ 3 * (6 * Complex.I)
         = -(3 * Complex.I * t₄) / (4 * t₄ ^ 4) := by field_simp [ht₄0]; ring
       _ = -(3 * Complex.I * t₄) / (4 * (-(3 / 4 : ℂ))) := by rw [ht₄]
       _ = Complex.I * t₄ := by ring
   refine ⟨?_, ?_, ?_, hN123, ?_⟩
   · rw [nambu3_mat2c_scale_two, nambu3_smul_one_left, hp12, smul_smul, smul_smul, smul_smul]
-    congr 1
+    refine congrArg (· • pauli3) ?_
     field_simp [ht₄0]
   · rw [nambu3_mat2c_scale_two, nambu3_smul_one_left, hp23, smul_smul, smul_smul, smul_smul]
-    congr 1
+    refine congrArg (· • pauli1) ?_
     field_simp [ht₄0]
   · rw [nambu3_mat2c_scale_two, nambu3_smul_one_left, hp31, smul_smul, smul_smul, smul_smul]
-    congr 1
+    refine congrArg (· • pauli2) ?_
     field_simp [ht₄0]
   · rw [← nambu3_eq_alternatingProduct3]
     exact hN123
@@ -355,21 +356,10 @@ theorem sochichiu_spin_half_parametric_lorentzian_hermitian (t₄ : ℝ) (ht₄ 
     simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, star_smul, RCLike.star_def,
       Complex.conj_ofReal] at hij ⊢
     rw [← hij]
-  have hp12 : lieComm pauli1 pauli2 = (2 * Complex.I) • pauli3 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [lieComm, pauli1, pauli2, pauli3] <;> ring
-  have hp23 : lieComm pauli2 pauli3 = (2 * Complex.I) • pauli1 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [lieComm, pauli1, pauli2, pauli3] <;> ring
-  have hp31 : lieComm pauli3 pauli1 = (2 * Complex.I) • pauli2 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [lieComm, pauli1, pauli2, pauli3] <;>
-      ring_nf <;>
-      try simp [Complex.I_sq]
-  have hp123 : nambu3 pauli1 pauli2 pauli3 =
-      (6 * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [nambu3, pauli1, pauli2, pauli3] <;>
-      ring
+  have hp12 := lieComm_pauli12
+  have hp23 := lieComm_pauli23
+  have hp31 := lieComm_pauli31
+  have hp123 := nambu3_pauli123
   have hRsmul : ∀ (r : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ), r • M = (r : ℂ) • M := fun r M => by
     ext i j; simp [Complex.real_smul]
   have hnegReal : -((1 / (2 * t₄) : ℝ) : ℂ) = ((-(1 / (2 * t₄)) : ℝ) : ℂ) := by

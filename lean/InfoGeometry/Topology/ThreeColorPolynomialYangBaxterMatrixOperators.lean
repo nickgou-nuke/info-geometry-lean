@@ -102,11 +102,21 @@ private theorem colourR23_matrix_sq :
 
 noncomputable def colourR12MatrixContinuousLinear :
     ColourTripleVector →L[ℚ] ColourTripleVector :=
-  ContinuousLinearMap.mk colourR12MatrixLinear (by fun_prop)
+  ContinuousLinearMap.mk colourR12MatrixLinear
+    (by
+      change Continuous (fun v : ColourTripleVector =>
+        fun i : ColourTriple => ∑ j : ColourTriple, colourR12 (K := ℚ) i j * v j)
+      exact continuous_pi fun i => continuous_finsetSum _ fun j _ =>
+        continuous_const.mul (continuous_apply j))
 
 noncomputable def colourR23MatrixContinuousLinear :
     ColourTripleVector →L[ℚ] ColourTripleVector :=
-  ContinuousLinearMap.mk colourR23MatrixLinear (by fun_prop)
+  ContinuousLinearMap.mk colourR23MatrixLinear
+    (by
+      change Continuous (fun v : ColourTripleVector =>
+        fun i : ColourTriple => ∑ j : ColourTriple, colourR23 (K := ℚ) i j * v j)
+      exact continuous_pi fun i => continuous_finsetSum _ fun j _ =>
+        continuous_const.mul (continuous_apply j))
 
 @[simp] theorem colourR12MatrixContinuousLinear_apply
     (v : ColourTripleVector) :

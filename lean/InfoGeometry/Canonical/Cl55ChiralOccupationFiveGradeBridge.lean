@@ -113,13 +113,19 @@ theorem rawFockNumber_PMinus_comm :
 theorem chiralNumber_sum :
     chiralNumberPlus + chiralNumberMinus = rawFockNumber := by
   unfold chiralNumberPlus chiralNumberMinus PPlus PMinus
-  noncomm_ring [gammaChiral_sq, gammaChiral_rawFockNumber_comm] <;> module
+  simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+    smul_smul, mul_assoc, gammaChiral_sq, gammaChiral_rawFockNumber_comm,
+    one_mul, mul_one]
+  module
 
 /-- Sheet-difference occupation is chirality times total occupation. -/
 theorem chiralNumber_difference :
     chiralNumberPlus - chiralNumberMinus = gammaChiral * rawFockNumber := by
   unfold chiralNumberPlus chiralNumberMinus PPlus PMinus
-  noncomm_ring [gammaChiral_sq, gammaChiral_rawFockNumber_comm] <;> module
+  simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+    smul_smul, mul_assoc, gammaChiral_sq, gammaChiral_rawFockNumber_comm,
+    one_mul, mul_one]
+  module
 
 /-- The two chiral occupations therefore give exact sum/difference coordinates
 for total and signed occupation. -/
@@ -135,7 +141,8 @@ theorem creation_flips_plus_to_minus (i : Fin 5) :
   have hmove : PMinus * creation i = creation i * PPlus := by
     unfold PMinus PPlus
     change gammaChiral * creation i = -(creation i * gammaChiral) at he
-    noncomm_ring [he]
+    rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_add, one_mul, mul_one, he]
+    module
   rw [hmove, mul_assoc, PPlus_sq]
 
 /-- Odd creation flips chirality from the negative to the positive sheet. -/
@@ -145,7 +152,8 @@ theorem creation_flips_minus_to_plus (i : Fin 5) :
   have hmove : PPlus * creation i = creation i * PMinus := by
     unfold PMinus PPlus
     change gammaChiral * creation i = -(creation i * gammaChiral) at he
-    noncomm_ring [he]
+    rw [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, one_mul, mul_one, he]
+    module
   rw [hmove, mul_assoc, PMinus_sq]
 
 /-- Odd annihilation flips chirality from the positive to the negative sheet. -/
@@ -155,7 +163,8 @@ theorem annihilation_flips_plus_to_minus (i : Fin 5) :
   have hmove : PMinus * annihilation i = annihilation i * PPlus := by
     unfold PMinus PPlus
     change gammaChiral * annihilation i = -(annihilation i * gammaChiral) at hf
-    noncomm_ring [hf]
+    rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_add, one_mul, mul_one, hf]
+    module
   rw [hmove, mul_assoc, PPlus_sq]
 
 /-- Odd annihilation flips chirality from the negative to the positive sheet. -/
@@ -165,7 +174,8 @@ theorem annihilation_flips_minus_to_plus (i : Fin 5) :
   have hmove : PPlus * annihilation i = annihilation i * PMinus := by
     unfold PMinus PPlus
     change gammaChiral * annihilation i = -(annihilation i * gammaChiral) at hf
-    noncomm_ring [hf]
+    rw [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, one_mul, mul_one, hf]
+    module
   rw [hmove, mul_assoc, PMinus_sq]
 
 /-! ## Chiral occupation as a real four-component operator potential -/

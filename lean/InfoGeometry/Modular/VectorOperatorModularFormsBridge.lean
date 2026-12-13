@@ -676,8 +676,8 @@ theorem ker_proj_eq (g : Mp2Z) (hg : proj g = 1) : g = 1 ∨ g = negOne := by
   let U : Set ℍ := {z : ℍ | 0 < (g.phi z).re}
   let V : Set ℍ := {z : ℍ | (g.phi z).re < 0}
   have hre : Continuous fun z : ℍ => (g.phi z).re := Complex.continuous_re.comp g.cont
-  have hU : IsOpen U := isOpen_Ioi.preimage hre
-  have hV : IsOpen V := isOpen_Iio.preimage hre
+  have hU : IsOpen U := isOpen_lt continuous_const hre
+  have hV : IsOpen V := isOpen_lt hre continuous_const
   have hdisj : Disjoint U V := Set.disjoint_left.mpr fun z hzU hzV => by
     change 0 < (g.phi z).re at hzU
     change (g.phi z).re < 0 at hzV

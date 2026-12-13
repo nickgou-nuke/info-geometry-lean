@@ -45,9 +45,21 @@ theorem hasDerivAt_score (z : J → ℝ) (delta : ℝ) :
   have hterm (j : J) :
       HasDerivAt (fun t => Real.tanh (z j - t / 2))
         (-(1 / Real.cosh (z j - delta / 2) ^ 2) / 2) delta := by
-    convert (hasDerivAt_tanh_sech (z j - delta / 2)).comp delta
-      ((hasDerivAt_const delta (z j)).sub ((hasDerivAt_id delta).div_const 2))
-      using 1 <;> first | (funext t; rfl) | ring
+    have hsub := (hasDerivAt_const delta (z j)).fun_sub ((hasDerivAt_id delta).div_const 2)
+    have hquot := hsub.sinh.fun_div hsub.cosh (Real.cosh_pos _).ne'
+    simp only [id_eq, ← Real.tanh_eq_sinh_div_cosh] at hquot
+    have hch := Real.cosh_sq_sub_sinh_sq (z j - delta / 2)
+    have hval :
+        (Real.cosh (z j - delta / 2) * (0 - 1 / 2) * Real.cosh (z j - delta / 2) -
+          Real.sinh (z j - delta / 2) * (Real.sinh (z j - delta / 2) * (0 - 1 / 2))) /
+          Real.cosh (z j - delta / 2) ^ 2 =
+          -(1 / Real.cosh (z j - delta / 2) ^ 2) / 2 := by
+      rw [show Real.cosh (z j - delta / 2) * (0 - 1 / 2) * Real.cosh (z j - delta / 2) -
+          Real.sinh (z j - delta / 2) * (Real.sinh (z j - delta / 2) * (0 - 1 / 2)) =
+          -(Real.cosh (z j - delta / 2) ^ 2 - Real.sinh (z j - delta / 2) ^ 2) / 2 by ring, hch]
+      ring
+    rw [hval] at hquot
+    simpa only using! hquot
   exact HasDerivAt.fun_sum (fun j _ => hterm j)
 
 omit [Nonempty J] in

@@ -49,7 +49,7 @@ def embedRingHom (Net : InductiveAlgebraNet (𝕜 := 𝕜) (A := A))
 def embedMap (Net : InductiveAlgebraNet (𝕜 := 𝕜) (A := A))
     (m n : Nat) (h : m ≤ n) : A m →+* A n :=
   Nat.leRecOn h
-    (C := fun n => A m →+* A n)
+    (motive := fun n => A m →+* A n)
     (fun {k} ih => (Net.embedRingHom k).comp ih)
     (RingHom.id (A m))
 
@@ -60,9 +60,9 @@ theorem embedMap_refl
     Net.embedMap m m le_rfl = RingHom.id (A m) := by
   simpa [embedMap] using
     (Nat.leRecOn_self
-      (C := fun n => A m →+* A n)
+      (motive := fun n => A m →+* A n)
       (next := fun {k} ih => (Net.embedRingHom k).comp ih)
-      (x := RingHom.id (A m)))
+      (base := RingHom.id (A m)))
 
 @[simp]
 theorem embedMap_succ
@@ -83,7 +83,7 @@ theorem embedMap_apply_trans
       Net.embedMap n k hnk (Net.embedMap m n hmn x) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       Net.embedMap m t (Nat.le_trans hmn ht) x =
         Net.embedMap n t ht (Net.embedMap m n hmn x))
     ?base ?succ k hnk
@@ -140,7 +140,7 @@ theorem stable_embedMap
     Tr.trace n (Net.embedMap m n h a) = Tr.trace m a := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => Tr.trace t (Net.embedMap m t ht a) = Tr.trace m a)
+    (motive := fun t ht => Tr.trace t (Net.embedMap m t ht a) = Tr.trace m a)
     ?base ?succ n h
   · change Tr.trace m (Net.embedMap m m le_rfl a) = Tr.trace m a
     rw [Net.embedMap_refl]

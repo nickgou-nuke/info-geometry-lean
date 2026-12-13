@@ -83,7 +83,7 @@ theorem paper_pom_prime_trace_shift_free_monoid {α : Type*} [DecidableEq α] (c
   · intro x y
     simp [pomPrimeTraceSupport, FreeMonoid.toList_mul, pomTraceLedger_append]
   · intro x y hxy
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.ext
     have hlist : FreeMonoid.toList (pomPrimeTraceHom code x) = FreeMonoid.toList (pomPrimeTraceHom code y) := by
       simpa [pomPrimeTraceHom] using congrArg FreeMonoid.toList hxy
     have hmap : (FreeMonoid.toList x).map code = (FreeMonoid.toList y).map code := by
@@ -98,7 +98,7 @@ theorem paper_pom_prime_trace_shift_free_monoid {α : Type*} [DecidableEq α] (c
           List.map code ((FreeMonoid.toList w.1).map (Function.invFun code)) = FreeMonoid.toList w.1 :=
         pomEncodeDecodeList code (FreeMonoid.toList w.1) w.2
       apply Subtype.ext
-      apply FreeMonoid.toList.injective
+      apply FreeMonoid.ext
       simpa [decode, pomPrimeTraceHom, FreeMonoid.toList_map] using hdecode
     · letI : IsEmpty α := not_nonempty_iff.mp hα
       have hnil : FreeMonoid.toList w.1 = [] := by
@@ -110,7 +110,7 @@ theorem paper_pom_prime_trace_shift_free_monoid {α : Type*} [DecidableEq α] (c
             have hn : n ∈ Set.range code := w.2 n (by simp [hw])
             rcases hn with ⟨a, _⟩
             exact IsEmpty.false a
-      have hw_one : w.1 = 1 := FreeMonoid.toList.injective hnil
+      have hw_one : w.1 = 1 := FreeMonoid.ext hnil
       refine ⟨(1 : FreeMonoid α), ?_⟩
       apply Subtype.ext
       simpa [pomPrimeTraceHom] using hw_one.symm

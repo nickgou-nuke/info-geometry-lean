@@ -42,20 +42,20 @@ theorem continuous_dualObjectiveReadout
     fun_prop
   have hαsum : Continuous (fun p : DualParameter n =>
       ∑ i : Fin n, p.2.1 i) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro i hi
     exact hα i
   have hβsum : Continuous (fun p : DualParameter n =>
       ∑ j : Fin n, p.2.2 j) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro j hj
     exact hβ j
   have hkernel : Continuous (fun p : DualParameter n =>
       ∑ i : Fin n, ∑ j : Fin n,
         Real.exp ((p.2.1 i + p.2.2 j - C.cost i j) / p.1.1)) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro i hi
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro j hj
     have harg : Continuous (fun p : DualParameter n =>
         (p.2.1 i + p.2.2 j - C.cost i j) / p.1.1) := by

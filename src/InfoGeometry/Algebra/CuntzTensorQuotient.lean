@@ -332,7 +332,7 @@ theorem star_toeplitzMk (n : ℕ) (x : CuntzTensor n) :
     star (toeplitzMk n x) = toeplitzMk n (star x) := by
   change star ((RingQuot.mkAlgHom ℂ (CuntzToeplitzRel n)) x) =
     (RingQuot.mkAlgHom ℂ (CuntzToeplitzRel n)) (star x)
-  simp [RingQuot.mkAlgHom_def, RingQuot.mkRingHom_def]
+  simp [RingQuot.mkAlgHom, RingQuot.mkRingHom]
   rfl
 
 theorem star_toeplitzS (n : ℕ) (i : Fin n) :
@@ -368,7 +368,7 @@ theorem star_cuntzMk (n : ℕ) (x : CuntzTensor n) :
     star (cuntzMk n x) = cuntzMk n (star x) := by
   change star ((RingQuot.mkAlgHom ℂ (CuntzRel n)) x) =
     (RingQuot.mkAlgHom ℂ (CuntzRel n)) (star x)
-  simp [RingQuot.mkAlgHom_def, RingQuot.mkRingHom_def]
+  simp [RingQuot.mkAlgHom, RingQuot.mkRingHom]
   rfl
 
 /-- Star swaps the quotient generator `Sᵢ` with its formal adjoint. -/

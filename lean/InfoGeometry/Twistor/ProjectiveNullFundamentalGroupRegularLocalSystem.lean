@@ -104,6 +104,14 @@ def basedPathRegularLocalSystem
   exact Finsupp.domLCongr_single
     (basedPathPostcompEquiv base gamma) delta r
 
+private def basedPathEndLinearEquiv
+    (R X : Type*) [Ring R] [TopologicalSpace X] (base : X) :
+    ((basedPathRegularLocalSystem R X base).obj
+        (FundamentalGroupoid.mk base)) ≃ₗ[R]
+      GroupRegularModule R (FundamentalGroup X base) :=
+  Finsupp.domLCongr (R := R) (M := R)
+    (CategoryTheory.End.homEquiv (X := FundamentalGroupoid.mk base)).symm
+
 /-- At the basepoint, categorical path-torsor monodromy is exactly the native
 left-regular representation. -/
 def basedPathRegularLinearMonodromy
@@ -111,11 +119,13 @@ def basedPathRegularLinearMonodromy
     FundamentalGroup X base →*
       LinearMap.GeneralLinearGroup R
         (GroupRegularModule R (FundamentalGroup X base)) :=
-  ((moduleCatEndToLinearEnd
-      ((basedPathRegularLocalSystem R X base).obj
-        (FundamentalGroupoid.mk base))).comp
-    ((basedPathRegularLocalSystem R X base).mapEnd
-      (FundamentalGroupoid.mk base))).toHomUnits
+  (LinearMap.GeneralLinearGroup.congrLinearEquiv
+      (basedPathEndLinearEquiv R X base)).toMonoidHom.comp
+    ((moduleCatEndToLinearEnd
+        ((basedPathRegularLocalSystem R X base).obj
+          (FundamentalGroupoid.mk base))).comp
+      ((basedPathRegularLocalSystem R X base).mapEnd
+        (FundamentalGroupoid.mk base))).toHomUnits
 
 /-- At the basepoint, categorical path-torsor monodromy acts by native left
 multiplication on every basis vector. -/
@@ -127,7 +137,24 @@ multiplication on every basis vector. -/
         GroupRegularModule R (FundamentalGroup X base))
         (Finsupp.single delta r) =
       Finsupp.single (gamma * delta) r := by
-  exact basedPathRegularLocalSystem_map_single R X base gamma delta r
+  let e := basedPathEndLinearEquiv R X base
+  change e (((basedPathRegularLocalSystem R X base).map gamma.asHom).hom
+    (e.symm (Finsupp.single delta r))) = Finsupp.single (gamma * delta) r
+  have hsymm : e.symm (Finsupp.single delta r) =
+      Finsupp.single delta.asHom r := by
+    exact Finsupp.domLCongr_single
+      (CategoryTheory.End.homEquiv (X := FundamentalGroupoid.mk base)) delta r
+  have hmap :
+      ((basedPathRegularLocalSystem R X base).map gamma.asHom).hom
+          (Finsupp.single delta.asHom r) =
+        Finsupp.single (delta.asHom.trans gamma.asHom) r := by
+    exact basedPathRegularLocalSystem_map_single R X base gamma.asHom delta.asHom r
+  have happ : e (Finsupp.single (delta.asHom.trans gamma.asHom) r) =
+      Finsupp.single (gamma * delta) r := by
+    exact Finsupp.domLCongr_single
+      (CategoryTheory.End.homEquiv (X := FundamentalGroupoid.mk base)).symm
+      (delta.asHom.trans gamma.asHom) r
+  rw [hsymm, hmap, happ]
 
 /-- The complete categorical path-torsor monodromy agrees with the previously
 exposed faithful regular representation, not only on named basis vectors. -/
@@ -141,7 +168,7 @@ theorem basedPathRegularLinearMonodromy_eq_regular
   apply LinearMap.ext
   intro x
   refine Finsupp.induction x ?_ ?_
-  · rfl
+  · rw [map_zero, map_zero]
   · intro delta r f hdelta hr ih
     rw [map_add, map_add, basedPathRegularLocalSystem_monodromy_single,
       fundamentalGroupRegularMonodromy_single, ih]

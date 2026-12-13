@@ -21,7 +21,14 @@ abbrev Base := KleinBrillouinQuotient
 abbrev Op := KleinOperatorAlgebraAssociatedQuotient.Operator
 
 theorem operatorGlide_continuous : Continuous operatorGlide := by
-  exact (continuous_const.mul continuous_id).mul continuous_const
+  unfold operatorGlide
+  refine continuous_matrix fun i j => ?_
+  simp only [Matrix.mul_apply]
+  refine continuous_finsetSum Finset.univ fun k _ => ?_
+  refine Continuous.mul ?_ continuous_const
+  refine continuous_finsetSum Finset.univ fun l _ => ?_
+  exact Continuous.mul continuous_const
+    ((continuous_apply k).comp ((continuous_apply l).comp continuous_id))
 
 def operatorDeckMap (g : Deck2) (A : Op) : Op :=
   if g = 0 then A else operatorGlide A

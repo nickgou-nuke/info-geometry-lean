@@ -65,7 +65,7 @@ theorem gibbsDensity_unitary_conjugate (U : unitary Mat)
   let φ := Unitary.conjStarAlgAut ℝ Mat U
   have hφ : Continuous φ := by
     change Continuous (fun X : Mat => (U : Mat) * X * star (U : Mat))
-    fun_prop
+    exact (continuous_const.mul continuous_id).mul continuous_const
   have hK := Matrix.isHermitian_mul_mul_conjTranspose (U : Mat) hH
   change hK.cfc (expWeight β) =
     (U : Mat) * hH.cfc (expWeight β) * star (U : Mat)

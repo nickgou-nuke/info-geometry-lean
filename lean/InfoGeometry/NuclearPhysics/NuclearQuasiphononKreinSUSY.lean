@@ -211,7 +211,7 @@ theorem T_pair_krein_self_adjoint :
   rw [T_pair_explicit]
   unfold eta_krein E
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.transpose_apply, nsmul_eq_mul, zsmul_eq_mul, Fin.sum_univ_three] <;> noncomm_ring
+    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.transpose_apply, Function.swap, nsmul_eq_mul, zsmul_eq_mul, Fin.sum_univ_three] <;> noncomm_ring
 
 /-- **Theorem**: Krein self-adjointness of the Cartan grading element:
     $H^\top \eta = \eta H$. -/
@@ -219,7 +219,7 @@ theorem H_gen_krein_self_adjoint :
     (H_gen R)ᵀ * (eta_krein R) = (eta_krein R) * (H_gen R) := by
   unfold H_gen eta_krein E
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.transpose_apply, Fin.sum_univ_three] <;> noncomm_ring
+    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.transpose_apply, Function.swap, Fin.sum_univ_three] <;> noncomm_ring
 
 /-- **Theorem**: Krein self-adjointness of the Andreev generator:
     $\tau_1^\top \eta = \eta \tau_1$. -/
@@ -227,7 +227,7 @@ theorem tau1_krein_self_adjoint :
     (tau_1 R)ᵀ * (eta_krein R) = (eta_krein R) * (tau_1 R) := by
   unfold tau_1 eta_krein E
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.transpose_apply, Fin.sum_univ_three]
+    simp [Matrix.mul_apply, Matrix.add_apply, Matrix.transpose_apply, Function.swap, Fin.sum_univ_three]
 
 /-! ### Section 6: Soloviev Pairing Hamiltonian & BdG Dispersion -/
 

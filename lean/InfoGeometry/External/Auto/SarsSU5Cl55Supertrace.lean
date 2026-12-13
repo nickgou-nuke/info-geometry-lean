@@ -29,7 +29,7 @@ def superBracketTarget : Z2Parity → Z2Parity → Z2Parity
   | Z2Parity.odd, Z2Parity.odd => Z2Parity.even
 
 @[simp] theorem Gamma32_sq : Gamma32 * Gamma32 = (1 : M32SplitR) := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;> simp [Gamma32, Matrix.mul_apply, Fin.sum_univ_two]
 
 @[simp] theorem blockTrace32_one : blockTrace32 (1 : M32SplitR) = 32 := by

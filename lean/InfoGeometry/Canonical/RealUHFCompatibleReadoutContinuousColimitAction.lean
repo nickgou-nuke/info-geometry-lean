@@ -76,8 +76,9 @@ theorem normalizedTraceReadoutAction_stage
       normalizedTraceTopologicalColimitMap
         (topologicalInjection n
           (scalarDilationStageFlow.flow n t X)) := by
-  simpa [normalizedTraceReadoutAction, scalarValueMap] using
-    (normalizedTrace_scalarValueMap_matches_stageFlow t n X)
+  have h := normalizedTrace_scalarValueMap_matches_stageFlow t n X
+  dsimp [scalarValueMap] at h
+  exact h
 
 theorem finiteStageNormalizedTraceAction_matches_global
     (t : ℝ) (n : ℕ) (X : MatStage n) :

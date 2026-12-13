@@ -43,7 +43,8 @@ local instance finiteCFSOperatorSecondCountableFullKKT :
     SecondCountableTopology (FiniteCFSOperator n d) := by
   change SecondCountableTopology
     {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
-  exact TopologicalSpace.Subtype.secondCountableTopology (admissibleOperator n)
+  exact TopologicalSpace.Subtype.secondCountableTopology
+    {A : Matrix (Fin d) (Fin d) ℂ | admissibleOperator n A}
 
 local instance finiteMatrixLocallyCompactFullKKT :
     LocallyCompactSpace (Matrix (Fin d) (Fin d) ℂ) := by

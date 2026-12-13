@@ -3,11 +3,8 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.NumberTheory.ArithmeticFunction.LFunction
-import Mathlib.NumberTheory.MulChar.Basic
+import Mathlib.NumberTheory.NumberField.HeckeLFunction
 import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Norm
-import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import InfoGeometry.Arithmetic.ArithmeticFunctionLSeriesEulerProduct
 import InfoGeometry.Arithmetic.NumberFieldCompletionFinitePlace
@@ -39,101 +36,10 @@ noncomputable section
 
 namespace NumberField
 
-variable (R K : Type*) [CommRing R] [IsDedekindDomain R] [Field K]
-  [Algebra R K] [IsFractionRing R K]
-
-/-- A Hecke character on the idele class group of a fraction field. This has the
-usual number-field interpretation under `[IsIntegralClosure ℤ R K]` and
-`[NumberField K]`; the general carrier is retained so local restriction remains
-available over any Dedekind fraction field. -/
-abbrev HeckeCharacter := (IdeleClassGroup R K) →ₜ* ℂ
-
-variable {R K} (χ : HeckeCharacter R K)
+variable {R K : Type*} [CommRing R] [IsDedekindDomain R] [Field K]
+  [Algebra R K] [IsFractionRing R K] (χ : HeckeCharacter R K)
 
 namespace HeckeCharacter
-
-/-- Restriction of a Hecke character to the multiplicative group of a finite completion. -/
-@[simps!]
-def restrict (v : HeightOneSpectrum R) : MulChar (v.adicCompletion K) ℂ :=
-  .ofUnitHom <| χ.toMonoidHom.toHomUnits.comp <| IdeleClassGroup.ofAdicCompletion R K v
-
-/-- Unramifiedness means triviality on the local unit group. -/
-def IsUnramifiedAt (v : HeightOneSpectrum R) : Prop :=
-  (χ.restrict v).toUnitHom.comp
-    (Units.map (v.adicCompletionIntegers K).subtype.toMonoidHom) = 1
-
-variable {χ}
-
-theorem isUnramifiedAt_iff {v : HeightOneSpectrum R} :
-    χ.IsUnramifiedAt v ↔ ∀ x : (v.adicCompletionIntegers K)ˣ, χ.restrict v x = 1 := by
-  simp [IsUnramifiedAt, MonoidHom.ext_iff, Units.ext_iff]
-
-namespace IsUnramifiedAt
-
-variable {v : HeightOneSpectrum R}
-
-theorem restrict_apply_unit_eq_one (h : χ.IsUnramifiedAt v)
-    (x : (v.adicCompletionIntegers K)ˣ) : χ.restrict v x = 1 :=
-  isUnramifiedAt_iff.mp h x
-
-theorem restrict_apply_eq_one (h : χ.IsUnramifiedAt v) (x : v.adicCompletion K)
-    (hx : Valued.v x = 1) : χ.restrict v x = 1 := by
-  have hx : x ∈ v.adicCompletionIntegers K := (v.mem_adicCompletionIntegers R K).mp hx.le
-  replace hx : IsUnit (⟨x, hx⟩ : v.adicCompletionIntegers K) := by
-    rwa [HeightOneSpectrum.adicCompletionIntegers.isUnit_iff_valued_eq_one, Subtype.coe_mk]
-  exact h.restrict_apply_unit_eq_one hx.unit
-
-theorem restrict_apply_eq (h : χ.IsUnramifiedAt v) {x y : v.adicCompletion K}
-    (hxy : Valued.v x = Valued.v y) : χ.restrict v x = χ.restrict v y := by
-  rcases eq_or_ne x 0 with rfl | hx
-  · rw [eq_comm, Valued.v.map_zero, map_eq_zero] at hxy
-    rw [hxy]
-  rcases eq_or_ne y 0 with rfl | hy
-  · rw [Valued.v.map_zero, map_eq_zero] at hxy
-    rw [hxy]
-  apply eq_of_div_eq_one
-  simpa [hx, hy, IsUnit.unit_div] using h.restrict_apply_eq_one (x / y) (by simpa [hxy])
-
-theorem restrict_apply_eq_of_isUniformizer (h : χ.IsUnramifiedAt v) {x y : v.adicCompletion K}
-    (hx : Valued.v.IsUniformizer x) (hy : Valued.v.IsUniformizer y) :
-    χ.restrict v x = χ.restrict v y :=
-  h.restrict_apply_eq (hx.trans hy.symm)
-
-end IsUnramifiedAt
-
-variable (χ)
-
-/-- The value of the local character on a chosen uniformizer. -/
-def localValue (v : HeightOneSpectrum R) : ℂ :=
-  letI val : Valuation (v.adicCompletion K) (WithZero (Multiplicative ℤ)) := Valued.v
-  χ.restrict v val.exists_isUniformizer_of_isCyclic_of_nontrivial.choose
-
-theorem IsUnramifiedAt.localValue_eq {v : HeightOneSpectrum R}
-    (h : χ.IsUnramifiedAt v) (π : v.adicCompletion K) (hπ : Valued.v.IsUniformizer π) :
-    χ.localValue v = χ.restrict v π :=
-  h.restrict_apply_eq_of_isUniformizer
-    Valued.v.exists_isUniformizer_of_isCyclic_of_nontrivial.choose_spec hπ
-
-open Classical Polynomial in
-/-- The local polynomial is `1 - χᵥ(πᵥ) X` when unramified, and `1` otherwise. -/
-def localPolynomial (v : HeightOneSpectrum R) : ℂ[X] :=
-  if χ.IsUnramifiedAt v then 1 - C (χ.localValue v) * X else 1
-
-/-- The inverse local polynomial as a formal power series. -/
-def localPowerSeries (v : HeightOneSpectrum R) : PowerSeries ℂ :=
-  .invOfUnit (χ.localPolynomial v) 1
-
-/-- The local Euler factor viewed as an arithmetic function. -/
-def localEulerFactor (v : HeightOneSpectrum R) : ArithmeticFunction ℂ :=
-  .ofPowerSeries (Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers K)))
-    (χ.localPowerSeries v)
-
-/-- The arithmetic-function Euler product of the finite local Hecke factors. -/
-def LFunction : ArithmeticFunction ℂ :=
-  .eulerProduct fun v : HeightOneSpectrum R ↦ χ.localEulerFactor v
-
-/-- The Dirichlet series attached to the Hecke arithmetic function. -/
-protected def LSeries (s : ℂ) := LSeries χ.LFunction s
 
 open Classical in
 /-- The analytic Euler factor of a Hecke character at a finite place. -/

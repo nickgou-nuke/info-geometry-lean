@@ -54,6 +54,7 @@ def evalKMS_linear : CantorOp →ₗ[ℂ] ℂ where
 
 theorem evalKMS_one : evalKMS_linear 1 = 1 := by
   dsimp [evalKMS_linear, evalKMS, vacuumState, wL, wR]
+  simp only [one_apply_eq_self, vacuumState]
   ring
 
 /-- The symmetric KMS boundary state. -/
@@ -65,6 +66,7 @@ def KMSState : BoundaryState where
 theorem KMSState_S_L :
     KMSState.val (S_L_linear * star_S_L_linear) = (2 : ℂ)⁻¹ := by
   dsimp [KMSState, evalKMS_linear, evalKMS]
+  rw [mul_apply_eq_comp]
   have h_L_wL : S_L_linear (star_S_L_linear vacuumState) wL = 1 := by
     dsimp [S_L_linear, star_S_L_linear, S_L_op, star_S_L_op, wL, vacuumState]
   have h_L_wR : S_L_linear (star_S_L_linear vacuumState) wR = 0 := by
@@ -76,6 +78,7 @@ theorem KMSState_S_L :
 theorem KMSState_S_R :
     KMSState.val (S_R_linear * star_S_R_linear) = (2 : ℂ)⁻¹ := by
   dsimp [KMSState, evalKMS_linear, evalKMS]
+  rw [mul_apply_eq_comp]
   have h_R_wL : S_R_linear (star_S_R_linear vacuumState) wL = 0 := by
     dsimp [S_R_linear, star_S_R_linear, S_R_op, star_S_R_op, wL, vacuumState]
   have h_R_wR : S_R_linear (star_S_R_linear vacuumState) wR = 1 := by

@@ -3232,7 +3232,9 @@ def s3FixedSolderedBracket (x y : s3FixedSpin44Submodule) : s3FixedSpin44Submodu
 theorem s3FixedSolderedBracket_self (x : s3FixedSpin44Submodule) :
     s3FixedSolderedBracket x x = 0 := by
   apply s3FixedToG2CarrierEquiv.injective
-  simp [s3FixedToG2CarrierEquiv_solderedBracket]
+  rw [s3FixedToG2CarrierEquiv_solderedBracket, map_zero]
+  apply Subtype.ext
+  exact sub_self _
 
 /-- The transported bracket satisfies Jacobi by the associative commutator identity. -/
 theorem s3FixedSolderedBracket_jacobi (x y z : s3FixedSpin44Submodule) :
@@ -4159,9 +4161,11 @@ theorem rhoVec8_bivectorSpan_lie_hom {A B : Matrix Krein16Idx Krein16Idx ℝ}
     rw [hcomm1, hcomm2, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun a' _ => ?_
     simp_rw [← Finset.sum_smul, ← sub_smul]
-    congr 1
-    simp only [Matrix.sub_apply, Matrix.mul_apply]
-    congr 1 <;> refine Finset.sum_congr rfl fun b _ => mul_comm _ _
+    refine congrArg (· • cl44Gen a') ?_
+    rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]
+    refine congrArg₂ (· - ·)
+      (Finset.sum_congr rfl fun b _ => mul_comm _ _)
+      (Finset.sum_congr rfl fun b _ => mul_comm _ _)
   have hact_mem : (A * B - B * A) * cl44Gen c - cl44Gen c * (A * B - B * A) ∈
       cl44Vec1Submodule := by
     rw [hjac, hexp1, hexp2]

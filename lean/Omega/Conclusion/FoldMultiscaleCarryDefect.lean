@@ -26,11 +26,11 @@ def multiscaleLocalRefinementCoeff (e : (w : W) → A w → ℕ) (w : W) : ℕ :
   Nat.multinomial (Finset.univ : Finset (A w)) (e w)
 
 /-- The total `p`-adic multiscale defect. -/
-def multiscaleCarryDefect (p : ℕ) (d : W → ℕ) (e : (w : W) → A w → ℕ) : ℤ :=
+noncomputable def multiscaleCarryDefect (p : ℕ) (d : W → ℕ) (e : (w : W) → A w → ℕ) : ℤ :=
   padicValRat p (multiscaleCoarseGaugeVolume d / multiscaleFineGaugeVolume e)
 
 /-- The local `p`-adic carry contribution at the coarse fiber `w`. -/
-def multiscaleLocalCarry (p : ℕ) (e : (w : W) → A w → ℕ) (w : W) : ℤ :=
+noncomputable def multiscaleLocalCarry (p : ℕ) (e : (w : W) → A w → ℕ) (w : W) : ℤ :=
   padicValRat p (multiscaleLocalRefinementCoeff e w : ℚ)
 
 /-- Paper-facing multiscale carry-defect identity: when each coarse fiber splits into a finite

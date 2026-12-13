@@ -182,7 +182,7 @@ theorem tilt_pairPrefix_anticomm_of_lt {n i j : ℕ}
                 (a := pairPrefix (n := n) i)
                 (b := pairTerm (n := n) i * tilt (n := n) ⟨i, hi⟩)
   refine Nat.le_induction (m := i + 1)
-    (P := fun m _ => m ≤ n →
+    (motive := fun m _ => m ≤ n →
       tilt (n := n) ⟨i, hi⟩ * pairPrefix (n := n) m =
         -(pairPrefix (n := n) m * tilt (n := n) ⟨i, hi⟩)) ?_ ?_ j
     (Nat.succ_le_iff.mpr hij) hj
@@ -251,7 +251,7 @@ theorem switch_pairPrefix_anticomm_of_lt {n i j : ℕ}
                 (a := pairPrefix (n := n) i)
                 (b := pairTerm (n := n) i * switch (n := n) ⟨i, hi⟩)
   refine Nat.le_induction (m := i + 1)
-    (P := fun m _ => m ≤ n →
+    (motive := fun m _ => m ≤ n →
       switch (n := n) ⟨i, hi⟩ * pairPrefix (n := n) m =
         -(pairPrefix (n := n) m * switch (n := n) ⟨i, hi⟩)) ?_ ?_ j
     (Nat.succ_le_iff.mpr hij) hj
@@ -287,7 +287,7 @@ theorem switch_pairPrefix_anticomm_of_lt {n i j : ℕ}
 theorem pairPrefix_commute_of_le {n m j : ℕ} (hmj : m ≤ j) :
     Commute (pairPrefix (n := n) m) (pairPrefix (n := n) j) := by
   refine Nat.le_induction (m := m)
-    (P := fun j _ => Commute (pairPrefix (n := n) m) (pairPrefix (n := n) j)) ?_ ?_ j hmj
+    (motive := fun j _ => Commute (pairPrefix (n := n) m) (pairPrefix (n := n) j)) ?_ ?_ j hmj
   · simp
   · intro j hj hcomm
     have hterm : Commute (pairPrefix (n := n) m) (pairTerm (n := n) j) :=

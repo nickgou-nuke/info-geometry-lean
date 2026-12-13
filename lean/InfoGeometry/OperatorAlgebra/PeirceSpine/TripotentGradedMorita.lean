@@ -67,7 +67,7 @@ theorem operatorModule_grading_action {T : Module.End ℝ V} (hT : T * T * T = T
 theorem operatorModule_even_iff {T : Module.End ℝ V} (hT : T * T * T = T)
     {X Y : Action (ModuleCat (Module.End ℝ V)) C2} (f : X.V ⟶ Y.V) :
     (∀ x, f (grading (moduleReflection T) X x) = grading (moduleReflection T) Y (f x)) ↔
-      ∀ k, X.ρ k ≫ f = f ≫ Y.ρ k :=
+      ∀ k, (X.ρ k).asHom ≫ f = f ≫ (Y.ρ k).asHom :=
   morphism_even_iff _ (reflection_mul_self hT) f
 
 theorem tripotent_unit_even (b : Module.Basis ι ℝ V) (i : ι) (T : Module.End ℝ V)

@@ -39,7 +39,7 @@ theorem paper_conclusion_finite_laurent_certificate_sharp_sampling (m : ℕ) :
         P.natDegree = n := by
           change
             (Finset.prod (Finset.univ : Finset (Fin n)) (fun i => X - C (ζ i))).natDegree = n
-          rw [Polynomial.natDegree_finset_prod_X_sub_C_eq_card]
+          rw [Polynomial.natDegree_finsetProd_X_sub_C_eq_card]
           simp
         _ ≤ 2 * m := hn
     · intro i

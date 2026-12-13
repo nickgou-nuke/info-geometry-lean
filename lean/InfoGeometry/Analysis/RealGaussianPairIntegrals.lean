@@ -215,7 +215,9 @@ theorem integrable_product_pair {a b : ι → ℝ}
     (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) (r t : ι → ℝ) :
     Integrable (fun x : ι → ℝ => productEnvelope a r x * productEnvelope b t x) := by
   simp_rw [productEnvelope_mul]
-  exact Integrable.fintype_prod (fun i => integrable_pair (ha i) (hb i) (r i) (t i))
+  exact Integrable.fintype_prod
+    (f := fun i (x : ℝ) => envelope (a i) (r i) x * envelope (b i) (t i) x)
+    (fun i => integrable_pair (ha i) (hb i) (r i) (t i))
 
 theorem integral_product_pair {a b : ι → ℝ}
     (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) (r t : ι → ℝ) :

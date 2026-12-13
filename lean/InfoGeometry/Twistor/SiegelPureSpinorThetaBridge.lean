@@ -181,7 +181,7 @@ theorem exists_noncomm_neutralSpinorEnd :
     rw [← hsq, hprod, mul_zero]
   have hg1sq := congrArg (fun T : SpinorEnd => (T * T) (1 : Spinor)) hg1
   simp only [gammaPlus_sq, one_smul, Module.End.mul_apply, LinearMap.zero_apply,
-    Module.End.one_apply] at hg1sq
+    one_apply_eq_self] at hg1sq
   have hdeg := congrArg (ExteriorAlgebra.lift ℝ
     ⟨(0 : V5 →ₗ[ℝ] ℝ), fun _ => by simp⟩) hg1sq.symm
   simp at hdeg

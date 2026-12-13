@@ -118,27 +118,27 @@ theorem partitionPolyN2_explicit : partitionPolyN2 = Polynomial.X ^ 2 - Polynomi
 
 /-- The concrete partition polynomial coefficients -/
 def partitionPolyN2_coeffs : (ℕ → ℂ) :=
-  fun n => Polynomial.coeff partitionPolyN2 n
+  fun n => partitionPolyN2.coeff n
 
 /-- The first few coefficients of the partition polynomial -/
 theorem partitionPolyN2_coeff_0 :
-    Polynomial.coeff partitionPolyN2 0 = 1 := by
+    partitionPolyN2.coeff 0 = 1 := by
   simp [partitionPolyN2, Polynomial.coeff_one, Polynomial.coeff_X]
 
 theorem partitionPolyN2_coeff_1 :
-    Polynomial.coeff partitionPolyN2 1 = (-1 : ℂ) := by
+    partitionPolyN2.coeff 1 = (-1 : ℂ) := by
   simp [partitionPolyN2, Polynomial.coeff_one, Polynomial.coeff_X]
 
 theorem partitionPolyN2_coeff_2 :
-    Polynomial.coeff partitionPolyN2 2 = (1 : ℂ) := by
+    partitionPolyN2.coeff 2 = (1 : ℂ) := by
   simp [partitionPolyN2, Polynomial.coeff_one, Polynomial.coeff_X]
 
 theorem partitionPolyN2_coeff_3 :
-    Polynomial.coeff partitionPolyN2 3 = 0 := by
+    partitionPolyN2.coeff 3 = 0 := by
   simp [partitionPolyN2, Polynomial.coeff_one, Polynomial.coeff_X]
 
 theorem partitionPolyN2_coeff_4 :
-    Polynomial.coeff partitionPolyN2 4 = 0 := by
+    partitionPolyN2.coeff 4 = 0 := by
   simp [partitionPolyN2, Polynomial.coeff_one, Polynomial.coeff_X]
 
 /-- Exact coordinate readout for the two-site roots -/

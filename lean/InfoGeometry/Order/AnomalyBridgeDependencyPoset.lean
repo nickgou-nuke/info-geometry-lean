@@ -146,7 +146,7 @@ theorem le_iff_reflTransGen (a b : Node) :
   · intro hab
     generalize hn : height b = n
     induction n using Nat.strong_induction_on generalizing a b with
-    | h n ih =>
+    | ind n ih =>
       by_cases heq : a = b
       · subst a
         exact Relation.ReflTransGen.refl

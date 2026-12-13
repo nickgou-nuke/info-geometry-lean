@@ -190,7 +190,7 @@ theorem scalar_harmonic_geometric_arithmetic
     · simpa [z] using ha
     · simpa [z] using hb
   have hhm := Real.harm_mean_le_geom_mean_weighted
-    (s := Finset.univ) w z Finset.univ_nonempty hw hw' hz
+    (s := Finset.univ) w z hw hw' hz
   have ham := Real.geom_mean_le_arith_mean_weighted
     (s := Finset.univ) w z (fun i hi => (hw i hi).le) hw'
       (fun i hi => (hz i hi).le)

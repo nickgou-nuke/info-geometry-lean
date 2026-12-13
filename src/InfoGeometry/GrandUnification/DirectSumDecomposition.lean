@@ -52,12 +52,12 @@ theorem ego_sup_anima_eq_top (Γ : Module.End R M) (h_krein : IsKreinSymmetry Γ
   -- 2. Prove that the Left projection is strictly in the Ego space
   have h_in_ego : x_ego ∈ Ego Γ := by
     dsimp [Ego]
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     dsimp [x_ego]
     rw [map_smul, map_add]
     unfold IsKreinSymmetry at h_krein
     have h_gamma_sq : Γ (Γ x) = x := by
-      have h1 : (Γ * Γ) x = x := by rw [h_krein, Module.End.one_apply]
+      have h1 : (Γ * Γ) x = x := by rw [h_krein, one_apply_eq_self]
       exact h1
     rw [h_gamma_sq]
     have h_comm : Γ x + x = x + Γ x := add_comm _ _
@@ -66,12 +66,12 @@ theorem ego_sup_anima_eq_top (Γ : Module.End R M) (h_krein : IsKreinSymmetry Γ
   -- 3. Prove that the Right projection is strictly in the Anima space
   have h_in_anima : x_anima ∈ Anima Γ := by
     dsimp [Anima]
-    simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     dsimp [x_anima]
     rw [map_smul, map_sub]
     unfold IsKreinSymmetry at h_krein
     have h_gamma_sq : Γ (Γ x) = x := by
-      have h1 : (Γ * Γ) x = x := by rw [h_krein, Module.End.one_apply]
+      have h1 : (Γ * Γ) x = x := by rw [h_krein, one_apply_eq_self]
       exact h1
     rw [h_gamma_sq]
     rw [← smul_add]

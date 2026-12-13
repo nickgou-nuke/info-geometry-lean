@@ -391,7 +391,7 @@ theorem twist_mul_eq_self_iff_range_le_ego
   constructor
   · intro hTK y hy
     rcases hy with ⟨x, rfl⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     have hEval := congr_arg (fun f : Module.End R M => f x) hTK
     simp only [Module.End.mul_apply] at hEval
     rw [hEval, sub_self]
@@ -399,7 +399,7 @@ theorem twist_mul_eq_self_iff_range_le_ego
     ext x
     have hx : K x ∈ LinearMap.range K := ⟨x, rfl⟩
     have hKer := hRange hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hKer
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hKer
     exact hKer
 
 /-- **Commuting Modular Flow Preserves the Horizon Defect (`modular_hamiltonian_preserves_horizon_defect_of_commutes`):**
@@ -412,7 +412,7 @@ theorem modular_hamiltonian_preserves_horizon_defect_of_commutes
     (v : M) (hv : v ∈ horizonDefectEgo 𝒯) :
     K v ∈ horizonDefectEgo 𝒯 := by
   unfold horizonDefectEgo at hv ⊢
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
   have hEval := congr_arg (fun f : Module.End R M => f v) hComm.symm
   simp only [Module.End.mul_apply] at hEval
   rw [hEval, hv]

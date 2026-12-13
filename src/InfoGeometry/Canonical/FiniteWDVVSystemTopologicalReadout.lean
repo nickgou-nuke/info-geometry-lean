@@ -35,11 +35,11 @@ theorem continuous_finiteWDVVResidual {dim : ℕ}
       finiteWDVVResidual W i j k l) := by
   unfold finiteWDVVResidual
   apply Continuous.sub
-  · apply continuous_finset_sum
+  · apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteWDVVEntryReadout i j a).mul
       (continuous_finiteWDVVEntryReadout a k l)
-  · apply continuous_finset_sum
+  · apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteWDVVEntryReadout j k a).mul
       (continuous_finiteWDVVEntryReadout i a l)

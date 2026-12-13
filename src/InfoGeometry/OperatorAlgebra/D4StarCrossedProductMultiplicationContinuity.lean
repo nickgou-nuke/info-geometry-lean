@@ -26,7 +26,7 @@ theorem continuous_crossedProductMul :
   intro v
   unfold crossedProductMul
   simp only [Finset.sum_apply]
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro g hg
   change Continuous (fun p : D4StarCrossedProduct × D4StarCrossedProduct =>
     p.1.coeff g v *

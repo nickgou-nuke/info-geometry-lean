@@ -32,13 +32,13 @@ def rootBasis : Module.Basis (B W) ℝ (RootModule (W := W)) :=
 /-- The symmetric bilinear form whose simple-root Gram matrix is the Coxeter
 cosine matrix. -/
 def rootBilinear : LinearMap.BilinForm ℝ (RootModule (W := W)) :=
-  Matrix.toBilin rootBasis (fun i j => -Real.cos (Real.pi / M i j))
+  Coxeter.Matrix.toBilin rootBasis (fun i j => -Real.cos (Real.pi / M i j))
 
 theorem rootBilinear_isSymm : (rootBilinear (W := W)).IsSymm := by
   rw [LinearMap.BilinForm.isSymm_iff_basis rootBasis]
   intro i j
   unfold rootBilinear
-  repeat rw [@Matrix.toBilin_single (B := fun i j ↦ -Real.cos (Real.pi / M.M i j))]
+  repeat rw [@Coxeter.Matrix.toBilin_single (B := fun i j ↦ -Real.cos (Real.pi / M.M i j))]
   rw [M.symmetric i j]
 
 @[simp]
@@ -46,7 +46,7 @@ theorem rootBilinear_basis (i j : B W) :
     rootBilinear (W := W) (rootBasis i) (rootBasis j) =
       -Real.cos (Real.pi / M i j) := by
   unfold rootBilinear
-  rw [@Matrix.toBilin_single (B := fun i j ↦ -Real.cos (Real.pi / M.M i j))]
+  rw [@Coxeter.Matrix.toBilin_single (B := fun i j ↦ -Real.cos (Real.pi / M.M i j))]
 
 @[simp]
 theorem rootBilinear_basis_self (i : B W) :

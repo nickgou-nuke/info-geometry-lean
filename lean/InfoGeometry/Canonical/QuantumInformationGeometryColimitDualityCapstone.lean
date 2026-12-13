@@ -66,10 +66,7 @@ def cayleyCritical (sigma t : ℝ) : ℂ :=
     $|\mathcal{C}_{1/2}(s)|^2 = 1 \iff \sigma = 1/2$ (provided $s + 1/2 \neq 0$). -/
 theorem cayley_norm_sq_eq_one_iff (sigma t : ℝ) (h_denom : (sigma + 1 / 2) ^ 2 + t ^ 2 ≠ 0) :
     Complex.normSq (⟨sigma - 3 / 2, t⟩ / ⟨sigma + 1 / 2, t⟩) = 1 ↔ sigma = 1 / 2 := by
-  have h_div : Complex.normSq (⟨sigma - 3 / 2, t⟩ / ⟨sigma + 1 / 2, t⟩) =
-      Complex.normSq ⟨sigma - 3 / 2, t⟩ / Complex.normSq ⟨sigma + 1 / 2, t⟩ := by
-    exact map_div₀ normSq ⟨sigma - 3 / 2, t⟩ ⟨sigma + 1 / 2, t⟩
-  rw [h_div]
+  rw [Complex.normSq_div]
   dsimp [Complex.normSq]
   have h_num : (sigma - 3 / 2) * (sigma - 3 / 2) + t * t = (sigma - 3 / 2) ^ 2 + t ^ 2 := by ring
   have h_den : (sigma + 1 / 2) * (sigma + 1 / 2) + t * t = (sigma + 1 / 2) ^ 2 + t ^ 2 := by ring

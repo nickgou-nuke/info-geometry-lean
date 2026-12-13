@@ -581,16 +581,11 @@ abbrev Base := Vec
 abbrev SpinorBundle := Bundle.Trivial Base Vec
 abbrev BaseModel := modelWithCornersSelf ℝ Base
 
-/-- Transfer the chart model's real norm to each tangent fiber of this
-coordinate manifold.  This is the model-space norm used by the continuous
-one-form in the Kosmann connection. -/
-local instance tangentNormedAddCommGroup (p : Base) :
-    NormedAddCommGroup (TangentSpace BaseModel p) :=
-  Pi.normedAddCommGroup
-
-local instance tangentNormedSpace (p : Base) :
-    NormedSpace ℝ (TangentSpace BaseModel p) :=
-  Pi.normedSpace
+/-- Shortcut instance for the canonical `IsNormableSpace ℝ` on each tangent fiber
+so `ContinuousLinearMap.compL` resolves without backtracking through `NontriviallyNormedField`. -/
+local instance tangentIsNormableSpace (p : Base) :
+    IsNormableSpace ℝ (TangentSpace BaseModel p) :=
+  instIsNormableSpaceTangentSpace BaseModel p
 
 /-- The flat covariant derivative on the trivial real spinor bundle over the
 two-coordinate chart. -/

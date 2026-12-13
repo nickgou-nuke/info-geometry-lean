@@ -97,7 +97,7 @@ theorem dualFundamentalSymmetry_intertwines
   apply LinearMap.ext
   intro p
   apply (lightconeDoubled e).injective
-  simp only [Module.End.mul_apply, Module.End.one_apply,
+  simp only [Module.End.mul_apply, one_apply_eq_self,
     dualFundamentalSymmetry_intertwines]
   exact congrArg (fun A : DoubledSpace E →L[ℝ] DoubledSpace E =>
     A (lightconeDoubled e p)) (spectral_epsilon_involution E)

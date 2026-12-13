@@ -1171,6 +1171,9 @@ def infoKindAndPayload
       let fields := #[("elaborator", ci.elaborator.toString), ("syntax", syntaxText ci.stx)]
       ("choice", some (payloadText fields), fields,
         #[("choice_failures", "ChoiceInfo failed alternatives are represented by child InfoTrees, not serialized as a separate payload in stage 1")], #[])
+  | .ofChoiceResolutionInfo ci =>
+      let fields := #[("chosenAltIdx", toString ci.chosenAltIdx), ("syntax", syntaxText ci.stx)]
+      ("choice_resolution", some (payloadText fields), fields, #[syntaxLeakage "choice_resolution_syntax_object"], #[])
   | .ofDocInfo di =>
       let fields := #[("elaborator", di.elaborator.toString), ("syntax", syntaxText di.stx)]
       ("doc", some (payloadText fields), fields, #[], #[])

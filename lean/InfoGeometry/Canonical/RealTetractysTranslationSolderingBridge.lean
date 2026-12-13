@@ -68,8 +68,8 @@ theorem translationBlock_eq_corner (p : FourSpace) :
     translationBlock p =
       TransN translationPeirceIdem (translationBlock p) := by
   unfold TransN
-  ext i j
-  fin_cases i <;> fin_cases j <;>
+  ext i j a b
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
     simp [translationPeirceIdem, translationBlock,
       Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -1669,6 +1669,11 @@ def realMinkowskiBivector
     (realMinkowskiMajorana X * realMinkowskiMajorana Y -
       realMinkowskiMajorana Y * realMinkowskiMajorana X)
 
+private lemma bivector_comm_distrib {A : Type*} [Ring A] (a b c : A) :
+    (a * b - b * a) * c - c * (a * b - b * a) =
+      (a * b * c - c * a * b) - (b * a * c - c * b * a) := by
+  noncomm_ring
+
 /-- The adjoint action of a real Clifford bivector is the corresponding
 infinitesimal Lorentz transformation on Majorana vectors. This is valid on
 the actual three-factor Koszul-graded CAR algebra with the `(+---)` pairing. -/
@@ -1695,29 +1700,15 @@ theorem realMinkowskiBivector_commutator
     module
   unfold realMinkowskiBivector
   rw [smul_mul_assoc, mul_smul_comm, ← smul_sub]
-  calc
-    _ = (-1 / 4 : ℝ) •
-          ((realMinkowskiMajorana X * realMinkowskiMajorana Y * realMinkowskiMajorana Z -
-              realMinkowskiMajorana Z * realMinkowskiMajorana X * realMinkowskiMajorana Y) -
-            (realMinkowskiMajorana Y * realMinkowskiMajorana X * realMinkowskiMajorana Z -
-              realMinkowskiMajorana Z * realMinkowskiMajorana Y * realMinkowskiMajorana X)) := by
-      congr 1
-      noncomm_ring
-    _ = (-1 / 4 : ℝ) •
-          ((4 * (Y.t * Z.t - Y.x * Z.x - Y.y * Z.y - Y.z * Z.z)) •
-              realMinkowskiMajorana X -
-            (4 * (X.t * Z.t - X.x * Z.x - X.y * Z.y - X.z * Z.z)) •
-              realMinkowskiMajorana Y) := by rw [hcommValue]
-    _ = _ := by
-      simp only [smul_sub, smul_smul]
-      rw [show (-1 / 4 : ℝ) *
-          (4 * (Y.t * Z.t - Y.x * Z.x - Y.y * Z.y - Y.z * Z.z)) =
-            -(Y.t * Z.t - Y.x * Z.x - Y.y * Z.y - Y.z * Z.z) by ring_nf]
-      rw [show (-1 / 4 : ℝ) *
-          (4 * (X.t * Z.t - X.x * Z.x - X.y * Z.y - X.z * Z.z)) =
-            -(X.t * Z.t - X.x * Z.x - X.y * Z.y - X.z * Z.z) by ring_nf]
-      simp only [neg_smul, sub_neg_eq_add]
-      module
+  rw [bivector_comm_distrib (realMinkowskiMajorana X) (realMinkowskiMajorana Y)
+    (realMinkowskiMajorana Z)]
+  rw [hcommValue, smul_sub, smul_smul, smul_smul]
+  have h1 : (-1 / 4 : ℝ) * (4 * (Y.t * Z.t - Y.x * Z.x - Y.y * Z.y - Y.z * Z.z)) =
+      -(Y.t * Z.t - Y.x * Z.x - Y.y * Z.y - Y.z * Z.z) := by ring
+  have h2 : (-1 / 4 : ℝ) * (4 * (X.t * Z.t - X.x * Z.x - X.y * Z.y - X.z * Z.z)) =
+      -(X.t * Z.t - X.x * Z.x - X.y * Z.y - X.z * Z.z) := by ring
+  rw [h1, h2, neg_smul, neg_smul, sub_neg_eq_add]
+  module
 
 /-! ### Universal real spacetime Clifford representation in the CAR owner
 

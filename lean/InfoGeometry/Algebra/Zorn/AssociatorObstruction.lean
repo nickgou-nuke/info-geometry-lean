@@ -229,10 +229,42 @@ finite and coordinate-level: it does not install a Lie structure on Zorn
 elements, and it does not replace the generic coordinate theorem in
 `ZornVectorMatrix`.
 -/
+private lemma zornCell_ext {U V : InfoGeometry.Algebra.Zorn.ConcreteComposition.ZornCell ℤ}
+    (hr : U.r = V.r) (hs : U.s = V.s)
+    (hx1 : U.x1 = V.x1) (hx2 : U.x2 = V.x2) (hx3 : U.x3 = V.x3)
+    (hy1 : U.y1 = V.y1) (hy2 : U.y2 = V.y2) (hy3 : U.y3 = V.y3) : U = V := by
+  cases U; cases V
+  subst hr; subst hs; subst hx1; subst hx2; subst hx3; subst hy1; subst hy2; subst hy3
+  rfl
+
+private lemma zornCell_mul_def (X Y : InfoGeometry.Algebra.Zorn.ConcreteComposition.ZornCell ℤ) :
+    X * Y = mulZ X Y := rfl
+
+private lemma mul_subZ (X Y Z : InfoGeometry.Algebra.Zorn.ConcreteComposition.ZornCell ℤ) :
+    X * subZ Y Z = subZ (X * Y) (X * Z) := by
+  rcases X with ⟨r, s, x1, x2, x3, y1, y2, y3⟩
+  rcases Y with ⟨r', s', x1', x2', x3', y1', y2', y3'⟩
+  rcases Z with ⟨r'', s'', x1'', x2'', x3'', y1'', y2'', y3''⟩
+  rw [zornCell_mul_def, zornCell_mul_def, zornCell_mul_def]
+  refine zornCell_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+    (dsimp [mulZ, subZ]; ring)
+
+private lemma subZ_mul (X Y Z : InfoGeometry.Algebra.Zorn.ConcreteComposition.ZornCell ℤ) :
+    subZ X Y * Z = subZ (X * Z) (Y * Z) := by
+  rcases X with ⟨r, s, x1, x2, x3, y1, y2, y3⟩
+  rcases Y with ⟨r', s', x1', x2', x3', y1', y2', y3'⟩
+  rcases Z with ⟨r'', s'', x1'', x2'', x3'', y1'', y2'', y3''⟩
+  rw [zornCell_mul_def, zornCell_mul_def, zornCell_mul_def]
+  refine zornCell_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+    (dsimp [mulZ, subZ]; ring)
+
 theorem akivis_all_basis (a b c : Basis8) :
     commutatorJacobiatorZ (cell a) (cell b) (cell c) =
       akivisRhsZ (cell a) (cell b) (cell c) := by
-  cases a <;> cases b <;> cases c <;> decide
+  dsimp [commutatorJacobiatorZ, akivisRhsZ, commutatorZ, associatorZ]
+  rw [mul_subZ, subZ_mul, mul_subZ, subZ_mul, mul_subZ, subZ_mul]
+  refine zornCell_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+    (dsimp [addZ, subZ]; ring)
 
 /--
 The finite basis packet: Zorn element commutators are not Lie brackets on this

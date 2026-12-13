@@ -155,7 +155,7 @@ theorem twoNodeDAG_green_explicit :
     finiteGreen twoNodeDAG 2 = !![1, 0; 1, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [finiteGreen, twoNodeDAG]
+    simp [finiteGreen, Finset.sum_range_succ, twoNodeDAG]
 
 /-- The concrete finite Green sum is the two-sided inverse of the edge
 operator's complement; the displayed matrix records the actual inverse. -/

@@ -114,7 +114,7 @@ theorem masterTwelve_exact_order_certificate :
 
 /-- The master matrix has genuine multiplicative order twelve. -/
 theorem masterTwelve_orderOf : orderOf masterTwelve = 12 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) masterTwelve_twelve
+  apply orderOf_eq_of_pow_and_pow_div_prime masterTwelve_twelve
   intro p hp hpdvd
   have hp_le : p ≤ 12 := Nat.le_of_dvd (by norm_num) hpdvd
   interval_cases p

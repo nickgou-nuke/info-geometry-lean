@@ -71,8 +71,7 @@ theorem signed_phi_not_scaled_idempotent :
     (F - G - H) * (F - G - H) ≠ (8 : ℤ) • (F - G - H) := by
   intro heq
   have hz := congrArg (fun T : Module.End ℝ (Stage 2) => T z) heq
-  change (F - G - H) ((F - G - H) z) = (8 : ℤ) • ((F - G - H) z) at hz
-  simp only [signed_phi_on_z] at hz
+  simp only [mul_apply_eq_comp, LinearMap.coe_smul, Pi.smul_apply, signed_phi_on_z] at hz
   have he := congrArg (fun a : Stage 2 => a (((0 : Fin 1), 0), 0)
       (((0 : Fin 1), 0), 0)) hz
   change (1 / 4 : ℝ) = (8 : ℤ) • (1 / 4 : ℝ) at he

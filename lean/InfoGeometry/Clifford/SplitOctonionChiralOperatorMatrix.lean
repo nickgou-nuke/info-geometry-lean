@@ -66,22 +66,25 @@ def E : Fin 3 → BlockMat
   | 1 => E2
   | 2 => E3
 
+private lemma block_mul_apply (A B : BlockMat) (r c : Fin 2) :
+    (A * B) r c = A r 0 * B 0 c + A r 1 * B 1 c := by
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp] theorem L_sq : L * L = 1 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [L, blockOne, blockZero, block_mul_apply]
 
 theorem R_sq : R * R = 1 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, blockOne, blockZero, block_mul_apply]
 
 theorem R_conjugate_swap_blocks (X : BlockMat) :
     R * X * R = !![X 1 1, X 1 0; X 0 1, X 0 0] := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, blockOne, blockZero, Matrix.mul_apply, Matrix.vecMul,
-      dotProduct, Fin.sum_univ_two]
+    (rw [block_mul_apply, block_mul_apply, block_mul_apply]; simp [R, blockOne, blockZero])
 
 theorem R_conjugate_involutive (X : BlockMat) :
     R * (R * X * R) * R = X := by
@@ -93,33 +96,33 @@ theorem R_conjugate_involutive (X : BlockMat) :
 theorem R_L_R : R * L * R = -L := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, L, blockOne, blockZero, block_mul_apply]
 
 theorem R_conjugate_smul_L (κ : ℝ) :
     R * (κ • L) * R = -(κ • L) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, L, blockOne, blockZero, block_mul_apply]
 
 theorem L_R_anticomm : L * R + R * L = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, L, blockOne, blockZero, block_mul_apply]
 
 theorem J_sq : J * J = -(1 : BlockMat) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [J, R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [J, R, L, blockOne, blockZero, block_mul_apply]
 
 theorem R_L_anticomm : R * L + L * R = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, L, blockOne, blockZero, block_mul_apply]
 
 theorem J_R_anticomm : J * R + R * J = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [J, R, L, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [J, R, L, blockOne, blockZero, block_mul_apply]
 
 theorem L_UPlus_diff : UPlus - UMinus = L := by
   ext r c
@@ -129,113 +132,102 @@ theorem L_UPlus_diff : UPlus - UMinus = L := by
 theorem E1_sq : E1 * E1 = -(1 : BlockMat) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E1, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two,
-      qi_sq]
+    simp [E1, blockOne, blockZero, block_mul_apply, qi_sq]
 
 theorem E2_sq : E2 * E2 = -(1 : BlockMat) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E2, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two,
-      qj_sq]
+    simp [E2, blockOne, blockZero, block_mul_apply, qj_sq]
 
 theorem E3_sq : E3 * E3 = -(1 : BlockMat) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E3, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two,
-      qk_sq]
+    simp [E3, blockOne, blockZero, block_mul_apply, qk_sq]
 
 theorem L_E1_anticomm : L * E1 + E1 * L = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [L, E1, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [L, E1, blockOne, blockZero, block_mul_apply]
 
 theorem L_E2_anticomm : L * E2 + E2 * L = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [L, E2, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [L, E2, blockOne, blockZero, block_mul_apply]
 
 theorem L_E3_anticomm : L * E3 + E3 * L = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [L, E3, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [L, E3, blockOne, blockZero, block_mul_apply]
 
 theorem E1_chiral_split : E1Plus + E1Minus = E1 := by
-    simp [E1Plus, E1Minus, E1, UPlus, UMinus, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+  ext r c
+  fin_cases r <;> fin_cases c <;>
+    simp [E1Plus, E1Minus, E1, UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem R_UPlus_R : R * UPlus * R = UMinus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, UPlus, UMinus, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [R, UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem R_E1Plus_R : R * E1Plus * R = E1Minus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero, block_mul_apply]
 
 theorem R_E2Plus_R : R * E2Plus * R = E2Minus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero, block_mul_apply]
 
 theorem R_E3Plus_R : R * E3Plus * R = E3Minus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero, block_mul_apply]
 
 theorem R_UMinus_R : R * UMinus * R = UPlus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, UPlus, UMinus, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [R, UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem R_E1Minus_R : R * E1Minus * R = E1Plus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero, block_mul_apply]
 
 theorem R_E2Minus_R : R * E2Minus * R = E2Plus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero, block_mul_apply]
 
 theorem R_E3Minus_R : R * E3Minus * R = E3Plus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [R, E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [R, E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero, block_mul_apply]
 
 theorem E2_chiral_split : E2Plus + E2Minus = E2 := by
-  simp [E2Plus, E2Minus, E2, UPlus, UMinus, blockOne, blockZero,
-    Matrix.mul_apply, Fin.sum_univ_two]
+  ext r c
+  fin_cases r <;> fin_cases c <;>
+    simp [E2Plus, E2Minus, E2, UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem E3_chiral_split : E3Plus + E3Minus = E3 := by
-  simp [E3Plus, E3Minus, E3, UPlus, UMinus, blockOne, blockZero,
-    Matrix.mul_apply, Fin.sum_univ_two]
+  ext r c
+  fin_cases r <;> fin_cases c <;>
+    simp [E3Plus, E3Minus, E3, UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem E1Plus_sq : E1Plus * E1Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E1Plus, UPlus, E1, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E1Plus, UPlus, E1, blockOne, blockZero, block_mul_apply]
 
 theorem E2Plus_sq : E2Plus * E2Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E2Plus, UPlus, E2, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E2Plus, UPlus, E2, blockOne, blockZero, block_mul_apply]
 
 theorem E3Plus_sq : E3Plus * E3Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-      simp [E3Plus, UPlus, E3, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E3Plus, UPlus, E3, blockOne, blockZero, block_mul_apply]
 
 theorem EPlus_mul_EPlus_zero (a b : Fin 3) :
     EPlus a * EPlus b = 0 := by
@@ -243,65 +235,57 @@ theorem EPlus_mul_EPlus_zero (a b : Fin 3) :
     ext r c <;>
     fin_cases r <;> fin_cases c <;>
     simp [EPlus, E1Plus, E2Plus, E3Plus, UPlus, E1, E2, E3,
-      blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+      blockOne, blockZero, block_mul_apply]
 
 theorem UPlus_sq : UPlus * UPlus = UPlus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [UPlus, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [UPlus, blockOne, blockZero, block_mul_apply]
 
 theorem UMinus_sq : UMinus * UMinus = UMinus := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [UMinus, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem UPlus_UMinus_zero : UPlus * UMinus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [UPlus, UMinus, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem UMinus_UPlus_zero : UMinus * UPlus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [UPlus, UMinus, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [UPlus, UMinus, blockOne, blockZero, block_mul_apply]
 
 theorem E1Plus_E2Plus_zero : E1Plus * E2Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E1Plus, E2Plus, UPlus, E1, E2, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [E1Plus, E2Plus, UPlus, E1, E2, blockOne, blockZero, block_mul_apply]
 
 theorem E2Plus_E3Plus_zero : E2Plus * E3Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E2Plus, E3Plus, UPlus, E2, E3, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [E2Plus, E3Plus, UPlus, E2, E3, blockOne, blockZero, block_mul_apply]
 
 theorem E3Plus_E1Plus_zero : E3Plus * E1Plus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E3Plus, E1Plus, UPlus, E3, E1, blockOne, blockZero,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [E3Plus, E1Plus, UPlus, E3, E1, blockOne, blockZero, block_mul_apply]
 
 theorem E1Minus_sq : E1Minus * E1Minus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E1Minus, UMinus, E1, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E1Minus, UMinus, E1, blockOne, blockZero, block_mul_apply]
 
 theorem E2Minus_sq : E2Minus * E2Minus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E2Minus, UMinus, E2, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E2Minus, UMinus, E2, blockOne, blockZero, block_mul_apply]
 
 theorem E3Minus_sq : E3Minus * E3Minus = 0 := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    simp [E3Minus, UMinus, E3, blockOne, blockZero, Matrix.mul_apply,
-      Fin.sum_univ_two]
+    simp [E3Minus, UMinus, E3, blockOne, blockZero, block_mul_apply]
 
 theorem EMinus_mul_EMinus_zero (a b : Fin 3) :
     EMinus a * EMinus b = 0 := by
@@ -309,7 +293,7 @@ theorem EMinus_mul_EMinus_zero (a b : Fin 3) :
     ext r c <;>
     fin_cases r <;> fin_cases c <;>
     simp [EMinus, E1Minus, E2Minus, E3Minus, UMinus, E1, E2, E3,
-      blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+      blockOne, blockZero, block_mul_apply]
 
 /-! The mixed chiral products generate the diagonal quaternion sector. -/
 
@@ -338,32 +322,28 @@ theorem diagonal_quaternion_packet :
     D1 * D2 = D3 ∧
     D2 * D3 = D1 ∧
     D3 * D1 = D2 := by
-  repeat' constructor
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · ext r c
     fin_cases r <;> fin_cases c <;>
-      simp [D1, E1, R, blockOne, blockZero, Matrix.mul_apply,
-        Fin.sum_univ_two, qi_sq]
+      simp [D1, E1, R, blockOne, blockZero, block_mul_apply, qi_sq]
   · ext r c
     fin_cases r <;> fin_cases c <;>
-      simp [D2, E2, R, blockOne, blockZero, Matrix.mul_apply,
-        Fin.sum_univ_two, qj_sq]
+      simp [D2, E2, R, blockOne, blockZero, block_mul_apply, qj_sq]
   · ext r c
     fin_cases r <;> fin_cases c <;>
-      simp [D3, E3, R, blockOne, blockZero, Matrix.mul_apply,
-        Fin.sum_univ_two, qk_sq]
+      simp [D3, E3, R, blockOne, blockZero, block_mul_apply, qk_sq]
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [D1, D2, D3, E1, E2, E3, R, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qi_mul_qj]
+        block_mul_apply, qi_mul_qj]
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [D1, D2, D3, E1, E2, E3, R, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qj_mul_qk]
+        block_mul_apply, qj_mul_qk]
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [D1, D2, D3, E1, E2, E3, R, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qi_mul_qj, qj_mul_qk,
-        qk_mul_qi]
+        block_mul_apply, qk_mul_qi]
 
 theorem mixed_chiral_product_packet :
     E1Plus * E1Minus = -UPlus ∧
@@ -376,31 +356,31 @@ theorem mixed_chiral_product_packet :
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qi_sq]
+        block_mul_apply, qi_sq]
   constructor
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qj_sq]
+        block_mul_apply, qj_sq]
   constructor
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qk_sq]
+        block_mul_apply, qk_sq]
   constructor
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E1Plus, E1Minus, UPlus, UMinus, E1, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qi_sq]
+        block_mul_apply, qi_sq]
   constructor
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E2Plus, E2Minus, UPlus, UMinus, E2, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qj_sq]
+        block_mul_apply, qj_sq]
   · ext r c
     fin_cases r <;> fin_cases c <;>
       simp [E3Plus, E3Minus, UPlus, UMinus, E3, blockOne, blockZero,
-        Matrix.mul_apply, Fin.sum_univ_two, qk_sq]
+        block_mul_apply, qk_sq]
 
 theorem mixed_chiral_commutator_same_index :
     (E1Plus * E1Minus - E1Minus * E1Plus = -L) ∧
@@ -430,7 +410,7 @@ theorem EPlus_mul_EMinus_indexed (a b : Fin 3) :
     ext r c <;> fin_cases r <;> fin_cases c <;>
     simp [EPlus, EMinus, diagD, D1, D2, D3, E1Plus, E1Minus,
       E2Plus, E2Minus, E3Plus, E3Minus, UPlus, UMinus, E1, E2, E3,
-      R, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+      R, blockOne, blockZero, block_mul_apply]
 
 theorem EMinus_mul_EPlus_indexed (a b : Fin 3) :
     EMinus a * EPlus b = UMinus * (diagD a * diagD b) := by
@@ -438,7 +418,7 @@ theorem EMinus_mul_EPlus_indexed (a b : Fin 3) :
     ext r c <;> fin_cases r <;> fin_cases c <;>
     simp [EPlus, EMinus, diagD, D1, D2, D3, E1Plus, E1Minus,
       E2Plus, E2Minus, E3Plus, E3Minus, UPlus, UMinus, E1, E2, E3,
-      R, blockOne, blockZero, Matrix.mul_apply, Fin.sum_univ_two]
+      R, blockOne, blockZero, block_mul_apply]
 
 theorem mixed_commutator_indexed (a b : Fin 3) :
     EPlus a * EMinus b - EMinus b * EPlus a =

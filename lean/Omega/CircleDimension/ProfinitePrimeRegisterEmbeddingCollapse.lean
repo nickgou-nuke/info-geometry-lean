@@ -69,7 +69,7 @@ lemma registerLift_injective (D : ProfinitePrimeRegisterEmbeddingCollapseData) :
       ∀ k (hkDepth : k < D.depth), a ⟨k, hkDepth⟩ = b ⟨k, hkDepth⟩ := by
     intro k hkDepth
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
         have hk := congrArg (fun f => f ⟨k, hkDepth⟩) hLift
         simp [registerLift, coeffAt, hkDepth, Finset.sum_range_succ] at hk
         have hprefix :

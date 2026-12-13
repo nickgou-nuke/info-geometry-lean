@@ -183,7 +183,7 @@ private theorem order_unit55 : orderOf unit55 = 19 := by
   norm_num [Nat.gcd]
 
 private theorem order_unit89 : orderOf unit89 = 570 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (x := unit89) (n := 570) (by decide) ?_ ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (x := unit89) (n := 570) ?_ ?_
   · apply Units.ext
     simpa [unit89] using zmod89_pow570
   · intro p hp hpdvd

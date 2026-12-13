@@ -29,11 +29,11 @@ theorem continuous_tensorWDVVResidual {dim : ℕ}
       tensorWDVVResidual C i j k l) := by
   unfold tensorWDVVResidual
   apply Continuous.sub
-  · apply continuous_finset_sum
+  · apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteStructureConstantsEntry i j a).mul
       (continuous_finiteStructureConstantsEntry a k l)
-  · apply continuous_finset_sum
+  · apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteStructureConstantsEntry j k a).mul
       (continuous_finiteStructureConstantsEntry i a l)

@@ -130,7 +130,7 @@ theorem compression_by_support_induction (V : J → D → ℝ)
     exact h S.card S rfl p hp hs
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro S hn p hp hs
     by_cases hS : AffineIndependent ℝ (fun j : S => V j)
     · exact ⟨S, p, Finset.Subset.refl _, hp, hs, hS, rfl⟩

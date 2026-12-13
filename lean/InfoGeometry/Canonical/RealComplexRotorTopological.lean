@@ -16,7 +16,6 @@ theorem continuous_realRotorAction
   exact ((Real.continuous_cos.comp continuous_fst).smul continuous_snd).add
     ((Real.continuous_sin.comp continuous_fst).smul (hI_cont.comp continuous_snd))
 
-set_option maxHeartbeats 1000000
 def realRotorHomeomorph
     (I : V →ₗ[ℝ] V) (hI : IsRealComplexStructure I)
     (hI_cont : Continuous I) (θ : ℝ) : V ≃ₜ V :=
@@ -29,11 +28,11 @@ def realRotorHomeomorph
       intro v
       simpa only [neg_neg] using realRotorAction_inverse I hI (-θ) v
     continuous_toFun := by
-      exact (continuous_realRotorAction I hI_cont).comp
-        (continuous_const.prodMk continuous_id)
+      unfold realRotorAction
+      exact (continuous_const.smul continuous_id).add (continuous_const.smul hI_cont)
     continuous_invFun := by
-      exact (continuous_realRotorAction I hI_cont).comp
-        (continuous_const.prodMk continuous_id) }
+      unfold realRotorAction
+      exact (continuous_const.smul continuous_id).add (continuous_const.smul hI_cont) }
 
 @[simp] theorem realRotorHomeomorph_apply
     (I : V →ₗ[ℝ] V) (hI : IsRealComplexStructure I)

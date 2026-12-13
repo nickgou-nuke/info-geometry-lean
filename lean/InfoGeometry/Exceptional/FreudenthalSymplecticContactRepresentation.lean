@@ -131,8 +131,7 @@ theorem symplecticContactRepresentation_bracket
   apply LinearMap.ext
   rintro ⟨r, ⟨z, s⟩⟩
   apply Prod.ext
-  · simp [symplecticContactBracket, Module.End.mul_apply,
-      Ring.lie_def, mixedSymplecticBracket_val,
+  · simp [symplecticContactBracket, Ring.lie_def, mixedSymplecticBracket_val,
       symplecticRankTwo_apply, symplecticForm_add_left,
       symplecticForm_add_right, symplecticForm_sub_left,
       symplecticForm_smul_left, symplecticForm_smul_right,
@@ -144,16 +143,16 @@ theorem symplecticContactRepresentation_bracket
       FreudenthalCharge.symplectic_form_skew D v.plus1 u.plus1]
     ring
   · apply Prod.ext
-    · simp [symplecticContactBracket, Module.End.mul_apply,
-        Ring.lie_def, mixedSymplecticBracket_val,
+    · simp [symplecticContactBracket, Ring.lie_def, mixedSymplecticBracket_val,
         symplecticRankTwo_apply]
       module
-    · simp [symplecticContactBracket, Module.End.mul_apply,
-        Ring.lie_def, mixedSymplecticBracket_val,
-        symplecticRankTwo_apply, symplecticForm_add_left,
-        symplecticForm_add_right, symplecticForm_sub_left,
+    · rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp]
+      simp only [symplecticContactRepresentation_apply, symplecticContactBracket,
+        Prod.fst_sub, Prod.snd_sub,
+        symplecticForm_add_left, symplecticForm_add_right,
+        symplecticForm_sub_left, symplecticForm_sub_right,
         symplecticForm_smul_left, symplecticForm_smul_right,
-        symplecticForm_neg_left]
+        symplecticForm_neg_left, symplecticForm_neg_right]
       rw [symplecticOperator_move_right D v.zero_symp u.minus1 z,
         symplecticOperator_move_right D u.zero_symp v.minus1 z]
       rw [FreudenthalCharge.symplectic_form_skew D v.minus1 u.minus1]

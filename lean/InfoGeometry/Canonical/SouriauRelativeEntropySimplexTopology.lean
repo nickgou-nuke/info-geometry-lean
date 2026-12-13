@@ -103,7 +103,7 @@ theorem positiveSimplexCorePair_subset_positiveOrthantPair
     (positiveSimplexCore_subset_positiveOrthant hε)
     (positiveSimplexCore_subset_positiveOrthant hε)
 
-def relativeEntropyCoreRange (ε : ℝ) : Set ℝ :=
+noncomputable def relativeEntropyCoreRange (ε : ℝ) : Set ℝ :=
   Set.range
     (fun p : positiveSimplexCorePair (n := n) ε =>
       relativeEntropy p.1.1 p.1.2)

@@ -401,7 +401,7 @@ theorem carState_null_iff_zero {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
   change traceDensityLinear (density p) (star X * X) = 0 ↔ X = 0
   rw [traceDensityLinear_eq_zero_iff (density p) (star X * X)
     (density_strictlyPositive hp₀ hp₁) hGram]
-  exact CStarRing.star_mul_self_eq_zero_iff X
+  exact star_mul_self_eq_zero (x := X)
 
 /-- For an interior one-mode occupation state, the state Gram form on the
 entire operator algebra has zero radical. This is the concrete faithful-state

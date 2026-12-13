@@ -305,7 +305,7 @@ theorem ker_diracGamma_eq_range (z : ZornMatrix ℝ)
       (fun F : Module.End ℝ (DiracSpinor16 (R := ℝ)) => F s)
       (diracGamma_anticommutator z w)
     simp only [LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.mul_apply, Module.End.one_apply] at h
+      Module.End.mul_apply, one_apply_eq_self] at h
     rw [LinearMap.mem_ker.mp hs, map_zero, add_zero, hw, one_smul] at h
     exact h
   · rintro ⟨s, rfl⟩

@@ -328,9 +328,9 @@ theorem continuous_pauliUnitaryConjugation (x : Pauli4) :
     Continuous (fun g : Matrix.unitaryGroup (Fin 4) ℂ =>
       pauliUnitaryConjugation g x) := by
   unfold pauliUnitaryConjugation
-  exact (continuous_mul.comp
-    ((continuous_subtype_val.prodMk continuous_const))).mul
-    (continuous_star.comp continuous_subtype_val)
+  have hc : Continuous (fun g : Matrix.unitaryGroup (Fin 4) ℂ => (g : Pauli4)) :=
+    continuous_subtype_val
+  exact (hc.mul continuous_const).mul hc.star
 
 theorem pauliUnitaryConjugation_gate01_left :
     pauliUnitaryConjugation pauliBraidGate01 (pauliMajorana 0) =
@@ -359,7 +359,7 @@ theorem continuous_pauli_braid_conjugation_01 :
   exact (continuous_braidOperator pauliMajoranaOperators 0 1).mul
     continuous_const |>.mul (continuous_braidOperator pauliMajoranaOperators 1 0)
 
-def pauliNormalizedScalarSet : Set Pauli4 :=
+noncomputable def pauliNormalizedScalarSet : Set Pauli4 :=
   {pauliBraidScalar, -pauliBraidScalar}
 
 theorem pauliNormalizedScalarSet_isCompact :
@@ -467,7 +467,7 @@ noncomputable def pauliBraidConjugationPair (r : Pauli4) : Pauli4 × Pauli4 :=
 theorem pauliBraidConjugationPair_neg (r : Pauli4) :
     pauliBraidConjugationPair (-r) = pauliBraidConjugationPair r := by
   unfold pauliBraidConjugationPair braidOperator
-  noncomm_ring
+  simp only [neg_mul, mul_neg, neg_neg]
 
 def pauliBraidSignRel (r s : Pauli4) : Prop := s = r ∨ s = -r
 
@@ -533,7 +533,7 @@ theorem continuous_pauliBraidConjugationQuotient :
     · subst s
       exact (pauliBraidConjugationPair_neg r).symm)
 
-def pauliNormalizedSignQuotientSet : Set PauliBraidSignQuotient :=
+noncomputable def pauliNormalizedSignQuotientSet : Set PauliBraidSignQuotient :=
   (Quotient.mk' : Pauli4 → PauliBraidSignQuotient) ''
     pauliNormalizedScalarSet
 

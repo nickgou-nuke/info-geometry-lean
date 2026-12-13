@@ -53,9 +53,9 @@ theorem continuous_bregmanGapReadout
         p.2.2.2.1) := continuous_subtype_val.comp hcoupling
     exact (continuous_apply j).comp ((continuous_apply i).comp hmatrix)
   apply heps.mul
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   have harg : Continuous (fun p : BregmanParameter n =>
       (p.2.1 i + p.2.2.1 j - C.cost i j) / p.1.1) := by

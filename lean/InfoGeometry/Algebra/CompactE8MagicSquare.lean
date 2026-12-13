@@ -1615,70 +1615,83 @@ theorem h3OctProj0_cyclic_cube_polarized (x y z : h3OctonionTraceZero) :
   have h3Proj0_val_smul : ∀ (r : ℝ) (u : H3Octonion ℝ),
       ((h3OctProj0 (r • u) : h3OctonionTraceZero) : H3Octonion ℝ) = r • (h3OctProj0 u : H3Octonion ℝ) :=
     fun r u => congrArg Subtype.val (h3OctProj0.map_smul r u)
+  have hq_add_c : ∀ a b c₁ c₂ : h3OctonionTraceZero,
+      qFun a b (c₁ + c₂) = qFun a b c₁ + qFun a b c₂ := by
+    intro a b c₁ c₂
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      mul_add, add_mul, traceBilin_add_right, traceBilin_add_left]
+    have hlin : a.1 * (b.1 * c₁.1) + a.1 * (b.1 * c₂.1) +
+        (b.1 * (c₁.1 * a.1) + b.1 * (c₂.1 * a.1)) +
+        (c₁.1 * (a.1 * b.1) + c₂.1 * (a.1 * b.1)) =
+        (a.1 * (b.1 * c₁.1) + b.1 * (c₁.1 * a.1) + c₁.1 * (a.1 * b.1)) +
+        (a.1 * (b.1 * c₂.1) + b.1 * (c₂.1 * a.1) + c₂.1 * (a.1 * b.1)) := by abel
+    rw [hlin, h3Proj0_val_add]; module
+  have hq_smul_c : ∀ (a b : h3OctonionTraceZero) (r : ℝ) (c : h3OctonionTraceZero),
+      qFun a b (r • c) = r • qFun a b c := by
+    intro a b r c
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      mul_smul_comm, smul_mul_assoc, traceBilin_smul_right, traceBilin_smul_left]
+    have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
+        r • (c.1 * (a.1 * b.1)) =
+        r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
+    rw [hlin, h3Proj0_val_smul]; module
+  have hq_add_b : ∀ a b₁ b₂ c : h3OctonionTraceZero,
+      qFun a (b₁ + b₂) c = qFun a b₁ c + qFun a b₂ c := by
+    intro a b₁ b₂ c
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      mul_add, add_mul, traceBilin_add_left, traceBilin_add_right]
+    have hlin : a.1 * (b₁.1 * c.1) + a.1 * (b₂.1 * c.1) +
+        (b₁.1 * (c.1 * a.1) + b₂.1 * (c.1 * a.1)) +
+        (c.1 * (a.1 * b₁.1) + c.1 * (a.1 * b₂.1)) =
+        (a.1 * (b₁.1 * c.1) + b₁.1 * (c.1 * a.1) + c.1 * (a.1 * b₁.1)) +
+        (a.1 * (b₂.1 * c.1) + b₂.1 * (c.1 * a.1) + c.1 * (a.1 * b₂.1)) := by abel
+    rw [hlin, h3Proj0_val_add]; module
+  have hq_smul_b : ∀ (a : h3OctonionTraceZero) (r : ℝ) (b c : h3OctonionTraceZero),
+      qFun a (r • b) c = r • qFun a b c := by
+    intro a r b c
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      mul_smul_comm, smul_mul_assoc, traceBilin_smul_left, traceBilin_smul_right]
+    have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
+        r • (c.1 * (a.1 * b.1)) =
+        r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
+    rw [hlin, h3Proj0_val_smul]; module
+  have hq_add_a : ∀ a₁ a₂ b c : h3OctonionTraceZero,
+      qFun (a₁ + a₂) b c = qFun a₁ b c + qFun a₂ b c := by
+    intro a₁ a₂ b c
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      add_mul, mul_add, traceBilin_add_right, traceBilin_add_left]
+    have hlin : a₁.1 * (b.1 * c.1) + a₂.1 * (b.1 * c.1) +
+        (b.1 * (c.1 * a₁.1) + b.1 * (c.1 * a₂.1)) +
+        (c.1 * (a₁.1 * b.1) + c.1 * (a₂.1 * b.1)) =
+        (a₁.1 * (b.1 * c.1) + b.1 * (c.1 * a₁.1) + c.1 * (a₁.1 * b.1)) +
+        (a₂.1 * (b.1 * c.1) + b.1 * (c.1 * a₂.1) + c.1 * (a₂.1 * b.1)) := by abel
+    rw [hlin, h3Proj0_val_add]; module
+  have hq_smul_a : ∀ (r : ℝ) (a b c : h3OctonionTraceZero),
+      qFun (r • a) b c = r • qFun a b c := by
+    intro r a b c
+    apply Subtype.ext
+    simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
+      smul_mul_assoc, mul_smul_comm, traceBilin_smul_right, traceBilin_smul_left]
+    have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
+        r • (c.1 * (a.1 * b.1)) =
+        r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
+    rw [hlin, h3Proj0_val_smul]; module
   let Q : h3OctonionTraceZero →ₗ[ℝ] h3OctonionTraceZero →ₗ[ℝ]
       h3OctonionTraceZero →ₗ[ℝ] h3OctonionTraceZero :=
     { toFun := fun a =>
         { toFun := fun b =>
             { toFun := fun c => qFun a b c
-              map_add' := fun c₁ c₂ => by
-                apply Subtype.ext
-                simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
-                  mul_add, add_mul, traceBilin_add_right, traceBilin_add_left]
-                have hlin : a.1 * (b.1 * c₁.1) + a.1 * (b.1 * c₂.1) +
-                    (b.1 * (c₁.1 * a.1) + b.1 * (c₂.1 * a.1)) +
-                    (c₁.1 * (a.1 * b.1) + c₂.1 * (a.1 * b.1)) =
-                    (a.1 * (b.1 * c₁.1) + b.1 * (c₁.1 * a.1) + c₁.1 * (a.1 * b.1)) +
-                    (a.1 * (b.1 * c₂.1) + b.1 * (c₂.1 * a.1) + c₂.1 * (a.1 * b.1)) := by abel
-                rw [hlin, h3Proj0_val_add]; module
-              map_smul' := fun r c => by
-                apply Subtype.ext
-                simp only [qFun, Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
-                  RingHom.id_apply, mul_smul_comm, smul_mul_assoc,
-                  traceBilin_smul_right, traceBilin_smul_left]
-                have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
-                    r • (c.1 * (a.1 * b.1)) =
-                    r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
-                rw [hlin, h3Proj0_val_smul]; module }
-          map_add' := fun b₁ b₂ => by
-            apply LinearMap.ext; intro c; apply Subtype.ext
-            simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, qFun,
-              Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
-              mul_add, add_mul, traceBilin_add_left, traceBilin_add_right]
-            have hlin : a.1 * (b₁.1 * c.1) + a.1 * (b₂.1 * c.1) +
-                (b₁.1 * (c.1 * a.1) + b₂.1 * (c.1 * a.1)) +
-                (c.1 * (a.1 * b₁.1) + c.1 * (a.1 * b₂.1)) =
-                (a.1 * (b₁.1 * c.1) + b₁.1 * (c.1 * a.1) + c.1 * (a.1 * b₁.1)) +
-                (a.1 * (b₂.1 * c.1) + b₂.1 * (c.1 * a.1) + c.1 * (a.1 * b₂.1)) := by abel
-            rw [hlin, h3Proj0_val_add]; module
-          map_smul' := fun r b => by
-            apply LinearMap.ext; intro c; apply Subtype.ext
-            simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, qFun,
-              Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul, RingHom.id_apply,
-              mul_smul_comm, smul_mul_assoc, traceBilin_smul_left, traceBilin_smul_right]
-            have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
-                r • (c.1 * (a.1 * b.1)) =
-                r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
-            rw [hlin, h3Proj0_val_smul]; module }
-      map_add' := fun a₁ a₂ => by
-        apply LinearMap.ext; intro b; apply LinearMap.ext; intro c; apply Subtype.ext
-        simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, qFun,
-          Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul,
-          add_mul, mul_add, traceBilin_add_right, traceBilin_add_left]
-        have hlin : a₁.1 * (b.1 * c.1) + a₂.1 * (b.1 * c.1) +
-            (b.1 * (c.1 * a₁.1) + b.1 * (c.1 * a₂.1)) +
-            (c.1 * (a₁.1 * b.1) + c.1 * (a₂.1 * b.1)) =
-            (a₁.1 * (b.1 * c.1) + b.1 * (c.1 * a₁.1) + c.1 * (a₁.1 * b.1)) +
-            (a₂.1 * (b.1 * c.1) + b.1 * (c.1 * a₂.1) + c.1 * (a₂.1 * b.1)) := by abel
-        rw [hlin, h3Proj0_val_add]; module
-      map_smul' := fun r a => by
-        apply LinearMap.ext; intro b; apply LinearMap.ext; intro c; apply Subtype.ext
-        simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, qFun,
-          Submodule.coe_add, Submodule.coe_sub, SetLike.val_smul, RingHom.id_apply,
-          smul_mul_assoc, mul_smul_comm, traceBilin_smul_right, traceBilin_smul_left]
-        have hlin : r • (a.1 * (b.1 * c.1)) + r • (b.1 * (c.1 * a.1)) +
-            r • (c.1 * (a.1 * b.1)) =
-            r • (a.1 * (b.1 * c.1) + b.1 * (c.1 * a.1) + c.1 * (a.1 * b.1)) := by module
-        rw [hlin, h3Proj0_val_smul]; module }
+              map_add' := fun c₁ c₂ => hq_add_c a b c₁ c₂
+              map_smul' := fun r c => hq_smul_c a b r c }
+          map_add' := fun b₁ b₂ => LinearMap.ext fun c => hq_add_b a b₁ b₂ c
+          map_smul' := fun r b => LinearMap.ext fun c => hq_smul_b a r b c }
+      map_add' := fun a₁ a₂ => LinearMap.ext fun b => LinearMap.ext fun c => hq_add_a a₁ a₂ b c
+      map_smul' := fun r a => LinearMap.ext fun b => LinearMap.ext fun c => hq_smul_a r a b c }
   have hQ12 (a b c : h3OctonionTraceZero) : Q a b c = Q b a c := by
     change qFun a b c = qFun b a c
     dsimp [qFun]
@@ -3897,8 +3910,7 @@ private theorem h3Oct_actℂ_eq (F : ℂ ⊗[ℝ] H3OctonionF4Derivations)
       have hf : (h3OctonionF4DerivationsExtendEquiv ((1 : ℂ) ⊗ₜ[ℝ] f)).1 =
           liftEnd tensorEquivH3Octonion f.1 := by
         dsimp [h3OctonionF4DerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp
+        rw [one_smul]
       rw [show (z₁ ⊗ₜ[ℝ] f) = z₁ • ((1 : ℂ) ⊗ₜ[ℝ] f) by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
       simp only [SetLike.val_smul, LinearMap.smul_apply, hf]
@@ -3922,8 +3934,7 @@ private theorem h3Zorn_actℂ_eq (F : ℂ ⊗[ℝ] F4DerivationCarrier) (v : ℂ
       have hf : (h3zornF4DerivationsExtendEquiv ((1 : ℂ) ⊗ₜ[ℝ] f)).1 =
           liftEnd tensorEquivH3Zorn f.1 := by
         dsimp [h3zornF4DerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp
+        rw [one_smul]
       rw [show (z₁ ⊗ₜ[ℝ] f) = z₁ • ((1 : ℂ) ⊗ₜ[ℝ] f) by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
       simp only [SetLike.val_smul, LinearMap.smul_apply, hf]
@@ -3952,8 +3963,7 @@ private theorem h3Oct_innerℂ_eq (v₁ v₂ : ℂ ⊗[ℝ] h3OctonionTraceZero)
             ((1 : ℂ) ⊗ₜ[ℝ] h3OctonionJordanDatum.inner x₁ x₂)).1 =
           liftEnd tensorEquivH3Octonion (h3OctF4Inner x₁ x₂).1 := by
         dsimp [h3OctonionF4DerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp; rfl
+        rw [one_smul]; rfl
       rw [show ((z₁ * z₂) ⊗ₜ[ℝ] h3OctonionJordanDatum.inner x₁ x₂) =
         (z₁ * z₂) • ((1 : ℂ) ⊗ₜ[ℝ] h3OctonionJordanDatum.inner x₁ x₂) by
           rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
@@ -4008,8 +4018,7 @@ private theorem h3Zorn_innerℂ_eq (v₁ v₂ : ℂ ⊗[ℝ] h3TraceZero) (W : H
             ((1 : ℂ) ⊗ₜ[ℝ] h3ZornJordanDatum.inner x₁ x₂)).1 =
           liftEnd tensorEquivH3Zorn (MagicSquareTitsBracket.f4Inner x₁ x₂).1 := by
         dsimp [h3zornF4DerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp; rfl
+        rw [one_smul]; rfl
       rw [show ((z₁ * z₂) ⊗ₜ[ℝ] h3ZornJordanDatum.inner x₁ x₂) =
         (z₁ * z₂) • ((1 : ℂ) ⊗ₜ[ℝ] h3ZornJordanDatum.inner x₁ x₂) by
           rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
@@ -4267,8 +4276,7 @@ private theorem zornDerivationsExtendEquiv_one_tmul (d : zornDerivations) :
     (zornDerivationsExtendEquiv ((1 : ℂ) ⊗ₜ[ℝ] d)).1 =
       liftEnd tensorEquivZornVectorMatrix d.1 := by
   dsimp [zornDerivationsExtendEquiv, mkBaseChangeLieEquiv]
-  erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-  simp
+  rw [one_smul]
 
 private theorem compactOct_actℂ_eq (D : ℂ ⊗[ℝ] CompactOctonionDerivations)
     (u : ℂ ⊗[ℝ] CompactOctonionTraceZero) :
@@ -4283,8 +4291,7 @@ private theorem compactOct_actℂ_eq (D : ℂ ⊗[ℝ] CompactOctonionDerivation
       have hd : (compactOctonionDerivationsExtendEquiv ((1 : ℂ) ⊗ₜ[ℝ] d)).1 =
           liftEnd tensorEquivCompactOctonion d.1 := by
         dsimp [compactOctonionDerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp
+        rw [one_smul]
       rw [show (z₁ ⊗ₜ[ℝ] d) = z₁ • ((1 : ℂ) ⊗ₜ[ℝ] d) by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
       simp only [SetLike.val_smul, LinearMap.smul_apply, hd]
@@ -4343,8 +4350,7 @@ private theorem compactOct_innerℂ_eq (u₁ u₂ : ℂ ⊗[ℝ] CompactOctonion
             ((1 : ℂ) ⊗ₜ[ℝ] compactOctonionDatum.inner a₁ a₂)).1 =
           liftEnd tensorEquivCompactOctonion (compactG2Inner a₁ a₂).1 := by
         dsimp [compactOctonionDerivationsExtendEquiv, mkBaseChangeLieEquiv]
-        erw [TensorProduct.AlgebraTensorModule.lift_tmul]
-        simp; rfl
+        rw [one_smul]; rfl
       rw [show ((z₁ * z₂) ⊗ₜ[ℝ] compactOctonionDatum.inner a₁ a₂) =
         (z₁ * z₂) • ((1 : ℂ) ⊗ₜ[ℝ] compactOctonionDatum.inner a₁ a₂) by
           rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]

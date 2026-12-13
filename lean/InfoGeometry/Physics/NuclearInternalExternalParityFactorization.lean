@@ -474,7 +474,7 @@ theorem zornLeftOp_sq_one_of_mulZ_sq (X : ZornCell R)
   rw [zornLeftOp_sq X, hX]
   apply LinearMap.ext
   intro v
-  simp only [zornLeftOp, LinearMap.coe_mk, AddHom.coe_mk, Module.End.one_apply,
+  simp only [zornLeftOp, LinearMap.coe_mk, AddHom.coe_mk, one_apply_eq_self,
     zorn_mulZ_oneZ_left, zornToVec_vecToZorn]
 
 /-- Generalized Witten–Möbius parity operator in `Module.End R (Fin 8 → R)` is an involution
@@ -703,7 +703,7 @@ private theorem eig_of_non_scalar_involution {V : Type*} [AddCommGroup V] [Modul
     · intro hz
       apply hx
       exact eq_neg_of_add_eq_zero_right hz
-    · rw [map_add, ← Module.End.mul_apply, hP, Module.End.one_apply, add_comm]
+    · rw [map_add, ← Module.End.mul_apply, hP, one_apply_eq_self, add_comm]
   · have hex : ∃ y : V, P y ≠ y := by
       by_contra hall
       push Not at hall
@@ -715,7 +715,7 @@ private theorem eig_of_non_scalar_involution {V : Type*} [AddCommGroup V] [Modul
     · intro hz
       apply hy
       exact (sub_eq_zero.mp hz).symm
-    · rw [map_sub, ← Module.End.mul_apply, hP, Module.End.one_apply, neg_sub]
+    · rw [map_sub, ← Module.End.mul_apply, hP, one_apply_eq_self, neg_sub]
 
 omit [CharZero K] in
 private theorem basis_coord_ne_zero {V ι : Type*} [AddCommGroup V] [Module K V]
@@ -734,9 +734,9 @@ private theorem involutionProjector_apply_eig {V : Type*} [AddCommGroup V] [Modu
   unfold involutionProjector
   cases c
   · simp only [Bool.false_eq_true, ↓reduceIte, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, neg_smul, one_smul, LinearMap.neg_apply, hm, neg_neg]
+      one_apply_eq_self, neg_smul, one_smul, LinearMap.neg_apply, hm, neg_neg]
     rw [← two_smul K, smul_smul, show (1 / 2 : K) * 2 = 1 by field_simp [h2K], one_smul]
-  · simp only [↓reduceIte, LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+  · simp only [↓reduceIte, LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
       one_smul, hp]
     rw [← two_smul K, smul_smul, show (1 / 2 : K) * 2 = 1 by field_simp [h2K], one_smul]
 
@@ -1440,22 +1440,22 @@ theorem fourParityProjector_ne_zero (b : Fin 4 → Bool) : fourParityProjector b
   rw [LinearMap.zero_apply] at hact
   have hp1 : involutionProjector (K := ℂ) piOp (b 0) (jointState b) = jointState b := by
     unfold involutionProjector
-    rw [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       piOp, liftSector1_jointState piBaseOp b _ (piBaseOp_eig (b 0))]
     cases b 0 <;> simp <;> module
   have hp2 : involutionProjector (K := ℂ) fermionOp (b 1) (jointState b) = jointState b := by
     unfold involutionProjector
-    rw [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       fermionOp, liftSector2_jointState fermionBaseOp b _ (fermionBaseOp_eig (b 1))]
     cases b 1 <;> simp <;> module
   have hp3 : involutionProjector (K := ℂ) wmOp (b 2) (jointState b) = jointState b := by
     unfold involutionProjector
-    rw [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       wmOp, liftSector3_jointState canonicalWMBaseOp b _ (canonicalWMBaseOp_eig (b 2))]
     cases b 2 <;> simp <;> module
   have hp4 : involutionProjector (K := ℂ) mengParityOp (b 3) (jointState b) = jointState b := by
     unfold involutionProjector
-    rw [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       mengParityOp, liftSector4_jointState chpIntrinsicParityOp b _ (mengParityBase_eig (b 3))]
     cases b 3 <;> simp <;> module
   have hfull : fourParityProjector b (jointState b) = jointState b := by

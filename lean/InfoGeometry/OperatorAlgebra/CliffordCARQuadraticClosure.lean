@@ -153,7 +153,7 @@ theorem wittNegTwo_commutator_mem_wittNegTwo
     exact (wittNegTwo n).smul_mem c hx
 
 /-- The positive quadratic creation sector as a native Lie subalgebra. -/
-def wittPosTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
+noncomputable def wittPosTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
   carrier := wittPosTwo n
   zero_mem' := (wittPosTwo n).zero_mem
   add_mem' := fun {x y} hx hy => (wittPosTwo n).add_mem hx hy
@@ -164,7 +164,7 @@ def wittPosTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
     exact wittPosTwo_commutator_mem_wittPosTwo n hx hy
 
 /-- The negative quadratic annihilation sector as a native Lie subalgebra. -/
-def wittNegTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
+noncomputable def wittNegTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
   carrier := wittNegTwo n
   zero_mem' := (wittNegTwo n).zero_mem
   add_mem' := fun {x y} hx hy => (wittNegTwo n).add_mem hx hy
@@ -175,7 +175,7 @@ def wittNegTwoLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
     exact wittNegTwo_commutator_mem_wittNegTwo n hx hy
 
 /-- The degree-zero mixed quadratic sector as a native Lie subalgebra. -/
-def wittZeroLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
+noncomputable def wittZeroLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (Clnn n) where
   carrier := wittZero n
   zero_mem' := (wittZero n).zero_mem
   add_mem' := fun {x y} hx hy => (wittZero n).add_mem hx hy

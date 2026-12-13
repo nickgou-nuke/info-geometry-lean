@@ -2267,12 +2267,8 @@ private theorem integrableOn_Phi_div_right {lam : ℝ} (hl : 0 < lam) (ξ : L²)
     rw [zero_add, add_comm 1 lam] at hcomp
     exact hcomp
   refine IntervalIntegrable.mono_fun' hrpow ?_ ?_
-  · have hm_num : AEStronglyMeasurable (Phi lam ξ) (volume.restrict (Set.uIoc lam (lam + 1))) :=
-      (Phi_continuous lam ξ).aestronglyMeasurable
-    have hm_inv : AEStronglyMeasurable (fun t : ℝ => ((principalCoeff lam t : ℂ))⁻¹)
-        (volume.restrict (Set.uIoc lam (lam + 1))) :=
-      (Measurable.inv (Complex.continuous_ofReal.comp (by unfold principalCoeff; fun_prop)).measurable).aestronglyMeasurable
-    exact (hm_num.mul hm_inv).congr (Filter.Eventually.of_forall fun _ => (div_eq_mul_inv _ _).symm)
+  · exact ((Phi_continuous lam ξ).measurable.div
+      (Complex.continuous_ofReal.comp (by unfold principalCoeff; fun_prop)).measurable).aestronglyMeasurable
   · rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_uIoc]
     refine Filter.Eventually.of_forall fun t ht => ?_
     rw [Set.uIoc_of_le (by linarith : lam ≤ lam + 1)] at ht
@@ -2331,12 +2327,8 @@ private theorem integrableOn_Phi_div_left {lam : ℝ} (hl : 0 < lam) (ξ : L²)
     rw [sub_zero] at hcomp
     exact hcomp
   refine IntervalIntegrable.mono_fun' hrpow ?_ ?_
-  · have hm_num : AEStronglyMeasurable (Phi lam ξ) (volume.restrict (Set.uIoc (-lam - 1) (-lam))) :=
-      (Phi_continuous lam ξ).aestronglyMeasurable
-    have hm_inv : AEStronglyMeasurable (fun t : ℝ => ((principalCoeff lam t : ℂ))⁻¹)
-        (volume.restrict (Set.uIoc (-lam - 1) (-lam))) :=
-      (Measurable.inv (Complex.continuous_ofReal.comp (by unfold principalCoeff; fun_prop)).measurable).aestronglyMeasurable
-    exact (hm_num.mul hm_inv).congr (Filter.Eventually.of_forall fun _ => (div_eq_mul_inv _ _).symm)
+  · exact ((Phi_continuous lam ξ).measurable.div
+      (Complex.continuous_ofReal.comp (by unfold principalCoeff; fun_prop)).measurable).aestronglyMeasurable
   · rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_uIoc]
     refine Filter.Eventually.of_forall fun t ht => ?_
     rw [Set.uIoc_of_le (by linarith : -lam - 1 ≤ -lam)] at ht

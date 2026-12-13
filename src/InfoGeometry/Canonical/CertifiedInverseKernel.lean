@@ -87,7 +87,7 @@ noncomputable def dilationGap : E →L[ℝ] E :=
 
 /-- Norm of the certified left-projector anomaly commutator. -/
 noncomputable def chiralScale : ℝ :=
-  nnnorm IK.chiralAnomaly
+  nnNorm IK.chiralAnomaly
 
 /-- The mismatch commutator with the metric projector is exactly the left anomaly. -/
 theorem chiralAnomaly_eq_mismatch_commutator_metric :

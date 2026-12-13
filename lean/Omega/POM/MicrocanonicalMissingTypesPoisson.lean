@@ -48,7 +48,7 @@ theorem paper_pom_microcanonical_missing_types_poisson (c : ℝ) (r : ℕ) :
             pom_microcanonical_missing_types_poisson_normalized_factor i n)
         Filter.atTop
         (nhds (Finset.prod (Finset.range r) fun _ => (1 : ℝ))) := by
-    simpa using tendsto_finset_prod (Finset.range r) fun i hi => hfactor i hi
+    simpa using tendsto_finsetProd (Finset.range r) fun i hi => hfactor i hi
   have hconst :
       Filter.Tendsto
         (fun _ : ℕ => Real.exp (-c * r) / (r.factorial : ℝ))

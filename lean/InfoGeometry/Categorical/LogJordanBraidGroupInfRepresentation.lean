@@ -42,6 +42,7 @@ theorem infiniteGenerator_artin (i : ℕ) :
         infiniteGeneratorAut i =
       infiniteGeneratorAut (i + 1) * infiniteGeneratorAut i *
         infiniteGeneratorAut (i + 1) := by
+  apply Aut.ext
   apply Iso.ext
   apply colimit.hom_ext
   intro n
@@ -65,22 +66,22 @@ theorem infiniteGenerator_artin (i : ℕ) :
   change
     stageInclusion n ≫
         (infiniteGeneratorAut i * infiniteGeneratorAut (i + 1) *
-          infiniteGeneratorAut i).hom =
+          infiniteGeneratorAut i).asIso.hom =
       stageInclusion n ≫
         (infiniteGeneratorAut (i + 1) * infiniteGeneratorAut i *
-          infiniteGeneratorAut (i + 1)).hom
+          infiniteGeneratorAut (i + 1)).asIso.hom
   change
     colimit.ι standardTensorPowerModuleDiagram n ≫
         (infiniteGeneratorAut i * infiniteGeneratorAut (i + 1) *
-          infiniteGeneratorAut i).hom =
+          infiniteGeneratorAut i).asIso.hom =
       colimit.ι standardTensorPowerModuleDiagram n ≫
         (infiniteGeneratorAut (i + 1) * infiniteGeneratorAut i *
-          infiniteGeneratorAut (i + 1)).hom
+          infiniteGeneratorAut (i + 1)).asIso.hom
   rw [← hinc]
-  simp only [CategoryTheory.Aut.Aut_mul_def, Iso.trans_hom, Category.assoc]
+  simp only [CategoryTheory.Aut.mul_asIso, Iso.trans_hom, Category.assoc]
   have hstage₁ :
       colimit.ι standardTensorPowerModuleDiagram m ≫
-          (infiniteGeneratorAut (i + 1)).hom =
+          (infiniteGeneratorAut (i + 1)).asIso.hom =
         ModuleCat.ofHom
             (standardTensorPowerGenerator m ⟨i + 1, by omega⟩).toLinearMap ≫
           colimit.ι standardTensorPowerModuleDiagram m := by
@@ -98,16 +99,16 @@ theorem infiniteGenerator_artin (i : ℕ) :
   apply ModuleCat.hom_ext
   ext x
   have hi_apply (v : standardTensorPowerModuleDiagram.obj m) :
-      (infiniteGeneratorAut i).hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i, by omega⟩) v) :=
+      (infiniteGeneratorAut i).asIso.hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i, by omega⟩) v) :=
     congrArg (fun f : standardTensorPowerModuleDiagram.obj m ⟶
       StandardTensorPowerColimit => f.hom v) hstageᵢ
   have hj_apply (v : standardTensorPowerModuleDiagram.obj m) :
-      (infiniteGeneratorAut (i + 1)).hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i + 1, by omega⟩) v) :=
+      (infiniteGeneratorAut (i + 1)).asIso.hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i + 1, by omega⟩) v) :=
     congrArg (fun f : standardTensorPowerModuleDiagram.obj m ⟶
       StandardTensorPowerColimit => f.hom v) hstage₁
-  change (infiniteGeneratorAut i).hom.hom ((infiniteGeneratorAut (i + 1)).hom.hom ((infiniteGeneratorAut i).hom.hom ((stageInclusion m).hom x))) = (infiniteGeneratorAut (i + 1)).hom.hom ((infiniteGeneratorAut i).hom.hom ((infiniteGeneratorAut (i + 1)).hom.hom ((stageInclusion m).hom x)))
-  let A := (infiniteGeneratorAut i).hom.hom
-  let B := (infiniteGeneratorAut (i + 1)).hom.hom
+  change (infiniteGeneratorAut i).asIso.hom.hom ((infiniteGeneratorAut (i + 1)).asIso.hom.hom ((infiniteGeneratorAut i).asIso.hom.hom ((stageInclusion m).hom x))) = (infiniteGeneratorAut (i + 1)).asIso.hom.hom ((infiniteGeneratorAut i).asIso.hom.hom ((infiniteGeneratorAut (i + 1)).asIso.hom.hom ((stageInclusion m).hom x)))
+  let A := (infiniteGeneratorAut i).asIso.hom.hom
+  let B := (infiniteGeneratorAut (i + 1)).asIso.hom.hom
   let I := (stageInclusion m).hom
   let U := standardTensorPowerGenerator m ⟨i, by omega⟩
   let V := standardTensorPowerGenerator m ⟨i + 1, by omega⟩
@@ -127,6 +128,7 @@ theorem infiniteGenerator_far
     (i j : ℕ) (hij : i + 2 ≤ j) :
     infiniteGeneratorAut i * infiniteGeneratorAut j =
       infiniteGeneratorAut j * infiniteGeneratorAut i := by
+  apply Aut.ext
   apply Iso.ext
   apply colimit.hom_ext
   intro n
@@ -154,19 +156,19 @@ theorem infiniteGenerator_far
     colimit.ι standardTensorPowerModuleDiagram n at hinc
   change
     stageInclusion n ≫
-        (infiniteGeneratorAut i * infiniteGeneratorAut j).hom =
+        (infiniteGeneratorAut i * infiniteGeneratorAut j).asIso.hom =
       stageInclusion n ≫
-        (infiniteGeneratorAut j * infiniteGeneratorAut i).hom
+        (infiniteGeneratorAut j * infiniteGeneratorAut i).asIso.hom
   change
     colimit.ι standardTensorPowerModuleDiagram n ≫
-        (infiniteGeneratorAut i * infiniteGeneratorAut j).hom =
+        (infiniteGeneratorAut i * infiniteGeneratorAut j).asIso.hom =
       colimit.ι standardTensorPowerModuleDiagram n ≫
-        (infiniteGeneratorAut j * infiniteGeneratorAut i).hom
+        (infiniteGeneratorAut j * infiniteGeneratorAut i).asIso.hom
   rw [← hinc]
-  simp only [CategoryTheory.Aut.Aut_mul_def, Iso.trans_hom, Category.assoc]
+  simp only [CategoryTheory.Aut.mul_asIso, Iso.trans_hom, Category.assoc]
   have hstageⱼ :
       colimit.ι standardTensorPowerModuleDiagram m ≫
-          (infiniteGeneratorAut j).hom =
+          (infiniteGeneratorAut j).asIso.hom =
         ModuleCat.ofHom
             (standardTensorPowerGenerator m ⟨j, by omega⟩).toLinearMap ≫
           colimit.ι standardTensorPowerModuleDiagram m := by
@@ -182,15 +184,15 @@ theorem infiniteGenerator_far
   apply ModuleCat.hom_ext
   ext x
   have hi_apply (v : standardTensorPowerModuleDiagram.obj m) :
-      (infiniteGeneratorAut i).hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i, by omega⟩) v) :=
+      (infiniteGeneratorAut i).asIso.hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨i, by omega⟩) v) :=
     congrArg (fun f : standardTensorPowerModuleDiagram.obj m ⟶
       StandardTensorPowerColimit => f.hom v) hstageᵢ
   have hj_apply (v : standardTensorPowerModuleDiagram.obj m) :
-      (infiniteGeneratorAut (j)).hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨j, by omega⟩) v) :=
+      (infiniteGeneratorAut (j)).asIso.hom.hom ((stageInclusion m).hom v) = (stageInclusion m).hom ((standardTensorPowerGenerator m ⟨j, by omega⟩) v) :=
     congrArg (fun f : standardTensorPowerModuleDiagram.obj m ⟶
       StandardTensorPowerColimit => f.hom v) hstageⱼ
-  let A := (infiniteGeneratorAut i).hom.hom
-  let B := (infiniteGeneratorAut j).hom.hom
+  let A := (infiniteGeneratorAut i).asIso.hom.hom
+  let B := (infiniteGeneratorAut j).asIso.hom.hom
   let I := (stageInclusion m).hom
   let U := standardTensorPowerGenerator m ⟨i, by omega⟩
   let V := standardTensorPowerGenerator m ⟨j, by omega⟩
@@ -241,7 +243,7 @@ theorem hadjiivanovBraidGroupInfHom_sigma (i : ℕ) :
 to the corresponding adjacent Hadjiivanov checked-R slice. -/
 theorem hadjiivanovBraidGroupInf_sigma_stage
     (i n : ℕ) (h : i ≤ n) :
-    stageInclusion n ≫ (hadjiivanovBraidGroupInfHom (σi i)).hom =
+    stageInclusion n ≫ (hadjiivanovBraidGroupInfHom (σi i)).asIso.hom =
       ModuleCat.ofHom
           (standardTensorPowerGenerator n ⟨i, by omega⟩).toLinearMap ≫
         stageInclusion n := by
@@ -255,7 +257,7 @@ def finiteStageReadbackSubgroup (n : ℕ) :
   carrier := {g |
     stageInclusion n ≫
         (hadjiivanovBraidGroupInfHom
-          (finiteToInfiniteGroupHom (n + 1) g)).hom =
+          (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom =
       ModuleCat.ofHom
           (standardHadjiivanovBraidProjectHom n g).toLinearMap ≫
         stageInclusion n}
@@ -263,26 +265,26 @@ def finiteStageReadbackSubgroup (n : ℕ) :
     apply ModuleCat.hom_ext
     ext x
     change
-      (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) 1)).hom.hom
+      (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) 1)).asIso.hom.hom
           ((stageInclusion n).hom x) =
         (stageInclusion n).hom
           (standardHadjiivanovBraidProjectHom n 1 x)
     simp only [map_one, ModuleCat.comp_apply, LinearMap.id_apply,
-      Iso.refl_hom]
+      CategoryTheory.Aut.one_asIso, Iso.refl_hom]
     rfl
   mul_mem' := by
     intro g h hg hh
     change
       stageInclusion n ≫
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom =
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom =
         ModuleCat.ofHom
             (standardHadjiivanovBraidProjectHom n g).toLinearMap ≫
           stageInclusion n at hg
     change
       stageInclusion n ≫
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) h)).hom =
+            (finiteToInfiniteGroupHom (n + 1) h)).asIso.hom =
         ModuleCat.ofHom
             (standardHadjiivanovBraidProjectHom n h).toLinearMap ≫
           stageInclusion n at hh
@@ -297,26 +299,26 @@ def finiteStageReadbackSubgroup (n : ℕ) :
         f.hom (standardHadjiivanovBraidProjectHom n h x)) hg
     have hhx' :
         (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) h)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) h)).asIso.hom.hom
             ((stageInclusion n).hom x) =
           (stageInclusion n).hom
             (standardHadjiivanovBraidProjectHom n h x) := by
       change (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) h)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) h)).asIso.hom.hom
             ((stageInclusion n).hom x) =
           (stageInclusion n).hom
             (standardHadjiivanovBraidProjectHom n h x) at hhx
       exact hhx
     have hgx' :
         (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom.hom
             ((stageInclusion n).hom
               (standardHadjiivanovBraidProjectHom n h x)) =
           (stageInclusion n).hom
             (standardHadjiivanovBraidProjectHom n g
               (standardHadjiivanovBraidProjectHom n h x)) := by
       change (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom.hom
             ((stageInclusion n).hom
               (standardHadjiivanovBraidProjectHom n h x)) =
           (stageInclusion n).hom
@@ -326,23 +328,23 @@ def finiteStageReadbackSubgroup (n : ℕ) :
     calc
       (stageInclusion n ≫
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) (g * h))).hom).hom x =
+            (finiteToInfiniteGroupHom (n + 1) (g * h))).asIso.hom).hom x =
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) (g * h))).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) (g * h))).asIso.hom.hom
             ((stageInclusion n).hom x) := by
               simp [ModuleCat.comp_apply]
       _ = (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom.hom
             ((hadjiivanovBraidGroupInfHom
-              (finiteToInfiniteGroupHom (n + 1) h)).hom.hom
+              (finiteToInfiniteGroupHom (n + 1) h)).asIso.hom.hom
               ((stageInclusion n).hom x)) := by
               have hfinite : finiteToInfiniteGroupHom (n + 1) (g * h) =
                   finiteToInfiniteGroupHom (n + 1) g *
                     finiteToInfiniteGroupHom (n + 1) h := map_mul _ _ _
-              rw [hfinite, map_mul, CategoryTheory.Aut.Aut_mul_def]
+              rw [hfinite, map_mul, CategoryTheory.Aut.mul_asIso]
               rfl
       _ = (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom.hom
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom.hom
             ((stageInclusion n).hom
               (standardHadjiivanovBraidProjectHom n h x)) := by
               rw [hhx']
@@ -366,14 +368,14 @@ def finiteStageReadbackSubgroup (n : ℕ) :
     change
       stageInclusion n ≫
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g)).hom =
+            (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom =
         ModuleCat.ofHom
             (standardHadjiivanovBraidProjectHom n g).toLinearMap ≫
           stageInclusion n at hg
     change
       stageInclusion n ≫
           (hadjiivanovBraidGroupInfHom
-            (finiteToInfiniteGroupHom (n + 1) g⁻¹)).hom =
+            (finiteToInfiniteGroupHom (n + 1) g⁻¹)).asIso.hom =
         ModuleCat.ofHom
             (standardHadjiivanovBraidProjectHom n g⁻¹).toLinearMap ≫
           stageInclusion n
@@ -386,7 +388,7 @@ def finiteStageReadbackSubgroup (n : ℕ) :
     simp only [map_inv] at h
     change
       (hadjiivanovBraidGroupInfHom
-        (finiteToInfiniteGroupHom (n + 1) g)).hom.hom
+        (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom.hom
           ((stageInclusion n).hom ((standardHadjiivanovBraidProjectHom n g).symm x)) =
         (stageInclusion n).hom
           ((standardHadjiivanovBraidProjectHom n g)
@@ -397,11 +399,11 @@ def finiteStageReadbackSubgroup (n : ℕ) :
     rw [hcancel] at h
     let G := hadjiivanovBraidGroupInfHom
       (finiteToInfiniteGroupHom (n + 1) g)
-    have h' := congrArg (fun y => G⁻¹.hom.hom y) h
+    have h' := congrArg (fun y => G⁻¹.asIso.hom.hom y) h
     have hcancel' (z : StandardTensorPowerColimit) :
-        G⁻¹.hom.hom (G.hom.hom z) = z := by
+        G⁻¹.asIso.hom.hom (G.asIso.hom.hom z) = z := by
       exact congrArg (fun f : StandardTensorPowerColimit ⟶
-        StandardTensorPowerColimit => f.hom z) (Iso.hom_inv_id G)
+        StandardTensorPowerColimit => f.hom z) (Iso.hom_inv_id G.asIso)
     rw [hcancel'] at h'
     have hGinv : hadjiivanovBraidGroupInfHom
         (finiteToInfiniteGroupHom (n + 1) g⁻¹) = G⁻¹ := by
@@ -412,7 +414,7 @@ def finiteStageReadbackSubgroup (n : ℕ) :
               ((finiteToInfiniteGroupHom (n + 1) g)⁻¹) := by rw [map_inv]
         _ = G⁻¹ := by rw [map_inv]
     rw [hGinv, map_inv (standardHadjiivanovBraidProjectHom n) g]
-    change G⁻¹.hom.hom ((stageInclusion n).hom x) =
+    change G⁻¹.asIso.hom.hom ((stageInclusion n).hom x) =
       (stageInclusion n).hom
         ((standardHadjiivanovBraidProjectHom n g)⁻¹ x)
     exact h'.symm
@@ -425,7 +427,7 @@ theorem hadjiivanovBraidGroupInf_finite_stage
     (n : ℕ) (g : braid_group (n + 2)) :
     stageInclusion n ≫
         (hadjiivanovBraidGroupInfHom
-          (finiteToInfiniteGroupHom (n + 1) g)).hom =
+          (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom =
       ModuleCat.ofHom
           (standardHadjiivanovBraidProjectHom n g).toLinearMap ≫
         stageInclusion n := by
@@ -438,7 +440,7 @@ theorem hadjiivanovBraidGroupInf_finite_stage
         stageInclusion n ≫
             (hadjiivanovBraidGroupInfHom
               (finiteToInfiniteGroupHom (n + 1)
-                (σ' (n + 1) i))).hom =
+                (σ' (n + 1) i))).asIso.hom =
           ModuleCat.ofHom
               (standardHadjiivanovBraidProjectHom n
                 (σ' (n + 1) i)).toLinearMap ≫

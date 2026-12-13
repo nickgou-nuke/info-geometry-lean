@@ -31,20 +31,10 @@ def transformGrad (T : Patch2x2) (v : Fin 2 → ℝ) : Fin 2 → ℝ :=
 theorem outer2_transform (T : Patch2x2) (v : Fin 2 → ℝ) :
     outer2 (transformGrad T v) = transformTensor T (outer2 v) := by
   ext i j
-  dsimp [outer2, transformGrad, transformTensor, vecMulVec, mulVec, dotProduct]
-  simp only [mul_apply, transpose_apply, Matrix.of_apply]
-  calc
-    (∑ k, T i k * v k) * (∑ l, T j l * v l)
-      = ∑ k, (T i k * v k) * (∑ l, T j l * v l) := by rw [Finset.sum_mul]
-    _ = ∑ k, ∑ l, (T i k * v k) * (T j l * v l) := by simp only [Finset.mul_sum]
-    _ = ∑ k, ∑ l, T i k * (v k * v l) * T j l := by
-      congr 1; ext k; congr 1; ext l; ring
-    _ = _ := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro l hl
-      exact (Finset.sum_mul Finset.univ
-        (fun k => T i k * (v k * v l)) (T j l)).symm
+  fin_cases i <;> fin_cases j <;>
+    simp [outer2, transformGrad, transformTensor, Matrix.mul_apply,
+      Matrix.transpose_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
+    ring
 
 /-- 
 Основна Теорема за Еквивариантност:

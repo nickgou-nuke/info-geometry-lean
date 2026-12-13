@@ -142,12 +142,9 @@ theorem dftMat_conjTranspose_apply (N : ℕ) [NeZero N] (j m : Fin N) :
     (dftMat N)ᴴ j m = (1 / (Real.sqrt (N : ℝ) : ℂ)) *
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((j.val * m.val : ℕ) : ℂ) / (N : ℂ)) := by
   rw [conjTranspose_apply, dftMat]
-  change (starRingEnd ℂ) (1 / (Real.sqrt (N : ℝ) : ℂ) * Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * ((m.val * j.val : ℕ) : ℂ) / (N : ℂ))) = _
-  rw [map_mul, star_inv_sqrt_N]
-  congr 1
-  change star (Complex.exp _) = _
-  rw [star_exp]
-  exact congr_arg Complex.exp (star_dft_phase N m.val j.val)
+  change (starRingEnd ℂ) (1 / (Real.sqrt (N : ℝ) : ℂ) *
+      Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * ((m.val * j.val : ℕ) : ℂ) / (N : ℂ))) = _
+  rw [map_mul, star_inv_sqrt_N, ← Complex.exp_conj, star_dft_phase N m.val j.val]
 
 /-- The squared scalar prefactor $(1 / \sqrt{N})^2$ in $\mathbb{C}$ equals $1 / N$. -/
 theorem inv_sqrt_N_sq (N : ℕ) [NeZero N] :
@@ -278,7 +275,7 @@ lemma root_of_unity_ne_one {N : ℕ} (hN : N ≠ 0) {j k : Fin N} (h : j ≠ k) 
 theorem dftMat_unitary (N : ℕ) [NeZero N] :
     (dftMat N)ᴴ * dftMat N = 1 := by
   ext j k
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   have h_term : ∀ m : Fin N,
       (dftMat N)ᴴ j m * dftMat N m k =
         (1 / (N : ℂ)) * (Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((j.val : ℂ) - (k.val : ℂ)) / (N : ℂ))) ^ m.val := by

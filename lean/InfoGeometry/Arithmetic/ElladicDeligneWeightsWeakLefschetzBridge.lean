@@ -237,7 +237,7 @@ theorem ellAdicH0Pullback_eq_id_of_connected
   dsimp [ellAdicH0Pullback]
   have hcomp : ((ellAdicH0Equiv X ℓ α).down.comp F.base.hom) =
       (ellAdicH0Equiv X ℓ α).down := by
-    ext x
+    refine ContinuousMap.ext fun x => ?_
     exact TotallyDisconnectedSpace.eq_of_continuous
       ((ellAdicH0Equiv X ℓ α).down) (ellAdicH0Equiv X ℓ α).down.continuous
       (F.base.hom x) x

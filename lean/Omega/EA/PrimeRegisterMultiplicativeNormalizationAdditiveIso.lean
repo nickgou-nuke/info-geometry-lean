@@ -73,7 +73,7 @@ noncomputable def NF_pr (a : DigitCfg) : DigitCfg :=
   R_F (valPr a)
 
 /-- The normalized prime-register image. -/
-def PrimeRegister :=
+noncomputable def PrimeRegister :=
   Set.range R_F
 
 /-- The canonical inclusion `ℕ → ZG = R_F(ℕ)`. -/

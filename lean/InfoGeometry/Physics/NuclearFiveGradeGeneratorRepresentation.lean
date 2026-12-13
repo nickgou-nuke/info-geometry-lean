@@ -906,18 +906,25 @@ noncomputable def carToFiveGradedEquiv :
         u.minus1.beta • a1 + (-u.minus1.alpha) • a2 +
         u.minus2 • NuclearTwoModeFiveGradeLieModel.pairAnnihilation
       have hXmem : Xmat ∈ carLieSubalgebra := by
-        repeat apply carLieSubalgebra.add_mem
-        all_goals apply carLieSubalgebra.smul_mem
-        · exact representM4R_mem_carLieSubalgebra .pairCreation
-        · exact representM4R_mem_carLieSubalgebra .creationOne
-        · exact representM4R_mem_carLieSubalgebra .creationTwo
-        · exact representM4R_mem_carLieSubalgebra .cartan
-        · exact degreeZeroSL2_mem_carLieSubalgebra.1
-        · exact degreeZeroSL2_mem_carLieSubalgebra.2.1
-        · exact degreeZeroSL2_mem_carLieSubalgebra.2.2
-        · exact representM4R_mem_carLieSubalgebra .annihilationOne
-        · exact representM4R_mem_carLieSubalgebra .annihilationTwo
-        · exact representM4R_mem_carLieSubalgebra .pairAnnihilation
+        have h1 := carLieSubalgebra.smul_mem u.plus2 (representM4R_mem_carLieSubalgebra .pairCreation)
+        have h2 := carLieSubalgebra.smul_mem u.plus1.alpha (representM4R_mem_carLieSubalgebra .creationOne)
+        have h3 := carLieSubalgebra.smul_mem u.plus1.beta (representM4R_mem_carLieSubalgebra .creationTwo)
+        have h4 := carLieSubalgebra.smul_mem u.zero_scale (representM4R_mem_carLieSubalgebra .cartan)
+        have h5 := carLieSubalgebra.smul_mem e0 degreeZeroSL2_mem_carLieSubalgebra.1
+        have h6 := carLieSubalgebra.smul_mem f0 degreeZeroSL2_mem_carLieSubalgebra.2.1
+        have h7 := carLieSubalgebra.smul_mem h0 degreeZeroSL2_mem_carLieSubalgebra.2.2
+        have h8 := carLieSubalgebra.smul_mem u.minus1.beta (representM4R_mem_carLieSubalgebra .annihilationOne)
+        have h9 := carLieSubalgebra.smul_mem (-u.minus1.alpha) (representM4R_mem_carLieSubalgebra .annihilationTwo)
+        have h10 := carLieSubalgebra.smul_mem u.minus2 (representM4R_mem_carLieSubalgebra .pairAnnihilation)
+        exact carLieSubalgebra.add_mem
+          (carLieSubalgebra.add_mem
+            (carLieSubalgebra.add_mem
+              (carLieSubalgebra.add_mem
+                (carLieSubalgebra.add_mem
+                  (carLieSubalgebra.add_mem
+                    (carLieSubalgebra.add_mem
+                      (carLieSubalgebra.add_mem
+                        (carLieSubalgebra.add_mem h1 h2) h3) h4) h5) h6) h7) h8) h9) h10
       refine ⟨⟨Xmat, hXmem⟩, ?_⟩
       have hsymp_law : ∀ Z W : FreudenthalCharge PUnit,
           FreudenthalCharge.symplecticForm zeroCubicJordanDatum

@@ -214,7 +214,7 @@ noncomputable def ellGamma : EndCZ := (2 : ℝ) • ellQ - 1
 theorem ellGamma_coord (Z : CZ) :
     ellGamma Z = { a := -Z.a, b := -Z.b, x := Z.x, y := Z.y } := by
   unfold ellGamma
-  rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
   rw [ellQ_coord]
   ext <;>
     simp [smul_a, smul_b, smul_x, smul_y] <;> ring

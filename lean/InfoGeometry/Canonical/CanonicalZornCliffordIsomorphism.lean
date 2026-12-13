@@ -33,45 +33,54 @@ coordinate vector. -/
 theorem coordinateQuadratic_separatingLeft :
     (QuadraticMap.associated (R := ℂ) coordinateQuadratic).SeparatingLeft := by
   intro x hx
+  have hpolar : ∀ y : Fin 8 → ℂ,
+      (coordinateQuadratic : QuadraticForm ℂ (Fin 8 → ℂ)).polarBilin x y = 0 := by
+    intro y
+    have hy := congrArg (fun f : LinearMap.BilinForm ℂ (Fin 8 → ℂ) => f x y)
+      (QuadraticMap.two_nsmul_associated (S := ℂ) (Q := coordinateQuadratic))
+    change (2 : ℕ) • ((QuadraticMap.associated (R := ℂ) coordinateQuadratic) x y) =
+      (coordinateQuadratic : QuadraticForm ℂ (Fin 8 → ℂ)).polarBilin x y at hy
+    rw [hx y, smul_zero] at hy
+    exact hy.symm
   funext i
   fin_cases i
-  · have h := hx (Pi.single 7 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 7 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx0 : x 0 = 0 := by linear_combination h
     simpa using hx0
-  · have h := hx (Pi.single 4 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 4 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx1 : x 1 = 0 := by linear_combination -h
     simpa using hx1
-  · have h := hx (Pi.single 5 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 5 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx2 : x 2 = 0 := by linear_combination -h
     simpa using hx2
-  · have h := hx (Pi.single 6 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 6 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx3 : x 3 = 0 := by linear_combination -h
     simpa using hx3
-  · have h := hx (Pi.single 1 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 1 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx4 : x 4 = 0 := by linear_combination -h
     simpa using hx4
-  · have h := hx (Pi.single 2 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 2 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx5 : x 5 = 0 := by linear_combination -h
     simpa using hx5
-  · have h := hx (Pi.single 3 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 3 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx6 : x 6 = 0 := by linear_combination -h
     simpa using hx6
-  · have h := hx (Pi.single 0 1)
-    simp [QuadraticMap.associated_apply, coordinateQuadratic,
+  · have h := hpolar (Pi.single 0 1)
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, coordinateQuadratic,
       coordinateQuadraticFun] at h
     have hx7 : x 7 = 0 := by linear_combination h
     simpa using hx7

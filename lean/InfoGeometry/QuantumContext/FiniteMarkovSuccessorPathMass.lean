@@ -73,8 +73,7 @@ private theorem map_prependPath_apply {n : ℕ} (j : ι)
       have hhead : consPath (path 0) (fun k => path k.succ) 0 = path 0 := rfl
       rw [hhead, ite_eq_right hneq]
   · rw [ite_eq_right hj]
-    rw [PMF.map_apply]
-    apply ENNReal.tsum_eq_zero.mpr
+    rw [PMF.map_apply, tsum_eq_zero_iff]
     intro x
     have hneq : path ≠ consPath j x := by
       intro heq
@@ -124,7 +123,7 @@ theorem successorPathPMF_apply_eq_prod (P : Matrix ι ι ℝ)
         rw [map_prependPath_apply]
         rw [ih (path 0) (fun k => path k.succ)]
         rw [Fin.prod_univ_succ]
-        simp only [stateAt_zero, stateAt_succ, Fin.castSucc_zero]
+        simp only [stateAt_zero, stateAt_succ, Fin.castSucc_zero, ↓reduceIte]
         apply congrArg (fun z => ENNReal.ofReal (P i (path 0)) * z)
         apply Finset.prod_congr rfl
         intro k hk

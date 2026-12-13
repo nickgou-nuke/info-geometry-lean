@@ -261,7 +261,7 @@ theorem profileLe_of_bitInteger_dvd
         P.prime i ∣
           Finset.prod (Finset.univ : Finset P.Index) (fun j => P.occupiedFactor η j) := by
       simpa [bitInteger] using hp_dvd_eta
-    rcases (hpPrime.dvd_finset_prod_iff (fun j => P.occupiedFactor η j)).mp hprod with
+    rcases (hpPrime.dvd_finsetProd_iff (fun j => P.occupiedFactor η j)).mp hprod with
       ⟨j, _hj, hjdvd⟩
     by_cases hηj : η j
     · have hprime_eq : P.prime i = P.prime j := by

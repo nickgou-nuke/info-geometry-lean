@@ -38,9 +38,9 @@ theorem kuboMoriIntegrand_I_smul
     (D : FaithfulDensityOperator n) (A B : FiniteOperatorAlgebra n) (s : ℝ) :
     D.kuboMoriIntegrand (Complex.I • A) (Complex.I • B) s =
       D.kuboMoriIntegrand A B s := by
-  unfold FaithfulDensityOperator.kuboMoriIntegrand
-  congr 1
-  simp [star_smul, smul_mul_assoc, mul_smul_comm, smul_smul]
+  simp only [FaithfulDensityOperator.kuboMoriIntegrand, star_smul, smul_mul_assoc,
+    mul_smul_comm, smul_smul, Complex.star_def, Complex.conj_I, mul_neg,
+    Complex.I_mul_I, neg_neg, one_smul]
 
 /-- Simultaneous multiplication by `I` preserves the native integral pairing. -/
 theorem kuboMoriPairing_I_smul

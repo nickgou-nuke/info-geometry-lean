@@ -776,7 +776,7 @@ theorem exists_irreducible_descendant (a : DigitCfg) :
   obtain ⟨b, hbS, hmin⟩ := step_wellFounded.has_min S hne
   refine ⟨b, hbS, ?_⟩
   intro c hStep
-  have hcS : S c := Relation.ReflTransGen.tail hbS hStep
+  have hcS : c ∈ S := Relation.ReflTransGen.tail hbS hStep
   exact hmin c hcS hStep
 
 /-- thm:fold-rewrite-confluent -/

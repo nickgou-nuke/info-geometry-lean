@@ -67,7 +67,7 @@ theorem apollonius_braid_generator_unitary
     star (apolloniusBraidGenerator F R) * (apolloniusBraidGenerator F R) = 1 := by
   unfold apolloniusBraidGenerator
   have h_star : star (F * R * F) = star F * star R * star F := by
-    simp only [Matrix.star_mul, Matrix.mul_assoc]
+    simp only [star_mul, Matrix.mul_assoc]
   rw [h_star, hF_adj]
   calc F * star R * F * (F * R * F)
     _ = F * star R * (F * F) * R * F := by

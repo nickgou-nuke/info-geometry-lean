@@ -231,13 +231,15 @@ local instance instDirichletIsScalarTower :
     IsScalarTower ℝ (ArithmeticFunction ℝ) (ArithmeticFunction ℝ) :=
   ⟨fun r f g => by
     ext n
-    simp [ArithmeticFunction.mul_apply, Finset.mul_sum]⟩
+    simp only [ArithmeticFunction.mul_apply, smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => mul_assoc _ _ _⟩
 
 local instance instDirichletSMulCommClass :
     SMulCommClass ℝ (ArithmeticFunction ℝ) (ArithmeticFunction ℝ) :=
   ⟨fun r f g => by
     ext n
-    simp [ArithmeticFunction.mul_apply, Finset.mul_sum]⟩
+    simp only [ArithmeticFunction.mul_apply, smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _⟩
 
 /-- Joint R1 Maurer–Cartan and finite-mode Weil-pairing / Apollonian identity:
 on `1 < s.re`, the R1 left Maurer–Cartan 1-form

@@ -247,7 +247,7 @@ theorem modular_hamiltonian_twin_sheet_time_reversal
     change (J_Δ + 1) (K x) = 0
     have hx_eq : J_Δ x = x := sub_eq_zero.mp hx
     calc
-      (J_Δ + 1) (K x) = J_Δ (K x) + K x := by rw [LinearMap.add_apply, Module.End.one_apply]
+      (J_Δ + 1) (K x) = J_Δ (K x) + K x := by rw [LinearMap.add_apply, one_apply_eq_self]
       _ = - K (J_Δ x) + K x := by rw [hJK_apply x]
       _ = - K x + K x := by rw [hx_eq]
       _ = 0 := neg_add_cancel (K x)
@@ -255,7 +255,7 @@ theorem modular_hamiltonian_twin_sheet_time_reversal
     change (J_Δ - 1) (K y) = 0
     have hy_eq : J_Δ y = -y := add_eq_zero_iff_eq_neg.mp hy
     calc
-      (J_Δ - 1) (K y) = J_Δ (K y) - K y := by rw [LinearMap.sub_apply, Module.End.one_apply]
+      (J_Δ - 1) (K y) = J_Δ (K y) - K y := by rw [LinearMap.sub_apply, one_apply_eq_self]
       _ = - K (J_Δ y) - K y := by rw [hJK_apply y]
       _ = - K (-y) - K y := by rw [hy_eq]
       _ = K y - K y := by rw [map_neg, neg_neg]
@@ -272,7 +272,7 @@ theorem modular_hamiltonian_twin_sheet_time_reversal
         Γ (J_Δ v) = -(-Γ (J_Δ v)) := (neg_neg _).symm
         _ = - J_Δ (Γ v) := by rw [← h2]
     calc
-      (Γ + 1) (J_Δ v) = Γ (J_Δ v) + J_Δ v := by rw [LinearMap.add_apply, Module.End.one_apply]
+      (Γ + 1) (J_Δ v) = Γ (J_Δ v) + J_Δ v := by rw [LinearMap.add_apply, one_apply_eq_self]
       _ = - J_Δ (Γ v) + J_Δ v := by rw [hΓJ]
       _ = - J_Δ v + J_Δ v := by rw [hv_eq]
       _ = 0 := neg_add_cancel (J_Δ v)

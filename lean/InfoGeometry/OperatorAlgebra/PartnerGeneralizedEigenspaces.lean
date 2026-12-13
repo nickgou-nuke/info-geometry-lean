@@ -168,6 +168,6 @@ theorem partner_shifted_power_apply (A : X →ₗ[K] Y) (B : Y →ₗ[K] X)
   | succ j ih =>
     simp only [pow_succ', Module.End.mul_apply, ih]
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_sub, map_smul]
+      one_apply_eq_self, map_sub, map_smul]
 
 end InfoGeometry.OperatorAlgebra.PartnerEigenspaces

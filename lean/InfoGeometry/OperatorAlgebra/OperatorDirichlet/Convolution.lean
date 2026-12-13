@@ -87,7 +87,7 @@ def atOne (a : A) : ArithmeticFunction A := ⟨fun n => if n = 1 then a else 0, 
 @[simp] theorem atOne_apply (a : A) (n : ℕ) : atOne a n = if n = 1 then a else 0 := rfl
 
 theorem atOne_mul_atOne_one (a b : A) : (atOne a * atOne b) 1 = a * b := by
-  rw [mul_apply, Nat.divisorsAntidiagonal_one, Finset.sum_singleton]
+  rw [ArithmeticFunction.mul_apply, Nat.divisorsAntidiagonal_one, Finset.sum_singleton]
   simp
 
 /-- Dirichlet convolution of `2 × 2` integer-matrix-valued arithmetic functions is
@@ -118,7 +118,7 @@ noncomputable def ofReal (f : ArithmeticFunction ℝ) : ArithmeticFunction A :=
 theorem ofReal_mul (f g : ArithmeticFunction ℝ) :
     ofReal (A := A) (f * g) = ofReal f * ofReal g := by
   ext n
-  simp [mul_apply, map_sum, map_mul]
+  simp [map_sum, map_mul]
 
 theorem ofReal_zeta : ofReal (A := A) (ζ : ArithmeticFunction ℝ) = (ζ : ArithmeticFunction A) := by
   ext n
@@ -135,7 +135,7 @@ noncomputable def logMul (f : ArithmeticFunction A) : ArithmeticFunction A :=
 theorem logMul_mul (f g : ArithmeticFunction A) :
     logMul (f * g) = logMul f * g + f * logMul g := by
   ext n
-  simp only [logMul_apply, mul_apply, ArithmeticFunction.add_apply, Finset.smul_sum,
+  simp only [logMul_apply, ArithmeticFunction.mul_apply, add_apply, Finset.smul_sum,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun x hx => ?_
   obtain ⟨hxn, hn⟩ := Nat.mem_divisorsAntidiagonal.mp hx

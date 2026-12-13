@@ -219,7 +219,7 @@ private lemma xi_cdim_localization_solenoid_torus_observation_single_phase_facto
   have hp_dvd_period :
       p ∣ xi_cdim_localization_solenoid_torus_observation_single_phase_factorization_period ψ :=
     Nat.dvd_of_mem_primeFactors hp'
-  rcases (hp_prime.prime.dvd_finset_prod_iff
+  rcases (hp_prime.prime.dvd_finsetProd_iff
       (fun i : Fin n =>
         xi_cdim_localization_solenoid_torus_observation_single_phase_factorization_basisDen ψ i)).mp
       hp_dvd_period with ⟨i, -, hp_dvd_basis⟩

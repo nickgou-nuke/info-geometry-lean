@@ -48,19 +48,29 @@ theorem cosineFactor_second_deriv (k y : ℝ) :
       (fun u : ℝ => deriv (fun v : ℝ => cosineFactor k v) u) =
         (fun u : ℝ => -Complex.sin (k * u : ℂ) * (k : ℂ)) := by
     funext u
-    have hlin : HasDerivAt (fun z : ℝ => (k * z : ℂ)) (k : ℂ) u := by
-      convert ((hasDerivAt_id (u : ℂ)).comp_ofReal.const_mul (k : ℂ)) using 1 <;>
-        simp
-    have hcos := (Complex.hasDerivAt_cos (k * u : ℂ)).comp u hlin
-    simpa [Function.comp_def, cosineFactor] using hcos.deriv
+    have hlinC := (hasDerivAt_id (u : ℂ)).const_mul (k : ℂ)
+    have hcosC := (Complex.hasDerivAt_cos ((k : ℂ) * (u : ℂ))).comp (u : ℂ) hlinC
+    have hcos := hcosC.comp_ofReal
+    have hder := hcos.deriv
+    simpa [Function.comp_def, cosineFactor] using hder
   rw [hfirst]
-  have hlin : HasDerivAt (fun u : ℝ => (k * u : ℂ)) (k : ℂ) y := by
-    convert ((hasDerivAt_id (y : ℂ)).comp_ofReal.const_mul (k : ℂ)) using 1 <;>
-      simp
-  have hsin := (Complex.hasDerivAt_sin (k * y : ℂ)).comp y hlin
-  have hprod := hsin.neg.mul_const (k : ℂ)
-  convert hprod.deriv using 1 <;>
-    simp [Function.comp_def, cosineFactor, pow_two] <;> ring
+  have hlinC := (hasDerivAt_id (y : ℂ)).const_mul (k : ℂ)
+  have hsinC := (Complex.hasDerivAt_sin ((k : ℂ) * (y : ℂ))).comp (y : ℂ) hlinC
+  have hprodC := hsinC.neg.mul_const (k : ℂ)
+  have hprod := hprodC.comp_ofReal
+  have hfun : (fun u : ℝ => -Complex.sin (k * u : ℂ) * (k : ℂ)) =
+      fun u : ℝ => (-(Complex.sin ∘ fun z : ℂ => (k : ℂ) * z)) (u : ℂ) * (k : ℂ) := by
+    funext u; simp [Function.comp_def]
+  rw [hfun]
+  have hder := hprod.deriv
+  have hder' : deriv (fun u : ℝ => (-Complex.sin ∘ HMul.hMul (k : ℂ)) (u : ℂ) * (k : ℂ)) y =
+      -(Complex.cos ((k : ℂ) * (y : ℂ)) * ((k : ℂ) * 1)) * (k : ℂ) := hder
+  have hfun' : (fun u : ℝ => (-(Complex.sin ∘ fun z : ℂ => (k : ℂ) * z)) (u : ℂ) * (k : ℂ)) =
+      fun u : ℝ => (-Complex.sin ∘ HMul.hMul (k : ℂ)) (u : ℂ) * (k : ℂ) := by
+    funext u; rfl
+  rw [hfun', hder']
+  simp [cosineFactor, pow_two]
+  ring
 
 theorem sineFactor_second_deriv (k y : ℝ) :
     deriv (fun u : ℝ => deriv (fun v : ℝ => sineFactor k v) u) y =
@@ -69,43 +79,48 @@ theorem sineFactor_second_deriv (k y : ℝ) :
       (fun u : ℝ => deriv (fun v : ℝ => sineFactor k v) u) =
         (fun u : ℝ => Complex.cos (k * u : ℂ) * (k : ℂ)) := by
     funext u
-    have hlin : HasDerivAt (fun z : ℝ => (k * z : ℂ)) (k : ℂ) u := by
-      convert ((hasDerivAt_id (u : ℂ)).comp_ofReal.const_mul (k : ℂ)) using 1 <;>
-        simp
-    have hsin := (Complex.hasDerivAt_sin (k * u : ℂ)).comp u hlin
-    simpa [Function.comp_def, sineFactor] using hsin.deriv
+    have hlinC := (hasDerivAt_id (u : ℂ)).const_mul (k : ℂ)
+    have hsinC := (Complex.hasDerivAt_sin ((k : ℂ) * (u : ℂ))).comp (u : ℂ) hlinC
+    have hsin := hsinC.comp_ofReal
+    have hder := hsin.deriv
+    simpa [Function.comp_def, sineFactor] using hder
   rw [hfirst]
-  have hlin : HasDerivAt (fun u : ℝ => (k * u : ℂ)) (k : ℂ) y := by
-    convert ((hasDerivAt_id (y : ℂ)).comp_ofReal.const_mul (k : ℂ)) using 1 <;>
-      simp
-  have hcos := (Complex.hasDerivAt_cos (k * y : ℂ)).comp y hlin
-  have hprod := hcos.mul_const (k : ℂ)
-  convert hprod.deriv using 1 <;>
-    simp [sineFactor, pow_two] <;> ring
+  have hlinC := (hasDerivAt_id (y : ℂ)).const_mul (k : ℂ)
+  have hcosC := (Complex.hasDerivAt_cos ((k : ℂ) * (y : ℂ))).comp (y : ℂ) hlinC
+  have hprodC := hcosC.mul_const (k : ℂ)
+  have hprod := hprodC.comp_ofReal
+  have hfun : (fun u : ℝ => Complex.cos (k * u : ℂ) * (k : ℂ)) =
+      fun u : ℝ => (Complex.cos ∘ fun z : ℂ => (k : ℂ) * z) (u : ℂ) * (k : ℂ) := by
+    funext u; simp
+  rw [hfun]
+  have hder := hprod.deriv
+  have hder' : deriv (fun u : ℝ => (Complex.cos ∘ HMul.hMul (k : ℂ)) (u : ℂ) * (k : ℂ)) y =
+      -Complex.sin ((k : ℂ) * (y : ℂ)) * ((k : ℂ) * 1) * (k : ℂ) := hder
+  have hfun' : (fun u : ℝ => (Complex.cos ∘ fun z : ℂ => (k : ℂ) * z) (u : ℂ) * (k : ℂ)) =
+      fun u : ℝ => (Complex.cos ∘ HMul.hMul (k : ℂ)) (u : ℂ) * (k : ℂ) := by
+    funext u; rfl
+  rw [hfun', hder']
+  simp [sineFactor, pow_two]
+  ring
 
 theorem planeWaveFactor_second_deriv (k x : ℝ) :
     deriv (fun u : ℝ => deriv (fun v : ℝ => planeWaveFactor k v) u) x =
       -(k : ℂ) ^ 2 * planeWaveFactor k x := by
-  have hinner :
-      HasDerivAt (fun u : ℝ => Complex.I * (k * u : ℂ))
-        (Complex.I * (k : ℂ)) x := by
-      convert ((hasDerivAt_id (x : ℂ)).comp_ofReal.const_mul (k : ℂ)).const_mul
-        Complex.I using 1 <;> simp
   have hfirst :
       (fun u : ℝ => deriv (fun v : ℝ => planeWaveFactor k v) u) =
         (fun u : ℝ => Complex.exp (Complex.I * (k * u : ℂ)) *
           (Complex.I * (k : ℂ))) := by
     funext u
-    have hinner' :
-        HasDerivAt (fun z : ℝ => Complex.I * (k * z : ℂ))
-          (Complex.I * (k : ℂ)) u := by
-      convert ((hasDerivAt_id (u : ℂ)).comp_ofReal.const_mul (k : ℂ)).const_mul
-        Complex.I using 1 <;> simp
-    have hexp := (Complex.hasDerivAt_exp (Complex.I * (k * u : ℂ))).comp u hinner'
-    simpa [Function.comp_def, planeWaveFactor] using hexp.deriv
+    have hinnerC := ((hasDerivAt_id (u : ℂ)).const_mul (k : ℂ)).const_mul Complex.I
+    have hexpC := (Complex.hasDerivAt_exp (Complex.I * ((k : ℂ) * (u : ℂ)))).comp (u : ℂ) hinnerC
+    have hexp := hexpC.comp_ofReal
+    have hder := hexp.deriv
+    simpa [Function.comp_def, planeWaveFactor, mul_assoc] using hder
   rw [hfirst]
-  have hexp := (Complex.hasDerivAt_exp (Complex.I * (k * x : ℂ))).comp x hinner
-  have hprod := hexp.mul_const (Complex.I * (k : ℂ))
+  have hinnerC := ((hasDerivAt_id (x : ℂ)).const_mul (k : ℂ)).const_mul Complex.I
+  have hexpC := (Complex.hasDerivAt_exp (Complex.I * ((k : ℂ) * (x : ℂ)))).comp (x : ℂ) hinnerC
+  have hprodC := hexpC.mul_const (Complex.I * (k : ℂ))
+  have hprod := hprodC.comp_ofReal
   have hi :
       (Complex.I * (k : ℂ)) * (Complex.I * (k : ℂ)) = -(k : ℂ) ^ 2 := by
     calc
@@ -113,8 +128,13 @@ theorem planeWaveFactor_second_deriv (k x : ℝ) :
           (Complex.I * Complex.I) * ((k : ℂ) * (k : ℂ)) := by ring
       _ = -(k : ℂ) ^ 2 := by rw [Complex.I_mul_I]; ring
   have hder := hprod.deriv
-  rw [mul_assoc, hi] at hder
-  simpa [planeWaveFactor, mul_comm] using hder
+  have hder' : deriv (fun u : ℝ => Complex.exp (Complex.I * (k * u : ℂ)) *
+      (Complex.I * (k : ℂ))) x =
+      Complex.exp (Complex.I * ((k : ℂ) * (x : ℂ))) *
+        ((Complex.I * (k : ℂ)) * (Complex.I * (k : ℂ))) := by
+    simpa [Function.comp_def, mul_assoc] using hder
+  rw [hder', hi]
+  simp [planeWaveFactor, mul_comm]
 
 def evenMode (a b : ℝ) (n : ℤ) (m : ℕ) (p : KleinPoint) : ℂ :=
   Complex.cos ((transverseWaveNumber b m * p.2 : ℝ) : ℂ) *
@@ -860,7 +880,7 @@ theorem summable_exp_neg_shifted_sq_int_posNat {r s : ℝ}
     have hm : Summable (fun m : PositiveTransverseIndex =>
       Real.exp (-s * (m.1 : ℝ) ^ 2)) := by
       have hmSource :=
-        (summable_exp_neg_mul_sq_nat hs).subtype {m : ℕ | 0 < m}
+        (summable_exp_neg_mul_sq_nat hs).subtype (fun m : ℕ => 0 < m)
       change @Summable ℝ PositiveTransverseIndex
         Real.instAddCommGroup.toAddCommMonoid _ _ _
       exact hmSource

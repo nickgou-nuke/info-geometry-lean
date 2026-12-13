@@ -17,7 +17,7 @@ private lemma cyclic_block_tensor_gcd_lcm_cyclicPerm_eq_finRotate_permMatrix (n 
       have hcycle : cyclicPerm.Fin.cycle (n + 1) i = i + 1 := by
         ext
         simp [cyclicPerm.Fin.cycle, Fin.add_def]
-      simp [cyclicPerm, Equiv.Perm.permMatrix, finRotate_succ_apply, hcycle, eq_comm]
+      simp [cyclicPerm, Equiv.Perm.permMatrix, finRotate_apply, hcycle, eq_comm]
 
 private lemma cyclic_block_tensor_gcd_lcm_permMatrix_pow {α : Type*} [Fintype α] [DecidableEq α]
     (σ : Equiv.Perm α) (m : ℕ) : σ.permMatrix ℤ ^ m = (σ ^ m).permMatrix ℤ := by

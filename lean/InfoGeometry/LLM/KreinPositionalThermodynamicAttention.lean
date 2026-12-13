@@ -557,7 +557,7 @@ theorem tempGibbsWeight_ground_tendsto_inv_card
     have hzero : (0 : ℝ) = ∑ _j ∈ Finset.univ.filter (fun j => minEnergy H < H j), (0 : ℝ) := by
       simp
     rw [hzero]
-    refine tendsto_finset_sum _ fun j hj => ?_
+    refine tendsto_finsetSum _ fun j hj => ?_
     have hj_gt : minEnergy H < H j := (Finset.mem_filter.mp hj).2
     have hgap : 0 < H j - minEnergy H := sub_pos.mpr hj_gt
     exact Real.tendsto_exp_atBot.comp (Tendsto.atBot_mul_const hgap tendsto_neg_atTop_atBot)
@@ -606,7 +606,7 @@ theorem gibbsEnergyVariance_tendsto_zero
                 exact_mod_cast (Finset.card_pos.mpr (groundSet_nonempty H)).ne'
               field_simp [hne]
     rw [← hsum_target]
-    refine tendsto_finset_sum _ fun i _ => ?_
+    refine tendsto_finsetSum _ fun i _ => ?_
     refine Tendsto.mul_const (H i) ?_
     by_cases hi : H i = minEnergy H
     · simp only [hi, ↓reduceIte]
@@ -623,7 +623,7 @@ theorem gibbsEnergyVariance_tendsto_zero
     · simp [hi]
   rw [← hvar_zero]
   unfold gibbsEnergyVariance
-  refine tendsto_finset_sum _ fun i _ => ?_
+  refine tendsto_finsetSum _ fun i _ => ?_
   have hw : Tendsto (fun β : ℝ => tempGibbsWeight H β i) atTop
       (nhds (if H i = minEnergy H then ((groundSet H).card : ℝ)⁻¹ else 0)) := by
     by_cases hi : H i = minEnergy H

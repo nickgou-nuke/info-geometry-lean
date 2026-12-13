@@ -227,8 +227,8 @@ lemma integrableOn_laplace_of_abs_le {C} (m : Measurable E)
 `∫₀^∞ t^k e^{-st} dt = k! / s^{k+1}`. -/
 lemma laplace_pow (h : (-s).re < 0) (k : ℕ) :
     ∫ t : ℝ in Ioi 0, t ^ k * exp (-s * t) = k ! / s ^ (k + 1) :=
-  (iteratedDeriv_complexMGF
-    (interior_maximal (@integrableOn_exp_mul_Ioi · · 0) isOpen_Iio h) _ ▸
+  (iteratedDeriv_complexMGF (z := -s)
+    (interior_maximal (t := Iio 0) (fun c hc => integrableOn_exp_mul_Ioi (mem_Iio.mp hc) 0) isOpen_Iio (mem_Iio.mpr h)) _ ▸
     EqOn.iteratedDeriv_of_isOpen (@integral_exp_mul_complex_Ioi · · 0) (isOpen_re_lt 0) k h).trans
     (by
       simp [neg_div, iteratedDeriv_eq_iterate, zpow_sub₀ (h.ne ∘ congr rfl),
@@ -311,15 +311,16 @@ theorem IsPolar.landau {r} (h : IsPolar E r) {β : ℝ} (hβ : 0 < β)
   have H ρ u := ((ContinuousWithinAt.tendsto (by fun_prop (disch := aesop))).sub (h ρ
     (hβ.trans u))).congr fun z ↦ (.symm (mul_sub ..) : _ = _ * Ψ z)
   obtain ⟨a, ha⟩ := exists_isLUB (Sᶜ.insert_nonempty β) ⟨2 + β, (by grind [e ⟨·, 0⟩])⟩
-  obtain ⟨A, T⟩ := interior_maximal (fun x ↦ (·.not_ge.imp_symm (ha.1 <| .inr ·))) isOpen_Ioi,
+  obtain ⟨A, T⟩ := interior_maximal (t := Ioi a)
+      (fun x (hx : a < x) ↦ hx.not_ge.imp_symm (ha.1 <| .inr ·)) isOpen_Ioi,
     ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
-  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop, analyticOnNhd_complexMGF.mono (@A ·.re)
+  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop,
+    analyticOnNhd_complexMGF.mono (s := {z : ℂ | a < z.re}) (fun _ hz ↦ A (mem_Ioi.mpr hz))
   have I {ρ} hρ := eventuallyEq_iff_sub.2 <| meromorphicOrderAt_eq_top_iff.1 <|
-    ((N.meromorphicOn.fun_sub G.meromorphicOn).meromorphicOrderAt_ne_top_of_isPreconnected (x := ρ)
+    ((N.meromorphicOn.fun_sub G.meromorphicOn).meromorphicOrderAt_ne_top_of_isPreconnected
+      (x := ρ) (y := ⟨max a β + 3, 0⟩)
       (convex_halfSpace_re_gt a).isPreconnected hρ
-      (lt_of_le_of_lt (le_max_left a β) (by
-        change max a β < (⟨max a β + 3, 0⟩ : ℂ).re
-        norm_num))).mtr <|
+      (show a < max a β + 3 by linarith [le_max_left a β])).mtr <|
       meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨{z | 2 + β < z.re}, isOpen_re_gt (2 + β),
         by dsimp; linarith [le_max_right a β], by
           rintro z ⟨hz, _⟩

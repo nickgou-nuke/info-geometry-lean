@@ -293,7 +293,7 @@ theorem squashedProjectorObstruction_eq_smul_projectorObstruction :
   have hNorm : ‖CI.projectorObstruction‖₊ = 0 := by
     simpa [obstructionScale] using hScaleZero
   exact CI.squashedProjectorObstruction_eq_zero_of_projectorObstruction_eq_zero
-    ((nnnorm_eq_zero).1 hNorm)
+    ((nnNorm_eq_zero).1 hNorm)
 
 end
 
@@ -337,7 +337,7 @@ theorem chiralScale_ne_zero_of_projectors_not_commute
   intro hScaleZero
   have hNorm : ‖CI.chiralAnomalyOperator‖₊ = 0 := by
     simpa [obstructionScale, chiralAnomalyOperator] using hScaleZero
-  have hAnomZero : CI.chiralAnomalyOperator = 0 := (nnnorm_eq_zero).1 hNorm
+  have hAnomZero : CI.chiralAnomalyOperator = 0 := (nnNorm_eq_zero).1 hNorm
   exact hCommNe ((CI.chiralAnomalyOperator_eq_zero_iff_projectors_commute).1 hAnomZero)
 
 end
@@ -373,7 +373,7 @@ private theorem projectors_commute_of_anomalyDriven_normalized_fixedpoint
   have hNormAnom : ‖CI.chiralAnomalyOperator‖₊ = 0 := by
     simpa [obstructionScale, chiralAnomalyOperator] using hScaleZero
   have hAnomZero : CI.chiralAnomalyOperator = 0 :=
-    (nnnorm_eq_zero).1 hNormAnom
+    (nnNorm_eq_zero).1 hNormAnom
   exact CI.projectors_commute_of_chiralAnomaly_eq_zero hAnomZero
 
 section
@@ -476,7 +476,7 @@ theorem projectorObstruction_eq_zero_of_chiralScale_eq_zero
     CI.projectorObstruction = 0 := by
   have hObsNorm : ‖CI.projectorObstruction‖₊ = 0 := by
     simpa [CI.chiralScale_eq_projectorObstruction_nnnorm] using hScaleZero
-  exact (nnnorm_eq_zero).1 hObsNorm
+  exact (nnNorm_eq_zero).1 hObsNorm
 
 /--
 Constructive obstruction collapse from the RN/Kähler/log-det lane.

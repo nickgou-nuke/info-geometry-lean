@@ -413,7 +413,7 @@ theorem cap_firstChernQ_pow_of (i : ℕ) (a m : ℤ) (h : a = m + i) (r : ℚ)
         (r ⊗ₜ capPow (fieldChowSituation k) sX (invCap (fieldChowSituation k) sX L) i a m h z) := by
   induction i generalizing m with
   | zero =>
-    rw [pow_zero, Module.End.one_apply, capPow_zero_apply]
+    rw [pow_zero, one_apply_eq_self, capPow_zero_apply]
     exact of_tmul_eq_of_tmul_of_heq (fieldChowSituation k) sX (by simpa using h) r
       (chowGroupCast_heq (fieldChowSituation k) sX _ _).symm
   | succ i ih =>

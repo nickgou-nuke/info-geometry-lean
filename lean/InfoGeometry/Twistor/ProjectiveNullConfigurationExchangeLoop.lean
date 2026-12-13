@@ -31,7 +31,7 @@ def configurationLoopClass
     @FundamentalGroup (Unordered Q n)
       (unorderedConfigurationTopology Q n) p := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-  exact Path.Homotopic.Quotient.mk gamma
+  exact FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk gamma)
 
 /-- The constant based loop represents the identity element. -/
 @[simp] theorem configurationLoopClass_refl
@@ -52,7 +52,7 @@ theorem configurationLoopClass_symm_quotient
     (gamma : @Path (Unordered Q n) (unorderedConfigurationTopology Q n) p p) :
     let _ := unorderedConfigurationTopology Q n
     configurationLoopClass Q n p gamma.symm =
-      (Path.Homotopic.Quotient.mk gamma).symm := by
+      FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk gamma).symm := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   rfl
 
@@ -68,10 +68,10 @@ theorem configurationLoopClass_mul
         (@Path.trans (Unordered Q n) (unorderedConfigurationTopology Q n)
           p p p delta gamma) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-  change (Path.Homotopic.Quotient.mk delta).trans
-      (Path.Homotopic.Quotient.mk gamma) = _
+  rw [configurationLoopClass, configurationLoopClass, configurationLoopClass,
+    FundamentalGroup.mul_def]
+  simp only [FundamentalGroup.fromPath, FundamentalGroup.fromArrow]
   rw [← Path.Homotopic.Quotient.mk_trans]
-  rfl
 
 /-- A loop followed by its reverse contracts to the identity class. -/
 theorem configurationLoopClass_mul_symm
@@ -84,12 +84,8 @@ theorem configurationLoopClass_mul_symm
       (1 : @FundamentalGroup (Unordered Q n)
         (unorderedConfigurationTopology Q n) p) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-  rw [configurationLoopClass_mul]
-  change Path.Homotopic.Quotient.mk
-      (@Path.trans (Unordered Q n) (unorderedConfigurationTopology Q n)
-        p p p gamma.symm gamma) =
-    (1 : @FundamentalGroup (Unordered Q n)
-      (unorderedConfigurationTopology Q n) p)
+  rw [configurationLoopClass_mul, configurationLoopClass]
+  apply congrArg FundamentalGroup.fromPath
   exact Quotient.sound (Path.Homotopic.symm_trans gamma)
 
 /-- The reverse loop followed by the original loop also contracts. -/
@@ -103,12 +99,8 @@ theorem configurationLoopClass_symm_mul
       (1 : @FundamentalGroup (Unordered Q n)
         (unorderedConfigurationTopology Q n) p) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-  rw [configurationLoopClass_mul]
-  change Path.Homotopic.Quotient.mk
-      (@Path.trans (Unordered Q n) (unorderedConfigurationTopology Q n)
-        p p p gamma gamma.symm) =
-    (1 : @FundamentalGroup (Unordered Q n)
-      (unorderedConfigurationTopology Q n) p)
+  rw [configurationLoopClass_mul, configurationLoopClass]
+  apply congrArg FundamentalGroup.fromPath
   exact Quotient.sound (Path.Homotopic.trans_symm gamma)
 
 /-- Path-level adjacent Artin datum for two based loops.  The explicit
@@ -147,8 +139,9 @@ theorem configurationLoopClasses_artin
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   unfold ConfigurationLoopArtin at hArtin
   rw [configurationLoopClass_mul, configurationLoopClass_mul,
-    configurationLoopClass_mul, configurationLoopClass_mul]
-  exact Quotient.sound hArtin
+    configurationLoopClass_mul, configurationLoopClass_mul,
+    configurationLoopClass, configurationLoopClass]
+  exact congrArg FundamentalGroup.fromPath (Quotient.sound hArtin)
 
 /-- Path-level far-commutativity datum for two based loops. -/
 def ConfigurationLoopCommute
@@ -178,7 +171,8 @@ theorem configurationLoopClasses_commute
           configurationLoopClass Q n p gamma0 := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   unfold ConfigurationLoopCommute at hComm
-  rw [configurationLoopClass_mul, configurationLoopClass_mul]
-  exact Quotient.sound hComm
+  rw [configurationLoopClass_mul, configurationLoopClass_mul,
+    configurationLoopClass, configurationLoopClass]
+  exact congrArg FundamentalGroup.fromPath (Quotient.sound hComm)
 
 end InfoGeometry.Twistor.ProjectiveNullConfigurationExchangeLoop

@@ -61,13 +61,16 @@ theorem spinorAction_sq (v : SplitV R W) :
   have h_wedge_sq : actionWedge (R := R) (W := W) v.1 * actionWedge (R := R) (W := W) v.1 = 0 := by
     ext x
     dsimp [actionWedge]
-    rw [← mul_assoc, ι_sq_zero, zero_mul]
+    simp only [mul_apply_eq_comp, LinearMap.mulLeft_apply, ← mul_assoc, ι_sq_zero, zero_mul]
   have h_contract_sq : actionContraction (R := R) (W := W) v.2 * actionContraction (R := R) (W := W) v.2 = 0 := by
     ext x
     exact CliffordAlgebra.contractLeft_contractLeft v.2 x
   have h_anticomm : actionWedge (R := R) (W := W) v.1 * actionContraction (R := R) (W := W) v.2 + actionContraction (R := R) (W := W) v.2 * actionWedge (R := R) (W := W) v.1 = (v.2 v.1) • 1 := by
     ext x
     dsimp [actionWedge, actionContraction]
+    simp only [mul_apply_eq_comp, LinearMap.mulLeft_apply]
+    change (ι R) v.1 * (CliffordAlgebra.contractLeft v.2) x +
+      (CliffordAlgebra.contractLeft v.2) ((ι R) v.1 * x) = v.2 v.1 • x
     rw [CliffordAlgebra.contractLeft_ι_mul v.2 v.1 x]
     abel
   rw [h_wedge_sq, h_contract_sq, zero_add, add_zero]

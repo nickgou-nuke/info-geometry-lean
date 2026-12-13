@@ -65,47 +65,40 @@ def star_sigma_R (t : ℝ) : CantorOp :=
 theorem sigma_L_star_sigma_L (t : ℝ) :
     star_sigma_L t * sigma_L t = 1 := by
   ext f x
-  dsimp [star_sigma_L, sigma_L]
-  rw [LinearMap.map_smul]
-  dsimp [star_S_L_linear, S_L_linear]
-  rw [star_S_L_op_S_L_op]
-  have h_nonzero : timeScale t ≠ 0 := by
-    exact Complex.exp_ne_zero _
-  rw [← mul_assoc, inv_mul_cancel₀ h_nonzero, one_mul]
+  have h_nonzero : timeScale t ≠ 0 := Complex.exp_ne_zero _
+  rw [star_sigma_L, sigma_L, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply,
+    LinearMap.map_smul, smul_smul, inv_mul_cancel₀ h_nonzero, one_smul,
+    one_apply_eq_self]
+  exact congrFun (star_S_L_op_S_L_op f) x
 
 /-- The modular time evolution preserves the right isometry relation `s* s = 1`. -/
 theorem sigma_R_star_sigma_R (t : ℝ) :
     star_sigma_R t * sigma_R t = 1 := by
   ext f x
-  dsimp [star_sigma_R, sigma_R]
-  rw [LinearMap.map_smul]
-  dsimp [star_S_R_linear, S_R_linear]
-  rw [star_S_R_op_S_R_op]
-  have h_nonzero : timeScale t ≠ 0 := by
-    exact Complex.exp_ne_zero _
-  rw [← mul_assoc, inv_mul_cancel₀ h_nonzero, one_mul]
+  have h_nonzero : timeScale t ≠ 0 := Complex.exp_ne_zero _
+  rw [star_sigma_R, sigma_R, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply,
+    LinearMap.map_smul, smul_smul, inv_mul_cancel₀ h_nonzero, one_smul,
+    one_apply_eq_self]
+  exact congrFun (star_S_R_op_S_R_op f) x
 
 /-- The modular time evolution preserves the orthogonal branch relation `sL* sR = 0`. -/
 theorem sigma_L_star_sigma_R (t : ℝ) :
     star_sigma_L t * sigma_R t = 0 := by
   ext f x
-  dsimp [star_sigma_L, sigma_R]
-  rw [LinearMap.map_smul]
-  dsimp [star_S_L_linear, S_R_linear]
-  rw [star_S_L_op_S_R_op]
-  simp
+  rw [star_sigma_L, sigma_R, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply,
+    LinearMap.map_smul, smul_smul]
+  change (((timeScale t)⁻¹ * timeScale t) • star_S_L_op (S_R_op f)) x = 0
+  rw [star_S_L_op_S_R_op, smul_zero]
+  rfl
 
 /-- The modular time evolution preserves the Cuntz partition of unity `sL sL* + sR sR* = 1`. -/
 theorem sigma_Cuntz_partition (t : ℝ) :
     sigma_L t * star_sigma_L t + sigma_R t * star_sigma_R t = 1 := by
   ext f x
-  dsimp [sigma_L, star_sigma_L, sigma_R, star_sigma_R]
-  rw [LinearMap.map_smul, LinearMap.map_smul]
-  dsimp [star_S_L_linear, S_L_linear, star_S_R_linear, S_R_linear]
-  have h_nonzero : timeScale t ≠ 0 := by
-    exact Complex.exp_ne_zero _
-  rw [← mul_assoc, mul_inv_cancel₀ h_nonzero, one_mul]
-  rw [← mul_assoc, mul_inv_cancel₀ h_nonzero, one_mul]
+  have h_nonzero : timeScale t ≠ 0 := Complex.exp_ne_zero _
+  simp only [sigma_L, star_sigma_L, sigma_R, star_sigma_R, LinearMap.add_apply,
+    mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.map_smul, smul_smul,
+    mul_inv_cancel₀ h_nonzero, one_smul, one_apply_eq_self]
   exact congrFun (cuntz_partition_op f) x
 
 /-- The modular time evolved boundary Dirac operator. -/
@@ -116,13 +109,10 @@ def sigma_Dirac (t : ℝ) : CantorOp :=
 theorem sigma_Dirac_eq_DiracOp (t : ℝ) :
     sigma_Dirac t = DiracOp := by
   ext f x
-  dsimp [sigma_Dirac, DiracOp, sigma_L, star_sigma_R, sigma_R, star_sigma_L]
-  rw [LinearMap.map_smul, LinearMap.map_smul]
-  dsimp [star_S_L_linear, S_L_linear, star_S_R_linear, S_R_linear]
-  have h_nonzero : timeScale t ≠ 0 := by
-    exact Complex.exp_ne_zero _
-  rw [← mul_assoc, mul_inv_cancel₀ h_nonzero, one_mul]
-  rw [← mul_assoc, mul_inv_cancel₀ h_nonzero, one_mul]
+  have h_nonzero : timeScale t ≠ 0 := Complex.exp_ne_zero _
+  simp only [sigma_Dirac, DiracOp, sigma_L, star_sigma_R, sigma_R, star_sigma_L,
+    LinearMap.add_apply, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.map_smul,
+    smul_smul, mul_inv_cancel₀ h_nonzero, one_smul]
 
 end InfoGeometry.Canonical.CantorModularTime
 

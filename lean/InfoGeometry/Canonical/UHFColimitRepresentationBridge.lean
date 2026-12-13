@@ -132,14 +132,8 @@ def op_is_central (T : Module.End ℂ (CantorBoundary → ℂ)) : Prop :=
 theorem op_odd_nilpotency (T : Module.End ℂ (CantorBoundary → ℂ)) (h : op_is_odd T) : T * T = 0 := by
   ext f x
   rcases h with ⟨c, rfl⟩ | ⟨c, rfl⟩
-  · dsimp [S_L_linear, star_S_R_linear, S_L_op, star_S_R_op]
-    by_cases h : x 0 = false
-    · simp [h]
-    · simp [h]
-  · dsimp [S_R_linear, star_S_L_linear, S_R_op, star_S_L_op]
-    by_cases h : x 0 = true
-    · simp [h]
-    · simp [h]
+  · simp [S_L_linear, star_S_R_linear, S_L_op, star_S_R_op, prependBit]
+  · simp [S_R_linear, star_S_L_linear, S_R_op, star_S_L_op, prependBit]
 
 theorem op_odd_odd_closure (T1 T2 : Module.End ℂ (CantorBoundary → ℂ)) (h1 : op_is_odd T1) (h2 : op_is_odd T2) :
     op_is_even (T1 * T2 + T2 * T1) := by
@@ -150,10 +144,7 @@ theorem op_odd_odd_closure (T1 T2 : Module.End ℂ (CantorBoundary → ℂ)) (h1
     · use ⟨0, (0 : DiagAlg 0)⟩
       ext x; rfl
     · ext f x
-      dsimp [UHF_boundary_op, star_UHF_boundary_op, S_L_linear, S_R_linear, star_S_L_linear, star_S_R_linear, S_L_op, S_R_op, star_S_L_op, star_S_R_op]
-      by_cases h : x 0 = false
-      · simp [h]
-      · simp [h]
+      simp [S_L_linear, star_S_R_linear, S_L_op, star_S_R_op, prependBit]
   · -- Left and Right
     let fL : DiagAlg 1 := fun w => if w 0 = false then 1 else 0
     let fR : DiagAlg 1 := fun w => if w 0 = true then 1 else 0
@@ -165,12 +156,14 @@ theorem op_odd_odd_closure (T1 T2 : Module.End ℂ (CantorBoundary → ℂ)) (h1
     · ext f x
       dsimp [g, S_L_linear, S_R_linear, star_S_L_linear, star_S_R_linear, S_L_op, S_R_op, star_S_L_op, star_S_R_op, fG, fL, fR, cylinder, boundaryPrefix]
       by_cases h : x 0 = false
-      · simp [h, tail_prependBit, prependBit_tail_of_head, mul_assoc]
+      · simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+          h, tail_prependBit, prependBit_tail_of_head, mul_assoc]; ring
       · have h_true : x 0 = true := by
           cases hx : x 0
           · contradiction
           · rfl
-        simp [h_true, tail_prependBit, prependBit_tail_of_head, mul_assoc]
+        simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+          h_true, tail_prependBit, prependBit_tail_of_head, mul_assoc]; ring
   · -- Right and Left
     let fL : DiagAlg 1 := fun w => if w 0 = false then 1 else 0
     let fR : DiagAlg 1 := fun w => if w 0 = true then 1 else 0
@@ -182,22 +175,21 @@ theorem op_odd_odd_closure (T1 T2 : Module.End ℂ (CantorBoundary → ℂ)) (h1
     · ext f x
       dsimp [g, S_L_linear, S_R_linear, star_S_L_linear, star_S_R_linear, S_L_op, S_R_op, star_S_L_op, star_S_R_op, fG, fL, fR, cylinder, boundaryPrefix]
       by_cases h : x 0 = false
-      · simp [h, tail_prependBit, prependBit_tail_of_head, mul_assoc]
+      · simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+          h, tail_prependBit, prependBit_tail_of_head, mul_assoc]; ring
       · have h_true : x 0 = true := by
           cases hx : x 0
           · contradiction
           · rfl
-        simp [h_true, tail_prependBit, prependBit_tail_of_head, mul_assoc]
+        simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+          h_true, tail_prependBit, prependBit_tail_of_head, mul_assoc]; ring
   · -- Right and Right
     use 0
     constructor
     · use ⟨0, (0 : DiagAlg 0)⟩
       ext x; rfl
     · ext f x
-      dsimp [star_UHF_boundary_op, S_R_op, star_S_L_op, S_L_linear, S_R_linear, star_S_L_linear, star_S_R_linear]
-      by_cases h : x 0 = true
-      · simp [h]
-      · simp [h]
+      simp [S_R_op, star_S_L_op, S_R_linear, star_S_L_linear, prependBit]
 
 theorem op_central_lane (Cctxt T : Module.End ℂ (CantorBoundary → ℂ)) (hc : op_is_central Cctxt) : Cctxt * T = T * Cctxt := by
   rcases hc with ⟨a, rfl⟩

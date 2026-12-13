@@ -166,7 +166,7 @@ theorem expectation (A : Matrix ι ι ℝ) :
   exact (gns_expectation_reproduction (Matrix.diagonal w) A).trans (diagonal_trace_mul w A)
 
 theorem vacuum_mass (hn : ∀ i, 0 ≤ w i) : ‖vacuum w‖ ^ 2 = ∑ i, w i := by
-  simpa only [map_one, Module.End.one_apply, real_inner_self_eq_norm_sq, Matrix.one_apply_eq,
+  simpa only [map_one, one_apply_eq_self, real_inner_self_eq_norm_sq, Matrix.one_apply_eq,
     mul_one] using expectation w hn 1
 
 variable {α : Type*} [DecidableEq α]

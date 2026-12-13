@@ -32,7 +32,7 @@ open InfoGeometry.Categorical.LogJordanBraidGroupInfRepresentation
 def BraidElementCompatible (n : ℕ) (g : braid_group (n + 2)) : Prop :=
   ∀ v : tensorPowerObj standardJordanObject (n + 2),
     (stageInclusion n).hom (standardHadjiivanovBraidProjectHom n g v) =
-      (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).hom
+      (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom
         ((stageInclusion n).hom v)
 
 /-- Evaluation of the owner intertwining equality at a finite-stage vector. -/
@@ -52,7 +52,7 @@ theorem hadjiivanov_finite_infinite_compatibility_hom
     ModuleCat.ofHom (standardHadjiivanovBraidProjectHom n g).toLinearMap ≫
         stageInclusion n =
       stageInclusion n ≫
-        (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).hom := by
+        (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom := by
   apply ModuleCat.hom_ext
   ext v
   exact hadjiivanov_finite_infinite_compatibility n g v

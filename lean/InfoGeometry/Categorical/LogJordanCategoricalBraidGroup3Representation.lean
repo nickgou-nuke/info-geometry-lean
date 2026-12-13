@@ -80,32 +80,34 @@ private def categoricalIsoOfLinearEquiv
 object. -/
 def standardCategoricalSigmaOneIso :
     Aut StandardTripleObject :=
-  categoricalIsoOfLinearEquiv
-    standardCategoricalSigmaOne
-    (logCheckedR12 standardJordanObject standardJordanObject_sq_zero
-      logShearBase)
-    (standardCategoricalSigmaOne_hom.trans
-      standardHadjiivanov_representation_sigmaOne)
+  Aut.of <|
+    categoricalIsoOfLinearEquiv
+      standardCategoricalSigmaOne
+      (logCheckedR12 standardJordanObject standardJordanObject_sq_zero
+        logShearBase)
+      (standardCategoricalSigmaOne_hom.trans
+        standardHadjiivanov_representation_sigmaOne)
 
 /-- Second local checked-`R` as an automorphism of the logarithmic triple
 object. -/
 def standardCategoricalSigmaTwoIso :
     Aut StandardTripleObject :=
-  categoricalIsoOfLinearEquiv
-    standardCategoricalSigmaTwo
-    (logCheckedR23 standardJordanObject standardJordanObject_sq_zero
-      logShearBase)
-    (standardCategoricalSigmaTwo_hom.trans
-      standardHadjiivanov_representation_sigmaTwo)
+  Aut.of <|
+    categoricalIsoOfLinearEquiv
+      standardCategoricalSigmaTwo
+      (logCheckedR23 standardJordanObject standardJordanObject_sq_zero
+        logShearBase)
+      (standardCategoricalSigmaTwo_hom.trans
+        standardHadjiivanov_representation_sigmaTwo)
 
 @[simp]
 theorem standardCategoricalSigmaOneIso_hom :
-    standardCategoricalSigmaOneIso.hom = standardCategoricalSigmaOne :=
+    standardCategoricalSigmaOneIso.asIso.hom = standardCategoricalSigmaOne :=
   rfl
 
 @[simp]
 theorem standardCategoricalSigmaTwoIso_hom :
-    standardCategoricalSigmaTwoIso.hom = standardCategoricalSigmaTwo :=
+    standardCategoricalSigmaTwoIso.asIso.hom = standardCategoricalSigmaTwo :=
   rfl
 
 /-- The categorical checked-`R` generators form an Artin pair in the genuine
@@ -116,6 +118,7 @@ def standardCategoricalBraidGenerators :
   sigmaTwo := standardCategoricalSigmaTwoIso
   artin := by
     apply Aut.ext
+    apply Iso.ext
     change
       standardCategoricalSigmaOne ≫ standardCategoricalSigmaTwo ≫
           standardCategoricalSigmaOne =
@@ -150,7 +153,7 @@ theorem standardCategoricalBraidGroup3Hom_sigmaTwo :
 /-- Forgetting the logarithmic structure on the first categorical generator
 recovers the first generator of the existing carrier representation. -/
 theorem standardCategoricalBraidGroup3Hom_sigmaOne_hom :
-    (standardCategoricalBraidGroup3Hom sigmaOne).hom.hom =
+    (standardCategoricalBraidGroup3Hom sigmaOne).asIso.hom.hom =
       standardHadjiivanovBraidRepresentation sigmaOne := by
   rw [standardCategoricalBraidGroup3Hom_sigmaOne]
   exact standardCategoricalSigmaOne_hom
@@ -158,7 +161,7 @@ theorem standardCategoricalBraidGroup3Hom_sigmaOne_hom :
 /-- Forgetting the logarithmic structure on the second categorical generator
 recovers the second generator of the existing carrier representation. -/
 theorem standardCategoricalBraidGroup3Hom_sigmaTwo_hom :
-    (standardCategoricalBraidGroup3Hom sigmaTwo).hom.hom =
+    (standardCategoricalBraidGroup3Hom sigmaTwo).asIso.hom.hom =
       standardHadjiivanovBraidRepresentation sigmaTwo := by
   rw [standardCategoricalBraidGroup3Hom_sigmaTwo]
   exact standardCategoricalSigmaTwo_hom

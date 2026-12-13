@@ -61,14 +61,14 @@ noncomputable def coveringMonodromyEquiv
     {f : E → X} (cov : IsCoveringMap f) {x : X}
     (gamma : FundamentalGroup X x) :
     {q : E // f q = x} ≃ {q : E // f q = x} where
-  toFun := cov.monodromy gamma
-  invFun := cov.monodromy gamma.symm
+  toFun := cov.monodromy gamma.asHom
+  invFun := cov.monodromy gamma.asHom.symm
   left_inv e := by
-    rw [← coveringMonodromy_trans_apply cov gamma gamma.symm e,
+    rw [← coveringMonodromy_trans_apply cov gamma.asHom gamma.asHom.symm e,
       Path.Homotopic.Quotient.trans_symm, cov.monodromy_refl]
     rfl
   right_inv e := by
-    rw [← coveringMonodromy_trans_apply cov gamma.symm gamma e,
+    rw [← coveringMonodromy_trans_apply cov gamma.asHom.symm gamma.asHom e,
       Path.Homotopic.Quotient.symm_trans, cov.monodromy_refl]
     rfl
 
@@ -86,20 +86,21 @@ noncomputable def coveringMonodromyRepresentation
     change cov.monodromy (Path.Homotopic.Quotient.refl x) e = e
     exact congrFun cov.monodromy_refl e
   map_mul' gamma delta := by
-    refine Quotient.inductionOn gamma ?_
-    intro gamma
-    refine Quotient.inductionOn delta ?_
-    intro delta
+    obtain ⟨g0, hg⟩ := Path.Homotopic.Quotient.mk_surjective gamma.asHom
+    obtain ⟨d0, hd⟩ := Path.Homotopic.Quotient.mk_surjective delta.asHom
+    have hgamma : gamma = .of (Path.Homotopic.Quotient.mk g0) := CategoryTheory.End.ext hg.symm
+    have hdelta : delta = .of (Path.Homotopic.Quotient.mk d0) := CategoryTheory.End.ext hd.symm
+    subst hgamma hdelta
     apply Equiv.ext
     intro e
     change cov.monodromy
-        ((Path.Homotopic.Quotient.mk delta).trans
-          (Path.Homotopic.Quotient.mk gamma)) e =
-      cov.monodromy (Path.Homotopic.Quotient.mk gamma)
-        (cov.monodromy (Path.Homotopic.Quotient.mk delta) e)
+        ((Path.Homotopic.Quotient.mk d0).trans
+          (Path.Homotopic.Quotient.mk g0)) e =
+      cov.monodromy (Path.Homotopic.Quotient.mk g0)
+        (cov.monodromy (Path.Homotopic.Quotient.mk d0) e)
     exact coveringMonodromy_trans_apply cov
-      (Path.Homotopic.Quotient.mk delta)
-      (Path.Homotopic.Quotient.mk gamma) e
+      (Path.Homotopic.Quotient.mk d0)
+      (Path.Homotopic.Quotient.mk g0) e
 
 /-! ## Projective-null configuration readout -/
 
@@ -138,7 +139,7 @@ noncomputable def unorderedConfigurationFiberMonodromy
     let _ := unorderedConfigurationTopology Q n
     unorderedConfigurationFiberMonodromy Q n hLC hT2 p gamma q =
       (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap.monodromy
-        gamma q := by
+        gamma.asHom q := by
   letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   rfl
@@ -186,39 +187,40 @@ theorem unorderedConfigurationFiberMonodromy_deck_equivariant
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   let hquot := unorderedProjection_isQuotientCoveringMap Q n hLC hT2
   let cov := hquot.isCoveringMap
-  refine Quotient.inductionOn gamma ?_
-  intro gamma
+  obtain ⟨g0, hg⟩ := Path.Homotopic.Quotient.mk_surjective gamma.asHom
+  have hgamma : gamma = .of (Path.Homotopic.Quotient.mk g0) := CategoryTheory.End.ext hg.symm
+  subst hgamma
   apply Subtype.ext
-  have hq0 : (↑gamma : C(unitInterval, Unordered Q n)) 0 = Quotient.mk' q.1 :=
-    gamma.source.trans q.2.symm
+  have hq0 : (↑g0 : C(unitInterval, Unordered Q n)) 0 = Quotient.mk' q.1 :=
+    g0.source.trans q.2.symm
   have hsproj : Quotient.mk' (sigma • q.1) = (Quotient.mk' p : Unordered Q n) :=
     (unorderedConfigurationFiberDeckAction Q n p sigma q).2
-  have hs0 : (↑gamma : C(unitInterval, Unordered Q n)) 0 =
-      Quotient.mk' (sigma • q.1) := gamma.source.trans hsproj.symm
-  change (cov.liftPath ↑gamma (sigma • q.1) hs0) 1 =
-    sigma • (cov.liftPath ↑gamma q.1 hq0) 1
+  have hs0 : (↑g0 : C(unitInterval, Unordered Q n)) 0 =
+      Quotient.mk' (sigma • q.1) := g0.source.trans hsproj.symm
+  change (cov.liftPath ↑g0 (sigma • q.1) hs0) 1 =
+    sigma • (cov.liftPath ↑g0 q.1 hq0) 1
   let deck : @ContinuousMap (Ordered Q n) (Ordered Q n)
       (orderedConfigurationTopology Q n) (orderedConfigurationTopology Q n) :=
     ⟨fun r => sigma • r,
       (orderedPermutationHomeomorph Q n sigma.symm).continuous⟩
-  have hlift : deck.comp (cov.liftPath ↑gamma q.1 hq0) =
-      cov.liftPath ↑gamma (sigma • q.1) hs0 := by
+  have hlift : deck.comp (cov.liftPath ↑g0 q.1 hq0) =
+      cov.liftPath ↑g0 (sigma • q.1) hs0 := by
     apply (cov.eq_liftPath_iff' hs0).2
     constructor
     · funext t
-      change Quotient.mk' (sigma • (cov.liftPath ↑gamma q.1 hq0) t) = gamma t
+      change Quotient.mk' (sigma • (cov.liftPath ↑g0 q.1 hq0) t) = g0 t
       calc
-        Quotient.mk' (sigma • (cov.liftPath ↑gamma q.1 hq0) t) =
-            Quotient.mk' ((cov.liftPath ↑gamma q.1 hq0) t) := by
+        Quotient.mk' (sigma • (cov.liftPath ↑g0 q.1 hq0) t) =
+            Quotient.mk' ((cov.liftPath ↑g0 q.1 hq0) t) := by
           apply Quotient.sound
           refine ⟨sigma, ?_⟩
-          change (cov.liftPath ↑gamma q.1 hq0) t =
+          change (cov.liftPath ↑g0 q.1 hq0) t =
             permute Q n sigma
-              (permute Q n sigma.symm (cov.liftPath ↑gamma q.1 hq0 t))
+              (permute Q n sigma.symm (cov.liftPath ↑g0 q.1 hq0 t))
           rw [permute_comp]
           simp
-        _ = gamma t := congrFun (cov.liftPath_lifts ↑gamma q.1 hq0) t
-    · change sigma • (cov.liftPath ↑gamma q.1 hq0) 0 = sigma • q.1
+        _ = g0 t := congrFun (cov.liftPath_lifts ↑g0 q.1 hq0) t
+    · change sigma • (cov.liftPath ↑g0 q.1 hq0) 0 = sigma • q.1
       rw [cov.liftPath_zero]
   exact congrArg (fun f => f 1) hlift.symm
 
@@ -239,7 +241,7 @@ noncomputable def unorderedCoveringMonodromyEndpoint
   let cov := hquot.isCoveringMap
   let base : {q : Ordered Q n // Quotient.mk' q = (Quotient.mk' p : Unordered Q n)} :=
     ⟨p, rfl⟩
-  exact (cov.monodromy gamma base).1
+  exact (cov.monodromy gamma.asHom base).1
 
 /-- The lifted endpoint lies in the permutation orbit of the ordered
 basepoint. -/
@@ -262,7 +264,7 @@ theorem unorderedCoveringMonodromyEndpoint_mem_orbit
     ⟨p, rfl⟩
   have hend : Quotient.mk' (unorderedCoveringMonodromyEndpoint Q n hLC hT2 p gamma) =
       (Quotient.mk' p : Unordered Q n) := by
-    exact (cov.monodromy gamma base).2
+    exact (cov.monodromy gamma.asHom base).2
   exact hquot.apply_eq_iff_mem_orbit.mp hend
 
 /-- The unique deck permutation read from the lifted endpoint of a based loop

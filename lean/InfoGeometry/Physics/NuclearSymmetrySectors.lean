@@ -57,7 +57,7 @@ theorem sum_sectorProjector [Fintype ι] :
     (∑ s : ι, sectorProjector (K := K) (V := V) s) = 1 := by
   apply LinearMap.ext
   intro v
-  simp only [LinearMap.sum_apply, sectorProjector_apply, Module.End.one_apply]
+  simp only [LinearMap.sum_apply, sectorProjector_apply, one_apply_eq_self]
   exact LinearMap.sum_single_apply (fun _ : ι => V) v
 
 end Projectors
@@ -385,12 +385,12 @@ theorem operator_spatial_and_fermion_parity_segregation
   have hprojS_sum : projS 1 + projS (-1) = 1 := by
     dsimp [projS]
     ext v
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     module
   have hprojO_sum : projO 1 + projO (-1) = 1 := by
     dsimp [projO]
     ext v
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     module
   have hS_idem (σ : ℝ) (hσ : σ ^ 2 = 1) : projS σ * projS σ = projS σ := by
     dsimp [projS]
@@ -398,7 +398,7 @@ theorem operator_spatial_and_fermion_parity_segregation
     have hv : P_spatial (P_spatial v) = v := by
       simpa [Module.End.mul_apply] using congrArg (fun T : Module.End ℝ V => T v) hPs
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hv]
+      one_apply_eq_self, map_add, map_smul, hv]
     have hσ2 : σ * σ = 1 := by linear_combination hσ
     calc
       (1 / 2 : ℝ) • ((1 / 2 : ℝ) • (v + σ • P_spatial v) +
@@ -412,7 +412,7 @@ theorem operator_spatial_and_fermion_parity_segregation
     have hv : P_occ (P_occ v) = v := by
       simpa [Module.End.mul_apply] using congrArg (fun T : Module.End ℝ V => T v) hPo
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hv]
+      one_apply_eq_self, map_add, map_smul, hv]
     have hτ2 : τ * τ = 1 := by linear_combination hτ
     calc
       (1 / 2 : ℝ) • ((1 / 2 : ℝ) • (v + τ • P_occ v) +
@@ -430,7 +430,7 @@ theorem operator_spatial_and_fermion_parity_segregation
     have hv : P_spatial (P_spatial v) = v := by
       simpa [Module.End.mul_apply] using congrArg (fun T : Module.End ℝ V => T v) hPs
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.zero_apply, map_add, map_smul, hv]
+      one_apply_eq_self, LinearMap.zero_apply, map_add, map_smul, hv]
     calc
       (1 / 2 : ℝ) • ((1 / 2 : ℝ) • (v + σ₁ • P_spatial v) +
           σ₂ • ((1 / 2 : ℝ) • (P_spatial v + σ₁ • v)))
@@ -447,7 +447,7 @@ theorem operator_spatial_and_fermion_parity_segregation
     have hv : P_occ (P_occ v) = v := by
       simpa [Module.End.mul_apply] using congrArg (fun T : Module.End ℝ V => T v) hPo
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.zero_apply, map_add, map_smul, hv]
+      one_apply_eq_self, LinearMap.zero_apply, map_add, map_smul, hv]
     calc
       (1 / 2 : ℝ) • ((1 / 2 : ℝ) • (v + τ₁ • P_occ v) +
           τ₂ • ((1 / 2 : ℝ) • (P_occ v + τ₁ • v)))
@@ -460,7 +460,7 @@ theorem operator_spatial_and_fermion_parity_segregation
     have hcv : P_spatial (P_occ v) = P_occ (P_spatial v) := by
       simpa [Module.End.mul_apply] using congrArg (fun T : Module.End ℝ V => T v) hcomm
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hcv]
+      one_apply_eq_self, map_add, map_smul, hcv]
     module
   refine ⟨?_, ?_, ?_⟩
   · dsimp [jointProj]

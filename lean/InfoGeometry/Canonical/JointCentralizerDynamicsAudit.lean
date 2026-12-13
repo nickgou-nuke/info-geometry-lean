@@ -51,7 +51,8 @@ theorem denseSeed_completed_boost_det :
   norm_num [completedBlock, peirceBlock, zeroModeSupport, harmonicSupport,
     polePlus, poleMinus, exactSupport, coexactSupport, denseSeed,
     Matrix.det_fin_three, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.vecMul, dotProduct, Matrix.transpose_apply, Fin.sum_univ_succ]
+    Matrix.vecMul, dotProduct, Matrix.transpose_apply, Fin.sum_univ_succ,
+    Function.swap, Matrix.vecHead, Matrix.vecTail]
 
 /-- Despite its determinant-one value, the same dense boost acts nontrivially. -/
 theorem denseSeed_completed_boost_moves_seed :
@@ -62,7 +63,8 @@ theorem denseSeed_completed_boost_moves_seed :
   norm_num [completedBlock, peirceBlock, zeroModeSupport, harmonicSupport,
     polePlus, poleMinus, exactSupport, coexactSupport, denseSeed,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.vecMul, dotProduct,
-    Matrix.transpose_apply, Fin.sum_univ_succ] at h00
+    Matrix.transpose_apply, Fin.sum_univ_succ,
+    Function.swap, Matrix.vecHead, Matrix.vecTail] at h00
 
 /-- Real hyperbolic similarity does not preserve the Hilbert adjoint.
 This refutes identifying this real boost with a star-automorphism flow. -/
@@ -76,7 +78,8 @@ theorem denseSeed_completed_boost_star_failure :
   norm_num [completedBlock, peirceBlock, zeroModeSupport, harmonicSupport,
     polePlus, poleMinus, exactSupport, coexactSupport, denseSeed,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.vecMul, dotProduct,
-    Matrix.transpose_apply, Fin.sum_univ_succ] at h00
+    Matrix.transpose_apply, Fin.sum_univ_succ,
+    Function.swap, Matrix.vecHead, Matrix.vecTail] at h00
 
 #print axioms JointCentralizerDynamics.exp_phasePolarization
 #print axioms JointCentralizerDynamics.splitCartanHom_eq_diagonalUnit

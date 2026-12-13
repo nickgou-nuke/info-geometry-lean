@@ -45,7 +45,7 @@ def coordinateCliffordExponential (t : ℂ) : CoordinateContinuousEnd :=
   rw [Complex.cosh_zero, Complex.sinh_zero]
   apply ContinuousLinearMap.ext
   intro v
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.add_apply, smul_apply,
              ContinuousLinearMap.one_apply, one_smul, zero_smul, add_zero]
 
 /-- Exponentials of the one-dimensional Clifford line obey the additive
@@ -64,7 +64,7 @@ theorem coordinateCliffordExponential_add (s t : ℂ) :
         = (coordinateScalarPositiveGenerator * coordinateScalarPositiveGenerator) v := rfl
       _ = (1 : CoordinateContinuousEnd) v := by rw [h_sq]
       _ = v := rfl
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.add_apply, smul_apply,
              ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply,
              map_add, map_smul, h_prod]
   rw [add_smul, add_smul, smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul]

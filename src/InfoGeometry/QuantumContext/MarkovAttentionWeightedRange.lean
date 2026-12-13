@@ -272,7 +272,7 @@ theorem range_laplacian_eq_weightedMean_ker
     refine ⟨D b, ?_⟩
     have hdecomp : principalIdempotent A D b = b - A (D b) := by
       simp [principalIdempotent, regularIdempotent, Module.End.mul_apply,
-        Module.End.one_apply]
+        one_apply_eq_self]
     rw [hdecomp] at hEb
     have hbEq : b = A (D b) := sub_eq_zero.mp hEb
     exact hbEq.symm

@@ -112,7 +112,10 @@ theorem diagonal_projection (i : Fin 2) (f : BoundaryFunction R) (b : Boundary) 
     (S (R := R) i * T (R := R) i) f b = if headN b = i then f b else 0 := by
   dsimp [S, T]
   by_cases h : headN b = i
-  · simp only [if_pos h]
+  · simp only [h, ↓reduceIte]
+    rw [mul_apply_eq_comp]
+    dsimp [S, T]
+    simp only [h, ↓reduceIte]
     rw [← h]
     exact congrArg f (prependN_headN_tailN b)
   · simp [h]
@@ -147,6 +150,7 @@ theorem projections_orthogonal {i j : Fin 2} (hij : i ≠ j) :
 theorem matrixUnit_apply (i j : Fin 2) (f : BoundaryFunction R) (b : Boundary) :
     matrixUnit (R := R) i j f b =
       if headN b = i then f (prependN j (tailN b)) else 0 := by
-  dsimp [matrixUnit, S, T]
+  rw [matrixUnit, mul_apply_eq_comp]
+  dsimp [S, T]
 
 end InfoGeometry.Topology.CantorBoundaryCuntzO2

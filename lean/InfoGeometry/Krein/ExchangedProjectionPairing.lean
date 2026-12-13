@@ -52,7 +52,7 @@ theorem range_pairing_eq_zero
   calc
     B x.val y.val = B (p x.val) y.val := by rw [hx]
     _ = B x.val ((1 - p) y.val) := hAdj _ _
-    _ = 0 := by simp only [LinearMap.sub_apply, Module.End.one_apply, hy,
+    _ = 0 := by simp only [LinearMap.sub_apply, one_apply_eq_self, hy,
       sub_self, map_zero]
 
 /-- The complementary range is totally isotropic as well. -/
@@ -62,7 +62,7 @@ theorem complement_range_pairing_eq_zero
     (x y : LinearMap.range (1 - p)) : B x.val y.val = 0 := by
   have hx : p x.val = 0 := by
     have hfixed := (LinearMap.IsIdempotentElem.mem_range_iff hp.one_sub).mp x.property
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_self] using hfixed
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_self] using hfixed
   have hy : (1 - p) y.val = y.val :=
     (LinearMap.IsIdempotentElem.mem_range_iff hp.one_sub).mp y.property
   calc

@@ -1288,6 +1288,10 @@ section PartBF4AndFullGeneration
 def e6F4InChevalley : Subgroup h3zornReducedStructureGroup :=
   e6ChevalleySubgroup ⊓ h3zornReducedStructureFixOne
 
+private theorem f4_mul_mem {a b : h3zornReducedStructureGroup}
+    (ha : a ∈ e6F4InChevalley) (hb : b ∈ e6F4InChevalley) : a * b ∈ e6F4InChevalley :=
+  e6F4InChevalley.mul_mem ha hb
+
 theorem e6F4InChevalley_mem_iff (g : h3zornReducedStructureGroup) :
     g ∈ e6F4InChevalley ↔ g ∈ e6ChevalleySubgroup ∧ g.1 1 = 1 :=
   Iff.rfl
@@ -2684,6 +2688,60 @@ private theorem f4_clear_a_of_mid_zero_a0_ne_zero {e : H3Zorn ℝ} (he : isRankO
   · rw [hmul, he₁, h1b, he₁_1]
   · rw [hmul, he₁, h2b, he₁_2]
 
+private theorem zorn_coord_zero_of_ends_and_mid (z : ZornVectorMatrix ℝ)
+    (h0 : zornCoord z 0 = 0)
+    (hmid : ∀ j : Fin 6, zornCoord z ⟨1 + j.val, by omega⟩ = 0)
+    (h7 : zornCoord z 7 = 0) : z = 0 := by
+  rw [← zornCoord_eq_zero_iff]; intro j
+  fin_cases j
+  · exact h0
+  · exact hmid 0
+  · exact hmid 1
+  · exact hmid 2
+  · exact hmid 3
+  · exact hmid 4
+  · exact hmid 5
+  · exact h7
+
+private theorem f4_clear_a_of_alpha1_one_alpha2_zero_flip {e₁ : H3Zorn ℝ}
+    (h1 : e₁.α₁ = 1) (h2 : e₁.α₂ = 0)
+    (hmid : ∀ j : Fin 6, zornCoord e₁.a ⟨1 + j.val, by omega⟩ = 0)
+    (ha0 : zornCoord e₁.a 0 = 0) :
+    ∃ g ∈ e6F4InChevalley, (g.1 e₁).a = 0 ∧ (g.1 e₁).α₁ = 1 ∧ (g.1 e₁).α₂ = 0 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  obtain ⟨w1, w2, _⟩ := w12_diag_coords e₁
+  obtain ⟨wa0, wa7, wamid⟩ := w12_a_coords e₁
+  obtain ⟨e₂, he₂⟩ : ∃ e₂, w12.1 e₁ = e₂ := ⟨_, rfl⟩
+  rw [he₂] at w1 w2 wa0 wa7 wamid
+  have he₂_1 : e₂.α₁ = 0 := w1.trans h2
+  have he₂_2 : e₂.α₂ = 1 := w2.trans h1
+  have he₂_7 : zornCoord e₂.a 7 = 0 := by rw [wa7, ha0, neg_zero]
+  obtain ⟨t, ht⟩ : ∃ t : ℝ, -(zornCoord e₂.a 0) = t := ⟨_, rfl⟩
+  obtain ⟨h1b, h2b, _, h0b, h7b, hmidb⟩ := f4Peirce_0_0_coords t e₂
+  simp only [he₂_7, mul_zero, add_zero, sub_zero, he₂_2, he₂_1] at h1b h2b h0b h7b
+  have he₃_a : ((f4PeirceExp 0 0 t).1 e₂).a = 0 := by
+    refine zorn_coord_zero_of_ends_and_mid _ (by rw [h0b, ← ht]; ring)
+      (fun j => (hmidb j).trans ((wamid j).trans (hmid j))) h7b
+  obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 0 t).1 e₂ = e₃ := ⟨_, rfl⟩
+  rw [he₃] at h1b h2b he₃_a
+  obtain ⟨w1', w2', _⟩ := w12_diag_coords e₃
+  obtain ⟨wa0', wa7', wamid'⟩ := w12_a_coords e₃
+  have hfin_a : (w12.1 e₃).a = 0 := by
+    have hcz := (zornCoord_eq_zero_iff e₃.a).mpr he₃_a
+    exact zorn_coord_zero_of_ends_and_mid _ (by rw [wa0', hcz 7, neg_zero])
+      (fun j => (wamid' j).trans (hcz ⟨1 + j.val, by omega⟩)) (by rw [wa7', hcz 0, neg_zero])
+  obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup,
+      w12 * f4PeirceExp 0 0 t * w12 = g := ⟨_, rfl⟩
+  have hg_res_mem : g_res ∈ e6F4InChevalley := by
+    rw [← hg_res]
+    exact f4_mul_mem
+      (f4_mul_mem w12_mem_f4 (f4PeirceExp_mem_f4 0 0 t)) w12_mem_f4
+  refine ⟨g_res, hg_res_mem, ?_, ?_, ?_⟩
+  · rw [← hg_res, hmul, hmul, he₂, he₃]; exact hfin_a
+  · rw [← hg_res, hmul, hmul, he₂, he₃, w1', h2b]
+  · rw [← hg_res, hmul, hmul, he₂, he₃, w2', h1b]
+
 private theorem f4_clear_a_of_alpha1_one_alpha2_zero {e : H3Zorn ℝ} (he : isRankOneIdem e)
     (h1 : e.α₁ = 1) (h2 : e.α₂ = 0) :
     ∃ h ∈ e6F4InChevalley, (h.1 e).a = 0 ∧ (h.1 e).α₁ = 1 ∧ (h.1 e).α₂ = 0 := by
@@ -2713,56 +2771,19 @@ private theorem f4_clear_a_of_alpha1_one_alpha2_zero {e : H3Zorn ℝ} (he : isRa
         · exact ha7
       · rw [he₁]; exact he₁_1
       · rw [he₁]; exact he₁_2
-    · obtain ⟨w1, w2, _⟩ := w12_diag_coords e₁
-      obtain ⟨wa0, wa7, wamid⟩ := w12_a_coords e₁
-      obtain ⟨e₂, he₂⟩ : ∃ e₂, w12.1 e₁ = e₂ := ⟨_, rfl⟩
-      rw [he₂] at w1 w2 wa0 wa7 wamid
-      have he₂_1 : e₂.α₁ = 0 := w1.trans he₁_2
-      have he₂_2 : e₂.α₂ = 1 := w2.trans he₁_1
-      have he₂_7 : zornCoord e₂.a 7 = 0 := by rw [wa7, ha0, neg_zero]
-      obtain ⟨h1b, h2b, _, h0b, h7b, hmidb⟩ := f4Peirce_0_0_coords (-(zornCoord e₂.a 0)) e₂
-      simp only [he₂_7, mul_zero, add_zero, sub_zero, he₂_2, he₂_1] at h1b h2b h0b h7b
-      have he₃_a : ((f4PeirceExp 0 0 (-(zornCoord e₂.a 0))).1 e₂).a = 0 := by
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · rw [h0b]; ring
-        · exact (hmidb 0).trans ((wamid 0).trans (hmid 0))
-        · exact (hmidb 1).trans ((wamid 1).trans (hmid 1))
-        · exact (hmidb 2).trans ((wamid 2).trans (hmid 2))
-        · exact (hmidb 3).trans ((wamid 3).trans (hmid 3))
-        · exact (hmidb 4).trans ((wamid 4).trans (hmid 4))
-        · exact (hmidb 5).trans ((wamid 5).trans (hmid 5))
-        · exact h7b
-      obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 0 (-(zornCoord e₂.a 0))).1 e₂ = e₃ := ⟨_, rfl⟩
-      rw [he₃] at h1b h2b he₃_a
-      obtain ⟨w1', w2', _⟩ := w12_diag_coords e₃
-      obtain ⟨wa0', wa7', wamid'⟩ := w12_a_coords e₃
-      have hfin_a : (w12.1 e₃).a = 0 := by
-        have hcz := (zornCoord_eq_zero_iff e₃.a).mpr he₃_a
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · rw [wa0', hcz 7, neg_zero]
-        · exact (wamid' 0).trans (hcz 1)
-        · exact (wamid' 1).trans (hcz 2)
-        · exact (wamid' 2).trans (hcz 3)
-        · exact (wamid' 3).trans (hcz 4)
-        · exact (wamid' 4).trans (hcz 5)
-        · exact (wamid' 5).trans (hcz 6)
-        · rw [wa7', hcz 0, neg_zero]
-      refine ⟨w12 * f4PeirceExp 0 0 (-(zornCoord e₂.a 0)) * w12 * hd,
-        e6F4InChevalley.mul_mem
-          (e6F4InChevalley.mul_mem
-            (e6F4InChevalley.mul_mem w12_mem_f4 (f4PeirceExp_mem_f4 0 0 _)) w12_mem_f4) hhd_f4, ?_, ?_, ?_⟩
-      · rw [hmul, hmul, hmul, he₁, he₂, he₃]; exact hfin_a
-      · rw [hmul, hmul, hmul, he₁, he₂, he₃, w1', h2b]
-      · rw [hmul, hmul, hmul, he₁, he₂, he₃, w2', h1b]
+    · obtain ⟨g, hg, ha', h1', h2'⟩ := f4_clear_a_of_alpha1_one_alpha2_zero_flip he₁_1 he₁_2 hmid ha0
+      refine ⟨g * hd, e6F4InChevalley.mul_mem hg hhd_f4, ?_, ?_, ?_⟩
+      · rw [hmul, he₁]; exact ha'
+      · rw [hmul, he₁]; exact h1'
+      · rw [hmul, he₁]; exact h2'
   · have ha7 : zornCoord e₁.a 7 = 0 := (mul_eq_zero.mp hprod0).resolve_left ha0
-    obtain ⟨h1b, h2b, _, h0b, h7b, hmidb⟩ := f4Peirce_0_0_coords (zornCoord e₁.a 0) e₁
+    obtain ⟨t, ht⟩ : ∃ t : ℝ, zornCoord e₁.a 0 = t := ⟨_, rfl⟩
+    obtain ⟨h1b, h2b, _, h0b, h7b, hmidb⟩ := f4Peirce_0_0_coords t e₁
     simp only [ha7, mul_zero, add_zero, sub_zero, he₁_2, he₁_1] at h1b h2b h0b h7b
-    have ha'' : ((f4PeirceExp 0 0 (zornCoord e₁.a 0)).1 e₁).a = 0 := by
+    have ha'' : ((f4PeirceExp 0 0 t).1 e₁).a = 0 := by
       rw [← zornCoord_eq_zero_iff]; intro j
       fin_cases j <;> dsimp
-      · rw [h0b]; ring
+      · rw [h0b, ← ht]; ring
       · exact (hmidb 0).trans (hmid 0)
       · exact (hmidb 1).trans (hmid 1)
       · exact (hmidb 2).trans (hmid 2)
@@ -2770,11 +2791,105 @@ private theorem f4_clear_a_of_alpha1_one_alpha2_zero {e : H3Zorn ℝ} (he : isRa
       · exact (hmidb 4).trans (hmid 4)
       · exact (hmidb 5).trans (hmid 5)
       · exact h7b
-    refine ⟨f4PeirceExp 0 0 (zornCoord e₁.a 0) * hd,
-      e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 0 0 _) hhd_f4, ?_, ?_, ?_⟩
+    refine ⟨f4PeirceExp 0 0 t * hd,
+      e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 0 0 t) hhd_f4, ?_, ?_, ?_⟩
     · rw [hmul, he₁]; exact ha''
     · rw [hmul, he₁]; exact h1b
     · rw [hmul, he₁]; exact h2b
+
+private theorem f4_clear_a_stepA (e₁ : H3Zorn ℝ) (he₁_idem : isRankOneIdem e₁)
+    (hmid : ∀ j : Fin 6, zornCoord e₁.a ⟨1 + j.val, by omega⟩ = 0) :
+    ∃ g ∈ e6F4InChevalley, (g.1 e₁).a = 0 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  by_cases ha0 : zornCoord e₁.a 0 = 0
+  · by_cases ha7 : zornCoord e₁.a 7 = 0
+    · refine ⟨1, e6F4InChevalley.one_mem, ?_⟩
+      exact zorn_coord_zero_of_ends_and_mid e₁.a ha0 hmid ha7
+    · obtain ⟨_, _, _⟩ := w12_diag_coords e₁
+      obtain ⟨wa0, _, wamid⟩ := w12_a_coords e₁
+      obtain ⟨e₂, he₂⟩ : ∃ e₂, w12.1 e₁ = e₂ := ⟨_, rfl⟩
+      rw [he₂] at wa0 wamid
+      have he₂_idem : isRankOneIdem e₂ := he₂ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₁_idem
+      have he₂_mid : ∀ j : Fin 6, zornCoord e₂.a ⟨1 + j.val, by omega⟩ = 0 :=
+        fun j => (wamid j).trans (hmid j)
+      have he₂_a0 : zornCoord e₂.a 0 ≠ 0 := by rw [wa0]; exact neg_ne_zero.mpr ha7
+      by_cases hsum : e₂.α₁ + e₂.α₂ ≠ 0
+      · obtain ⟨h', hh', ha', _, _⟩ := f4_clear_a_of_mid_zero_a0_ne_zero he₂_idem he₂_mid he₂_a0 hsum
+        exact ⟨h' * w12, e6F4InChevalley.mul_mem hh' w12_mem_f4, by rw [hmul, he₂]; exact ha'⟩
+      · have hsum0 : e₂.α₁ + e₂.α₂ = 0 := not_not.mp hsum
+        obtain ⟨t, ht⟩ : ∃ t : ℝ, e₂.α₂ / zornCoord e₂.a 0 = t := ⟨_, rfl⟩
+        obtain ⟨h1a, h2a, h3a, _, _, _⟩ := f4Peirce_0_7_coords t e₂
+        obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 7 t).1 e₂ = e₃ := ⟨_, rfl⟩
+        rw [he₃] at h1a h2a h3a
+        have he₃_idem : isRankOneIdem e₃ :=
+          he₃ ▸ f4InChevalley_preserves_isRankOneIdem (f4PeirceExp_mem_f4 0 7 t) he₂_idem
+        have he₃_3 : e₃.α₃ = 1 := by
+          have htr := (isRankOneIdem_norm_eq he₃_idem).1
+          have hsum3 : e₃.α₁ + e₃.α₂ = 0 := by
+            rw [h1a, h2a, ← ht]; field_simp [he₂_a0]; linarith [hsum0]
+          linarith [htr, hsum3]
+        obtain ⟨w21, w22, _⟩ := w23_diag_coords e₃
+        obtain ⟨e₄, he₄⟩ : ∃ e₄, w23.1 e₃ = e₄ := ⟨_, rfl⟩
+        rw [he₄] at w21 w22
+        have he₄_idem : isRankOneIdem e₄ := he₄ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₃_idem
+        have he₄_2 : e₄.α₂ = 1 := w22.trans he₃_3
+        have he₄_1 : e₄.α₁ = 0 := by
+          rw [w21, h1a, ← ht]; field_simp [he₂_a0]; exact hsum0
+        obtain ⟨w31d, w32d, _⟩ := w12_diag_coords e₄
+        obtain ⟨e₅, he₅⟩ : ∃ e₅, w12.1 e₄ = e₅ := ⟨_, rfl⟩
+        rw [he₅] at w31d w32d
+        have he₅_idem : isRankOneIdem e₅ := he₅ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₄_idem
+        obtain ⟨hc, hhc, hac, _, _⟩ :=
+          f4_clear_a_of_alpha1_one_alpha2_zero he₅_idem (w31d.trans he₄_2) (w32d.trans he₄_1)
+        obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup,
+            hc * w12 * w23 * f4PeirceExp 0 7 t * w12 = g := ⟨_, rfl⟩
+        have hg_res_mem : g_res ∈ e6F4InChevalley := by
+          rw [← hg_res]
+          exact f4_mul_mem
+            (f4_mul_mem
+              (f4_mul_mem (f4_mul_mem hhc w12_mem_f4) w23_mem_f4)
+              (f4PeirceExp_mem_f4 0 7 t)) w12_mem_f4
+        refine ⟨g_res, hg_res_mem, ?_⟩
+        rw [← hg_res, hmul, hmul, hmul, hmul, he₂, he₃, he₄, he₅]
+        exact hac
+  · by_cases hsum : e₁.α₁ + e₁.α₂ ≠ 0
+    · obtain ⟨h', hh', ha', _, _⟩ := f4_clear_a_of_mid_zero_a0_ne_zero he₁_idem hmid ha0 hsum
+      exact ⟨h', hh', ha'⟩
+    · have hsum0 : e₁.α₁ + e₁.α₂ = 0 := not_not.mp hsum
+      obtain ⟨t, ht⟩ : ∃ t : ℝ, e₁.α₂ / zornCoord e₁.a 0 = t := ⟨_, rfl⟩
+      obtain ⟨h1a, h2a, h3a, _, _, _⟩ := f4Peirce_0_7_coords t e₁
+      obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 7 t).1 e₁ = e₃ := ⟨_, rfl⟩
+      rw [he₃] at h1a h2a h3a
+      have he₃_idem : isRankOneIdem e₃ :=
+        he₃ ▸ f4InChevalley_preserves_isRankOneIdem (f4PeirceExp_mem_f4 0 7 t) he₁_idem
+      have he₃_3 : e₃.α₃ = 1 := by
+        have htr := (isRankOneIdem_norm_eq he₃_idem).1
+        have hsum3 : e₃.α₁ + e₃.α₂ = 0 := by
+          rw [h1a, h2a, ← ht]; field_simp [ha0]; linarith [hsum0]
+        linarith [htr, hsum3]
+      obtain ⟨w21, w22, _⟩ := w23_diag_coords e₃
+      obtain ⟨e₄, he₄⟩ : ∃ e₄, w23.1 e₃ = e₄ := ⟨_, rfl⟩
+      rw [he₄] at w21 w22
+      have he₄_idem : isRankOneIdem e₄ := he₄ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₃_idem
+      have he₄_2 : e₄.α₂ = 1 := w22.trans he₃_3
+      have he₄_1 : e₄.α₁ = 0 := by
+        rw [w21, h1a, ← ht]; field_simp [ha0]; exact hsum0
+      obtain ⟨w31d, w32d, _⟩ := w12_diag_coords e₄
+      obtain ⟨e₅, he₅⟩ : ∃ e₅, w12.1 e₄ = e₅ := ⟨_, rfl⟩
+      rw [he₅] at w31d w32d
+      have he₅_idem : isRankOneIdem e₅ := he₅ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₄_idem
+      obtain ⟨hc, hhc, hac, _, _⟩ :=
+        f4_clear_a_of_alpha1_one_alpha2_zero he₅_idem (w31d.trans he₄_2) (w32d.trans he₄_1)
+      obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup,
+          hc * w12 * w23 * f4PeirceExp 0 7 t = g := ⟨_, rfl⟩
+      have hg_res_mem : g_res ∈ e6F4InChevalley := by
+        rw [← hg_res]
+        exact f4_mul_mem
+          (f4_mul_mem (f4_mul_mem hhc w12_mem_f4) w23_mem_f4)
+          (f4PeirceExp_mem_f4 0 7 t)
+      refine ⟨g_res, hg_res_mem, ?_⟩
+      rw [← hg_res, hmul, hmul, hmul, he₃, he₄, he₅]; exact hac
 
 private theorem f4_clear_a_and_alpha2_nonzero_alpha1 {e : H3Zorn ℝ} (he : isRankOneIdem e) :
     ∃ h ∈ e6F4InChevalley, (h.1 e).a = 0 ∧ (h.1 e).α₂ = 0 ∧ (h.1 e).α₁ ≠ 0 := by
@@ -2785,95 +2900,7 @@ private theorem f4_clear_a_and_alpha2_nonzero_alpha1 {e : H3Zorn ℝ} (he : isRa
   have he₁_idem : isRankOneIdem e₁ := he₁ ▸ f4InChevalley_preserves_isRankOneIdem hhd_f4 he
   have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
       (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
-  have hStepA : ∃ g ∈ e6F4InChevalley, (g.1 e₁).a = 0 := by
-    by_cases ha0 : zornCoord e₁.a 0 = 0
-    · by_cases ha7 : zornCoord e₁.a 7 = 0
-      · refine ⟨1, e6F4InChevalley.one_mem, ?_⟩
-        change e₁.a = 0
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · exact ha0
-        · exact hmid 0
-        · exact hmid 1
-        · exact hmid 2
-        · exact hmid 3
-        · exact hmid 4
-        · exact hmid 5
-        · exact ha7
-      · obtain ⟨_, _, _⟩ := w12_diag_coords e₁
-        obtain ⟨wa0, _, wamid⟩ := w12_a_coords e₁
-        obtain ⟨e₂, he₂⟩ : ∃ e₂, w12.1 e₁ = e₂ := ⟨_, rfl⟩
-        rw [he₂] at wa0 wamid
-        have he₂_idem : isRankOneIdem e₂ := he₂ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₁_idem
-        have he₂_mid : ∀ j : Fin 6, zornCoord e₂.a ⟨1 + j.val, by omega⟩ = 0 :=
-          fun j => (wamid j).trans (hmid j)
-        have he₂_a0 : zornCoord e₂.a 0 ≠ 0 := by rw [wa0]; exact neg_ne_zero.mpr ha7
-        by_cases hsum : e₂.α₁ + e₂.α₂ ≠ 0
-        · obtain ⟨h', hh', ha', _, _⟩ := f4_clear_a_of_mid_zero_a0_ne_zero he₂_idem he₂_mid he₂_a0 hsum
-          exact ⟨h' * w12, e6F4InChevalley.mul_mem hh' w12_mem_f4, by rw [hmul, he₂]; exact ha'⟩
-        · have hsum0 : e₂.α₁ + e₂.α₂ = 0 := not_not.mp hsum
-          obtain ⟨h1a, h2a, h3a, _, _, _⟩ := f4Peirce_0_7_coords (e₂.α₂ / zornCoord e₂.a 0) e₂
-          obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 7 (e₂.α₂ / zornCoord e₂.a 0)).1 e₂ = e₃ := ⟨_, rfl⟩
-          rw [he₃] at h1a h2a h3a
-          have he₃_idem : isRankOneIdem e₃ :=
-            he₃ ▸ f4InChevalley_preserves_isRankOneIdem (f4PeirceExp_mem_f4 0 7 _) he₂_idem
-          have he₃_3 : e₃.α₃ = 1 := by
-            have htr := (isRankOneIdem_norm_eq he₃_idem).1
-            have hsum3 : e₃.α₁ + e₃.α₂ = 0 := by
-              rw [h1a, h2a]; field_simp [he₂_a0]; linarith [hsum0]
-            linarith [htr, hsum3]
-          obtain ⟨w21, w22, _⟩ := w23_diag_coords e₃
-          obtain ⟨e₄, he₄⟩ : ∃ e₄, w23.1 e₃ = e₄ := ⟨_, rfl⟩
-          rw [he₄] at w21 w22
-          have he₄_idem : isRankOneIdem e₄ := he₄ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₃_idem
-          have he₄_2 : e₄.α₂ = 1 := w22.trans he₃_3
-          have he₄_1 : e₄.α₁ = 0 := by
-            rw [w21, h1a]; field_simp [he₂_a0]; exact hsum0
-          obtain ⟨w31d, w32d, _⟩ := w12_diag_coords e₄
-          obtain ⟨e₅, he₅⟩ : ∃ e₅, w12.1 e₄ = e₅ := ⟨_, rfl⟩
-          rw [he₅] at w31d w32d
-          have he₅_idem : isRankOneIdem e₅ := he₅ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₄_idem
-          obtain ⟨hc, hhc, hac, _, _⟩ :=
-            f4_clear_a_of_alpha1_one_alpha2_zero he₅_idem (w31d.trans he₄_2) (w32d.trans he₄_1)
-          refine ⟨hc * w12 * w23 * f4PeirceExp 0 7 (e₂.α₂ / zornCoord e₂.a 0) * w12,
-            e6F4InChevalley.mul_mem
-              (e6F4InChevalley.mul_mem
-                (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem hhc w12_mem_f4) w23_mem_f4)
-                (f4PeirceExp_mem_f4 0 7 _)) w12_mem_f4, ?_⟩
-          rw [hmul, hmul, hmul, hmul, he₂, he₃, he₄, he₅]; exact hac
-    · by_cases hsum : e₁.α₁ + e₁.α₂ ≠ 0
-      · obtain ⟨h', hh', ha', _, _⟩ := f4_clear_a_of_mid_zero_a0_ne_zero he₁_idem hmid ha0 hsum
-        exact ⟨h', hh', ha'⟩
-      · have hsum0 : e₁.α₁ + e₁.α₂ = 0 := not_not.mp hsum
-        obtain ⟨h1a, h2a, h3a, _, _, _⟩ := f4Peirce_0_7_coords (e₁.α₂ / zornCoord e₁.a 0) e₁
-        obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 0 7 (e₁.α₂ / zornCoord e₁.a 0)).1 e₁ = e₃ := ⟨_, rfl⟩
-        rw [he₃] at h1a h2a h3a
-        have he₃_idem : isRankOneIdem e₃ :=
-          he₃ ▸ f4InChevalley_preserves_isRankOneIdem (f4PeirceExp_mem_f4 0 7 _) he₁_idem
-        have he₃_3 : e₃.α₃ = 1 := by
-          have htr := (isRankOneIdem_norm_eq he₃_idem).1
-          have hsum3 : e₃.α₁ + e₃.α₂ = 0 := by
-            rw [h1a, h2a]; field_simp [ha0]; linarith [hsum0]
-          linarith [htr, hsum3]
-        obtain ⟨w21, w22, _⟩ := w23_diag_coords e₃
-        obtain ⟨e₄, he₄⟩ : ∃ e₄, w23.1 e₃ = e₄ := ⟨_, rfl⟩
-        rw [he₄] at w21 w22
-        have he₄_idem : isRankOneIdem e₄ := he₄ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₃_idem
-        have he₄_2 : e₄.α₂ = 1 := w22.trans he₃_3
-        have he₄_1 : e₄.α₁ = 0 := by
-          rw [w21, h1a]; field_simp [ha0]; exact hsum0
-        obtain ⟨w31d, w32d, _⟩ := w12_diag_coords e₄
-        obtain ⟨e₅, he₅⟩ : ∃ e₅, w12.1 e₄ = e₅ := ⟨_, rfl⟩
-        rw [he₅] at w31d w32d
-        have he₅_idem : isRankOneIdem e₅ := he₅ ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 he₄_idem
-        obtain ⟨hc, hhc, hac, _, _⟩ :=
-          f4_clear_a_of_alpha1_one_alpha2_zero he₅_idem (w31d.trans he₄_2) (w32d.trans he₄_1)
-        refine ⟨hc * w12 * w23 * f4PeirceExp 0 7 (e₁.α₂ / zornCoord e₁.a 0),
-          e6F4InChevalley.mul_mem
-            (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem hhc w12_mem_f4) w23_mem_f4)
-            (f4PeirceExp_mem_f4 0 7 _), ?_⟩
-        rw [hmul, hmul, hmul, he₃, he₄, he₅]; exact hac
-  obtain ⟨ga, hga, ha_zero⟩ := hStepA
+  obtain ⟨ga, hga, ha_zero⟩ := f4_clear_a_stepA e₁ he₁_idem hmid
   obtain ⟨ea, hea⟩ : ∃ ea, ga.1 e₁ = ea := ⟨_, rfl⟩
   rw [hea] at ha_zero
   have hea_idem : isRankOneIdem ea := hea ▸ f4InChevalley_preserves_isRankOneIdem hga he₁_idem
@@ -2883,10 +2910,13 @@ private theorem f4_clear_a_and_alpha2_nonzero_alpha1 {e : H3Zorn ℝ} (he : isRa
     rw [(isRankOneIdem_norm_eq hea_idem).2.2.2, ha_zero, hnorm0]
   by_cases hα₂ : ea.α₂ = 0
   · by_cases hα₁ : ea.α₁ ≠ 0
-    · refine ⟨ga * hd, e6F4InChevalley.mul_mem hga hhd_f4, ?_, ?_, ?_⟩
-      · rw [hmul, he₁, hea]; exact ha_zero
-      · rw [hmul, he₁, hea]; exact hα₂
-      · rw [hmul, he₁, hea]; exact hα₁
+    · obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, ga * hd = g := ⟨_, rfl⟩
+      have hg_res_mem : g_res ∈ e6F4InChevalley := by
+        rw [← hg_res]; exact f4_mul_mem hga hhd_f4
+      refine ⟨g_res, hg_res_mem, ?_, ?_, ?_⟩
+      · rw [← hg_res, hmul, he₁, hea]; exact ha_zero
+      · rw [← hg_res, hmul, he₁, hea]; exact hα₂
+      · rw [← hg_res, hmul, he₁, hea]; exact hα₁
     · have hα₁0 : ea.α₁ = 0 := not_not.mp hα₁
       have hα₃ : ea.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq hea_idem).1, hα₁0, hα₂]
       obtain ⟨w21, w22, _⟩ := w23_diag_coords ea
@@ -2899,34 +2929,32 @@ private theorem f4_clear_a_and_alpha2_nonzero_alpha1 {e : H3Zorn ℝ} (he : isRa
       have hec_idem : isRankOneIdem ec := hec ▸ f4InChevalley_preserves_isRankOneIdem w12_mem_f4 heb_idem
       obtain ⟨hc, hhc, hac, h1c, h2c⟩ :=
         f4_clear_a_of_alpha1_one_alpha2_zero hec_idem (w31d.trans (w22.trans hα₃)) (w32d.trans (w21.trans hα₁0))
-      refine ⟨hc * w12 * w23 * ga * hd,
-        e6F4InChevalley.mul_mem
-          (e6F4InChevalley.mul_mem
-            (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem hhc w12_mem_f4) w23_mem_f4) hga) hhd_f4,
-        ?_, ?_, ?_⟩
-      · rw [hmul, hmul, hmul, hmul, he₁, hea, heb, hec]; exact hac
-      · rw [hmul, hmul, hmul, hmul, he₁, hea, heb, hec]; exact h2c
-      · rw [hmul, hmul, hmul, hmul, he₁, hea, heb, hec, h1c]; exact one_ne_zero
+      obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup,
+          hc * w12 * w23 * ga * hd = g := ⟨_, rfl⟩
+      have hg_res_mem : g_res ∈ e6F4InChevalley := by
+        rw [← hg_res]
+        exact f4_mul_mem
+          (f4_mul_mem
+            (f4_mul_mem (f4_mul_mem hhc w12_mem_f4) w23_mem_f4) hga) hhd_f4
+      refine ⟨g_res, hg_res_mem, ?_, ?_, ?_⟩
+      · rw [← hg_res, hmul, hmul, hmul, hmul, he₁, hea, heb, hec]; exact hac
+      · rw [← hg_res, hmul, hmul, hmul, hmul, he₁, hea, heb, hec]; exact h2c
+      · rw [← hg_res, hmul, hmul, hmul, hmul, he₁, hea, heb, hec, h1c]; exact one_ne_zero
   · have hα₁0 : ea.α₁ = 0 := (mul_eq_zero.mp hprod).resolve_right hα₂
     obtain ⟨w1, w2, _⟩ := w12_diag_coords ea
     obtain ⟨wa0, wa7, wamid⟩ := w12_a_coords ea
     have heaw_a : (w12.1 ea).a = 0 := by
       have hcz := (zornCoord_eq_zero_iff ea.a).mpr ha_zero
-      rw [← zornCoord_eq_zero_iff]; intro j
-      fin_cases j <;> dsimp
-      · rw [wa0, hcz 7, neg_zero]
-      · exact (wamid 0).trans (hcz 1)
-      · exact (wamid 1).trans (hcz 2)
-      · exact (wamid 2).trans (hcz 3)
-      · exact (wamid 3).trans (hcz 4)
-      · exact (wamid 4).trans (hcz 5)
-      · exact (wamid 5).trans (hcz 6)
-      · rw [wa7, hcz 0, neg_zero]
-    refine ⟨w12 * ga * hd,
-      e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem w12_mem_f4 hga) hhd_f4, ?_, ?_, ?_⟩
-    · rw [hmul, hmul, he₁, hea]; exact heaw_a
-    · rw [hmul, hmul, he₁, hea, w2, hα₁0]
-    · rw [hmul, hmul, he₁, hea, w1]; exact hα₂
+      exact zorn_coord_zero_of_ends_and_mid _ (by rw [wa0, hcz 7, neg_zero])
+        (fun j => (wamid j).trans (hcz ⟨1 + j.val, by omega⟩)) (by rw [wa7, hcz 0, neg_zero])
+    obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, w12 * ga * hd = g := ⟨_, rfl⟩
+    have hg_res_mem : g_res ∈ e6F4InChevalley := by
+      rw [← hg_res]
+      exact f4_mul_mem (f4_mul_mem w12_mem_f4 hga) hhd_f4
+    refine ⟨g_res, hg_res_mem, ?_, ?_, ?_⟩
+    · rw [← hg_res, hmul, hmul, he₁, hea]; exact heaw_a
+    · rw [← hg_res, hmul, hmul, he₁, hea, w2, hα₁0]
+    · rw [← hg_res, hmul, hmul, he₁, hea, w1]; exact hα₂
 
 private def clearCRoot : Fin 6 → Fin 72
   | 0 => 0
@@ -3609,6 +3637,107 @@ private theorem scalar_peirce_kill_c7 (α₁ α₃ c₀ c₇ : ℝ) (hc₀ : c�
   · have hn' : c₇ = α₁ * α₃ / c₀ := by field_simp [hc₀]; linarith [hn]
     rw [hn']; field_simp [hc₀]; ring
 
+private theorem f4_reduce_idem_clear_c (e₂ : H3Zorn ℝ) (he₂_idem : isRankOneIdem e₂)
+    (he₂_2 : e₂.α₂ = 0) (he₂_a : e₂.a = 0) (he₂_b : e₂.b = 0)
+    (hmid : ∀ j : Fin 6, zornCoord e₂.c ⟨1 + j.val, by omega⟩ = 0) :
+    ∃ gc ∈ e6F4InChevalley,
+      (gc.1 e₂).a = 0 ∧ (gc.1 e₂).b = 0 ∧ (gc.1 e₂).c = 0 ∧ (gc.1 e₂).α₂ = 0 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  by_cases hc0 : zornCoord e₂.c 0 = 0
+  · by_cases hc7 : zornCoord e₂.c 7 = 0
+    · refine ⟨1, e6F4InChevalley.one_mem, he₂_a, he₂_b, ?_, he₂_2⟩
+      change e₂.c = 0
+      rw [← zornCoord_eq_zero_iff]; intro j
+      fin_cases j <;> dsimp
+      · exact hc0
+      · exact hmid 0
+      · exact hmid 1
+      · exact hmid 2
+      · exact hmid 3
+      · exact hmid 4
+      · exact hmid 5
+      · exact hc7
+    · obtain ⟨w1, w2, w3⟩ := w31_diag_coords e₂
+      obtain ⟨wa3, wb3⟩ := w31_preserves_zero_ab he₂_a he₂_b
+      obtain ⟨wc0, wc7, wcmid⟩ := w31_c_coords e₂
+      obtain ⟨e₃, he₃⟩ : ∃ e₃, w31.1 e₂ = e₃ := ⟨_, rfl⟩
+      rw [he₃] at w1 w2 w3 wa3 wb3 wc0 wc7 wcmid
+      have he₃_idem : isRankOneIdem e₃ := he₃ ▸ f4InChevalley_preserves_isRankOneIdem w31_mem_f4 he₂_idem
+      have he₃_2 : e₃.α₂ = 0 := w2.trans he₂_2
+      have he₃_sum : e₃.α₁ + e₃.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₃_idem).1, he₃_2]
+      have he₃_c0 : zornCoord e₃.c 0 ≠ 0 := by rw [wc0]; exact neg_ne_zero.mpr hc7
+      have he₃_mid : ∀ j : Fin 6, zornCoord e₃.c ⟨1 + j.val, by omega⟩ = 0 :=
+        fun j => (wcmid j).trans (hmid j)
+      have he₃_hn : e₃.α₁ * e₃.α₃ = zornCoord e₃.c 0 * zornCoord e₃.c 7 := by
+        rw [(isRankOneIdem_norm_eq he₃_idem).2.2.1, zorn_norm_of_mid_zero he₃_mid]
+      obtain ⟨hs1, hs3, hs7⟩ := scalar_peirce_kill_c7 e₃.α₁ e₃.α₃ (zornCoord e₃.c 0) (zornCoord e₃.c 7)
+        he₃_c0 he₃_hn he₃_sum
+      obtain ⟨t₁, ht₁⟩ : ∃ t₁ : ℝ, -e₃.α₃ / zornCoord e₃.c 0 = t₁ := ⟨_, rfl⟩
+      obtain ⟨p1, p2, p3, pa, pb, pc0, pc7, pcmid⟩ := f4Peirce_2_7_coords t₁ wa3 wb3
+      obtain ⟨e₄, he₄⟩ : ∃ e₄, (f4PeirceExp 2 7 t₁).1 e₃ = e₄ := ⟨_, rfl⟩
+      rw [he₄] at p1 p2 p3 pa pb pc0 pc7 pcmid
+      have he₄_1 : e₄.α₁ = 1 := by rw [p1, ← ht₁]; exact hs1
+      have he₄_2 : e₄.α₂ = 0 := p2.trans he₃_2
+      have he₄_3 : e₄.α₃ = 0 := by rw [p3, ← ht₁]; exact hs3
+      have he₄_7 : zornCoord e₄.c 7 = 0 := by rw [pc7, ← ht₁]; exact hs7
+      obtain ⟨q1, q2, q3, qa, qb, qc0, qc7, qcmid⟩ :=
+        f4Peirce_2_0_coords (-(zornCoord e₄.c 0)) pa pb
+      simp only [he₄_7, mul_zero, sub_zero, add_zero, he₄_1, he₄_3] at q1 q2 q3 qc0 qc7
+      have hc_fin : ((f4PeirceExp 2 0 (-(zornCoord e₄.c 0))).1 e₄).c = 0 := by
+        rw [← zornCoord_eq_zero_iff]; intro j
+        fin_cases j <;> dsimp
+        · rw [qc0]; ring
+        · exact (qcmid 0).trans ((pcmid 0).trans (he₃_mid 0))
+        · exact (qcmid 1).trans ((pcmid 1).trans (he₃_mid 1))
+        · exact (qcmid 2).trans ((pcmid 2).trans (he₃_mid 2))
+        · exact (qcmid 3).trans ((pcmid 3).trans (he₃_mid 3))
+        · exact (qcmid 4).trans ((pcmid 4).trans (he₃_mid 4))
+        · exact (qcmid 5).trans ((pcmid 5).trans (he₃_mid 5))
+        · exact qc7
+      refine ⟨f4PeirceExp 2 0 (-(zornCoord e₄.c 0)) * f4PeirceExp 2 7 t₁ * w31,
+        e6F4InChevalley.mul_mem
+          (e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 2 0 _) (f4PeirceExp_mem_f4 2 7 t₁)) w31_mem_f4,
+        ?_, ?_, ?_, ?_⟩
+      · rw [hmul, hmul, he₃, he₄]; exact qa
+      · rw [hmul, hmul, he₃, he₄]; exact qb
+      · rw [hmul, hmul, he₃, he₄]; exact hc_fin
+      · rw [hmul, hmul, he₃, he₄, q2, he₄_2]
+  · have he₂_sum : e₂.α₁ + e₂.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₂_idem).1, he₂_2]
+    have he₂_hn : e₂.α₁ * e₂.α₃ = zornCoord e₂.c 0 * zornCoord e₂.c 7 := by
+      rw [(isRankOneIdem_norm_eq he₂_idem).2.2.1, zorn_norm_of_mid_zero hmid]
+    obtain ⟨hs1, hs3, hs7⟩ := scalar_peirce_kill_c7 e₂.α₁ e₂.α₃ (zornCoord e₂.c 0) (zornCoord e₂.c 7)
+      hc0 he₂_hn he₂_sum
+    obtain ⟨t₁, ht₁⟩ : ∃ t₁ : ℝ, -e₂.α₃ / zornCoord e₂.c 0 = t₁ := ⟨_, rfl⟩
+    obtain ⟨p1, p2, p3, pa, pb, pc0, pc7, pcmid⟩ := f4Peirce_2_7_coords t₁ he₂_a he₂_b
+    obtain ⟨e₄, he₄⟩ : ∃ e₄, (f4PeirceExp 2 7 t₁).1 e₂ = e₄ := ⟨_, rfl⟩
+    rw [he₄] at p1 p2 p3 pa pb pc0 pc7 pcmid
+    have he₄_1 : e₄.α₁ = 1 := by rw [p1, ← ht₁]; exact hs1
+    have he₄_2 : e₄.α₂ = 0 := p2.trans he₂_2
+    have he₄_3 : e₄.α₃ = 0 := by rw [p3, ← ht₁]; exact hs3
+    have he₄_7 : zornCoord e₄.c 7 = 0 := by rw [pc7, ← ht₁]; exact hs7
+    obtain ⟨q1, q2, q3, qa, qb, qc0, qc7, qcmid⟩ :=
+      f4Peirce_2_0_coords (-(zornCoord e₄.c 0)) pa pb
+    simp only [he₄_7, mul_zero, sub_zero, add_zero, he₄_1, he₄_3] at q1 q2 q3 qc0 qc7
+    have hc_fin : ((f4PeirceExp 2 0 (-(zornCoord e₄.c 0))).1 e₄).c = 0 := by
+      rw [← zornCoord_eq_zero_iff]; intro j
+      fin_cases j <;> dsimp
+      · rw [qc0]; ring
+      · exact (qcmid 0).trans ((pcmid 0).trans (hmid 0))
+      · exact (qcmid 1).trans ((pcmid 1).trans (hmid 1))
+      · exact (qcmid 2).trans ((pcmid 2).trans (hmid 2))
+      · exact (qcmid 3).trans ((pcmid 3).trans (hmid 3))
+      · exact (qcmid 4).trans ((pcmid 4).trans (hmid 4))
+      · exact (qcmid 5).trans ((pcmid 5).trans (hmid 5))
+      · exact qc7
+    refine ⟨f4PeirceExp 2 0 (-(zornCoord e₄.c 0)) * f4PeirceExp 2 7 t₁,
+      e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 2 0 _) (f4PeirceExp_mem_f4 2 7 t₁),
+      ?_, ?_, ?_, ?_⟩
+    · rw [hmul, he₄]; exact qa
+    · rw [hmul, he₄]; exact qb
+    · rw [hmul, he₄]; exact hc_fin
+    · rw [hmul, he₄, q2, he₄_2]
+
 private theorem f4_reduce_idempotent_to_diag1 (e : H3Zorn ℝ) (he : isRankOneIdem e) :
     ∃ h ∈ e6F4InChevalley, h.1 e = h3_diag₁ := by
   have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
@@ -3626,102 +3755,7 @@ private theorem f4_reduce_idempotent_to_diag1 (e : H3Zorn ℝ) (he : isRankOneId
   have he₂_2 : e₂.α₂ = 0 := hd2.trans hα₂
   have he₂_a : e₂.a = 0 := hda ha₁
   have he₂_b : e₂.b = 0 := hdb hb₁
-  have hstepC : ∃ gc ∈ e6F4InChevalley,
-      (gc.1 e₂).a = 0 ∧ (gc.1 e₂).b = 0 ∧ (gc.1 e₂).c = 0 ∧ (gc.1 e₂).α₂ = 0 := by
-    by_cases hc0 : zornCoord e₂.c 0 = 0
-    · by_cases hc7 : zornCoord e₂.c 7 = 0
-      · refine ⟨1, e6F4InChevalley.one_mem, he₂_a, he₂_b, ?_, he₂_2⟩
-        change e₂.c = 0
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · exact hc0
-        · exact hmid 0
-        · exact hmid 1
-        · exact hmid 2
-        · exact hmid 3
-        · exact hmid 4
-        · exact hmid 5
-        · exact hc7
-      · obtain ⟨w1, w2, w3⟩ := w31_diag_coords e₂
-        obtain ⟨wa3, wb3⟩ := w31_preserves_zero_ab he₂_a he₂_b
-        obtain ⟨wc0, wc7, wcmid⟩ := w31_c_coords e₂
-        obtain ⟨e₃, he₃⟩ : ∃ e₃, w31.1 e₂ = e₃ := ⟨_, rfl⟩
-        rw [he₃] at w1 w2 w3 wa3 wb3 wc0 wc7 wcmid
-        have he₃_idem : isRankOneIdem e₃ := he₃ ▸ f4InChevalley_preserves_isRankOneIdem w31_mem_f4 he₂_idem
-        have he₃_2 : e₃.α₂ = 0 := w2.trans he₂_2
-        have he₃_sum : e₃.α₁ + e₃.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₃_idem).1, he₃_2]
-        have he₃_c0 : zornCoord e₃.c 0 ≠ 0 := by rw [wc0]; exact neg_ne_zero.mpr hc7
-        have he₃_mid : ∀ j : Fin 6, zornCoord e₃.c ⟨1 + j.val, by omega⟩ = 0 :=
-          fun j => (wcmid j).trans (hmid j)
-        have he₃_hn : e₃.α₁ * e₃.α₃ = zornCoord e₃.c 0 * zornCoord e₃.c 7 := by
-          rw [(isRankOneIdem_norm_eq he₃_idem).2.2.1, zorn_norm_of_mid_zero he₃_mid]
-        obtain ⟨hs1, hs3, hs7⟩ := scalar_peirce_kill_c7 e₃.α₁ e₃.α₃ (zornCoord e₃.c 0) (zornCoord e₃.c 7)
-          he₃_c0 he₃_hn he₃_sum
-        let t₁ : ℝ := -e₃.α₃ / zornCoord e₃.c 0
-        obtain ⟨p1, p2, p3, pa, pb, pc0, pc7, pcmid⟩ := f4Peirce_2_7_coords t₁ wa3 wb3
-        obtain ⟨e₄, he₄⟩ : ∃ e₄, (f4PeirceExp 2 7 t₁).1 e₃ = e₄ := ⟨_, rfl⟩
-        rw [he₄] at p1 p2 p3 pa pb pc0 pc7 pcmid
-        have he₄_1 : e₄.α₁ = 1 := p1.trans hs1
-        have he₄_2 : e₄.α₂ = 0 := p2.trans he₃_2
-        have he₄_3 : e₄.α₃ = 0 := p3.trans hs3
-        have he₄_7 : zornCoord e₄.c 7 = 0 := pc7.trans hs7
-        obtain ⟨q1, q2, q3, qa, qb, qc0, qc7, qcmid⟩ :=
-          f4Peirce_2_0_coords (-(zornCoord e₄.c 0)) pa pb
-        simp only [he₄_7, mul_zero, sub_zero, add_zero, he₄_1, he₄_3] at q1 q2 q3 qc0 qc7
-        have hc_fin : ((f4PeirceExp 2 0 (-(zornCoord e₄.c 0))).1 e₄).c = 0 := by
-          rw [← zornCoord_eq_zero_iff]; intro j
-          fin_cases j <;> dsimp
-          · rw [qc0]; ring
-          · exact (qcmid 0).trans ((pcmid 0).trans (he₃_mid 0))
-          · exact (qcmid 1).trans ((pcmid 1).trans (he₃_mid 1))
-          · exact (qcmid 2).trans ((pcmid 2).trans (he₃_mid 2))
-          · exact (qcmid 3).trans ((pcmid 3).trans (he₃_mid 3))
-          · exact (qcmid 4).trans ((pcmid 4).trans (he₃_mid 4))
-          · exact (qcmid 5).trans ((pcmid 5).trans (he₃_mid 5))
-          · exact qc7
-        refine ⟨f4PeirceExp 2 0 (-(zornCoord e₄.c 0)) * f4PeirceExp 2 7 t₁ * w31,
-          e6F4InChevalley.mul_mem
-            (e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 2 0 _) (f4PeirceExp_mem_f4 2 7 _)) w31_mem_f4,
-          ?_, ?_, ?_, ?_⟩
-        · rw [hmul, hmul, he₃, he₄]; exact qa
-        · rw [hmul, hmul, he₃, he₄]; exact qb
-        · rw [hmul, hmul, he₃, he₄]; exact hc_fin
-        · rw [hmul, hmul, he₃, he₄, q2, he₄_2]
-    · have he₂_sum : e₂.α₁ + e₂.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₂_idem).1, he₂_2]
-      have he₂_hn : e₂.α₁ * e₂.α₃ = zornCoord e₂.c 0 * zornCoord e₂.c 7 := by
-        rw [(isRankOneIdem_norm_eq he₂_idem).2.2.1, zorn_norm_of_mid_zero hmid]
-      obtain ⟨hs1, hs3, hs7⟩ := scalar_peirce_kill_c7 e₂.α₁ e₂.α₃ (zornCoord e₂.c 0) (zornCoord e₂.c 7)
-        hc0 he₂_hn he₂_sum
-      let t₁ : ℝ := -e₂.α₃ / zornCoord e₂.c 0
-      obtain ⟨p1, p2, p3, pa, pb, pc0, pc7, pcmid⟩ := f4Peirce_2_7_coords t₁ he₂_a he₂_b
-      obtain ⟨e₄, he₄⟩ : ∃ e₄, (f4PeirceExp 2 7 t₁).1 e₂ = e₄ := ⟨_, rfl⟩
-      rw [he₄] at p1 p2 p3 pa pb pc0 pc7 pcmid
-      have he₄_1 : e₄.α₁ = 1 := p1.trans hs1
-      have he₄_2 : e₄.α₂ = 0 := p2.trans he₂_2
-      have he₄_3 : e₄.α₃ = 0 := p3.trans hs3
-      have he₄_7 : zornCoord e₄.c 7 = 0 := pc7.trans hs7
-      obtain ⟨q1, q2, q3, qa, qb, qc0, qc7, qcmid⟩ :=
-        f4Peirce_2_0_coords (-(zornCoord e₄.c 0)) pa pb
-      simp only [he₄_7, mul_zero, sub_zero, add_zero, he₄_1, he₄_3] at q1 q2 q3 qc0 qc7
-      have hc_fin : ((f4PeirceExp 2 0 (-(zornCoord e₄.c 0))).1 e₄).c = 0 := by
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · rw [qc0]; ring
-        · exact (qcmid 0).trans ((pcmid 0).trans (hmid 0))
-        · exact (qcmid 1).trans ((pcmid 1).trans (hmid 1))
-        · exact (qcmid 2).trans ((pcmid 2).trans (hmid 2))
-        · exact (qcmid 3).trans ((pcmid 3).trans (hmid 3))
-        · exact (qcmid 4).trans ((pcmid 4).trans (hmid 4))
-        · exact (qcmid 5).trans ((pcmid 5).trans (hmid 5))
-        · exact qc7
-      refine ⟨f4PeirceExp 2 0 (-(zornCoord e₄.c 0)) * f4PeirceExp 2 7 t₁,
-        e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 2 0 _) (f4PeirceExp_mem_f4 2 7 _),
-        ?_, ?_, ?_, ?_⟩
-      · rw [hmul, he₄]; exact qa
-      · rw [hmul, he₄]; exact qb
-      · rw [hmul, he₄]; exact hc_fin
-      · rw [hmul, he₄, q2, he₄_2]
-  obtain ⟨gc, hgc, gca, gcb, gcc, gc2⟩ := hstepC
+  obtain ⟨gc, hgc, gca, gcb, gcc, gc2⟩ := f4_reduce_idem_clear_c e₂ he₂_idem he₂_2 he₂_a he₂_b hmid
   obtain ⟨ef, hef⟩ : ∃ ef, gc.1 e₂ = ef := ⟨_, rfl⟩
   rw [hef] at gca gcb gcc gc2
   have hef_idem : isRankOneIdem ef := hef ▸ f4InChevalley_preserves_isRankOneIdem hgc he₂_idem
@@ -3737,20 +3771,15 @@ private theorem f4_reduce_idempotent_to_diag1 (e : H3Zorn ℝ) (he : isRankOneId
     obtain ⟨wc0, wc7, wcmid⟩ := w31_c_coords ef
     have hcf : (w31.1 ef).c = 0 := by
       have hcz := (zornCoord_eq_zero_iff ef.c).mpr gcc
-      rw [← zornCoord_eq_zero_iff]; intro j
-      fin_cases j <;> dsimp
-      · rw [wc0, hcz 7, neg_zero]
-      · exact (wcmid 0).trans (hcz 1)
-      · exact (wcmid 1).trans (hcz 2)
-      · exact (wcmid 2).trans (hcz 3)
-      · exact (wcmid 3).trans (hcz 4)
-      · exact (wcmid 4).trans (hcz 5)
-      · exact (wcmid 5).trans (hcz 6)
-      · rw [wc7, hcz 0, neg_zero]
-    refine ⟨w31 * gc * hd * h₁,
-      e6F4InChevalley.mul_mem
-        (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem w31_mem_f4 hgc) hhd_f4) hh₁, ?_⟩
-    rw [hmul, hmul, hmul, he₁, he₂, hef]
+      exact zorn_coord_zero_of_ends_and_mid _ (by rw [wc0, hcz 7, neg_zero])
+        (fun j => (wcmid j).trans (hcz ⟨1 + j.val, by omega⟩)) (by rw [wc7, hcz 0, neg_zero])
+    obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, w31 * gc * hd * h₁ = g := ⟨_, rfl⟩
+    have hg_res_mem : g_res ∈ e6F4InChevalley := by
+      rw [← hg_res]
+      exact f4_mul_mem
+        (f4_mul_mem (f4_mul_mem w31_mem_f4 hgc) hhd_f4) hh₁
+    refine ⟨g_res, hg_res_mem, ?_⟩
+    rw [← hg_res, hmul, hmul, hmul, he₁, he₂, hef]
     apply ext_h3
     · exact w1.trans h31
     · exact w2.trans gc2
@@ -3759,9 +3788,11 @@ private theorem f4_reduce_idempotent_to_diag1 (e : H3Zorn ℝ) (he : isRankOneId
     · exact wb3
     · exact hcf
   · have h11 : ef.α₁ = 1 := by linarith [h30, hsum]
-    refine ⟨gc * hd * h₁,
-      e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem hgc hhd_f4) hh₁, ?_⟩
-    rw [hmul, hmul, he₁, he₂, hef]
+    obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, gc * hd * h₁ = g := ⟨_, rfl⟩
+    have hg_res_mem : g_res ∈ e6F4InChevalley := by
+      rw [← hg_res]; exact f4_mul_mem (f4_mul_mem hgc hhd_f4) hh₁
+    refine ⟨g_res, hg_res_mem, ?_⟩
+    rw [← hg_res, hmul, hmul, he₁, he₂, hef]
     apply ext_h3
     · exact h11
     · exact gc2
@@ -4574,18 +4605,121 @@ private theorem h3_diag₃_mul_h3_diag₁ : h3_diag₃ * h3_diag₁ = 0 := by
 private theorem h3_diag₃_mul_h3_diag₂ : h3_diag₃ * h3_diag₂ = 0 := by
   rw [mul_comm]; exact h3_diag₂_mul_h3_diag₃
 
+private theorem f4_reduce_diag2_clear_b (e₁ : H3Zorn ℝ) (he₁_idem : isRankOneIdem e₁)
+    (he₁_1 : e₁.α₁ = 0) (he₁_a : e₁.a = 0) (he₁_c : e₁.c = 0)
+    (hmid : ∀ j : Fin 6, zornCoord e₁.b ⟨1 + j.val, by omega⟩ = 0) :
+    ∃ gb ∈ e6F4InChevalley, gb.1 h3_diag₁ = h3_diag₁ ∧
+      (gb.1 e₁).a = 0 ∧ (gb.1 e₁).b = 0 ∧ (gb.1 e₁).c = 0 ∧ (gb.1 e₁).α₁ = 0 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  by_cases hb0 : zornCoord e₁.b 0 = 0
+  · by_cases hb7 : zornCoord e₁.b 7 = 0
+    · refine ⟨1, e6F4InChevalley.one_mem, rfl, he₁_a, ?_, he₁_c, he₁_1⟩
+      change e₁.b = 0
+      rw [← zornCoord_eq_zero_iff]; intro j
+      fin_cases j <;> dsimp
+      · exact hb0
+      · exact hmid 0
+      · exact hmid 1
+      · exact hmid 2
+      · exact hmid 3
+      · exact hmid 4
+      · exact hmid 5
+      · exact hb7
+    · obtain ⟨w1, _, _⟩ := w23_diag_coords e₁
+      obtain ⟨wa2, wc2⟩ := w23_preserves_zero_ac he₁_a he₁_c
+      obtain ⟨wb0, wb7, wbmid⟩ := w23_b_coords e₁
+      obtain ⟨e₂, he₂⟩ : ∃ e₂, w23.1 e₁ = e₂ := ⟨_, rfl⟩
+      rw [he₂] at w1 wa2 wc2 wb0 wb7 wbmid
+      have he₂_idem : isRankOneIdem e₂ := he₂ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₁_idem
+      have he₂_1 : e₂.α₁ = 0 := w1.trans he₁_1
+      have he₂_sum : e₂.α₂ + e₂.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₂_idem).1, he₂_1]
+      have he₂_b0 : zornCoord e₂.b 0 ≠ 0 := by rw [wb0]; exact neg_ne_zero.mpr hb7
+      have he₂_mid : ∀ j : Fin 6, zornCoord e₂.b ⟨1 + j.val, by omega⟩ = 0 :=
+        fun j => (wbmid j).trans (hmid j)
+      have he₂_hn : e₂.α₂ * e₂.α₃ = zornCoord e₂.b 0 * zornCoord e₂.b 7 := by
+        rw [(isRankOneIdem_norm_eq he₂_idem).2.1, zorn_norm_of_mid_zero he₂_mid]
+      obtain ⟨hs2, hs3, hs7⟩ := scalar_peirce_kill_b7 e₂.α₂ e₂.α₃ (zornCoord e₂.b 0) (zornCoord e₂.b 7)
+        he₂_b0 he₂_hn he₂_sum
+      obtain ⟨t₁, ht₁⟩ : ∃ t₁ : ℝ, e₂.α₃ / zornCoord e₂.b 0 = t₁ := ⟨_, rfl⟩
+      obtain ⟨p1, p2, p3, pa, pc, pb0, pb7, pbmid⟩ := f4Peirce_1_7_coords t₁ wa2 wc2
+      obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 1 7 t₁).1 e₂ = e₃ := ⟨_, rfl⟩
+      rw [he₃] at p1 p2 p3 pa pc pb0 pb7 pbmid
+      have he₃_1 : e₃.α₁ = 0 := p1.trans he₂_1
+      have he₃_2 : e₃.α₂ = 1 := by rw [p2, ← ht₁]; exact hs2
+      have he₃_3 : e₃.α₃ = 0 := by rw [p3, ← ht₁]; exact hs3
+      have he₃_7 : zornCoord e₃.b 7 = 0 := by rw [pb7, ← ht₁]; exact hs7
+      obtain ⟨q1, q2, q3, qa, qc, qb0, qb7, qbmid⟩ :=
+        f4Peirce_1_0_coords (zornCoord e₃.b 0) pa pc
+      simp only [he₃_7, mul_zero, sub_zero, add_zero, he₃_2, he₃_3] at q1 q2 q3 qb0 qb7
+      have hb_fin : ((f4PeirceExp 1 0 (zornCoord e₃.b 0)).1 e₃).b = 0 := by
+        rw [← zornCoord_eq_zero_iff]; intro j
+        fin_cases j <;> dsimp
+        · rw [qb0]; ring
+        · exact (qbmid 0).trans ((pbmid 0).trans (he₂_mid 0))
+        · exact (qbmid 1).trans ((pbmid 1).trans (he₂_mid 1))
+        · exact (qbmid 2).trans ((pbmid 2).trans (he₂_mid 2))
+        · exact (qbmid 3).trans ((pbmid 3).trans (he₂_mid 3))
+        · exact (qbmid 4).trans ((pbmid 4).trans (he₂_mid 4))
+        · exact (qbmid 5).trans ((pbmid 5).trans (he₂_mid 5))
+        · exact qb7
+      refine ⟨f4PeirceExp 1 0 (zornCoord e₃.b 0) * f4PeirceExp 1 7 t₁ * w23,
+        e6F4InChevalley.mul_mem
+          (e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 1 0 _) (f4PeirceExp_mem_f4 1 7 t₁)) w23_mem_f4,
+        ?_, ?_, ?_, ?_, ?_⟩
+      · rw [hmul, hmul, w23_fix_diag1, f4Peirce_1_7_fix_diag1, f4Peirce_1_0_fix_diag1]
+      · rw [hmul, hmul, he₂, he₃]; exact qa
+      · rw [hmul, hmul, he₂, he₃]; exact hb_fin
+      · rw [hmul, hmul, he₂, he₃]; exact qc
+      · rw [hmul, hmul, he₂, he₃, q1, he₃_1]
+  · have he₁_sum : e₁.α₂ + e₁.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₁_idem).1, he₁_1]
+    have he₁_hn : e₁.α₂ * e₁.α₃ = zornCoord e₁.b 0 * zornCoord e₁.b 7 := by
+      rw [(isRankOneIdem_norm_eq he₁_idem).2.1, zorn_norm_of_mid_zero hmid]
+    obtain ⟨hs2, hs3, hs7⟩ := scalar_peirce_kill_b7 e₁.α₂ e₁.α₃ (zornCoord e₁.b 0) (zornCoord e₁.b 7)
+      hb0 he₁_hn he₁_sum
+    obtain ⟨t₁, ht₁⟩ : ∃ t₁ : ℝ, e₁.α₃ / zornCoord e₁.b 0 = t₁ := ⟨_, rfl⟩
+    obtain ⟨p1, p2, p3, pa, pc, pb0, pb7, pbmid⟩ := f4Peirce_1_7_coords t₁ he₁_a he₁_c
+    obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 1 7 t₁).1 e₁ = e₃ := ⟨_, rfl⟩
+    rw [he₃] at p1 p2 p3 pa pc pb0 pb7 pbmid
+    have he₃_1 : e₃.α₁ = 0 := p1.trans he₁_1
+    have he₃_2 : e₃.α₂ = 1 := by rw [p2, ← ht₁]; exact hs2
+    have he₃_3 : e₃.α₃ = 0 := by rw [p3, ← ht₁]; exact hs3
+    have he₃_7 : zornCoord e₃.b 7 = 0 := by rw [pb7, ← ht₁]; exact hs7
+    obtain ⟨q1, q2, q3, qa, qc, qb0, qb7, qbmid⟩ :=
+      f4Peirce_1_0_coords (zornCoord e₃.b 0) pa pc
+    simp only [he₃_7, mul_zero, sub_zero, add_zero, he₃_2, he₃_3] at q1 q2 q3 qb0 qb7
+    have hb_fin : ((f4PeirceExp 1 0 (zornCoord e₃.b 0)).1 e₃).b = 0 := by
+      rw [← zornCoord_eq_zero_iff]; intro j
+      fin_cases j <;> dsimp
+      · rw [qb0]; ring
+      · exact (qbmid 0).trans ((pbmid 0).trans (hmid 0))
+      · exact (qbmid 1).trans ((pbmid 1).trans (hmid 1))
+      · exact (qbmid 2).trans ((pbmid 2).trans (hmid 2))
+      · exact (qbmid 3).trans ((pbmid 3).trans (hmid 3))
+      · exact (qbmid 4).trans ((pbmid 4).trans (hmid 4))
+      · exact (qbmid 5).trans ((pbmid 5).trans (hmid 5))
+      · exact qb7
+    refine ⟨f4PeirceExp 1 0 (zornCoord e₃.b 0) * f4PeirceExp 1 7 t₁,
+      e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 1 0 _) (f4PeirceExp_mem_f4 1 7 t₁),
+      ?_, ?_, ?_, ?_, ?_⟩
+    · rw [hmul, f4Peirce_1_7_fix_diag1, f4Peirce_1_0_fix_diag1]
+    · rw [hmul, he₃]; exact qa
+    · rw [hmul, he₃]; exact hb_fin
+    · rw [hmul, he₃]; exact qc
+    · rw [hmul, he₃, q1, he₃_1]
+
 private theorem f4_reduce_diag2_fixing_diag1 (A : H3ZornJordanAut) (h1 : A h3_diag₁ = h3_diag₁) :
     ∃ h ∈ e6F4InChevalley, h.1 h3_diag₁ = h3_diag₁ ∧ h.1 (A h3_diag₂) = h3_diag₂ := by
   have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
       (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
-  let e := A h3_diag₂
-  have he : isRankOneIdem e := jordanAut_preserves_isRankOneIdem A h3_diag₂_isRankOneIdem
+  obtain ⟨e, he_def⟩ : ∃ e, A h3_diag₂ = e := ⟨_, rfl⟩
+  have he : isRankOneIdem e := he_def ▸ jordanAut_preserves_isRankOneIdem A h3_diag₂_isRankOneIdem
   have he_mul : h3_diag₁ * e = 0 := by
     have hz : A (h3_diag₁ * h3_diag₂) = 0 := by
       rw [h3_diag₁_mul_h3_diag₂]
       change A.toLinearEquiv 0 = 0
       exact map_zero A.toLinearEquiv
-    rw [A.map_mul, h1] at hz
+    rw [A.map_mul, h1, he_def] at hz
     exact hz
   obtain ⟨eα₁, ea, ec⟩ := eq_J23_of_diag1_mul_zero he_mul
   obtain ⟨hd, hhd, hd1, _, _, hda, hdc, hmid⟩ := d4_clear_b_mid e
@@ -4597,104 +4731,8 @@ private theorem f4_reduce_diag2_fixing_diag1 (A : H3ZornJordanAut) (h1 : A h3_di
   have he₁_1 : e₁.α₁ = 0 := hd1.trans eα₁
   have he₁_a : e₁.a = 0 := hda ea
   have he₁_c : e₁.c = 0 := hdc ec
-  have hstepB : ∃ gb ∈ e6F4InChevalley, gb.1 h3_diag₁ = h3_diag₁ ∧
-      (gb.1 e₁).a = 0 ∧ (gb.1 e₁).b = 0 ∧ (gb.1 e₁).c = 0 ∧ (gb.1 e₁).α₁ = 0 := by
-    by_cases hb0 : zornCoord e₁.b 0 = 0
-    · by_cases hb7 : zornCoord e₁.b 7 = 0
-      · refine ⟨1, e6F4InChevalley.one_mem, rfl, he₁_a, ?_, he₁_c, he₁_1⟩
-        change e₁.b = 0
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · exact hb0
-        · exact hmid 0
-        · exact hmid 1
-        · exact hmid 2
-        · exact hmid 3
-        · exact hmid 4
-        · exact hmid 5
-        · exact hb7
-      · obtain ⟨w1, _, _⟩ := w23_diag_coords e₁
-        obtain ⟨wa2, wc2⟩ := w23_preserves_zero_ac he₁_a he₁_c
-        obtain ⟨wb0, wb7, wbmid⟩ := w23_b_coords e₁
-        obtain ⟨e₂, he₂⟩ : ∃ e₂, w23.1 e₁ = e₂ := ⟨_, rfl⟩
-        rw [he₂] at w1 wa2 wc2 wb0 wb7 wbmid
-        have he₂_idem : isRankOneIdem e₂ := he₂ ▸ f4InChevalley_preserves_isRankOneIdem w23_mem_f4 he₁_idem
-        have he₂_1 : e₂.α₁ = 0 := w1.trans he₁_1
-        have he₂_sum : e₂.α₂ + e₂.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₂_idem).1, he₂_1]
-        have he₂_b0 : zornCoord e₂.b 0 ≠ 0 := by rw [wb0]; exact neg_ne_zero.mpr hb7
-        have he₂_mid : ∀ j : Fin 6, zornCoord e₂.b ⟨1 + j.val, by omega⟩ = 0 :=
-          fun j => (wbmid j).trans (hmid j)
-        have he₂_hn : e₂.α₂ * e₂.α₃ = zornCoord e₂.b 0 * zornCoord e₂.b 7 := by
-          rw [(isRankOneIdem_norm_eq he₂_idem).2.1, zorn_norm_of_mid_zero he₂_mid]
-        obtain ⟨hs2, hs3, hs7⟩ := scalar_peirce_kill_b7 e₂.α₂ e₂.α₃ (zornCoord e₂.b 0) (zornCoord e₂.b 7)
-          he₂_b0 he₂_hn he₂_sum
-        let t₁ : ℝ := e₂.α₃ / zornCoord e₂.b 0
-        obtain ⟨p1, p2, p3, pa, pc, pb0, pb7, pbmid⟩ := f4Peirce_1_7_coords t₁ wa2 wc2
-        obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 1 7 t₁).1 e₂ = e₃ := ⟨_, rfl⟩
-        rw [he₃] at p1 p2 p3 pa pc pb0 pb7 pbmid
-        have he₃_1 : e₃.α₁ = 0 := p1.trans he₂_1
-        have he₃_2 : e₃.α₂ = 1 := p2.trans hs2
-        have he₃_3 : e₃.α₃ = 0 := p3.trans hs3
-        have he₃_7 : zornCoord e₃.b 7 = 0 := pb7.trans hs7
-        obtain ⟨q1, q2, q3, qa, qc, qb0, qb7, qbmid⟩ :=
-          f4Peirce_1_0_coords (zornCoord e₃.b 0) pa pc
-        simp only [he₃_7, mul_zero, sub_zero, add_zero, he₃_2, he₃_3] at q1 q2 q3 qb0 qb7
-        have hb_fin : ((f4PeirceExp 1 0 (zornCoord e₃.b 0)).1 e₃).b = 0 := by
-          rw [← zornCoord_eq_zero_iff]; intro j
-          fin_cases j <;> dsimp
-          · rw [qb0]; ring
-          · exact (qbmid 0).trans ((pbmid 0).trans (he₂_mid 0))
-          · exact (qbmid 1).trans ((pbmid 1).trans (he₂_mid 1))
-          · exact (qbmid 2).trans ((pbmid 2).trans (he₂_mid 2))
-          · exact (qbmid 3).trans ((pbmid 3).trans (he₂_mid 3))
-          · exact (qbmid 4).trans ((pbmid 4).trans (he₂_mid 4))
-          · exact (qbmid 5).trans ((pbmid 5).trans (he₂_mid 5))
-          · exact qb7
-        refine ⟨f4PeirceExp 1 0 (zornCoord e₃.b 0) * f4PeirceExp 1 7 t₁ * w23,
-          e6F4InChevalley.mul_mem
-            (e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 1 0 _) (f4PeirceExp_mem_f4 1 7 _)) w23_mem_f4,
-          ?_, ?_, ?_, ?_, ?_⟩
-        · rw [hmul, hmul, w23_fix_diag1, f4Peirce_1_7_fix_diag1, f4Peirce_1_0_fix_diag1]
-        · rw [hmul, hmul, he₂, he₃]; exact qa
-        · rw [hmul, hmul, he₂, he₃]; exact hb_fin
-        · rw [hmul, hmul, he₂, he₃]; exact qc
-        · rw [hmul, hmul, he₂, he₃, q1, he₃_1]
-    · have he₁_sum : e₁.α₂ + e₁.α₃ = 1 := by linarith [(isRankOneIdem_norm_eq he₁_idem).1, he₁_1]
-      have he₁_hn : e₁.α₂ * e₁.α₃ = zornCoord e₁.b 0 * zornCoord e₁.b 7 := by
-        rw [(isRankOneIdem_norm_eq he₁_idem).2.1, zorn_norm_of_mid_zero hmid]
-      obtain ⟨hs2, hs3, hs7⟩ := scalar_peirce_kill_b7 e₁.α₂ e₁.α₃ (zornCoord e₁.b 0) (zornCoord e₁.b 7)
-        hb0 he₁_hn he₁_sum
-      let t₁ : ℝ := e₁.α₃ / zornCoord e₁.b 0
-      obtain ⟨p1, p2, p3, pa, pc, pb0, pb7, pbmid⟩ := f4Peirce_1_7_coords t₁ he₁_a he₁_c
-      obtain ⟨e₃, he₃⟩ : ∃ e₃, (f4PeirceExp 1 7 t₁).1 e₁ = e₃ := ⟨_, rfl⟩
-      rw [he₃] at p1 p2 p3 pa pc pb0 pb7 pbmid
-      have he₃_1 : e₃.α₁ = 0 := p1.trans he₁_1
-      have he₃_2 : e₃.α₂ = 1 := p2.trans hs2
-      have he₃_3 : e₃.α₃ = 0 := p3.trans hs3
-      have he₃_7 : zornCoord e₃.b 7 = 0 := pb7.trans hs7
-      obtain ⟨q1, q2, q3, qa, qc, qb0, qb7, qbmid⟩ :=
-        f4Peirce_1_0_coords (zornCoord e₃.b 0) pa pc
-      simp only [he₃_7, mul_zero, sub_zero, add_zero, he₃_2, he₃_3] at q1 q2 q3 qb0 qb7
-      have hb_fin : ((f4PeirceExp 1 0 (zornCoord e₃.b 0)).1 e₃).b = 0 := by
-        rw [← zornCoord_eq_zero_iff]; intro j
-        fin_cases j <;> dsimp
-        · rw [qb0]; ring
-        · exact (qbmid 0).trans ((pbmid 0).trans (hmid 0))
-        · exact (qbmid 1).trans ((pbmid 1).trans (hmid 1))
-        · exact (qbmid 2).trans ((pbmid 2).trans (hmid 2))
-        · exact (qbmid 3).trans ((pbmid 3).trans (hmid 3))
-        · exact (qbmid 4).trans ((pbmid 4).trans (hmid 4))
-        · exact (qbmid 5).trans ((pbmid 5).trans (hmid 5))
-        · exact qb7
-      refine ⟨f4PeirceExp 1 0 (zornCoord e₃.b 0) * f4PeirceExp 1 7 t₁,
-        e6F4InChevalley.mul_mem (f4PeirceExp_mem_f4 1 0 _) (f4PeirceExp_mem_f4 1 7 _),
-        ?_, ?_, ?_, ?_, ?_⟩
-      · rw [hmul, f4Peirce_1_7_fix_diag1, f4Peirce_1_0_fix_diag1]
-      · rw [hmul, he₃]; exact qa
-      · rw [hmul, he₃]; exact hb_fin
-      · rw [hmul, he₃]; exact qc
-      · rw [hmul, he₃, q1, he₃_1]
-  obtain ⟨gb, hgb, hgb_d1, gba, gbb, gbc, gb1⟩ := hstepB
+  obtain ⟨gb, hgb, hgb_d1, gba, gbb, gbc, gb1⟩ :=
+    f4_reduce_diag2_clear_b e₁ he₁_idem he₁_1 he₁_a he₁_c hmid
   obtain ⟨ef, hef⟩ : ∃ ef, gb.1 e₁ = ef := ⟨_, rfl⟩
   rw [hef] at gba gbb gbc gb1
   have hef_idem : isRankOneIdem ef := hef ▸ f4InChevalley_preserves_isRankOneIdem hgb he₁_idem
@@ -4710,20 +4748,14 @@ private theorem f4_reduce_diag2_fixing_diag1 (A : H3ZornJordanAut) (h1 : A h3_di
     obtain ⟨wb0, wb7, wbmid⟩ := w23_b_coords ef
     have hbf : (w23.1 ef).b = 0 := by
       have hbz := (zornCoord_eq_zero_iff ef.b).mpr gbb
-      rw [← zornCoord_eq_zero_iff]; intro j
-      fin_cases j <;> dsimp
-      · rw [wb0, hbz 7, neg_zero]
-      · exact (wbmid 0).trans (hbz 1)
-      · exact (wbmid 1).trans (hbz 2)
-      · exact (wbmid 2).trans (hbz 3)
-      · exact (wbmid 3).trans (hbz 4)
-      · exact (wbmid 4).trans (hbz 5)
-      · exact (wbmid 5).trans (hbz 6)
-      · rw [wb7, hbz 0, neg_zero]
-    refine ⟨w23 * gb * hd,
-      e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem w23_mem_f4 hgb) hhd_f4, ?_, ?_⟩
-    · rw [hmul, hmul, hhd_d1, hgb_d1, w23_fix_diag1]
-    · rw [hmul, hmul, he₁, hef]
+      exact zorn_coord_zero_of_ends_and_mid _ (by rw [wb0, hbz 7, neg_zero])
+        (fun j => (wbmid j).trans (hbz ⟨1 + j.val, by omega⟩)) (by rw [wb7, hbz 0, neg_zero])
+    obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, w23 * gb * hd = g := ⟨_, rfl⟩
+    have hg_res_mem : g_res ∈ e6F4InChevalley := by
+      rw [← hg_res]; exact f4_mul_mem (f4_mul_mem w23_mem_f4 hgb) hhd_f4
+    refine ⟨g_res, hg_res_mem, ?_, ?_⟩
+    · rw [← hg_res, hmul, hmul, hhd_d1, hgb_d1, w23_fix_diag1]
+    · rw [← hg_res, hmul, hmul, he_def, he₁, hef]
       apply ext_h3
       · exact w1.trans gb1
       · exact w2.trans h31
@@ -4732,9 +4764,12 @@ private theorem f4_reduce_diag2_fixing_diag1 (A : H3ZornJordanAut) (h1 : A h3_di
       · exact hbf
       · exact wc3
   · have h21 : ef.α₂ = 1 := by linarith [h30, hsum]
-    refine ⟨gb * hd, e6F4InChevalley.mul_mem hgb hhd_f4, ?_, ?_⟩
-    · rw [hmul, hhd_d1, hgb_d1]
-    · rw [hmul, he₁, hef]
+    obtain ⟨g_res, hg_res⟩ : ∃ g : h3zornReducedStructureGroup, gb * hd = g := ⟨_, rfl⟩
+    have hg_res_mem : g_res ∈ e6F4InChevalley := by
+      rw [← hg_res]; exact f4_mul_mem hgb hhd_f4
+    refine ⟨g_res, hg_res_mem, ?_, ?_⟩
+    · rw [← hg_res, hmul, hhd_d1, hgb_d1]
+    · rw [← hg_res, hmul, he_def, he₁, hef]
       apply ext_h3
       · exact gb1
       · exact h21
@@ -4995,6 +5030,94 @@ private theorem zorn_norm_one_eq :
   simp [ZornVectorMatrix.norm, ZornVectorMatrix.one, ZornVec3.dot,
     Fin.sum_univ_three]
 
+private theorem f4_torus_scale_j12 (u₁ : ZornVectorMatrix ℝ)
+    (hmid : ∀ j : Fin 6, zornCoord u₁ ⟨1 + j.val, by omega⟩ = 0)
+    (hprod : zornCoord u₁ 0 * zornCoord u₁ 7 = 1) (hu0_ne : zornCoord u₁ 0 ≠ 0) :
+    ∃ t ∈ e6F4InChevalley,
+      t.1 h3_diag₁ = h3_diag₁ ∧ t.1 h3_diag₂ = h3_diag₂ ∧ t.1 h3_diag₃ = h3_diag₃ ∧
+      t.1 (embedJ12 u₁) = embedJ12 1 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  obtain ⟨v, hv_eq⟩ : ∃ v : ℝˣ, Units.mk0 (zornCoord u₁ 0) hu0_ne = v := ⟨_, rfl⟩
+  have hv : (v : ℝ) = zornCoord u₁ 0 := by rw [← hv_eq]; rfl
+  obtain ⟨t, ht_eq⟩ : ∃ t : h3zornReducedStructureGroup,
+      e6TorusElt 0 v⁻¹ * e6TorusElt 5 v⁻¹ = t := ⟨_, rfl⟩
+  have ht_che : t ∈ e6ChevalleySubgroup := by
+    rw [← ht_eq]
+    exact e6ChevalleySubgroup.mul_mem (e6TorusElt_mem_chevalley 0 _) (e6TorusElt_mem_chevalley 5 _)
+  have ht_diag : t.1 h3_diag₁ = h3_diag₁ ∧ t.1 h3_diag₂ = h3_diag₂ ∧ t.1 h3_diag₃ = h3_diag₃ := by
+    have hc₁ : ∀ m, h3ZornCoordinate h3_diag₁ m = if m = 0 then 1 else 0 := by
+      intro m; rw [← h3ZornBasis_zero, h3ZornCoordinate_basis_self]; simp [eq_comm]
+    have hc₂ : ∀ m, h3ZornCoordinate h3_diag₂ m = if m = 1 then 1 else 0 := by
+      intro m; rw [← h3ZornBasis_one, h3ZornCoordinate_basis_self]; simp [eq_comm]
+    have hc₃ : ∀ m, h3ZornCoordinate h3_diag₃ m = if m = 2 then 1 else 0 := by
+      intro m; rw [← h3ZornBasis_two, h3ZornCoordinate_basis_self]; simp [eq_comm]
+    refine ⟨?_, ?_, ?_⟩
+    · apply h3Zorn_ext_coord; intro m
+      rw [← ht_eq, hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt, hc₁]
+      by_cases hm : m = 0
+      · subst m
+        rw [show h3zornWeight 0 0 = 1 by rfl, show h3zornWeight 0 5 = -1 by rfl]
+        simp
+      · simp [hm]
+    · apply h3Zorn_ext_coord; intro m
+      rw [← ht_eq, hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt, hc₂]
+      by_cases hm : m = 1
+      · subst m
+        rw [show h3zornWeight 1 0 = 0 by rfl, show h3zornWeight 1 5 = 0 by rfl]
+        simp
+      · simp [hm]
+    · apply h3Zorn_ext_coord; intro m
+      rw [← ht_eq, hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt, hc₃]
+      by_cases hm : m = 2
+      · subst m
+        rw [show h3zornWeight 2 0 = -1 by rfl, show h3zornWeight 2 5 = 1 by rfl]
+        simp
+      · simp [hm]
+  have ht_one : t.1 1 = 1 := by
+    rw [← h3Zorn_diag_sum_one, t.1.map_add, t.1.map_add, ht_diag.1, ht_diag.2.1, ht_diag.2.2]
+  have ht_f4 : t ∈ e6F4InChevalley := ⟨ht_che, ht_one⟩
+  have ht_j12 : t.1 (embedJ12 u₁) = embedJ12 1 := by
+    apply h3Zorn_ext_coord; intro m
+    rw [← ht_eq, hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
+    have hw3 : h3zornWeight 3 0 = 1 ∧ h3zornWeight 3 5 = 0 := ⟨rfl, rfl⟩
+    have hw10 : h3zornWeight 10 0 = 0 ∧ h3zornWeight 10 5 = -1 := ⟨rfl, rfl⟩
+    have hu1_7 : zornCoord u₁ 7 = (zornCoord u₁ 0)⁻¹ := by
+      have : zornCoord u₁ 0 * zornCoord u₁ 7 = 1 := hprod
+      field_simp [hu0_ne]; linarith [this]
+    fin_cases m <;> dsimp
+    · simp [embedJ12, h3ZornCoordinate]
+    · simp [embedJ12, h3ZornCoordinate]
+    · simp [embedJ12, h3ZornCoordinate]
+    · rw [show h3ZornCoordinate (embedJ12 u₁) 3 = zornCoord u₁ 0 from rfl,
+        show h3ZornCoordinate (embedJ12 1) 3 = zornCoord (1 : ZornVectorMatrix ℝ) 0 from rfl,
+        Units.val_inv_eq_inv_val, hw3.1, hw3.2, zpow_one, zpow_zero, one_mul, hv,
+        inv_mul_cancel₀ hu0_ne]; rfl
+    · have hm4 := hmid 0
+      have hv0 : u₁.v 0 = 0 := by simpa [zornCoord] using hm4
+      simp [embedJ12, h3ZornCoordinate, hv0] <;> rfl
+    · have hm5 := hmid 1
+      have hv1 : u₁.v 1 = 0 := by simpa [zornCoord] using hm5
+      simp [embedJ12, h3ZornCoordinate, hv1] <;> rfl
+    · have hm6 := hmid 2
+      have hv2 : u₁.v 2 = 0 := by simpa [zornCoord] using hm6
+      simp [embedJ12, h3ZornCoordinate, hv2] <;> rfl
+    · have hm7 := hmid 3
+      have hw0 : u₁.w 0 = 0 := by simpa [zornCoord] using hm7
+      simp [embedJ12, h3ZornCoordinate, hw0] <;> rfl
+    · have hm8 := hmid 4
+      have hw1 : u₁.w 1 = 0 := by simpa [zornCoord] using hm8
+      simp [embedJ12, h3ZornCoordinate, hw1] <;> rfl
+    · have hm9 := hmid 5
+      have hw2 : u₁.w 2 = 0 := by simpa [zornCoord] using hm9
+      simp [embedJ12, h3ZornCoordinate, hw2] <;> rfl
+    · rw [show h3ZornCoordinate (embedJ12 u₁) 10 = zornCoord u₁ 7 from rfl,
+        show h3ZornCoordinate (embedJ12 1) 10 = zornCoord (1 : ZornVectorMatrix ℝ) 7 from rfl,
+        Units.val_inv_eq_inv_val, hw10.1, hw10.2, zpow_zero, zpow_neg_one, one_mul, inv_inv,
+        hu1_7, hv, mul_inv_cancel₀ hu0_ne]; rfl
+    all_goals simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.zero]
+  exact ⟨t, ht_f4, ht_diag.1, ht_diag.2.1, ht_diag.2.2, ht_j12⟩
+
 private theorem f4_reduce_j12_one_fixing_diags (A : H3ZornJordanAut)
     (h1 : A h3_diag₁ = h3_diag₁) (h2 : A h3_diag₂ = h3_diag₂) :
     ∃ h ∈ e6F4InChevalley,
@@ -5007,8 +5130,8 @@ private theorem f4_reduce_j12_one_fixing_diags (A : H3ZornJordanAut)
     change A (x * y) = A x * A y
     exact A.map_mul x y
   obtain ⟨h3, hj12, _, _⟩ := peirce_spaces_preserved_of_fix_diags A h1 h2
-  let u := (A (embedJ12 1)).a
-  have hAu : A (embedJ12 1) = embedJ12 u := hj12 1
+  obtain ⟨u, hu_eq⟩ : ∃ u, (A (embedJ12 1)).a = u := ⟨_, rfl⟩
+  have hAu : A (embedJ12 1) = embedJ12 u := by rw [← hu_eq]; exact hj12 1
   have hAu' : A.toLinearEquiv (embedJ12 1) = embedJ12 u := hAu
   have h1' : A.toLinearEquiv h3_diag₁ = h3_diag₁ := h1
   have h2' : A.toLinearEquiv h3_diag₂ = h3_diag₂ := h2
@@ -5036,8 +5159,9 @@ private theorem f4_reduce_j12_one_fixing_diags (A : H3ZornJordanAut)
   have hAd_1' : A_d.toLinearEquiv h3_diag₁ = h3_diag₁ := hAd_1
   have hAd_2' : A_d.toLinearEquiv h3_diag₂ = h3_diag₂ := hAd_2
   obtain ⟨_, hAd12, _, _⟩ := peirce_spaces_preserved_of_fix_diags A_d hAd_1 hAd_2
-  let u₁ := (hd.1 (embedJ12 u)).a
-  have hdu₁ : hd.1 (embedJ12 u) = embedJ12 u₁ := hAd12 u
+  obtain ⟨u₁, hu₁_eq⟩ : ∃ u₁, (hd.1 (embedJ12 u)).a = u₁ := ⟨_, rfl⟩
+  rw [hu₁_eq] at hmid
+  have hdu₁ : hd.1 (embedJ12 u) = embedJ12 u₁ := by rw [← hu₁_eq]; exact hAd12 u
   have hdu₁' : A_d.toLinearEquiv (embedJ12 u) = embedJ12 u₁ := by
     rw [hAd_eq', hdu₁]
   have hAd_mul (x y : H3Zorn ℝ) :
@@ -5057,97 +5181,11 @@ private theorem f4_reduce_j12_one_fixing_diags (A : H3ZornJordanAut)
     rw [← zorn_norm_of_mid_zero hmid, hnorm_u₁]
   have hu0_ne : zornCoord u₁ 0 ≠ 0 := fun h0 => by
     rw [h0, zero_mul] at hprod; exact zero_ne_one hprod
-  let v : ℝˣ := Units.mk0 (zornCoord u₁ 0) hu0_ne
-  let t := e6TorusElt 0 v⁻¹ * e6TorusElt 5 v⁻¹
-  have ht_che : t ∈ e6ChevalleySubgroup :=
-    e6ChevalleySubgroup.mul_mem (e6TorusElt_mem_chevalley 0 _) (e6TorusElt_mem_chevalley 5 _)
-  have ht_diag : t.1 h3_diag₁ = h3_diag₁ ∧ t.1 h3_diag₂ = h3_diag₂ ∧ t.1 h3_diag₃ = h3_diag₃ := by
-    have hc₁ : ∀ m, h3ZornCoordinate h3_diag₁ m = if m = 0 then 1 else 0 := by
-      intro m; rw [← h3ZornBasis_zero, h3ZornCoordinate_basis_self]; simp [eq_comm]
-    have hc₂ : ∀ m, h3ZornCoordinate h3_diag₂ m = if m = 1 then 1 else 0 := by
-      intro m; rw [← h3ZornBasis_one, h3ZornCoordinate_basis_self]; simp [eq_comm]
-    have hc₃ : ∀ m, h3ZornCoordinate h3_diag₃ m = if m = 2 then 1 else 0 := by
-      intro m; rw [← h3ZornBasis_two, h3ZornCoordinate_basis_self]; simp [eq_comm]
-    refine ⟨?_, ?_, ?_⟩
-    · apply h3Zorn_ext_coord; intro m
-      dsimp only [t]
-      rw [hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
-      rw [hc₁]
-      by_cases hm : m = 0
-      · subst m
-        rw [show h3zornWeight 0 0 = 1 by rfl,
-          show h3zornWeight 0 5 = -1 by rfl]
-        simp [zpow_neg_one]
-      · simp [hm]
-    · apply h3Zorn_ext_coord; intro m
-      dsimp only [t]
-      rw [hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
-      rw [hc₂]
-      by_cases hm : m = 1
-      · subst m
-        rw [show h3zornWeight 1 0 = 0 by rfl,
-          show h3zornWeight 1 5 = 0 by rfl]
-        simp
-      · simp [hm]
-    · apply h3Zorn_ext_coord; intro m
-      dsimp only [t]
-      rw [hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
-      rw [hc₃]
-      by_cases hm : m = 2
-      · subst m
-        rw [show h3zornWeight 2 0 = -1 by rfl,
-          show h3zornWeight 2 5 = 1 by rfl]
-        simp [zpow_neg_one]
-      · simp [hm]
-  have ht_one : t.1 1 = 1 := by
-    rw [← h3Zorn_diag_sum_one, t.1.map_add, t.1.map_add, ht_diag.1, ht_diag.2.1, ht_diag.2.2]
-  have ht_f4 : t ∈ e6F4InChevalley := ⟨ht_che, ht_one⟩
-  have ht_j12 : t.1 (embedJ12 u₁) = embedJ12 1 := by
-    apply h3Zorn_ext_coord; intro m
-    dsimp only [t]
-    rw [hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
-    have hw3 : h3zornWeight 3 0 = 1 ∧ h3zornWeight 3 5 = 0 := ⟨rfl, rfl⟩
-    have hw10 : h3zornWeight 10 0 = 0 ∧ h3zornWeight 10 5 = -1 := ⟨rfl, rfl⟩
-    have hu1_7 : zornCoord u₁ 7 = (zornCoord u₁ 0)⁻¹ := by
-      have : zornCoord u₁ 0 * zornCoord u₁ 7 = 1 := hprod
-      field_simp [hu0_ne]; linarith [this]
-    fin_cases m <;> dsimp
-    · simp [embedJ12, h3ZornCoordinate]
-    · simp [embedJ12, h3ZornCoordinate]
-    · simp [embedJ12, h3ZornCoordinate]
-    · change (v⁻¹ : ℝ) ^ (h3zornWeight 3 0) * ((v⁻¹ : ℝ) ^ (h3zornWeight 3 5) *
-          zornCoord u₁ 0) = zornCoord (1 : ZornVectorMatrix ℝ) 0
-      rw [hw3.1, hw3.2, zpow_one, zpow_zero, one_mul]
-      have hv : (v : ℝ) = zornCoord u₁ 0 := rfl
-      simp [hv, inv_mul_cancel₀ hu0_ne]; rfl
-    · have hm4 := hmid 0
-      have hv0 : u₁.v 0 = 0 := by simpa [zornCoord] using hm4
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hv0] <;> rfl
-    · have hm5 := hmid 1
-      have hv1 : u₁.v 1 = 0 := by simpa [zornCoord] using hm5
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hv1] <;> rfl
-    · have hm6 := hmid 2
-      have hv2 : u₁.v 2 = 0 := by simpa [zornCoord] using hm6
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hv2] <;> rfl
-    · have hm7 := hmid 3
-      have hw0 : u₁.w 0 = 0 := by simpa [zornCoord] using hm7
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hw0] <;> rfl
-    · have hm8 := hmid 4
-      have hw1 : u₁.w 1 = 0 := by simpa [zornCoord] using hm8
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hw1] <;> rfl
-    · have hm9 := hmid 5
-      have hw2 : u₁.w 2 = 0 := by simpa [zornCoord] using hm9
-      simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.one, hw2] <;> rfl
-    · change (v⁻¹ : ℝ) ^ (h3zornWeight 10 0) * ((v⁻¹ : ℝ) ^ (h3zornWeight 10 5) *
-          zornCoord u₁ 7) = zornCoord (1 : ZornVectorMatrix ℝ) 7
-      rw [hw10.1, hw10.2, zpow_zero, zpow_neg_one, one_mul, inv_inv, hu1_7]
-      have hv : (v : ℝ) = zornCoord u₁ 0 := rfl
-      simp [hv, mul_inv_cancel₀ hu0_ne]; rfl
-    all_goals simp [embedJ12, h3ZornCoordinate, ZornVectorMatrix.zero]
+  obtain ⟨t, ht_f4, ht1, ht2, ht3, ht_j12⟩ := f4_torus_scale_j12 u₁ hmid hprod hu0_ne
   refine ⟨t * hd, e6F4InChevalley.mul_mem ht_f4 hhd_f4, ?_, ?_, ?_, ?_⟩
-  · rw [hmul, hd_d1, ht_diag.1]
-  · rw [hmul, hd_d2, ht_diag.2.1]
-  · rw [hmul, hd_d3, ht_diag.2.2]
+  · rw [hmul, hd_d1, ht1]
+  · rw [hmul, hd_d2, ht2]
+  · rw [hmul, hd_d3, ht3]
   · rw [hmul, hAu, hdu₁, ht_j12]
 
 private def sl4Root : Fin 6 → Fin 72
@@ -5236,94 +5274,73 @@ private theorem sl4_b_rows_check :
       (sparseVal (e6RootSparse 6) 18 k == 0)) = true := by
   decide
 
-private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
-    (h1 : A h3_diag₁ = h3_diag₁) (h2 : A h3_diag₂ = h3_diag₂) :
-    ∃ h ∈ e6F4InChevalley,
-      h.1 h3_diag₁ = h3_diag₁ ∧ h.1 h3_diag₂ = h3_diag₂ ∧ h.1 h3_diag₃ = h3_diag₃ ∧
-      h.1 (embedJ12 1) = embedJ12 1 ∧ h.1 (A (embedJ23 1)) = embedJ23 1 := by
-  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
-      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
-  obtain ⟨h3, _, hj23, _⟩ := peirce_spaces_preserved_of_fix_diags A h1 h2
-  let b := (A (embedJ23 1)).b
-  have hAb : A (embedJ23 1) = embedJ23 b := hj23 1
-  have hAb' : A.toLinearEquiv (embedJ23 1) = embedJ23 b := hAb
-  have h1' : A.toLinearEquiv h3_diag₁ = h3_diag₁ := h1
-  have h2' : A.toLinearEquiv h3_diag₂ = h3_diag₂ := h2
-  have h3' : A.toLinearEquiv h3_diag₃ = h3_diag₃ := h3
-  have hA_mul (x y : H3Zorn ℝ) :
-      A.toLinearEquiv (x * y) = A.toLinearEquiv x * A.toLinearEquiv y := by
-    change A (x * y) = A x * A y
-    exact A.map_mul x y
-  have hnorm_b : ZornVectorMatrix.norm b = 1 := by
-    have hm := congrArg A.toLinearEquiv (embedJ23_mul_embedJ23 1 1)
-    rw [hA_mul, hAb', embedJ23_mul_embedJ23, map_smul, map_add, h2', h3'] at hm
-    have hα₂ := congrArg H3Zorn.α₂ hm
-    have hsc : (1 / 2 : ℝ) * zornBilin b b = (1 / 2 : ℝ) * zornBilin (1 : ZornVectorMatrix ℝ) 1 := by
-      simpa [h3_diag₂, h3_diag₃, add_readback, smul_readback] using hα₂
-    have hnorm_one : ZornVectorMatrix.norm (1 : ZornVectorMatrix ℝ) = 1 := by
-      change ZornVectorMatrix.norm ZornVectorMatrix.one = 1
-      exact zorn_norm_one_eq
-    rw [zornBilin_self_eq_two_mul_norm, zornBilin_self_eq_two_mul_norm,
-      hnorm_one] at hsc
-    linarith [hsc]
-  have hr_pos := sl4_b_rows_check.1
-  have hr_neg := sl4_b_rows_check.2
-  simp only [List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true, beq_iff_eq] at hr_pos hr_neg
-  -- Step 1: Make b₀ ≠ 0 using {11, 7, 6} = {sl4Root 3, sl4Root 4, sl4Root 5}
-  have hStep0 : ∃ s0 ∈ e6F4InChevalley,
+private theorem f4_reduce_j23_step1 (b : ZornVectorMatrix ℝ) (hnorm_b : ZornVectorMatrix.norm b = 1) :
+    ∃ s0 ∈ e6F4InChevalley,
       s0.1 h3_diag₁ = h3_diag₁ ∧ s0.1 h3_diag₂ = h3_diag₂ ∧ s0.1 h3_diag₃ = h3_diag₃ ∧
       s0.1 (embedJ12 1) = embedJ12 1 ∧ zornCoord (s0.1 (embedJ23 b)).b 0 ≠ 0 := by
-    by_cases hb0 : zornCoord b 0 ≠ 0
-    · exact ⟨1, e6F4InChevalley.one_mem, rfl, rfl, rfl, rfl, hb0⟩
-    · have hb00 : zornCoord b 0 = 0 := not_not.mp hb0
-      have h123 : zornCoord b 1 ≠ 0 ∨ zornCoord b 2 ≠ 0 ∨ zornCoord b 3 ≠ 0 := by
-        by_contra hall
-        push Not at hall
-        have hn0 : ZornVectorMatrix.norm b = 0 := by
-          have hv0 : b.v 0 = 0 := hall.1
-          have hv1 : b.v 1 = 0 := hall.2.1
-          have hv2 : b.v 2 = 0 := hall.2.2
-          have ha0 : b.a = 0 := hb00
-          simp [ZornVectorMatrix.norm, ZornVec3.dot, Fin.sum_univ_three, ha0, hv0, hv1, hv2]
-        linarith [hnorm_b, hn0]
-      rcases h123 with h1n | h2n | h3n
-      · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 3 1
-        refine ⟨e6RootExp (sl4Root 3) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
-        rw [← h3ZornCoord_b_eq]
-        change h3ZornCoordinate ((e6RootExp 11 1).1 (embedJ23 b)) 11 ≠ 0
-        rw [rootExp_coord_add_single 11 11 12 (-1) 1 (embedJ23 b) (fun k => by
-          rw [(hr_neg k).1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1]; simp [Fin.ext_iff])]
-        have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
-        have h12c : h3ZornCoordinate (embedJ23 b) 12 = zornCoord b 1 := h3ZornCoord_b_eq _ 1
-        rw [h11c, h12c, hb00]; simpa using h1n
-      · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 4 1
-        refine ⟨e6RootExp (sl4Root 4) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
-        rw [← h3ZornCoord_b_eq]
-        change h3ZornCoordinate ((e6RootExp 7 1).1 (embedJ23 b)) 11 ≠ 0
-        rw [rootExp_coord_add_single 7 11 13 1 1 (embedJ23 b) (fun k => by
-          rw [(hr_neg k).1.1.1.1.1.1.1.1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
-        have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
-        have h13c : h3ZornCoordinate (embedJ23 b) 13 = zornCoord b 2 := h3ZornCoord_b_eq _ 2
-        rw [h11c, h13c, hb00]; simpa using h2n
-      · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 5 1
-        refine ⟨e6RootExp (sl4Root 5) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
-        rw [← h3ZornCoord_b_eq]
-        change h3ZornCoordinate ((e6RootExp 6 1).1 (embedJ23 b)) 11 ≠ 0
-        rw [rootExp_coord_add_single 6 11 14 (-1) 1 (embedJ23 b) (fun k => by
-          rw [(hr_neg k).1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
-        have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
-        have h14c : h3ZornCoordinate (embedJ23 b) 14 = zornCoord b 3 := h3ZornCoord_b_eq _ 3
-        rw [h11c, h14c, hb00]; simpa using h3n
-  obtain ⟨s0, hs0_f4, hs0_1, hs0_2, hs0_3, hs0_j12, hb1_0⟩ := hStep0
-  let As0 : H3ZornJordanAut := h3zornJordanAutOfReducedStructure s0 hs0_f4.2
-  have hAs0_eq : ∀ Y, As0 Y = s0.1 Y := fun _ => rfl
-  obtain ⟨_, _, hAs0_23, _⟩ := peirce_spaces_preserved_of_fix_diags As0 hs0_1 hs0_2
-  let b1 := (s0.1 (embedJ23 b)).b
-  have hb1_eq : s0.1 (embedJ23 b) = embedJ23 b1 := hAs0_23 b
-  have hb1_0' : zornCoord b1 0 ≠ 0 := by simpa [b1] using hb1_0
-  -- Step 2: Clear b₁, b₂, b₃ using {21, 19, 18} = {sl4Root 0, 1, 2}
-  obtain ⟨h21_m, h21_1, h21_2, h21_3, h21_j12⟩ := sl4Root_mem_fix_j12 0 (-(zornCoord b1 1 / zornCoord b1 0))
-  obtain ⟨X1, hX1⟩ : ∃ X1, (e6RootExp (sl4Root 0) (-(zornCoord b1 1 / zornCoord b1 0))).1 (embedJ23 b1) = X1 := ⟨_, rfl⟩
+  have hr_neg := sl4_b_rows_check.2
+  simp only [List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true, beq_iff_eq] at hr_neg
+  by_cases hb0 : zornCoord b 0 ≠ 0
+  · exact ⟨1, e6F4InChevalley.one_mem, rfl, rfl, rfl, rfl, hb0⟩
+  · have hb00 : zornCoord b 0 = 0 := not_not.mp hb0
+    have h123 : zornCoord b 1 ≠ 0 ∨ zornCoord b 2 ≠ 0 ∨ zornCoord b 3 ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      have hn0 : ZornVectorMatrix.norm b = 0 := by
+        have hv0 : b.v 0 = 0 := hall.1
+        have hv1 : b.v 1 = 0 := hall.2.1
+        have hv2 : b.v 2 = 0 := hall.2.2
+        have ha0 : b.a = 0 := hb00
+        simp [ZornVectorMatrix.norm, ZornVec3.dot, Fin.sum_univ_three, ha0, hv0, hv1, hv2]
+      linarith [hnorm_b, hn0]
+    rcases h123 with h1n | h2n | h3n
+    · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 3 1
+      refine ⟨e6RootExp (sl4Root 3) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
+      rw [← h3ZornCoord_b_eq]
+      change h3ZornCoordinate ((e6RootExp 11 1).1 (embedJ23 b)) 11 ≠ 0
+      rw [rootExp_coord_add_single 11 11 12 (-1) 1 (embedJ23 b) (fun k => by
+        rw [(hr_neg k).1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1]; simp [Fin.ext_iff])]
+      have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
+      have h12c : h3ZornCoordinate (embedJ23 b) 12 = zornCoord b 1 := h3ZornCoord_b_eq _ 1
+      rw [h11c, h12c, hb00]; simpa using h1n
+    · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 4 1
+      refine ⟨e6RootExp (sl4Root 4) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
+      rw [← h3ZornCoord_b_eq]
+      change h3ZornCoordinate ((e6RootExp 7 1).1 (embedJ23 b)) 11 ≠ 0
+      rw [rootExp_coord_add_single 7 11 13 1 1 (embedJ23 b) (fun k => by
+        rw [(hr_neg k).1.1.1.1.1.1.1.1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
+      have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
+      have h13c : h3ZornCoordinate (embedJ23 b) 13 = zornCoord b 2 := h3ZornCoord_b_eq _ 2
+      rw [h11c, h13c, hb00]; simpa using h2n
+    · obtain ⟨hm, hd1, hd2, hd3, hj12⟩ := sl4Root_mem_fix_j12 5 1
+      refine ⟨e6RootExp (sl4Root 5) 1, hm, hd1, hd2, hd3, hj12, ?_⟩
+      rw [← h3ZornCoord_b_eq]
+      change h3ZornCoordinate ((e6RootExp 6 1).1 (embedJ23 b)) 11 ≠ 0
+      rw [rootExp_coord_add_single 6 11 14 (-1) 1 (embedJ23 b) (fun k => by
+        rw [(hr_neg k).1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
+      have h11c : h3ZornCoordinate (embedJ23 b) 11 = zornCoord b 0 := h3ZornCoord_b_eq _ 0
+      have h14c : h3ZornCoordinate (embedJ23 b) 14 = zornCoord b 3 := h3ZornCoord_b_eq _ 3
+      rw [h11c, h14c, hb00]; simpa using h3n
+
+private theorem f4_reduce_j23_step2 (b b1 : ZornVectorMatrix ℝ) (hnorm_b : ZornVectorMatrix.norm b = 1)
+    (s0 : h3zornReducedStructureGroup) (hs0_f4 : s0 ∈ e6F4InChevalley)
+    (hs0_1 : s0.1 h3_diag₁ = h3_diag₁) (hs0_2 : s0.1 h3_diag₂ = h3_diag₂)
+    (hs0_3 : s0.1 h3_diag₃ = h3_diag₃) (hs0_j12 : s0.1 (embedJ12 1) = embedJ12 1)
+    (hb1_eq : s0.1 (embedJ23 b) = embedJ23 b1) (hb1_0 : zornCoord b1 0 ≠ 0) :
+    ∃ g_pos ∈ e6F4InChevalley,
+      g_pos.1 h3_diag₁ = h3_diag₁ ∧ g_pos.1 h3_diag₂ = h3_diag₂ ∧ g_pos.1 h3_diag₃ = h3_diag₃ ∧
+      g_pos.1 (embedJ12 1) = embedJ12 1 ∧
+      let X3 := g_pos.1 (embedJ23 b)
+      zornCoord X3.b 0 = zornCoord b1 0 ∧
+      zornCoord X3.b 1 = 0 ∧ zornCoord X3.b 2 = 0 ∧ zornCoord X3.b 3 = 0 ∧
+      zornCoord X3.b 0 * zornCoord X3.b 7 = 1 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  have hr_pos := sl4_b_rows_check.1
+  simp only [List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true, beq_iff_eq] at hr_pos
+  obtain ⟨t1, ht1⟩ : ∃ t1 : ℝ, -(zornCoord b1 1 / zornCoord b1 0) = t1 := ⟨_, rfl⟩
+  obtain ⟨h21_m, h21_1, h21_2, h21_3, h21_j12⟩ := sl4Root_mem_fix_j12 0 t1
+  obtain ⟨X1, hX1⟩ : ∃ X1, (e6RootExp (sl4Root 0) t1).1 (embedJ23 b1) = X1 := ⟨_, rfl⟩
   have hX1_0 : zornCoord X1.b 0 = zornCoord b1 0 := by
     rw [← hX1, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 21 _).1 (embedJ23 b1)) 11 = zornCoord b1 0
@@ -5336,10 +5353,11 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
       rw [(hr_pos k).1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
     have h11c : h3ZornCoordinate (embedJ23 b1) 11 = zornCoord b1 0 := h3ZornCoord_b_eq _ 0
     have h12c : h3ZornCoordinate (embedJ23 b1) 12 = zornCoord b1 1 := h3ZornCoord_b_eq _ 1
-    rw [h11c, h12c]
-    field_simp [hb1_0'] <;> ring
-  obtain ⟨h19_m, h19_1, h19_2, h19_3, h19_j12⟩ := sl4Root_mem_fix_j12 1 (zornCoord X1.b 2 / zornCoord X1.b 0)
-  obtain ⟨X2, hX2⟩ : ∃ X2, (e6RootExp (sl4Root 1) (zornCoord X1.b 2 / zornCoord X1.b 0)).1 X1 = X2 := ⟨_, rfl⟩
+    rw [h11c, h12c, ← ht1]
+    field_simp [hb1_0] <;> ring
+  obtain ⟨t2, ht2⟩ : ∃ t2 : ℝ, zornCoord X1.b 2 / zornCoord X1.b 0 = t2 := ⟨_, rfl⟩
+  obtain ⟨h19_m, h19_1, h19_2, h19_3, h19_j12⟩ := sl4Root_mem_fix_j12 1 t2
+  obtain ⟨X2, hX2⟩ : ∃ X2, (e6RootExp (sl4Root 1) t2).1 X1 = X2 := ⟨_, rfl⟩
   have hX2_0 : zornCoord X2.b 0 = zornCoord b1 0 := by
     rw [← hX2, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 19 _).1 X1) 11 = zornCoord b1 0
@@ -5362,9 +5380,10 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     have h11c : h3ZornCoordinate X1 11 = zornCoord X1.b 0 := h3ZornCoord_b_eq _ 0
     have h13c : h3ZornCoordinate X1 13 = zornCoord X1.b 2 := h3ZornCoord_b_eq _ 2
     have hX1_0ne : zornCoord X1.b 0 ≠ 0 := hX1_0 ▸ hb1_0
-    rw [h11c, h13c]; simp; field_simp [hX1_0ne]; ring
-  obtain ⟨h18_m, h18_1, h18_2, h18_3, h18_j12⟩ := sl4Root_mem_fix_j12 2 (-(zornCoord X2.b 3 / zornCoord X2.b 0))
-  obtain ⟨X3, hX3⟩ : ∃ X3, (e6RootExp (sl4Root 2) (-(zornCoord X2.b 3 / zornCoord X2.b 0))).1 X2 = X3 := ⟨_, rfl⟩
+    rw [h11c, h13c, ← ht2]; simp; field_simp [hX1_0ne]; ring
+  obtain ⟨t3, ht3⟩ : ∃ t3 : ℝ, -(zornCoord X2.b 3 / zornCoord X2.b 0) = t3 := ⟨_, rfl⟩
+  obtain ⟨h18_m, h18_1, h18_2, h18_3, h18_j12⟩ := sl4Root_mem_fix_j12 2 t3
+  obtain ⟨X3, hX3⟩ : ∃ X3, (e6RootExp (sl4Root 2) t3).1 X2 = X3 := ⟨_, rfl⟩
   have hX3_0 : zornCoord X3.b 0 = zornCoord b1 0 := by
     rw [← hX3, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 18 _).1 X2) 11 = zornCoord b1 0
@@ -5394,24 +5413,23 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     have h11c : h3ZornCoordinate X2 11 = zornCoord X2.b 0 := h3ZornCoord_b_eq _ 0
     have h14c : h3ZornCoordinate X2 14 = zornCoord X2.b 3 := h3ZornCoord_b_eq _ 3
     have hX2_0ne : zornCoord X2.b 0 ≠ 0 := hX2_0 ▸ hb1_0
-    rw [h11c, h14c]; simp; field_simp [hX2_0ne]; ring
-  -- Preserve embedJ23 subspace and norm 1 through g_pos
-  let g_pos := e6RootExp (sl4Root 2) (-(zornCoord X2.b 3 / zornCoord X2.b 0)) *
-      e6RootExp (sl4Root 1) (zornCoord X1.b 2 / zornCoord X1.b 0) *
-      e6RootExp (sl4Root 0) (-(zornCoord b1 1 / zornCoord b1 0)) * s0
-  have hgpos_f4 : g_pos ∈ e6F4InChevalley :=
-    e6F4InChevalley.mul_mem
+    rw [h11c, h14c, ← ht3]; simp; field_simp [hX2_0ne]; ring
+  obtain ⟨g_pos, hgpos_eq⟩ : ∃ g_pos : h3zornReducedStructureGroup,
+      e6RootExp (sl4Root 2) t3 * e6RootExp (sl4Root 1) t2 * e6RootExp (sl4Root 0) t1 * s0 = g_pos := ⟨_, rfl⟩
+  have hgpos_f4 : g_pos ∈ e6F4InChevalley := by
+    rw [← hgpos_eq]
+    exact e6F4InChevalley.mul_mem
       (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem h18_m h19_m) h21_m) hs0_f4
   have hgpos_1 : g_pos.1 h3_diag₁ = h3_diag₁ := by
-    dsimp only [g_pos]; rw [hmul, hmul, hmul, hs0_1, h21_1, h19_1, h18_1]
+    rw [← hgpos_eq, hmul, hmul, hmul, hs0_1, h21_1, h19_1, h18_1]
   have hgpos_2 : g_pos.1 h3_diag₂ = h3_diag₂ := by
-    dsimp only [g_pos]; rw [hmul, hmul, hmul, hs0_2, h21_2, h19_2, h18_2]
+    rw [← hgpos_eq, hmul, hmul, hmul, hs0_2, h21_2, h19_2, h18_2]
   have hgpos_3 : g_pos.1 h3_diag₃ = h3_diag₃ := by
-    dsimp only [g_pos]; rw [hmul, hmul, hmul, hs0_3, h21_3, h19_3, h18_3]
+    rw [← hgpos_eq, hmul, hmul, hmul, hs0_3, h21_3, h19_3, h18_3]
   have hgpos_j12 : g_pos.1 (embedJ12 1) = embedJ12 1 := by
-    dsimp only [g_pos]; rw [hmul, hmul, hmul, hs0_j12, h21_j12, h19_j12, h18_j12]
+    rw [← hgpos_eq, hmul, hmul, hmul, hs0_j12, h21_j12, h19_j12, h18_j12]
   have hgpos_X3 : g_pos.1 (embedJ23 b) = X3 := by
-    dsimp only [g_pos]; rw [hmul, hmul, hmul, hb1_eq, hX1, hX2, hX3]
+    rw [← hgpos_eq, hmul, hmul, hmul, hb1_eq, hX1, hX2, hX3]
   let Agp : H3ZornJordanAut := h3zornJordanAutOfReducedStructure g_pos hgpos_f4.2
   have hAgp_eq : ∀ Y, Agp Y = g_pos.1 Y := fun _ => rfl
   obtain ⟨_, _, hAgp_23, _⟩ := peirce_spaces_preserved_of_fix_diags Agp hgpos_1 hgpos_2
@@ -5426,7 +5444,7 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     rw [hAgp_eq, hgpos_X3]
   have hX3_j23 : X3 = embedJ23 X3.b := by
     have hproj : (Agp (embedJ23 b)).b = X3.b := by rw [hAgp_eq, hgpos_X3]
-    calc X3 = Agp (embedJ23 b) := by exact hAgp_b.symm
+    calc X3 = Agp (embedJ23 b) := hAgp_b.symm
       _ = embedJ23 (Agp (embedJ23 b)).b := hAgp_23 b
       _ = embedJ23 X3.b := congrArg embedJ23 hproj
   have hnorm_X3 : ZornVectorMatrix.norm X3.b = 1 := by
@@ -5458,11 +5476,35 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     have hnm : ZornVectorMatrix.norm X3.b = zornCoord X3.b 0 * zornCoord X3.b 7 := by
       simp [ZornVectorMatrix.norm, ZornVec3.dot, Fin.sum_univ_three, zornCoord, hv0, hv1, hv2]
     rw [← hnm, hnorm_X3]
+  refine ⟨g_pos, hgpos_f4, hgpos_1, hgpos_2, hgpos_3, hgpos_j12, ?_⟩
+  dsimp only; rw [hgpos_X3]
+  exact ⟨hX3_0, hX3_1, hX3_2, hX3_3, hX3_07⟩
+
+private theorem f4_reduce_j23_step3 (b b1 : ZornVectorMatrix ℝ) (hb1_0 : zornCoord b1 0 ≠ 0)
+    (g_pos : h3zornReducedStructureGroup) (hgpos_f4 : g_pos ∈ e6F4InChevalley)
+    (hgpos_1 : g_pos.1 h3_diag₁ = h3_diag₁) (hgpos_2 : g_pos.1 h3_diag₂ = h3_diag₂)
+    (hgpos_3 : g_pos.1 h3_diag₃ = h3_diag₃) (hgpos_j12 : g_pos.1 (embedJ12 1) = embedJ12 1)
+    (X3 : H3Zorn ℝ) (hX3_eq : g_pos.1 (embedJ23 b) = X3)
+    (hX3_0 : zornCoord X3.b 0 = zornCoord b1 0)
+    (hX3_1 : zornCoord X3.b 1 = 0) (hX3_2 : zornCoord X3.b 2 = 0) (hX3_3 : zornCoord X3.b 3 = 0)
+    (hX3_07 : zornCoord X3.b 0 * zornCoord X3.b 7 = 1) :
+    ∃ g6 ∈ e6F4InChevalley,
+      g6.1 h3_diag₁ = h3_diag₁ ∧ g6.1 h3_diag₂ = h3_diag₂ ∧ g6.1 h3_diag₃ = h3_diag₃ ∧
+      g6.1 (embedJ12 1) = embedJ12 1 ∧
+      ∃ X6 : H3Zorn ℝ, g6.1 (embedJ23 b) = X6 ∧ X6 = embedJ23 X6.b ∧
+      zornCoord X6.b 0 = zornCoord b1 0 ∧
+      X6.b.v 0 = 0 ∧ X6.b.v 1 = 0 ∧ X6.b.v 2 = 0 ∧
+      X6.b.w 0 = 0 ∧ X6.b.w 1 = 0 ∧ X6.b.w 2 = 0 ∧
+      zornCoord X6.b 7 = (zornCoord b1 0)⁻¹ := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  have hr_neg := sl4_b_rows_check.2
+  simp only [List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true, beq_iff_eq] at hr_neg
   have hX3_7ne : zornCoord X3.b 7 ≠ 0 := fun h7 => by
     rw [h7, mul_zero] at hX3_07; exact zero_ne_one hX3_07
-  -- Step 3: Clear b₄, b₅, b₆ using {11, 7, 6} = {sl4Root 3, 4, 5}
-  obtain ⟨h11_m, h11_1, h11_2, h11_3, h11_j12⟩ := sl4Root_mem_fix_j12 3 (zornCoord X3.b 4 / zornCoord X3.b 7)
-  obtain ⟨X4, hX4⟩ : ∃ X4, (e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7)).1 X3 = X4 := ⟨_, rfl⟩
+  obtain ⟨t4, ht4⟩ : ∃ t4 : ℝ, zornCoord X3.b 4 / zornCoord X3.b 7 = t4 := ⟨_, rfl⟩
+  obtain ⟨h11_m, h11_1, h11_2, h11_3, h11_j12⟩ := sl4Root_mem_fix_j12 3 t4
+  obtain ⟨X4, hX4⟩ : ∃ X4, (e6RootExp (sl4Root 3) t4).1 X3 = X4 := ⟨_, rfl⟩
   have hX4_0 : zornCoord X4.b 0 = zornCoord b1 0 := by
     rw [← hX4, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 11 _).1 X3) 11 = zornCoord b1 0
@@ -5503,10 +5545,11 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     rw [rootExp_coord_add_single 11 15 18 (-1) _ X3 (fun k => by
       rw [(hr_neg k).1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
     rw [show h3ZornCoordinate X3 15 = zornCoord X3.b 4 from h3ZornCoord_b_eq _ 4,
-      show h3ZornCoordinate X3 18 = zornCoord X3.b 7 from h3ZornCoord_b_eq _ 7]
+      show h3ZornCoordinate X3 18 = zornCoord X3.b 7 from h3ZornCoord_b_eq _ 7, ← ht4]
     simp; field_simp [hX3_7ne]; ring
-  obtain ⟨h7_m, h7_1, h7_2, h7_3, h7_j12⟩ := sl4Root_mem_fix_j12 4 (-(zornCoord X4.b 5 / zornCoord X4.b 7))
-  obtain ⟨X5, hX5⟩ : ∃ X5, (e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7))).1 X4 = X5 := ⟨_, rfl⟩
+  obtain ⟨t5, ht5⟩ : ∃ t5 : ℝ, -(zornCoord X4.b 5 / zornCoord X4.b 7) = t5 := ⟨_, rfl⟩
+  obtain ⟨h7_m, h7_1, h7_2, h7_3, h7_j12⟩ := sl4Root_mem_fix_j12 4 t5
+  obtain ⟨X5, hX5⟩ : ∃ X5, (e6RootExp (sl4Root 4) t5).1 X4 = X5 := ⟨_, rfl⟩
   have hX5_0 : zornCoord X5.b 0 = zornCoord b1 0 := by
     rw [← hX5, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 7 _).1 X4) 11 = zornCoord b1 0
@@ -5557,10 +5600,11 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
       rw [(hr_neg k).1.1.1.1.1.1.1.1.1.2]; simp [Fin.ext_iff])]
     have hX4_7ne : zornCoord X4.b 7 ≠ 0 := hX4_7 ▸ hX3_7ne
     rw [show h3ZornCoordinate X4 16 = zornCoord X4.b 5 from h3ZornCoord_b_eq _ 5,
-      show h3ZornCoordinate X4 18 = zornCoord X4.b 7 from h3ZornCoord_b_eq _ 7]
+      show h3ZornCoordinate X4 18 = zornCoord X4.b 7 from h3ZornCoord_b_eq _ 7, ← ht5]
     simp; field_simp [hX4_7ne]; ring
-  obtain ⟨h6_m, h6_1, h6_2, h6_3, h6_j12⟩ := sl4Root_mem_fix_j12 5 (zornCoord X5.b 6 / zornCoord X5.b 7)
-  obtain ⟨X6, hX6⟩ : ∃ X6, (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7)).1 X5 = X6 := ⟨_, rfl⟩
+  obtain ⟨t6, ht6⟩ : ∃ t6 : ℝ, zornCoord X5.b 6 / zornCoord X5.b 7 = t6 := ⟨_, rfl⟩
+  obtain ⟨h6_m, h6_1, h6_2, h6_3, h6_j12⟩ := sl4Root_mem_fix_j12 5 t6
+  obtain ⟨X6, hX6⟩ : ∃ X6, (e6RootExp (sl4Root 5) t6).1 X5 = X6 := ⟨_, rfl⟩
   have hX6_0 : zornCoord X6.b 0 = zornCoord b1 0 := by
     rw [← hX6, ← h3ZornCoord_b_eq]
     change h3ZornCoordinate ((e6RootExp 6 _).1 X5) 11 = zornCoord b1 0
@@ -5611,7 +5655,7 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
       rw [(hr_neg k).1.2]; simp [Fin.ext_iff])]
     have hX5_7ne : zornCoord X5.b 7 ≠ 0 := hX5_7 ▸ hX3_7ne
     rw [show h3ZornCoordinate X5 17 = zornCoord X5.b 6 from h3ZornCoord_b_eq _ 6,
-      show h3ZornCoordinate X5 18 = zornCoord X5.b 7 from h3ZornCoord_b_eq _ 7]
+      show h3ZornCoordinate X5 18 = zornCoord X5.b 7 from h3ZornCoord_b_eq _ 7, ← ht6]
     simp; field_simp [hX5_7ne]; ring
   have hX6_7 : zornCoord X6.b 7 = (zornCoord b1 0)⁻¹ := by
     rw [← hX6, ← h3ZornCoord_b_eq]
@@ -5626,52 +5670,90 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
           field_simp [hb1_0] at h1
           field_simp [hb1_0]
           linarith [h1]
-  have hg6_X6 : (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos).1 (embedJ23 b) = X6 := by
-    rw [hmul, hmul, hmul, hgpos_X3, hX4, hX5, hX6]
-  have hg6_mem : e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos ∈ e6F4InChevalley :=
-    e6F4InChevalley.mul_mem
+  obtain ⟨g6, hg6_eq⟩ : ∃ g6 : h3zornReducedStructureGroup,
+      e6RootExp (sl4Root 5) t6 * e6RootExp (sl4Root 4) t5 *
+      e6RootExp (sl4Root 3) t4 * g_pos = g6 := ⟨_, rfl⟩
+  have hg6_X6 : g6.1 (embedJ23 b) = X6 := by
+    rw [← hg6_eq, hmul, hmul, hmul, hX3_eq, hX4, hX5, hX6]
+  have hg6_mem : g6 ∈ e6F4InChevalley := by
+    rw [← hg6_eq]
+    exact e6F4InChevalley.mul_mem
       (e6F4InChevalley.mul_mem (e6F4InChevalley.mul_mem h6_m h7_m) h11_m) hgpos_f4
-  let A6 : H3ZornJordanAut := h3zornJordanAutOfReducedStructure _ hg6_mem.2
-  have hA6_1_raw : (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos).1 h3_diag₁ =
-      h3_diag₁ := by
-    rw [hmul, hmul, hmul, hgpos_1, h11_1, h7_1, h6_1]
-  have hA6_2_raw : (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos).1 h3_diag₂ =
-      h3_diag₂ := by
-    rw [hmul, hmul, hmul, hgpos_2, h11_2, h7_2, h6_2]
-  have hA6_3_raw : (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos).1 h3_diag₃ =
-      h3_diag₃ := by
-    rw [hmul, hmul, hmul, hgpos_3, h11_3, h7_3, h6_3]
-  have hA6_j12_raw : (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos).1
-      (embedJ12 1) = embedJ12 1 := by
-    rw [hmul, hmul, hmul, hgpos_j12, h11_j12, h7_j12, h6_j12]
-  have hA6_1 : A6 h3_diag₁ = h3_diag₁ := by change _ = _; exact hA6_1_raw
-  have hA6_2 : A6 h3_diag₂ = h3_diag₂ := by change _ = _; exact hA6_2_raw
+  let A6 : H3ZornJordanAut := h3zornJordanAutOfReducedStructure g6 hg6_mem.2
+  have hA6_1_raw : g6.1 h3_diag₁ = h3_diag₁ := by
+    rw [← hg6_eq, hmul, hmul, hmul, hgpos_1, h11_1, h7_1, h6_1]
+  have hA6_2_raw : g6.1 h3_diag₂ = h3_diag₂ := by
+    rw [← hg6_eq, hmul, hmul, hmul, hgpos_2, h11_2, h7_2, h6_2]
+  have hA6_3_raw : g6.1 h3_diag₃ = h3_diag₃ := by
+    rw [← hg6_eq, hmul, hmul, hmul, hgpos_3, h11_3, h7_3, h6_3]
+  have hA6_j12_raw : g6.1 (embedJ12 1) = embedJ12 1 := by
+    rw [← hg6_eq, hmul, hmul, hmul, hgpos_j12, h11_j12, h7_j12, h6_j12]
+  have hA6_1 : A6 h3_diag₁ = h3_diag₁ := hA6_1_raw
+  have hA6_2 : A6 h3_diag₂ = h3_diag₂ := hA6_2_raw
   obtain ⟨_, _, hA6_23, _⟩ := peirce_spaces_preserved_of_fix_diags A6 hA6_1 hA6_2
   have hX6_j23 : X6 = embedJ23 X6.b := by
     rw [← hg6_X6]
-    change A6 (embedJ23 b) = embedJ23 ((e6RootExp (sl4Root 5) _ * _ * _ * g_pos).1 (embedJ23 b)).b
+    change A6 (embedJ23 b) = embedJ23 (g6.1 (embedJ23 b)).b
     rw [hA6_23 b]; rfl
+  exact ⟨g6, hg6_mem, hA6_1_raw, hA6_2_raw, hA6_3_raw, hA6_j12_raw,
+    X6, hg6_X6, hX6_j23, hX6_0, hX6_1, hX6_2, hX6_3, hX6_4, hX6_5, hX6_6, hX6_7⟩
+
+private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
+    (h1 : A h3_diag₁ = h3_diag₁) (h2 : A h3_diag₂ = h3_diag₂) :
+    ∃ h ∈ e6F4InChevalley,
+      h.1 h3_diag₁ = h3_diag₁ ∧ h.1 h3_diag₂ = h3_diag₂ ∧ h.1 h3_diag₃ = h3_diag₃ ∧
+      h.1 (embedJ12 1) = embedJ12 1 ∧ h.1 (A (embedJ23 1)) = embedJ23 1 := by
+  have hmul : ∀ (g₁ g₂ : h3zornReducedStructureGroup) (Y : H3Zorn ℝ),
+      (g₁ * g₂).1 Y = g₁.1 (g₂.1 Y) := fun _ _ _ => rfl
+  obtain ⟨h3, _, hj23, _⟩ := peirce_spaces_preserved_of_fix_diags A h1 h2
+  obtain ⟨b, hb_eq⟩ : ∃ b, (A (embedJ23 1)).b = b := ⟨_, rfl⟩
+  have hAb : A (embedJ23 1) = embedJ23 b := by rw [← hb_eq]; exact hj23 1
+  have hAb' : A.toLinearEquiv (embedJ23 1) = embedJ23 b := hAb
+  have h1' : A.toLinearEquiv h3_diag₁ = h3_diag₁ := h1
+  have h2' : A.toLinearEquiv h3_diag₂ = h3_diag₂ := h2
+  have h3' : A.toLinearEquiv h3_diag₃ = h3_diag₃ := h3
+  have hA_mul (x y : H3Zorn ℝ) :
+      A.toLinearEquiv (x * y) = A.toLinearEquiv x * A.toLinearEquiv y := by
+    change A (x * y) = A x * A y
+    exact A.map_mul x y
+  have hnorm_b : ZornVectorMatrix.norm b = 1 := by
+    have hm := congrArg A.toLinearEquiv (embedJ23_mul_embedJ23 1 1)
+    rw [hA_mul, hAb', embedJ23_mul_embedJ23, map_smul, map_add, h2', h3'] at hm
+    have hα₂ := congrArg H3Zorn.α₂ hm
+    have hsc : (1 / 2 : ℝ) * zornBilin b b = (1 / 2 : ℝ) * zornBilin (1 : ZornVectorMatrix ℝ) 1 := by
+      simpa [h3_diag₂, h3_diag₃, add_readback, smul_readback] using hα₂
+    have hnorm_one : ZornVectorMatrix.norm (1 : ZornVectorMatrix ℝ) = 1 := by
+      change ZornVectorMatrix.norm ZornVectorMatrix.one = 1
+      exact zorn_norm_one_eq
+    rw [zornBilin_self_eq_two_mul_norm, zornBilin_self_eq_two_mul_norm,
+      hnorm_one] at hsc
+    linarith [hsc]
+  obtain ⟨s0, hs0_f4, hs0_1, hs0_2, hs0_3, hs0_j12, hb1_0⟩ := f4_reduce_j23_step1 b hnorm_b
+  let As0 : H3ZornJordanAut := h3zornJordanAutOfReducedStructure s0 hs0_f4.2
+  have hAs0_eq : ∀ Y, As0 Y = s0.1 Y := fun _ => rfl
+  obtain ⟨_, _, hAs0_23, _⟩ := peirce_spaces_preserved_of_fix_diags As0 hs0_1 hs0_2
+  obtain ⟨b1, hb1_def⟩ : ∃ b1, (s0.1 (embedJ23 b)).b = b1 := ⟨_, rfl⟩
+  have hb1_eq : s0.1 (embedJ23 b) = embedJ23 b1 := by rw [← hb1_def]; exact hAs0_23 b
+  have hb1_0' : zornCoord b1 0 ≠ 0 := by rw [← hb1_def]; exact hb1_0
+  obtain ⟨g_pos, hgpos_f4, hgpos_1, hgpos_2, hgpos_3, hgpos_j12, hX3_0, hX3_1, hX3_2, hX3_3, hX3_07⟩ :=
+    f4_reduce_j23_step2 b b1 hnorm_b s0 hs0_f4 hs0_1 hs0_2 hs0_3 hs0_j12 hb1_eq hb1_0'
+  obtain ⟨X3, hX3_eq⟩ : ∃ X3, g_pos.1 (embedJ23 b) = X3 := ⟨_, rfl⟩
+  rw [hX3_eq] at hX3_0 hX3_1 hX3_2 hX3_3 hX3_07
+  obtain ⟨g6, hg6_mem, hA6_1_raw, hA6_2_raw, hA6_3_raw, hA6_j12_raw,
+      X6, hg6_X6, hX6_j23, hX6_0, hX6_1, hX6_2, hX6_3, hX6_4, hX6_5, hX6_6, hX6_7⟩ :=
+    f4_reduce_j23_step3 b b1 hb1_0' g_pos hgpos_f4 hgpos_1 hgpos_2 hgpos_3 hgpos_j12
+      X3 hX3_eq hX3_0 hX3_1 hX3_2 hX3_3 hX3_07
   -- Step 4: Scale b₀ e₀ + b₀⁻¹ e₇ to 1 via e6TorusElt 2 v * e6TorusElt 4 v
-  let v : ℝˣ := Units.mk0 (zornCoord b1 0) hb1_0
-  let t := e6TorusElt 2 v * e6TorusElt 4 v
-  have ht_che : t ∈ e6ChevalleySubgroup :=
-    e6ChevalleySubgroup.mul_mem (e6TorusElt_mem_chevalley 2 _) (e6TorusElt_mem_chevalley 4 _)
+  obtain ⟨v, hv_eq⟩ : ∃ v : ℝˣ, Units.mk0 (zornCoord b1 0) hb1_0' = v := ⟨_, rfl⟩
+  have hv : (v : ℝ) = zornCoord b1 0 := by rw [← hv_eq]; rfl
+  obtain ⟨t, ht_eq⟩ : ∃ t : h3zornReducedStructureGroup,
+      e6TorusElt 2 v * e6TorusElt 4 v = t := ⟨_, rfl⟩
+  have ht_che : t ∈ e6ChevalleySubgroup := by
+    rw [← ht_eq]
+    exact e6ChevalleySubgroup.mul_mem (e6TorusElt_mem_chevalley 2 _) (e6TorusElt_mem_chevalley 4 _)
   have hfixBasis (k : Fin 27) (hw : h3zornWeight k 2 + h3zornWeight k 4 = 0) :
       t.1 (h3ZornBasis k) = h3ZornBasis k := by
-    change ((e6TorusElt 2 v * e6TorusElt 4 v).1) (h3ZornBasis k) = _
-    rw [hmul, e6TorusElt_apply_basis, map_smul, e6TorusElt_apply_basis]
+    rw [← ht_eq, hmul, e6TorusElt_apply_basis, map_smul, e6TorusElt_apply_basis]
     simp only [Units.val_zpow_eq_zpow_val, smul_smul]
     rw [← zpow_add₀ (Units.ne_zero v), add_comm, hw]
     simp
@@ -5682,8 +5764,9 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
       _ = embedJ12 (zorn_basis 0) + embedJ12 (zorn_basis 7) := by
           ext <;> simp [embedJ12, ZornVectorMatrix.add]
       _ = h3ZornBasis 3 + h3ZornBasis 10 := by
-          rw [← h3ZornBasis_12 0, ← h3ZornBasis_12 7]
-          congr 1 <;> norm_num
+          rw [← h3ZornBasis_12 0, ← h3ZornBasis_12 7,
+            show (⟨3 + (0 : Fin 8).val, by omega⟩ : Fin 27) = 3 from rfl,
+            show (⟨3 + (7 : Fin 8).val, by omega⟩ : Fin 27) = 10 from rfl]
   have ht_fix : t.1 h3_diag₁ = h3_diag₁ ∧ t.1 h3_diag₂ = h3_diag₂ ∧ t.1 h3_diag₃ = h3_diag₃ ∧
       t.1 (embedJ12 1) = embedJ12 1 := by
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -5696,27 +5779,26 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
   have ht_f4 : t ∈ e6F4InChevalley := ⟨ht_che, ht_one⟩
   have ht_j23 : t.1 X6 = embedJ23 1 := by
     rw [hX6_j23]
-    apply h3Zorn_ext_coord; intro m; dsimp only [t]
-    rw [hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
+    apply h3Zorn_ext_coord; intro m
+    rw [← ht_eq, hmul, h3ZornCoordinate_e6TorusElt, h3ZornCoordinate_e6TorusElt]
     have hw11 : h3zornWeight 11 2 = 0 ∧ h3zornWeight 11 4 = -1 := ⟨rfl, rfl⟩
     have hw18 : h3zornWeight 18 2 = 1 ∧ h3zornWeight 18 4 = 0 := ⟨rfl, rfl⟩
     fin_cases m <;> dsimp
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
-    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.one, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate]
+    · simp [embedJ23, h3ZornCoordinate]
+    · simp [embedJ23, h3ZornCoordinate]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
+    · simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero]
     · change (v : ℝ) ^ (h3zornWeight 11 2) * ((v : ℝ) ^ (h3zornWeight 11 4) *
           zornCoord X6.b 0) = zornCoord (1 : ZornVectorMatrix ℝ) 0
       rw [hw11.1, hw11.2, zpow_zero, zpow_neg_one, one_mul, hX6_0]
-      have hv : (v : ℝ) = zornCoord b1 0 := rfl
-      rw [hv, inv_mul_cancel₀ hb1_0]; rfl
+      rw [hv, inv_mul_cancel₀ hb1_0']; rfl
     · simp [embedJ23, h3ZornCoordinate, show X6.b.v 0 = 0 from hX6_1]
       change (0 : ℝ) = (ZornVectorMatrix.one : ZornVectorMatrix ℝ).v 0
       simp [ZornVectorMatrix.one]
@@ -5738,14 +5820,10 @@ private theorem f4_reduce_j23_one_fixing_diags_j12 (A : H3ZornJordanAut)
     · change (v : ℝ) ^ (h3zornWeight 18 2) * ((v : ℝ) ^ (h3zornWeight 18 4) *
           zornCoord X6.b 7) = zornCoord (1 : ZornVectorMatrix ℝ) 7
       rw [hw18.1, hw18.2, zpow_one, zpow_zero, one_mul, hX6_7]
-      have hv : (v : ℝ) = zornCoord b1 0 := rfl
-      rw [hv, mul_inv_cancel₀ hb1_0]; rfl
+      rw [hv, mul_inv_cancel₀ hb1_0']; rfl
     all_goals simp [embedJ23, h3ZornCoordinate, ZornVectorMatrix.zero,
       ZornVectorMatrix.one] <;> try rfl
-  refine ⟨t * (e6RootExp (sl4Root 5) (zornCoord X5.b 6 / zornCoord X5.b 7) *
-      e6RootExp (sl4Root 4) (-(zornCoord X4.b 5 / zornCoord X4.b 7)) *
-      e6RootExp (sl4Root 3) (zornCoord X3.b 4 / zornCoord X3.b 7) * g_pos),
-    e6F4InChevalley.mul_mem ht_f4 hg6_mem, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨t * g6, e6F4InChevalley.mul_mem ht_f4 hg6_mem, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hmul, hA6_1_raw, ht_fix.1]
   · rw [hmul, hA6_2_raw, ht_fix.2.1]
   · rw [hmul, hA6_3_raw, ht_fix.2.2.1]

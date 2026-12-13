@@ -52,7 +52,7 @@ noncomputable section
 
 namespace InfoGeometry.OperatorAlgebra.CartanWeylGroupoid
 
-open scoped Classical ComplexInnerProductSpace
+open scoped Classical ComplexInnerProductSpace Pointwise
 
 /-! =========================================================================
     1. Abelianness, MASA Predicates & Faithful Conditional Expectations
@@ -1562,14 +1562,16 @@ theorem twist_twoCocycle_of_section (T : CentralCircleTwist G) :
   refine ⟨c, hc_spec, ?_, ?_, ?_⟩
   · intro x y f
     apply T.incl_injective x
-    rw [hc_spec, hs_id x, map_one, CategoryTheory.End.one_def,
-      CategoryTheory.Category.id_comp, CategoryTheory.Category.id_comp,
+    rw [hc_spec, hs_id x, map_one]
+    change 𝟙 _ ≫ s f ≫ CategoryTheory.Groupoid.inv (s (𝟙 x ≫ f)) = 𝟙 _
+    rw [CategoryTheory.Category.id_comp, CategoryTheory.Category.id_comp,
       CategoryTheory.Groupoid.comp_inv]
   · intro x y f
     apply T.incl_injective x
-    rw [hc_spec, hs_id y, map_one, CategoryTheory.End.one_def,
-      CategoryTheory.Category.comp_id, CategoryTheory.Category.id_comp,
-      CategoryTheory.Groupoid.comp_inv, map_one, CategoryTheory.End.one_def]
+    rw [hc_spec, hs_id y, map_one, map_one]
+    change s f ≫ 𝟙 _ ≫ CategoryTheory.Groupoid.inv (s (f ≫ 𝟙 y)) = 𝟙 _
+    rw [CategoryTheory.Category.comp_id, CategoryTheory.Category.id_comp,
+      CategoryTheory.Groupoid.comp_inv]
   · intro x y z w f g h
     apply T.incl_injective x
     have hmul_comp : ∀ a b : Circle, T.incl x (a * b) = T.incl x a ≫ T.incl x b := by
@@ -2030,10 +2032,11 @@ private lemma diagSubalgebra_regular :
       ext i j
       fin_cases i <;> fin_cases j <;> simp [E00, E01, E10, E11]
     rw [hdecomp]
-    refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_ <;>
-      exact Submodule.smul_mem _ _ (Submodule.subset_span (by
-        first | exact e00_normalizer_diag | exact e01_normalizer_diag |
-          exact e10_normalizer_diag | exact e11_normalizer_diag))
+    refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span e00_normalizer_diag)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span e01_normalizer_diag)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span e10_normalizer_diag)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span e11_normalizer_diag)
   rw [htop]
   exact dense_univ
 
@@ -2065,10 +2068,11 @@ private lemma flipSubalgebra_regular :
       fin_cases i <;> fin_cases j <;>
         simp [c0, c1, c2, c3, sigmaX, sigmaZ, iSigmaY] <;> ring
     rw [hdecomp]
-    refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_ <;>
-      exact Submodule.smul_mem _ _ (Submodule.subset_span (by
-        first | exact one_normalizer_flip | exact sigmaX_normalizer_flip |
-          exact sigmaZ_normalizer_flip | exact iSigmaY_normalizer_flip))
+    refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span one_normalizer_flip)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span sigmaX_normalizer_flip)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span sigmaZ_normalizer_flip)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span iSigmaY_normalizer_flip)
   rw [htop]
   exact dense_univ
 
@@ -2377,6 +2381,73 @@ private lemma toEuclideanCLM_symm_map_mul (S T : H2C →L[ℂ] H2C) :
   rw [StarAlgEquiv.symm_apply_eq, toEuclideanCLM_map_mul,
     StarAlgEquiv.apply_symm_apply, StarAlgEquiv.apply_symm_apply]
 
+private lemma tendsto_lin4 {f00 f01 f10 f11 : ℕ → ℂ} {a00 a01 a10 a11 c00 c01 c10 c11 : ℂ}
+    (h00 : Filter.Tendsto f00 Filter.atTop (nhds a00))
+    (h01 : Filter.Tendsto f01 Filter.atTop (nhds a01))
+    (h10 : Filter.Tendsto f10 Filter.atTop (nhds a10))
+    (h11 : Filter.Tendsto f11 Filter.atTop (nhds a11)) :
+    Filter.Tendsto (fun i => f00 i * c00 + f01 i * c01 + f10 i * c10 + f11 i * c11)
+      Filter.atTop (nhds (a00 * c00 + a01 * c01 + a10 * c10 + a11 * c11)) :=
+  (((h00.mul_const _).add (h01.mul_const _)).add (h10.mul_const _)).add (h11.mul_const _)
+
+private lemma tendsto_m2c_linear (Φ : M2C → ℂ)
+    (hΦ_add : ∀ M N : M2C, Φ (M + N) = Φ M + Φ N)
+    (hΦ_smul : ∀ (c : ℂ) (M : M2C), Φ (c • M) = c * Φ M)
+    (F : ℕ → M2C) (U : M2C)
+    (hEntry : ∀ k l : Fin 2, Filter.Tendsto (fun i => F i k l) Filter.atTop (nhds (U k l))) :
+    Filter.Tendsto (fun i => Φ (F i)) Filter.atTop (nhds (Φ U)) := by
+  have hΦ_eq : ∀ M : M2C,
+      Φ M = M 0 0 * Φ E00 + M 0 1 * Φ E01 + M 1 0 * Φ E10 + M 1 1 * Φ E11 := fun M => by
+    have hM : M = M 0 0 • E00 + M 0 1 • E01 + M 1 0 • E10 + M 1 1 • E11 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [E00, E01, E10, E11]
+    conv_lhs => rw [hM]
+    rw [hΦ_add, hΦ_add, hΦ_add, hΦ_smul, hΦ_smul, hΦ_smul, hΦ_smul]
+  have hseq : (fun i => Φ (F i)) =
+      fun i => F i 0 0 * Φ E00 + F i 0 1 * Φ E01 + F i 1 0 * Φ E10 + F i 1 1 * Φ E11 :=
+    funext fun i => hΦ_eq (F i)
+  rw [hseq, hΦ_eq U]
+  exact tendsto_lin4 (hEntry 0 0) (hEntry 0 1) (hEntry 1 0) (hEntry 1 1)
+
+private lemma condExpWStarOfM2_wot (A : StarSubalgebra ℂ M2C)
+    (E : FaithfulConditionalExpectation M2C A)
+    (x : ℕ → fullVNAH2.toStarSubalgebra) (u : fullVNAH2.toStarSubalgebra)
+    (hWOT : ∀ ξ η : H2C, Filter.Tendsto (fun i => inner ℂ ξ ((x i : H2C →L[ℂ] H2C) η))
+      Filter.atTop (nhds (inner ℂ ξ ((u : H2C →L[ℂ] H2C) η))))
+    (ξ η : H2C) :
+    Filter.Tendsto
+      (fun i => inner ℂ ξ (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
+        (E.toLinearMap ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1) : M2C) η))
+      Filter.atTop
+      (nhds (inner ℂ ξ (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
+        (E.toLinearMap ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1) : M2C) η))) := by
+  let e : Fin 2 → H2C := EuclideanSpace.basisFun (Fin 2) ℂ
+  have hEntry : ∀ k l : Fin 2,
+      Filter.Tendsto
+        (fun i => ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1) k l)
+        Filter.atTop
+        (nhds (((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1) k l)) := by
+    intro k l
+    have hek : (e k).ofLp = Pi.single k (1 : ℂ) := by
+      ext m; by_cases hm : m = k <;> simp [e, hm]
+    have hel : (e l).ofLp = Pi.single l (1 : ℂ) := by
+      ext m; by_cases hm : m = l <;> simp [e, hm]
+    have hid : ∀ T : H2C →L[ℂ] H2C,
+        inner ℂ (e k) (T (e l)) =
+          ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm T) k l := by
+      intro T
+      have hT := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).apply_symm_apply T
+      conv_lhs => rw [← hT]
+      rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM, hek, hel]
+      fin_cases k <;> fin_cases l <;> simp [Matrix.mulVec, dotProduct]
+    simpa [hid] using hWOT (e k) (e l)
+  exact tendsto_m2c_linear
+    (fun M => inner ℂ ξ (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (E.toLinearMap M : M2C) η))
+    (fun M N => by simp only [map_add, AddMemClass.coe_add, add_apply, inner_add_right])
+    (fun c M => by simp only [map_smul, SetLike.val_smul, smul_apply, inner_smul_right])
+    (fun i => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1)
+    ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1)
+    hEntry
+
 private def condExpWStarOfM2 (A : StarSubalgebra ℂ M2C) (hCent : ∀ X : M2C, (∀ a ∈ A, a * X = X * a) → X ∈ A)
     (hAb : IsAbelianStarSubalgebra A) (E : FaithfulConditionalExpectation M2C A)
     (hPos : ∀ X : M2C, (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) X).IsPositive →
@@ -2463,48 +2534,7 @@ private def condExpWStarOfM2 (A : StarSubalgebra ℂ M2C) (hCent : ∀ X : M2C, 
         (E.toLinearMap ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm x.1) : M2C)).IsPositive
       apply hPos
       simpa using hx)
-    (fun x u hWOT ξ η => by
-      let e : Fin 2 → H2C := EuclideanSpace.basisFun (Fin 2) ℂ
-      have hEntry : ∀ k l : Fin 2,
-          Filter.Tendsto
-            (fun i => ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1) k l)
-            Filter.atTop
-            (nhds (((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1) k l)) := by
-        intro k l
-        have hek : (e k).ofLp = Pi.single k (1 : ℂ) := by
-          ext m; by_cases hm : m = k <;> simp [e, hm]
-        have hel : (e l).ofLp = Pi.single l (1 : ℂ) := by
-          ext m; by_cases hm : m = l <;> simp [e, hm]
-        have hid : ∀ T : H2C →L[ℂ] H2C,
-            inner ℂ (e k) (T (e l)) =
-              ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm T) k l := by
-          intro T
-          have hT := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).apply_symm_apply T
-          conv_lhs => rw [← hT]
-          rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM, hek, hel]
-          fin_cases k <;> fin_cases l <;> simp [Matrix.mulVec, dotProduct]
-        simpa [hid] using hWOT (e k) (e l)
-      have hMat : Filter.Tendsto
-          (fun i => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1)
-          Filter.atTop
-          (nhds ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1)) :=
-        tendsto_pi_nhds.mpr fun k => tendsto_pi_nhds.mpr fun l => hEntry k l
-      let L : M2C →ₗ[ℂ] (H2C →L[ℂ] H2C) :=
-        { toFun := fun M => Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (E.toLinearMap M : M2C)
-          map_add' := fun M N => by simp [map_add]
-          map_smul' := fun c M => by simp [map_smul] }
-      have hCont : Continuous L := LinearMap.continuous_of_finiteDimensional L
-      have hCLM : Filter.Tendsto
-          (fun i => L ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1))
-          Filter.atTop
-          (nhds (L ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1))) :=
-        (hCont.tendsto _).comp hMat
-      have hApp : Filter.Tendsto
-          (fun i => (L ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm (x i).1)) η)
-          Filter.atTop
-          (nhds ((L ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).symm u.1)) η)) :=
-        ((ContinuousLinearMap.apply ℂ H2C η).continuous.tendsto _).comp hCLM
-      exact Filter.Tendsto.inner tendsto_const_nhds hApp)
+    (fun x u hWOT ξ η => condExpWStarOfM2_wot A E x u hWOT ξ η)
 
 private lemma diagCondExpM2_pos (X : M2C)
     (hX : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) X).IsPositive) :
@@ -3295,6 +3325,109 @@ theorem measuredGroupoidIsWStarMASA
 
 /-- Canonical `WStarNormalConditionalExpectation` from `W*(R, σ)` onto the diagonal
 Cartan MASA `diagonalCartanSubalgebra R` built from `diagCondExpOp` (`G3a ↔ G3b`). -/
+private lemma measuredGroupoidWStarCondExp_wot
+    (R : CountableMeasuredEquivRelation.{0}) [Countable R.X] [MeasurableSingletonClass R.X]
+    (hμ_pos : ∀ x : R.X, 0 < R.μ {x}) (σ : NormalizedGroupoidTwoCocycle R)
+    (x : ℕ → (feldmanMooreVonNeumannAlgebra R σ).toStarSubalgebra)
+    (u : (feldmanMooreVonNeumannAlgebra R σ).toStarSubalgebra)
+    (hWOT : ∀ ξ η : L2R R, Filter.Tendsto (fun i => inner ℂ ξ ((x i : L2R R →L[ℂ] L2R R) η))
+      Filter.atTop (nhds (inner ℂ ξ ((u : L2R R →L[ℂ] L2R R) η))))
+    (ξ η : L2R R) :
+    Filter.Tendsto (fun i => inner ℂ ξ (diagCondExpOp R hμ_pos (x i).1 η))
+      Filter.atTop (nhds (inner ℂ ξ (diagCondExpOp R hμ_pos u.1 η))) := by
+  have hPoint : ∀ η0 : L2R R, ∃ Cη : ℝ, ∀ i : ℕ,
+      ‖(x i : L2R R →L[ℂ] L2R R) η0‖ ≤ Cη := by
+    intro η0
+    let g : ℕ → L2R R →L[ℂ] ℂ :=
+      fun i => InnerProductSpace.toDual ℂ (L2R R) ((x i : L2R R →L[ℂ] L2R R) η0)
+    have hg_bdd : ∀ ξ0 : L2R R, ∃ Cξ : ℝ, ∀ i : ℕ, ‖g i ξ0‖ ≤ Cξ := by
+      intro ξ0
+      have hconv : Filter.Tendsto (fun i => g i ξ0) Filter.atTop
+          (nhds (starRingEnd ℂ (inner ℂ ξ0 ((u : L2R R →L[ℂ] L2R R) η0)))) := by
+        have h1 : (fun i => g i ξ0) =
+            fun i => starRingEnd ℂ (inner ℂ ξ0 ((x i : L2R R →L[ℂ] L2R R) η0)) := by
+          funext i
+          change inner ℂ ((x i : L2R R →L[ℂ] L2R R) η0) ξ0 = _
+          exact (inner_conj_symm _ _).symm
+        rw [h1]
+        exact (continuous_star.tendsto _).comp (hWOT ξ0 η0)
+      obtain ⟨R0, hR0⟩ := (Metric.isBounded_range_of_tendsto _ hconv).subset_closedBall 0
+      refine ⟨max R0 0, fun i => ?_⟩
+      have hi : dist (g i ξ0) 0 ≤ R0 := hR0 (Set.mem_range_self i)
+      rw [dist_zero_right] at hi
+      exact hi.trans (le_max_left _ _)
+    obtain ⟨Cη, hCη⟩ := banach_steinhaus hg_bdd
+    refine ⟨Cη, fun i => ?_⟩
+    simpa [g, LinearIsometryEquiv.norm_map] using hCη i
+  obtain ⟨C, hC⟩ := banach_steinhaus (g := fun i => (x i : L2R R →L[ℂ] L2R R)) hPoint
+  let F : ℕ → RelPair R.rel → ℂ := fun i p =>
+    inner ℂ ((ξ : RelPair R.rel → ℂ) p)
+      ((diagCondExpOp R hμ_pos (x i).1 η : RelPair R.rel → ℂ) p)
+  let fLim : RelPair R.rel → ℂ := fun p =>
+    inner ℂ ((ξ : RelPair R.rel → ℂ) p)
+      ((diagCondExpOp R hμ_pos u.1 η : RelPair R.rel → ℂ) p)
+  have hF_meas : ∀ i : ℕ, MeasureTheory.AEStronglyMeasurable (F i) R.νR := fun i =>
+    (MeasureTheory.L2.integrable_inner ξ (diagCondExpOp R hμ_pos (x i).1 η)).aestronglyMeasurable
+  have hbound_int : MeasureTheory.Integrable (fun p : RelPair R.rel =>
+      C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖) R.νR := by
+    have h0 : MeasureTheory.Integrable
+        (fun p : RelPair R.rel => inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)) R.νR :=
+      MeasureTheory.L2.integrable_inner ξ η
+    exact MeasureTheory.Integrable.const_mul (MeasureTheory.Integrable.norm h0) C
+  have h_ae_eq : ∀ i : ℕ, ∀ᵐ p ∂ R.νR,
+      (diagCondExpOp R hμ_pos (x i).1 η : RelPair R.rel → ℂ) p =
+        diagCondExpFun R (x i).1 p.1.1 * (η : RelPair R.rel → ℂ) p := fun i => by
+    filter_upwards [diagMulOp_apply_ae R (diagCondExpLinfty R hμ_pos (x i).1) η] with p hp
+    change (diagMulOp R (diagCondExpLinfty R hμ_pos (x i).1) η : RelPair R.rel → ℂ) p = _
+    rw [hp, diagCondExpLinfty_apply R hμ_pos (x i).1 p.1.1]
+  have h_ae_u : ∀ᵐ p ∂ R.νR,
+      (diagCondExpOp R hμ_pos u.1 η : RelPair R.rel → ℂ) p =
+        diagCondExpFun R u.1 p.1.1 * (η : RelPair R.rel → ℂ) p := by
+    filter_upwards [diagMulOp_apply_ae R (diagCondExpLinfty R hμ_pos u.1) η] with p hp
+    change (diagMulOp R (diagCondExpLinfty R hμ_pos u.1) η : RelPair R.rel → ℂ) p = _
+    rw [hp, diagCondExpLinfty_apply R hμ_pos u.1 p.1.1]
+  have hinner_mul : ∀ a b c : ℂ, inner ℂ a (b * c) = b * inner ℂ a c := by
+    intro a b c
+    simp only [RCLike.inner_apply]
+    ring
+  have hF_bound : ∀ i : ℕ, ∀ᵐ p ∂ R.νR,
+      ‖F i p‖ ≤ C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ := by
+    intro i
+    filter_upwards [h_ae_eq i] with p hp
+    dsimp only [F]
+    rw [hp, hinner_mul]
+    have hc : ‖diagCondExpFun R (x i).1 p.1.1‖ ≤ C :=
+      (diagCondExpFun_bound R hμ_pos (x i).1 p.1.1).trans (hC i)
+    calc
+      ‖diagCondExpFun R (x i).1 p.1.1 *
+          inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖
+        = ‖diagCondExpFun R (x i).1 p.1.1‖ *
+            ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ := norm_mul _ _
+      _ ≤ C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ :=
+            mul_le_mul_of_nonneg_right hc (norm_nonneg _)
+  have hF_lim : ∀ᵐ p ∂ R.νR, Filter.Tendsto (fun i => F i p) Filter.atTop (nhds (fLim p)) := by
+    filter_upwards [MeasureTheory.ae_all_iff.mpr h_ae_eq, h_ae_u] with p hp_all hpu
+    have hfun_lim : Filter.Tendsto (fun i => diagCondExpFun R (x i).1 p.1.1) Filter.atTop
+        (nhds (diagCondExpFun R u.1 p.1.1)) := by
+      let bx := basisVec R ⟨(p.1.1, p.1.1), R.equiv.refl p.1.1⟩
+      exact (hWOT bx bx).div_const (R.μ.real {p.1.1} : ℂ)
+    have h_eq_fun : (fun i => F i p) =
+        fun i => diagCondExpFun R (x i).1 p.1.1 *
+          inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p) := by
+      funext i
+      dsimp only [F]
+      rw [hp_all i, hinner_mul]
+    have h_eq_u : fLim p = diagCondExpFun R u.1 p.1.1 *
+        inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p) := by
+      dsimp only [fLim]
+      rw [hpu, hinner_mul]
+    rw [h_eq_fun, h_eq_u]
+    exact hfun_lim.mul_const _
+  have hint_lim := MeasureTheory.tendsto_integral_of_dominated_convergence
+    (fun p => C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖)
+    hF_meas hbound_int hF_bound hF_lim
+  simpa [F, fLim, MeasureTheory.L2.inner_def] using hint_lim
+
 noncomputable def measuredGroupoidWStarCondExp
     (R : CountableMeasuredEquivRelation.{0}) [Countable R.X] [MeasurableSingletonClass R.X]
     (hμ_pos : ∀ x : R.X, 0 < R.μ {x}) (σ : NormalizedGroupoidTwoCocycle R) :
@@ -3352,96 +3485,7 @@ noncomputable def measuredGroupoidWStarCondExp
         simp
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))
     (fun T hT => diagCondExpOp_isPositive R hμ_pos hT)
-    (fun x u hWOT ξ η => by
-      have hPoint : ∀ η0 : L2R R, ∃ Cη : ℝ, ∀ i : ℕ,
-          ‖(x i : L2R R →L[ℂ] L2R R) η0‖ ≤ Cη := by
-        intro η0
-        let g : ℕ → L2R R →L[ℂ] ℂ :=
-          fun i => InnerProductSpace.toDual ℂ (L2R R) ((x i : L2R R →L[ℂ] L2R R) η0)
-        have hg_bdd : ∀ ξ0 : L2R R, ∃ Cξ : ℝ, ∀ i : ℕ, ‖g i ξ0‖ ≤ Cξ := by
-          intro ξ0
-          have hconv : Filter.Tendsto (fun i => g i ξ0) Filter.atTop
-              (nhds (starRingEnd ℂ (inner ℂ ξ0 ((u : L2R R →L[ℂ] L2R R) η0)))) := by
-            have h1 : (fun i => g i ξ0) =
-                fun i => starRingEnd ℂ (inner ℂ ξ0 ((x i : L2R R →L[ℂ] L2R R) η0)) := by
-              funext i
-              change inner ℂ ((x i : L2R R →L[ℂ] L2R R) η0) ξ0 = _
-              exact (inner_conj_symm _ _).symm
-            rw [h1]
-            exact (continuous_star.tendsto _).comp (hWOT ξ0 η0)
-          obtain ⟨R0, hR0⟩ := (Metric.isBounded_range_of_tendsto _ hconv).subset_closedBall 0
-          refine ⟨max R0 0, fun i => ?_⟩
-          have hi : dist (g i ξ0) 0 ≤ R0 := hR0 (Set.mem_range_self i)
-          rw [dist_zero_right] at hi
-          exact hi.trans (le_max_left _ _)
-        obtain ⟨Cη, hCη⟩ := banach_steinhaus hg_bdd
-        refine ⟨Cη, fun i => ?_⟩
-        simpa [g, LinearIsometryEquiv.norm_map] using hCη i
-      obtain ⟨C, hC⟩ := banach_steinhaus (g := fun i => (x i : L2R R →L[ℂ] L2R R)) hPoint
-      let F : ℕ → RelPair R.rel → ℂ := fun i p =>
-        inner ℂ ((ξ : RelPair R.rel → ℂ) p)
-          ((diagCondExpOp R hμ_pos (x i).1 η : RelPair R.rel → ℂ) p)
-      let fLim : RelPair R.rel → ℂ := fun p =>
-        inner ℂ ((ξ : RelPair R.rel → ℂ) p)
-          ((diagCondExpOp R hμ_pos u.1 η : RelPair R.rel → ℂ) p)
-      have hF_meas : ∀ i : ℕ, MeasureTheory.AEStronglyMeasurable (F i) R.νR := fun i =>
-        (MeasureTheory.L2.integrable_inner ξ (diagCondExpOp R hμ_pos (x i).1 η)).aestronglyMeasurable
-      have hbound_int : MeasureTheory.Integrable (fun p : RelPair R.rel =>
-          C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖) R.νR :=
-        (MeasureTheory.L2.integrable_inner ξ η).norm.const_mul C
-      have h_ae_eq : ∀ i : ℕ, ∀ᵐ p ∂ R.νR,
-          (diagCondExpOp R hμ_pos (x i).1 η : RelPair R.rel → ℂ) p =
-            diagCondExpFun R (x i).1 p.1.1 * (η : RelPair R.rel → ℂ) p := fun i => by
-        filter_upwards [diagMulOp_apply_ae R (diagCondExpLinfty R hμ_pos (x i).1) η] with p hp
-        change (diagMulOp R (diagCondExpLinfty R hμ_pos (x i).1) η : RelPair R.rel → ℂ) p = _
-        rw [hp, diagCondExpLinfty_apply R hμ_pos (x i).1 p.1.1]
-      have h_ae_u : ∀ᵐ p ∂ R.νR,
-          (diagCondExpOp R hμ_pos u.1 η : RelPair R.rel → ℂ) p =
-            diagCondExpFun R u.1 p.1.1 * (η : RelPair R.rel → ℂ) p := by
-        filter_upwards [diagMulOp_apply_ae R (diagCondExpLinfty R hμ_pos u.1) η] with p hp
-        change (diagMulOp R (diagCondExpLinfty R hμ_pos u.1) η : RelPair R.rel → ℂ) p = _
-        rw [hp, diagCondExpLinfty_apply R hμ_pos u.1 p.1.1]
-      have hinner_mul : ∀ a b c : ℂ, inner ℂ a (b * c) = b * inner ℂ a c := by
-        intro a b c
-        simp only [RCLike.inner_apply]
-        ring
-      have hF_bound : ∀ i : ℕ, ∀ᵐ p ∂ R.νR,
-          ‖F i p‖ ≤ C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ := by
-        intro i
-        filter_upwards [h_ae_eq i] with p hp
-        dsimp only [F]
-        rw [hp, hinner_mul]
-        have hc : ‖diagCondExpFun R (x i).1 p.1.1‖ ≤ C :=
-          (diagCondExpFun_bound R hμ_pos (x i).1 p.1.1).trans (hC i)
-        calc
-          ‖diagCondExpFun R (x i).1 p.1.1 *
-              inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖
-            = ‖diagCondExpFun R (x i).1 p.1.1‖ *
-                ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ := norm_mul _ _
-          _ ≤ C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖ :=
-                mul_le_mul_of_nonneg_right hc (norm_nonneg _)
-      have hF_lim : ∀ᵐ p ∂ R.νR, Filter.Tendsto (fun i => F i p) Filter.atTop (nhds (fLim p)) := by
-        filter_upwards [MeasureTheory.ae_all_iff.mpr h_ae_eq, h_ae_u] with p hp_all hpu
-        have hfun_lim : Filter.Tendsto (fun i => diagCondExpFun R (x i).1 p.1.1) Filter.atTop
-            (nhds (diagCondExpFun R u.1 p.1.1)) := by
-          let bx := basisVec R ⟨(p.1.1, p.1.1), R.equiv.refl p.1.1⟩
-          exact (hWOT bx bx).div_const (R.μ.real {p.1.1} : ℂ)
-        have h_eq_fun : (fun i => F i p) =
-            fun i => diagCondExpFun R (x i).1 p.1.1 *
-              inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p) := by
-          funext i
-          dsimp only [F]
-          rw [hp_all i, hinner_mul]
-        have h_eq_u : fLim p = diagCondExpFun R u.1 p.1.1 *
-            inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p) := by
-          dsimp only [fLim]
-          rw [hpu, hinner_mul]
-        rw [h_eq_fun, h_eq_u]
-        exact hfun_lim.mul_const _
-      have hint_lim := MeasureTheory.tendsto_integral_of_dominated_convergence
-        (fun p => C * ‖inner ℂ ((ξ : RelPair R.rel → ℂ) p) ((η : RelPair R.rel → ℂ) p)‖)
-        hF_meas hbound_int hF_bound hF_lim
-      simpa [F, fLim, MeasureTheory.L2.inner_def] using hint_lim)
+    (fun x u hWOT ξ η => measuredGroupoidWStarCondExp_wot R hμ_pos σ x u hWOT ξ η)
 
 private lemma twoPoint_mu_pos (i : twoPointNonUnimodularRelation.X) :
     0 < twoPointNonUnimodularRelation.μ {i} :=

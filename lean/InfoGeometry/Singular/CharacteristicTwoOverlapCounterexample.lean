@@ -21,7 +21,8 @@ def backward : Matrix (Fin 3) (Fin 3) (ZMod 2) := shift.transpose
 theorem penrose_pair : IsMoorePenroseInverse shift backward := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [shift, backward, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.transpose_apply, Fin.sum_univ_succ, Matrix.star_eq_conjTranspose,
+      Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+      Fin.sum_univ_succ, Matrix.star_eq_conjTranspose,
       Matrix.conjTranspose_apply, star_trivial]
 
 theorem pair_noncommuting : shift * backward ≠ backward * shift := by
@@ -45,7 +46,8 @@ theorem symmetric_support_overlap_zero :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [shift, backward, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.transpose_apply, Fin.sum_univ_succ]
+      Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+      Fin.sum_univ_succ]
   decide
 
 /-- The two MP support idempotents have zero symmetric overlap, but their
@@ -57,7 +59,8 @@ theorem support_product_nonzero :
   have he := congrArg
     (fun C : Matrix (Fin 3) (Fin 3) (ZMod 2) => C 1 1) h
   norm_num [shift, backward, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-    Matrix.transpose_apply, Fin.sum_univ_succ] at he
+    Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+    Fin.sum_univ_succ] at he
 
 /-- Applying the arbitrary-ring overlap criterion identifies the exact
 characteristic-two alternative in this witness. -/

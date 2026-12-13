@@ -235,8 +235,7 @@ transported quaternion axis, with the canonical hyperbolic-axis sign. -/
 theorem rotation_boost_commutator_axis :
     (rotationBivector * boostBivector - boostBivector * rotationBivector) q[0] =
       (-2 : ℝ) • f[0] := by
-  change rotationBivector (boostBivector q[0]) -
-    boostBivector (rotationBivector q[0]) = (-2 : ℝ) • f[0]
+  rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply]
   simp only [rotationBivector_apply, boostBivector_apply]
   ext i <;> (try fin_cases i) <;>
     norm_num [ZornMatrix.chiralUpperBasis, ZornMatrix.chiralLowerBasis, Pi.single_apply]
@@ -247,8 +246,7 @@ theorem rotationBivector_boostBivector_ne :
   intro h
   have h0 := congrArg
     (fun T : Module.End ℝ (ZornMatrix ℝ) => (T q[0]).x 0) h
-  change (rotationBivector (boostBivector q[0])).x 0 =
-    (boostBivector (rotationBivector q[0])).x 0 at h0
+  rw [Module.End.mul_apply, Module.End.mul_apply] at h0
   norm_num [rotationBivector_apply, boostBivector_apply,
     ZornMatrix.chiralUpperBasis, ZornMatrix.chiralLowerBasis, Pi.single_apply] at h0
 

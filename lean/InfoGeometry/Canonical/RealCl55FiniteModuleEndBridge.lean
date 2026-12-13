@@ -935,7 +935,7 @@ theorem nativeNormalizedDirac_defect_scalar :
   have h := congrArg (fun T : NativeSpinorCLM => T v) nativeNormalizedDirac_sq
   have h' : nativeNormalizedDirac (nativeNormalizedDirac v) =
       (3 / 4 : ℝ) • v := by
-    simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+    simpa only [ContinuousLinearMap.comp_apply, smul_apply,
       ContinuousLinearMap.id_apply] using h
   change nativeNormalizedDirac (nativeNormalizedDirac v) - v =
     (-1 / 4 : ℝ) • v

@@ -24,15 +24,14 @@ theorem generator_sq : generator * generator = 1 := by
 variable {A : Type*} [Ring A]
 
 def involution (X : Action (ModuleCat A) C2) : X.V →ₗ[A] X.V :=
-  (X.ρ generator).hom
+  (X.ρ generator).asHom.hom
 
 theorem involution_sq (X : Action (ModuleCat A) C2) (x : X.V) :
     involution X (involution X x) = x := by
-  have h : X.ρ generator ≫ X.ρ generator = 𝟙 X.V := by
-    change X.ρ generator * X.ρ generator = _
+  have h : X.ρ generator * X.ρ generator = 1 := by
     rw [← map_mul, generator_sq, map_one]
-    rfl
-  exact congrArg (fun f : X.V ⟶ X.V => f x) h
+  have h' := congrArg (fun e : End X.V => e.asHom.hom x) h
+  simpa [involution] using h'
 
 def grading (g : A) (X : Action (ModuleCat A) C2) (x : X.V) : X.V :=
   g • involution X x
@@ -48,8 +47,9 @@ theorem grading_smul (g : A) (hg : g * g = 1) (X : Action (ModuleCat A) C2)
 theorem morphism_even (g : A) {X Y : Action (ModuleCat A) C2} (f : X ⟶ Y) (x : X.V) :
     f.hom (grading g X x) = grading g Y (f.hom x) := by
   have h := congrArg (fun k : X.V ⟶ Y.V => k x) (f.comm generator)
-  change f.hom (involution X x) = involution Y (f.hom x) at h
-  simpa [grading] using congrArg (fun y : Y.V => g • y) h
+  have h' : f.hom (involution X x) = involution Y (f.hom x) := by
+    simpa [involution, ModuleCat.comp_apply] using h
+  simpa [grading] using congrArg (fun y : Y.V => g • y) h'
 
 theorem c2_cases (k : C2) : k = 1 ∨ k = generator := by
   fin_cases k <;> decide
@@ -60,13 +60,14 @@ def actionOfInvolution (M : ModuleCat A) (j : M →ₗ[A] M)
     (hj : ∀ x, j (j x) = x) : Action (ModuleCat A) C2 where
   V := M
   ρ :=
-    { toFun := fun k => if k = 1 then 1 else ModuleCat.ofHom j
+    { toFun := fun k => if k = 1 then 1 else End.of (ModuleCat.ofHom j)
       map_one' := by simp
       map_mul' := by
         intro k l
         rcases c2_cases k with rfl | rfl <;>
           rcases c2_cases l with rfl | rfl
         all_goals simp [generator_sq, generator_ne_one]
+        apply End.ext
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
@@ -75,13 +76,13 @@ def actionOfInvolution (M : ModuleCat A) (j : M →ₗ[A] M)
 theorem actionOfInvolution_generator (M : ModuleCat A) (j : M →ₗ[A] M)
     (hj : ∀ x, j (j x) = x) :
     involution (actionOfInvolution M j hj) = j := by
-  change (if generator = 1 then (1 : End M) else ModuleCat.ofHom j).hom = j
+  change (if generator = 1 then (1 : End M) else End.of (ModuleCat.ofHom j)).asHom.hom = j
   simp [generator_ne_one]
 
 theorem morphism_even_iff (g : A) (hg : g * g = 1)
     {X Y : Action (ModuleCat A) C2} (f : X.V ⟶ Y.V) :
     (∀ x, f (grading g X x) = grading g Y (f x)) ↔
-      ∀ k, X.ρ k ≫ f = f ≫ Y.ρ k := by
+      ∀ k, (X.ρ k).asHom ≫ f = f ≫ (Y.ρ k).asHom := by
   constructor
   · intro h k
     rcases c2_cases k with rfl | rfl
@@ -91,7 +92,10 @@ theorem morphism_even_iff (g : A) (hg : g * g = 1)
       have hh := congrArg (fun y : Y.V => g • y) (h x)
       simpa [grading, smul_smul, hg] using hh
   · intro h x
-    exact morphism_even g (⟨f, h⟩ : X ⟶ Y) x
+    have hInv : f (involution X x) = involution Y (f x) := by
+      have hh := congrArg (fun k : X.V ⟶ Y.V => k x) (h generator)
+      simpa [involution, ModuleCat.comp_apply] using hh
+    simp only [grading, map_smul, hInv]
 
 def untwist (g : A) (hg : g * g = 1) (M : ModuleCat A) (γ : M →+ M)
     (hγ : ∀ a x, γ (a • x) = (g * a * g) • γ x) : M →ₗ[A] M where

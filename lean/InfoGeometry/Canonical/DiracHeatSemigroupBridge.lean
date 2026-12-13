@@ -128,7 +128,7 @@ theorem flow_intertwines
   congr 1
   funext n
   rw [ContinuousLinearMap.apply_apply, ContinuousLinearMap.apply_apply]
-  rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply]
+  rw [smul_apply, smul_apply]
   rw [map_smul]
   rw [← ContinuousLinearMap.comp_apply, hpow]
   simp [ContinuousLinearMap.comp_apply]

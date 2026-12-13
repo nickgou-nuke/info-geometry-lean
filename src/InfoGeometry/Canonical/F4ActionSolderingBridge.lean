@@ -56,7 +56,7 @@ theorem actionSoldering_injective : Function.Injective actionSoldering := by
   conv_lhs => rw [← hx]
   conv_rhs => rw [← hx]
   simp only [map_sum, map_smul]
-  simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply]
+  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply]
   apply Finset.sum_congr rfl
   intro r hr
   rw [hs r]

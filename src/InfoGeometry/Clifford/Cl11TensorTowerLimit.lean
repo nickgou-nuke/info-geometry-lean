@@ -41,7 +41,7 @@ theorem stageStarMap_compat
     stageStarMap j (bondMap stageBond i j h x) = stageStarMap i x := by
   refine Nat.le_induction
     (m := i)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       stageStarMap t (bondMap stageBond i t ht x) = stageStarMap i x)
     ?base ?succ j h
   · simp [stageStarMap]
@@ -71,7 +71,7 @@ theorem bondMap_star (m n : ℕ) (h : m ≤ n) (x : Stage m) :
     bondMap stageBond m n h (star x) = star (bondMap stageBond m n h x) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => bondMap stageBond m t ht (star x) = star (bondMap stageBond m t ht x))
+    (motive := fun t ht => bondMap stageBond m t ht (star x) = star (bondMap stageBond m t ht x))
     ?base ?succ n h
   · have h1 : bondMap stageBond m m le_rfl (star x) = star x := by
       simp [bondMap_refl]

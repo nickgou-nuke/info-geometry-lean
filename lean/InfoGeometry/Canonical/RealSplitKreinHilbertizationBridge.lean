@@ -335,12 +335,10 @@ theorem masterBoundedTransform_chiral_transitions :
   constructor
   · unfold masterBoundedTransform
     rw [smul_mul_assoc, mul_smul_comm]
-    congr 1
-    exact masterHodgeDirac_comp_projectorPlus
+    exact congrArg ((1 / 2 : ℝ) • ·) masterHodgeDirac_comp_projectorPlus
   · unfold masterBoundedTransform
     rw [smul_mul_assoc, mul_smul_comm]
-    congr 1
-    exact masterHodgeDirac_comp_projectorMinus
+    exact congrArg ((1 / 2 : ℝ) • ·) masterHodgeDirac_comp_projectorMinus
 
 /-- Algebraic spectral polynomial and resolvent identity for `masterBoundedTransform`:
 `(F - r I)(F + r I) = (3/4 - r^2) I`, yielding an explicit two-sided inverse whenever

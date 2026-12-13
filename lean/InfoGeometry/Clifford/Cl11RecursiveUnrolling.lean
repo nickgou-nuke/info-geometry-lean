@@ -244,7 +244,8 @@ theorem gamma_sq (n : ℕ) : gamma n * gamma n = 1 := by
             !![0, gamma n; gamma n, 0] = 1 := by
         ext i j
         fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_two, ih]
+        · rw [Matrix.mul_apply, Fin.sum_univ_two]
+          simp [ih]
       rw [h, map_one]
 
 theorem gamma_conj_flatten (n : ℕ) (M : Matrix (Fin 2) (Fin 2) (RealMatrix n)) :

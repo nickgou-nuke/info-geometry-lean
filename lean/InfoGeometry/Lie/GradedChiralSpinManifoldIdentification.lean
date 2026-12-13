@@ -174,12 +174,14 @@ def splitClHalfWedgeSelf (A : SplitCl2Form 1) : SplitCl2Form 2 :=
           have h00 : (0 : Fin 2) = ⟨0, by omega⟩ := rfl
           have h10 : (1 : Fin 2) ≠ ⟨0, by omega⟩ := fun h => by
             have := congrArg Fin.val h; contradiction
-          simp only [h00, h10, ↓reduceIte, alt1_smul, smul_mul_assoc, mul_smul_comm, smul_sub]
+          simp only [h00, h10, ↓reduceIte, alt1_smul, smul_mul_assoc, mul_smul_comm, smul_sub,
+            RingHom.id_apply]
         · simp only [Function.update_apply]
           have h11 : (1 : Fin 2) = ⟨1, by omega⟩ := rfl
           have h01 : (0 : Fin 2) ≠ ⟨1, by omega⟩ := fun h => by
             have := congrArg Fin.val h; contradiction
-          simp only [h11, h01, ↓reduceIte, alt1_smul, mul_smul_comm, smul_mul_assoc, smul_sub]
+          simp only [h11, h01, ↓reduceIte, alt1_smul, mul_smul_comm, smul_mul_assoc, smul_sub,
+            RingHom.id_apply]
       map_eq_zero_of_eq' := fun m i j hm hij => by
         fin_cases i <;> fin_cases j <;> simp_all [sub_self] }
 

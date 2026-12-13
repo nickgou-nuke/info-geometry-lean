@@ -14,7 +14,7 @@ theorem paper_xi_foldbin_gauge_constant_even_zeta_recovery
   have hBernoulli : ∀ r, 1 ≤ r -> recoveredBernoulli r := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
         intro hr
         by_cases hbase : r = 1
         · simpa [hbase] using hbaseB

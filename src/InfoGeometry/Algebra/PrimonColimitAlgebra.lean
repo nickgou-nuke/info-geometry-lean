@@ -211,7 +211,7 @@ theorem bondMap_smul
       c • bondMap matrixBond m n h M := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       bondMap matrixBond m k hk (c • M) =
         c • bondMap matrixBond m k hk M)
     ?base ?succ n h
@@ -364,7 +364,7 @@ theorem normalizedTrace_compatible_bondMap
     normalizedTrace n (bondMap matrixBond m n h M) = normalizedTrace m M := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       normalizedTrace k (bondMap matrixBond m k hk M) = normalizedTrace m M)
     ?base ?succ n h
   · simp [bondMap_refl]

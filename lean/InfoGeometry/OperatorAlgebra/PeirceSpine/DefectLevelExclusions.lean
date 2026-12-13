@@ -54,7 +54,8 @@ theorem unit_defect_excludes_left_only_laplacian [IsAddTorsionFree B]
   intro h
   have htwo := (hodgeLaplacianPhi_left_only_iff hP A C 1).mp h
   apply genV_ne_zero_of_unit_defect hV
-  apply IsAddTorsionFree.nsmul_right_injective (by decide : (2 : ℕ) ≠ 0)
+  apply IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute
+    (by decide : (2 : ℕ) ≠ 0) (AddCommute.all _ _)
   simpa only [one_mul, two_zsmul, two_nsmul, smul_zero] using htwo
 
 end InfoGeometry.OperatorAlgebra.PeirceSpine

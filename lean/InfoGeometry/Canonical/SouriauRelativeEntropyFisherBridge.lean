@@ -100,7 +100,7 @@ theorem continuousOn_relativeEntropy :
       (fun p : (Fin n → ℝ) × (Fin n → ℝ) => relativeEntropy p.1 p.2)
       (positiveOrthantPair (n := n)) := by
   unfold relativeEntropy
-  apply continuousOn_finset_sum
+  apply continuousOn_finsetSum
   intro i hi
   have hPi : Continuous (fun p : (Fin n → ℝ) × (Fin n → ℝ) => p.1 i) :=
     (continuous_apply i).comp continuous_fst
@@ -143,7 +143,7 @@ theorem continuousOn_fisherMetricNumerator (dP : Fin n → ℝ) :
     ContinuousOn (fun P : Fin n → ℝ => fisherMetricNumerator P dP)
       (positiveOrthant (n := n)) := by
   unfold fisherMetricNumerator
-  apply continuousOn_finset_sum
+  apply continuousOn_finsetSum
   intro i hi
   apply ContinuousOn.div (continuousOn_const.pow 2)
     (continuous_apply i).continuousOn
@@ -155,7 +155,7 @@ theorem continuous_fisherMetricNumerator_on_subtype
     (hKpos : K ⊆ positiveOrthant (n := n)) :
     Continuous (fun P : K => fisherMetricNumerator P.1 dP) := by
   unfold fisherMetricNumerator
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   apply Continuous.div (continuous_const.pow 2)
     ((continuous_apply i).comp continuous_subtype_val)

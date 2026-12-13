@@ -74,7 +74,7 @@ theorem hammingDist_triangle (a b c : Word m) :
 theorem hammingDist_eq_popcount_xor (a b : Word m) :
     hammingDist a b = popcount (xorWord a b) := by
   unfold hammingDist popcount wordSupport
-  congr 1
+  apply congrArg Finset.card
   apply Finset.filter_congr
   intro i _
   simp only [xorWord_apply]

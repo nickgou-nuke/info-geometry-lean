@@ -231,8 +231,8 @@ theorem signatureInversionOp_ket (I : ℕ) (k : Fin (2 * I + 1)) :
 theorem signatureInversionOp_sq (I : ℕ) :
     signatureInversionOp I * signatureInversionOp I = 1 := by
   apply LinearMap.ext; intro ψ; ext k
-  simp only [Module.End.mul_apply, signatureInversionOp, LinearMap.coe_mk, AddHom.coe_mk,
-    negKIndex_involutive, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, signatureInversionOp, LinearMap.coe_mk, AddHom.coe_mk,
+    negKIndex_involutive, one_apply_eq_self]
   have hk : (negKIndex I k).val = 2 * I - k.val := rfl
   have hsum : (2 * I - k.val) + (2 * I - (2 * I - k.val)) = 2 * I := by omega
   rw [← mul_assoc, ← pow_add, hk, hsum, pow_mul]
@@ -241,7 +241,7 @@ theorem signatureInversionOp_sq (I : ℕ) :
 theorem signatureInversionOp_anticomm_bodyJ3 (I : ℕ) :
     signatureInversionOp I * bodyJ3 I = -(bodyJ3 I * signatureInversionOp I) := by
   apply LinearMap.ext; intro ψ; ext k
-  simp only [Module.End.mul_apply, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
+  simp only [mul_apply_eq_comp, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
     bodyJ3, spinZ, LinearMap.coe_mk, AddHom.coe_mk, spinMValue, negKIndex]
   have hk : k.val ≤ 2 * I := by omega
   rw [Nat.cast_sub hk]
@@ -261,11 +261,11 @@ theorem signatureProjector_idempotent (I : ℕ) {r : ℤ} (hr : r = 1 ∨ r = -1
   have hr2 : (r : ℂ) * (r : ℂ) = 1 := by rcases hr with rfl | rfl <;> norm_num
   apply LinearMap.ext; intro ψ
   have hsq : signatureInversionOp I (signatureInversionOp I ψ) = ψ := by
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun op : Module.End ℂ (RotorSpace I) => op ψ) (signatureInversionOp_sq I)
   dsimp [signatureProjector]
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_add, map_smul, hsq]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+    one_apply_eq_self, map_add, map_smul, hsq]
   calc
     (1 / 2 : ℂ) • ((1 / 2 : ℂ) • (ψ + (r : ℂ) • signatureInversionOp I ψ) +
         (r : ℂ) • ((1 / 2 : ℂ) • (signatureInversionOp I ψ + (r : ℂ) • ψ)))
@@ -278,11 +278,11 @@ theorem signatureProjector_ortho (I : ℕ) :
     signatureProjector I 1 * signatureProjector I (-1) = 0 := by
   apply LinearMap.ext; intro ψ
   have hsq : signatureInversionOp I (signatureInversionOp I ψ) = ψ := by
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun op : Module.End ℂ (RotorSpace I) => op ψ) (signatureInversionOp_sq I)
   dsimp [signatureProjector]
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, LinearMap.zero_apply, map_add, map_smul, hsq]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+    one_apply_eq_self, LinearMap.zero_apply, map_add, map_smul, hsq]
   module
 
 theorem signatureProjector_sum (I : ℕ) :
@@ -290,6 +290,7 @@ theorem signatureProjector_sum (I : ℕ) :
   apply LinearMap.ext; intro ψ
   change signatureProjector I 1 ψ + signatureProjector I (-1) ψ = ψ
   dsimp [signatureProjector]
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self]
   push_cast
   module
 
@@ -299,11 +300,11 @@ theorem signatureSymmetrizedKet_eigen (I : ℕ) (k : Fin (2 * I + 1)) {r : ℤ}
       (r : ℂ) • signatureSymmetrizedKet I k r := by
   have hr2 : (r : ℂ) * (r : ℂ) = 1 := by rcases hr with rfl | rfl <;> norm_num
   have hsq : signatureInversionOp I (signatureInversionOp I (bodyKet I k)) = bodyKet I k := by
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun op : Module.End ℂ (RotorSpace I) => op (bodyKet I k))
         (signatureInversionOp_sq I)
   dsimp [signatureSymmetrizedKet, signatureProjector]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, map_smul,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, map_smul,
     map_add, hsq]
   calc
     (1 / 2 : ℂ) • (signatureInversionOp I (bodyKet I k) + (r : ℂ) • bodyKet I k)
@@ -324,7 +325,7 @@ theorem signatureSymmetrizedKet_kZero_vanishes_iff (I : ℕ) {r : ℤ} (hr : r =
   have hket : signatureSymmetrizedKet I (kZeroIndex I) r =
       ((1 + (r : ℂ) * (-1 : ℂ) ^ I) / 2) • bodyKet I (kZeroIndex I) := by
     dsimp [signatureSymmetrizedKet, signatureProjector]
-    simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply, hRx]
+    simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, hRx]
     module
   have hkne : bodyKet I (kZeroIndex I) ≠ 0 := by
     intro h
@@ -441,10 +442,10 @@ theorem peierlsYoccozOp_restores_lab_body_and_casimir (I : ℕ) (m k : Fin (2 * 
   refine ⟨?_, ?_, ?_⟩
   · have h := congrArg (fun M : RotorMat I => Matrix.toLin' M ψ)
       (bodyJ3Matrix_mul_peierlsYoccozOp I m k)
-    simpa [P, bodyJ3_eq_toLin_bodyJ3Matrix, Matrix.toLin'_mul, Module.End.mul_apply] using h
+    simpa [P, bodyJ3_eq_toLin_bodyJ3Matrix, Matrix.toLin'_mul, mul_apply_eq_comp] using h
   · have h := congrArg (fun M : RotorMat I => Matrix.toLin' M ψ)
       (peierlsYoccozOp_mul_bodyJ3Matrix I m k)
-    simpa [P, bodyJ3_eq_toLin_bodyJ3Matrix, Matrix.toLin'_mul, Module.End.mul_apply] using h
+    simpa [P, bodyJ3_eq_toLin_bodyJ3Matrix, Matrix.toLin'_mul, mul_apply_eq_comp] using h
   · have hc := congrArg (fun op : Module.End ℂ (RotorSpace I) => op (P ψ))
       (spinCasimirOp_integer_eq_scalar I)
     simpa using hc
@@ -463,7 +464,7 @@ theorem rotationZPiOp_sq (I : ℕ) :
     rotationZPiOp I * rotationZPiOp I = 1 := by
   apply LinearMap.ext; intro ψ; ext k
   by_cases h : (I + k.val) % 2 = 0 <;>
-    simp [Module.End.mul_apply, rotationZPiOp, h]
+    simp [mul_apply_eq_comp, rotationZPiOp, h]
 
 theorem rotationZPiOp_comm_signatureInversionOp (I : ℕ) :
     rotationZPiOp I * signatureInversionOp I = signatureInversionOp I * rotationZPiOp I := by
@@ -472,7 +473,7 @@ theorem rotationZPiOp_comm_signatureInversionOp (I : ℕ) :
     simp [negKIndex]
     omega
   by_cases h : (I + k.val) % 2 = 0 <;>
-    simp [Module.End.mul_apply, rotationZPiOp, signatureInversionOp, h, hmod]
+    simp [mul_apply_eq_comp, rotationZPiOp, signatureInversionOp, h, hmod]
 
 theorem rotationYPiOp_sq (I : ℕ) :
     rotationYPiOp I * rotationYPiOp I = 1 := by
@@ -504,12 +505,12 @@ theorem d2Projector_eq_product (I : ℕ) (rx rz : ℤ) :
   apply LinearMap.ext; intro ψ
   have hcomm : signatureInversionOp I (rotationZPiOp I ψ) =
       rotationZPiOp I (signatureInversionOp I ψ) := by
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       (congrArg (fun op : Module.End ℂ (RotorSpace I) => op ψ)
         (rotationZPiOp_comm_signatureInversionOp I)).symm
   dsimp [d2Projector, signatureProjector, rotationYPiOp]
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_add, map_smul, hcomm, Int.cast_mul]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+    one_apply_eq_self, map_add, map_smul, hcomm, Int.cast_mul]
   module
 
 theorem d2Projector_idempotent (I : ℕ) {rx rz : ℤ}
@@ -520,11 +521,11 @@ theorem d2Projector_idempotent (I : ℕ) {rx rz : ℤ}
   have hpz_idem : pz * pz = pz := by
     apply LinearMap.ext; intro ψ
     have hsq : rotationZPiOp I (rotationZPiOp I ψ) = ψ := by
-      simpa [Module.End.mul_apply] using
+      simpa [mul_apply_eq_comp] using
         congrArg (fun op : Module.End ℂ (RotorSpace I) => op ψ) (rotationZPiOp_sq I)
     dsimp [pz]
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hsq]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+      one_apply_eq_self, map_add, map_smul, hsq]
     calc
       (1 / 2 : ℂ) • ((1 / 2 : ℂ) • (ψ + (rz : ℂ) • rotationZPiOp I ψ) +
           (rz : ℂ) • ((1 / 2 : ℂ) • (rotationZPiOp I ψ + (rz : ℂ) • ψ)))
@@ -535,12 +536,12 @@ theorem d2Projector_idempotent (I : ℕ) {rx rz : ℤ}
     apply LinearMap.ext; intro ψ
     have hcomm : signatureInversionOp I (rotationZPiOp I ψ) =
         rotationZPiOp I (signatureInversionOp I ψ) := by
-      simpa [Module.End.mul_apply] using
+      simpa [mul_apply_eq_comp] using
         (congrArg (fun op : Module.End ℂ (RotorSpace I) => op ψ)
           (rotationZPiOp_comm_signatureInversionOp I)).symm
     dsimp [signatureProjector, pz]
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hcomm]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+      one_apply_eq_self, map_add, map_smul, hcomm]
     module
   rw [d2Projector_eq_product]
   change (signatureProjector I rx * pz) * (signatureProjector I rx * pz) =
@@ -573,8 +574,8 @@ theorem d2Projector_kZero_vanishes (I : ℕ) {rx rz : ℤ}
     · by_cases hm : (I + j.val) % 2 = 0 <;> simp [rotationZPiOp, bodyKet, spinKet, hj, hm]
   have hfact := congrArg (fun op : Module.End ℂ (RotorSpace I) => op (bodyKet I (kZeroIndex I)))
     (d2Projector_eq_product I rx rz)
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, hRz] at hfact
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
+    one_apply_eq_self, hRz] at hfact
   by_cases hrz1 : rz = 1
   · subst hrz1
     have hrxne : rx ≠ (-1 : ℤ) ^ I := fun h => hforbid ⟨rfl, h⟩
@@ -630,13 +631,13 @@ private theorem signatureInversionOp_mul_spinPlus (I : ℕ) :
     have hsign : (-1 : ℂ) ^ (2 * I - k.val) = -((-1 : ℂ) ^ (2 * I - (k.val - 1))) := by
       have hk1 : 2 * I - (k.val - 1) = (2 * I - k.val) + 1 := by omega
       rw [hk1, pow_succ]; ring
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
       spinPlus, spinMinus, hk0, hnk_lt, ↓reduceDIte, LinearMap.coe_mk, AddHom.coe_mk, hidx,
       hcoeff]
     rw [hsign]; ring
   · have hk_eq : k.val = 0 := by omega
     have hnot : ¬ (negKIndex I k).val < 2 * I := by simp [negKIndex, hk_eq]
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, Pi.neg_apply, signatureInversionOp,
       spinPlus, spinMinus, hk0, hnot, ↓reduceDIte, LinearMap.coe_mk, AddHom.coe_mk,
       mul_zero, neg_zero]
 
@@ -645,13 +646,13 @@ private theorem signatureInversionOp_mul_spinMinus (I : ℕ) :
   have h := signatureInversionOp_mul_spinPlus I
   have hsq : ∀ v, signatureInversionOp I (signatureInversionOp I v) = v := by
     intro v
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun op : Module.End ℂ (RotorSpace I) => op v) (signatureInversionOp_sq I)
   have h1 : ∀ v, spinMinus (2 * I) (signatureInversionOp I v) =
       -(signatureInversionOp I (spinPlus (2 * I) v)) := by
     intro v
     have hv := congrArg (fun op : Module.End ℂ (RotorSpace I) => op v) h
-    simp only [Module.End.mul_apply, LinearMap.neg_apply] at hv
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply] at hv
     have hv2 := congrArg Neg.neg hv
     simpa [neg_neg] using hv2.symm
   apply LinearMap.ext; intro ψ
@@ -659,7 +660,7 @@ private theorem signatureInversionOp_mul_spinMinus (I : ℕ) :
   rw [hsq] at h2
   have h3 := congrArg (signatureInversionOp I) h2
   rw [map_neg, hsq] at h3
-  simpa [Module.End.mul_apply, LinearMap.neg_apply] using h3
+  simpa [mul_apply_eq_comp, LinearMap.neg_apply] using h3
 
 theorem signatureInversionOp_comm_spinX (I : ℕ) :
     signatureInversionOp I * spinX (2 * I) = -(spinX (2 * I) * signatureInversionOp I) := by
@@ -684,28 +685,28 @@ theorem signatureInversionOp_comm_triaxialRotorHamiltonian (tm : TriaxialMoments
     have hx : ∀ v, signatureInversionOp I (spinX (2 * I) v) =
         -(spinX (2 * I) (signatureInversionOp I v)) := by
       intro v
-      simpa [Module.End.mul_apply, LinearMap.neg_apply] using
+      simpa [mul_apply_eq_comp, LinearMap.neg_apply] using
         congrArg (fun op : Module.End ℂ (RotorSpace I) => op v) (signatureInversionOp_comm_spinX I)
-    simp only [Module.End.mul_apply, hx, map_neg, neg_neg]
+    simp only [mul_apply_eq_comp, hx, map_neg, neg_neg]
   have hyy : signatureInversionOp I * (spinY (2 * I) * spinY (2 * I)) =
       (spinY (2 * I) * spinY (2 * I)) * signatureInversionOp I := by
     apply LinearMap.ext; intro ψ
     have hy : ∀ v, signatureInversionOp I (spinY (2 * I) v) =
         spinY (2 * I) (signatureInversionOp I v) := by
       intro v
-      simpa [Module.End.mul_apply] using
+      simpa [mul_apply_eq_comp] using
         congrArg (fun op : Module.End ℂ (RotorSpace I) => op v) (signatureInversionOp_comm_spinY I)
-    simp only [Module.End.mul_apply, hy]
+    simp only [mul_apply_eq_comp, hy]
   have hzz : signatureInversionOp I * (spinZ (2 * I) * spinZ (2 * I)) =
       (spinZ (2 * I) * spinZ (2 * I)) * signatureInversionOp I := by
     apply LinearMap.ext; intro ψ
     have hz : ∀ v, signatureInversionOp I (spinZ (2 * I) v) =
         -(spinZ (2 * I) (signatureInversionOp I v)) := by
       intro v
-      simpa [bodyJ3, Module.End.mul_apply, LinearMap.neg_apply] using
+      simpa [bodyJ3, mul_apply_eq_comp, LinearMap.neg_apply] using
         congrArg (fun op : Module.End ℂ (RotorSpace I) => op v)
           (signatureInversionOp_anticomm_bodyJ3 I)
-    simp only [Module.End.mul_apply, hz, map_neg, neg_neg]
+    simp only [mul_apply_eq_comp, hz, map_neg, neg_neg]
   unfold triaxialRotorHamiltonian
   simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, hxx, hyy, hzz]
 

@@ -142,7 +142,7 @@ theorem nativeDerivationForm_vanishes_on_repeated_slot
 def multilinearMapToNativeDerivationForm
     {R V M : Type*} [Semiring R] [AddCommMonoid V] [AddCommMonoid M]
     [Module R V] [Module R M] (n : ℕ)
-    (m : MultilinearMap R (fun _ : Fin n => V) M)
+    (m : MultilinearMap (RingHom.id R) (fun _ : Fin n => V) M)
     (halt : ∀ (v : Fin n → V) (i j : Fin n),
       v i = v j → i ≠ j → m v = 0) :
     NativeDerivationForm R V M n :=
@@ -152,7 +152,7 @@ def multilinearMapToNativeDerivationForm
 @[simp] theorem multilinearMapToNativeDerivationForm_apply
     {R V M : Type*} [Semiring R] [AddCommMonoid V] [AddCommMonoid M]
     [Module R V] [Module R M] (n : ℕ)
-    (m : MultilinearMap R (fun _ : Fin n => V) M)
+    (m : MultilinearMap (RingHom.id R) (fun _ : Fin n => V) M)
     (halt : ∀ (v : Fin n → V) (i j : Fin n),
       v i = v j → i ≠ j → m v = 0) (v : Fin n → V) :
     multilinearMapToNativeDerivationForm n m halt v = m v := by
@@ -162,7 +162,7 @@ def linearMapToNativeDerivationForm
     {R V M : Type*} [CommSemiring R] [AddCommMonoid V] [AddCommMonoid M]
     [Module R V] [Module R M] (f : V →ₗ[R] M) :
     NativeDerivationForm R V M 1 := by
-  let m : MultilinearMap R (fun _ : Fin 1 => V) M :=
+  let m : MultilinearMap (RingHom.id R) (fun _ : Fin 1 => V) M :=
     MultilinearMap.mk' (fun v => f (v 0))
       (by
         intro v i x y
@@ -193,7 +193,7 @@ def bilinearMapToNativeDerivationForm
     {R V M : Type*} [CommSemiring R] [AddCommMonoid V] [AddCommMonoid M]
     [Module R V] [Module R M] (f : V →ₗ[R] V →ₗ[R] M)
     (hdiag : ∀ v, f v v = 0) : NativeDerivationForm R V M 2 := by
-  let m : MultilinearMap R (fun _ : Fin 2 => V) M :=
+  let m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) M :=
     MultilinearMap.mk' (fun v => f (v 0) (v 1))
       (by
         intro v i x y
@@ -223,7 +223,7 @@ def bilinearMapToNativeDerivationForm
     {R V M : Type*} [CommSemiring R] [AddCommMonoid V] [AddCommMonoid M]
     [Module R V] [Module R M] (f : V →ₗ[R] V →ₗ[R] M)
     (hdiag : ∀ v, f v v = 0) : NativeDerivationForm R V M 2 := by
-  let m : MultilinearMap R (fun _ : Fin 2 => V) M :=
+  let m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) M :=
     MultilinearMap.mk' (fun v => f (v 0) (v 1))
       (by
         intro v i x y
@@ -265,7 +265,7 @@ def bilinearToNativeDerivationForm
     (hsmul₁ : ∀ (c : R) x y, f (c • x) y = c • f x y)
     (hsmul₂ : ∀ (c : R) x y, f x (c • y) = c • f x y)
     (hdiag : ∀ x, f x x = 0) : NativeDerivationForm R V M 2 := by
-  let m : MultilinearMap R (fun _ : Fin 2 => V) M :=
+  let m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) M :=
     MultilinearMap.mk' (fun v => f (v 0) (v 1))
       (by
         intro v i x y
@@ -457,7 +457,7 @@ theorem differential0Native_mul {A 𝔤 : Type*} [Ring A] [AddCommGroup 𝔤]
 
 def linearFormToDerivationForm {𝔤 A : Type*} [AddCommGroup 𝔤] [AddCommGroup A]
     (ω : LinearForm1 𝔤 A) : DerivationForm 𝔤 A 1 := by
-  let m : MultilinearMap ℤ (fun _ : Fin 1 => 𝔤) A :=
+  let m : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 1 => 𝔤) A :=
     MultilinearMap.mk' (fun v => ω (v 0))
       (by
         intro v i x y
@@ -478,7 +478,7 @@ def linearFormToDerivationForm {𝔤 A : Type*} [AddCommGroup 𝔤] [AddCommGrou
 
 def bilinearFormToDerivationForm {𝔤 A : Type*} [AddCommGroup 𝔤] [AddCommGroup A]
     (η : LinearForm2 𝔤 A) (hdiag : ∀ D, η D D = 0) : DerivationForm 𝔤 A 2 := by
-  let m : MultilinearMap ℤ (fun _ : Fin 2 => 𝔤) A :=
+  let m : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 2 => 𝔤) A :=
     MultilinearMap.mk' (fun v => η (v 0) (v 1))
       (by
         intro v i x y
@@ -526,7 +526,7 @@ def linearForm3.toDerivationForm {𝔤 A : Type*} [AddCommGroup 𝔤] [AddCommGr
     (h01 : ∀ D E, η D D E = 0)
     (h02 : ∀ D E, η D E D = 0)
     (h12 : ∀ D E, η D E E = 0) : DerivationForm 𝔤 A 3 := by
-  let m : MultilinearMap ℤ (fun _ : Fin 3 => 𝔤) A :=
+  let m : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 3 => 𝔤) A :=
     MultilinearMap.mk' (fun v => η (v 0) (v 1) (v 2))
       (by
         intro v i x y

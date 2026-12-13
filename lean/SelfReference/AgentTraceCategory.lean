@@ -95,7 +95,7 @@ def traceStateEndomorphismRepresentation :
 @[simp] theorem traceStateEndomorphismRepresentation_unop_apply
     (xs : FreeMonoid A.Input) (s : A.State) :
     (MulOpposite.unop (traceStateEndomorphismRepresentation A xs)) s =
-      runInputs A s xs := rfl
+      runInputs A s xs.toList := rfl
 
 /-- Equality in the endomorphism representation is exactly equality of the
 observable final-state maps. In particular, this representation is faithful

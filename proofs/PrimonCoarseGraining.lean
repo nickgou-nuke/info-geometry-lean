@@ -44,8 +44,7 @@ theorem singlePrimeBosonPartition_tendsto_geometric
   have hsum : HasSum
       (fun k : ℕ => (primeBoltzmannWeight p β) ^ k)
       ((1 - primeBoltzmannWeight p β)⁻¹) := by
-    simpa [Real.norm_eq_abs] using
-      (hasSum_geometric_of_norm_lt_one (K := ℝ) h)
+    convert (hasSum_geometric_of_norm_lt_one (K := ℝ) (by simpa [Real.norm_eq_abs] using h))
   have hlim := hsum.tendsto_sum_nat
   have hshift := hlim.comp (Filter.tendsto_add_atTop_nat 1)
   simpa [singlePrimeBosonPartition, bosonOccupationWeight, Function.comp_def] using hshift

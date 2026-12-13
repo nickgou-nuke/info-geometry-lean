@@ -150,48 +150,21 @@ theorem colorWeyl_mul (c d c' d' : ZMod 3) :
     colorWeyl c d * colorWeyl c' d' =
       ((ω3 : ℂ) ^ ((d.val : ℕ) * (c'.val : ℕ))) •
         colorWeyl (c + c') (d + d') := by
-  have hω3 : ω3 ^ 3 = 1 := by
-    calc
-      ω3 ^ 3 = (ω3 ^ 2 + ω3 + 1) * (ω3 - 1) + 1 := by ring
-      _ = 1 := by rw [omega3_root]; ring
-  have h12 : ((1 : ZMod 3) + 2).val = 0 := by decide
-  have h21 : ((2 : ZMod 3) + 1).val = 0 := by decide
-  have h22 : ((2 : ZMod 3) + 2).val = 1 := by decide
+  have hshift_mod : ∀ n : ℕ, colorShift ^ n = colorShift ^ (n % 3) := by
+    intro n
+    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, color_shift_cube, one_pow, one_mul]
   have hshift_add : ∀ x y : ZMod 3,
       colorShift ^ x.val * colorShift ^ y.val = colorShift ^ (x + y).val := by
     intro x y
-    rw [ZMod.val_add]
-    fin_cases x <;> fin_cases y <;>
-      norm_num [ZMod.val, ZMod.val_natCast, ZMod.val_ofNat, ZMod.val_zero,
-        ZMod.val_one, ZMod.val_add, h12, h21, h22, pow_two, pow_succ,
-        color_shift_cube]
-    all_goals first
-      | simpa [pow_three, mul_assoc] using color_shift_cube
-      | calc
-          colorShift * colorShift * (colorShift * colorShift) =
-              (colorShift * colorShift * colorShift) * colorShift := by noncomm_ring
-          _ = 1 * colorShift := by
-            simpa [pow_three, mul_assoc] using
-              congrArg (fun z : M3C => z * colorShift) color_shift_cube
-          _ = colorShift := by simp
+    rw [← pow_add, ZMod.val_add, ← hshift_mod]
+  have hclock_mod : ∀ n : ℕ, colorClock ω3 ^ n = colorClock ω3 ^ (n % 3) := by
+    intro n
+    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, color_clock_cube, one_pow, one_mul]
   have hclock_add : ∀ x y : ZMod 3,
       colorClock ω3 ^ x.val * colorClock ω3 ^ y.val =
         colorClock ω3 ^ (x + y).val := by
     intro x y
-    rw [ZMod.val_add]
-    fin_cases x <;> fin_cases y <;>
-      norm_num [ZMod.val, ZMod.val_natCast, ZMod.val_ofNat, ZMod.val_zero,
-        ZMod.val_one, ZMod.val_add, h12, h21, h22, pow_two, pow_succ,
-        hω3, color_clock_cube]
-    all_goals first
-      | simpa [pow_three, mul_assoc] using color_clock_cube
-      | calc
-          colorClock ω3 * colorClock ω3 * (colorClock ω3 * colorClock ω3) =
-              (colorClock ω3 * colorClock ω3 * colorClock ω3) * colorClock ω3 := by noncomm_ring
-          _ = 1 * colorClock ω3 := by
-            simpa [pow_three, mul_assoc] using
-              congrArg (fun z : M3C => z * colorClock ω3) color_clock_cube
-          _ = colorClock ω3 := by simp
+    rw [← pow_add, ZMod.val_add, ← hclock_mod]
   unfold colorWeyl
   calc
     colorShift ^ c.val * colorClock ω3 ^ d.val *

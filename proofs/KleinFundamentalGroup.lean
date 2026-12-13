@@ -61,17 +61,19 @@ def baseFiberEquivDeck : BaseFiber ≃ AffineKleinGroup where
 abbrev KleinPiOne := FundamentalGroup KleinBrillouinQuotient basePoint
 
 def monodromyEndpoint (p : KleinPiOne) : BaseFiber :=
-  universalQuotientMap_isCovering.monodromy p
+  universalQuotientMap_isCovering.monodromy p.toPath
     ⟨baseLift, rfl⟩
 
 def loopToDeck (p : KleinPiOne) : AffineKleinGroup :=
   deckOfFiber (monodromyEndpoint p)
 
 theorem monodromy_from_deck (p : KleinPiOne) (g : AffineKleinGroup) :
-    (universalQuotientMap_isCovering.monodromy p (fiberOfDeck g)).1 =
+    (universalQuotientMap_isCovering.monodromy p.toPath (fiberOfDeck g)).1 =
       g • (monodromyEndpoint p).1 := by
-  refine Quotient.inductionOn p ?_
-  intro γ
+  obtain ⟨γ, hγ⟩ := Path.Homotopic.Quotient.mk_surjective p.toPath
+  have hp : p = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ) :=
+    CategoryTheory.End.ext hγ.symm
+  subst hp
   have hγ₀ : γ 0 = universalQuotientMap baseLift := γ.source
   let Γ₀ := universalQuotientMap_isCovering.liftPath γ baseLift hγ₀
   let gΓ : C(I, Cover) :=
@@ -94,9 +96,11 @@ theorem loopToDeck_one : loopToDeck 1 = 1 := by
   apply IsCancelSMul.right_cancel _ _ baseLift
   change deckOfFiber (monodromyEndpoint 1) • baseLift = _
   rw [deckOfFiber_spec]
-  change (universalQuotientMap_isCovering.monodromy (1 : KleinPiOne)
+  change (universalQuotientMap_isCovering.monodromy (1 : KleinPiOne).toPath
       ⟨baseLift, rfl⟩).1 = (1 : AffineKleinGroup) • baseLift
   rw [one_smul]
+  change (universalQuotientMap_isCovering.monodromy (Path.Homotopic.Quotient.refl basePoint)
+      ⟨baseLift, rfl⟩).1 = baseLift
   exact congrArg Subtype.val
     (congrFun universalQuotientMap_isCovering.monodromy_refl ⟨baseLift, rfl⟩)
 
@@ -109,11 +113,11 @@ theorem loopToDeck_mul_reverse (p q : KleinPiOne) :
   rw [mul_smul, deckOfFiber_spec]
   change (monodromyEndpoint (p * q)).1 =
     loopToDeck q • (monodromyEndpoint p).1
-  rw [show p * q = q.trans p by rfl]
-  change (universalQuotientMap_isCovering.monodromy (q.trans p)
+  change (universalQuotientMap_isCovering.monodromy (p * q).toPath
       ⟨baseLift, rfl⟩).1 = _
+  rw [show (p * q).toPath = q.toPath.trans p.toPath from rfl]
   rw [universalQuotientMap_isCovering.monodromy_trans_apply]
-  change (universalQuotientMap_isCovering.monodromy p (monodromyEndpoint q)).1 = _
+  change (universalQuotientMap_isCovering.monodromy p.toPath (monodromyEndpoint q)).1 = _
   have hq : monodromyEndpoint q = fiberOfDeck (loopToDeck q) := by
     exact (fiberOfDeck_deckOfFiber (monodromyEndpoint q)).symm
   rw [hq]
@@ -143,7 +147,7 @@ theorem monodromyEndpoint_surjective : Function.Surjective monodromyEndpoint := 
   have hγ_target : universalQuotientMap e.1 = basePoint := e.2
   let γ₀ : Path basePoint basePoint :=
     (Γ.map f.continuous).cast hγ_source.symm hγ_target.symm
-  refine ⟨Path.Homotopic.Quotient.mk γ₀, ?_⟩
+  refine ⟨FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ₀), ?_⟩
   apply Subtype.ext
   change universalQuotientMap_isCovering.liftPath γ₀ baseLift _ 1 = e.1
   have hΓ_lifts : universalQuotientMap ∘ (Γ : C(I, Cover)) = γ₀ := by
@@ -160,8 +164,13 @@ theorem monodromyEndpoint_surjective : Function.Surjective monodromyEndpoint := 
 
 theorem monodromyEndpoint_injective : Function.Injective monodromyEndpoint := by
   intro p q hpq
-  obtain ⟨γ, rfl⟩ := Path.Homotopic.Quotient.mk_surjective p
-  obtain ⟨δ, rfl⟩ := Path.Homotopic.Quotient.mk_surjective q
+  obtain ⟨γ, hγ⟩ := Path.Homotopic.Quotient.mk_surjective p.toPath
+  obtain ⟨δ, hδ⟩ := Path.Homotopic.Quotient.mk_surjective q.toPath
+  have hp_eq : p = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ) :=
+    CategoryTheory.End.ext hγ.symm
+  have hq_eq : q = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk δ) :=
+    CategoryTheory.End.ext hδ.symm
+  rw [hp_eq, hq_eq]
   have hγ_src : γ 0 = universalQuotientMap baseLift := γ.source
   have hδ_src : δ 0 = universalQuotientMap baseLift := δ.source
   let Γ := universalQuotientMap_isCovering.liftPath γ baseLift hγ_src
@@ -170,12 +179,18 @@ theorem monodromyEndpoint_injective : Function.Injective monodromyEndpoint := by
     universalQuotientMap_isCovering.liftPath_zero γ baseLift hγ_src
   have hΔ₀ : Δ 0 = baseLift :=
     universalQuotientMap_isCovering.liftPath_zero δ baseLift hδ_src
-  have hΓΔ₁ : Γ 1 = Δ 1 := congrArg Subtype.val hpq
+  have hΓΔ₁ : Γ 1 = Δ 1 := by
+    have hpq' :
+        monodromyEndpoint (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ)) =
+          monodromyEndpoint (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk δ)) := by
+      simpa [hp_eq, hq_eq] using hpq
+    exact congrArg Subtype.val hpq'
   let Γp : Path baseLift (Γ 1) := ⟨Γ, hΓ₀, rfl⟩
   let Δp : Path baseLift (Γ 1) := ⟨Δ, hΔ₀, hΓΔ₁.symm⟩
   have hhom : Γp.Homotopic Δp := SimplyConnectedSpace.paths_homotopic Γp Δp
   let f : C(Cover, KleinBrillouinQuotient) :=
     ContinuousMap.mk universalQuotientMap universalQuotientMap_continuous
+  apply congrArg FundamentalGroup.fromPath
   apply Path.Homotopic.Quotient.eq.2
   have hmap :
       (Γp.map f.continuous).Homotopic (Δp.map f.continuous) := hhom.map f

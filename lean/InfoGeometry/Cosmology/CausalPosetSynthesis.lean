@@ -131,7 +131,8 @@ def dyadicMatrix (u v : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem dyadicMatrix_sq (u v : Fin 2 → ℝ) :
     dyadicMatrix u v * dyadicMatrix u v = (v 0 * u 0 + v 1 * u 1) • dyadicMatrix u v := by
   ext i j
-  simp only [dyadicMatrix, mul_apply, of_apply, Fin.sum_univ_two, Fin.isValue, Matrix.smul_apply]
+  rw [Matrix.mul_apply]
+  simp only [dyadicMatrix, of_apply, Fin.sum_univ_two, Fin.isValue, Matrix.smul_apply]
   calc
     u i * v 0 * (u 0 * v j) + u i * v 1 * (u 1 * v j)
       = (v 0 * u 0 + v 1 * u 1) * (u i * v j) := by ring
@@ -145,7 +146,8 @@ theorem dyadicMatrix_nilpotent_iff (u v : Fin 2 → ℝ) :
     have tr_h : (dyadicMatrix u v * dyadicMatrix u v) 0 0 + (dyadicMatrix u v * dyadicMatrix u v) 1 1 = 0 := by
       rw [h]
       simp
-    simp only [dyadicMatrix, mul_apply, of_apply, Fin.sum_univ_two, Fin.isValue] at tr_h
+    simp_rw [Matrix.mul_apply] at tr_h
+    simp only [dyadicMatrix, of_apply, Fin.sum_univ_two, Fin.isValue] at tr_h
     have alg : (v 0 * u 0 + v 1 * u 1)^2 = 0 := by
       calc (v 0 * u 0 + v 1 * u 1)^2 
         _ = u 0 * v 0 * (u 0 * v 0) + u 0 * v 1 * (u 1 * v 0) + (u 1 * v 0 * (u 0 * v 1) + u 1 * v 1 * (u 1 * v 1)) := by ring
@@ -175,11 +177,15 @@ theorem inGNSNull_iff_mulVec_vacuum (A : Matrix (Fin 2) (Fin 2) ℝ) :
   · intro h
     have h0 : A 0 0 = 0 := by
       have h1 := h !![1, 0; 0, 0]
-      simp [vacuumState, mul_apply, transpose_apply, Fin.sum_univ_two] at h1
+      simp only [vacuumState] at h1
+      rw [Matrix.mul_apply] at h1
+      simp [transpose_apply, of_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two] at h1
       linarith
     have h1 : A 1 0 = 0 := by
       have h2 := h !![0, 0; 1, 0]
-      simp [vacuumState, mul_apply, transpose_apply, Fin.sum_univ_two] at h2
+      simp only [vacuumState] at h2
+      rw [Matrix.mul_apply] at h2
+      simp [transpose_apply, of_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two] at h2
       linarith
     ext i
     fin_cases i <;> simp [mulVec, cyclicVacuum, dotProduct, Fin.sum_univ_two, Fin.isValue, h0, h1]
@@ -192,7 +198,9 @@ theorem inGNSNull_iff_mulVec_vacuum (A : Matrix (Fin 2) (Fin 2) ℝ) :
       have h' := congr_fun h 1
       simp [mulVec, dotProduct, cyclicVacuum, Fin.sum_univ_two] at h'
       exact h'
-    simp [vacuumState, mul_apply, Fin.sum_univ_two, transpose_apply, ha0, ha1]
+    simp only [vacuumState]
+    rw [Matrix.mul_apply]
+    simp [Fin.sum_univ_two, transpose_apply, ha0, ha1]
 
 /-- Predicate for the upper-triangular Parabolic Subgroup P. -/
 def IsParabolicUpper (g : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=

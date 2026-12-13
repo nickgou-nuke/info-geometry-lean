@@ -56,13 +56,18 @@ theorem continuous_action : Continuous (fun p : (Q × Q) × Q => action p.1 p.2)
 @[fun_prop]
 theorem continuous_rightAction : Continuous (fun p : Total × Gauge => rightAction p.1 p.2) := by
   apply Continuous.subtype_mk
-  exact continuous_action.comp
-    ((continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_subtype_val.comp continuous_snd))
+  have h1 : Continuous (fun p : Total × Gauge => p.1.val) :=
+    (continuous_subtype_val : Continuous (Subtype.val : Total → Q × Q)).comp continuous_fst
+  have h2 : Continuous (fun p : Total × Gauge => p.2.val) :=
+    (continuous_subtype_val : Continuous (Subtype.val : Gauge → Q)).comp continuous_snd
+  simpa only [Function.comp_def] using continuous_action.comp (h1.prodMk h2)
 
 instance gaugeOppositeContinuousSMul : ContinuousSMul Gaugeᵐᵒᵖ Total where
-  continuous_smul := continuous_rightAction.comp
-    (continuous_snd.prodMk (MulOpposite.continuous_unop.comp continuous_fst))
+  continuous_smul := by
+    change Continuous (fun p : Gaugeᵐᵒᵖ × Total => rightAction p.2 p.1.unop)
+    have hcomp : Continuous (fun p : Gaugeᵐᵒᵖ × Total => (p.2, p.1.unop)) :=
+      continuous_snd.prodMk (MulOpposite.continuous_unop.comp continuous_fst)
+    simpa only [Function.comp_def] using continuous_rightAction.comp hcomp
 
 @[fun_prop]
 theorem continuous_pairing : Continuous (fun p : (Q × Q) × (Q × Q) => pairing p.1 p.2) := by
@@ -113,7 +118,7 @@ theorem continuous_northSection : Continuous northSection := by
   have ha : Continuous (fun b : northBase => northScalar b.val) :=
     continuous_northScalar.comp continuous_subtype_val
   have hi : Continuous (fun b : northBase => (2 * northScalar b.val)⁻¹) :=
-    (continuous_const.mul ha).inv₀ (fun b => mul_ne_zero (by norm_num) b.property)
+    (continuous_const.mul ha).inv₀ (fun b => mul_ne_zero two_ne_zero b.property)
   apply Continuous.subtype_mk
   change Continuous (fun b : northBase =>
     (normSection (northScalar b.val),
@@ -127,7 +132,7 @@ theorem continuous_southSection : Continuous southSection := by
   have ha : Continuous (fun b : southBase => southScalar b.val) :=
     continuous_southScalar.comp continuous_subtype_val
   have hi : Continuous (fun b : southBase => (2 * southScalar b.val)⁻¹) :=
-    (continuous_const.mul ha).inv₀ (fun b => mul_ne_zero (by norm_num) b.property)
+    (continuous_const.mul ha).inv₀ (fun b => mul_ne_zero two_ne_zero b.property)
   apply Continuous.subtype_mk
   change Continuous (fun b : southBase =>
     ((2 * southScalar b.val)⁻¹ • (b.val.val.2 * normSection (southScalar b.val)),
@@ -193,14 +198,17 @@ theorem continuous_sectionCoordinates (hs : Continuous s) :
     (continuous_hopf.comp continuous_subtype_val).subtype_mk _
   refine hb.prodMk ?_
   apply Continuous.subtype_mk
-  exact continuous_pairing.comp
-    ((continuous_subtype_val.comp (hs.comp hb)).prodMk
-      (continuous_subtype_val.comp continuous_subtype_val))
+  have h1 : Continuous (fun v : hopf ⁻¹' U => (s ⟨hopf v.val, v.property⟩).val) :=
+    (continuous_subtype_val : Continuous (Subtype.val : Total → Q × Q)).comp (hs.comp hb)
+  have h2 : Continuous (fun v : hopf ⁻¹' U => v.val.val) :=
+    (continuous_subtype_val : Continuous (Subtype.val : Total → Q × Q)).comp continuous_subtype_val
+  simpa only [Function.comp_def] using continuous_pairing.comp (h1.prodMk h2)
 
 theorem continuous_sectionReconstruct (hs : Continuous s) :
     Continuous (sectionReconstruct U s hsec) := by
   apply Continuous.subtype_mk
-  exact continuous_rightAction.comp ((hs.comp continuous_fst).prodMk continuous_snd)
+  have h1 : Continuous (fun p : U × Gauge => s p.1) := hs.comp continuous_fst
+  simpa only [Function.comp_def] using continuous_rightAction.comp (h1.prodMk continuous_snd)
 
 /-- A continuous local section and the proved unique gauge formula give a local product. -/
 def sectionHomeomorph (hs : Continuous s) : (hopf ⁻¹' U) ≃ₜ U × Gauge where
@@ -350,7 +358,7 @@ instance splitHopfFiberBundle : FiberBundle Gauge Fiber where
   totalSpaceMk_isInducing' b := by
     apply bundleTotalHomeomorph.isInducing.of_comp_iff.mp
     change IsInducing (@Subtype.val Total (fun v => hopf v = b))
-    exact .subtypeVal
+    exact @IsInducing.subtypeVal Total _ {v : Total | hopf v = b}
   trivializationAtlas' := {e | e = bundleTrivialization northTrivialization ∨
     e = bundleTrivialization southTrivialization}
   trivializationAt' b := if northScalar b ≠ 0 then bundleTrivialization northTrivialization

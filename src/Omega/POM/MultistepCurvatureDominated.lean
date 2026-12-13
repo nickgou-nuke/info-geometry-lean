@@ -65,7 +65,7 @@ theorem paper_pom_multistep_curvature_dominated :
     pom_multistep_curvature_dominated_statement := by
   intro S m n hmn hπid hτid hπcomp hτcomp hstep
   refine Nat.le_induction (m := m)
-    (P := fun n _ =>
+    (motive := fun n _ =>
       (∀ k, m ≤ k → k < n → S.pom_multistep_curvature_dominated_curvature k = 0) →
         ∀ x,
           S.pom_multistep_curvature_dominated_Fold n

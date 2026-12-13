@@ -18,8 +18,7 @@ theorem hyperbolicMetric10_eq_sparse :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [hyperbolicMetric10, reindexHMatrix, fin10ToHIndex,
-      metric55, hyperbolicMetricSparse, eta55, Matrix.single] <;>
-    simp_all +decide
+      metric55, hyperbolicMetricSparse, eta55, Matrix.single]
 
 /-- The first half of the congruence calculation.  Naming this sparse
 intermediate avoids nested finite sums in the kernel proof. -/
@@ -34,16 +33,14 @@ theorem hyperbolicMetricSparse_mul_basisChange :
   fin_cases i <;> fin_cases j <;>
     norm_num [basisChange, hyperbolicMetricSparse, metricTimesBasis,
       eta55, Matrix.single, Matrix.one_apply, Matrix.mul_apply,
-      Fin.sum_univ_succ] <;>
-    simp_all +decide <;> norm_num
+      Fin.sum_univ_succ, Function.swap]
 
 theorem basisChange_transpose_mul_metricTimesBasis :
     basisChange.transpose * metricTimesBasis = eta55 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [basisChange, metricTimesBasis, eta55, Matrix.single,
-      Matrix.one_apply, Matrix.mul_apply, Fin.sum_univ_succ] <;>
-    simp_all +decide <;> norm_num
+      Matrix.one_apply, Matrix.mul_apply, Fin.sum_univ_succ, Function.swap]
 
 /-- The rational endpoint basis change diagonalizes the hyperbolic plane and
 produces the standard diagonal metric of signature `(5,5)`. -/

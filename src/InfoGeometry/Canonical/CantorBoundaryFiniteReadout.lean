@@ -321,7 +321,7 @@ theorem continuous_realBinaryPartialReadout
     (N : ℕ) :
     Continuous (fun w : InfiniteBinaryWordSpace => realBinaryPartialReadout N w) := by
   unfold realBinaryPartialReadout
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro n hn
   unfold realBinaryTerm
   have hbool : Continuous (fun b : Bool => if b = true then (1 : ℝ) else 0) :=

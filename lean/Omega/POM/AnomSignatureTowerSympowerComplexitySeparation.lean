@@ -18,7 +18,7 @@ lemma pom_anom_signature_tower_sympower_complexity_separation_eventual_pow_bound
   have hevent :
       ∀ᶠ q : ℕ in Filter.atTop,
         (A : ℝ) * ((q : ℝ) ^ r / (2 : ℝ) ^ q) < 2 := by
-    exact hlim.eventually (isOpen_Iio.mem_nhds (by norm_num : (0 : ℝ) < 2))
+    exact hlim.eventually (isOpen_Iio.mem_nhds (Set.mem_Iio.mpr (by norm_num : (0 : ℝ) < 2)))
   rcases Filter.eventually_atTop.mp hevent with ⟨q1, hq1⟩
   refine ⟨max 1 q1, ?_⟩
   intro q hq

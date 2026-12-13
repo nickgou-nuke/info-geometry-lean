@@ -489,14 +489,11 @@ def casPointPermRaw : Fin 7 → Fin 63 → Fin 63
   | _ => fun _ => 0
 private theorem casPointPermRaw_surjective (k : Fin 7) :
     Function.Surjective (casPointPermRaw k) := by
-  have himage : Finset.univ.image (casPointPermRaw k) = Finset.univ := by
-    fin_cases k <;> decide
   intro y
-  have hy : y ∈ Finset.univ.image (casPointPermRaw k) := by
-    rw [himage]
-    exact Finset.mem_univ y
-  obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
-  exact ⟨x, hxy⟩
+  have hex : (List.finRange 63).any (fun x => casPointPermRaw k x == y) = true := by
+    fin_cases k <;> fin_cases y <;> decide
+  obtain ⟨x, _, hx⟩ := List.any_eq_true.mp hex
+  exact ⟨x, beq_iff_eq.mp hx⟩
 
 private theorem casPointPermRaw_bijective_cert (k : Fin 7) :
     Function.Bijective (casPointPermRaw k) := by
@@ -547,14 +544,11 @@ def correctedTPointPermRaw : Fin 63 → Fin 63 := fun i => match i with
 
 private theorem correctedTPointPermRaw_surjective :
     Function.Surjective correctedTPointPermRaw := by
-  have himage : Finset.univ.image correctedTPointPermRaw = Finset.univ := by
-    decide
   intro y
-  have hy : y ∈ Finset.univ.image correctedTPointPermRaw := by
-    rw [himage]
-    exact Finset.mem_univ y
-  obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
-  exact ⟨x, hxy⟩
+  have hex : (List.finRange 63).any (fun x => correctedTPointPermRaw x == y) = true := by
+    fin_cases y <;> decide
+  obtain ⟨x, _, hx⟩ := List.any_eq_true.mp hex
+  exact ⟨x, beq_iff_eq.mp hx⟩
 
 private theorem correctedTPointPermRaw_bijective :
     Function.Bijective correctedTPointPermRaw := by

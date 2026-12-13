@@ -165,7 +165,7 @@ theorem mckean_singer_heat_supertrace_eq_dim_diff {p q : ℕ}
     change Continuous fun M : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℝ =>
       Matrix.trace (chiralityOp p q * M)
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-    refine continuous_finset_sum _ fun i _ => continuous_finset_sum _ fun j _ => ?_
+    refine continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_
     exact continuous_const.mul ((continuous_apply i).comp (continuous_apply j))
   have hexp_sum :
       HasSum

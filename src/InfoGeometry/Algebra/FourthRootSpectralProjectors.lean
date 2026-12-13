@@ -56,7 +56,7 @@ def projector (U : Module.End ℂ E) (k : Fin 4) : Module.End ℂ E :=
 one imposes a polynomial equation on `U`. -/
 theorem projector_sum (U : Module.End ℂ E) : (∑ k, projector U k) = 1 := by
   ext x
-  simp only [Fin.sum_univ_four, LinearMap.add_apply, Module.End.one_apply,
+  simp only [Fin.sum_univ_four, LinearMap.add_apply, one_apply_eq_self,
     projector_apply]
   simp [pow_succ]
   module
@@ -178,7 +178,7 @@ theorem projector_one_of_square_neg_one (U : Module.End ℂ E) (hU : U ^ 2 = -1)
     simpa [pow_two, Module.End.mul_apply] using h
   ext x
   simp only [projector_apply, h2, map_neg, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply, root4_one]
+    LinearMap.sub_apply, one_apply_eq_self, root4_one]
   norm_num [pow_succ, Complex.I_sq]
   module
 
@@ -189,7 +189,7 @@ theorem projector_three_of_square_neg_one (U : Module.End ℂ E) (hU : U ^ 2 = -
     simpa [pow_two, Module.End.mul_apply] using h
   ext x
   simp only [projector_apply, h2, map_neg, LinearMap.smul_apply,
-    LinearMap.add_apply, Module.End.one_apply, root4_three]
+    LinearMap.add_apply, one_apply_eq_self, root4_three]
   norm_num [pow_succ, Complex.I_sq]
   module
 

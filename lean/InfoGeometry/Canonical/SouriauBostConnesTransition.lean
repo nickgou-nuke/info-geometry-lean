@@ -201,7 +201,9 @@ theorem dirichletSeriesBC_euler_product (β : ℝ) (hβ : 1 < β) :
     refine h_rpow.congr (fun n => ?_)
     dsimp [dirichletSummandRealHom]
     exact (Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)).symm
-  exact eulerProduct_completely_multiplicative h_summable
+  have h_ep := eulerProduct_completely_multiplicative h_summable
+  simpa only [dirichletSeriesBC, dirichletSummandRealHom, MonoidWithZeroHom.coe_mk,
+    ZeroHom.coe_mk] using h_ep
 
 /-- Unconditional Euler product convergence over the directed net of finite subsets of $\mathbb{N}$:
 $\lim_{P \to \infty} \prod_{p \in P,\, p\text{ prime}} (1 - p^{-\beta})^{-1} = Z(\beta)$ for $\beta > 1$. -/

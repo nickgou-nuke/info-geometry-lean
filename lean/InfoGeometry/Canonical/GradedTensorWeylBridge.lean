@@ -275,15 +275,8 @@ theorem occupation₀_idempotent : occupation₀ * occupation₀ = occupation₀
     _ = creation₀ * (1 - creation₀ * annihilation₀) * annihilation₀ := by
           rw [hAC]
     _ = occupation₀ := by
-      rw [mul_assoc]
-      calc
-        creation₀ * ((1 - creation₀ * annihilation₀) * annihilation₀) =
-            creation₀ * (annihilation₀ - creation₀ * (annihilation₀ * annihilation₀)) := by
-              congr 1
-              noncomm_ring
-        _ = creation₀ * annihilation₀ := by
-              rw [annihilation₀_sq]
-              simp
+      rw [mul_assoc, sub_mul, one_mul, mul_assoc, annihilation₀_sq, mul_zero, sub_zero]
+      rfl
 
 /-- The real Majorana operator squares to the identity by the one-mode CAR. -/
 theorem majorana₀_sq : majorana₀ * majorana₀ = 1 := by

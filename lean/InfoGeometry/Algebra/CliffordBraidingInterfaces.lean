@@ -561,7 +561,7 @@ private theorem jwGamma_sq (i : ℕ) : jwGamma i * jwGamma i = 1 := by
   intro v
   refine Finsupp.induction_linear v ?_ ?_ ?_
   · simp
-  · intro a b ha hb; simp only [Module.End.mul_apply, map_add, Module.End.one_apply] at ha hb ⊢; rw [ha, hb]
+  · intro a b ha hb; simp only [Module.End.mul_apply, map_add, one_apply_eq_self] at ha hb ⊢; rw [ha, hb]
   · intro x r
     change jwGamma i (jwGamma i (Finsupp.single x r)) = Finsupp.single x r
     have hx : Finsupp.single x r = r • Finsupp.single x (1 : ℝ) := by simp
@@ -1779,7 +1779,7 @@ noncomputable def infParafermionSystem (N n : ℕ) [NeZero N] (hN : 2 ≤ N) :
     apply LinearMap.ext
     intro v
     refine Finsupp.induction_linear v (by simp)
-      (fun a b ha hb => by simp only [map_add, Module.End.one_apply] at ha hb ⊢; rw [ha, hb]) ?_
+      (fun a b ha hb => by simp only [map_add, one_apply_eq_self] at ha hb ⊢; rw [ha, hb]) ?_
     intro x r
     have h1 : Finsupp.single x r = r • Finsupp.single x (1 : ℂ) := by simp [Finsupp.smul_single]
     rw [h1, map_smul, map_smul, hpow N x]

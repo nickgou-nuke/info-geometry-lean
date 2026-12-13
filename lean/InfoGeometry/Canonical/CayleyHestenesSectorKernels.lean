@@ -54,7 +54,7 @@ theorem ker_commutator_eq_eigenspace_neg_one (D : CayleyHestenesGradedDatum V) :
   ext x
   rw [LinearMap.mem_ker, D.commutator_factor, Module.End.mul_apply,
     (D.K * D.C).map_eq_zero_iff D.KC_injective, Module.End.mem_eigenspace_iff]
-  simp only [LinearMap.sub_apply, LinearMap.neg_apply, Module.End.one_apply,
+  simp only [LinearMap.sub_apply, LinearMap.neg_apply, one_apply_eq_self,
     neg_one_smul, sub_eq_zero, neg_eq_iff_eq_neg]
 
 theorem ker_anticommutator_eq_eigenspace_one (D : CayleyHestenesGradedDatum V) :
@@ -62,7 +62,7 @@ theorem ker_anticommutator_eq_eigenspace_one (D : CayleyHestenesGradedDatum V) :
   ext x
   rw [LinearMap.mem_ker, D.anticommutator_factor, Module.End.mul_apply,
     (D.K * D.C).map_eq_zero_iff D.KC_injective, Module.End.mem_eigenspace_iff]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, one_smul, sub_eq_zero]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, one_smul, sub_eq_zero]
   exact eq_comm
 
 end CayleyHestenesGradedDatum

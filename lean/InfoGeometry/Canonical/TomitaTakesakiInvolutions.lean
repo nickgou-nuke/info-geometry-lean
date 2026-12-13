@@ -171,7 +171,7 @@ theorem J_Tomita_reverses_flow (t : ℝ) (x : Fin 8 → ℝ) :
     rfl
   rw [h3]
   -- So we just need to show that GammaNFun ∘ boostFun t ∘ GammaNFun = boostFun (-t)
-  congr 1
+  refine congrArg (ι splitQ44) ?_
   ext j
   fin_cases j <;> simp [GammaNFun, boostFun, Real.cosh_neg, Real.sinh_neg] <;> ring
 
@@ -193,8 +193,7 @@ theorem J_Tomita_reverses_flow_all (t : ℝ) (z : Cl44) :
               rw [J_Tomita_reverse_mul]
         _ = J_Tomita (modularFlow E μ t (J_Tomita y) *
               modularFlow E μ t (J_Tomita x)) := by
-              congr 1
-              exact (modularFlow E μ t).map_mul _ _
+              exact congrArg J_Tomita ((modularFlow E μ t).map_mul _ _)
         _ = J_Tomita (modularFlow E μ t (J_Tomita x)) *
               J_Tomita (modularFlow E μ t (J_Tomita y)) := by
               rw [J_Tomita_reverse_mul]
@@ -209,8 +208,7 @@ theorem J_Tomita_reverses_flow_all (t : ℝ) (z : Cl44) :
               rw [map_add, map_add]
         _ = J_Tomita (modularFlow E μ t (J_Tomita x) +
               modularFlow E μ t (J_Tomita y)) := by
-              congr 1
-              exact (modularFlow E μ t).map_add _ _
+              exact congrArg J_Tomita ((modularFlow E μ t).map_add _ _)
         _ = J_Tomita (modularFlow E μ t (J_Tomita x)) +
               J_Tomita (modularFlow E μ t (J_Tomita y)) := by
               rw [map_add]
@@ -241,7 +239,7 @@ theorem GammaN_involutive (z : Cl44) :
         rw [CliffordAlgebra.map_apply_ι]
         rfl
       rw [h1, h1]
-      congr 1
+      refine congrArg (ι splitQ44) ?_
       ext j
       fin_cases j <;> simp [GammaNFun]
   | mul x y hx hy =>

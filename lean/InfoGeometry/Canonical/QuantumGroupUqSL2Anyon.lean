@@ -59,18 +59,18 @@ theorem fibonacciFMatrix_square : fibonacciFMatrix * fibonacciFMatrix = 1 := by
   have h_sum := goldenRatio_inv_sq_add_inv
   ext i j
   fin_cases i <;> fin_cases j
-  · rw [mul_apply, Fin.sum_univ_two, one_apply_eq]
+  · rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq]
     dsimp [fibonacciFMatrix]
     rw [h_sqrt_sq]
     have h_sq : (1 / goldenRatio) * (1 / goldenRatio) = (1 / goldenRatio) ^ 2 := by ring
     rw [h_sq, h_sum]
-  · rw [mul_apply, Fin.sum_univ_two, one_apply_ne (by norm_num)]
+  · rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (by norm_num)]
     dsimp [fibonacciFMatrix]
     ring
-  · rw [mul_apply, Fin.sum_univ_two, one_apply_ne (by norm_num)]
+  · rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (by norm_num)]
     dsimp [fibonacciFMatrix]
     ring
-  · rw [mul_apply, Fin.sum_univ_two, one_apply_eq]
+  · rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq]
     dsimp [fibonacciFMatrix]
     rw [h_sqrt_sq]
     have h_sq : (- (1 / goldenRatio)) * (- (1 / goldenRatio)) = (1 / goldenRatio) ^ 2 := by ring

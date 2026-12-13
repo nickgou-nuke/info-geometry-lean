@@ -158,7 +158,7 @@ lemma superLog_tendsto_zero_atTop (S : Finset ℕ) (hS : ∀ p ∈ S, 1 < p) :
       exact local_superlog_term_tendsto_zero_atTop p (hS p hp)
   have hsum : Filter.Tendsto
       (fun β : ℝ => S.sum (fun p => Real.log (superLocalFactor β p))) Filter.atTop (nhds 0) := by
-    simpa using (tendsto_finset_sum S (fun p hp => hlocal p hp))
+    simpa using (tendsto_finsetSum S (fun p hp => hlocal p hp))
   have hEq :
       (fun β : ℝ => S.sum (fun p => Real.log (superLocalFactor β p)) ) =ᶠ[Filter.atTop]
         (fun β : ℝ => Real.log (superPartition β S)) := by
@@ -172,7 +172,7 @@ lemma superInternalEnergy_tendsto_zero_atTop (S : Finset ℕ) (hS : ∀ p ∈ S,
   have hlocal : ∀ p ∈ S, Filter.Tendsto (fun β : ℝ => superModeEnergy β p) Filter.atTop (nhds 0) := by
     intro p hp
     exact local_supermode_internal_tendsto_zero_atTop p (hS p hp)
-  simpa [superInternalEnergy] using (tendsto_finset_sum S hlocal)
+  simpa [superInternalEnergy] using (tendsto_finsetSum S hlocal)
 
 lemma superFreeEnergy_tendsto_zero_atTop (S : Finset ℕ) (hS : ∀ p ∈ S, 1 < p) :
     Filter.Tendsto (fun β : ℝ => superFreeEnergy β S) Filter.atTop (nhds 0) := by

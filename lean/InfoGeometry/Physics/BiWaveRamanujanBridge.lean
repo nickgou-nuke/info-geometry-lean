@@ -225,8 +225,7 @@ theorem ramanujanSum_zero (q : ℕ) :
 theorem ramanujanSum_neg (q : ℕ) (n : ℤ) :
     ramanujanSum q (-n) = ramanujanSum q n := by
   dsimp [ramanujanSum]
-  congr 1
-  ext a
+  refine Finset.sum_congr rfl fun a _ => ?_
   have h_neg : 2 * Real.pi * (a : ℝ) * ((-n : ℤ) : ℝ) / (q : ℝ) = - (2 * Real.pi * (a : ℝ) * (n : ℝ) / (q : ℝ)) := by
     push_cast
     ring

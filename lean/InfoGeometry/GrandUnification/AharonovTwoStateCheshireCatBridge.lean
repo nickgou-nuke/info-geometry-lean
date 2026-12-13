@@ -117,7 +117,7 @@ theorem cheshirePathLeft_mul_cheshireArmSwap_ne [Nontrivial R] :
       (cheshirePathLeft (R := R) * cheshireArmSwap (R := R)) 0 2 =
         (cheshireArmSwap (R := R) * cheshirePathLeft (R := R)) 0 2 :=
     congrFun (congrFun h 0) 2
-  rw [mul_apply, mul_apply, sum_fin_4, sum_fin_4] at h02
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_fin_4, sum_fin_4] at h02
   change (1 : R) * 1 + 0 * 0 + 0 * 0 + 0 * 0 =
     (0 : R) * 0 + 0 * 0 + 1 * 0 + 0 * 0 at h02
   simp only [mul_one, mul_zero, add_zero] at h02

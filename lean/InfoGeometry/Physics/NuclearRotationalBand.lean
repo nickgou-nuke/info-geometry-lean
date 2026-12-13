@@ -383,7 +383,7 @@ theorem spinCasimirOp_eq_scalar (twoI : ℕ) :
       (((twoI : ℂ) / 2) * ((twoI : ℂ) / 2 + 1)) • (1 : Module.End ℂ (SpinSpace twoI)) := by
   apply LinearMap.ext; intro ψ; ext k
   simp only [spinCasimirOp, LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply,
-    Module.End.one_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   rw [spinPlus_mul_spinMinus_apply, spinMinus_mul_spinPlus_apply]
   simp only [spinZ, LinearMap.coe_mk, AddHom.coe_mk, spinMValue]
   ring
@@ -1190,11 +1190,11 @@ theorem cgCoupling_intertwines_Casimir (n : ℕ) (ψ : CoupledHalfSpace n) :
               ((((n : ℂ) + 2) / 2 * (((n : ℂ) + 2) / 2 + 1)) • ψ.1) := by
             rw [spinCasimirOp_eq_scalar]
             push_cast
-            simp only [LinearMap.smul_apply, Module.End.one_apply]
+            simp only [LinearMap.smul_apply, one_apply_eq_self]
           have h2 : spinCasimirOp n ψ.2 =
               ((((n : ℂ) / 2) * ((n : ℂ) / 2 + 1)) • ψ.2) := by
             rw [spinCasimirOp_eq_scalar]
-            simp only [LinearMap.smul_apply, Module.End.one_apply]
+            simp only [LinearMap.smul_apply, one_apply_eq_self]
           rw [h1, h2]
 
 private theorem tensorHalf_intertwiner_kills_wrong_channels {n m : ℕ}
@@ -1214,7 +1214,7 @@ private theorem tensorHalf_intertwiner_kills_wrong_channels {n m : ℕ}
       (hv : tensorHalfCasimir n v = c k • v) (hmk : m ≠ k) : T v = 0 := by
     have he : c k • T v = c m • T v := by
       simpa only [hv, map_smul, spinCasimirOp_eq_scalar, LinearMap.smul_apply,
-        Module.End.one_apply] using hT v
+        one_apply_eq_self] using hT v
     have hz : (c k - c m) • T v = 0 := by rw [sub_smul, he, sub_self]
     exact (smul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr fun h => hmk (hc h).symm)
   constructor
@@ -1336,7 +1336,7 @@ theorem wigner_eckart_rank0_scalar (twoI : ℕ) (S : Module.End ℂ (SpinSpace t
     refine Finset.sum_congr rfl ?_
     intro k _
     rw [hdiag k, hconst k.val k.isLt]
-  rw [hsum, LinearMap.smul_apply, Module.End.one_apply]
+  rw [hsum, LinearMap.smul_apply, one_apply_eq_self]
   calc
     (∑ k : Fin (twoI + 1), ψ k • (c • spinKet twoI k))
         = ∑ k : Fin (twoI + 1), c • (ψ k • spinKet twoI k) :=

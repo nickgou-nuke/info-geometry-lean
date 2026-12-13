@@ -570,7 +570,7 @@ lemma commutator_sugawaraGen [CharZero 𝕜] (n m : ℤ) :
         by_cases hnm : n + m = 0
         · have m_eq_neg_n : m = -n := by linarith
           simp only [m_eq_neg_n, add_neg_cancel, and_true, neg_neg, add_zero, zero_add, neg_smul,
-                     smul_neg, ↓reduceIte, LinearMap.smul_apply, Module.End.one_apply]
+                     smul_neg, ↓reduceIte, LinearMap.smul_apply, one_apply_eq_self]
           by_cases hn : 0 ≤ n
           · have obs (i : ℤ) : ¬ (i ≤ -n ∧ 0 < i) := by grind
             simp only [obs, ↓reduceIte]

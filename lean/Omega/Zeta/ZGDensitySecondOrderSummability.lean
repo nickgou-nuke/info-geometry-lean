@@ -24,7 +24,7 @@ theorem paper_xi_time_part62dcb_zg_density_second_order_summability (p r : ℕ �
   have hmain : ∀ n ≥ 1, 0 < 1 - r n ∧ 1 - r n ≤ 1 / p n := by
     intro n hn
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         have hp_n : 0 < p n := hp_pos n hn
         have hr_prev_pos : 0 < r (n - 1) := hr_pos (n - 1)
         have hden_pos : 0 < p n + r (n - 1) := by linarith

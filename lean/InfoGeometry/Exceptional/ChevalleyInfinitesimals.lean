@@ -409,7 +409,7 @@ theorem infF_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
 
 theorem xCoeff_zero (i : Fin τ.rank) : xCoeff τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change xCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [xCoeff_hVec, ite_eq_left rfl]
@@ -425,7 +425,7 @@ theorem xCoeff_zero (i : Fin τ.rank) : xCoeff τ R i 0 = 1 := by
 
 theorem yCoeff_zero (i : Fin τ.rank) : yCoeff τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change yCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [yCoeff_hVec, ite_eq_left rfl]

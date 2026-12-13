@@ -12,7 +12,7 @@ open InfoGeometry.Canonical.TwelveFoldCyclotomicNative
 theorem nonidentity_galois_automorphism_order
     (automorphism : Gal(CyclotomicField 12 ℚ / ℚ))
     (nonidentity : automorphism ≠ 1) : orderOf automorphism = 2 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+  apply orderOf_eq_of_pow_and_pow_div_prime (n := 2)
   · simpa [cyclotomic12_gal_exponent] using Monoid.pow_exponent_eq_one automorphism
   · intro prime prime_is_prime divides
     rcases (Nat.dvd_prime Nat.prime_two).mp divides with impossible | rfl

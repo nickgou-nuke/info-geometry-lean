@@ -38,7 +38,7 @@ theorem chiralInferenceState_of_nonzero_anomaly
   unfold ConformalInference.IsChiralInference
   rw [CI.chiralScale_eq_projectorObstruction_nnnorm]
   simpa [ConformalInference.projectorObstruction] using
-    (NNReal.coe_pos).2 ((nnnorm_pos).2 hAnom)
+    (NNReal.coe_pos).2 ((nnNorm_pos).2 hAnom)
 
 /--
 Dilation/anomaly sourcing statement:

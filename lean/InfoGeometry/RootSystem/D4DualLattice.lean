@@ -78,7 +78,7 @@ theorem dualEmbedding_injective : Function.Injective dualEmbedding := by
   exact integerEmbedding_injective (congrArg Subtype.val h)
 
 def dualSubgroup : AddSubgroup RationalAmbient where
-  carrier := IsDual
+  carrier := {x | IsDual x}
   zero_mem' := zero_mem_dual
   add_mem' := add_mem_dual
   neg_mem' := neg_mem_dual

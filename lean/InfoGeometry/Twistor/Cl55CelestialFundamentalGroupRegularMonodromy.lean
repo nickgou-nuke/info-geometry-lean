@@ -111,10 +111,8 @@ def celestialPathRegularLinearMonodromy
         (CelestialFundamentalGroupRegularModule S n p) := by
   letI : TopologicalSpace (CelestialUnorderedConfiguration n) :=
     celestialUnorderedConfigurationTopology n
-  let L := celestialPathRegularLocalSystem S n p
-  exact ((moduleCatEndToLinearEnd
-      (L.obj (FundamentalGroupoid.mk (Quotient.mk' p)))).comp
-    (L.mapEnd (FundamentalGroupoid.mk (Quotient.mk' p)))).toHomUnits
+  exact basedPathRegularLinearMonodromy S
+    (CelestialUnorderedConfiguration n) (Quotient.mk' p)
 
 /-- The monodromy extracted from the celestial path-torsor local system is
 the faithful regular monodromy already exposed above. -/

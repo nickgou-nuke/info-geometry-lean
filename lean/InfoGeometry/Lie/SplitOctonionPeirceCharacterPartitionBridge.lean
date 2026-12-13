@@ -48,7 +48,9 @@ theorem exteriorDegreeParity_sq :
   apply LinearMap.ext
   intro x
   ext i
-  dsimp [exteriorDegreeParity, Module.End.mul_apply]
+  dsimp [exteriorDegreeParity]
+  rw [mul_apply_eq_comp, show (1 : CarrierEnd) x = x from rfl]
+  dsimp [exteriorDegreeParity]
   split_ifs <;> ring
 
 def peirceDegreeGeneratingPolynomial (q : ℝ) : ℝ :=
@@ -119,7 +121,7 @@ theorem peirceCharacterProductTrace_eq :
     intro i
     fin_cases i <;> simp [coordinateBasisVector, peirceCharacterProduct,
       peirceSheetParity, peirceGrading, exteriorDegreeParity,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   simp only [peirceCharacterProductTrace, peirceCoordinateTrace, hdiag]
   norm_num [Fin.sum_univ_succ]
 

@@ -390,7 +390,7 @@ theorem dirac_sq_scalar_remainder_apply (D bochnerLaplacian : Module.End R Ω) (
     (D * D) ψ = bochnerLaplacian ψ + κ • ψ := by
   have hD : D * D = bochnerLaplacian + κ • (1 : Module.End R Ω) := by
     rw [dirac_sq_remainder_decomposition D bochnerLaplacian, hκ]
-  rw [hD, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  rw [hD, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
 
 /-!
 ## Archetype V: Finite Quadratic Contraction and Weighted Matrix Formula

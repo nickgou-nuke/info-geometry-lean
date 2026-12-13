@@ -317,8 +317,8 @@ theorem metricOfOperator_modularTransportFlow_eq_of_commute_generator
         change A * G = G * A
         exact hCommGen.eq
       change A.comp (t • G) = (t • G).comp A
-      simpa [ContinuousLinearMap.comp_smul, ContinuousLinearMap.smul_comp] using
-        congrArg (fun T : EndH => t • T) hComm
+      rw [ContinuousLinearMap.comp_smul, ContinuousLinearMap.smul_comp]
+      exact congrArg (fun T : EndH => t • T) hComm
     exact (show Commute A (modularTransportFlow (E := E) hMod t) from
       by simpa [modularTransportFlow] using hCommScaled.exp_right).eq
   have hEval :

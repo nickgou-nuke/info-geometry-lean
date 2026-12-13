@@ -30,7 +30,9 @@ theorem isClosed_initialFeasible
     ext M
     simp [initialFeasible]]
   exact isClosed_iInter (fun ij =>
-    (hclosed ij).preimage ((continuous_apply ij.2).comp (continuous_apply ij.1)))
+    (hclosed ij).preimage
+      (show Continuous (fun M : AmplituhedronAlgebra 3 => M ij.1 ij.2) from
+        (continuous_apply ij.2).comp (continuous_apply ij.1)))
 
 theorem isClosed_extendedFeasible
     (targets : (Fin 4 × Fin 4) → Set ℝ)
@@ -41,7 +43,9 @@ theorem isClosed_extendedFeasible
     ext M
     simp [extendedFeasible]]
   exact isClosed_iInter (fun ij =>
-    (hclosed ij).preimage ((continuous_apply ij.2).comp (continuous_apply ij.1)))
+    (hclosed ij).preimage
+      (show Continuous (fun M : AmplituhedronAlgebra 4 => M ij.1 ij.2) from
+        (continuous_apply ij.2).comp (continuous_apply ij.1)))
 
 def initialBoundedFeasible
     (targets : (Fin 4 × Fin 3) → Set ℝ) (B : ℝ) :

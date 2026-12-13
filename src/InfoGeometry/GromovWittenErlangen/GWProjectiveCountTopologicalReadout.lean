@@ -40,7 +40,7 @@ theorem continuous_finitePartitionReadout
   have hcounts : Continuous
       (fun C : GWProjectiveCountState G T Target Coeff => C.counts) :=
     continuous_induced_dom
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro n hn
   exact ((continuous_apply n).comp hcounts).mul continuous_const
 

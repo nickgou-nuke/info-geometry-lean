@@ -124,6 +124,7 @@ variable [InnerProductSpace ℝ E] [CompleteSpace E]
 def omega (J : E →L[ℝ] E) : E →L[ℝ] E →L[ℝ] ℝ :=
   (-2 : ℝ) • (innerSL ℝ).comp J
 
+omit [CompleteSpace E] in
 @[simp] theorem omega_apply (J : E →L[ℝ] E) (u v : E) :
     omega J u v = -2 * inner ℝ (J u) v :=
   rfl
@@ -152,6 +153,7 @@ theorem omega_self (J : E →L[ℝ] E) (hstar : star J = -J) (u : E) :
   have h := omega_skew J hstar u u
   linarith
 
+omit [CompleteSpace E] in
 /-- Nondegeneracy uses the square law; finite dimension is not required. -/
 theorem omega_nondegenerate (J : E →L[ℝ] E)
     (hJ : IsRealComplexStructure J.toLinearMap) (u : E)
@@ -168,12 +170,13 @@ theorem omega_nondegenerate (J : E →L[ℝ] E)
 /-- The real quadratic moment; no external complex scalar is introduced. -/
 def quadraticMoment (x : E) : ℝ := ‖x‖ ^ 2
 
+omit [CompleteSpace E] in
 theorem omega_generator (J : E →L[ℝ] E)
     (hJ : IsRealComplexStructure J.toLinearMap) (x : E) :
     omega J (J x) = 2 • innerSL ℝ x := by
   ext v
   simp only [omega_apply, square_apply J hJ, inner_neg_left,
-    ContinuousLinearMap.smul_apply, innerSL_apply_apply, smul_eq_mul]
+    smul_apply, innerSL_apply_apply]
   ring
 
 /-! ### Quadratic Hamiltonians for general linear symplectic generators
@@ -234,6 +237,7 @@ theorem fderiv_quadraticHamiltonian_apply (J G : E →L[ℝ] E)
     fderiv ℝ (quadraticHamiltonian J G) x v = omega J (G x) v := by
   rw [(hasFDerivAt_quadraticHamiltonian J G hskew hG x).fderiv]
 
+omit [CompleteSpace E] in
 /-- The literal Hamiltonian identity `dμ = ι_(Jx) ω`. -/
 theorem hasFDerivAt_quadraticMoment (J : E →L[ℝ] E)
     (hJ : IsRealComplexStructure J.toLinearMap) (x : E) :
@@ -241,6 +245,7 @@ theorem hasFDerivAt_quadraticMoment (J : E →L[ℝ] E)
   rw [omega_generator J hJ]
   exact (hasStrictFDerivAt_norm_sq x).hasFDerivAt
 
+omit [CompleteSpace E] in
 theorem fderiv_quadraticMoment (J : E →L[ℝ] E)
     (hJ : IsRealComplexStructure J.toLinearMap) (x v : E) :
     fderiv ℝ quadraticMoment x v = omega J (J x) v := by

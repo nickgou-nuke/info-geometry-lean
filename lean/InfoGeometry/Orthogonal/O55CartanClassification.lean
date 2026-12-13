@@ -360,10 +360,21 @@ theorem cartanGen_isO55Even_lt (c i : Fin 5) (h : i.val < c.val) :
 theorem cartanGen_isO55Odd_ge (c i : Fin 5) (h : c.val ≤ i.val) :
     IsO55Odd (cartanGen c i).1 := by
   fin_cases c <;> fin_cases i <;> simp at h
-  all_goals
-    first
-    | exact H10_isO55Odd _
-    | exact isO55Odd_add (H10_isO55Odd _) (H10_isO55Odd _)
+  · exact H10_isO55Odd 0
+  · exact H10_isO55Odd 1
+  · exact H10_isO55Odd 2
+  · exact H10_isO55Odd 3
+  · exact H10_isO55Odd 4
+  · exact isO55Odd_add (H10_isO55Odd 0) (H10_isO55Odd 1)
+  · exact H10_isO55Odd 2
+  · exact H10_isO55Odd 3
+  · exact H10_isO55Odd 4
+  · exact H10_isO55Odd 2
+  · exact H10_isO55Odd 3
+  · exact H10_isO55Odd 4
+  · exact isO55Odd_add (H10_isO55Odd 2) (H10_isO55Odd 3)
+  · exact H10_isO55Odd 4
+  · exact H10_isO55Odd 4
 
 private theorem loxo_comm_H10 {a b k : Fin 5} (ha : k ≠ a) (hb : k ≠ b) :
     ⁅rotPlus a b + rotMinus a b, H10 k⁆ = 0 := by
@@ -655,7 +666,7 @@ private theorem frobenius_bracket_double_zero {Y X : Mat55} {s : ℝ}
       _ = s * ((Xᵀ * (Y * V)).trace - (Y * Xᵀ * V).trace) := by
         rw [sub_mul, Matrix.trace_sub, Matrix.mul_assoc]
       _ = s * ((Xᵀ * (Y * V)).trace - (Xᵀ * (V * Y)).trace) := by
-        congr 2
+        apply congrArg (fun M : ℝ => s * ((Xᵀ * (Y * V)).trace - M))
         rw [Matrix.mul_assoc Y Xᵀ V, Matrix.trace_mul_comm Y (Xᵀ * V), Matrix.mul_assoc Xᵀ V Y]
       _ = s * (Xᵀ * (Y * V - V * Y)).trace := by
         rw [← Matrix.trace_sub, ← Matrix.mul_sub]
@@ -1505,7 +1516,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
         (∀ A ∈ H, ∀ B ∈ H, A * B = B * A) →
         Module.finrank ℝ H ≤ n / 2 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro E _ _ _ hn H hskew hcomm
     rcases le_or_gt n 1 with hn1 | hn2
     · -- n = 0 or n = 1
@@ -1613,7 +1624,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
             have hpos : 0 < ⟪A₀ x₀, A₀ x₀⟫_ℝ := real_inner_self_pos.mpr hx₀
             have hid : ⟪A₀ x₀, A₀ x₀⟫_ℝ = -c₀ * ⟪x₀, x₀⟫_ℝ := by
               rw [hskew A₀ hA₀ x₀ (A₀ x₀), ← Module.End.mul_apply, hc₀,
-                LinearMap.smul_apply, Module.End.one_apply, real_inner_smul_right]
+                LinearMap.smul_apply, one_apply_eq_self, real_inner_smul_right]
               ring
             have hx0_nonneg : 0 ≤ ⟪x₀, x₀⟫_ℝ := real_inner_self_nonneg
             nlinarith
@@ -1659,7 +1670,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
               have hpos : 0 < ⟪B x₀, B x₀⟫_ℝ := real_inner_self_pos.mpr hx₀
               have hid : ⟪B x₀, B x₀⟫_ℝ = -c * ⟪x₀, x₀⟫_ℝ := by
                 rw [hskew B hB x₀ (B x₀), ← Module.End.mul_apply, hc,
-                  LinearMap.smul_apply, Module.End.one_apply, real_inner_smul_right]
+                  LinearMap.smul_apply, one_apply_eq_self, real_inner_smul_right]
                 ring
               have hx0_nonneg : 0 ≤ ⟪x₀, x₀⟫_ℝ := real_inner_self_nonneg
               nlinarith
@@ -1745,7 +1756,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
                 change ((S - 1) * (S + 1)) v = 0
                 rw [hmul, LinearMap.zero_apply]
               rw [hbot, Submodule.mem_bot] at hv_in
-              simpa [LinearMap.add_apply, LinearMap.neg_apply, Module.End.one_apply] using
+              simpa [LinearMap.add_apply, LinearMap.neg_apply, one_apply_eq_self] using
                 eq_neg_of_add_eq_zero_left hv_in
             have hW_ne_top : W ≠ ⊤ := by
               intro htop
@@ -1753,7 +1764,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
               ext v
               have hv : v ∈ W := htop ▸ trivial
               rw [LinearMap.mem_ker] at hv
-              simpa [LinearMap.sub_apply, Module.End.one_apply] using sub_eq_zero.mp hv
+              simpa [LinearMap.sub_apply, one_apply_eq_self] using sub_eq_zero.mp hv
             have hW_pos : 0 < Module.finrank ℝ W := by
               obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW_ne_bot
               haveI : Nontrivial W := ⟨⟨⟨w, hw⟩, 0, Subtype.coe_ne_coe.mp hw0⟩⟩
@@ -1773,7 +1784,7 @@ private theorem finrank_commuting_skew_le_half (n : ℕ) :
             refine finrank_le_of_invariant_submodule H hskew hcomm W ?_
               (ih (Module.finrank ℝ W) hW_lt rfl) (ih (Module.finrank ℝ Wᗮ) hWp_lt rfl)
             intro M hM x hx
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hx ⊢
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hx ⊢
             have hSM : S * M = M * S := by
               calc
                 (J * K) * M = J * (K * M) := by simp [mul_assoc]

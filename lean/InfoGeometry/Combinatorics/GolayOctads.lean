@@ -47,7 +47,7 @@ noncomputable def weightEnumeratorPoly : Polynomial ℕ :=
   ∑ c ∈ code, Polynomial.X ^ hammingWeight c
 
 theorem mem_octads_iff (c : Word24) :
-    c ∈ octads ↔ c ∈ code ∧ hammingWeight c = 8 := by
+    c ∈ octads ↔ c ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code ∧ hammingWeight c = 8 := by
   simp [octads]
 
 theorem weightCount_eq_encodedWeightCount (k : ℕ) :
@@ -173,7 +173,7 @@ private theorem sum_countOctadSyndrome_s {s : Message} (hs : s ∈ ambiguousSynd
             have hdisj := tetradSet_disjoint he1 he2_mem hne
             have hker : syndrome (e₁ + e₂) = 0 := by
               rw [syndrome_add, hs1, hs2, word_add_self]
-            have hcode : e₁ + e₂ ∈ code :=
+            have hcode : e₁ + e₂ ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code :=
               (mem_code_iff_mem_codeSubmodule _).mpr ((syndrome_eq_zero_iff _).mp hker)
             have hinter := hammingWeight_add_twice_inter e₁ e₂
             have hinter0 : (support e₁ ∩ support e₂).card = 0 := by
@@ -280,7 +280,7 @@ theorem weightCount_complement (k : ℕ) (hk : k ≤ 24) :
   refine Finset.card_bij (fun c _ => c + 1) ?_ ?_ ?_
   · intro c hc
     rcases Finset.mem_filter.mp hc with ⟨hc_code, hc_wt⟩
-    have hc1 : c + 1 ∈ code := by
+    have hc1 : c + 1 ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code := by
       rw [mem_code_iff_mem_codeSubmodule] at hc_code ⊢
       exact codeSubmodule.add_mem hc_code one_mem_codeSubmodule
     have hwt1 : hammingWeight (c + 1) = 24 - k := by
@@ -304,7 +304,7 @@ theorem weightCount_complement (k : ℕ) (hk : k ≤ 24) :
     simpa [add_assoc, word24_add_self] using this
   · intro d hd
     rcases Finset.mem_filter.mp hd with ⟨hd_code, hd_wt⟩
-    have hd1 : d + 1 ∈ code := by
+    have hd1 : d + 1 ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code := by
       rw [mem_code_iff_mem_codeSubmodule] at hd_code ⊢
       exact codeSubmodule.add_mem hd_code one_mem_codeSubmodule
     have hwt1 : hammingWeight (d + 1) = k := by

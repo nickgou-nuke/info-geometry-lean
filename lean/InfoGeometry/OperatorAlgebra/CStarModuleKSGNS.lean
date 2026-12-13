@@ -316,7 +316,7 @@ theorem cstarMatrix_gram_nonneg {R E : Type*} [CStarAlgebra R] [PartialOrder R] 
   have hP_diag_zero : ∀ i : Fin k, (Gm ^ 3) i i = 0 := fun i => le_antisymm ((Finset.single_le_sum (fun j _ => CStarMatrix.nonneg_apply_self hP_nonneg j) (Finset.mem_univ i)).trans (by rw [← neg_nonneg, ← Finset.sum_neg_distrib]; exact hsum_eq ▸ Finset.sum_nonneg fun i _ => CStarModule.inner_self_nonneg)) (CStarMatrix.nonneg_apply_self hP_nonneg i)
   have hP_zero : Gm ^ 3 = 0 := by
     let S := cfc Real.sqrt (Gm ^ 3); have hS_sa : IsSelfAdjoint S := IsSelfAdjoint.cfc; have hS_sq : S * S = Gm ^ 3 := by rw [← cfc_mul Real.sqrt Real.sqrt (Gm ^ 3), cfc_congr (f := fun t => Real.sqrt t * Real.sqrt t) (g := id) fun t ht => Real.mul_self_sqrt (spectrum_nonneg_of_nonneg hP_nonneg ht), cfc_id ℝ (Gm ^ 3)]
-    have hS0 : S = 0 := by ext i j; exact (CStarRing.mul_star_self_eq_zero_iff (S i j)).mp (le_antisymm (calc S i j * star (S i j) ≤ ∑ l, S i l * star (S i l) := Finset.single_le_sum (fun l _ => mul_star_self_nonneg _) (Finset.mem_univ j)
+    have hS0 : S = 0 := by ext i j; exact (mul_star_self_eq_zero (x := S i j)).mp (le_antisymm (calc S i j * star (S i j) ≤ ∑ l, S i l * star (S i l) := Finset.single_le_sum (fun l _ => mul_star_self_nonneg _) (Finset.mem_univ j)
       _ = (S * star S) i i := by simp [CStarMatrix.mul_apply, CStarMatrix.star_apply]
       _ = 0 := by simpa [hS_sa.star_eq, hS_sq] using hP_diag_zero i) (mul_star_self_nonneg _))
     rw [← hS_sq, hS0, zero_mul]

@@ -38,12 +38,12 @@ attribute [local instance] fockNormedAddCommGroup fockInnerProductSpace
 
 /-- The actual fixed mode shifts once for every inserted head coordinate. -/
 def fockModeShift (m n : ℕ) (h : m ≤ n) (i : Fin m) : Fin n :=
-  Nat.leRecOn h (C := fun n => Fin n) (fun {_k} j => j.succ) i
+  Nat.leRecOn h (motive := fun n => Fin n) (fun {_k} j => j.succ) i
 
 @[simp] theorem fockModeShift_refl (m : ℕ) (i : Fin m) :
     fockModeShift m m le_rfl i = i := by
   simpa [fockModeShift] using
-    (Nat.leRecOn_self (C := fun n => Fin n) (next := fun {_k} j => j.succ) (x := i))
+    (Nat.leRecOn_self (motive := fun n => Fin n) (next := fun {_k} j => j.succ) (base := i))
 
 theorem fockModeShift_succ (m n : ℕ) (h : m ≤ n) (i : Fin m) :
     fockModeShift m (n+1) (h.trans (Nat.le_succ n)) i =

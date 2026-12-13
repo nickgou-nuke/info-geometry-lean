@@ -129,7 +129,7 @@ theorem realPartitionSeries_pole_lower_bound_eventually
   have hq : ∀ᶠ β : ℝ in 𝓝[>] (1 : ℝ),
       c < (β - 1) * realPartitionSeries β := by
     apply hres.eventually
-    exact isOpen_Ioi.mem_nhds hc1
+    exact (isOpen_Ioi (a := c)).mem_nhds hc1
   filter_upwards [self_mem_nhdsWithin, hq] with β hβ hqβ
   have hδ : 0 < β - 1 := sub_pos.mpr hβ
   apply (div_lt_iff₀ hδ).2
@@ -211,7 +211,8 @@ theorem realPartitionSeries_tendsto_atTop_nhdsWithin_one_right :
     have hq : ∀ᶠ β : ℝ in 𝓝[>] (1 : ℝ),
         (1 / 2 : ℝ) < (β - 1) * realPartitionSeries β := by
       apply hres.eventually
-      exact isOpen_Ioi.mem_nhds (by norm_num)
+      exact (isOpen_Ioi (a := (1 / 2 : ℝ))).mem_nhds
+        (by norm_num : (1 / 2 : ℝ) < 1)
     have hsmall : ∀ᶠ β : ℝ in 𝓝[>] (1 : ℝ),
         β < 1 + 1 / (2 * b) := by
       have hshift : 1 < 1 + 1 / (2 * b) := by

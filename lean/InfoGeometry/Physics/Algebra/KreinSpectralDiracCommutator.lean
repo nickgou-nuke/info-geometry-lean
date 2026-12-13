@@ -44,7 +44,7 @@ theorem spectral_dirac_monodromy_commutator
         (M.lambda • ((1 : H →L[ℝ] H) + M.N)).comp D =
       M.lambda • (D.comp M.N - M.N.comp D) := by
   ext x
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.add_apply, ContinuousLinearMap.one_apply,
     ContinuousLinearMap.sub_apply]
   rw [map_smul, map_add]

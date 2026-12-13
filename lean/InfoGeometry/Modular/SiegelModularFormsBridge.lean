@@ -406,7 +406,7 @@ private theorem summable_fin_pi_prod {f : ℤ → ℝ} (hf : ∀ k, 0 ≤ f k) (
     ∀ g : ℕ, Summable fun n : Fin g → ℤ => ∏ i : Fin g, f (n i) := by
   intro g
   induction g with
-  | zero => exact summable_of_finite_support (Set.toFinite _)
+  | zero => exact summable_of_hasFiniteSupport (Set.toFinite _)
   | succ g ih =>
     have hprod_eq :
         (fun p : ℤ × (Fin g → ℤ) => ∏ i : Fin (g + 1), f (finSuccIntEquiv g p i)) =

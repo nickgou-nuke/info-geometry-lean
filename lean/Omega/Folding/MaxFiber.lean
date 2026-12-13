@@ -100,7 +100,11 @@ instance decEqX (m : Nat) : DecidableEq (X m) :=
 def cFiberMult (x : X m) : Nat :=
   (Finset.univ.filter (fun w : Word m => Fold w = x)).card
 
-theorem cFiberMult_eq (x : X m) : cFiberMult x = X.fiberMultiplicity x := rfl
+theorem cFiberMult_eq (x : X m) : cFiberMult x = X.fiberMultiplicity x := by
+  simp only [cFiberMult, X.fiberMultiplicity, X.fiber]
+  congr 1
+  ext w
+  simp
 
 def cMaxFiberMult (m : Nat) : Nat :=
   (@Finset.univ (X m) (fintypeX m)).sup'

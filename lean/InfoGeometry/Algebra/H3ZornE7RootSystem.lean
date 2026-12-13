@@ -464,7 +464,7 @@ theorem h3zornTKKGradeOp_eq_linear_comb :
   rw [h3zornTKKGradeOp, h0, h1, h2, h3, h4, h5,
     h_e6 0, h_e6 1, h_e6 2, h_e6 3, h_e6 4, h_e6 5, e7SimpleH_six]
   simp only [← map_smul, ← map_add]
-  congr 1
+  apply congrArg zeroInj
   apply Subtype.ext
   apply h3ZornBasis.ext
   intro k
@@ -569,6 +569,24 @@ def h3zornE7Cartan : LieSubalgebra ℝ H3ZornTKKLie where
 theorem span_e7SimpleH_eq_h3zornE7Cartan :
     Submodule.span ℝ (Set.range e7SimpleH) = h3zornE7Cartan.toSubmodule :=
   rfl
+
+private theorem h3zornE7Cartan_bracket_eq_zero {u v : H3ZornTKKLie}
+    (hu : u ∈ h3zornE7Cartan) (hv : v ∈ h3zornE7Cartan) : ⁅u, v⁆ = 0 := by
+  change u ∈ Submodule.span ℝ (Set.range e7SimpleH) at hu
+  change v ∈ Submodule.span ℝ (Set.range e7SimpleH) at hv
+  induction hu using Submodule.span_induction with
+  | zero => simp
+  | add _ _ _ _ ih₁ ih₂ => rw [add_lie, ih₁, ih₂, add_zero]
+  | smul c _ _ ih => rw [smul_lie, ih, smul_zero]
+  | mem _ hu =>
+    rcases hu with ⟨i, rfl⟩
+    induction hv using Submodule.span_induction with
+    | zero => simp
+    | add _ _ _ _ ih₁ ih₂ => rw [lie_add, ih₁, ih₂, add_zero]
+    | smul c _ _ ih => rw [lie_smul, ih, smul_zero]
+    | mem _ hv =>
+      rcases hv with ⟨j, rfl⟩
+      exact e7SimpleH_comm i j
 
 @[simp] theorem e6SimpleH_mem_h3zornE7Cartan (i : Fin 6) :
     h3zornCubicStabilizerToTKK (e6SimpleH i) ∈ h3zornE7Cartan := by
@@ -1499,11 +1517,8 @@ theorem e7_cartan_weight_kill_mem
     (b : Fin 126 → ℝ) (hx : h + ∑ r ∈ A, b r • e7RootVec r ∈ S) :
     h ∈ S ∧ ∀ r ∈ A, b r • e7RootVec r ∈ S := by
   have hKillH : ∀ (u : H3ZornTKKLie), u ∈ h3zornE7Cartan →
-      ∀ (i : Fin 7), ⁅e7SimpleH i, u⁆ = 0 := by
-    intro u hu i
-    have hi : e7SimpleH i ∈ h3zornE7Cartan := e7SimpleH_mem_h3zornE7Cartan i
-    have hc := (inferInstance : IsLieAbelian h3zornE7Cartan).trivial ⟨e7SimpleH i, hi⟩ ⟨u, hu⟩
-    exact congrArg Subtype.val hc
+      ∀ (i : Fin 7), ⁅e7SimpleH i, u⁆ = 0 := fun u hu i =>
+    h3zornE7Cartan_bracket_eq_zero (e7SimpleH_mem_h3zornE7Cartan i) hu
   suffices hMain : ∀ n : ℕ, ∀ (B : Finset (Fin 126)) (h0 : H3ZornTKKLie),
       h0 ∈ h3zornE7Cartan → B.card = n →
       ∀ (c : Fin 126 → ℝ), h0 + ∑ r ∈ B, c r • e7RootVec r ∈ S →
@@ -1625,10 +1640,8 @@ instance h3zornE7Cartan_isCartanSubalgebra : h3zornE7Cartan.IsCartanSubalgebra w
         rw [← lie_skew, neg_neg] at hneg
         exact hneg
       have hKillH :
-          ⁅e7SimpleH i, ∑ j : Fin 7, (e7ChevalleyBasis.repr x) (Sum.inl j) • e7SimpleH j⁆ = 0 := by
-        have hc := (inferInstance : IsLieAbelian h3zornE7Cartan).trivial
-          ⟨e7SimpleH i, e7SimpleH_mem_h3zornE7Cartan i⟩ ⟨_, hhpart⟩
-        exact congrArg Subtype.val hc
+          ⁅e7SimpleH i, ∑ j : Fin 7, (e7ChevalleyBasis.repr x) (Sum.inl j) • e7SimpleH j⁆ = 0 :=
+        h3zornE7Cartan_bracket_eq_zero (e7SimpleH_mem_h3zornE7Cartan i) hhpart
       have hbr : ⁅e7SimpleH i, x⁆ =
           ∑ q : Fin 126, ((e7ChevalleyBasis.repr x) (Sum.inr q) *
             (e7RootEigenvalue i q : ℝ)) • e7RootVec q := by
@@ -1640,8 +1653,12 @@ instance h3zornE7Cartan_isCartanSubalgebra : h3zornE7Cartan.IsCartanSubalgebra w
           ∑ q : Fin 126, ((e7ChevalleyBasis.repr x) (Sum.inr q) *
             (e7RootEigenvalue i q : ℝ)) • e7RootVec q ∈
             (⊥ : Submodule ℝ H3ZornTKKLie) := by
-        rw [← hbr, neg_add_cancel]
-        exact Submodule.zero_mem _
+        have hmem0 : (-⁅e7SimpleH i, x⁆) + ⁅e7SimpleH i, x⁆ ∈
+            (⊥ : Submodule ℝ H3ZornTKKLie) := by
+          rw [neg_add_cancel]
+          exact Submodule.zero_mem _
+        nth_rw 2 [hbr] at hmem0
+        exact hmem0
       have hkill := e7_cartan_weight_kill_mem ⊥ (fun _ y hy => by
         rw [Submodule.mem_bot] at hy; subst hy; simp)
         Finset.univ (-⁅e7SimpleH i, x⁆) (h3zornE7Cartan.neg_mem hnorm)
@@ -1664,9 +1681,7 @@ instance h3zornE7Cartan_isTriangularizable :
   · apply Submodule.mem_iSup_of_mem (0 : ℝ)
     apply Module.End.eigenspace_le_maxGenEigenspace
     rw [Module.End.mem_eigenspace_iff, e7ChevalleyBasis_inl, zero_smul]
-    have hc := (inferInstance : IsLieAbelian h3zornE7Cartan).trivial H
-      ⟨e7SimpleH i, e7SimpleH_mem_h3zornE7Cartan i⟩
-    exact congrArg Subtype.val hc
+    exact h3zornE7Cartan_bracket_eq_zero H.2 (e7SimpleH_mem_h3zornE7Cartan i)
   · apply Submodule.mem_iSup_of_mem (h3zornE7RootWeight r H)
     apply Module.End.eigenspace_le_maxGenEigenspace
     rw [Module.End.mem_eigenspace_iff, e7ChevalleyBasis_inr]
@@ -2359,7 +2374,7 @@ theorem e7SimpleF_six_bracket_negInj (k : Fin 27) :
       (-2 : ℝ) • zeroInj ⟨JordanTKK.tripleD ℝ (h3ZornBasis k) (h3ZornBasis 3),
         h3zornTKKDatum.tripleD_mem_str _ _⟩ := by
   rw [e7SimpleF_six, smul_lie, posInj_bracket_negInj, ← map_smul, ← map_smul]
-  congr 1
+  apply congrArg zeroInj
   apply Subtype.ext
   apply LinearMap.ext; intro z
   simp only [SetLike.val_smul, LinearMap.smul_apply, LinearMap.neg_apply, smul_neg, neg_smul]

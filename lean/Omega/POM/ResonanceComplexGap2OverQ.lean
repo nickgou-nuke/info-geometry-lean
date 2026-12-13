@@ -23,7 +23,7 @@ theorem paper_pom_resonance_complex_gap_2overq (φ : ℝ) (r η g : ℕ → ℝ)
   have hhalf_pos : 0 < Real.log φ / 2 := by positivity
   have hden_pos :
       ∀ᶠ q : ℕ in atTop, 0 < Real.log (r q) / (q : ℝ) := by
-    exact hr.eventually (isOpen_Ioi.mem_nhds hhalf_pos)
+    exact hr.eventually ((isOpen_Ioi (a := (0 : ℝ))).mem_nhds hhalf_pos)
   have hnum :
       Tendsto
         (fun q : ℕ => Real.log (r q / r (q - 2)) - Real.log (η q))

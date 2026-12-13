@@ -390,7 +390,7 @@ def mat55ToRealWittMat : Mat55 ≃ₐ[ℝ] InfoGeometry.Orthogonal.O55Real.RealM
     rw [hmul, AlgEquiv.apply_symm_apply]
   map_mul' X Y := by
     rw [← map_mul (Matrix.reindexAlgEquiv ℝ ℝ splitIndexEquivWittIndex)]
-    congr 1
+    apply congrArg (Matrix.reindexAlgEquiv ℝ ℝ splitIndexEquivWittIndex)
     calc
       orthonormalToWittMat * (X * Y) * wittToOrthonormalMat =
         orthonormalToWittMat * X * 1 * Y * wittToOrthonormalMat := by simp [mul_assoc]
@@ -401,12 +401,12 @@ def mat55ToRealWittMat : Mat55 ≃ₐ[ℝ] InfoGeometry.Orthogonal.O55Real.RealM
             (orthonormalToWittMat * Y * wittToOrthonormalMat) := by noncomm_ring
   map_add' X Y := by
     rw [← map_add (Matrix.reindexAlgEquiv ℝ ℝ splitIndexEquivWittIndex)]
-    congr 1
+    apply congrArg (Matrix.reindexAlgEquiv ℝ ℝ splitIndexEquivWittIndex)
     noncomm_ring
   commutes' r := by
     have hsm : orthonormalToWittMat * algebraMap ℝ Mat55 r * wittToOrthonormalMat =
         algebraMap ℝ Mat55 r := by
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, mul_one,
+      rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
         orthonormalToWittMat_mul_wittToOrthonormalMat]
     rw [hsm]
     exact (Matrix.reindexAlgEquiv ℝ ℝ splitIndexEquivWittIndex).commutes r
@@ -949,34 +949,6 @@ theorem block22_mul_transpose_sub (g : OrthogonalGroup55) :
   have h22' := congrArg Neg.neg h22
   simpa [sub_eq_add_neg, Matrix.mul_neg, Matrix.neg_mul, neg_add, add_comm] using h22'
 
-theorem block11_det_ne_zero (g : OrthogonalGroup55) : (block11 g).det ≠ 0 := by
-  have hEq : (block11 g)ᵀ * block11 g = 1 + (block21 g)ᵀ * block21 g :=
-    eq_add_of_sub_eq (block11_transpose_mul_self_sub g)
-  have hPos : ((block11 g)ᵀ * block11 g).PosDef := by
-    rw [hEq]
-    refine Matrix.PosDef.add_posSemidef Matrix.PosDef.one ?_
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_conjTranspose_mul_self (block21 g)
-  have hdetPos : 0 < ((block11 g)ᵀ * block11 g).det := hPos.det_pos
-  rw [Matrix.det_mul, Matrix.det_transpose, ← sq] at hdetPos
-  intro hzero
-  rw [hzero] at hdetPos
-  norm_num at hdetPos
-
-theorem block22_det_ne_zero (g : OrthogonalGroup55) : (block22 g).det ≠ 0 := by
-  have hEq : (block22 g)ᵀ * block22 g = 1 + (block12 g)ᵀ * block12 g :=
-    eq_add_of_sub_eq (block22_transpose_mul_self_sub g)
-  have hPos : ((block22 g)ᵀ * block22 g).PosDef := by
-    rw [hEq]
-    refine Matrix.PosDef.add_posSemidef Matrix.PosDef.one ?_
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.posSemidef_conjTranspose_mul_self (block12 g)
-  have hdetPos : 0 < ((block22 g)ᵀ * block22 g).det := hPos.det_pos
-  rw [Matrix.det_mul, Matrix.det_transpose, ← sq] at hdetPos
-  intro hzero
-  rw [hzero] at hdetPos
-  norm_num at hdetPos
-
 lemma dotProduct_self_pos_of_ne_zero {w : Fin 5 → ℝ} (hw : w ≠ 0) : 0 < w ⬝ᵥ w := by
   have hnn : 0 ≤ w ⬝ᵥ w := Finset.sum_nonneg (fun i _ => mul_self_nonneg (w i))
   rcases eq_or_lt_of_le hnn with h0 | hpos
@@ -990,10 +962,44 @@ lemma dotProduct_self_pos_of_ne_zero {w : Fin 5 → ℝ} (hw : w ≠ 0) : 0 < w 
     exact mul_self_eq_zero.mp (le_antisymm hle (mul_self_nonneg (w i)))
   · exact hpos
 
-lemma det_one_add_mul_pos {X Y : Matrix (Fin 5) (Fin 5) ℝ}
+theorem block11_det_ne_zero (g : OrthogonalGroup55) : (block11 g).det ≠ 0 := by
+  intro hzero
+  obtain ⟨z, hz, hMz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hzero
+  have hEq : (block11 g)ᵀ * block11 g = 1 + (block21 g)ᵀ * block21 g :=
+    eq_add_of_sub_eq (block11_transpose_mul_self_sub g)
+  have hLHS : z ⬝ᵥ (((block11 g)ᵀ * block11 g) *ᵥ z) = 0 := by
+    rw [← Matrix.mulVec_mulVec, hMz, Matrix.mulVec_zero, dotProduct_zero]
+  have hRHS : z ⬝ᵥ (((block11 g)ᵀ * block11 g) *ᵥ z) =
+      z ⬝ᵥ z + (block21 g *ᵥ z) ⬝ᵥ (block21 g *ᵥ z) := by
+    rw [hEq, Matrix.add_mulVec, Matrix.one_mulVec, dotProduct_add]
+    apply congrArg (z ⬝ᵥ z + ·)
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  have hpos := dotProduct_self_pos_of_ne_zero hz
+  have hnn : 0 ≤ (block21 g *ᵥ z) ⬝ᵥ (block21 g *ᵥ z) :=
+    Finset.sum_nonneg (fun i _ => mul_self_nonneg _)
+  linarith
+
+theorem block22_det_ne_zero (g : OrthogonalGroup55) : (block22 g).det ≠ 0 := by
+  intro hzero
+  obtain ⟨z, hz, hMz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hzero
+  have hEq : (block22 g)ᵀ * block22 g = 1 + (block12 g)ᵀ * block12 g :=
+    eq_add_of_sub_eq (block22_transpose_mul_self_sub g)
+  have hLHS : z ⬝ᵥ (((block22 g)ᵀ * block22 g) *ᵥ z) = 0 := by
+    rw [← Matrix.mulVec_mulVec, hMz, Matrix.mulVec_zero, dotProduct_zero]
+  have hRHS : z ⬝ᵥ (((block22 g)ᵀ * block22 g) *ᵥ z) =
+      z ⬝ᵥ z + (block12 g *ᵥ z) ⬝ᵥ (block12 g *ᵥ z) := by
+    rw [hEq, Matrix.add_mulVec, Matrix.one_mulVec, dotProduct_add]
+    apply congrArg (z ⬝ᵥ z + ·)
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  have hpos := dotProduct_self_pos_of_ne_zero hz
+  have hnn : 0 ≤ (block12 g *ᵥ z) ⬝ᵥ (block12 g *ᵥ z) :=
+    Finset.sum_nonneg (fun i _ => mul_self_nonneg _)
+  linarith
+
+private lemma det_one_add_mul_nonneg_ne {X Y : Matrix (Fin 5) (Fin 5) ℝ}
     (hX : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) < z ⬝ᵥ z)
     (hY : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) < z ⬝ᵥ z) :
-    0 < (1 + X * Y).det := by
+    0 ≤ (1 + X * Y).det ∧ (1 + X * Y).det ≠ 0 := by
   have hne : ∀ t ∈ Set.Icc (0 : ℝ) 1, (1 + t • (X * Y)).det ≠ 0 := by
     intro t ht hdet
     obtain ⟨z, hz, hMz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
@@ -1003,8 +1009,7 @@ lemma det_one_add_mul_pos {X Y : Matrix (Fin 5) (Fin 5) ℝ}
         z ⬝ᵥ z + t * ((Xᵀ *ᵥ z) ⬝ᵥ (Y *ᵥ z)) := by
       rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, dotProduct_add,
         dotProduct_smul, smul_eq_mul]
-      congr 1
-      congr 1
+      apply congrArg (fun v : ℝ => z ⬝ᵥ z + t * v)
       calc
         z ⬝ᵥ ((X * Y) *ᵥ z) = z ⬝ᵥ (X *ᵥ (Y *ᵥ z)) := by rw [Matrix.mulVec_mulVec]
         _ = (z ᵥ* X) ⬝ᵥ (Y *ᵥ z) := Matrix.dotProduct_mulVec z X (Y *ᵥ z)
@@ -1039,12 +1044,22 @@ lemma det_one_add_mul_pos {X Y : Matrix (Fin 5) (Fin 5) ℝ}
     refine Continuous.matrix_det ?_
     exact continuous_const.add (continuous_id.smul continuous_const)
   have hf0 : f 0 = 1 := by simp [f]
-  by_contra hle
-  push Not at hle
-  have hle' : f 1 ≤ 0 := by simpa [f] using hle
-  have h0_mem : (0 : ℝ) ∈ Set.Icc (f 1) (f 0) := ⟨hle', by linarith [hf0]⟩
-  obtain ⟨t, ht, hft⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hf_cont.continuousOn h0_mem
-  exact hne t ht hft
+  refine ⟨?_, ?_⟩
+  · by_contra hlt
+    push Not at hlt
+    have hle' : f 1 ≤ 0 := by simpa [f] using hlt.le
+    have h0_mem : (0 : ℝ) ∈ Set.Icc (f 1) (f 0) := ⟨hle', by linarith [hf0]⟩
+    obtain ⟨t, ht, hft⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hf_cont.continuousOn h0_mem
+    exact hne t ht hft
+  · simpa using hne 1 ⟨by norm_num, by norm_num⟩
+
+lemma det_one_add_mul_pos {X Y : Matrix (Fin 5) (Fin 5) ℝ}
+    (hX : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) < z ⬝ᵥ z)
+    (hY : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) < z ⬝ᵥ z) :
+    0 < (1 + X * Y).det := by
+  by_contra h
+  obtain ⟨h0, hne⟩ := det_one_add_mul_nonneg_ne hX hY
+  exact hne (le_antisymm (not_lt.mp h) h0)
 
 lemma inv_mulVec_ne_zero {A : Matrix (Fin 5) (Fin 5) ℝ} [Invertible A]
     {z : Fin 5 → ℝ} (hz : z ≠ 0) : ⅟A *ᵥ z ≠ 0 := by
@@ -1065,169 +1080,145 @@ lemma inv_transpose_mulVec_ne_zero {A : Matrix (Fin 5) (Fin 5) ℝ} [Invertible 
     _ = Aᵀ *ᵥ ((⅟A)ᵀ *ᵥ z) := (Matrix.mulVec_mulVec _ _ _).symm
     _ = 0 := by rw [h, Matrix.mulVec_zero]
 
-lemma block11_mul_det_sign (g₁ g₂ : OrthogonalGroup55) :
-    0 < (block11 (g₁ * g₂)).det * ((block11 g₁).det * (block11 g₂).det) := by
-  let A₁ := block11 g₁
-  let B₁ := block12 g₁
-  let C₂ := block21 g₂
-  let A₂ := block11 g₂
-  let : Invertible A₁ := Matrix.invertibleOfIsUnitDet A₁ (IsUnit.mk0 _ (block11_det_ne_zero g₁))
-  let : Invertible A₂ := Matrix.invertibleOfIsUnitDet A₂ (IsUnit.mk0 _ (block11_det_ne_zero g₂))
-  let X := ⅟A₁ * B₁
-  let Y := C₂ * ⅟A₂
+private lemma block_mul_det_sign_aux
+    (A₁ B₁ C₂ A₂ Mprod A₁inv A₂inv : Matrix (Fin 5) (Fin 5) ℝ)
+    (hM : Mprod = A₁ * A₂ + B₁ * C₂)
+    (h11a : A₁ * A₁ᵀ - B₁ * B₁ᵀ = 1)
+    (h11b : A₂ᵀ * A₂ - C₂ᵀ * C₂ = 1)
+    (hA₁mul : A₁ * A₁inv = 1) (hmulA₁ : A₁inv * A₁ = 1)
+    (hA₂mul : A₂ * A₂inv = 1) (hmulA₂ : A₂inv * A₂ = 1)
+    (hA₁det : A₁.det ≠ 0) (hA₂det : A₂.det ≠ 0) :
+    0 ≤ Mprod.det * (A₁.det * A₂.det) ∧ Mprod.det * (A₁.det * A₂.det) ≠ 0 := by
+  let X := A₁inv * B₁
+  let Y := C₂ * A₂inv
+  have hinv_t_ne : ∀ z : Fin 5 → ℝ, z ≠ 0 → A₁invᵀ *ᵥ z ≠ 0 := by
+    intro z hz h
+    apply hz
+    calc
+      z = (A₁ᵀ * A₁invᵀ) *ᵥ z := by
+        rw [← Matrix.transpose_mul, hmulA₁, Matrix.transpose_one, Matrix.one_mulVec]
+      _ = A₁ᵀ *ᵥ (A₁invᵀ *ᵥ z) := (Matrix.mulVec_mulVec _ _ _).symm
+      _ = 0 := by rw [h, Matrix.mulVec_zero]
+  have hinv_ne : ∀ z : Fin 5 → ℝ, z ≠ 0 → A₂inv *ᵥ z ≠ 0 := by
+    intro z hz h
+    apply hz
+    calc
+      z = (A₂ * A₂inv) *ᵥ z := by rw [hA₂mul, Matrix.one_mulVec]
+      _ = A₂ *ᵥ (A₂inv *ᵥ z) := (Matrix.mulVec_mulVec _ _ _).symm
+      _ = 0 := by rw [h, Matrix.mulVec_zero]
   have hX : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) < z ⬝ᵥ z := by
     intro z hz
-    have hrel : X * Xᵀ = 1 - ⅟A₁ * (⅟A₁)ᵀ := by
-      have h1 : A₁ * A₁ᵀ - B₁ * B₁ᵀ = 1 := block11_mul_transpose_sub g₁
-      have h2 : B₁ * B₁ᵀ = A₁ * A₁ᵀ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h1]; abel)
+    have hrel : X * Xᵀ = 1 - A₁inv * A₁invᵀ := by
+      have h2 : B₁ * B₁ᵀ = A₁ * A₁ᵀ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h11a]; abel)
       dsimp [X]
       rw [Matrix.transpose_mul, mul_assoc, ← mul_assoc B₁, h2]
       calc
-        ⅟A₁ * ((A₁ * A₁ᵀ - 1) * (⅟A₁)ᵀ) =
-          (⅟A₁ * A₁) * (A₁ᵀ * (⅟A₁)ᵀ) - ⅟A₁ * (⅟A₁)ᵀ := by noncomm_ring
-        _ = 1 - ⅟A₁ * (⅟A₁)ᵀ := by
-          rw [← Matrix.transpose_mul, invOf_mul_self, Matrix.transpose_one, one_mul]
+        A₁inv * ((A₁ * A₁ᵀ - 1) * A₁invᵀ) =
+          (A₁inv * A₁) * (A₁ᵀ * A₁invᵀ) - A₁inv * A₁invᵀ := by noncomm_ring
+        _ = 1 - A₁inv * A₁invᵀ := by
+          rw [← Matrix.transpose_mul, hmulA₁, Matrix.transpose_one, one_mul]
     have hdot : (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) =
-        z ⬝ᵥ z - ((⅟A₁)ᵀ *ᵥ z) ⬝ᵥ ((⅟A₁)ᵀ *ᵥ z) := by
+        z ⬝ᵥ z - (A₁invᵀ *ᵥ z) ⬝ᵥ (A₁invᵀ *ᵥ z) := by
       calc
         (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) = (z ᵥ* X) ⬝ᵥ (Xᵀ *ᵥ z) := by
           rw [← Matrix.vecMul_transpose Xᵀ z, Matrix.transpose_transpose]
         _ = z ⬝ᵥ (X *ᵥ (Xᵀ *ᵥ z)) := (Matrix.dotProduct_mulVec z X (Xᵀ *ᵥ z)).symm
         _ = z ⬝ᵥ ((X * Xᵀ) *ᵥ z) := by rw [Matrix.mulVec_mulVec]
-        _ = z ⬝ᵥ ((1 - ⅟A₁ * (⅟A₁)ᵀ) *ᵥ z) := by rw [hrel]
-        _ = z ⬝ᵥ z - z ⬝ᵥ ((⅟A₁ * (⅟A₁)ᵀ) *ᵥ z) := by
+        _ = z ⬝ᵥ ((1 - A₁inv * A₁invᵀ) *ᵥ z) := by rw [hrel]
+        _ = z ⬝ᵥ z - z ⬝ᵥ ((A₁inv * A₁invᵀ) *ᵥ z) := by
           rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
-        _ = z ⬝ᵥ z - ((⅟A₁)ᵀ *ᵥ z) ⬝ᵥ ((⅟A₁)ᵀ *ᵥ z) := by
-          congr 1
+        _ = z ⬝ᵥ z - (A₁invᵀ *ᵥ z) ⬝ᵥ (A₁invᵀ *ᵥ z) := by
+          apply congrArg (z ⬝ᵥ z - ·)
           rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
           conv_lhs =>
             lhs
-            rw [← Matrix.transpose_transpose (⅟A₁), Matrix.vecMul_transpose]
+            rw [← Matrix.transpose_transpose A₁inv, Matrix.vecMul_transpose]
+    have hpos_inv := dotProduct_self_pos_of_ne_zero (hinv_t_ne z hz)
     rw [hdot]
-    linarith [dotProduct_self_pos_of_ne_zero (inv_transpose_mulVec_ne_zero (A := A₁) hz)]
+    exact sub_lt_self _ hpos_inv
   have hY : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) < z ⬝ᵥ z := by
     intro z hz
-    have hrel : Yᵀ * Y = 1 - (⅟A₂)ᵀ * ⅟A₂ := by
-      have h1 : A₂ᵀ * A₂ - C₂ᵀ * C₂ = 1 := block11_transpose_mul_self_sub g₂
-      have h2 : C₂ᵀ * C₂ = A₂ᵀ * A₂ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h1]; abel)
+    have hrel : Yᵀ * Y = 1 - A₂invᵀ * A₂inv := by
+      have h2 : C₂ᵀ * C₂ = A₂ᵀ * A₂ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h11b]; abel)
       dsimp [Y]
       rw [Matrix.transpose_mul, mul_assoc, ← mul_assoc C₂ᵀ, h2]
       calc
-        (⅟A₂)ᵀ * ((A₂ᵀ * A₂ - 1) * ⅟A₂) =
-          ((⅟A₂)ᵀ * A₂ᵀ) * (A₂ * ⅟A₂) - (⅟A₂)ᵀ * ⅟A₂ := by noncomm_ring
-        _ = 1 - (⅟A₂)ᵀ * ⅟A₂ := by
-          rw [← Matrix.transpose_mul, mul_invOf_self, Matrix.transpose_one, one_mul]
-    have hdot : (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) = z ⬝ᵥ z - (⅟A₂ *ᵥ z) ⬝ᵥ (⅟A₂ *ᵥ z) := by
+        A₂invᵀ * ((A₂ᵀ * A₂ - 1) * A₂inv) =
+          (A₂invᵀ * A₂ᵀ) * (A₂ * A₂inv) - A₂invᵀ * A₂inv := by noncomm_ring
+        _ = 1 - A₂invᵀ * A₂inv := by
+          rw [← Matrix.transpose_mul, hA₂mul, Matrix.transpose_one, one_mul]
+    have hdot : (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) = z ⬝ᵥ z - (A₂inv *ᵥ z) ⬝ᵥ (A₂inv *ᵥ z) := by
       calc
         (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) = (z ᵥ* Yᵀ) ⬝ᵥ (Y *ᵥ z) := by rw [Matrix.vecMul_transpose]
         _ = z ⬝ᵥ (Yᵀ *ᵥ (Y *ᵥ z)) := (Matrix.dotProduct_mulVec z Yᵀ (Y *ᵥ z)).symm
         _ = z ⬝ᵥ ((Yᵀ * Y) *ᵥ z) := by rw [Matrix.mulVec_mulVec]
-        _ = z ⬝ᵥ ((1 - (⅟A₂)ᵀ * ⅟A₂) *ᵥ z) := by rw [hrel]
-        _ = z ⬝ᵥ z - z ⬝ᵥ (((⅟A₂)ᵀ * ⅟A₂) *ᵥ z) := by
+        _ = z ⬝ᵥ ((1 - A₂invᵀ * A₂inv) *ᵥ z) := by rw [hrel]
+        _ = z ⬝ᵥ z - z ⬝ᵥ ((A₂invᵀ * A₂inv) *ᵥ z) := by
           rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
-        _ = z ⬝ᵥ z - (⅟A₂ *ᵥ z) ⬝ᵥ (⅟A₂ *ᵥ z) := by
-          congr 1
+        _ = z ⬝ᵥ z - (A₂inv *ᵥ z) ⬝ᵥ (A₂inv *ᵥ z) := by
+          apply congrArg (z ⬝ᵥ z - ·)
           rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
     rw [hdot]
-    linarith [dotProduct_self_pos_of_ne_zero (inv_mulVec_ne_zero (A := A₂) hz)]
-  have hpos : 0 < (1 + X * Y).det := det_one_add_mul_pos hX hY
-  have hblock : block11 (g₁ * g₂) = A₁ * (1 + X * Y) * A₂ := by
-    rw [block11_mul]
-    dsimp [X, Y, A₁, A₂, B₁, C₂]
+    linarith [dotProduct_self_pos_of_ne_zero (hinv_ne z hz)]
+  obtain ⟨hpos_le, hpos_ne⟩ := det_one_add_mul_nonneg_ne hX hY
+  have hblock : Mprod = A₁ * (1 + X * Y) * A₂ := by
+    rw [hM]
+    dsimp [X, Y]
     calc
-      block11 g₁ * block11 g₂ + block12 g₁ * block21 g₂ =
-        block11 g₁ * block11 g₂ +
-          (block11 g₁ * ⅟(block11 g₁)) * block12 g₁ * block21 g₂ *
-            (⅟(block11 g₂) * block11 g₂) := by
-          rw [mul_invOf_self, invOf_mul_self, one_mul, mul_one]
-      _ = block11 g₁ * (1 + (⅟(block11 g₁) * block12 g₁) * (block21 g₂ * ⅟(block11 g₂))) *
-            block11 g₂ := by noncomm_ring
+      A₁ * A₂ + B₁ * C₂ =
+        A₁ * A₂ + (A₁ * A₁inv) * B₁ * C₂ * (A₂inv * A₂) := by
+          rw [hA₁mul, hmulA₂, one_mul, mul_one]
+      _ = A₁ * (1 + (A₁inv * B₁) * (C₂ * A₂inv)) * A₂ := by noncomm_ring
   rw [hblock, Matrix.det_mul, Matrix.det_mul]
-  have hsq : 0 < (A₁.det * A₂.det) ^ 2 :=
-    sq_pos_of_ne_zero (mul_ne_zero (block11_det_ne_zero g₁) (block11_det_ne_zero g₂))
-  nlinarith
+  have hrew : (A₁.det * (1 + X * Y).det * A₂.det) * (A₁.det * A₂.det) =
+      (1 + X * Y).det * (A₁.det * A₂.det) ^ 2 := by ring
+  rw [hrew]
+  exact ⟨mul_nonneg hpos_le (sq_nonneg _),
+    mul_ne_zero hpos_ne (pow_ne_zero 2 (mul_ne_zero hA₁det hA₂det))⟩
+
+private lemma block11_mul_det_nonneg_ne (g₁ g₂ : OrthogonalGroup55) :
+    0 ≤ (block11 (g₁ * g₂)).det * ((block11 g₁).det * (block11 g₂).det) ∧
+      (block11 (g₁ * g₂)).det * ((block11 g₁).det * (block11 g₂).det) ≠ 0 :=
+  block_mul_det_sign_aux (block11 g₁) (block12 g₁) (block21 g₂) (block11 g₂)
+    (block11 (g₁ * g₂)) (block11 g₁)⁻¹ (block11 g₂)⁻¹ (block11_mul g₁ g₂)
+    (block11_mul_transpose_sub g₁) (block11_transpose_mul_self_sub g₂)
+    (Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (block11_det_ne_zero g₁)))
+    (Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (block11_det_ne_zero g₁)))
+    (Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (block11_det_ne_zero g₂)))
+    (Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (block11_det_ne_zero g₂)))
+    (block11_det_ne_zero g₁) (block11_det_ne_zero g₂)
+
+private lemma block22_mul_det_nonneg_ne (g₁ g₂ : OrthogonalGroup55) :
+    0 ≤ (block22 (g₁ * g₂)).det * ((block22 g₁).det * (block22 g₂).det) ∧
+      (block22 (g₁ * g₂)).det * ((block22 g₁).det * (block22 g₂).det) ≠ 0 :=
+  block_mul_det_sign_aux (block22 g₁) (block21 g₁) (block12 g₂) (block22 g₂)
+    (block22 (g₁ * g₂)) (block22 g₁)⁻¹ (block22 g₂)⁻¹ (block22_mul g₁ g₂)
+    (block22_mul_transpose_sub g₁) (block22_transpose_mul_self_sub g₂)
+    (Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (block22_det_ne_zero g₁)))
+    (Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (block22_det_ne_zero g₁)))
+    (Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (block22_det_ne_zero g₂)))
+    (Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (block22_det_ne_zero g₂)))
+    (block22_det_ne_zero g₁) (block22_det_ne_zero g₂)
+
+lemma block11_mul_det_sign (g₁ g₂ : OrthogonalGroup55) :
+    0 < (block11 (g₁ * g₂)).det * ((block11 g₁).det * (block11 g₂).det) := by
+  by_contra h
+  obtain ⟨h0, hne⟩ := block11_mul_det_nonneg_ne g₁ g₂
+  exact hne (le_antisymm (not_lt.mp h) h0)
 
 lemma block22_mul_det_sign (g₁ g₂ : OrthogonalGroup55) :
     0 < (block22 (g₁ * g₂)).det * ((block22 g₁).det * (block22 g₂).det) := by
-  let D₁ := block22 g₁
-  let C₁ := block21 g₁
-  let B₂ := block12 g₂
-  let D₂ := block22 g₂
-  let : Invertible D₁ := Matrix.invertibleOfIsUnitDet D₁ (IsUnit.mk0 _ (block22_det_ne_zero g₁))
-  let : Invertible D₂ := Matrix.invertibleOfIsUnitDet D₂ (IsUnit.mk0 _ (block22_det_ne_zero g₂))
-  let X := ⅟D₁ * C₁
-  let Y := B₂ * ⅟D₂
-  have hX : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) < z ⬝ᵥ z := by
-    intro z hz
-    have hrel : X * Xᵀ = 1 - ⅟D₁ * (⅟D₁)ᵀ := by
-      have h1 : D₁ * D₁ᵀ - C₁ * C₁ᵀ = 1 := block22_mul_transpose_sub g₁
-      have h2 : C₁ * C₁ᵀ = D₁ * D₁ᵀ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h1]; abel)
-      dsimp [X]
-      rw [Matrix.transpose_mul, mul_assoc, ← mul_assoc C₁, h2]
-      calc
-        ⅟D₁ * ((D₁ * D₁ᵀ - 1) * (⅟D₁)ᵀ) =
-          (⅟D₁ * D₁) * (D₁ᵀ * (⅟D₁)ᵀ) - ⅟D₁ * (⅟D₁)ᵀ := by noncomm_ring
-        _ = 1 - ⅟D₁ * (⅟D₁)ᵀ := by
-          rw [← Matrix.transpose_mul, invOf_mul_self, Matrix.transpose_one, one_mul]
-    have hdot : (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) =
-        z ⬝ᵥ z - ((⅟D₁)ᵀ *ᵥ z) ⬝ᵥ ((⅟D₁)ᵀ *ᵥ z) := by
-      calc
-        (Xᵀ *ᵥ z) ⬝ᵥ (Xᵀ *ᵥ z) = (z ᵥ* X) ⬝ᵥ (Xᵀ *ᵥ z) := by
-          rw [← Matrix.vecMul_transpose Xᵀ z, Matrix.transpose_transpose]
-        _ = z ⬝ᵥ (X *ᵥ (Xᵀ *ᵥ z)) := (Matrix.dotProduct_mulVec z X (Xᵀ *ᵥ z)).symm
-        _ = z ⬝ᵥ ((X * Xᵀ) *ᵥ z) := by rw [Matrix.mulVec_mulVec]
-        _ = z ⬝ᵥ ((1 - ⅟D₁ * (⅟D₁)ᵀ) *ᵥ z) := by rw [hrel]
-        _ = z ⬝ᵥ z - z ⬝ᵥ ((⅟D₁ * (⅟D₁)ᵀ) *ᵥ z) := by
-          rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
-        _ = z ⬝ᵥ z - ((⅟D₁)ᵀ *ᵥ z) ⬝ᵥ ((⅟D₁)ᵀ *ᵥ z) := by
-          congr 1
-          rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-          conv_lhs =>
-            lhs
-            rw [← Matrix.transpose_transpose (⅟D₁), Matrix.vecMul_transpose]
-    rw [hdot]
-    linarith [dotProduct_self_pos_of_ne_zero (inv_transpose_mulVec_ne_zero (A := D₁) hz)]
-  have hY : ∀ z : Fin 5 → ℝ, z ≠ 0 → (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) < z ⬝ᵥ z := by
-    intro z hz
-    have hrel : Yᵀ * Y = 1 - (⅟D₂)ᵀ * ⅟D₂ := by
-      have h1 : D₂ᵀ * D₂ - B₂ᵀ * B₂ = 1 := block22_transpose_mul_self_sub g₂
-      have h2 : B₂ᵀ * B₂ = D₂ᵀ * D₂ - 1 := eq_sub_iff_add_eq.mpr (by rw [← h1]; abel)
-      dsimp [Y]
-      rw [Matrix.transpose_mul, mul_assoc, ← mul_assoc B₂ᵀ, h2]
-      calc
-        (⅟D₂)ᵀ * ((D₂ᵀ * D₂ - 1) * ⅟D₂) =
-          ((⅟D₂)ᵀ * D₂ᵀ) * (D₂ * ⅟D₂) - (⅟D₂)ᵀ * ⅟D₂ := by noncomm_ring
-        _ = 1 - (⅟D₂)ᵀ * ⅟D₂ := by
-          rw [← Matrix.transpose_mul, mul_invOf_self, Matrix.transpose_one, one_mul]
-    have hdot : (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) = z ⬝ᵥ z - (⅟D₂ *ᵥ z) ⬝ᵥ (⅟D₂ *ᵥ z) := by
-      calc
-        (Y *ᵥ z) ⬝ᵥ (Y *ᵥ z) = (z ᵥ* Yᵀ) ⬝ᵥ (Y *ᵥ z) := by rw [Matrix.vecMul_transpose]
-        _ = z ⬝ᵥ (Yᵀ *ᵥ (Y *ᵥ z)) := (Matrix.dotProduct_mulVec z Yᵀ (Y *ᵥ z)).symm
-        _ = z ⬝ᵥ ((Yᵀ * Y) *ᵥ z) := by rw [Matrix.mulVec_mulVec]
-        _ = z ⬝ᵥ ((1 - (⅟D₂)ᵀ * ⅟D₂) *ᵥ z) := by rw [hrel]
-        _ = z ⬝ᵥ z - z ⬝ᵥ (((⅟D₂)ᵀ * ⅟D₂) *ᵥ z) := by
-          rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
-        _ = z ⬝ᵥ z - (⅟D₂ *ᵥ z) ⬝ᵥ (⅟D₂ *ᵥ z) := by
-          congr 1
-          rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-    rw [hdot]
-    linarith [dotProduct_self_pos_of_ne_zero (inv_mulVec_ne_zero (A := D₂) hz)]
-  have hpos : 0 < (1 + X * Y).det := det_one_add_mul_pos hX hY
-  have hblock : block22 (g₁ * g₂) = D₁ * (1 + X * Y) * D₂ := by
-    rw [block22_mul]
-    dsimp [X, Y, D₁, D₂, C₁, B₂]
-    calc
-      block22 g₁ * block22 g₂ + block21 g₁ * block12 g₂ =
-        block22 g₁ * block22 g₂ +
-          (block22 g₁ * ⅟(block22 g₁)) * block21 g₁ * block12 g₂ *
-            (⅟(block22 g₂) * block22 g₂) := by
-          rw [mul_invOf_self, invOf_mul_self, one_mul, mul_one]
-      _ = block22 g₁ * (1 + (⅟(block22 g₁) * block21 g₁) * (block12 g₂ * ⅟(block22 g₂))) *
-            block22 g₂ := by noncomm_ring
-  rw [hblock, Matrix.det_mul, Matrix.det_mul]
-  have hsq : 0 < (D₁.det * D₂.det) ^ 2 :=
-    sq_pos_of_ne_zero (mul_ne_zero (block22_det_ne_zero g₁) (block22_det_ne_zero g₂))
-  nlinarith
+  by_contra h
+  obtain ⟨h0, hne⟩ := block22_mul_det_nonneg_ne g₁ g₂
+  exact hne (le_antisymm (not_lt.mp h) h0)
+
+private lemma signUnit_eq_of_mul_nonneg {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (h0 : 0 ≤ a * b) : signUnit a = signUnit b := by
+  rcases lt_or_gt_of_ne ha with h1 | h1 <;> rcases lt_or_gt_of_ne hb with h2 | h2
+  · simp [signUnit_neg h1, signUnit_neg h2]
+  · exfalso; linarith [mul_neg_of_neg_of_pos h1 h2]
+  · exfalso; linarith [mul_neg_of_pos_of_neg h1 h2]
+  · simp [signUnit_pos h1, signUnit_pos h2]
 
 /-- Sign of the determinant on the maximal positive 5-plane (`det_+ : O(5, 5) →* ℤˣ`). -/
 def detPlus55 : OrthogonalGroup55 →* ℤˣ where
@@ -1239,17 +1230,12 @@ def detPlus55 : OrthogonalGroup55 →* ℤˣ where
       ext i j; simp [Matrix.toBlocks₁₁, Matrix.one_apply]
     simp [h]
   map_mul' g₁ g₂ := by
-    have hsign := block11_mul_det_sign g₁ g₂
+    obtain ⟨hsign_le, _⟩ := block11_mul_det_nonneg_ne g₁ g₂
     have h1 : (block11 g₁).det ≠ 0 := block11_det_ne_zero g₁
     have h2 : (block11 g₂).det ≠ 0 := block11_det_ne_zero g₂
     have h12 : (block11 (g₁ * g₂)).det ≠ 0 := block11_det_ne_zero (g₁ * g₂)
     rw [← signUnit_mul h1 h2]
-    rcases lt_or_gt_of_ne h12 with ha | ha <;>
-      rcases lt_or_gt_of_ne (mul_ne_zero h1 h2) with hb | hb
-    · simp [signUnit_neg ha, signUnit_neg hb]
-    · exfalso; nlinarith
-    · exfalso; nlinarith
-    · simp [signUnit_pos ha, signUnit_pos hb]
+    exact signUnit_eq_of_mul_nonneg h12 (mul_ne_zero h1 h2) hsign_le
 
 /-- Sign of the determinant on the maximal negative 5-plane (`det_- : O(5, 5) →* ℤˣ`). -/
 def detMinus55 : OrthogonalGroup55 →* ℤˣ where
@@ -1261,17 +1247,12 @@ def detMinus55 : OrthogonalGroup55 →* ℤˣ where
       ext i j; simp [Matrix.toBlocks₂₂, Matrix.one_apply]
     simp [h]
   map_mul' g₁ g₂ := by
-    have hsign := block22_mul_det_sign g₁ g₂
+    obtain ⟨hsign_le, _⟩ := block22_mul_det_nonneg_ne g₁ g₂
     have h1 : (block22 g₁).det ≠ 0 := block22_det_ne_zero g₁
     have h2 : (block22 g₂).det ≠ 0 := block22_det_ne_zero g₂
     have h12 : (block22 (g₁ * g₂)).det ≠ 0 := block22_det_ne_zero (g₁ * g₂)
     rw [← signUnit_mul h1 h2]
-    rcases lt_or_gt_of_ne h12 with ha | ha <;>
-      rcases lt_or_gt_of_ne (mul_ne_zero h1 h2) with hb | hb
-    · simp [signUnit_neg ha, signUnit_neg hb]
-    · exfalso; nlinarith
-    · exfalso; nlinarith
-    · simp [signUnit_pos ha, signUnit_pos hb]
+    exact signUnit_eq_of_mul_nonneg h12 (mul_ne_zero h1 h2) hsign_le
 
 /-- Product component homomorphism `(detPlus55, detMinus55) : O(5, 5) →* ℤˣ × ℤˣ`. -/
 def componentPair55 : OrthogonalGroup55 →* ℤˣ × ℤˣ :=
@@ -1288,7 +1269,9 @@ theorem block22_det_mul_det_eq_block11_det (g : OrthogonalGroup55) :
   let B := block12 g
   let C := block21 g
   let D := block22 g
-  let : Invertible A := Matrix.invertibleOfIsUnitDet A (IsUnit.mk0 _ (block11_det_ne_zero g))
+  obtain ⟨hI⟩ := (⟨Matrix.invertibleOfIsUnitDet A
+    (IsUnit.mk0 _ (block11_det_ne_zero g))⟩ : Nonempty (Invertible A))
+  letI := hI
   have hdet_eq : ((g : GL10) : O55Matrix).det = (gl10ToSplitMat g.1).det := by
     change ((g : GL10) : O55Matrix).det =
       (Matrix.reindex (@finSumFinEquiv 5 5).symm (@finSumFinEquiv 5 5).symm
@@ -1317,6 +1300,21 @@ theorem block22_det_mul_det_eq_block11_det (g : OrthogonalGroup55) :
     D.det * (A.det * (D - C * ⅟A * B).det) = A.det * (D.det * (D - C * ⅟A * B).det) := by ring
     _ = A.det := by rw [hdet_prod, mul_one]
 
+private lemma det_eq_signUnit_mul_aux {a d detg : ℝ} (hmul : d * detg = a)
+    (h1 : a ≠ 0) (h2 : d ≠ 0) (hsign : detg = 1 ∨ detg = -1) :
+    detg = (((signUnit a * signUnit d : ℤˣ) : ℤ) : ℝ) := by
+  rcases hsign with hg | hg <;>
+    rcases lt_or_gt_of_ne h1 with hA | hA <;>
+    rcases lt_or_gt_of_ne h2 with hD | hD
+  · simp [signUnit_neg hA, signUnit_neg hD, hg]
+  · exfalso; rw [hg, mul_one] at hmul; linarith
+  · exfalso; rw [hg, mul_one] at hmul; linarith
+  · simp [signUnit_pos hA, signUnit_pos hD, hg]
+  · exfalso; rw [hg, mul_neg_one] at hmul; linarith
+  · simp [signUnit_neg hA, signUnit_pos hD, hg]
+  · simp [signUnit_pos hA, signUnit_neg hD, hg]
+  · exfalso; rw [hg, mul_neg_one] at hmul; linarith
+
 theorem det_eq_detPlus_mul_detMinus (g : OrthogonalGroup55) :
     orthogonal55Det g = unitsIntToUnitsReal (detPlus55 g * detMinus55 g) := by
   apply Units.ext
@@ -1326,28 +1324,8 @@ theorem det_eq_detPlus_mul_detMinus (g : OrthogonalGroup55) :
       (((detPlus55 g * detMinus55 g : ℤˣ) : ℤ) : ℝ) := by
     simp [unitsIntToUnitsReal]
   rw [hLHS, hRHS]
-  have hmul := block22_det_mul_det_eq_block11_det g
-  have h1 : (block11 g).det ≠ 0 := block11_det_ne_zero g
-  have h2 : (block22 g).det ≠ 0 := block22_det_ne_zero g
-  rcases orthogonal55_det_sign g with hg | hg <;>
-    rcases lt_or_gt_of_ne h1 with hA | hA <;>
-    rcases lt_or_gt_of_ne h2 with hD | hD
-  · have hdp : detPlus55 g = -1 := signUnit_neg hA
-    have hdm : detMinus55 g = -1 := signUnit_neg hD
-    rw [hdp, hdm, hg]; norm_num
-  · exfalso; rw [hg, mul_one] at hmul; linarith
-  · exfalso; rw [hg, mul_one] at hmul; linarith
-  · have hdp : detPlus55 g = 1 := signUnit_pos hA
-    have hdm : detMinus55 g = 1 := signUnit_pos hD
-    rw [hdp, hdm, hg]; norm_num
-  · exfalso; rw [hg, mul_neg_one] at hmul; linarith
-  · have hdp : detPlus55 g = -1 := signUnit_neg hA
-    have hdm : detMinus55 g = 1 := signUnit_pos hD
-    rw [hdp, hdm, hg]; norm_num
-  · have hdp : detPlus55 g = 1 := signUnit_pos hA
-    have hdm : detMinus55 g = -1 := signUnit_neg hD
-    rw [hdp, hdm, hg]; norm_num
-  · exfalso; rw [hg, mul_neg_one] at hmul; linarith
+  exact det_eq_signUnit_mul_aux (block22_det_mul_det_eq_block11_det g)
+    (block11_det_ne_zero g) (block22_det_ne_zero g) (orthogonal55_det_sign g)
 
 theorem det_eq_detPlus_mul_detMinus_real (g : OrthogonalGroup55) :
     ((g : GL10) : O55Matrix).det = (((detPlus55 g * detMinus55 g : ℤˣ) : ℤ) : ℝ) := by
@@ -1520,26 +1498,27 @@ theorem mem_specialOrthogonal55_iff_detPlus_eq_detMinus (g : OrthogonalGroup55) 
 @[reducible] def SO0_55 : Subgroup OrthogonalGroup55 :=
   componentPair55.ker
 
-theorem mem_SO0_55_iff (g : OrthogonalGroup55) :
-    g ∈ SO0_55 ↔ 0 < (block11 g).det ∧ 0 < (block22 g).det := by
-  change componentPair55 g = (1, 1) ↔ _
-  simp only [componentPair55, MonoidHom.prod_apply, Prod.ext_iff]
-  change (signUnit (block11 g).det = 1 ∧ signUnit (block22 g).det = 1) ↔ _
-  have h1 : (block11 g).det ≠ 0 := block11_det_ne_zero g
-  have h2 : (block22 g).det ≠ 0 := block22_det_ne_zero g
+private lemma mem_SO0_55_iff_aux (a b : ℝ) :
+    (signUnit a = 1 ∧ signUnit b = 1) ↔ 0 < a ∧ 0 < b := by
   constructor
   · rintro ⟨ha, hb⟩
     constructor
     · by_contra hle
-      have hlt : (block11 g).det < 0 := lt_of_le_of_ne (not_lt.mp hle) h1
-      rw [signUnit_neg hlt] at ha
+      simp only [signUnit] at ha
+      split_ifs at ha
       exact absurd ha (by decide)
     · by_contra hle
-      have hlt : (block22 g).det < 0 := lt_of_le_of_ne (not_lt.mp hle) h2
-      rw [signUnit_neg hlt] at hb
+      simp only [signUnit] at hb
+      split_ifs at hb
       exact absurd hb (by decide)
   · rintro ⟨ha, hb⟩
-    exact ⟨signUnit_pos ha, signUnit_pos hb⟩
+    constructor <;> simp only [signUnit] <;> split_ifs <;> rfl
+
+theorem mem_SO0_55_iff (g : OrthogonalGroup55) :
+    g ∈ SO0_55 ↔ 0 < (block11 g).det ∧ 0 < (block22 g).det := by
+  change componentPair55 g = (1, 1) ↔ _
+  simp only [componentPair55, MonoidHom.prod_apply, Prod.ext_iff]
+  exact mem_SO0_55_iff_aux (block11 g).det (block22 g).det
 
 theorem SO0_55_le_specialOrthogonal55 : SO0_55 ≤ specialOrthogonal55 := by
   intro g hg

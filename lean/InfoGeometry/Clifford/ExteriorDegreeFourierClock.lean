@@ -121,23 +121,35 @@ theorem degreeClock_wedgeWord (vs : List V) :
   change phaseMap Complex.I (wedgeWord vs) = _
   rw [phaseMap_wedgeWord, I_pow_degreeResidue]
 
+private theorem degreeProjector_eq (k : Fin 4) :
+    degreeProjector (V := V) k = projector (degreeClock (V := V)) k :=
+  rfl
+
 /-- The requested degree-mod-four selection is valid for this clock. -/
 theorem degreeProjector_wedgeWord (k : Fin 4) (vs : List V) :
     degreeProjector k (wedgeWord vs) =
       if k = degreeResidue vs.length then wedgeWord vs else 0 := by
-  exact projector_on_eigenvector degreeClock k (degreeResidue vs.length)
+  have h := projector_on_eigenvector degreeClock k (degreeResidue vs.length)
     (wedgeWord vs) (degreeClock_wedgeWord vs)
+  rw [degreeProjector_eq]
+  exact h
 
 theorem degreeProjector_idempotent (k : Fin 4) :
-    degreeProjector (V := V) k * degreeProjector k = degreeProjector k :=
-  projector_idempotent degreeClock degreeClock_fourth k
+    degreeProjector (V := V) k * degreeProjector k = degreeProjector k := by
+  have h := projector_idempotent (degreeClock (V := V)) degreeClock_fourth k
+  simp only [degreeProjector_eq]
+  exact h
 
 theorem degreeProjector_orthogonal (k l : Fin 4) (hkl : k ≠ l) :
-    degreeProjector (V := V) k * degreeProjector l = 0 :=
-  projector_orthogonal degreeClock degreeClock_fourth k l hkl
+    degreeProjector (V := V) k * degreeProjector l = 0 := by
+  have h := projector_orthogonal (degreeClock (V := V)) degreeClock_fourth k l hkl
+  simp only [degreeProjector_eq]
+  exact h
 
-theorem degreeProjector_complete : (∑ k, degreeProjector (V := V) k) = 1 :=
-  projector_sum degreeClock
+theorem degreeProjector_complete : (∑ k, degreeProjector (V := V) k) = 1 := by
+  have h := projector_sum (degreeClock (V := V))
+  simp only [degreeProjector_eq]
+  exact h
 
 @[simp] theorem degreeClock_one : degreeClock (V := V) 1 = 1 := by
   change phaseMap Complex.I 1 = 1
@@ -164,7 +176,7 @@ theorem degreeClock_square_ne_neg_one : degreeClock (V := V) ^ 2 ≠ -1 := by
   intro h
   have h1 := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ V) => T 1) h
   simp only [pow_two, Module.End.mul_apply, degreeClock_one,
-    LinearMap.neg_apply, Module.End.one_apply] at h1
+    LinearMap.neg_apply, one_apply_eq_self] at h1
   have hc := congrArg
     (ExteriorAlgebra.algebraMapInv : ExteriorAlgebra ℂ V →ₐ[ℂ] ℂ) h1
   norm_num at hc

@@ -60,7 +60,7 @@ lemma xi_bulk_curvature_residue_extremal_recovery_normalized_tendsto {κ : ℕ}
   have hsum :
       Tendsto (fun n : ℕ => ∑ j : Fin κ, Real.exp ((n : ℝ) * (σ j - sigmaMax)))
         atTop (𝓝 (∑ j : Fin κ, if σ j = sigmaMax then (1 : ℝ) else 0)) := by
-    simpa using tendsto_finset_sum Finset.univ (fun j _hj => hterms j)
+    simpa using tendsto_finsetSum Finset.univ (fun j _hj => hterms j)
   convert hsum using 1
   rw [xi_bulk_curvature_residue_extremal_recovery_count_sum σ sigmaMax, hrmax]
 

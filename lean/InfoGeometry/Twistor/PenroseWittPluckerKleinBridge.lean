@@ -611,7 +611,10 @@ private theorem qsplit2_apply (x : SplitSpace 2) :
           splitSign 2 * (splitSpace2Fin4Equiv x 2 * splitSpace2Fin4Equiv y 2) +
           splitSign 3 * (splitSpace2Fin4Equiv x 3 * splitSpace2Fin4Equiv y 3)) := by
     intro x y
-    rw [QuadraticMap.associated_apply, qsplit2_apply, qsplit2_apply, qsplit2_apply]
+    have htwo : ∀ z : ℝ, (2 : Module.End ℝ ℝ) z = z + z := fun z => by
+      rw [← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self]
+    rw [QuadraticMap.associated_apply, invOf_smul_eq_iff, Module.End.smul_def, htwo,
+      qsplit2_apply, qsplit2_apply, qsplit2_apply]
     simp [splitSign, splitSpace2Fin4Equiv]
     ring
   rw [hq]

@@ -595,7 +595,7 @@ theorem chiralMinusProjector_mul_gammaE0Spinor :
     chiralMinusProjector * gammaE0Spinor = gammaE0Spinor * chiralPlusProjector := by
   dsimp [chiralMinusProjector, chiralPlusProjector]
   rw [smul_mul_assoc, mul_smul_comm]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   have h := gammaE0Spinor_anticomm_chirality55
   have h' : chirality55 * gammaE0Spinor = -(gammaE0Spinor * chirality55) := by
     calc
@@ -610,7 +610,7 @@ theorem chiralPlusProjector_mul_gammaE0Spinor :
     chiralPlusProjector * gammaE0Spinor = gammaE0Spinor * chiralMinusProjector := by
   dsimp [chiralPlusProjector, chiralMinusProjector]
   rw [smul_mul_assoc, mul_smul_comm]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   have h := gammaE0Spinor_anticomm_chirality55
   have h' : chirality55 * gammaE0Spinor = -(gammaE0Spinor * chirality55) := by
     calc
@@ -954,7 +954,7 @@ private lemma PMinus_mul_E_gen0 :
   dsimp [InfoGeometry.Physics.Cl55SpinorCartanFock.PMinus,
     InfoGeometry.Physics.Cl55SpinorCartanFock.PPlus]
   rw [smul_mul_assoc, mul_smul_comm]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [sub_mul, mul_add, one_mul, mul_one, gammaChiral_anticomm_E_gen 0]
   noncomm_ring
 
@@ -964,7 +964,7 @@ private lemma PPlus_mul_E_gen0 :
   dsimp [InfoGeometry.Physics.Cl55SpinorCartanFock.PPlus,
     InfoGeometry.Physics.Cl55SpinorCartanFock.PMinus]
   rw [smul_mul_assoc, mul_smul_comm]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [add_mul, mul_sub, one_mul, mul_one, gammaChiral_anticomm_E_gen 0]
   noncomm_ring
 

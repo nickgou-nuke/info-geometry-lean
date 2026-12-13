@@ -1432,8 +1432,7 @@ theorem mannheim_lattice_continuum_gauge_covariance
         U * (NormedSpace.exp (a • A_shift y μ))⁻¹ * U⁻¹ := by
       have hNegConj : -(a • (U * A_shift y μ * U⁻¹)) = U * (-(a • A_shift y μ)) * U⁻¹ := by
         rw [Matrix.mul_neg, Matrix.neg_mul]
-        congr 1
-        rw [Matrix.mul_smul, Matrix.smul_mul]
+        exact congrArg Neg.neg (by rw [Matrix.mul_smul, Matrix.smul_mul])
       rw [← hExp, ← Matrix.exp_neg, ← Matrix.exp_neg, hNegConj]
       exact Matrix.exp_conj _ _ hU_unit
     rw [hExp, hExpInv]
@@ -1921,14 +1920,26 @@ private lemma mannheimGradOneForm_differentiable
     Differentiable ℝ (mannheimGradOneForm w β α) := by
   have hβ' : ContDiff ℝ 1 (fderiv ℝ β) := hβ.fderiv_right (by norm_num)
   have hα' : ContDiff ℝ 1 (fderiv ℝ α) := hα.fderiv_right (by norm_num)
+  let mkSmulCLM (M : Mat4C) : (FourSpace →L[ℝ] ℝ) →L[ℝ] (FourSpace [⋀^Fin 1]→L[ℝ] Mat4C) :=
+    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := FourSpace)
+      (F := Mat4C) (0 : Fin 1)).toContinuousLinearMap.comp
+      (LinearMap.toContinuousLinearMap
+        { toFun := fun f : FourSpace →L[ℝ] ℝ => f.smulRight M
+          map_add' := fun f g => by
+            apply ContinuousLinearMap.ext
+            intro v
+            rw [ContinuousLinearMap.smulRight_apply, add_apply, add_apply,
+              ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smulRight_apply,
+              add_smul]
+          map_smul' := fun c f => by
+            ext v i j
+            simp only [smul_apply, ContinuousLinearMap.smulRight_apply,
+              Matrix.smul_apply, smul_eq_mul, Complex.real_smul, RingHom.id_apply,
+              Complex.ofReal_mul, mul_assoc] })
   let smulOneCLM : (FourSpace →L[ℝ] ℝ) →L[ℝ] (FourSpace [⋀^Fin 1]→L[ℝ] Mat4C) :=
-    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := FourSpace)
-      (F := Mat4C) (0 : Fin 1)).toContinuousLinearMap.comp
-      ((ContinuousLinearMap.smulRightL ℝ FourSpace Mat4C).flip (1 : Mat4C))
+    mkSmulCLM (1 : Mat4C)
   let smulICLM : (FourSpace →L[ℝ] ℝ) →L[ℝ] (FourSpace [⋀^Fin 1]→L[ℝ] Mat4C) :=
-    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := FourSpace)
-      (F := Mat4C) (0 : Fin 1)).toContinuousLinearMap.comp
-      ((ContinuousLinearMap.smulRightL ℝ FourSpace Mat4C).flip (Complex.I • (1 : Mat4C)))
+    mkSmulCLM (Complex.I • (1 : Mat4C))
   have h1 : ContDiff ℝ 1 (fun x => smulOneCLM (w • fderiv ℝ β x)) :=
     smulOneCLM.contDiff.comp (hβ'.const_smul w)
   have h2 : ContDiff ℝ 1 (fun x => smulICLM (fderiv ℝ α x)) :=

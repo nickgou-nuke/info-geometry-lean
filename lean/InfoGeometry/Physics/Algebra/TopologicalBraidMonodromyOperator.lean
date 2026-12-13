@@ -127,7 +127,7 @@ theorem modular_flow_group_homomorphism
         (continuousModularMonodromyFlow M s) := by
   ext x
   simp only [continuousModularMonodromyFlow, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+    smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.one_apply, ContinuousLinearMap.map_add,
     ContinuousLinearMap.map_smul]
   have hN : M.N (M.N x) = 0 := by

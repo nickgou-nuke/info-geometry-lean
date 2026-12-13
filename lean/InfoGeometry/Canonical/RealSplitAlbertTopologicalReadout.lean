@@ -116,7 +116,34 @@ theorem continuous_realSplitOct_smul :
     Continuous
       (fun p : ℝ × RealSplitOct => RealSplitOct.smul p.1 p.2) := by
   apply (continuous_induced_rng).2
-  fun_prop
+  exact (continuous_fst.mul (continuous_realSplitOct_a.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_b.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_x0.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_x1.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_x2.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_y0.comp continuous_snd)).prodMk
+    ((continuous_fst.mul (continuous_realSplitOct_y1.comp continuous_snd)).prodMk
+      (continuous_fst.mul (continuous_realSplitOct_y2.comp continuous_snd))))))))
+
+private theorem continuous_realSplitOct_add :
+    Continuous (fun p : RealSplitOct × RealSplitOct => p.1 + p.2) := by
+  apply (continuous_induced_rng).2
+  exact ((continuous_realSplitOct_a.comp continuous_fst).add
+      (continuous_realSplitOct_a.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_b.comp continuous_fst).add
+      (continuous_realSplitOct_b.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_x0.comp continuous_fst).add
+      (continuous_realSplitOct_x0.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_x1.comp continuous_fst).add
+      (continuous_realSplitOct_x1.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_x2.comp continuous_fst).add
+      (continuous_realSplitOct_x2.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_y0.comp continuous_fst).add
+      (continuous_realSplitOct_y0.comp continuous_snd)).prodMk
+    (((continuous_realSplitOct_y1.comp continuous_fst).add
+      (continuous_realSplitOct_y1.comp continuous_snd)).prodMk
+      ((continuous_realSplitOct_y2.comp continuous_fst).add
+      (continuous_realSplitOct_y2.comp continuous_snd))))))))
 
 theorem continuous_realSplitOct_smul_left (r : ℝ) :
     Continuous (fun X : RealSplitOct => RealSplitOct.smul r X) := by
@@ -138,12 +165,48 @@ attribute [fun_prop]
 theorem continuous_realSplitOct_mul :
     Continuous (fun p : RealSplitOct × RealSplitOct => RealSplitOct.mul p.1 p.2) := by
   apply (continuous_induced_rng).2
-  fun_prop
+  have hfst : Continuous
+      (Prod.fst : RealSplitOct × RealSplitOct → RealSplitOct) :=
+    continuous_fst
+  have hsnd : Continuous
+      (Prod.snd : RealSplitOct × RealSplitOct → RealSplitOct) :=
+    continuous_snd
+  have ha1 := continuous_realSplitOct_a.comp hfst
+  have hb1 := continuous_realSplitOct_b.comp hfst
+  have hx01 := continuous_realSplitOct_x0.comp hfst
+  have hx11 := continuous_realSplitOct_x1.comp hfst
+  have hx21 := continuous_realSplitOct_x2.comp hfst
+  have hy01 := continuous_realSplitOct_y0.comp hfst
+  have hy11 := continuous_realSplitOct_y1.comp hfst
+  have hy21 := continuous_realSplitOct_y2.comp hfst
+  have ha2 := continuous_realSplitOct_a.comp hsnd
+  have hb2 := continuous_realSplitOct_b.comp hsnd
+  have hx02 := continuous_realSplitOct_x0.comp hsnd
+  have hx12 := continuous_realSplitOct_x1.comp hsnd
+  have hx22 := continuous_realSplitOct_x2.comp hsnd
+  have hy02 := continuous_realSplitOct_y0.comp hsnd
+  have hy12 := continuous_realSplitOct_y1.comp hsnd
+  have hy22 := continuous_realSplitOct_y2.comp hsnd
+  exact ((ha1.mul ha2).add (((hx01.mul hy02).add (hx11.mul hy12)).add (hx21.mul hy22))).prodMk
+    (((hb1.mul hb2).add (((hy01.mul hx02).add (hy11.mul hx12)).add (hy21.mul hx22))).prodMk
+    ((((ha1.mul hx02).add (hb2.mul hx01)).sub ((hy11.mul hy22).sub (hy21.mul hy12))).prodMk
+    ((((ha1.mul hx12).add (hb2.mul hx11)).sub ((hy21.mul hy02).sub (hy01.mul hy22))).prodMk
+    ((((ha1.mul hx22).add (hb2.mul hx21)).sub ((hy01.mul hy12).sub (hy11.mul hy02))).prodMk
+    ((((ha2.mul hy01).add (hb1.mul hy02)).add ((hx11.mul hx22).sub (hx21.mul hx12))).prodMk
+    ((((ha2.mul hy11).add (hb1.mul hy12)).add ((hx21.mul hx02).sub (hx01.mul hx22))).prodMk
+      (((ha2.mul hy21).add (hb1.mul hy22)).add ((hx01.mul hx12).sub (hx11.mul hx02)))))))))
 
 theorem continuous_realSplitOct_conj :
     Continuous (RealSplitOct.conj : RealSplitOct → RealSplitOct) := by
   apply (continuous_induced_rng).2
-  fun_prop
+  exact continuous_realSplitOct_b.prodMk
+    (continuous_realSplitOct_a.prodMk
+    (continuous_realSplitOct_x0.neg.prodMk
+    (continuous_realSplitOct_x1.neg.prodMk
+    (continuous_realSplitOct_x2.neg.prodMk
+    (continuous_realSplitOct_y0.neg.prodMk
+    (continuous_realSplitOct_y1.neg.prodMk
+      continuous_realSplitOct_y2.neg))))))
 
 attribute [fun_prop] continuous_realSplitOct_mul continuous_realSplitOct_conj
 
@@ -151,39 +214,141 @@ theorem continuous_realAlbertMatrix_mul :
     Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         RealAlbertMatrix.mul p.1 p.2) := by
+  have hfst : Continuous
+      (Prod.fst : RealAlbertMatrix × RealAlbertMatrix → RealAlbertMatrix) :=
+    continuous_fst
+  have hsnd : Continuous
+      (Prod.snd : RealAlbertMatrix × RealAlbertMatrix → RealAlbertMatrix) :=
+    continuous_snd
   have hα₁ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).α₁) := by
     simp only [RealAlbertMatrix.mul]
-    fun_prop
+    have ha1 := continuous_realAlbertMatrix_α₁.comp hfst
+    have ha2 := continuous_realAlbertMatrix_α₁.comp hsnd
+    have hz21 := continuous_realAlbertMatrix_z₂.comp hfst
+    have hz22 := continuous_realAlbertMatrix_z₂.comp hsnd
+    have hz31 := continuous_realAlbertMatrix_z₃.comp hfst
+    have hz32 := continuous_realAlbertMatrix_z₃.comp hsnd
+    have hmul1 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz31.prodMk (continuous_realSplitOct_conj.comp hz32)))
+    have hmul2 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz32.prodMk (continuous_realSplitOct_conj.comp hz31)))
+    have hmul3 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz21).prodMk hz22))
+    have hmul4 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz22).prodMk hz21))
+    exact (ha1.mul ha2).add (continuous_const.mul (((hmul1.add hmul2).add hmul3).add hmul4))
   have hα₂ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).α₂) := by
     simp only [RealAlbertMatrix.mul]
-    fun_prop
+    have ha1 := continuous_realAlbertMatrix_α₂.comp hfst
+    have ha2 := continuous_realAlbertMatrix_α₂.comp hsnd
+    have hz11 := continuous_realAlbertMatrix_z₁.comp hfst
+    have hz12 := continuous_realAlbertMatrix_z₁.comp hsnd
+    have hz31 := continuous_realAlbertMatrix_z₃.comp hfst
+    have hz32 := continuous_realAlbertMatrix_z₃.comp hsnd
+    have hmul1 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz31).prodMk hz32))
+    have hmul2 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz32).prodMk hz31))
+    have hmul3 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz11.prodMk (continuous_realSplitOct_conj.comp hz12)))
+    have hmul4 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz12.prodMk (continuous_realSplitOct_conj.comp hz11)))
+    exact (ha1.mul ha2).add (continuous_const.mul (((hmul1.add hmul2).add hmul3).add hmul4))
   have hα₃ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).α₃) := by
     simp only [RealAlbertMatrix.mul]
-    fun_prop
+    have ha1 := continuous_realAlbertMatrix_α₃.comp hfst
+    have ha2 := continuous_realAlbertMatrix_α₃.comp hsnd
+    have hz11 := continuous_realAlbertMatrix_z₁.comp hfst
+    have hz12 := continuous_realAlbertMatrix_z₁.comp hsnd
+    have hz21 := continuous_realAlbertMatrix_z₂.comp hfst
+    have hz22 := continuous_realAlbertMatrix_z₂.comp hsnd
+    have hmul1 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz21.prodMk (continuous_realSplitOct_conj.comp hz22)))
+    have hmul2 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp (hz22.prodMk (continuous_realSplitOct_conj.comp hz21)))
+    have hmul3 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz11).prodMk hz12))
+    have hmul4 := continuous_realSplitOct_a.comp
+      (continuous_realSplitOct_mul.comp ((continuous_realSplitOct_conj.comp hz12).prodMk hz11))
+    exact (ha1.mul ha2).add (continuous_const.mul (((hmul1.add hmul2).add hmul3).add hmul4))
   have hz₁ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).z₁) := by
-    apply (continuous_induced_rng).2
-    simp only [RealSplitOct.coordEquiv]
-    fun_prop
+    simp only [RealAlbertMatrix.mul]
+    have hα21 := continuous_realAlbertMatrix_α₂.comp hfst
+    have hα31 := continuous_realAlbertMatrix_α₃.comp hfst
+    have hα22 := continuous_realAlbertMatrix_α₂.comp hsnd
+    have hα32 := continuous_realAlbertMatrix_α₃.comp hsnd
+    have hz11 := continuous_realAlbertMatrix_z₁.comp hfst
+    have hz12 := continuous_realAlbertMatrix_z₁.comp hsnd
+    have hz21 := continuous_realAlbertMatrix_z₂.comp hfst
+    have hz22 := continuous_realAlbertMatrix_z₂.comp hsnd
+    have hz31 := continuous_realAlbertMatrix_z₃.comp hfst
+    have hz32 := continuous_realAlbertMatrix_z₃.comp hsnd
+    have ht1 := continuous_realSplitOct_smul.comp ((hα22.add hα32).prodMk hz11)
+    have ht2 := continuous_realSplitOct_smul.comp ((hα21.add hα31).prodMk hz12)
+    have ht3 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz31).prodMk (continuous_realSplitOct_conj.comp hz22))
+    have ht4 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz32).prodMk (continuous_realSplitOct_conj.comp hz21))
+    exact (continuous_realSplitOct_smul_left (1 / 2)).comp
+      (continuous_realSplitOct_add.comp
+        ((continuous_realSplitOct_add.comp
+          ((continuous_realSplitOct_add.comp (ht1.prodMk ht2)).prodMk ht3)).prodMk ht4))
   have hz₂ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).z₂) := by
-    apply (continuous_induced_rng).2
-    simp only [RealSplitOct.coordEquiv]
-    fun_prop
+    simp only [RealAlbertMatrix.mul]
+    have hα31 := continuous_realAlbertMatrix_α₃.comp hfst
+    have hα11 := continuous_realAlbertMatrix_α₁.comp hfst
+    have hα32 := continuous_realAlbertMatrix_α₃.comp hsnd
+    have hα12 := continuous_realAlbertMatrix_α₁.comp hsnd
+    have hz11 := continuous_realAlbertMatrix_z₁.comp hfst
+    have hz12 := continuous_realAlbertMatrix_z₁.comp hsnd
+    have hz21 := continuous_realAlbertMatrix_z₂.comp hfst
+    have hz22 := continuous_realAlbertMatrix_z₂.comp hsnd
+    have hz31 := continuous_realAlbertMatrix_z₃.comp hfst
+    have hz32 := continuous_realAlbertMatrix_z₃.comp hsnd
+    have ht1 := continuous_realSplitOct_smul.comp ((hα32.add hα12).prodMk hz21)
+    have ht2 := continuous_realSplitOct_smul.comp ((hα31.add hα11).prodMk hz22)
+    have ht3 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz11).prodMk (continuous_realSplitOct_conj.comp hz32))
+    have ht4 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz12).prodMk (continuous_realSplitOct_conj.comp hz31))
+    exact (continuous_realSplitOct_smul_left (1 / 2)).comp
+      (continuous_realSplitOct_add.comp
+        ((continuous_realSplitOct_add.comp
+          ((continuous_realSplitOct_add.comp (ht1.prodMk ht2)).prodMk ht3)).prodMk ht4))
   have hz₃ : Continuous
       (fun p : RealAlbertMatrix × RealAlbertMatrix =>
         (RealAlbertMatrix.mul p.1 p.2).z₃) := by
-    apply (continuous_induced_rng).2
-    simp only [RealSplitOct.coordEquiv]
-    fun_prop
+    simp only [RealAlbertMatrix.mul]
+    have hα11 := continuous_realAlbertMatrix_α₁.comp hfst
+    have hα21 := continuous_realAlbertMatrix_α₂.comp hfst
+    have hα12 := continuous_realAlbertMatrix_α₁.comp hsnd
+    have hα22 := continuous_realAlbertMatrix_α₂.comp hsnd
+    have hz11 := continuous_realAlbertMatrix_z₁.comp hfst
+    have hz12 := continuous_realAlbertMatrix_z₁.comp hsnd
+    have hz21 := continuous_realAlbertMatrix_z₂.comp hfst
+    have hz22 := continuous_realAlbertMatrix_z₂.comp hsnd
+    have hz31 := continuous_realAlbertMatrix_z₃.comp hfst
+    have hz32 := continuous_realAlbertMatrix_z₃.comp hsnd
+    have ht1 := continuous_realSplitOct_smul.comp ((hα12.add hα22).prodMk hz31)
+    have ht2 := continuous_realSplitOct_smul.comp ((hα11.add hα21).prodMk hz32)
+    have ht3 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz21).prodMk (continuous_realSplitOct_conj.comp hz12))
+    have ht4 := continuous_realSplitOct_mul.comp
+      ((continuous_realSplitOct_conj.comp hz22).prodMk (continuous_realSplitOct_conj.comp hz11))
+    exact (continuous_realSplitOct_smul_left (1 / 2)).comp
+      (continuous_realSplitOct_add.comp
+        ((continuous_realSplitOct_add.comp
+          ((continuous_realSplitOct_add.comp (ht1.prodMk ht2)).prodMk ht3)).prodMk ht4))
   apply (continuous_induced_rng).2
   simpa [RealAlbertMatrix.coordEquiv, Function.comp_def] using
     hα₁.prodMk (hα₂.prodMk (hα₃.prodMk (hz₁.prodMk (hz₂.prodMk hz₃))))

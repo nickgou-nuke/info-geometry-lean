@@ -73,7 +73,7 @@ theorem paper_conclusion_foldpi_ranktwo_four_moment_rigidity
   have htail : ∀ n, g (n + 1) = f (n + 1) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       rcases n with _ | n
       · simpa using h1
       rcases n with _ | n

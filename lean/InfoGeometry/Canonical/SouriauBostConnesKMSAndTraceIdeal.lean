@@ -321,8 +321,7 @@ theorem norm_bcKMSPhaseState_le_one {β : ℝ} (hβ : 1 < β) (χ : ProfiniteUni
 theorem bcKMSPhaseState_scale {β : ℝ} (hβ : 1 < β) (χ : ProfiniteUnits) (a : ℤ) (m k : ℕ+) :
     bcKMSPhaseState β hβ χ ((k : ℤ) * a) (k * m) = bcKMSPhaseState β hβ χ a m := by
   unfold bcKMSPhaseState
-  congr 1
-  refine tsum_congr fun n => ?_
+  refine congrArg ((dirichletSeriesBC β hβ : ℂ)⁻¹ * ·) (tsum_congr fun n => ?_)
   by_cases hn : n = 0
   · simp [hn]
   · simp only [hn, ↓reduceIte, bcPhaseChar_scale]
@@ -332,8 +331,7 @@ theorem bcKMSPhaseState_galois_action {β : ℝ} (hβ : 1 < β) (χ ψ : Profini
     bcKMSPhaseState β hβ (χ * ψ) a m =
       bcKMSPhaseState β hβ χ (a * ((ψ.component m : ZMod m).val : ℤ)) m := by
   unfold bcKMSPhaseState
-  congr 1
-  refine tsum_congr fun n => ?_
+  refine congrArg ((dirichletSeriesBC β hβ : ℂ)⁻¹ * ·) (tsum_congr fun n => ?_)
   by_cases hn : n = 0
   · simp [hn]
   · simp only [hn, ↓reduceIte, bcPhaseChar_mul_profinite]

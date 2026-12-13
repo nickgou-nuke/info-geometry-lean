@@ -39,7 +39,7 @@ theorem nativeConcreteChiralityProjectorPlus_idempotent :
   apply LinearMap.ext
   intro z
   simp only [nativeConcreteChiralityProjectorPlus, LinearMap.comp_apply,
-    LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+    LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.map_add, LinearMap.map_smul]
   have hsq : nativeConcreteChiralityOnImage
         (nativeConcreteChiralityOnImage z) = z := by
@@ -57,7 +57,7 @@ theorem nativeConcreteChiralityProjectorMinus_idempotent :
   apply LinearMap.ext
   intro z
   simp only [nativeConcreteChiralityProjectorMinus, LinearMap.comp_apply,
-    LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.map_sub, LinearMap.map_smul]
   have hsq : nativeConcreteChiralityOnImage
         (nativeConcreteChiralityOnImage z) = z := by
@@ -78,7 +78,7 @@ theorem nativeConcreteChiralityProjectors_orthogonal :
   · simp only [nativeConcreteChiralityProjectorPlus,
       nativeConcreteChiralityProjectorMinus, LinearMap.comp_apply,
       LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, LinearMap.map_sub,
+      one_apply_eq_self, LinearMap.map_sub,
       LinearMap.map_smul, LinearMap.zero_apply]
     have hsq : nativeConcreteChiralityOnImage
           (nativeConcreteChiralityOnImage z) = z := by
@@ -90,7 +90,7 @@ theorem nativeConcreteChiralityProjectors_orthogonal :
   · simp only [nativeConcreteChiralityProjectorPlus,
       nativeConcreteChiralityProjectorMinus, LinearMap.comp_apply,
       LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, LinearMap.map_add,
+      one_apply_eq_self, LinearMap.map_add,
       LinearMap.map_smul, LinearMap.zero_apply]
     have hsq : nativeConcreteChiralityOnImage
           (nativeConcreteChiralityOnImage z) = z := by
@@ -110,7 +110,7 @@ theorem nativeConcreteChiralityProjectors_sum :
   simp only [nativeConcreteChiralityProjectorPlus,
     nativeConcreteChiralityProjectorMinus, LinearMap.add_apply,
     LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   module
 
 /-- The positive projector transports the `+1` concrete chirality sector. -/
@@ -122,7 +122,7 @@ theorem nativeConcreteChiralityProjectorPlus_intertwines_embeddingEquiv
         nativeConcreteHestenesEmbeddingEquiv
           (x + concreteChirality3 x) := by
   simp only [nativeConcreteChiralityProjectorPlus, LinearMap.smul_apply,
-    LinearMap.add_apply, Module.End.one_apply,
+    LinearMap.add_apply, one_apply_eq_self,
     nativeConcreteChiralityOnImage_intertwines_embeddingEquiv]
   rw [map_add]
 
@@ -135,7 +135,7 @@ theorem nativeConcreteChiralityProjectorMinus_intertwines_embeddingEquiv
         nativeConcreteHestenesEmbeddingEquiv
           (x - concreteChirality3 x) := by
   simp only [nativeConcreteChiralityProjectorMinus, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.sub_apply, one_apply_eq_self,
     nativeConcreteChiralityOnImage_intertwines_embeddingEquiv]
   rw [map_sub]
 

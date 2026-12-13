@@ -44,7 +44,7 @@ theorem regularPositiveConeOmegaD_support_via_owner
     {E : Type 0} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {c : CertifiedModularReduction (E := InfoGeometry.Krein.DoubledSpace E)}
     {H : (InfoGeometry.Krein.DoubledSpace E →L[ℝ] InfoGeometry.Krein.DoubledSpace E)}
-    (hH : regularPositiveConeOmegaD (E := E) c H) :
+    (hH : H ∈ regularPositiveConeOmegaD (E := E) c) :
     compress c.Preg H = H :=
   InfoGeometry.Canonical.OperatorFenchelRegularCone.regularPositiveConeOmegaD_support
     (c := c) (H := H) hH
@@ -54,7 +54,7 @@ theorem regularPositiveConeOmegaD_spectrum_pos_via_owner
     {E : Type 0} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {c : CertifiedModularReduction (E := InfoGeometry.Krein.DoubledSpace E)}
     {H : (InfoGeometry.Krein.DoubledSpace E →L[ℝ] InfoGeometry.Krein.DoubledSpace E)}
-    (hH : regularPositiveConeOmegaD (E := E) c H) :
+    (hH : H ∈ regularPositiveConeOmegaD (E := E) c) :
     spectrum ℝ H ⊆ Set.Ioi (0 : ℝ) :=
   InfoGeometry.Canonical.OperatorFenchelRegularCone.regularPositiveConeOmegaD_spectrum_pos
     (c := c) (H := H) hH
@@ -70,7 +70,7 @@ theorem fenchelYoung_on_regular_positive
       (operatorFenchelPotentialOnRegularCone (E := E) ω) ψStar)
     (H : InfoGeometry.Krein.DoubledSpace E →L[ℝ] InfoGeometry.Krein.DoubledSpace E)
     (η : (InfoGeometry.Krein.DoubledSpace E →L[ℝ] InfoGeometry.Krein.DoubledSpace E) →L[ℝ] ℝ)
-    (hH : regularPositiveConeOmegaD (E := E) c H) :
+    (hH : H ∈ regularPositiveConeOmegaD (E := E) c) :
     η H ≤ operatorFenchelPotentialOnRegularCone (E := E) ω H + ψStar η :=
   InfoGeometry.Canonical.OperatorFenchelRegularCone.operatorFenchelYoung_on_doubledKrein
     (E := E) c hPos ω ψStar hConj H η hH

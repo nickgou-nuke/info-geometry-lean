@@ -1510,15 +1510,15 @@ private theorem h3OctonionStructureOperator_lie_formula
   change (D.1 + jordanLmul (R := ℝ) a) * (E.1 + jordanLmul (R := ℝ) b) -
       (E.1 + jordanLmul (R := ℝ) b) * (D.1 + jordanLmul (R := ℝ) a) = _
   rw [hDE_add, hDL D b, hDL E a]
-  congr 1
-  apply LinearMap.ext; intro x
-  simp [jordanLmul_apply]
-  -- wait: check sign of [D, E] + [L_a, L_b] + L_{Db - Ea}
-  -- (L_a * L_b - L_b * L_a) x = a * (b * x) - b * (a * x) = inner a b x
-  -- L_{Db} - L_{Ea} = L_{Db - Ea}
-  change (h3OctonionLmulLinear (D.1 b)) x - (h3OctonionLmulLinear (E.1 a)) x =
-    (h3OctonionLmulLinear (D.1 b - E.1 a)) x
-  rw [LinearMap.map_sub, LinearMap.sub_apply]
+  have h1 : D.1 * E.1 - E.1 * D.1 = (⁅D, E⁆ : H3OctonionF4Derivations).1 := rfl
+  have h2 : jordanLmul (R := ℝ) a * jordanLmul (R := ℝ) b -
+      jordanLmul (R := ℝ) b * jordanLmul (R := ℝ) a =
+      (h3OctonionJordanInnerDerivation a b).1 := rfl
+  have h3 : jordanLmul (R := ℝ) (D.1 b) - jordanLmul (R := ℝ) (E.1 a) =
+      jordanLmul (R := ℝ) (D.1 b - E.1 a) := by
+    apply LinearMap.ext; intro x
+    simp [jordanLmul_apply, sub_mul]
+  rw [h1, h2, h3, LieSubalgebra.coe_bracket]
 
 /-- Full 79-dimensional structure Lie algebra `str(H₃(𝕆)) = 𝔣₄(-52) ⊕ L(H₃(𝕆))`. -/
 def h3OctonionStructureLieSubalgebra : LieSubalgebra ℝ EndH3O where
@@ -2066,22 +2066,20 @@ private theorem splitF4_witness_diag_sq (k : Fin 27) :
         rcases k with ⟨m, hm⟩
         dsimp at h3 h11
         interval_cases m <;> rfl
-      rw [hk]
-      change InfoGeometry.Algebra.h3ZornCoordinate
-        (splitF4TracePosWitness.1 (splitF4TracePosWitness.1
-          (InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis ⟨k.val - 3, by omega⟩)))) k = _
-      rw [splitF4_witness_j12]
+      rw [hk, mul_apply_eq_comp, splitF4_witness_j12]
       by_cases hi0 : (⟨k.val - 3, by omega⟩ : Fin 8) = 0
       · have hk3 : k.val = 3 := by
           have := congrArg Fin.val hi0; dsimp at this; omega
         have h3or10 : k.val = 3 ∨ k.val = 10 := Or.inl hk3
         simp only [hi0, ↓reduceIte]
         rw [map_smul, splitF4_witness_j12]
-        simp only [↓reduceIte, smul_smul,
-          show InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis 0) =
-            InfoGeometry.Algebra.h3ZornProbe k from by
-            rw [hk]; congr 2; exact hi0.symm,
-          hcoord_smul, h3ZornProbe_coordinate_self, mul_one, h3or10]
+        have hprobe : InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis 0) =
+            InfoGeometry.Algebra.h3ZornProbe k := by
+          rw [hk]
+          exact congrArg (fun idx =>
+            InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis idx)) hi0.symm
+        simp only [↓reduceIte, smul_smul, hprobe, hcoord_smul, h3ZornProbe_coordinate_self,
+          mul_one, h3or10]
         norm_num
       · by_cases hi7 : (⟨k.val - 3, by omega⟩ : Fin 8) = 7
         · have hk10 : k.val = 10 := by
@@ -2093,7 +2091,9 @@ private theorem splitF4_witness_diag_sq (k : Fin 27) :
           simp only [h7ne0, ↓reduceIte, smul_smul,
             show InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis 7) =
               InfoGeometry.Algebra.h3ZornProbe k from by
-              rw [hk]; congr 2; exact hi7.symm,
+              rw [hk]; exact congrArg (fun idx =>
+                InfoGeometry.Canonical.H3ZornF4PeirceTrialitySplit.embedJ12 (zorn_basis idx))
+                hi7.symm,
             hcoord_smul, h3ZornProbe_coordinate_self, mul_one, h3or10]
           norm_num
         · have hnz1 : ¬(k.val = 3 ∨ k.val = 10) := by
@@ -2108,11 +2108,7 @@ private theorem splitF4_witness_diag_sq (k : Fin 27) :
           rcases k with ⟨m, hm⟩
           dsimp at h11 h19
           interval_cases m <;> rfl
-        rw [hk]
-        change InfoGeometry.Algebra.h3ZornCoordinate
-          (splitF4TracePosWitness.1 (splitF4TracePosWitness.1
-            (InfoGeometry.Algebra.embedJ23 (zorn_basis ⟨k.val - 11, by omega⟩)))) k = _
-        rw [splitF4_witness_j23, map_smul, splitF4_witness_j23, smul_smul,
+        rw [hk, mul_apply_eq_comp, splitF4_witness_j23, map_smul, splitF4_witness_j23, smul_smul,
           ← hk, hcoord_smul, h3ZornProbe_coordinate_self, mul_one]
         have hnz1 : ¬(k.val = 3 ∨ k.val = 10) := by omega
         have h11' : 11 ≤ k.val := by omega
@@ -2123,11 +2119,7 @@ private theorem splitF4_witness_diag_sq (k : Fin 27) :
           rcases k with ⟨m, hm⟩
           dsimp at h19
           interval_cases m <;> rfl
-        rw [hk]
-        change InfoGeometry.Algebra.h3ZornCoordinate
-          (splitF4TracePosWitness.1 (splitF4TracePosWitness.1
-            (InfoGeometry.Algebra.embedJ31 (zorn_basis ⟨k.val - 19, by omega⟩)))) k = _
-        rw [splitF4_witness_j31, map_smul, splitF4_witness_j31, smul_smul,
+        rw [hk, mul_apply_eq_comp, splitF4_witness_j31, map_smul, splitF4_witness_j31, smul_smul,
           ← hk, hcoord_smul, h3ZornProbe_coordinate_self, mul_one]
         have hnz1 : ¬(k.val = 3 ∨ k.val = 10) := by omega
         have h11' : 11 ≤ k.val := by omega

@@ -2170,11 +2170,17 @@ theorem uhfInductiveColimit_homomorphism_and_jordan_wigner
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [uhfEmbedSite1, Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [uhfEmbedSite1, jwFlipSite2, Matrix.mul_apply, Fin.sum_univ_two]
+      (dsimp [uhfEmbedSite1, jwFlipSite2]
+       rw [Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two]
+       simp)
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [jwStringSite1, Matrix.mul_apply, Fin.sum_univ_two, h_majA_sq]
+      (dsimp [jwStringSite1]
+       rw [Matrix.mul_apply, Fin.sum_univ_two]
+       simp [h_majA_sq])
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [jwFlipSite2, Matrix.mul_apply, Fin.sum_univ_two]
+      (dsimp [jwFlipSite2]
+       rw [Matrix.mul_apply, Fin.sum_univ_two]
+       simp)
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [jwStringSite1, jwFlipSite2]
 

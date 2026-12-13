@@ -38,14 +38,14 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Mathlib's native Frobenius norm on the full real matrix algebra. -/
 @[instance_reducible]
 def frobeniusNormedAddCommGroup : NormedAddCommGroup (Matrix n n ℝ) :=
-  Matrix.toMatrixNormedAddCommGroup (1 : Matrix n n ℝ) Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n (1 : Matrix n n ℝ) Matrix.PosDef.one
 
 attribute [local instance] frobeniusNormedAddCommGroup
 
 /-- Mathlib's native matrix inner product, specialized to identity weight. -/
 @[instance_reducible]
 def frobeniusInnerProductSpace : InnerProductSpace ℝ (Matrix n n ℝ) :=
-  Matrix.toMatrixInnerProductSpace (1 : Matrix n n ℝ) Matrix.PosDef.one.posSemidef
+  Matrix.toMatrixInnerProductSpace n (1 : Matrix n n ℝ) Matrix.PosDef.one.posSemidef
 
 attribute [local instance] frobeniusInnerProductSpace
 

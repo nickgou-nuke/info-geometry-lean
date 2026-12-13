@@ -41,8 +41,8 @@ def positiveOrthant : SelfDualCone (EuclideanSpace ℝ α) where
         rw [mem_positiveOrthantCone]
         intro j
         by_cases hji : j = i
-        · simp [EuclideanSpace.single_apply, hji]
-        · simp [EuclideanSpace.single_apply, hji]
+        · simp [PiLp.single_apply, hji]
+        · simp [PiLp.single_apply, hji]
       have h := (ProperCone.mem_innerDual.mp hy) hsingle
       simpa [EuclideanSpace.inner_single_left] using h
     · intro hy

@@ -127,11 +127,13 @@ def projectedGram (h : Z) : LinearMap.BilinForm ℝ Z :=
       associatorGram (energyProjection h x) (energyProjection h y) := rfl
 
 theorem projectedGram_symm (h x y : Z) :
-    projectedGram h x y = projectedGram h y x :=
-  associatorGram_symm _ _
+    projectedGram h x y = projectedGram h y x := by
+  rw [projectedGram_apply, projectedGram_apply]
+  exact associatorGram_symm _ _
 
-theorem projectedGram_nonneg (h x : Z) : 0 ≤ projectedGram h x x :=
-  associatorGram_nonneg _
+theorem projectedGram_nonneg (h x : Z) : 0 ≤ projectedGram h x x := by
+  rw [projectedGram_apply]
+  exact associatorGram_nonneg _
 
 @[simp] theorem projectedGram_energy_left (h x : Z) : projectedGram h h x = 0 := by
   simp only [projectedGram_apply, energyProjection_self, map_zero, LinearMap.zero_apply]

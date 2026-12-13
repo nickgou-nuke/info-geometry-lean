@@ -1,6 +1,6 @@
 import Mathlib.Analysis.Normed.Lp.ProdLp
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Topology.Algebra.Module.StrongTopology
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 import InfoGeometry.Singular.MoorePenrose
 import InfoGeometry.Singular.Drazin
 import InfoGeometry.Krein.HilbertBridge

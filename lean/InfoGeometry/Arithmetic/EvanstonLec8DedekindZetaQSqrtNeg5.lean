@@ -11,9 +11,13 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+import Mathlib.NumberTheory.NumberField.HeckeLFunction
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import InfoGeometry.Canonical.KleinEvanston1893MoebiusAndSixPillarMasterSynthesis
+import InfoGeometry.Arithmetic.ArithmeticFunctionLSeriesEulerProduct
+import InfoGeometry.Arithmetic.NumberFieldCompletionFinitePlace
 import InfoGeometry.Arithmetic.NumberFieldDedekindZetaEulerProduct
-import InfoGeometry.Arithmetic.NumberFieldHeckeLFunction
 
 /-!
 # Evanston Lecture VIII, Ideal Factorization in `ℤ[√-5]`, and Dedekind Zeta
@@ -728,6 +732,196 @@ lemma places_absNorm_distinct_identities_and_nonprincipal
     hnp_transport p2 p2_not_principal,
     hnp_transport p3 p3_and_p3'_not_principal.1,
     hnp_transport p3' p3_and_p3'_not_principal.2⟩
+
+section TrivialHeckeLSeriesBridge
+
+open Filter ArithmeticFunction InfoGeometry.Arithmetic.ArithmeticFunctionLSeriesEulerProduct
+
+open Classical in
+private noncomputable def heckeOneEulerFactor {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) (s : ℂ) : ℂ :=
+  if (1 : HeckeCharacter (𝓞 F) F).IsUnramifiedAt v then
+    (1 - (1 : HeckeCharacter (𝓞 F) F).localValue v * (v.asIdeal.absNorm : ℂ) ^ (-s))⁻¹
+  else 1
+
+open Classical in
+private lemma heckeOne_localPowerSeries_eq_mk {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) :
+    let a := if (1 : HeckeCharacter (𝓞 F) F).IsUnramifiedAt v then
+      (1 : HeckeCharacter (𝓞 F) F).localValue v else 0
+    (1 : HeckeCharacter (𝓞 F) F).localPowerSeries v = PowerSeries.mk (fun k ↦ a ^ k) := by
+  classical
+  let χ : HeckeCharacter (𝓞 F) F := 1
+  let a := if χ.IsUnramifiedAt v then χ.localValue v else 0
+  let P : PowerSeries ℂ := 1 - PowerSeries.C a * PowerSeries.X
+  have hP : (χ.localPolynomial v : PowerSeries ℂ) = P := by
+    by_cases h : χ.IsUnramifiedAt v <;> simp [HeckeCharacter.localPolynomial, a, P, h]
+  have hinv : P * χ.localPowerSeries v = 1 := by
+    rw [HeckeCharacter.localPowerSeries, hP]
+    apply PowerSeries.mul_invOfUnit
+    simp [P]
+  have hgeom : PowerSeries.mk (fun k ↦ a ^ k) * P = 1 := by
+    simpa [P, PowerSeries.rescale_mk, PowerSeries.rescale_X] using
+      congrArg (PowerSeries.rescale a) (PowerSeries.mk_one_mul_one_sub_eq_one ℂ)
+  exact (left_inv_eq_right_inv hgeom hinv).symm
+
+private lemma heckeOne_localEulerFactor_eventually_prod_eq {F : Type*} [Field F] [NumberField F]
+    (n : ℕ) :
+    ∀ᶠ S : Finset (HeightOneSpectrum (𝓞 F)) in atTop,
+      (∏ v ∈ S, (1 : HeckeCharacter (𝓞 F) F).localEulerFactor v) n =
+        (1 : HeckeCharacter (𝓞 F) F).LFunction n := by
+  simpa only [HeckeCharacter.LFunction, HeckeCharacter.localEulerFactor,
+    InfoGeometry.Arithmetic.NumberFieldCompletionFinitePlace.card_residueField_adicCompletion] using
+    tendsTo_eulerProduct_ofPowerSeries
+      (fun v : HeightOneSpectrum (𝓞 F) ↦ v.asIdeal.absNorm)
+      (1 : HeckeCharacter (𝓞 F) F).localPowerSeries
+      (fun v ↦ by simp [HeckeCharacter.localPowerSeries, PowerSeries.constantCoeff_invOfUnit]) n
+
+private lemma heckeCharacter_one_restrict_eq_one {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) (u : (v.adicCompletion F)ˣ) :
+    (1 : HeckeCharacter (𝓞 F) F).restrict v u = 1 := by
+  rw [HeckeCharacter.restrict, MulChar.ofUnitHom_coe]
+  rfl
+
+private lemma heckeCharacter_one_isUnramifiedAt_and_localValue {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) :
+    (1 : HeckeCharacter (𝓞 F) F).IsUnramifiedAt v ∧
+      (1 : HeckeCharacter (𝓞 F) F).localValue v = 1 := by
+  classical
+  refine ⟨HeckeCharacter.isUnramifiedAt_iff.mpr fun x ↦
+    heckeCharacter_one_restrict_eq_one v
+      (Units.map (v.adicCompletionIntegers F).subtype.toMonoidHom x), ?_⟩
+  let val : Valuation (v.adicCompletion F) (WithZero (Multiplicative ℤ)) := Valued.v
+  let u := Units.mk0
+    (val.exists_isUniformizer_of_isCyclic_of_nontrivial.choose : v.adicCompletion F)
+    val.exists_isUniformizer_of_isCyclic_of_nontrivial.choose_spec.ne_zero
+  exact heckeCharacter_one_restrict_eq_one v u
+
+private lemma lSeries_heckeOneLocalEulerFactor_bound {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable ((1 : HeckeCharacter (𝓞 F) F).localEulerFactor v) s ∧
+      (∑' n, ‖LSeries.term ((1 : HeckeCharacter (𝓞 F) F).localEulerFactor v) s n‖) ≤
+        Real.exp (2 * (v.asIdeal.absNorm : ℝ) ^ (-s.re)) := by
+  classical
+  let χ : HeckeCharacter (𝓞 F) F := 1
+  have hχ : χ.IsUnramifiedAt v → ‖χ.localValue v‖ ≤ 1 := fun _ ↦ by
+    rw [(heckeCharacter_one_isUnramifiedAt_and_localValue v).2, norm_one]
+  let q := v.asIdeal.absNorm
+  let a := if χ.IsUnramifiedAt v then χ.localValue v else 0
+  have hq : 1 < q := NumberField.HeightOneSpectrum.one_lt_absNorm v
+  have hq₂ : (2 : ℝ) ≤ q := by exact_mod_cast (show 2 ≤ q by omega)
+  have hq' : 0 < (q : ℝ) := by linarith
+  let r := (q : ℝ) ^ (-s.re)
+  have hr : 0 ≤ r := Real.rpow_nonneg hq'.le _
+  have hrhalf : r ≤ 1 / 2 := calc
+    r ≤ (q : ℝ) ^ (-1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ (q : ℝ)) (by linarith [hs])
+    _ = 1 / q := by rw [Real.rpow_neg hq'.le, Real.rpow_one, one_div]
+    _ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hq₂
+  have ha : ‖a‖ ≤ 1 := by
+    dsimp [a]
+    split_ifs with h
+    · exact hχ h
+    · simp
+  let z := a * (q : ℂ) ^ (-s)
+  have hz : ‖z‖ ≤ r := by
+    change ‖a * ((q : ℝ) : ℂ) ^ (-s)‖ ≤ r
+    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hq' _, Complex.neg_re]
+    exact mul_le_of_le_one_left hr ha
+  have hz' : ‖z‖ < 1 := by linarith
+  have hsum : HasSum (fun n ↦ ‖LSeries.term (χ.localEulerFactor v) s n‖) (1 - ‖z‖)⁻¹ := by
+    rw [HeckeCharacter.localEulerFactor,
+      InfoGeometry.Arithmetic.NumberFieldCompletionFinitePlace.card_residueField_adicCompletion,
+      heckeOne_localPowerSeries_eq_mk]
+    exact hasSum_norm_LSeries_term_ofPowerSeries hq hz'
+  refine ⟨hsum.summable.of_norm, hsum.tsum_eq.le.trans ?_⟩
+  apply le_trans (b := 2 * r + 1) _ (Real.add_one_le_exp _)
+  rw [inv_eq_one_div, div_le_iff₀ (sub_pos.mpr hz')]
+  nlinarith [mul_nonneg (by linarith : 0 ≤ 1 - 2 * r) hr,
+    mul_le_mul_of_nonneg_left hz (by linarith : 0 ≤ 2 * r + 1)]
+
+private lemma lSeriesHasSum_heckeOneLocalEulerFactor {F : Type*} [Field F] [NumberField F]
+    (v : HeightOneSpectrum (𝓞 F)) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesHasSum ((1 : HeckeCharacter (𝓞 F) F).localEulerFactor v) s
+      (heckeOneEulerFactor v s) := by
+  classical
+  let χ : HeckeCharacter (𝓞 F) F := 1
+  let a := if χ.IsUnramifiedAt v then χ.localValue v else 0
+  let q := v.asIdeal.absNorm
+  let z := a * (q : ℂ) ^ (-s)
+  have hq : 1 < q := NumberField.HeightOneSpectrum.one_lt_absNorm v
+  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have hu_v := (heckeCharacter_one_isUnramifiedAt_and_localValue v).1
+  have hval_v := (heckeCharacter_one_isUnramifiedAt_and_localValue v).2
+  have ha : ‖a‖ ≤ 1 := by
+    simp [a, χ, hu_v, hval_v]
+  have hz : ‖z‖ < 1 := by
+    change ‖a * ((q : ℝ) : ℂ) ^ (-s)‖ < 1
+    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : 0 < (q : ℝ)) _,
+      Complex.neg_re]
+    exact (mul_le_of_le_one_left (Real.rpow_nonneg (Nat.cast_nonneg _) _) ha).trans_lt
+      (Real.rpow_lt_one_of_one_lt_of_neg hq' (by linarith [hs]))
+  have hval : heckeOneEulerFactor v s = (1 - z)⁻¹ := by
+    simp [heckeOneEulerFactor, hu_v, hval_v, z, a, q, χ]
+  rw [hval, HeckeCharacter.localEulerFactor,
+    InfoGeometry.Arithmetic.NumberFieldCompletionFinitePlace.card_residueField_adicCompletion,
+    heckeOne_localPowerSeries_eq_mk]
+  obtain ⟨hpow, hout⟩ := LSeries_term_geometric_ofPowerSeries hq a s
+  apply (Nat.pow_right_injective hq).hasSum_iff hout |>.mp
+  exact (hasSum_geometric_of_norm_lt_one hz).congr_fun hpow
+
+private lemma heckeLSeries_one_eq_dedekindZeta {F : Type*} [Field F] [NumberField F]
+    {s : ℂ} (hs : 1 < s.re) :
+    (1 : HeckeCharacter (𝓞 F) F).LSeries s = dedekindZeta F s := by
+  classical
+  let χ : HeckeCharacter (𝓞 F) F := 1
+  obtain ⟨r, hr, hra⟩ := exists_between hs
+  let Places := HeightOneSpectrum (𝓞 F)
+  let f := χ.localEulerFactor
+  let u (v : Places) := 2 * (v.asIdeal.absNorm : ℝ) ^ (-r)
+  have hu : Summable u :=
+    ((InfoGeometry.Arithmetic.NumberFieldDedekindZetaEulerProduct.summable_absNorm_rpow
+      F hr).comp_injective
+      (fun v w (h : (v : Places).asIdeal = w.asIdeal) ↦ HeightOneSpectrum.ext h)).mul_left 2
+  have hlocal_r (v : Places) := lSeries_heckeOneLocalEulerFactor_bound v (s := (r : ℂ)) hr
+  have hp := LSeries_finset_prod_bound f (r : ℂ) (u := u)
+    (fun v ↦ (hlocal_r v).1) (fun v ↦ (hlocal_r v).2)
+  have hu₀ (v : Places) : 0 ≤ u v :=
+    mul_nonneg (by norm_num) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  have hC (S : Finset Places) :
+      (∑' n, ‖LSeries.term ⇑(∏ v ∈ S, f v) (r : ℂ) n‖) ≤ Real.exp (∑' v, u v) :=
+    (hp S).2.trans (Real.exp_le_exp.mpr (hu.sum_le_tsum S (fun v _ ↦ hu₀ v)))
+  have hq : Summable fun v : Places ↦ (v.asIdeal.absNorm : ℝ) ^ (-r) :=
+    (InfoGeometry.Arithmetic.NumberFieldDedekindZetaEulerProduct.summable_absNorm_rpow
+      F hr).comp_injective (fun _ _ he ↦ HeightOneSpectrum.ext he)
+  have hsum : LSeriesSummable χ.LFunction (r : ℂ) :=
+    LSeriesSummable_of_eventuallyEq_finset_prod
+      (fun v ↦ χ.localEulerFactor v) χ.LFunction (r : ℂ)
+      (hq.mul_left 2)
+      (fun v ↦ mul_nonneg (by norm_num) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      (fun v ↦ (hlocal_r v).1) (fun v ↦ (hlocal_r v).2)
+      heckeOne_localEulerFactor_eventually_prod_eq
+  have htu : TendstoUniformlyOn
+      (fun S : Finset Places ↦ fun z ↦ ∏ v ∈ S, heckeOneEulerFactor v z)
+      χ.LSeries atTop {z : ℂ | s.re ≤ z.re} := by
+    have h :=
+      InfoGeometry.Arithmetic.LSeriesCoefficientwiseUniformConvergence.tendstoUniformlyOn_LSeries_of_eventuallyEq
+        (fun S : Finset Places ↦ ⇑(∏ v ∈ S, f v)) χ.LFunction
+        (lt_of_lt_of_le hra le_rfl) (Real.exp_pos _).le
+        (fun S ↦ (hp S).1) hsum hC heckeOne_localEulerFactor_eventually_prod_eq
+    apply h.congr
+    exact Filter.Eventually.of_forall fun S z hz ↦
+      (LSeriesHasSum_finset_prod f _ z
+        (fun v ↦ lSeriesHasSum_heckeOneLocalEulerFactor v (lt_of_lt_of_le hs hz)) S).LSeries_eq
+  have hprod : HasProd (fun v : Places ↦ heckeOneEulerFactor v s) (χ.LSeries s) :=
+    htu.tendsto_at (x := s) (Set.mem_ofPred_eq.mpr (le_refl s.re))
+  have hlocal (v : Places) :
+      heckeOneEulerFactor v s = (1 - (v.asIdeal.absNorm : ℂ) ^ (-s))⁻¹ := by
+    obtain ⟨hu_v, hval_v⟩ := heckeCharacter_one_isUnramifiedAt_and_localValue v
+    simp only [heckeOneEulerFactor, hu_v, ↓reduceIte, hval_v, one_mul]
+  exact hprod.unique ((dedekindZeta_hasProd F hs).congr_fun hlocal)
+
+end TrivialHeckeLSeriesBridge
 
 /-- Dedekind zeta and trivial Hecke Euler-product bridge for any number field `K`
 whose ring of integers is isomorphic to `Zsqrtd (-5)`, exposing the local Euler

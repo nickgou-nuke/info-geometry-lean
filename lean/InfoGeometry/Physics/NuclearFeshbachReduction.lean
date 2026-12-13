@@ -180,7 +180,7 @@ theorem reconstruct_eigenvector (P H R : Module.End K V) (E : K)
     (ψ : V) (hψ : H ψ = E • ψ) : waveOperator P H R (P ψ) = ψ := by
   have h := LinearMap.congr_fun (reconstruction_identity P H R E hRQ hRD) ψ
   have hw : waveOperator P H R ψ = ψ := by
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply,
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, Module.End.mul_apply,
       LinearMap.smul_apply, hψ, sub_self, map_zero, sub_eq_zero] using h
   calc
     waveOperator P H R (P ψ) = (waveOperator P H R * P) ψ := rfl

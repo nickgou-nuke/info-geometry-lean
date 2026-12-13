@@ -68,7 +68,7 @@ theorem witt_tetraktys_identification :
     rw [Pminus_eq_first_coordinate_projector]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [b, bdag, e0, e1, invS, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+      simp [b, bdag, e0, e1, invS] <;> ring
   constructor
   · change conePlus Pminus b + coneMinus Pminus bdag = e0
     rw [hUp, hDown, hsum]
@@ -240,8 +240,8 @@ theorem wittProjectivePairMatrix_inverse :
     wittProjectivePairMatrixInv * wittProjectivePairMatrix = 1 := by
   constructor <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [wittProjectivePairMatrix, wittProjectivePairMatrixInv,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    rw [Matrix.mul_apply, Fin.sum_univ_two] <;>
+    simp [wittProjectivePairMatrix, wittProjectivePairMatrixInv]
 
 /-- Package the Clifford-derived projective transport as a genuine unit in
 the full matrix ring over operators. -/

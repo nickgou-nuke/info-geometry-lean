@@ -92,8 +92,8 @@ theorem exists_swapExponent_opposite_parity :
       rcases Nat.even_or_odd (swapExponent j J) with hJe | hJo
     · exact ⟨fun h => False.elim (Nat.not_even_iff_odd.mpr h hIe),
         fun h => False.elim (Nat.not_even_iff_odd.mpr h hJe)⟩
-    · exact False.elim ((hsep j).1 hIe hJo)
-    · exact False.elim ((hsep j).2 hIo hJe)
+    · exact False.elim (Nat.not_even_iff_odd.mpr hJo ((hsep j).1 hIe))
+    · exact False.elim (Nat.not_odd_iff_even.mpr hJe ((hsep j).2 hIo))
     · exact ⟨fun _ => hJo, fun _ => hIo⟩
   rcases Nat.even_or_odd I.card with hIe | hIo <;>
     rcases Nat.even_or_odd J.card with hJe | hJo

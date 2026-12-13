@@ -162,7 +162,7 @@ private theorem ad_pow_of_inGrade {A : Type*} [Ring A] [Algebra ℝ A]
     (LieAlgebra.ad ℝ A t ^ m) x = j ^ m • x := by
   induction m with
   | zero =>
-      simp only [pow_zero, Module.End.one_apply, one_smul]
+      simp only [pow_zero, one_apply_eq_self, one_smul]
   | succ m ihm =>
       rw [pow_succ', Module.End.mul_apply, ihm, map_smul]
       have h1 : LieAlgebra.ad ℝ A t x = j • x := hx

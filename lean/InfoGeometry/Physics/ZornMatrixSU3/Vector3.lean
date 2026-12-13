@@ -3,7 +3,7 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Alternating.Basic
 import Mathlib.Tactic.FinCases
@@ -117,8 +117,7 @@ theorem det3_swap_left (x y z : Fin 3 → ℝ) :
 
 theorem dotProduct_comm (x y : Fin 3 → ℝ) :
     dotProduct x y = dotProduct y x := by
-  simpa [dotProduct] using
-    InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3_comm x y
+  simp [dotProduct]
 
 theorem dotProduct_crossProduct_left_eq_det3 (x y z : Fin 3 → ℝ) :
     dotProduct (crossProduct x y) z = det3 x y z := by
@@ -204,7 +203,7 @@ theorem crossProduct_smul_right (r : ℝ) (x y : Fin 3 → ℝ) :
     ring
 
 noncomputable def scalarTripleMultilinear :
-    MultilinearMap ℝ (fun _ : Fin 3 => (Fin 3 → ℝ)) ℝ :=
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 => (Fin 3 → ℝ)) ℝ :=
   MultilinearMap.mk' (fun v => scalarTriple (v 0) (v 1) (v 2)) (by
     intro m i x y
     fin_cases i
@@ -287,21 +286,21 @@ theorem crossProduct_anticomm (x y : Fin 3 → ℝ) :
 theorem dotProduct_crossProduct_left (x y : Fin 3 → ℝ) :
     dotProduct x (crossProduct x y) = 0 := by
   simp [dotProduct, crossProduct, InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3,
-    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3, Fin.sum_univ_three]
+    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3]
   ring_nf
 
 theorem dotProduct_crossProduct_right (x y : Fin 3 → ℝ) :
     dotProduct y (crossProduct x y) = 0 := by
   simp [dotProduct, crossProduct, InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3,
-    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3, Fin.sum_univ_three]
+    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3]
   ring_nf
 
 theorem crossProduct_triple (x y z : Fin 3 → ℝ) :
     crossProduct x (crossProduct y z) =
       dotProduct x z • y - dotProduct x y • z := by
-  ext i <;> fin_cases i <;>
+  ext i; fin_cases i <;>
     simp [dotProduct, crossProduct, InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3,
-      InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3, Fin.sum_univ_three] <;>
+      InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3] <;>
     ring_nf
 
 theorem dotProduct_crossProduct_cyclic (x y z : Fin 3 → ℝ) :
@@ -309,8 +308,7 @@ theorem dotProduct_crossProduct_cyclic (x y z : Fin 3 → ℝ) :
       dotProduct x (crossProduct y z) := by
   simp [dotProduct, crossProduct,
     InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3,
-    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3,
-    Fin.sum_univ_three]
+    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3]
   ring
 
 theorem dotProduct_crossProduct_swap (x y z : Fin 3 → ℝ) :
@@ -318,8 +316,7 @@ theorem dotProduct_crossProduct_swap (x y z : Fin 3 → ℝ) :
       -dotProduct (crossProduct x z) y := by
   simp [dotProduct, crossProduct,
     InfoGeometry.Canonical.ZornVectorMatrixExplicit.dot3,
-    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3,
-    Fin.sum_univ_three]
+    InfoGeometry.Canonical.ZornVectorMatrixExplicit.cross3]
   ring
 
 theorem dotProduct_ext (x y : Fin 3 → ℝ)

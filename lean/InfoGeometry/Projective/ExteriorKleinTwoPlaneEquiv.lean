@@ -52,11 +52,11 @@ theorem mem_frameSpan_iff_leftWedge_eq_zero
   constructor
   · intro hx
     exact (exteriorPower.ιMulti ℝ 3).map_linearDependent _
-      (fun hli => ((linearIndependent_fin_cons).1 hli).2 hx)
+      (fun hli => ((linearIndependent_finCons).1 hli).2 hx)
   · intro hzero
     by_contra hx
     have hli : LinearIndependent ℝ (Matrix.vecCons x uv.1) :=
-      (linearIndependent_fin_cons).2
+      (linearIndependent_finCons).2
         ⟨nondegenerateExteriorFrame_linearIndependent uv, hx⟩
     exact (InfoGeometry.Canonical.exteriorPower_ιMulti_ne_zero_of_linearIndependent _ hli) hzero
 

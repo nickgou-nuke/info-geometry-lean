@@ -253,7 +253,7 @@ theorem ellipticRotor10_commutes_splitProjector45Plus (c d : ℝ) :
     ellipticRotor10 c d * splitProjector45Plus =
       splitProjector45Plus * ellipticRotor10 c d := by
   simp only [splitProjector45Plus, mul_smul_comm, smul_mul_assoc]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [mul_add, add_mul, ellipticRotor10_commutes_mixedBivector45]
   simp
 
@@ -261,7 +261,7 @@ theorem ellipticRotor10_commutes_splitProjector45Minus (c d : ℝ) :
     ellipticRotor10 c d * splitProjector45Minus =
       splitProjector45Minus * ellipticRotor10 c d := by
   simp only [splitProjector45Minus, mul_smul_comm, smul_mul_assoc]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [mul_sub, sub_mul, ellipticRotor10_commutes_mixedBivector45]
   simp
 

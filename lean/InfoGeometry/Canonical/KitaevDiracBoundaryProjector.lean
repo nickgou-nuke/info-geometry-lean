@@ -83,8 +83,8 @@ theorem boundaryDiracProjector_metric_adjoint :
   rw [boundaryDiracProjector_explicit]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [particleHole4, mul_apply, conjTranspose_apply, Fin.sum_univ_four,
-      vecMul, dotProduct, map_ofNat]
+    (simp [particleHole4, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.vecMul, dotProduct, Fin.sum_univ_four, map_ofNat]; try norm_num)
 
 theorem boundaryDiracProjector_fixed_iff (v : Vec4C) :
     boundaryDiracProjector *ᵥ v = v ↔ v 2 = -v 0 ∧ v 3 = v 1 := by

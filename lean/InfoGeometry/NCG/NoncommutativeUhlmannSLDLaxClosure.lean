@@ -499,7 +499,7 @@ theorem hasDerivAt_matrix_pow_entry
         rw [Finset.sum_range_succ, Finset.sum_mul]
         have hsub : k + 1 - 1 - k = 0 := by omega
         rw [hsub, pow_zero, Matrix.mul_one]
-        congr 1
+        apply congrArg (· + M t₀ ^ k * M')
         refine Finset.sum_congr rfl fun m hm => ?_
         have hm_lt : m < k := Finset.mem_range.mp hm
         have hsub1 : k + 1 - 1 - m = (k - 1 - m) + 1 := by omega

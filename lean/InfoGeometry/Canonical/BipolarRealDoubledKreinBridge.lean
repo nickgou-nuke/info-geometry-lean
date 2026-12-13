@@ -76,7 +76,7 @@ theorem doubledRealComplexScalar_mul
   apply ContinuousLinearMap.ext
   intro u
   simp only [doubledRealComplexScalar, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+    smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.mul_apply, ContinuousLinearMap.id_apply, add_mul,
     mul_add, smul_eq_mul, map_smul]
   have hK := congrArg (fun T : EndH => T u) (clockAxis_sq (E := E))
@@ -94,10 +94,12 @@ theorem doubledRealPhaseOperator_add (θ φ : ℝ) :
     doubledRealComplexScalar (E := E) (Real.cos θ) (Real.sin θ) *
       doubledRealComplexScalar (E := E) (Real.cos φ) (Real.sin φ)
   rw [doubledRealComplexScalar_mul]
-  congr 1
-  · rw [Real.cos_add]
-  · rw [Real.sin_add]
+  have hc : Real.cos (θ + φ) = Real.cos θ * Real.cos φ - Real.sin θ * Real.sin φ :=
+    Real.cos_add θ φ
+  have hs : Real.sin (θ + φ) = Real.cos θ * Real.sin φ + Real.sin θ * Real.cos φ := by
+    rw [Real.sin_add]
     ring
+  rw [hc, hs]
 
 theorem bipolarPhaseOperator_add (θ φ : ℝ) :
     doubledRealPhaseOperator (E := E) (θ + φ) =

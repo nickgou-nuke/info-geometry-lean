@@ -1526,7 +1526,8 @@ theorem canonicalInternalModularHamiltonian_eq_modularHamiltonian_of_bwCalibrati
       (2 * Real.pi)⁻¹ •
       ((2 * Real.pi) • InfoGeometry.Dynamics.modularHamiltonian (E := E)) := by
     exact congrArg (fun X : EndH => (2 * Real.pi)⁻¹ • X) hSmulEq
-  simpa [smul_smul, hTwoPiNe] using hCancel
+  rw [inv_smul_smul₀ hTwoPiNe, inv_smul_smul₀ hTwoPiNe] at hCancel
+  exact hCancel
 
 /--
 Canonical-seed closure from the packaged wedge calibration contract.
@@ -2235,12 +2236,13 @@ theorem not_forall_superHamiltonian_eq_two_pi_modularHamiltonian
           = 0 :=
       superHamiltonianK_idCertifiedInverseKernel_eq_zero (E := E)
     simpa [hH0] using hEq.symm
-  rcases smul_eq_zero.mp hSmulZero with hScale | hModZero
-  · have hPi : (2 * Real.pi : ℝ) ≠ 0 := by
-      have h2 : (2 : ℝ) ≠ 0 := by norm_num
-      exact mul_ne_zero h2 Real.pi_ne_zero
-    exact hPi hScale
-  · exact hModNonzero hModZero
+  have hPi : (2 * Real.pi : ℝ) ≠ 0 := by
+    have h2 : (2 : ℝ) ≠ 0 := by norm_num
+    exact mul_ne_zero h2 Real.pi_ne_zero
+  apply hModNonzero
+  have hCancel := congrArg (fun X : EndH => (2 * Real.pi)⁻¹ • X) hSmulZero
+  rw [inv_smul_smul₀ hPi, smul_zero] at hCancel
+  exact hCancel
 
 end Core
 

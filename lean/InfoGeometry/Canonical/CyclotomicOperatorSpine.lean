@@ -43,7 +43,7 @@ theorem exists_lt_add_eq_of_eventually_periodic
     (hperiod : ∀ n, k ≤ n → s (n + r) = s n) (n : ℕ) :
     ∃ m, m < k + r ∧ s n = s m := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hsmall : n < k + r
       · exact ⟨n, hsmall, rfl⟩
       · have hlarge : k + r ≤ n := Nat.le_of_not_gt hsmall

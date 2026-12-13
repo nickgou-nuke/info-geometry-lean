@@ -535,7 +535,7 @@ theorem two_sheeted_dirac_gap_vs_null_dichotomy
       have hψ' : LOp D ψ = 0 := hψ
       have h0 : ((d₀P * d₀M - dot dP dM) • (1 : Module.End ℝ (ZornMatrix ℝ))) ψ = 0 := by
         rw [← hConjL, Module.End.mul_apply, hψ', map_zero]
-      rw [LinearMap.smul_apply, Module.End.one_apply, smul_eq_zero] at h0
+      rw [LinearMap.smul_apply, one_apply_eq_self, smul_eq_zero] at h0
       exact h0.resolve_left hNe
   · rintro ⟨hDNe, hNull⟩
     have hNorm0 : ZornClifford.zornNormFun D = 0 := by rw [hNormEq]; exact hNull
@@ -676,7 +676,7 @@ theorem cl44_chiral_4vector_sheet_nilpotency_and_lorentz_anticommutator
     have h0 : ((x₀ * p₀ - dot xv pv) •
         (1 : Module.End ℝ (ZornClifford.DiracSpinor16 (R := ℝ)))) s = 0 := by
       rw [← hG2, Module.End.mul_apply, hs, map_zero]
-    rw [LinearMap.smul_apply, Module.End.one_apply, smul_eq_zero] at h0
+    rw [LinearMap.smul_apply, one_apply_eq_self, smul_eq_zero] at h0
     exact h0.resolve_left hNe
 
 end PreexistingZornCl44Bridge

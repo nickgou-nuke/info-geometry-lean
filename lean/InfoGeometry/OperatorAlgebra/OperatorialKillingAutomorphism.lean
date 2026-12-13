@@ -933,7 +933,7 @@ private theorem exp_noncommDerivation_one
     Finset.sum_eq_zero fun x _ => by
       rw [linearMap_pow_one_eq_zero D x, smul_zero]
   simp only [Nat.factorial_zero, Nat.cast_one, inv_one, pow_zero, one_smul,
-    LinearMap.add_apply, Module.End.one_apply, LinearMap.coe_sum, Finset.sum_apply,
+    LinearMap.add_apply, one_apply_eq_self, LinearMap.coe_sum, Finset.sum_apply,
     LinearMap.smul_apply]
   rw [htail, zero_add]
 
@@ -945,10 +945,10 @@ noncomputable def expNoncommDerivation
   invFun a := IsNilpotent.exp (-D.toLinearMap) a
   left_inv a := by
     have h := congrArg (fun f : Module.End R A => f a) (IsNilpotent.exp_neg_mul_exp_self hD)
-    simpa [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa [Module.End.mul_apply, one_apply_eq_self] using h
   right_inv a := by
     have h := congrArg (fun f : Module.End R A => f a) (IsNilpotent.exp_mul_exp_neg_self hD)
-    simpa [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa [Module.End.mul_apply, one_apply_eq_self] using h
   map_mul' x y :=
     Module.End.exp_mul_of_derivation R A D.toLinearMap
       (fun a b => by change D (a * b) = a * D b + D a * b; rw [D.leibniz, add_comm]) hD x y
@@ -976,7 +976,7 @@ theorem expNoncommDerivation_mem_stateMetricAutomorphismSubgroup
       rw [pow_succ', hN, mul_zero]
     rw [IsNilpotent.exp_eq_sum hN1, Finset.sum_range_succ']
     simp only [Nat.factorial_zero, Nat.cast_one, inv_one, pow_zero, one_smul,
-      LinearMap.add_apply, Module.End.one_apply, LinearMap.coe_sum, Finset.sum_apply,
+      LinearMap.add_apply, one_apply_eq_self, LinearMap.coe_sum, Finset.sum_apply,
       LinearMap.smul_apply, map_add, map_sum, map_rat_smul]
     have htail :
         ∑ i ∈ Finset.range N, ((i + 1).factorial : ℚ)⁻¹ • ω ((D.toLinearMap ^ (i + 1)) a) = 0 :=
@@ -1010,7 +1010,7 @@ theorem expNoncommDerivation_mem_stateMetricAutomorphismSubgroup
     rw [hExpAdj]
     have hid := congrArg (fun f : Module.End R A => f y)
       (IsNilpotent.exp_neg_mul_exp_self hD)
-    simpa [Module.End.mul_apply, Module.End.one_apply] using congrArg (g x) hid
+    simpa [Module.End.mul_apply, one_apply_eq_self] using congrArg (g x) hid
 
 end NilpotentFlow
 

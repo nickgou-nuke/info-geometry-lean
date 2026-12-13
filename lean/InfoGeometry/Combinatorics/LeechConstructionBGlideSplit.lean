@@ -752,7 +752,6 @@ theorem chargeToKleinPlane_unit_class :
       _root_.InfoGeometry.Topology.KleinAffineOrbitQuotient.quotientMap
         ((1 / 2 : ℝ), (1 / 2 : ℝ)) := by
   congr 1
-  simp [chargeToKleinPlane, lightconePlus, lightconeMinus]
 
 /-- The even and odd representatives in the charge-readout classification
 are genuinely different points of the Klein quotient. -/

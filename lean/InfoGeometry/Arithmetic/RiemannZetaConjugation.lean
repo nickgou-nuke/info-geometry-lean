@@ -45,7 +45,7 @@ theorem riemannZeta_conj (s : ℂ) : riemannZeta (star s) = star (riemannZeta s)
     simp [riemannZeta_zero]
   have hs' : star s ≠ 0 := by simpa using hs
   rw [riemannZeta_def_of_ne_zero hs', riemannZeta_def_of_ne_zero hs,
-    completedRiemannZeta_conj, gammaR_conj, star_div₀]
+    ActualRiemannXiSchwarzBridge.completedRiemannZeta_conj, gammaR_conj, star_div₀]
 
 /-- Native zeta values at real arguments are fixed by conjugation. -/
 theorem riemannZeta_ofReal_star (x : ℝ) :

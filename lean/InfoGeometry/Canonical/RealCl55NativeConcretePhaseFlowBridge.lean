@@ -129,7 +129,7 @@ theorem nativeConcretePhaseFlowOnImage_intertwines_embeddingEquiv
   rw [nativeConcretePhaseAction_intertwines]
   rw [concreteHestenesPhaseFlow_eq_linear_combination t]
   simp only [LinearMap.add_apply, LinearMap.smul_apply,
-    map_add, map_smul, Module.End.one_apply]
+    map_add, map_smul, one_apply_eq_self]
 
 theorem nativeConcretePhaseFlowOnImage_intertwines_dirac
     (t : ℝ)

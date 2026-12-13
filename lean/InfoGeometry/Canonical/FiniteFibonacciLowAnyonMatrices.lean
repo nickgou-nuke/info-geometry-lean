@@ -493,7 +493,7 @@ theorem exists_fibonacci_root_data : Nonempty FibParams := by
   have hq_inv : (q ^ (-4 : ℤ) : ℂ) = -q₀ := by
     have hmul : (q ^ (-4 : ℤ) : ℂ) * q₀ ^ 5 = q₀ := by
       change q₀ ^ (-4 : ℤ) * q₀ ^ 5 = q₀
-      rw [show (-4 : ℤ) = -((4 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast]
+      rw [show (-4 : ℤ) = -((4 : ℕ) : ℤ) from rfl, _root_.zpow_neg, zpow_natCast]
       field_simp [hq0_ne]
     rw [hq5] at hmul
     linear_combination -hmul

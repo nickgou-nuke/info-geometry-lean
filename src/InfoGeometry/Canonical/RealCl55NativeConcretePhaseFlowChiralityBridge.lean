@@ -43,7 +43,7 @@ theorem nativeConcretePhaseFlowOnImage_comp_chirality (t : ℝ) :
   apply Subtype.ext
   rw [concreteHestenesPhaseFlow_eq_linear_combination t]
   simp only [LinearMap.add_apply, LinearMap.smul_apply,
-    map_add, map_smul, Module.End.one_apply]
+    map_add, map_smul, one_apply_eq_self]
   have hχ := congrArg (fun T : DoubledExterior3End =>
       T (nativeConcreteHestenesEmbeddingEquiv.symm z))
     concreteHestenesPhase_chirality_commutes
@@ -59,7 +59,7 @@ theorem nativeConcretePhaseFlowOnImage_comp_chiralityProjectorPlus
   apply LinearMap.ext
   intro z
   simp only [LinearMap.comp_apply, nativeConcreteChiralityProjectorPlus,
-    LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+    LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.map_add, LinearMap.map_smul]
   have hχ := congrArg (fun F : EndImage => F z)
     (nativeConcretePhaseFlowOnImage_comp_chirality t)
@@ -75,7 +75,7 @@ theorem nativeConcretePhaseFlowOnImage_comp_chiralityProjectorMinus
   apply LinearMap.ext
   intro z
   simp only [LinearMap.comp_apply, nativeConcreteChiralityProjectorMinus,
-    LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.map_sub, LinearMap.map_smul]
   have hχ := congrArg (fun F : EndImage => F z)
     (nativeConcretePhaseFlowOnImage_comp_chirality t)

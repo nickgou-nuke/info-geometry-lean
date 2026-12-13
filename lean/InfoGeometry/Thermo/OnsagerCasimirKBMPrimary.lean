@@ -411,7 +411,8 @@ theorem mixedParityCasimir_forms_reciprocity (n : ℕ)
         have hsym : mixedParityCasimirWitness.symPart = !![1, 0; 0, 3] := by
           ext i j
           fin_cases i <;> fin_cases j <;>
-            simp [MatrixCasimirSystem.symPart, mixedParityCasimirWitness] <;> norm_num
+            simp [MatrixCasimirSystem.symPart, mixedParityCasimirWitness,
+              Matrix.vecHead, Matrix.vecTail, smul_eq_mul] <;> norm_num
         rw [hsym]
         simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two]
         change 0 ≤ x 0 * (1 * x 0 + 0 * x 1) + x 1 * (0 * x 0 + 3 * x 1)

@@ -371,7 +371,7 @@ theorem andreev_mem_ker_A_iff (d : TripotentAndreevDatum V) (x : V) :
     have hR : d.R (d.R x) = x := by
       have hR' := congrArg (fun T : Module.End ℝ V => T x)
         (andreev_involutive d)
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using hR'
+      simpa only [Module.End.mul_apply, one_apply_eq_self] using hR'
     calc
       d.A x = d.A (d.R (d.R x)) := by
         rw [hR]
@@ -400,7 +400,7 @@ theorem andreev_mem_zeroMode_range_iff (d : TripotentAndreevDatum V) (x : V) :
     have hR : d.R (d.R x) = x := by
       have hR' := congrArg (fun T : Module.End ℝ V => T x)
         (andreev_involutive d)
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using hR'
+      simpa only [Module.End.mul_apply, one_apply_eq_self] using hR'
     calc
       (zeroModeProjector d) y = d.R (d.R x) := hy
       _ = x := hR

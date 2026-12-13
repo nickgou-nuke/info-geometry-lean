@@ -466,7 +466,7 @@ theorem clStageEquiv_bondMap
         (clStageEquiv m A) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       clStageEquiv k (bondMap stageBond m k hk A) =
         bondMap PrimonColimitAlgebra.matrixBond m k hk
           (clStageEquiv m A))

@@ -36,6 +36,10 @@ run_cmd do
     let some idx := env.getModuleIdxFor? name | continue
     let owner := moduleNames[idx.toNat]!
     if !targets.contains owner then continue
+    let isCompilerCtorIdxImpl := match name with
+      | .str (.str _ "ctorIdx") "_impl" => name.isInternalDetail
+      | _ => false
+    if isCompilerCtorIdxImpl then continue
     if info.isUnsafe || info.isPartial then
       throwError "Unsafe or partial declaration in reviewed module: {name}"
     -- Public API handles imported axiom metadata and private-body lookup.

@@ -151,7 +151,6 @@ theorem μC_image_prependBit (b : Bool) (s : Set Boundary) (hs : MeasurableSet s
     (InfoGeometry.Canonical.UHFInductiveColimitBoundaryTopology.continuous_tail.measurable hs)]
   have h_map := tail_measure_map_restrict_prependBitBranch b
   have h_eval := congrArg (fun μ : Measure Boundary => μ s) h_map
-  dsimp at h_eval
   rw [Measure.map_apply
     InfoGeometry.Canonical.UHFInductiveColimitBoundaryTopology.continuous_tail.measurable hs] at h_eval
   exact h_eval

@@ -75,7 +75,7 @@ theorem left_diagonal_difference_eq_two_projector_sub_one :
       2 • L_map (R := R) E11 - 1 := by
   apply LinearMap.ext
   intro X
-  simp only [two_nsmul, LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [two_nsmul, LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self]
   rw [left_diagonal_difference_apply, left_E11_apply]
   simp only [_root_.sub_eq_add_neg, zvm_add_def, zvm_neg_def]
   ext i <;> simp [add, neg]

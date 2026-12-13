@@ -92,7 +92,7 @@ noncomputable def dilationGap : E →L[ℝ] E :=
 
 /-- Norm of the certified left-projector anomaly commutator. -/
 noncomputable def chiralScale : ℝ :=
-  nnnorm IK.chiralAnomaly
+  nnNorm IK.chiralAnomaly
 
 /-- The mismatch commutator with the metric projector is exactly the left anomaly. -/
 theorem chiralAnomaly_eq_mismatch_commutator_metric :
@@ -113,7 +113,7 @@ theorem projectorMismatch_eq_zero_iff :
 /-- Vanishing anomaly scale is equivalent to vanishing left-projector anomaly. -/
 theorem chiralScale_eq_zero_iff_chiralAnomaly_eq_zero :
     IK.chiralScale = 0 ↔ IK.chiralAnomaly = 0 := by
-  simp [InverseKernel.chiralScale, InverseKernel.chiralAnomaly]
+  simp [InverseKernel.chiralScale]
 
 /-- If the Moore-Penrose range and domain projectors agree, the two anomaly conventions agree. -/
 theorem rightChiralAnomaly_eq_chiralAnomaly_of_projectorAgreement

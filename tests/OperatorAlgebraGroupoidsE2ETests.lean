@@ -1239,7 +1239,6 @@ theorem t2_g3b_02_nontrivial_action_covariance_distinct :
   refine ⟨?_, ?_⟩
   · rw [TwistedCrossedProduct.unitaryRep_covariance]
     congr 1
-    simp [α, conjStar, toAdd_ofAdd]
   · intro h
     have hce := congrArg TwistedCrossedProduct.condExp h
     rw [TwistedCrossedProduct.condExp_embed, TwistedCrossedProduct.condExp_embed] at hce

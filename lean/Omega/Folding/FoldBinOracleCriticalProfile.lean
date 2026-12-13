@@ -76,8 +76,16 @@ theorem paper_conclusion_foldbin_oracle_critical_profile (B : ℕ → ℕ) (τ :
       foldBinTwoAtomLimitMass false * min 1 x +
         (Real.goldenRatio * foldBinTwoAtomLimitMass true) * min (1 / Real.goldenRatio) x
   have hf : Continuous f := by
-    refine (continuous_const.mul (continuous_const.min continuous_id)).add ?_
-    exact continuous_const.mul (continuous_const.min continuous_id)
+    have h1 : Continuous (fun x : ℝ => foldBinTwoAtomLimitMass false * min 1 x) :=
+      continuous_const.mul
+        (Continuous.min (f := fun _ : ℝ => (1 : ℝ)) continuous_const continuous_id)
+    have h2 :
+        Continuous
+          (fun x : ℝ => (Real.goldenRatio * foldBinTwoAtomLimitMass true) *
+            min (1 / Real.goldenRatio) x) :=
+      continuous_const.mul
+        (Continuous.min (f := fun _ : ℝ => 1 / Real.goldenRatio) continuous_const continuous_id)
+    exact h1.add h2
   exact hf.continuousAt.tendsto.comp hlim
 
 end Omega.Folding

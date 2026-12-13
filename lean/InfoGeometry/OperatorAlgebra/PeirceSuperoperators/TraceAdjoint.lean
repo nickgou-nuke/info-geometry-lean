@@ -145,11 +145,11 @@ theorem trace_mixed_isSkewAdjoint_iff_commute [IsAddTorsionFree R]
     change (2 : ℕ) • (⁅u, v⁆ * 1 + 1 * ⁅u, v⁆) = 0 at h1
     rw [mul_one, one_mul, ← two_nsmul] at h1
     have h2 : (2 : ℕ) • ⁅u, v⁆ = 0 :=
-      nsmul_right_injective (M := Matrix n n R) (by decide : (2 : ℕ) ≠ 0)
-        (by simpa only [nsmul_zero] using h1)
+      IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute (M := Matrix n n R)
+        (by decide : (2 : ℕ) ≠ 0) (AddCommute.all _ _) (by simpa only [nsmul_zero] using h1)
     have hz : ⁅u, v⁆ = 0 :=
-      nsmul_right_injective (M := Matrix n n R) (by decide : (2 : ℕ) ≠ 0)
-        (by simpa only [nsmul_zero] using h2)
+      IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute (M := Matrix n n R)
+        (by decide : (2 : ℕ) ≠ 0) (AddCommute.all _ _) (by simpa only [nsmul_zero] using h2)
     exact sub_eq_zero.mp hz
   · intro h
     apply LinearMap.ext

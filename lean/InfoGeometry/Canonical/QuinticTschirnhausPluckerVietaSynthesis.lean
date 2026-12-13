@@ -226,7 +226,7 @@ section SimplicialCoboundaryAndTschirnhaus
 
 /-- Canonical bilinear alternating Plücker evaluation `u ∧ v ↦ (uᵢ vⱼ - uⱼ vᵢ)_{i<j}` on `K⁵`. -/
 def plucker5Multilinear (K : Type*) [Field K] :
-    MultilinearMap K (fun _ : Fin 2 => Fin 5 → K) (RootPair5 → K) where
+    MultilinearMap (RingHom.id K) (fun _ : Fin 2 => Fin 5 → K) (RootPair5 → K) where
   toFun v p := v 0 p.1.1 * v 1 p.1.2 - v 0 p.1.2 * v 1 p.1.1
   map_update_add' m i x y := by
     funext p

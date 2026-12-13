@@ -51,7 +51,7 @@ private theorem pom_prime_trace_index_duality_decode_sound
           ((FreeMonoid.toList y.1).map (Function.invFun pom_prime_trace_index_duality_code)) =
         FreeMonoid.toList y.1 :=
     pomEncodeDecodeList pom_prime_trace_index_duality_code (FreeMonoid.toList y.1) y.2
-  apply FreeMonoid.toList.injective
+  apply FreeMonoid.ext
   simpa [pom_prime_trace_index_duality_decode, pomPrimeTraceHom, FreeMonoid.toList_map] using
     hdecode
 

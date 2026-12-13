@@ -2084,7 +2084,7 @@ theorem suzukiWeylOperator_image_sq_eq_one (a : ℕ)
     (g : Chevalley.suzukiUpperMatrixGroup a K)
     (hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) =
       suzukiWeylOperator (K := K)) :
-    Abelianization.of g ^ 2 = 1 := by
+    Group.Abelianization.of g ^ 2 = 1 := by
   have hw : suzukiWeylOperator (K := K) *
       suzukiWeylOperator (K := K) = 1 := by
     apply Units.ext
@@ -2105,7 +2105,7 @@ theorem suzukiTorusOperator_image_pow_card_units_eq_one [Finite K] (a : ℕ)
     (l : Kˣ) (g : Chevalley.suzukiUpperMatrixGroup a K)
     (hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) =
       suzukiTorusOperator a l) :
-    Abelianization.of g ^ Nat.card Kˣ = 1 := by
+    Group.Abelianization.of g ^ Nat.card Kˣ = 1 := by
   let t : Kˣ →* Chevalley.suzukiUpperMatrixGroup a K := {
     toFun := fun u => ⟨suzukiTorusOperator a u,
       suzukiTorusOperator_mem_suzukiUpperMatrixGroup (K := K) a u⟩
@@ -2124,10 +2124,10 @@ theorem suzukiTorusOperator_image_pow_card_units_eq_one [Finite K] (a : ℕ)
     apply Subtype.ext
     exact hg.symm
   calc
-    Abelianization.of g ^ Nat.card Kˣ =
-        Abelianization.of (t l) ^ Nat.card Kˣ := by rw [← htg]
-    _ = Abelianization.of (t l ^ Nat.card Kˣ) := by rw [map_pow]
-    _ = Abelianization.of (t (l ^ Nat.card Kˣ)) := by
+    Group.Abelianization.of g ^ Nat.card Kˣ =
+        Group.Abelianization.of (t l) ^ Nat.card Kˣ := by rw [← htg]
+    _ = Group.Abelianization.of (t l ^ Nat.card Kˣ) := by rw [map_pow]
+    _ = Group.Abelianization.of (t (l ^ Nat.card Kˣ)) := by
       congr 1
       exact (map_pow t l (Nat.card Kˣ)).symm
     _ = 1 := by rw [hpow, map_one, map_one]
@@ -2143,8 +2143,8 @@ theorem suzukiWeylOperator_image_eq_one_of_eq_torus_image [Finite K]
     (l : Kˣ)
     (ht : (t : Matrix.GeneralLinearGroup (Fin 4) K) =
       suzukiTorusOperator a l)
-    (hwt : Abelianization.of w = Abelianization.of t) :
-    Abelianization.of w = 1 := by
+    (hwt : Group.Abelianization.of w = Group.Abelianization.of t) :
+    Group.Abelianization.of w = 1 := by
   let q : ℕ := 2 ^ (2 * a + 1)
   have hq_card : Nat.card K = q := by
     dsimp [q]
@@ -2160,16 +2160,16 @@ theorem suzukiWeylOperator_image_eq_one_of_eq_torus_image [Finite K]
     (Nat.Even.sub_odd (m := q) (n := 1) (by
       dsimp only [q]
       exact one_le_pow₀ (by norm_num : (1 : ℕ) ≤ 2)) hq_even odd_one).coprime_two_left
-  have hw_two : Abelianization.of w ^ 2 = 1 :=
+  have hw_two : Group.Abelianization.of w ^ 2 = 1 :=
     suzukiWeylOperator_image_sq_eq_one a w hw
-  have ht_q : Abelianization.of t ^ (q - 1) = 1 := by
+  have ht_q : Group.Abelianization.of t ^ (q - 1) = 1 := by
     rw [← h_units_card]
     exact suzukiTorusOperator_image_pow_card_units_eq_one
       (K := K) a l t ht
-  have hw_q : Abelianization.of w ^ (q - 1) = 1 := by
+  have hw_q : Group.Abelianization.of w ^ (q - 1) = 1 := by
     rw [hwt]
     exact ht_q
-  have horder : orderOf (Abelianization.of w) = 1 :=
+  have horder : orderOf (Group.Abelianization.of w) = 1 :=
     Nat.eq_one_of_dvd_coprimes hcoprime
       (orderOf_dvd_of_pow_eq_one hw_two)
       (orderOf_dvd_of_pow_eq_one hw_q)
@@ -2186,14 +2186,14 @@ theorem upperRootCentralOperator_trivial_in_upperAbelianization
     (hpi_formula : ∀ x : K, pi x = x ^ (2 ^ (a + 1))) (b : K)
     (g : Chevalley.suzukiUpperMatrixGroup a K)
     (hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) = upperRootOperator a 0 b) :
-    Abelianization.of g = 1 := by
+    Group.Abelianization.of g = 1 := by
   let U := upperRootMatrixGroup (K := K) a
   let S := Chevalley.suzukiUpperMatrixGroup a K
   have hU_le_S : U ≤ S :=
     (upperRootMatrixGroup_le_rootWeylOperatorGroup (K := K) a).trans
       (rootWeylOperatorGroup_le_suzukiUpperMatrixGroup (K := K) a)
   let inc : U →* S := Subgroup.inclusion hU_le_S
-  let phi : ↥S →* Abelianization ↥S := Abelianization.of
+  let phi : ↥S →* Group.Abelianization ↥S := Group.Abelianization.of
   let zU : U := ⟨upperRootOperator a 0 b,
     by
       apply Subgroup.subset_closure
@@ -2213,7 +2213,7 @@ theorem upperRootCentralOperator_trivial_in_upperAbelianization
     exact Subgroup.commutator_mem_commutator
       (Subgroup.mem_top x) (Subgroup.mem_top y)
   have hzker : zU ∈ (phi.comp inc).ker :=
-    Abelianization.commutator_subset_ker (phi.comp inc) hzcomm
+    Group.Abelianization.commutator_le_ker (phi.comp inc) hzcomm
   rw [← hzS]
   change phi (inc zU) = 1
   exact hzker
@@ -2230,14 +2230,14 @@ theorem upperRootOperator_trivial_in_upperAbelianization
     (hpi_formula : ∀ x : K, pi x = x ^ (2 ^ (a + 1)))
     (u v : K) (g : Chevalley.suzukiUpperMatrixGroup a K)
     (hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) = upperRootOperator a u v) :
-    Abelianization.of g = 1 := by
+    Group.Abelianization.of g = 1 := by
   let U := upperRootMatrixGroup (K := K) a
   let S := Chevalley.suzukiUpperMatrixGroup a K
   have hU_le_S : U ≤ S :=
     (upperRootMatrixGroup_le_rootWeylOperatorGroup (K := K) a).trans
       (rootWeylOperatorGroup_le_suzukiUpperMatrixGroup (K := K) a)
   let inc : U →* S := Subgroup.inclusion hU_le_S
-  let phi : ↥S →* Abelianization ↥S := Abelianization.of
+  let phi : ↥S →* Group.Abelianization ↥S := Group.Abelianization.of
   let rU : K → K → U := fun x y =>
     ⟨upperRootOperator a x y, by
       apply Subgroup.subset_closure
@@ -2327,7 +2327,7 @@ theorem suzukiWeylOperator_trivial_in_upperAbelianization
     (w : Chevalley.suzukiUpperMatrixGroup a K)
     (hw : (w : Matrix.GeneralLinearGroup (Fin 4) K) =
       suzukiWeylOperator (K := K)) :
-    Abelianization.of w = 1 := by
+    Group.Abelianization.of w = 1 := by
   let S := Chevalley.suzukiUpperMatrixGroup a K
   let U := upperRootMatrixGroup (K := K) a
   have hU_le_S : U ≤ S :=
@@ -2339,7 +2339,7 @@ theorem suzukiWeylOperator_trivial_in_upperAbelianization
       by
         apply Subgroup.subset_closure
         exact ⟨x, y, rfl⟩⟩
-  let phi : S →* Abelianization S := Abelianization.of
+  let phi : S →* Group.Abelianization S := Group.Abelianization.of
   let w₀ : S := ⟨suzukiWeylOperator (K := K),
     suzukiWeylOperator_mem_suzukiUpperMatrixGroup (K := K) a⟩
   have hw_factor : w₀ * r 0 1 * w₀ = r 1 1 * w₀ * r 1 0 := by
@@ -2368,9 +2368,9 @@ theorem suzukiTorusOperator_trivial_in_upperAbelianization
     (l : Kˣ) (g : Chevalley.suzukiUpperMatrixGroup a K)
     (hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) =
       suzukiTorusOperator a l) :
-    Abelianization.of g = 1 := by
+    Group.Abelianization.of g = 1 := by
   let S := Chevalley.suzukiUpperMatrixGroup a K
-  let phi : S →* Abelianization S := Abelianization.of
+  let phi : S →* Group.Abelianization S := Group.Abelianization.of
   let torus : Kˣ →* S := {
     toFun := fun u => ⟨suzukiTorusOperator a u,
       suzukiTorusOperator_mem_suzukiUpperMatrixGroup (K := K) a u⟩
@@ -2446,7 +2446,7 @@ theorem suzukiUpperMatrixGroup_isPerfect
     (hpi_formula : ∀ x : K, pi x = x ^ (2 ^ (a + 1))) :
     Group.IsPerfect (Chevalley.suzukiUpperMatrixGroup a K) := by
   let S := Chevalley.suzukiUpperMatrixGroup a K
-  let phi : S →* Abelianization S := Abelianization.of
+  let phi : S →* Group.Abelianization S := Group.Abelianization.of
   have htrivial (g : S) : phi g = 1 := by
     have hg : (g : Matrix.GeneralLinearGroup (Fin 4) K) ∈
         Subgroup.closure (Chevalley.suzukiUpperMatrixGenerators a K) := by
@@ -2550,7 +2550,7 @@ theorem suzukiUpperMatrixGroup_isPerfect
   have hcomm : commutator S = ⊤ := by
     calc
       commutator S = phi.ker := by
-        exact (Abelianization.ker_of S).symm
+        exact (Group.Abelianization.ker_of S).symm
       _ = ⊤ := hker
   exact Group.isPerfect_def.mpr hcomm
 

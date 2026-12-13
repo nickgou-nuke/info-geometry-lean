@@ -30,10 +30,10 @@ open InfoGeometry.OperatorAlgebra.IntrinsicGradedAdjoint
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 local instance : NormedAddCommGroup (Matrix n n ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n 1 Matrix.PosDef.one
 
 local instance : InnerProductSpace ℂ (Matrix n n ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n 1 Matrix.PosSemidef.one
 
 /-- The native weight-one matrix inner product is the Hilbert–Schmidt pairing. -/
 theorem hs_inner_eq_trace (X Y : Matrix n n ℂ) :

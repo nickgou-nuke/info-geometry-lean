@@ -42,9 +42,7 @@ lemma completedAmplitudeEven_true (D : TracePalindromeCompletedRealData) :
     D.completedAmplitudeEven := by
   intro θ
   rw [D.completedAmplitude_eq_cosine_power, D.completedAmplitude_eq_cosine_power]
-  congr 1
-  have hhalf : (-θ) / 2 = -(θ / 2) := by ring
-  rw [hhalf, Real.cos_neg]
+  rw [show (-θ) / 2 = -(θ / 2) by ring, Real.cos_neg]
 
 end TracePalindromeCompletedRealData
 

@@ -55,10 +55,10 @@ def realInput40Lift : RotationTripleQ → RotationTripleR
   | (a, b, c) => (a, b, c)
 
 def realInput40RotESet : Set RotationTripleR :=
-  fun v => ∃ q ∈ realInput40RotationVerticesE, realInput40Lift q = v
+  {v | ∃ q ∈ realInput40RotationVerticesE, realInput40Lift q = v}
 
 def realInput40RotChiSet : Set RotationTripleR :=
-  fun v => ∃ q ∈ realInput40RotationVerticesChi, realInput40Lift q = v
+  {v | ∃ q ∈ realInput40RotationVerticesChi, realInput40Lift q = v}
 
 private theorem realInput40RotationVerticesChi_eq_image :
     realInput40RotationVerticesChi = realInput40RotationVerticesE.image realInput40RotationShearQ := by

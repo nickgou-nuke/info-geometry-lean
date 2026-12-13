@@ -32,8 +32,8 @@ theorem markovSandwich_regularIdempotent_apply_eq_petzRecovery
     (hG : IsGroupInverse ((1 : MatrixCarrier (ι := ι)) - P) G) :
     regularIdempotent (cornerMap (1 - P) (1 - P)) (cornerMap G G) X =
       petzRecovery (markovRangeIdempotent P G) X := by
-  change cornerMap (1 - P) (1 - P) (cornerMap G G X) = _
-  simp only [cornerMap_apply, markovRangeIdempotent, petzRecovery]
+  simp only [regularIdempotent, Module.End.mul_apply, cornerMap_apply,
+    markovRangeIdempotent, petzRecovery]
   calc
     (1 - P) * (G * (X * G) * (1 - P)) =
         ((1 - P) * G) * X * (G * (1 - P)) := by noncomm_ring

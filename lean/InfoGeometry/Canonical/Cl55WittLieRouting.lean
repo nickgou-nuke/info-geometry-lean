@@ -372,6 +372,12 @@ theorem annihilation_E (i j k : Fin 5) :
   rw [bracket_swap, E_annihilation]
   by_cases h : i = k <;> simp [h]
 
+private lemma bracket_sub_central_eq {R : Type*} [Ring R]
+    (a b z₁ z₂ : R) (hz₁ : z₁ * b = b * z₁) (hz₂ : a * z₂ = z₂ * a) (hz₁₂ : z₁ * z₂ = z₂ * z₁) :
+    (a - z₁) * (b - z₂) - (b - z₂) * (a - z₁) = a * b - b * a := by
+  rw [sub_mul, mul_sub, mul_sub, sub_mul, mul_sub, mul_sub, hz₁, hz₂, hz₁₂]
+  abel
+
 theorem E_bracket (i j k l : Fin 5) :
     bracket (E i j) (E k l) =
       (if j = k then E i l else 0) -
@@ -421,10 +427,11 @@ theorem E_bracket (i j k l : Fin 5) :
         (if k = l then (1 / 2 : ℝ) • (1 : MatStage 5) else 0)) =
         bracket (creation i * annihilation j)
           (creation k * annihilation l) by
-            unfold bracket
-            by_cases hij : i = j <;> by_cases hkl : k = l <;>
-              simp [hij, hkl, sub_mul, mul_sub] <;>
-              (try noncomm_ring) <;> module]
+      unfold bracket
+      refine bracket_sub_central_eq _ _ _ _ ?_ ?_ ?_
+      · by_cases hij : i = j <;> simp [hij]
+      · by_cases hkl : k = l <;> simp [hkl]
+      · by_cases hij : i = j <;> by_cases hkl : k = l <;> simp [hij, hkl]]
   rw [hraw]
   by_cases h₁ : j = k <;> by_cases h₂ : i = l <;>
     simp [h₁, h₂, eq_comm]

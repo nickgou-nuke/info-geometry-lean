@@ -67,7 +67,8 @@ def blockTrace32 (A : M32SplitR) : ℝ := Matrix.trace (A 0 0) + Matrix.trace (A
 def superTrace32 (A : M32SplitR) : ℝ := blockTrace32 (Gamma32 * A)
 
 @[simp] theorem Gamma32_sq : Gamma32 * Gamma32 = (1 : M32SplitR) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   fin_cases i <;> fin_cases j <;> simp [Gamma32, Matrix.mul_apply, Fin.sum_univ_two]
 
 @[simp] theorem blockTrace32_one : blockTrace32 (1 : M32SplitR) = 32 := by

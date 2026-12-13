@@ -83,7 +83,7 @@ theorem peirceWittenParity_basis (i : Fin 8) :
       (1 - 2 * (axialWeight i) ^ 2) •
         InfoGeometry.Lie.SplitOctonionEllCircularPeirceBasis.circularPeirceBasis i := by
   rw [peirceWittenParity_eq_zeroReflection]
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
   rw [axialProjectorZero_basis]
   change (2 : ℝ) • ((1 - (axialWeight i) ^ 2) •
       InfoGeometry.Lie.SplitOctonionEllCircularPeirceBasis.circularPeirceBasis i) -

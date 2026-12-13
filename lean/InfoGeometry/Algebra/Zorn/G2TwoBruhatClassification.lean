@@ -249,7 +249,7 @@ theorem fullPeel_mem_same_concreteBruhatCell
     ========================================================================= -/
 
 /-- The union of the 12 concrete Bruhat cells in $\operatorname{SplitOctF2Aut}$. -/
-def concreteBruhatCovering : Set SplitOctF2Aut :=
+noncomputable def concreteBruhatCovering : Set SplitOctF2Aut :=
   ⋃ p : WeylG2, concreteBruhatCell (weylNF p.1 p.2)
 
 /-- The concrete coverage obligation, kept separate from its generation
@@ -429,11 +429,11 @@ theorem sylow_subset_concreteBruhatCovering :
     ========================================================================= -/
 
 /-- Short-root standard parabolic subset $P_1 = B \cup B s B$. -/
-def standardParabolicP1 : Set SplitOctF2Aut :=
+noncomputable def standardParabolicP1 : Set SplitOctF2Aut :=
   concreteBruhatCell 1 ∪ concreteBruhatCell s
 
 /-- Long-root standard parabolic subset $P_2 = B \cup B t B$. -/
-def standardParabolicP2 : Set SplitOctF2Aut :=
+noncomputable def standardParabolicP2 : Set SplitOctF2Aut :=
   concreteBruhatCell 1 ∪ concreteBruhatCell t
 
 /-- 🏆 THEOREM: The Borel subgroup $B$ is contained in both standard parabolics $P_1$ and $P_2$. -/
@@ -461,7 +461,7 @@ theorem standardParabolicOrder_eq_192 :
     ========================================================================= -/
 
 /-- The standard short-root parabolic subgroup $P_1 = \langle B, s \rangle$. -/
-def standardParabolicP1Subgroup : Subgroup SplitOctF2Aut :=
+noncomputable def standardParabolicP1Subgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure ((sylowTwoSubgroup : Set SplitOctF2Aut) ∪ {s})
 
 theorem standardParabolicP1Subgroup_le_nativePointStabilizer :
@@ -479,7 +479,7 @@ theorem standardParabolicP1Subgroup_le_nativePointStabilizer :
     exact InfoGeometry.Algebra.Zorn.G2NativeOnePointStabilizer.swap01Aut_pointData_fix
 
 /-- The standard long-root parabolic subgroup $P_2 = \langle B, t \rangle$. -/
-def standardParabolicP2Subgroup : Subgroup SplitOctF2Aut :=
+noncomputable def standardParabolicP2Subgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure ((sylowTwoSubgroup : Set SplitOctF2Aut) ∪ {t})
 
 /-- 🏆 THEOREM: The simple reflection $s$ lies in the standard parabolic subgroup $P_1$. -/
@@ -533,7 +533,7 @@ theorem standardParabolicP2_subset_subgroup :
     ========================================================================= -/
 
 /-- The two simple reflections $\{s, t\} \subset W(G_2)$. -/
-def SimpleReflections : Set SplitOctF2Aut := {s, t}
+noncomputable def SimpleReflections : Set SplitOctF2Aut := {s, t}
 
 /-- 🏆 THEOREM: `InCell` from generic peeling matches `concreteBruhatCell`. -/
 theorem inCell_iff_mem_concreteBruhatCell (w x : SplitOctF2Aut) :

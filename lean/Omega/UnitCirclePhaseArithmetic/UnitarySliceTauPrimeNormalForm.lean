@@ -38,7 +38,7 @@ theorem paper_unitary_slice_tau_prime_normal_form (d : Nat) (hd : 0 < d) :
       tauMap d = tauPrimeNormalForm f → f = d.factorization) := by
   refine ⟨tauMap_mul, tauMap_injective, ?_, ?_⟩
   · funext x
-    simp [tauPrimeNormalForm, tauMap, Nat.factorization_prod_pow_eq_self hd.ne']
+    simp [tauPrimeNormalForm, tauMap, Nat.prod_factorization_pow_eq_self hd.ne']
   · intro f hf hEq
     have hprod : f.prod (· ^ ·) = d := by
       have h1 := congrArg (fun g => g 1) hEq

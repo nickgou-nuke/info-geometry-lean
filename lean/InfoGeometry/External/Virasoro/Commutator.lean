@@ -120,8 +120,8 @@ def algebraCommutator : A →ₗ[𝕜] A →ₗ[𝕜] A where
   toFun := algebraCommutator' 𝕜
   map_add' a₁ a₂ := by
     ext b
-    simp only [algebraCommutator'_apply,
-               add_mul, mul_add, sub_eq_add_neg, neg_add_rev, ← add_assoc, add_apply]
+    simp only [LinearMap.add_apply, algebraCommutator'_apply,
+               add_mul, mul_add, sub_eq_add_neg, neg_add_rev, ← add_assoc]
     ac_rfl
   map_smul' r a := by
     ext b

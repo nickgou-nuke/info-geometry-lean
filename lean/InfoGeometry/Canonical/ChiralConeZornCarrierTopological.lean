@@ -147,7 +147,8 @@ theorem continuous_zornSmul :
 
 theorem continuous_leftRegular (X : Zorn) :
     Continuous (leftRegular X) := by
-  change Continuous (fun Y : Zorn => zornMul X Y)
+  change Continuous ((fun p : Zorn × Zorn => zornMul p.1 p.2) ∘
+    (fun Y : Zorn => (X, Y)))
   exact continuous_zornMul.comp (continuous_const.prodMk continuous_id)
 
 end InfoGeometry.Canonical.ChiralConeZornCarrier

@@ -33,7 +33,7 @@ def stageEmbedMap {m n : ℕ} (h : m ≤ n) :
     stageEmbedMap (le_refl m) = AlgHom.id ℝ (MatStage m) := by
   dsimp [stageEmbedMap]
   exact Nat.leRecOn_self
-    (C := fun k => MatStage m →ₐ[ℝ] MatStage k)
+    (motive := fun k => MatStage m →ₐ[ℝ] MatStage k)
     (AlgHom.id ℝ (MatStage m))
 
 theorem stageEmbedMap_succ {m n : ℕ} (h : m ≤ n) :
@@ -41,7 +41,7 @@ theorem stageEmbedMap_succ {m n : ℕ} (h : m ≤ n) :
       (stageEmbed n).comp (stageEmbedMap h) := by
   dsimp [stageEmbedMap]
   exact Nat.leRecOn_succ
-    (C := fun k => MatStage m →ₐ[ℝ] MatStage k) h
+    (motive := fun k => MatStage m →ₐ[ℝ] MatStage k) h
     (AlgHom.id ℝ (MatStage m))
 
 theorem stageEmbedMap_comp {m n k : ℕ} (hmn : m ≤ n) (hnk : n ≤ k) :

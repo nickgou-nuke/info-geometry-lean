@@ -159,7 +159,7 @@ theorem tendsto_responsibility_sum_zero_of_energy_gap
   have hsum : Tendsto
       (fun β : ℝ => ∑ m ∈ s, responsibility F (1 / β) m i)
       atTop (𝓝 (∑ m ∈ s, (0 : ℝ))) := by
-    apply tendsto_finset_sum s
+    apply tendsto_finsetSum s
     intro m hm
     exact tendsto_responsibility_zero_of_energy_gap F hδ m m₀ i
       (hgap m hm)
@@ -337,7 +337,7 @@ theorem tendsto_modelVolume_sum_zero_of_energy_gap
   have hsum : Tendsto
       (fun β : ℝ => ∑ m ∈ s, modelVolume F (1 / β) m)
       atTop (𝓝 (∑ m ∈ s, (0 : ℝ))) := by
-    apply tendsto_finset_sum s
+    apply tendsto_finsetSum s
     intro m hm
     exact tendsto_modelVolume_zero_of_energy_gap F hδ m m₀
       (hgap m hm)
@@ -359,7 +359,7 @@ theorem tendsto_modelVolume_one_of_unique_energy_gap
     have hsum : Tendsto
         (fun β : ℝ => ∑ m ∈ s, modelVolume F (1 / β) m)
         atTop (𝓝 (∑ m ∈ s, (0 : ℝ))) := by
-      apply tendsto_finset_sum s
+      apply tendsto_finsetSum s
       intro m hm
       simpa using (tendsto_modelVolume_zero_of_energy_gap F hδ m m₀
         (fun i => hgap i m (Finset.mem_erase.mp hm).1))
@@ -406,7 +406,7 @@ theorem tendsto_responsibility_one_of_unique_energy_gap
     have hsum : Tendsto
         (fun β : ℝ => ∑ m ∈ s, responsibility F (1 / β) m i₀)
         atTop (𝓝 (∑ m ∈ s, (0 : ℝ))) := by
-      apply tendsto_finset_sum s
+      apply tendsto_finsetSum s
       intro m hm
       have hmne : m ≠ m₀ := (Finset.mem_erase.mp hm).1
       have hratio := tendsto_responsibility_ratio_zero_of_energy_gap

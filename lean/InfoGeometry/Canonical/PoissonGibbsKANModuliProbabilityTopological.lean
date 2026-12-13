@@ -31,13 +31,12 @@ theorem averagePoissonWeight_smul {K : ℕ} [NeZero K]
     averagePoissonWeight M ε i (σ • v) =
       averagePoissonWeight M ε i v := by
   unfold averagePoissonWeight
-  congr 1
+  apply congrArg (· / (K : ℝ))
   change (∑ k : Fin K, poissonWeight M (v (σ.symm k)) ε.1 i) = _
-  simpa using
-    (Fintype.sum_equiv σ.symm
-      (fun k : Fin K => poissonWeight M (v (σ.symm k)) ε.1 i)
-      (fun k : Fin K => poissonWeight M (v k) ε.1 i)
-      (fun _ => rfl))
+  exact Fintype.sum_equiv σ.symm
+    (fun k : Fin K => poissonWeight M (v (σ.symm k)) ε.1 i)
+    (fun k : Fin K => poissonWeight M (v k) ε.1 i)
+    (fun _ => rfl)
 
 theorem continuous_averagePoissonWeight {K : ℕ} [NeZero K]
     (M : PoissonModel (Data := Data) (Theta := Theta))
@@ -47,13 +46,18 @@ theorem continuous_averagePoissonWeight {K : ℕ} [NeZero K]
   unfold averagePoissonWeight
   have hsum : Continuous (fun v : ExpertVector Theta K =>
       ∑ k : Fin K, poissonWeight M (v k) ε.1 i) := by
+    have hcomp : Continuous (fun θ : Theta => (θ, ε)) :=
+      (continuous_id : Continuous (id : Theta → Theta)).prodMk
+        (continuous_const : Continuous (fun _ : Theta => ε))
     have hfixed : Continuous (fun θ : Theta =>
         poissonWeight M θ ε.1 i) := by
-      exact (continuous_poissonWeight M hmean i).comp
-        (continuous_id.prodMk continuous_const)
-    apply continuous_finset_sum
-    intro k hk
-    exact hfixed.comp (continuous_apply k)
+      have hc := (continuous_poissonWeight M hmean i).comp hcomp
+      simpa only [Function.comp_def] using hc
+    change Continuous (fun v : ExpertVector Theta K =>
+      ∑ k ∈ (Finset.univ : Finset (Fin K)), poissonWeight M (v k) ε.1 i)
+    refine continuous_finsetSum (Finset.univ : Finset (Fin K)) fun k _ => ?_
+    have hk := hfixed.comp (continuous_apply k : Continuous (fun v : ExpertVector Theta K => v k))
+    simpa only [Function.comp_def] using hk
   have hK : (K : ℝ) ≠ 0 := by
     exact_mod_cast (NeZero.ne K : K ≠ 0)
   exact hsum.div continuous_const (fun _ => hK)

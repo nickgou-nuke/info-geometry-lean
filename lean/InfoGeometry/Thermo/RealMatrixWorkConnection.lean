@@ -172,8 +172,17 @@ theorem connectionForm_fiber_translation (x : Base n) (w c : ℝ) :
 
 theorem hasFDerivAt_connectionForm (p : Base n × ℝ) :
     HasFDerivAt (connectionForm (n := n)) (-liftedWorkForm) p := by
-  exact liftedWorkForm.hasFDerivAt.const_sub
-    (ContinuousLinearMap.snd ℝ (Base n) ℝ)
+  refine (hasFDerivAt_iff_isLittleO_nhds_zero
+    (𝕜 := ℝ) (E := Base n × ℝ) (F := (Base n × ℝ) →L[ℝ] ℝ)).mpr ?_
+  have hzero : (fun h : Base n × ℝ =>
+      connectionForm (p + h) - connectionForm p - (-liftedWorkForm) h) = fun _ => 0 := by
+    funext h
+    apply ContinuousLinearMap.ext
+    intro V
+    simp [connectionForm, liftedWorkForm, workForm]
+  rw [hzero]
+  exact Asymptotics.isLittleO_zero (E' := (Base n × ℝ) →L[ℝ] ℝ)
+    (fun h : Base n × ℝ => h) (nhds (0 : Base n × ℝ))
 
 /-- The additive principal curvature is the negative of `dα`, with this
 work-on convention. Both sides are derived from the actual one-form. -/

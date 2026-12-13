@@ -1965,7 +1965,7 @@ private theorem liftThreeStrandOp_mul (U V : ThreeStrandOperator) :
   intro v
   have hret : ∀ φ : ThreeStrandState, cl55ToThreeStrand (threeStrandToCl55 φ) = φ := by
     intro φ
-    exact congrFun (congrArg DFunLike.coe cl55ToThreeStrand_comp_threeStrandToCl55) φ
+    exact LinearMap.congr_fun cl55ToThreeStrand_comp_threeStrandToCl55 φ
   simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.comp_apply,
     LinearMap.sub_apply, map_add, map_sub, hret]
   abel
@@ -1977,16 +1977,19 @@ private theorem liftThreeStrandOp_comm_singlet (U : ThreeStrandOperator) :
       (liftThreeStrandOp U).comp cl55SingletProjEnd = cl55SingletProjEnd := by
     apply LinearMap.ext
     intro v
-    have h0 : cl55ToThreeStrand (cl55SingletProjEnd v) = 0 :=
-      congrFun (congrArg DFunLike.coe cl55ToThreeStrand_comp_singletProjector) v
+    have h0 : cl55ToThreeStrand (cl55SingletProjEnd v) = 0 := by
+      simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
+        LinearMap.congr_fun cl55ToThreeStrand_comp_singletProjector v
     rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, Module.End.one_apply,
       LinearMap.comp_apply, LinearMap.comp_apply, h0, map_zero, map_zero, add_zero]
   have hR :
       cl55SingletProjEnd.comp (liftThreeStrandOp U) = cl55SingletProjEnd := by
     apply LinearMap.ext
     intro v
-    have h0 : cl55SingletProjEnd (threeStrandToCl55 ((U - 1) (cl55ToThreeStrand v))) = 0 :=
-      congrFun (congrArg DFunLike.coe singletProjector_comp_threeStrandToCl55) _
+    have h0 : cl55SingletProjEnd (threeStrandToCl55 ((U - 1) (cl55ToThreeStrand v))) = 0 := by
+      simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
+        LinearMap.congr_fun singletProjector_comp_threeStrandToCl55
+          ((U - 1) (cl55ToThreeStrand v))
     rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, Module.End.one_apply,
       LinearMap.comp_apply, LinearMap.comp_apply, map_add, h0, add_zero]
   rw [hL, hR]

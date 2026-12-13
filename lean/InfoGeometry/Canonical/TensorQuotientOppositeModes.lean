@@ -67,8 +67,8 @@ theorem denseTangentAdjoint_ne_zero : denseTangentAdjoint ≠ 0 := by
 theorem denseQuotientAdjoint_ne_zero : denseQuotientAdjoint ≠ 0 := by
   intro h
   have he := congrArg (quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent) h
-  have ht : denseTangentAdjoint = 0 := by simpa [denseQuotientAdjoint] using he
-  exact denseTangentAdjoint_ne_zero ht
+  rw [denseQuotientAdjoint, LinearEquiv.apply_symm_apply, LinearEquiv.map_zero] at he
+  exact denseTangentAdjoint_ne_zero he
 
 /-- The stabilizer representation acts with weight `-1` on the opposite
 nonzero quotient class. -/
@@ -77,7 +77,14 @@ theorem denseQuotientAdjoint_action :
       denseQuotientAdjoint = -denseQuotientAdjoint := by
   rw [quotientStabilizerLieHom_apply]
   apply (quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent).injective
-  rw [quotientAction_tangent, map_neg]
+  rw [quotientAction_tangent]
+  have hneg : (quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent)
+      (-denseQuotientAdjoint) =
+      -((quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent)
+        denseQuotientAdjoint) :=
+    (quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent).toLinearMap.map_neg
+      denseQuotientAdjoint
+  rw [hneg]
   simp only [denseQuotientAdjoint, LinearEquiv.apply_symm_apply, denseTangentAdjoint_action]
 
 /-- The two opposite-weight quotient directions have nonzero curvature,

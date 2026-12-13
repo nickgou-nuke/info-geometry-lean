@@ -70,7 +70,8 @@ def leftRightCommutator (x z : A) : Module.End ℝ A :=
     $[L_x, R_z](y) = -[x, y, z]$. -/
 theorem leftRight_commutator_apply_eq_neg_associator (x y z : A) :
     leftRightCommutator P x z y = -associator P x y z := by
-  dsimp [leftRightCommutator, associator, leftMul, rightMul]
+  simp only [leftRightCommutator, LinearMap.sub_apply, mul_apply_eq_comp,
+    leftMul_apply, rightMul_apply, associator]
   abel
 
 /-- 🏆 THEOREM: $[L_x, R_z](y) + [x, y, z] = 0$. -/

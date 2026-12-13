@@ -37,9 +37,10 @@ theorem chiralDeterminantLine_finrank :
     Module.finrank ℝ
       (Module.Dual ℝ (⋀[ℝ]^16 chiralPlusSector) ⊗[ℝ]
         (⋀[ℝ]^16 chiralMinusSector)) = 1 := by
-  exact determinantLine_finrank 16
-    cl55_real_chiral_spinor_sectors_finrank.1
-    cl55_real_chiral_spinor_sectors_finrank.2
+  have h1 := cl55_real_chiral_spinor_sectors_finrank.1
+  have h2 := cl55_real_chiral_spinor_sectors_finrank.2
+  simp only [Module.finrank_tensorProduct, Subspace.dual_finrank_eq,
+    exteriorPower.finrank_eq, h1, h2, Nat.choose_self, mul_one]
 
 /-- The existing positive generator exchanges the two native chiral
 submodules bijectively, so its canonical determinant tensor is nonzero. -/

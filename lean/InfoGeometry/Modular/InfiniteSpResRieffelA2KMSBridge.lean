@@ -723,7 +723,7 @@ theorem rieffel_bimodule_left_right_commute {θ : ℝ} (hθ : θ ≠ 0) :
     rieffelVL * rieffelVR θ = rieffelVR θ * rieffelVL := by
   have hθC : (θ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hθ
   refine ⟨?_, ?_, ?_, ?_⟩
-  · ext f x; dsimp [rieffelUL, rieffelUR]; congr 1; ring
+  · ext f x; simp only [mul_apply_eq_comp, rieffelUL, rieffelUR, LinearMap.coe_mk, AddHom.coe_mk]; congr 1; ring
   · ext f x
     change Complex.exp (2 * Real.pi * Complex.I * ((x + θ : ℝ) : ℂ) / (θ : ℂ)) * f (x + θ) =
       Complex.exp (2 * Real.pi * Complex.I * (x : ℂ) / (θ : ℂ)) * f (x + θ)
@@ -882,7 +882,7 @@ theorem a2Partition_summable_and_eq {β : ℝ} (hβ : 2 < β) :
     rw [← mul_assoc, mul_comm (d.1 : ℝ) _, mul_assoc, hd_rpow, mul_comm]
   have hfib_sum : ∀ n : ℕ+,
       Summable (fun d : {d : ℕ // d ∈ n.1.divisors} => f (n.1 / d.1) * g d.1) := fun _ =>
-    summable_of_finite_support (Set.toFinite _)
+    summable_of_hasFiniteSupport (Set.toFinite _)
   have hsig := Summable.tsum_sigma' hfib_sum hD_sum
   have houter_sum : Summable fun n : ℕ+ =>
       ((∑ d ∈ n.1.divisors, d : ℕ) : ℝ) * (n.1 : ℝ) ^ (-β) := by

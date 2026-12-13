@@ -985,11 +985,12 @@ theorem rotorVectorAction_eq_gen_boostFlow (s : ℝ) (v : Vec11) :
   rcases v with ⟨v₁, v₂⟩
   have hc : Real.cosh s = Real.cosh (s / 2) ^ 2 +
       Real.sinh (s / 2) ^ 2 := by
-    rw [show s = 2 * (s / 2) by ring, Real.cosh_two_mul]
-    congr 1 <;> ring_nf
+    have h := Real.cosh_add (s / 2) (s / 2)
+    rwa [add_halves, ← sq, ← sq] at h
   have hs : Real.sinh s = 2 * Real.sinh (s / 2) * Real.cosh (s / 2) := by
-    rw [show s = 2 * (s / 2) by ring, Real.sinh_two_mul]
-    congr 1 <;> ring_nf
+    have h := Real.sinh_add (s / 2) (s / 2)
+    rw [add_halves] at h
+    linarith
   dsimp [rotorVectorAction, boostRotor, boostRotorReverse, gen, boostFlow]
   ext i j
   fin_cases i <;> fin_cases j <;>

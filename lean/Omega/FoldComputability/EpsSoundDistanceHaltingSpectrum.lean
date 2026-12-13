@@ -72,12 +72,12 @@ private lemma fold_computability_eps_sound_distance_halting_spectrum_tail_mass
     fold_computability_eps_sound_distance_halting_spectrum_geometricMass {n : ℕ | T ≤ n} =
       (1 / 2 : ℝ) ^ T := by
   classical
-  unfold fold_computability_eps_sound_distance_halting_spectrum_geometricMass
-  have hTail : ∃ U : ℕ, ({n : ℕ | T ≤ n} : Set ℕ) = {n : ℕ | U ≤ n} := ⟨T, rfl⟩
-  have hFind : Nat.find hTail = T := by
-    apply fold_computability_eps_sound_distance_halting_spectrum_tailSet_injective
-    exact (Nat.find_spec hTail).symm
-  simp [hTail, hFind]
+  dsimp only [fold_computability_eps_sound_distance_halting_spectrum_geometricMass]
+  split_ifs with h
+  · rw [fold_computability_eps_sound_distance_halting_spectrum_tailSet_injective
+      (Nat.find_spec h).symm]
+  · exact absurd ⟨T, rfl⟩ h
+  · exact absurd ⟨T, rfl⟩ h
 
 /-- Paper label: `thm:fold-computability-eps-sound-distance-halting-spectrum`. The `ε`-sound
 distance is exactly the geometric mass of the disagreement set, and for the halting-coded pair it

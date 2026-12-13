@@ -252,15 +252,16 @@ theorem pinTheta_labelledVector (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0)
     pinTheta.mulVec (labelledVector ω n) =
       labelledVector ω (hexReflect n) := by
   fin_cases n
-  all_goals
-    simp only [labelledVector]
-    first
-    | exact pinTheta_positive ω hω 0
-    | exact pinTheta_positive ω hω 1
-    | exact pinTheta_positive ω hω 2
-    | exact pinTheta_negative ω hω 0
-    | exact pinTheta_negative ω hω 1
-    | exact pinTheta_negative ω hω 2
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect] using pinTheta_positive ω hω 0
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect, show (-2 : HexColor) = 1 by decide] using
+      pinTheta_negative ω hω 2
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect, show (-1 : HexColor) = 2 by decide] using
+      pinTheta_positive ω hω 1
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect] using pinTheta_negative ω hω 0
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect, show (-2 : HexColor) = 1 by decide] using
+      pinTheta_positive ω hω 2
+  · simpa [labelledVector, sheetOf, colorOf, hexReflect, show (-1 : HexColor) = 2 by decide] using
+      pinTheta_negative ω hω 1
 
 theorem positiveVertex_eigenvalue (ω : ℂ) (a : HexColor) :
     labelledEigenvalue ω (positiveVertex a) = colorEigenvalue ω a := by

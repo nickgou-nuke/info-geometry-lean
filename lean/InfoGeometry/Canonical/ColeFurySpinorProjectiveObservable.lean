@@ -36,7 +36,7 @@ theorem projectiveCoordinateProfile_map (i : Fin 32) (ψ : CoordinateChart i) :
 theorem continuous_projectiveCoordinateEnergy (i : Fin 32) :
     Continuous (projectiveCoordinateEnergy i) := by
   unfold projectiveCoordinateEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   exact (continuous_coordinateRatioOnProjectiveChart i j).pow 2
 
@@ -65,7 +65,7 @@ def transitionCoordinateEnergy (i k : Fin 32) : ChartOverlap i k → ℝ :=
 theorem continuous_transitionCoordinateEnergy (i k : Fin 32) :
     Continuous (transitionCoordinateEnergy i k) := by
   unfold transitionCoordinateEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   exact (continuous_transitionMap i j k).pow 2
 

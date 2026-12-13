@@ -84,10 +84,10 @@ lemma unitary_fin_two_entries (U : Matrix (Fin 2) (Fin 2) ℂ) (hU : Uᴴ * U = 
     rw [hU]
     rfl
   have h_mul00 : (Uᴴ * U) 0 0 = conj (U 0 0) * U 0 0 + conj (U 1 0) * U 1 0 := by
-    rw [mul_apply, Fin.sum_univ_two, conjTranspose_apply, conjTranspose_apply]
+    rw [Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, conjTranspose_apply]
     rfl
   have h_mul01 : (Uᴴ * U) 0 1 = conj (U 0 0) * U 0 1 + conj (U 1 0) * U 1 1 := by
-    rw [mul_apply, Fin.sum_univ_two, conjTranspose_apply, conjTranspose_apply]
+    rw [Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, conjTranspose_apply]
     rfl
   rw [h_mul00] at h00
   rw [h_mul01] at h01
@@ -184,11 +184,7 @@ instance : Inhabited ComplexSL2KAN where
     a := 1
     z := 0
     k_unitary := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> {
-        simp only [mul_apply, Fin.sum_univ_two, conjTranspose_apply, one_apply]
-        norm_num
-      }
+      rw [conjTranspose_one, one_mul]
     k_det := by
       exact det_one
     a_pos := zero_lt_one
@@ -210,7 +206,7 @@ lemma complexSL2KAN_product_entries (I : ComplexSL2KAN) :
     I.product 1 1 = I.k 1 0 * ((I.a : ℂ) * I.z) + I.k 1 1 * (I.a : ℂ)⁻¹ := by
   dsimp [ComplexSL2KAN.product, ComplexSL2KAN.A_mat, ComplexSL2KAN.N_mat]
   rw [mul_fin_two]
-  simp only [mul_apply, Fin.sum_univ_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
   refine ⟨?_, ?_, ?_, ?_⟩
   · dsimp; ring
   · dsimp; ring
@@ -242,11 +238,7 @@ instance : Inhabited ComplexGL2KAN where
     a₂ := 1
     z := 0
     k_unitary := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> {
-        simp only [mul_apply, Fin.sum_univ_two, conjTranspose_apply, one_apply]
-        norm_num
-      }
+      rw [conjTranspose_one, one_mul]
     a₁_pos := zero_lt_one
     a₂_pos := zero_lt_one
   }
@@ -267,7 +259,7 @@ lemma complexGL2KAN_product_entries (I : ComplexGL2KAN) :
     I.product 1 1 = I.k 1 0 * ((I.a₁ : ℂ) * I.z) + I.k 1 1 * (I.a₂ : ℂ) := by
   dsimp [ComplexGL2KAN.product, ComplexGL2KAN.A_mat, ComplexGL2KAN.N_mat]
   rw [mul_fin_two]
-  simp only [mul_apply, Fin.sum_univ_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
   refine ⟨?_, ?_, ?_, ?_⟩
   · dsimp; ring
   · dsimp; ring
@@ -773,7 +765,7 @@ lemma matrix_fin_two_cayley_hamilton (A : Matrix (Fin 2) (Fin 2) ℂ) :
     A * A - (A 0 0 + A 1 1) • A + A.det • (1 : Matrix (Fin 2) (Fin 2) ℂ) = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> {
-    simp [mul_apply, Fin.sum_univ_two, det_fin_two]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, det_fin_two]
     ring
   }
 
@@ -822,12 +814,12 @@ theorem gl2_complex_polar_decomposition_closed_form
   have hS_10_conj : conj (S 1 0) = S 0 1 := by
     rw [← hS_01_conj, Complex.conj_conj]
   have hS00_eq : S 0 0 = ((Complex.normSq (M 0 0) + Complex.normSq (M 1 0) : ℝ) : ℂ) := by
-    simp only [S, mul_apply, Fin.sum_univ_two, conjTranspose_apply, star_eq_conj]
+    simp only [S, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, star_eq_conj]
     rw [conj_mul_self_eq_normSq, conj_mul_self_eq_normSq]
     push_cast
     rfl
   have hS11_eq : S 1 1 = ((Complex.normSq (M 0 1) + Complex.normSq (M 1 1) : ℝ) : ℂ) := by
-    simp only [S, mul_apply, Fin.sum_univ_two, conjTranspose_apply, star_eq_conj]
+    simp only [S, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, star_eq_conj]
     rw [conj_mul_self_eq_normSq, conj_mul_self_eq_normSq]
     push_cast
     rfl
@@ -1106,7 +1098,7 @@ theorem gl2_complex_polar_decomposition_closed_form
         conj (v 0) * (S 0 0 * v 0 + S 0 1 * v 1) + conj (v 1) * (S 1 0 * v 0 + S 1 1 * v 1) := by
       rw [hw₀_conj, hw₁_conj]
       dsimp [w₀, w₁, S]
-      simp only [mul_apply, Fin.sum_univ_two, conjTranspose_apply, h_star]
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, h_star]
       ring
     have h_w_re : conj w₀ * w₀ + conj w₁ * w₁ = ((Complex.normSq w₀ + Complex.normSq w₁ : ℝ) : ℂ) := by
       rw [conj_mul_self_eq_normSq, conj_mul_self_eq_normSq]

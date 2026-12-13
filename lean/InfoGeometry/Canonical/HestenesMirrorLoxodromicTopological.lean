@@ -25,10 +25,18 @@ theorem continuous_mirror_realLoxodromicAction_eq_reverse
     (hJ_cont : Continuous J) :
     Continuous (fun p : ℝ × ℝ × V =>
       realLoxodromicAction K I (-p.1) (-p.2.1) (J p.2.2)) := by
-  exact (continuous_realLoxodromicAction K I hK_cont hI_cont).comp
-    ((continuous_neg.comp continuous_fst).prodMk
+  have hmap : Continuous (fun p : ℝ × ℝ × V => (-p.1, -p.2.1, J p.2.2)) :=
+    (continuous_neg.comp continuous_fst).prodMk
       ((continuous_neg.comp continuous_snd.fst).prodMk
-        (hJ_cont.comp continuous_snd.snd)))
+        (hJ_cont.comp continuous_snd.snd))
+  have hcomp :
+      (fun p : ℝ × ℝ × V => realLoxodromicAction K I (-p.1) (-p.2.1) (J p.2.2)) =
+        (fun p : ℝ × ℝ × V => realLoxodromicAction K I p.1 p.2.1 p.2.2) ∘
+          (fun p : ℝ × ℝ × V => (-p.1, -p.2.1, J p.2.2)) := by
+    funext p
+    rw [Function.comp_apply]
+  rw [hcomp]
+  exact (continuous_realLoxodromicAction K I hK_cont hI_cont).comp hmap
 
 end
 

@@ -98,7 +98,7 @@ theorem FreeMonoid.prod_eq_one {a b : FreeMonoid' α} (h : a * b = 1) : a = 1 �
   exact List.append_eq_nil_iff.mp h
 
 theorem FreeMonoid.prod_eq_of {a b : FreeMonoid' α} {i : α} (h : a * b = FreeMonoid'.of i) :
-    (a = 1 ∧ b = of i) ∨ (a = of i ∧ b = 1) := by
+    (a = 1 ∧ b = FreeMonoid'.of i) ∨ (a = FreeMonoid'.of i ∧ b = 1) := by
   change a ++ b = [i] at h
   cases a with
   | nil =>

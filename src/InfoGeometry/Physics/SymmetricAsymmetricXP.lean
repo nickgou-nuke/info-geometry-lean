@@ -92,7 +92,7 @@ theorem bivectorRotor_mul_reverse (a b : ℝ) :
     bivectorAxis_sq]
   apply ContinuousLinearMap.ext
   intro v
-  simp [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp [ContinuousLinearMap.add_apply, smul_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply,
     map_add, map_smul, smul_add, smul_smul]
   module
@@ -116,7 +116,7 @@ theorem hyperbolicRotor_mul_reverse (a b : ℝ) :
     hyperbolicBoostAxis_sq]
   apply ContinuousLinearMap.ext
   intro v
-  simp [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp [ContinuousLinearMap.add_apply, smul_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply,
     map_add, map_smul, smul_add, smul_smul]
   module
@@ -159,7 +159,7 @@ noncomputable def antisymmetric : EndH :=
   apply ContinuousLinearMap.ext
   intro v
   simp only [ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.sub_apply, smul_apply,
     ContinuousLinearMap.comp_apply]
   module
 
@@ -170,7 +170,7 @@ noncomputable def antisymmetric : EndH :=
   rw [C.commutation]
   apply ContinuousLinearMap.ext
   intro v
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply]
   module
 
 theorem symmetric_eq_orderedProduct_sub_bivector :

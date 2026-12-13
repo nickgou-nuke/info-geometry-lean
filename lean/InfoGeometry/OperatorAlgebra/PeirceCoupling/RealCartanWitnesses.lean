@@ -45,7 +45,8 @@ theorem denseSeed_reflexive : denseSeed * denseSeedᴴ * denseSeed = denseSeed :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [denseSeed, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_succ]
+      Matrix.conjTranspose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+      Fin.sum_univ_succ]
 
 theorem denseSeed_adjoint_reflexive :
     denseSeedᴴ * denseSeed * denseSeedᴴ = denseSeedᴴ := by
@@ -82,7 +83,8 @@ theorem denseSeed_adjoint_harmonic : denseSeedᴴ *ᵥ harmonicVector = 0 := by
   ext i
   fin_cases i <;>
     norm_num [denseSeed, harmonicVector, Matrix.mulVec, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_succ]
+      Matrix.conjTranspose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap,
+      Fin.sum_univ_succ]
 
 theorem denseGram_posSemidef :
     (denseSeed * denseSeedᴴ + denseSeedᴴ * denseSeed).PosSemidef :=

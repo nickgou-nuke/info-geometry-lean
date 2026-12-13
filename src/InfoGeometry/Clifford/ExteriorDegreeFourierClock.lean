@@ -164,7 +164,7 @@ theorem degreeClock_square_ne_neg_one : degreeClock (V := V) ^ 2 ≠ -1 := by
   intro h
   have h1 := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ V) => T 1) h
   simp only [pow_two, Module.End.mul_apply, degreeClock_one,
-    LinearMap.neg_apply, Module.End.one_apply] at h1
+    LinearMap.neg_apply, one_apply_eq_self] at h1
   have hc := congrArg
     (ExteriorAlgebra.algebraMapInv : ExteriorAlgebra ℂ V →ₐ[ℂ] ℂ) h1
   norm_num at hc

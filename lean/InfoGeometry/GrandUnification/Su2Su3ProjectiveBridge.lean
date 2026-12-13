@@ -55,33 +55,33 @@ theorem master_symmetry_reconciliation (T_leakage : ℝ) :
   ext i j
   fin_cases i
   · fin_cases j
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (1 : ℝ) * 1 + 0 * 0 + 0 * 0 = 1
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (1 : ℝ) * 0 + 0 * 1 + 0 * 0 = 0
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (1 : ℝ) * 0 + 0 * T_leakage + 0 * 1 = 0
       norm_num
   · fin_cases j
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 1 + 1 * 0 + T_leakage * 0 = 0
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 0 + 1 * 1 + T_leakage * 0 = 1
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 0 + 1 * T_leakage + T_leakage * 1 = 2 * T_leakage
       ring
   · fin_cases j
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 1 + 0 * 0 + 1 * 0 = 0
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 0 + 0 * 1 + 1 * 0 = 0
       norm_num
-    · rw [mul_apply, sum_fin_3]
+    · rw [Matrix.mul_apply, sum_fin_3]
       change (0 : ℝ) * 0 + 0 * T_leakage + 1 * 1 = 1
       norm_num
 
@@ -96,7 +96,7 @@ theorem grand_unification_matrix_transpose_noncommutative :
         (unitLeakageMatrixTranspose * unitLeakageMatrix) 1 1 :=
     congrFun (congrFun h 1) 1
   dsimp [unitLeakageMatrix, unitLeakageMatrixTranspose] at h11
-  rw [mul_apply, mul_apply, sum_fin_3, sum_fin_3] at h11
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_fin_3, sum_fin_3] at h11
   change (0 : ℝ) * 0 + 1 * 1 + 1 * 1 = 0 * 0 + 1 * 1 + 0 * 0 at h11
   norm_num at h11
 

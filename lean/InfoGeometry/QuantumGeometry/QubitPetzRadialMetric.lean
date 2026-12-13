@@ -185,6 +185,11 @@ theorem bkm_qubit_bloch_formula_at_or_from_origin
     rw [bkm_qubit_bloch_formula r dx dz hrpos hr1]
     simp [hrzero]
 
+private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' x : ℝ}
+    (hf : HasDerivAt f f' (g x)) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f (g t)) (f' * g') x :=
+  hf.comp x hg
+
 /-- The BKM tangential coefficient has the continuous value `1` at the
 isotropic state. The proof uses the derivative of `artanh` at zero and the
 derivative characterization of the punctured limit. -/
@@ -206,12 +211,15 @@ theorem artanh_ratio_tendsto_one :
     all_goals norm_num
   have hartanh : HasDerivAt Real.artanh 1 0 := by
     have hbase : Real.sqrt ((1 + 0) / (1 - 0) : ℝ) = 1 := by norm_num
-    have hlog := (Real.hasDerivAt_log
-      (show Real.sqrt ((1 + 0) / (1 - 0) : ℝ) ≠ 0 by rw [hbase]; norm_num)).comp 0 hsqrt
-    rw [hbase] at hlog
+    have hlog_at : HasDerivAt Real.log (1 : ℝ) (Real.sqrt ((1 + 0) / (1 - 0) : ℝ)) := by
+      rw [hbase]
+      simpa only [inv_one] using Real.hasDerivAt_log (by norm_num : (1 : ℝ) ≠ 0)
+    have hlog := hasDerivAt_comp_real (f := Real.log)
+      (g := fun x : ℝ => Real.sqrt ((1 + x) / (1 - x))) hlog_at hsqrt
+    rw [one_mul] at hlog
     change HasDerivAt
       (fun x : ℝ => Real.log (Real.sqrt ((1 + x) / (1 - x)))) 1 0
-    simpa [Real.artanh, Function.comp_def] using hlog
+    exact hlog
   have hlim : Tendsto (fun r : ℝ => Real.artanh r / r)
       (𝓝[≠] 0) (𝓝 1) := by
     convert hartanh.tendsto_slope_zero using 1

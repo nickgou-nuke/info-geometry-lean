@@ -2138,7 +2138,8 @@ theorem real_gl2_pos_polar_conjugation_equivariance
         Matrix.mul_one] using hmetric
     ext i j
     have hij := congrArg (fun X : RealMat2 => X i j) hsmul
-    simpa [Matrix.smul_apply] using (smul_right_injective ℝ hqne hij)
+    simp only [Matrix.smul_apply] at hij
+    exact smul_right_injective ℝ hqne hij
   have hPsym' : P'ᵀ = P' := by
     have hmetric := hpair.2.1
     rw [hQ] at hmetric
@@ -2148,7 +2149,8 @@ theorem real_gl2_pos_polar_conjugation_equivariance
         smul_mul_assoc, Matrix.mul_smul] using hmetric
     ext i j
     have hij := congrArg (fun X : RealMat2 => X i j) hsmul
-    simpa [Matrix.smul_apply] using (smul_right_injective ℝ hqne hij)
+    simp only [Matrix.smul_apply] at hij
+    exact smul_right_injective ℝ hqne hij
   have hdetK' : Matrix.det K' = 1 := by
     dsimp [K']
     rw [Matrix.det_mul, Matrix.det_mul, hdetK]

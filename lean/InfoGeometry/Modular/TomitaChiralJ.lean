@@ -507,20 +507,20 @@ theorem mat2Row4_nondegenerate_witness :
       simp [mat2PPlus, Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2Row4Tau, mat2PPlus, mat2X, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-        Matrix.transpose_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2Row4Tau, mat2PPlus, mat2X, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-        Matrix.transpose_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [conePlus, mat2PPlus, mat2UPlus, Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [coneMinus, mat2PPlus, mat2VMinus, Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2Row4Tau, mat2X, mat2UPlus, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-        Matrix.transpose_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [mat2Row4Tau, mat2X, mat2VMinus, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-        Matrix.transpose_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two]
   · intro h
     have h01 := congrFun (congrFun h 0) 1
     simp [mat2UPlus] at h01

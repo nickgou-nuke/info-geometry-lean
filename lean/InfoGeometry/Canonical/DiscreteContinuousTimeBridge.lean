@@ -29,6 +29,6 @@ class DiscreteContinuousTimeCompatibility
       automorphism of the algebra. -/
   integer_flow_compatibility : 
     ∀ (n : ℕ), ∃ (iso : UniversalCausalFuture F ≅ UniversalCausalFuture F),
-      (σ (Multiplicative.ofAdd (n : ℝ))).hom = iso.hom
+      (σ (Multiplicative.ofAdd (n : ℝ))).asIso.hom = iso.hom
 
 end InfoGeometry.Canonical

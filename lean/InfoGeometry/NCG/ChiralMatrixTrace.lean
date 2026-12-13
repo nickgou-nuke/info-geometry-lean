@@ -182,7 +182,8 @@ theorem two_trace_mul_eq_zero {γ D B : Matrix n n R_comm}
 theorem trace_mul_eq_zero [IsAddTorsionFree R_comm] {γ D B : Matrix n n R_comm}
     (hγ : anticommutator γ D = 0) (hDB : Commute D B) :
     trace (γ * (D * B)) = 0 := by
-  apply IsAddTorsionFree.nsmul_right_injective (by decide : (2 : ℕ) ≠ 0)
+  apply IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute
+    (by decide : (2 : ℕ) ≠ 0) (AddCommute.all _ _)
   simpa only [two_nsmul, smul_zero] using two_trace_mul_eq_zero hγ hDB
 
 end CommRing

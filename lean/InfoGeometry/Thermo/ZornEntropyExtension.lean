@@ -141,9 +141,12 @@ theorem quaternionSystem_entropy_rate_pos_iff (h : Covector Z) (T : ℝ) (hT : 0
     have hz := (quaternionSystem_entropy_rate_eq_zero_iff h T hT).mpr hmem
     exact (ne_of_gt hpos) hz
   · intro hmem
-    rw [quaternionSystem_entropy_rate]
-    exact mul_pos (pow_pos (inv_pos.mpr hT) 3)
-      (projectedAssociatorGram_pos_of_not_quaternion hmem)
+    have hne : (quaternionSystem h T hT).dS (quaternionSystem h T hT).flow ≠ 0 :=
+      mt (quaternionSystem_entropy_rate_eq_zero_iff h T hT).mp hmem
+    rw [quaternionSystem_entropy_rate] at hne ⊢
+    exact lt_of_le_of_ne
+      (mul_nonneg (pow_nonneg (inv_nonneg.mpr hT.le) 3) (projectedAssociatorGram_nonneg _))
+      hne.symm
 
 /-- A fully constructed system has strictly positive entropy production. -/
 theorem quaternionSystem_E11_entropy_pos (T : ℝ) (hT : 0 < T) :

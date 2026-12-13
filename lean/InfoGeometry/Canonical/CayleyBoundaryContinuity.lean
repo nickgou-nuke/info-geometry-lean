@@ -13,8 +13,8 @@ theorem continuous_diskBoostParameter :
     Continuous diskBoostParameter := by
   unfold diskBoostParameter
   apply Continuous.div
-  · fun_prop
-  · fun_prop
+  · exact (Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub continuous_const
+  · exact (Real.continuous_exp.comp (continuous_const.mul continuous_id)).add continuous_const
   · intro s
     exact diskBoostParameter_den_ne_zero s
 
@@ -22,19 +22,20 @@ theorem continuous_cayleyBoundary :
     Continuous cayleyBoundary := by
   unfold cayleyBoundary
   apply Continuous.div
-  · fun_prop
-  · fun_prop
+  · exact Complex.continuous_ofReal.sub continuous_const
+  · exact Complex.continuous_ofReal.add continuous_const
   · intro x
     exact cayleyBoundary_den_ne_zero x
 
 theorem continuousOn_diskBoundaryBoost (s : ℝ) :
     ContinuousOn (diskBoundaryBoost s) (diskBoundaryBoostDomain s) := by
-  unfold diskBoundaryBoost
-  apply ContinuousOn.div
-  · fun_prop
-  · fun_prop
-  · intro z hz
-    exact hz
+  have h1 : ContinuousOn (fun z : ℂ => z + (diskBoostParameter s : ℂ))
+      (diskBoundaryBoostDomain s) :=
+    continuousOn_id.add continuousOn_const
+  have h2 : ContinuousOn (fun z : ℂ => (diskBoostParameter s : ℂ) * z + 1)
+      (diskBoundaryBoostDomain s) :=
+    (continuousOn_const.mul continuousOn_id).add continuousOn_const
+  exact h1.div h2 (fun _ hz => hz)
 
 theorem continuousWithinAt_diskBoundaryBoost_cayley_image
     (s : ℝ) (x : ℝ)

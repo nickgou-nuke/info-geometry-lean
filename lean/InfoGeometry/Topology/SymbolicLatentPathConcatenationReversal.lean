@@ -58,15 +58,15 @@ theorem reverseSymbolicLatentPath_canonicalSymbolicConcatenation
         have hrev : symbolicPathReversalParameter
             symbolicConcatenationMidpoint = symbolicConcatenationMidpoint := by
           apply Subtype.ext
-          norm_num [symbolicPathReversalParameter,
-            symbolicConcatenationMidpoint]
+          change 1 - (symbolicConcatenationMidpoint : ℝ) =
+            (symbolicConcatenationMidpoint : ℝ)
+          norm_num [symbolicConcatenationMidpoint]
         rw [hrev, hfirst, symbolicPathReversalParameter_one]
         change γ₀.finish = γ₁.start
         exact hend
-      · change (symbolicPathReversalParameter symbolicConcatenationMidpoint : ℝ) ≤
+      · change 1 - (symbolicConcatenationMidpoint : ℝ) ≤
           (symbolicConcatenationMidpoint : ℝ)
-        norm_num [symbolicPathReversalParameter,
-          symbolicConcatenationMidpoint]
+        norm_num [symbolicConcatenationMidpoint]
     · have hlt : (t : ℝ) < (1 : ℝ) / 2 := lt_of_le_of_ne ht hteq
       have hleft : ¬ symbolicPathReversalParameter t ∈
           Set.Iic symbolicConcatenationMidpoint := by

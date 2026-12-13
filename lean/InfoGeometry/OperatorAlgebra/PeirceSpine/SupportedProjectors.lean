@@ -61,7 +61,7 @@ theorem supportedProjector_sum (P : B) :
     ∑ d, supportedProjector P d = 1 := by
   apply LinearMap.ext
   intro K
-  simpa only [LinearMap.sum_apply, supportedProjector_apply, Module.End.one_apply] using
+  simpa only [LinearMap.sum_apply, supportedProjector_apply, one_apply_eq_self] using
     fiveSupportedComponent_sum P K
 
 

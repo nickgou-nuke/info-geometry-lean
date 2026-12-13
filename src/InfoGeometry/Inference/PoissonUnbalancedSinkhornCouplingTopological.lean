@@ -84,7 +84,7 @@ noncomputable def generalizedKLContinuousMap
   ContinuousMap.mk
     (fun p => ∑ x : X, PositiveMeasure.gklTerm (p.1.1 x) (p.2.1 x))
     (by
-      refine continuous_finset_sum Finset.univ ?_
+      refine continuous_finsetSum Finset.univ ?_
       intro x hx
       let first : C((PositiveProfile X × PositiveProfile X), {x : ℝ // 0 < x}) :=
         ContinuousMap.mk (fun p => ⟨p.1.1 x, p.1.2 x⟩) (by
@@ -114,7 +114,7 @@ noncomputable def unbalancedRowPenaltyContinuousMap
       ∑ i : Row,
         PositiveMeasure.gklTerm (transportRowMass T.coupling i) (target.1 i))
     (by
-      refine continuous_finset_sum Finset.univ ?_
+      refine continuous_finsetSum Finset.univ ?_
       intro i hi
       let mass : {x : ℝ // 0 < x} :=
         ⟨transportRowMass T.coupling i, T.row_mass_pos i⟩
@@ -144,7 +144,7 @@ noncomputable def unbalancedColPenaltyContinuousMap
       ∑ j : Col,
         PositiveMeasure.gklTerm (transportColMass T.coupling j) (target.1 j))
     (by
-      refine continuous_finset_sum Finset.univ ?_
+      refine continuous_finsetSum Finset.univ ?_
       intro j hj
       let mass : {x : ℝ // 0 < x} :=
         ⟨transportColMass T.coupling j, T.col_mass_pos j⟩

@@ -39,7 +39,7 @@ theorem continuous_property_col_mass (j : Col) :
 theorem continuous_property_row_penalty :
     Continuous (fun T : Certificate Row Col => unbalancedRowPenalty T) := by
   unfold unbalancedRowPenalty
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   let mass : C(Certificate Row Col, {x : ℝ // 0 < x}) :=
     ContinuousMap.mk
@@ -57,7 +57,7 @@ theorem continuous_property_row_penalty :
 theorem continuous_property_col_penalty :
     Continuous (fun T : Certificate Row Col => unbalancedColPenalty T) := by
   unfold unbalancedColPenalty
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   let mass : C(Certificate Row Col, {x : ℝ // 0 < x}) :=
     ContinuousMap.mk
@@ -76,9 +76,9 @@ theorem continuous_property_transport_cost
     (cost : Row → Col → ℝ) :
     Continuous (fun T : Certificate Row Col =>
       ∑ i : Row, ∑ j : Col, T.coupling i j * cost i j) := by
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   have hcoupling : Continuous
       (fun T : Certificate Row Col => T.coupling i j) := by

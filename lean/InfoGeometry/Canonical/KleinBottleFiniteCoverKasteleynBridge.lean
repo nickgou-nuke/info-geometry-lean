@@ -176,7 +176,7 @@ omit [NeZero N] in
 theorem finRowParityTau_sq :
     finRowParityTau R N * finRowParityTau R N = 1 := by
   apply LinearMap.ext; intro ψ; funext ⟨m, n⟩
-  simp only [Module.End.mul_apply, Module.End.one_apply, finRowParityTau,
+  simp only [Module.End.mul_apply, one_apply_eq_self, finRowParityTau,
     LinearMap.coe_mk, AddHom.coe_mk]
   rw [← mul_assoc, finEvenSign_sq, one_mul]
 
@@ -184,7 +184,7 @@ omit [NeZero N] in
 theorem finBipartiteB_sq :
     finBipartiteB R N * finBipartiteB R N = 1 := by
   apply LinearMap.ext; intro ψ; funext ⟨m, n⟩
-  simp only [Module.End.mul_apply, Module.End.one_apply, finBipartiteB,
+  simp only [Module.End.mul_apply, one_apply_eq_self, finBipartiteB,
     LinearMap.coe_mk, AddHom.coe_mk]
   have h1 : fin2Sign R m ^ 2 = 1 := by rw [sq, fin2Sign_sq]
   have h2 : finEvenSign R n ^ 2 = 1 := by rw [sq, finEvenSign_sq]
@@ -266,7 +266,7 @@ theorem finDressedGlide_involution_comm_dirac_anticomm_grading :
     finDressedGlideUG R N * finBipartiteB R N + finBipartiteB R N * finDressedGlideUG R N = 0 := by
   refine ⟨?_, ?_, ?_⟩
   · apply LinearMap.ext; intro ψ; funext ⟨m, n⟩
-    simp only [finDressedGlideUG, Module.End.mul_apply, Module.End.one_apply,
+    simp only [finDressedGlideUG, Module.End.mul_apply, one_apply_eq_self,
       finRowParityTau, finBareGlideUG, coverGlide, LinearMap.coe_mk, AddHom.coe_mk,
       finEvenSign_neg]
     have hm : m + 1 + 1 = m := by fin_cases m <;> decide

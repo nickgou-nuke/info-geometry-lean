@@ -115,8 +115,8 @@ private lemma conclusion_mixed_collision_characteristic_hilbert_geometry_eq_of_p
       show (1 / (D.q : ℝ)) * (D.q : ℝ) = 1 by field_simp [hq0_real], NNReal.rpow_one]
   have hscale : ∀ x, D.u x = s * D.v x := by
     intro x
-    apply pow_left_injective (M := NNReal)
-      (conclusion_mixed_collision_characteristic_hilbert_geometry_q_ne_zero D)
+    apply (pow_left_inj₀ zero_le zero_le
+      (conclusion_mixed_collision_characteristic_hilbert_geometry_q_ne_zero D)).mp
     calc
       (D.u x) ^ D.q = c * (D.v x) ^ D.q := hc x
       _ = s ^ D.q * (D.v x) ^ D.q := by rw [hs_pow]
@@ -156,8 +156,8 @@ private lemma conclusion_mixed_collision_characteristic_hilbert_geometry_mmd_zer
     have hxnn : (D.u x) ^ D.q = (D.v x) ^ D.q := by
       exact_mod_cast hxreal
     exact_mod_cast
-      (pow_left_injective (M := NNReal)
-        (conclusion_mixed_collision_characteristic_hilbert_geometry_q_ne_zero D) hxnn)
+      (pow_left_inj₀ zero_le zero_le
+        (conclusion_mixed_collision_characteristic_hilbert_geometry_q_ne_zero D)).mp hxnn
   · intro huv
     have huv' : ∀ x, D.u x = D.v x := by
       intro x

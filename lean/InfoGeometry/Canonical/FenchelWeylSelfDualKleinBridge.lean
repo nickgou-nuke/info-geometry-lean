@@ -35,7 +35,7 @@ local notation "EndH" => H₂ →L[ℝ] H₂
 theorem regularPositiveConeΩD_support
     (c : CertifiedModularReduction (E := H₂))
     {H : EndH}
-    (hH : regularPositiveConeOmegaD (E := E) c H) :
+    (hH : H ∈ regularPositiveConeOmegaD (E := E) c) :
     compress c.Preg H = H :=
   InfoGeometry.Canonical.OperatorFenchelRegularCone.regularPositiveConeOmegaD_support
     (c := c) (H := H) hH
@@ -44,7 +44,7 @@ theorem regularPositiveConeΩD_support
 theorem regularPositiveConeΩD_spectrum_pos
     (c : CertifiedModularReduction (E := H₂))
     {H : EndH}
-    (hH : regularPositiveConeOmegaD (E := E) c H) :
+    (hH : H ∈ regularPositiveConeOmegaD (E := E) c) :
     spectrum ℝ H ⊆ Set.Ioi (0 : ℝ) :=
   InfoGeometry.Canonical.OperatorFenchelRegularCone.regularPositiveConeOmegaD_spectrum_pos
     (c := c) (H := H) hH

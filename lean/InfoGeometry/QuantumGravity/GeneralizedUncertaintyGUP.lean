@@ -181,7 +181,7 @@ theorem gupQuadX_quadP_noncomm_witness (β : ℝ) :
   have h2 := congrArg (fun T : Operator => (T ψ0 2 0).a) hDiff
   have hp0 := quadP_fockZero_level0
   have hp2 := quadP_fockZero_level2
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
     Module.End.mul_apply, LinearMap.zero_apply, Pi.zero_apply] at h0 h2
   change (-2 : ℝ) * ((ψ0 0 0).a + β * (quadP (quadP ψ0) 0 0).a) = 0 at h0
   change (-2 : ℝ) * ((ψ0 2 0).a + β * (quadP (quadP ψ0) 2 0).a) = 0 at h2

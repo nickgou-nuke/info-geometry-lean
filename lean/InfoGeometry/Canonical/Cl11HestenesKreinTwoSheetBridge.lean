@@ -50,7 +50,7 @@ abbrev Stage (n : ℕ) := MatStage (n + 1)
 noncomputable def stageMapAlg (m n : ℕ) (h : m ≤ n) :
     Stage m →ₐ[ℝ] Stage n :=
   Nat.leRecOn h
-    (C := fun n => Stage m →ₐ[ℝ] Stage n)
+    (motive := fun n => Stage m →ₐ[ℝ] Stage n)
     (fun {k} ih => (stageEmbed (k + 1)).comp ih)
     (AlgHom.id ℝ (Stage m))
 
@@ -58,9 +58,9 @@ noncomputable def stageMapAlg (m n : ℕ) (h : m ≤ n) :
     stageMapAlg m m le_rfl = AlgHom.id ℝ (Stage m) := by
   simpa [stageMapAlg] using
     (Nat.leRecOn_self
-      (C := fun n => Stage m →ₐ[ℝ] Stage n)
+      (motive := fun n => Stage m →ₐ[ℝ] Stage n)
       (next := fun {k} ih => (stageEmbed (k + 1)).comp ih)
-      (x := AlgHom.id ℝ (Stage m)))
+      (base := AlgHom.id ℝ (Stage m)))
 
 @[simp] theorem stageMapAlg_succ
     (m n : ℕ) (h : m ≤ n) :
@@ -77,7 +77,7 @@ theorem stageMapAlg_apply_trans
       stageMapAlg n k hnk (stageMapAlg m n hmn x) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       stageMapAlg m t (Nat.le_trans hmn ht) x =
         stageMapAlg n t ht (stageMapAlg m n hmn x))
     ?_ ?_ k hnk

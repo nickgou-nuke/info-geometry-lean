@@ -189,14 +189,14 @@ theorem exteriorDerivativeTwo_apply_outer_repeat
 `d₂₃` map. -/
 noncomputable def exteriorDerivativeTwoMultilinear
     (ω : TwoForm K) :
-    MultilinearMap R (fun _ : Fin 3 => K.L) A := by
+    MultilinearMap (RingHom.id R) (fun _ : Fin 3 => K.L) A := by
   exact MultilinearMap.mk' (fun v => exteriorDerivativeTwo K ω (v 0) (v 1) (v 2))
     (by
       intro v i x y
       fin_cases i <;> simp [Function.update] <;> abel)
     (by
       intro v i c x
-      fin_cases i <;> simp [Function.update])
+      fin_cases i <;> simp [Function.update, RingHom.id_apply])
 
 @[simp] theorem exteriorDerivativeTwoMultilinear_apply
     (ω : TwoForm K) (v : Fin 3 → K.L) :
@@ -207,7 +207,7 @@ noncomputable def exteriorDerivativeTwoMultilinear
 /-! The native alternating-map form of `d₂₃`. -/
 noncomputable def exteriorDerivativeTwoAlternating
     (ω : TwoForm K) : DerivationOperatorForm K 3 := by
-  let m : MultilinearMap R (fun _ : Fin 3 => K.L) A :=
+  let m : MultilinearMap (RingHom.id R) (fun _ : Fin 3 => K.L) A :=
     exteriorDerivativeTwoMultilinear K ω
   exact
     { toMultilinearMap := m
@@ -571,9 +571,9 @@ theorem covariantExteriorDerivativeN_zero_eq (Γ : OneForm K) (a : ZeroForm K) (
         (zeroFormAlternatingEquiv K a) ![x] =
       covariantDerivative K Γ x a := by
   dsimp [covariantExteriorDerivativeN, covariantDerivative]
-  simp only [reindexForm_apply, pow_zero, one_smul, ceWedge_zero_left, ceWedge_zero_right,
-    LinearMap.compAlternatingMap_apply, LinearMap.mul_apply', LinearMap.flip_apply,
-    zeroFormAlternatingEquiv_apply, oneFormAlternatingLinearEquiv_apply]
+  simp only [add_apply, sub_apply, reindexForm_apply, pow_zero, one_smul, ceWedge_zero_left,
+    ceWedge_zero_right, LinearMap.compAlternatingMap_apply, LinearMap.mul_apply',
+    LinearMap.flip_apply, zeroFormAlternatingEquiv_apply, oneFormAlternatingLinearEquiv_apply]
   have hdx : ceExteriorDerivative K 0 (zeroFormAlternatingEquiv K a) ![x] = K.operatorAction x a := by
     rw [ceExteriorDerivative_zero_eq]
     rfl
@@ -588,7 +588,7 @@ theorem covariantExteriorDerivativeN_two_eq (Γ : OneForm K) (F : TwoForm K) (x 
       covariantExteriorDerivativeTwo K Γ F x y z := by
   simp only [threeFormToThreeCochain_apply]
   dsimp [covariantExteriorDerivativeN, covariantExteriorDerivativeTwo]
-  simp only [pow_two, neg_one_mul, neg_neg, one_smul]
+  simp only [add_apply, sub_apply, reindexForm_apply, pow_two, neg_one_mul, neg_neg, one_smul]
   have hd : ceExteriorDerivative K 2 (twoCochainEquivDerivationOperatorForm K F) ![x, y, z] =
       exteriorDerivativeTwo K F x y z := by
     simpa [threeFormToThreeCochain_apply] using

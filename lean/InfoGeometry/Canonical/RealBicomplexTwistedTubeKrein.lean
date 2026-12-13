@@ -218,13 +218,13 @@ def jSpin8 : Mat8B := !![omega4, 0; 0, omega4]
 def etaTwist : Mat8B := epsTube * jSpin8
 
 theorem epsTube_sq : epsTube * epsTube = -(1 : Mat8B) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [epsTube, Matrix.mul_apply]
+  refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [epsTube, Matrix.mul_apply]
 
 theorem jSpin8_sq : jSpin8 * jSpin8 = -(1 : Mat8B) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [jSpin8, omega4_sq, Matrix.mul_apply]
+  refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [jSpin8, omega4_sq, Matrix.mul_apply]
 
 theorem epsTube_comm_jSpin8 : epsTube * jSpin8 = jSpin8 * epsTube := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [epsTube, jSpin8, Matrix.mul_apply]
+  refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [epsTube, jSpin8, Matrix.mul_apply]
 
 theorem etaTwist_sq : etaTwist * etaTwist = (1 : Mat8B) := by
   dsimp [etaTwist]
@@ -334,7 +334,7 @@ private lemma zTube_decomp (x y : Fin 4 → ℝ) :
 
 private lemma diag4_comm_jSpin8 (M : Mat4R) (hM : M * omega4 = omega4 * M) :
     (!![M, 0; 0, M] : Mat8B) * jSpin8 = jSpin8 * !![M, 0; 0, M] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [jSpin8, Matrix.mul_apply, hM]
+  refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [jSpin8, Matrix.mul_apply, hM]
 
 /-- Algebraically, right multiplication by `piR` and `piL` reduces `zTube` to
 the respective `X - ΩY` and `X + ΩY` block expressions. This does not identify

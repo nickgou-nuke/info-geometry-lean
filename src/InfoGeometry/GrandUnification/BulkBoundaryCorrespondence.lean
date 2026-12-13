@@ -40,7 +40,7 @@ theorem defect_anchored_range_le_ker_sub_one
     LinearMap.range K ≤ LinearMap.ker (𝒯 - 1) := by
   intro w hw
   rcases hw with ⟨u, rfl⟩
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
   have h_eval := congrArg (fun f : Module.End R M => f u) hTK
   dsimp [Module.End.mul_apply] at h_eval
   rw [h_eval, sub_self]

@@ -137,7 +137,7 @@ def wordIndicatorFunction (w : List Bool) (f : L2Boundary) : Boundary → ℂ :=
 theorem wordIndicatorFunction_memLp (w : List Bool) (f : L2Boundary) :
     MemLp (wordIndicatorFunction w f) 2 μC := by
   dsimp [wordIndicatorFunction]
-  apply MemLp.indicator (measurableSet_wordBranchSet w)
+  apply MemLp.indicator (measurableSet_wordBranchSet w).nullMeasurableSet
   exact Lp.memLp f
 
 /-- The element in `L2Boundary` corresponding to $\mathbf{1}_{[w]} f$. -/

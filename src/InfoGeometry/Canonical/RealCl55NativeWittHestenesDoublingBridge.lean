@@ -145,7 +145,7 @@ theorem doubledWittChirality_sq :
     doubledWittToExterior3 x
   rw [doubledWittChirality_intertwines,
     doubledWittChirality_intertwines]
-  simpa only [Module.End.mul_apply, Module.End.one_apply] using
+  simpa only [Module.End.mul_apply, one_apply_eq_self] using
     congrArg (fun T : DoubledExterior3End =>
       T (doubledWittToExterior3 x)) (concreteChirality3_sq)
 
@@ -220,7 +220,7 @@ theorem doubledWittChiralProjectors_orthogonal :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittChirality_sq
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using h
   change doubledWittChiralProjectorPlus
       (doubledWittChiralProjectorMinus x) = 0
   unfold doubledWittChiralProjectorPlus doubledWittChiralProjectorMinus
@@ -232,7 +232,7 @@ theorem doubledWittChiralProjectors_orthogonal :
             doubledWittChirality) x) = 0
   rw [map_smul]
   simp only [LinearMap.add_apply, LinearMap.sub_apply,
-    Module.End.one_apply, map_sub, hγ]
+    one_apply_eq_self, map_sub, hγ]
   module
 
 theorem doubledWittChiralProjectorPlus_sq :
@@ -245,7 +245,7 @@ theorem doubledWittChiralProjectorPlus_sq :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittChirality_sq
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using h
   change doubledWittChiralProjectorPlus
       (doubledWittChiralProjectorPlus x) =
     doubledWittChiralProjectorPlus x
@@ -263,7 +263,7 @@ theorem doubledWittChiralProjectorMinus_sq :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittChirality_sq
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using h
   change doubledWittChiralProjectorMinus
       (doubledWittChiralProjectorMinus x) =
     doubledWittChiralProjectorMinus x
@@ -280,7 +280,7 @@ theorem doubledWittChiralProjectors_orthogonal_reverse :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittChirality_sq
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using h
   change doubledWittChiralProjectorMinus
       (doubledWittChiralProjectorPlus x) = 0
   unfold doubledWittChiralProjectorPlus doubledWittChiralProjectorMinus
@@ -380,7 +380,7 @@ theorem nativeWittChiralityOnImage_sq :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittChirality_sq
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using h
   dsimp [nativeWittChiralityOnImage]
   rw [nativeWittHestenesEmbeddingEquiv.symm_apply_apply]
   change nativeWittHestenesEmbeddingEquiv
@@ -441,7 +441,7 @@ theorem nativeWittPhaseOnImage_sq :
     have h := congrArg
       (fun T : DoubledWittCarrier →ₗ[ℝ] DoubledWittCarrier => T x)
       doubledWittHestenesPhase_sq
-    simpa only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply] using h
+    simpa only [Module.End.mul_apply, LinearMap.neg_apply, one_apply_eq_self] using h
   rw [hphase]
   exact map_neg nativeWittHestenesEmbeddingEquiv x
 

@@ -36,7 +36,7 @@ theorem not_positive_sub_identity_of_kernel (T : Module.End ℝ E)
     ¬ (T - c • (1 : Module.End ℝ E)).IsPositive := by
   intro h
   have he := h.inner_nonneg_right x
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
     hTx, zero_sub, inner_neg_right, real_inner_smul_right,
     real_inner_self_eq_norm_sq] at he
   have hn : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx)

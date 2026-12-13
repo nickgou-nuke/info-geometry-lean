@@ -58,7 +58,7 @@ theorem continuous_expertAttentionHead :
     Continuous (expertAttentionHead (V := V) (K := K)) := by
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
   unfold expertAttentionHead
-  apply continuous_finset_sum (s := (Finset.univ : Finset (Fin K)))
+  apply continuous_finsetSum (s := (Finset.univ : Finset (Fin K)))
   intro i hi
   have hlogits : ∀ j : Fin K,
       Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by

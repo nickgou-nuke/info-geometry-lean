@@ -36,7 +36,7 @@ theorem nativeKreinAdjoint_nativeContinuous (A : Mat32) :
     masterKreinFundamentalSymmetry
   rw [nativeContinuous_adjoint_eq_transpose]
   rw [← nativeContinuous_mul, ← nativeContinuous_mul]
-  congr 1
+  refine congrArg nativeContinuous ?_
   simp only [Matrix.mul_assoc]
 
 theorem nativeKreinAdjoint_nativeContinuous_eq_neg_of_matrix
@@ -68,8 +68,8 @@ theorem nativeKreinAdjoint_integratedAction_of_matrix_krein_unitary
     nativeKreinAdjoint (nativeContinuous (act.U g : Mat32)) =
       nativeContinuous (act.U g⁻¹ : Mat32) := by
   rw [nativeKreinAdjoint_nativeContinuous, hK g]
-  congr 1
-  exact (congrArg (fun u : Mat32GL => (u : Mat32)) (act.U.map_inv g)).symm
+  exact congrArg nativeContinuous
+    (congrArg (fun u : Mat32GL => (u : Mat32)) (act.U.map_inv g)).symm
 
 def MatrixHilbertUnitaryIntegratedAction
     (act : G2IntegratedAction G) : Prop :=
@@ -82,8 +82,8 @@ theorem nativeHilbertAdjoint_integratedAction_of_matrix_unitary
     ContinuousLinearMap.adjoint (nativeContinuous (act.U g : Mat32)) =
       nativeContinuous (act.U g⁻¹ : Mat32) := by
   rw [nativeContinuous_adjoint_eq_transpose, hU g]
-  congr 1
-  exact (congrArg (fun u : Mat32GL => (u : Mat32)) (act.U.map_inv g)).symm
+  exact congrArg nativeContinuous
+    (congrArg (fun u : Mat32GL => (u : Mat32)) (act.U.map_inv g)).symm
 
 theorem nativeIntegratedAction_isometry_of_matrix_unitary
     (act : G2IntegratedAction G)

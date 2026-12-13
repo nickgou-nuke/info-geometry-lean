@@ -17,7 +17,7 @@ noncomputable def simpleReflectionEquiv (i : Fin 4) : Lattice ≃ Lattice where
   left_inv := fun x => reflect_lattice_square i x
   right_inv := fun x => reflect_lattice_square i x
 
-def d4WeylGroup : Subgroup (Lattice ≃ Lattice) :=
+noncomputable def d4WeylGroup : Subgroup (Lattice ≃ Lattice) :=
   Subgroup.closure (Set.range simpleReflectionEquiv)
 
 theorem simpleReflectionEquiv_mem_d4WeylGroup (i : Fin 4) :

@@ -93,78 +93,64 @@ private theorem continuous_vec3_smul :
     change Continuous (fun p : ℂ × (Fin 3 → ℂ) => p.1 * p.2 _)
   all_goals fun_prop
 
+private theorem continuous_coordMul_1 :
+    Continuous (fun p : ZornMatrix.Coord ℂ × ZornMatrix.Coord ℂ =>
+      p.1.1 * p.2.1 + Vec3.dot p.1.2.1 p.2.2.2.1) := by
+  unfold Vec3.dot
+  fun_prop
+
+private theorem continuous_coordMul_2 :
+    Continuous (fun p : ZornMatrix.Coord ℂ × ZornMatrix.Coord ℂ =>
+      Vec3.sub (Vec3.add (Vec3.smul p.1.1 p.2.2.1) (Vec3.smul p.2.2.2.2 p.1.2.1))
+        (Vec3.cross p.1.2.2.1 p.2.2.2.1)) := by
+  apply continuous_pi
+  intro i
+  fin_cases i <;>
+    simp only [Vec3.sub, Vec3.add, Vec3.smul, Vec3.cross,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+    fun_prop
+
+private theorem continuous_coordMul_3 :
+    Continuous (fun p : ZornMatrix.Coord ℂ × ZornMatrix.Coord ℂ =>
+      Vec3.add (Vec3.add (Vec3.smul p.2.1 p.1.2.2.1) (Vec3.smul p.1.2.2.2 p.2.2.2.1))
+        (Vec3.cross p.1.2.1 p.2.2.1)) := by
+  apply continuous_pi
+  intro i
+  fin_cases i <;>
+    simp only [Vec3.add, Vec3.smul, Vec3.cross,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+    fun_prop
+
+private theorem continuous_coordMul_4 :
+    Continuous (fun p : ZornMatrix.Coord ℂ × ZornMatrix.Coord ℂ =>
+      Vec3.dot p.1.2.2.1 p.2.2.1 + p.1.2.2.2 * p.2.2.2.2) := by
+  unfold Vec3.dot
+  fun_prop
+
+private def coordMul' (p : ZornMatrix.Coord ℂ × ZornMatrix.Coord ℂ) : ZornMatrix.Coord ℂ :=
+  (p.1.1 * p.2.1 + Vec3.dot p.1.2.1 p.2.2.2.1,
+    Vec3.sub (Vec3.add (Vec3.smul p.1.1 p.2.2.1) (Vec3.smul p.2.2.2.2 p.1.2.1))
+      (Vec3.cross p.1.2.2.1 p.2.2.2.1),
+    Vec3.add (Vec3.add (Vec3.smul p.2.1 p.1.2.2.1) (Vec3.smul p.1.2.2.2 p.2.2.2.1))
+      (Vec3.cross p.1.2.1 p.2.2.1),
+    Vec3.dot p.1.2.2.1 p.2.2.1 + p.1.2.2.2 * p.2.2.2.2)
+
+private theorem continuous_coordMul' : Continuous coordMul' :=
+  continuous_coordMul_1.prodMk
+    (continuous_coordMul_2.prodMk (continuous_coordMul_3.prodMk continuous_coordMul_4))
+
+private theorem coordEquiv_mul (X Y : Zorn) :
+    ZornMatrix.coordEquiv (X * Y) =
+      coordMul' (ZornMatrix.coordEquiv X, ZornMatrix.coordEquiv Y) := rfl
+
 theorem continuous_zorn_mul :
     Continuous (fun p : Zorn × Zorn => p.1 * p.2) := by
   apply continuous_induced_rng.mpr
-  change Continuous (fun p : Zorn × Zorn =>
-    ZornMatrix.coordEquiv (p.1 * p.2))
-  simp only [ZornMatrix.coordEquiv, ZornMatrix.mul_eq_mul]
-  change Continuous (fun p : Zorn × Zorn =>
-    (p.1.a * p.2.a + Vec3.dot p.1.v p.2.w,
-      Vec3.sub (Vec3.add (Vec3.smul p.1.a p.2.v)
-        (Vec3.smul p.2.b p.1.v)) (Vec3.cross p.1.w p.2.w),
-      Vec3.add (Vec3.add (Vec3.smul p.2.a p.1.w)
-        (Vec3.smul p.1.b p.2.w)) (Vec3.cross p.1.v p.2.v),
-      Vec3.dot p.1.w p.2.v + p.1.b * p.2.b))
-  have ha : Continuous (fun p : Zorn × Zorn => p.1.a * p.2.a) :=
-    (continuous_zorn_a.comp continuous_fst).mul
-      (continuous_zorn_a.comp continuous_snd)
-  have hb : Continuous (fun p : Zorn × Zorn => p.1.b * p.2.b) :=
-    (continuous_zorn_b.comp continuous_fst).mul
-      (continuous_zorn_b.comp continuous_snd)
-  have hvw : Continuous (fun p : Zorn × Zorn =>
-      Vec3.dot p.1.v p.2.w) :=
-    continuous_vec3_dot.comp
-      ((continuous_zorn_v.comp continuous_fst).prodMk
-        (continuous_zorn_w.comp continuous_snd))
-  have hwv : Continuous (fun p : Zorn × Zorn =>
-      Vec3.dot p.1.w p.2.v) :=
-    continuous_vec3_dot.comp
-      ((continuous_zorn_w.comp continuous_fst).prodMk
-        (continuous_zorn_v.comp continuous_snd))
-  have hcrossww : Continuous (fun p : Zorn × Zorn =>
-      Vec3.cross p.1.w p.2.w) :=
-    continuous_vec3_cross.comp
-      ((continuous_zorn_w.comp continuous_fst).prodMk
-        (continuous_zorn_w.comp continuous_snd))
-  have hcrossvv : Continuous (fun p : Zorn × Zorn =>
-      Vec3.cross p.1.v p.2.v) :=
-    continuous_vec3_cross.comp
-      ((continuous_zorn_v.comp continuous_fst).prodMk
-        (continuous_zorn_v.comp continuous_snd))
-  have hsmul_av : Continuous (fun p : Zorn × Zorn =>
-      Vec3.smul p.1.a p.2.v) :=
-    continuous_vec3_smul.comp
-      ((continuous_zorn_a.comp continuous_fst).prodMk
-        (continuous_zorn_v.comp continuous_snd))
-  have hsmul_bv : Continuous (fun p : Zorn × Zorn =>
-      Vec3.smul p.2.b p.1.v) :=
-    continuous_vec3_smul.comp
-      ((continuous_zorn_b.comp continuous_snd).prodMk
-        (continuous_zorn_v.comp continuous_fst))
-  have hsmul_aw : Continuous (fun p : Zorn × Zorn =>
-      Vec3.smul p.2.a p.1.w) :=
-    continuous_vec3_smul.comp
-      ((continuous_zorn_a.comp continuous_snd).prodMk
-        (continuous_zorn_w.comp continuous_fst))
-  have hsmul_bw : Continuous (fun p : Zorn × Zorn =>
-      Vec3.smul p.1.b p.2.w) :=
-    continuous_vec3_smul.comp
-      ((continuous_zorn_b.comp continuous_fst).prodMk
-        (continuous_zorn_w.comp continuous_snd))
-  have hadd_v : Continuous (fun p : Zorn × Zorn =>
-      Vec3.add (Vec3.smul p.1.a p.2.v) (Vec3.smul p.2.b p.1.v)) :=
-    continuous_vec3_add.comp (hsmul_av.prodMk hsmul_bv)
-  have hsub_v : Continuous (fun p : Zorn × Zorn =>
-      Vec3.sub (Vec3.add (Vec3.smul p.1.a p.2.v)
-        (Vec3.smul p.2.b p.1.v)) (Vec3.cross p.1.w p.2.w)) :=
-    continuous_vec3_sub.comp (hadd_v.prodMk hcrossww)
-  have hadd_w : Continuous (fun p : Zorn × Zorn =>
-      Vec3.add (Vec3.add (Vec3.smul p.2.a p.1.w)
-        (Vec3.smul p.1.b p.2.w)) (Vec3.cross p.1.v p.2.v)) :=
-    continuous_vec3_add.comp
-      ((continuous_vec3_add.comp (hsmul_aw.prodMk hsmul_bw)).prodMk hcrossvv)
-  exact ha.add hvw |>.prodMk (hsub_v.prodMk (hadd_w.prodMk (hwv.add hb)))
+  change Continuous (fun p : Zorn × Zorn => ZornMatrix.coordEquiv (p.1 * p.2))
+  simp_rw [coordEquiv_mul]
+  exact continuous_coordMul'.comp
+    ((continuous_zorn_coordEquiv.comp continuous_fst).prodMk
+      (continuous_zorn_coordEquiv.comp continuous_snd))
 
 theorem continuous_chiral_soldering_evaluation :
     Continuous (fun p : Zorn × Zorn =>
@@ -214,22 +200,37 @@ the carrier is nonassociative. -/
 def zornAssociatorPair (X Y Z : Zorn) : Zorn × Zorn :=
   ((X * Y) * Z, X * (Y * Z))
 
+private theorem continuous_zorn_left_assoc :
+    Continuous (fun p : Zorn × Zorn × Zorn => (p.1 * p.2.1) * p.2.2) := by
+  apply continuous_induced_rng.mpr
+  change Continuous (fun p : Zorn × Zorn × Zorn => ZornMatrix.coordEquiv ((p.1 * p.2.1) * p.2.2))
+  simp_rw [coordEquiv_mul]
+  have h1 : Continuous (fun p : Zorn × Zorn × Zorn =>
+      coordMul' (ZornMatrix.coordEquiv p.1, ZornMatrix.coordEquiv p.2.1)) :=
+    continuous_coordMul'.comp
+      ((continuous_zorn_coordEquiv.comp continuous_fst).prodMk
+        (continuous_zorn_coordEquiv.comp (continuous_fst.comp continuous_snd)))
+  exact continuous_coordMul'.comp
+    (h1.prodMk (continuous_zorn_coordEquiv.comp (continuous_snd.comp continuous_snd)))
+
+private theorem continuous_zorn_right_assoc :
+    Continuous (fun p : Zorn × Zorn × Zorn => p.1 * (p.2.1 * p.2.2)) := by
+  apply continuous_induced_rng.mpr
+  change Continuous (fun p : Zorn × Zorn × Zorn => ZornMatrix.coordEquiv (p.1 * (p.2.1 * p.2.2)))
+  simp_rw [coordEquiv_mul]
+  have h2 : Continuous (fun p : Zorn × Zorn × Zorn =>
+      coordMul' (ZornMatrix.coordEquiv p.2.1, ZornMatrix.coordEquiv p.2.2)) :=
+    continuous_coordMul'.comp
+      ((continuous_zorn_coordEquiv.comp (continuous_fst.comp continuous_snd)).prodMk
+        (continuous_zorn_coordEquiv.comp (continuous_snd.comp continuous_snd)))
+  exact continuous_coordMul'.comp
+    ((continuous_zorn_coordEquiv.comp continuous_fst).prodMk h2)
+
 theorem continuous_zornAssociatorPair :
     Continuous (fun p : Zorn × Zorn × Zorn =>
       zornAssociatorPair p.1 p.2.1 p.2.2) := by
-  have hxy : Continuous (fun p : Zorn × Zorn × Zorn =>
-      (p.1 * p.2.1, p.2.2)) := by
-    exact (continuous_zorn_mul.comp
-      (continuous_fst.prodMk (continuous_fst.comp continuous_snd))).prodMk
-        (continuous_snd.comp continuous_snd)
-  have hyz : Continuous (fun p : Zorn × Zorn × Zorn =>
-      (p.1, p.2.1 * p.2.2)) := by
-    exact (continuous_fst.prodMk
-      (continuous_zorn_mul.comp
-        ((continuous_fst.comp continuous_snd).prodMk
-          (continuous_snd.comp continuous_snd))))
-  exact (continuous_zorn_mul.comp hxy).prodMk
-    (continuous_zorn_mul.comp hyz)
+  unfold zornAssociatorPair
+  exact continuous_zorn_left_assoc.prodMk continuous_zorn_right_assoc
 
 end
 end InfoGeometry.Topology.ChiralSolderingTopological

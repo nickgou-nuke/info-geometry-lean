@@ -202,7 +202,7 @@ private theorem log_sq_intervalIntegrable (lam : ℝ) (hl : 0 < lam) :
 private theorem memLp_indicator_log (lam : ℝ) (hl : 0 < lam) :
     MemLp ((Set.Icc (-(2 * lam)) (2 * lam)).indicator
       (fun x : ℝ => (Real.log (lam ^ 2 - x ^ 2) : ℂ))) 2 volume := by
-  rw [memLp_indicator_iff_restrict measurableSet_Icc]
+  rw [memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet]
   have hmeas : AEStronglyMeasurable (fun x : ℝ => (Real.log (lam ^ 2 - x ^ 2) : ℂ))
       (volume.restrict (Set.Icc (-(2 * lam)) (2 * lam))) :=
     (Complex.measurable_ofReal.comp (Real.measurable_log.comp (by fun_prop))).aestronglyMeasurable
@@ -219,7 +219,7 @@ private theorem memLp_indicator_log (lam : ℝ) (hl : 0 < lam) :
 private theorem memLp_indicator_continuous {a b : ℝ} (g : ℝ → ℂ)
     (hg : ContinuousOn g (Set.Icc a b)) :
     MemLp ((Set.Icc a b).indicator g) 2 volume := by
-  rw [memLp_indicator_iff_restrict measurableSet_Icc]
+  rw [memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet]
   have hmeas : AEStronglyMeasurable g (volume.restrict (Set.Icc a b)) :=
     hg.aestronglyMeasurable (μ := volume) measurableSet_Icc
   refine (memLp_two_iff_integrable_sq_norm hmeas).2 ?_
@@ -257,7 +257,7 @@ private theorem intervalIntegrable_mul_continuous {a b : ℝ} {φ g : ℝ → �
     (hg : ContinuousOn g (Set.Icc a b)) :
     IntervalIntegrable (fun x => φ x * g x) volume a b := by
   have hφ_rest : MemLp φ 2 (volume.restrict (Set.Icc a b)) :=
-    (memLp_indicator_iff_restrict measurableSet_Icc).mp hφ
+    (memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet).mp hφ
   have hφ_int : Integrable φ (volume.restrict (Set.Icc a b)) :=
     hφ_rest.integrable one_le_two
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
@@ -800,11 +800,16 @@ private theorem yMinusL2_distributional_eq (lam : ℝ) (hl : 0 < lam) (f : 𝓢)
     (yMinusCore lam x : ℂ) * prolateSchwartz lam f x - (wyMinusCore lam x : ℂ) * f x
   have hcontF : ContinuousOn F (Set.Icc (-(2 * lam)) (2 * lam)) := by
     refine Continuous.continuousOn ?_
+    have hqPlus : Continuous (qPlusCore lam) := by
+      unfold qPlusCore
+      exact (continuous_const.mul continuous_id).sub
+        (((continuous_const.mul continuous_id).mul
+          (continuous_const.sub (continuous_pow 2))).div_const _)
     have hq0 : Continuous (qMinusCore lam) := by
       have hEq : qMinusCore lam = fun x => (lam ^ 2 - x ^ 2) * yPlusCore lam x + x * qPlusCore lam x := rfl
       rw [hEq]
       exact (continuous_principal_mul_yPlusCore lam).add
-        (continuous_id.mul (by unfold qPlusCore; fun_prop))
+        (continuous_id.mul hqPlus)
     have hq : Continuous (fun x => (qMinusCore lam x : ℂ)) := Complex.continuous_ofReal.comp hq0
     have hp : Continuous (fun x => (((lam ^ 2 - x ^ 2 : ℝ) * yMinusCore lam x : ℝ) : ℂ)) :=
       Complex.continuous_ofReal.comp (continuous_principal_mul_yMinusCore lam)
@@ -886,9 +891,11 @@ def yMinusHatWMinDom (lam : ℝ) (hl : 0 < lam) : (prolateWMin lam)†.domain :=
 theorem lagrangeGreen_betaPlus_yPlus (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusWMinDom lam hl) (yPlusWMinDom lam hl) =
       (-4 * lam : ℂ) := by
-  simp only [lagrangeGreen, betaPlusWMinDom, yPlusWMinDom]
-  rw [wminAdjoint_eq_wmax _ (betaPlusL2_mem_WMax lam hl), prolateWMax_apply_betaPlusL2 lam hl,
-    wminAdjoint_eq_wmax _ (yPlusL2_mem_WMax lam hl), prolateWMax_apply_yPlusL2 lam hl]
+  dsimp only [lagrangeGreen]
+  rw [wminAdjoint_eq_wmax (betaPlusWMinDom lam hl) (betaPlusL2_mem_WMax lam hl),
+    wminAdjoint_eq_wmax (yPlusWMinDom lam hl) (yPlusL2_mem_WMax lam hl)]
+  dsimp only [betaPlusWMinDom, yPlusWMinDom]
+  rw [prolateWMax_apply_betaPlusL2 lam hl, prolateWMax_apply_yPlusL2 lam hl]
   rw [betaPlusImageL2_inner_eq_setIntegral, betaPlusL2_inner_eq_setIntegral]
   have hsubI : Set.Icc (-lam) lam ⊆ Set.Icc (-(2 * lam)) (2 * lam) :=
     Set.Icc_subset_Icc (by linarith) (by linarith)
@@ -913,7 +920,7 @@ theorem lagrangeGreen_betaPlus_yPlus (lam : ℝ) (hl : 0 < lam) :
   rw [hleft, hright]
   have hy_mem : MemLp ((Set.Icc (-lam) lam).indicator
       (fun x => (yPlusCore lam x : ℂ))) 2 volume := by
-    have hsub := (yPlus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc
+    have hsub := (yPlus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc.nullMeasurableSet
     refine hsub.ae_eq ?_
     filter_upwards with x
     by_cases hx : x ∈ Set.Icc (-lam) lam
@@ -921,7 +928,7 @@ theorem lagrangeGreen_betaPlus_yPlus (lam : ℝ) (hl : 0 < lam) :
     · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
   have hwy_mem : MemLp ((Set.Icc (-lam) lam).indicator
       (fun x => (wyPlusCore lam x : ℂ))) 2 volume := by
-    have hsub := (wyPlus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc
+    have hsub := (wyPlus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc.nullMeasurableSet
     refine hsub.ae_eq ?_
     filter_upwards with x
     by_cases hx : x ∈ Set.Icc (-lam) lam
@@ -961,9 +968,11 @@ theorem lagrangeGreen_betaPlus_yPlus (lam : ℝ) (hl : 0 < lam) :
 theorem lagrangeGreen_betaMinus_yMinus (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaMinusWMinDom lam hl) (yMinusWMinDom lam hl) =
       (-4 * lam ^ 3 : ℂ) := by
-  simp only [lagrangeGreen, betaMinusWMinDom, yMinusWMinDom]
-  rw [wminAdjoint_eq_wmax _ (betaMinusL2_mem_WMax lam hl), prolateWMax_apply_betaMinusL2 lam hl,
-    wminAdjoint_eq_wmax _ (yMinusL2_mem_WMax lam hl), prolateWMax_apply_yMinusL2 lam hl]
+  dsimp only [lagrangeGreen]
+  rw [wminAdjoint_eq_wmax (betaMinusWMinDom lam hl) (betaMinusL2_mem_WMax lam hl),
+    wminAdjoint_eq_wmax (yMinusWMinDom lam hl) (yMinusL2_mem_WMax lam hl)]
+  dsimp only [betaMinusWMinDom, yMinusWMinDom]
+  rw [prolateWMax_apply_betaMinusL2 lam hl, prolateWMax_apply_yMinusL2 lam hl]
   rw [betaMinusImageL2_inner_eq_setIntegral, betaMinusL2_inner_eq_setIntegral]
   have hsubI : Set.Icc (-lam) lam ⊆ Set.Icc (-(2 * lam)) (2 * lam) :=
     Set.Icc_subset_Icc (by linarith) (by linarith)
@@ -987,7 +996,7 @@ theorem lagrangeGreen_betaMinus_yMinus (lam : ℝ) (hl : 0 < lam) :
   rw [hleft, hright]
   have hy_mem : MemLp ((Set.Icc (-lam) lam).indicator
       (fun x => (yMinusCore lam x : ℂ))) 2 volume := by
-    have hsub := (yMinus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc
+    have hsub := (yMinus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc.nullMeasurableSet
     refine hsub.ae_eq ?_
     filter_upwards with x
     by_cases hx : x ∈ Set.Icc (-lam) lam
@@ -995,7 +1004,7 @@ theorem lagrangeGreen_betaMinus_yMinus (lam : ℝ) (hl : 0 < lam) :
     · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
   have hwy_mem : MemLp ((Set.Icc (-lam) lam).indicator
       (fun x => (wyMinusCore lam x : ℂ))) 2 volume := by
-    have hsub := (wyMinus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc
+    have hsub := (wyMinus_memLp lam hl).indicator (s := Set.Icc (-lam) lam) measurableSet_Icc.nullMeasurableSet
     refine hsub.ae_eq ?_
     filter_upwards with x
     by_cases hx : x ∈ Set.Icc (-lam) lam
@@ -1021,11 +1030,16 @@ theorem lagrangeGreen_betaMinus_yMinus (lam : ℝ) (hl : 0 < lam) :
   have hintG : IntervalIntegrable G volume (-lam) lam := hL_int.sub hR_int
   have hcontF : ContinuousOn F (Set.Icc (-lam) lam) := by
     refine Continuous.continuousOn ?_
+    have hqPlus : Continuous (qPlusCore lam) := by
+      unfold qPlusCore
+      exact (continuous_const.mul continuous_id).sub
+        (((continuous_const.mul continuous_id).mul
+          (continuous_const.sub (continuous_pow 2))).div_const _)
     have hq : Continuous (qMinusCore lam) := by
       have hEq : qMinusCore lam = fun x => (lam ^ 2 - x ^ 2) * yPlusCore lam x + x * qPlusCore lam x := rfl
       rw [hEq]
       exact (continuous_principal_mul_yPlusCore lam).add
-        (continuous_id.mul (by unfold qPlusCore; fun_prop))
+        (continuous_id.mul hqPlus)
     exact Complex.continuous_ofReal.comp
       ((continuous_id.mul hq).sub (continuous_principal_mul_yMinusCore lam))
   have hderivF : ∀ x ∈ Set.Ioo (-lam) lam, HasDerivAt F (G x) x := by
@@ -1778,14 +1792,14 @@ theorem lagrangeGreen_betaPlusHat_yPlus (lam : ℝ) (hl : 0 < lam) :
     rw [← inner_chiMulL2_of_Icc lam hl (wyPlusL2_coeFn lam hl), hF_eq]
   have hW_hat :
       (prolateWMin lam)† (betaPlusHatWMinDom lam hl) = 𝓕 (betaPlusImageL2 lam hl) := by
-    change (prolateWMin lam)† ⟨betaPlusHatL2 lam, _⟩ = _
-    rw [wminAdjoint_eq_wmax _ (betaPlusHatL2_mem_WMax lam hl)]
+    rw [wminAdjoint_eq_wmax (betaPlusHatWMinDom lam hl) (betaPlusHatL2_mem_WMax lam hl)]
     change prolateWMax lam ⟨𝓕 (betaPlusL2 lam), fourier_mem_prolateWMax lam (betaPlusL2_mem_WMax lam hl)⟩ = _
     rw [prolateWMax_fourier lam ⟨betaPlusL2 lam, betaPlusL2_mem_WMax lam hl⟩,
       prolateWMax_apply_betaPlusL2 lam hl]
   have hW_y : (prolateWMin lam)† (yPlusWMinDom lam hl) = wyPlusL2 lam hl := by
+    rw [wminAdjoint_eq_wmax (yPlusWMinDom lam hl) (yPlusL2_mem_WMax lam hl)]
     dsimp only [yPlusWMinDom]
-    rw [wminAdjoint_eq_wmax _ (yPlusL2_mem_WMax lam hl), prolateWMax_apply_yPlusL2 lam hl]
+    exact prolateWMax_apply_yPlusL2 lam hl
   have hweak : ⟪prolateSchwartzToL2 lam φ, yPlusL2 lam hl⟫_ℂ =
       ⟪schwartzToL2 φ, wyPlusL2 lam hl⟫_ℂ := by
     rw [← inner_conj_symm, ← inner_conj_symm (schwartzToL2 φ), yPlusL2_distributional_eq lam hl φ]
@@ -1840,14 +1854,14 @@ theorem lagrangeGreen_betaMinusHat_yMinus (lam : ℝ) (hl : 0 < lam) :
     rw [← inner_chiMulL2_of_Icc lam hl (wyMinusL2_coeFn lam hl), hF_eq]
   have hW_hat :
       (prolateWMin lam)† (betaMinusHatWMinDom lam hl) = 𝓕 (betaMinusImageL2 lam hl) := by
-    change (prolateWMin lam)† ⟨betaMinusHatL2 lam, _⟩ = _
-    rw [wminAdjoint_eq_wmax _ (betaMinusHatL2_mem_WMax lam hl)]
+    rw [wminAdjoint_eq_wmax (betaMinusHatWMinDom lam hl) (betaMinusHatL2_mem_WMax lam hl)]
     change prolateWMax lam ⟨𝓕 (betaMinusL2 lam), fourier_mem_prolateWMax lam (betaMinusL2_mem_WMax lam hl)⟩ = _
     rw [prolateWMax_fourier lam ⟨betaMinusL2 lam, betaMinusL2_mem_WMax lam hl⟩,
       prolateWMax_apply_betaMinusL2 lam hl]
   have hW_y : (prolateWMin lam)† (yMinusWMinDom lam hl) = wyMinusL2 lam hl := by
+    rw [wminAdjoint_eq_wmax (yMinusWMinDom lam hl) (yMinusL2_mem_WMax lam hl)]
     dsimp only [yMinusWMinDom]
-    rw [wminAdjoint_eq_wmax _ (yMinusL2_mem_WMax lam hl), prolateWMax_apply_yMinusL2 lam hl]
+    exact prolateWMax_apply_yMinusL2 lam hl
   have hweak : ⟪prolateSchwartzToL2 lam φ, yMinusL2 lam hl⟫_ℂ =
       ⟪schwartzToL2 φ, wyMinusL2 lam hl⟫_ℂ := by
     rw [← inner_conj_symm, ← inner_conj_symm (schwartzToL2 φ), yMinusL2_distributional_eq lam hl φ]
@@ -2162,6 +2176,64 @@ private theorem inner_chiMulL2_of_ae_zero_compl (lam : ℝ) (hl : 0 < lam) {v w 
   · rw [hxw hx]
     simp
 
+private theorem lagrangeGreen_fourier_of_supported_Icc_aux {lam : ℝ} (hl : 0 < lam)
+    {v₀ : ℝ → ℂ}
+    {b bImg : L²}
+    (hbMax : b ∈ (prolateWMax lam).domain)
+    (hbImg_eq : prolateWMax lam ⟨b, hbMax⟩ = bImg)
+    {u : L²} (hu : u ∈ (prolateWMax lam).domain)
+    (hsupp_u : ∀ᵐ x : ℝ ∂volume, x ∉ Set.Icc (-lam) lam → (u : ℝ → ℂ) x = 0)
+    (hsupp_Wu : ∀ᵐ x : ℝ ∂volume, x ∉ Set.Icc (-lam) lam →
+      (prolateWMax lam ⟨u, hu⟩ : ℝ → ℂ) x = 0)
+    (φ ψ : 𝓢)
+    (hF_eq : chiMulL2 lam hl (𝓕 b) = schwartzToL2 φ)
+    (hG_eq : chiMulL2 lam hl (𝓕 bImg) = schwartzToL2 ψ)
+    (hψ_oo : ∀ x ∈ Set.Ioo (-(2 * lam + 1)) (2 * lam + 1),
+      ψ x = expInt (-lam) lam v₀ x)
+    (hφ_oo : ∀ x ∈ Set.Ioo (-(2 * lam + 1)) (2 * lam + 1),
+      prolateSchwartz lam φ x = expInt (-lam) lam v₀ x) :
+    lagrangeGreen (prolateWMin lam)
+      ⟨𝓕 b, mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hbMax)⟩
+      ⟨u, mem_wminAdjoint_of_wmax hu⟩ = 0 := by
+  have hterm1 : ⟪𝓕 bImg, u⟫_ℂ = ⟪prolateSchwartzToL2 lam φ, u⟫_ℂ := by
+    rw [← inner_chiMulL2_of_ae_zero_compl lam hl hsupp_u, hG_eq,
+      MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
+    apply integral_congr_ae
+    have hcψ : (schwartzToL2 ψ : ℝ → ℂ) =ᵐ[volume] fun x => ψ x := ψ.coeFn_toLp 2 volume
+    have hcφ : (prolateSchwartzToL2 lam φ : ℝ → ℂ) =ᵐ[volume]
+        fun x => prolateSchwartz lam φ x := (prolateSchwartz lam φ).coeFn_toLp 2 volume
+    filter_upwards [hsupp_u, hcψ, hcφ] with x hux hxψ hxφ
+    rw [RCLike.inner_apply, RCLike.inner_apply, hxψ, hxφ]
+    by_cases hx : x ∈ Set.Icc (-lam) lam
+    · have hx_oo : x ∈ Set.Ioo (-(2 * lam + 1)) (2 * lam + 1) :=
+        ⟨by linarith [hx.1], by linarith [hx.2]⟩
+      rw [hψ_oo x hx_oo, hφ_oo x hx_oo]
+    · simp [hux hx]
+  have hterm2 :
+      ⟪𝓕 b, prolateWMax lam ⟨u, hu⟩⟫_ℂ = ⟪schwartzToL2 φ, prolateWMax lam ⟨u, hu⟩⟫_ℂ := by
+    rw [← inner_chiMulL2_of_ae_zero_compl lam hl hsupp_Wu, hF_eq]
+  have hW_hat :
+      (prolateWMin lam)† ⟨𝓕 b, mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hbMax)⟩ =
+        𝓕 bImg := by
+    rw [wminAdjoint_eq_wmax ⟨𝓕 b, mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hbMax)⟩
+        (fourier_mem_prolateWMax lam hbMax),
+      prolateWMax_fourier lam ⟨b, hbMax⟩, hbImg_eq]
+  have hW_u : (prolateWMin lam)† ⟨u, mem_wminAdjoint_of_wmax hu⟩ = prolateWMax lam ⟨u, hu⟩ :=
+    wminAdjoint_eq_wmax ⟨u, mem_wminAdjoint_of_wmax hu⟩ hu
+  have hdomφ : schwartzToL2 φ ∈ (prolateCore lam).domain := by
+    rw [prolateCore_domain_eq]; exact LinearMap.mem_range.mpr ⟨φ, rfl⟩
+  have hweak : ⟪prolateSchwartzToL2 lam φ, u⟫_ℂ =
+      ⟪schwartzToL2 φ, prolateWMax lam ⟨u, hu⟩⟫_ℂ := by
+    have hadj := congrArg (starRingEnd ℂ) (adjoint_isFormalAdjoint (T := prolateCore lam)
+      (prolateCore_hasDenseDomain lam) ⟨u, hu⟩ ⟨schwartzToL2 φ, hdomφ⟩).symm
+    change (starRingEnd ℂ) ⟪u, (prolateCore lam) ⟨schwartzToL2 φ, hdomφ⟩⟫_ℂ =
+      (starRingEnd ℂ) ⟪(prolateWMax lam) ⟨u, hu⟩, schwartzToL2 φ⟫_ℂ at hadj
+    rwa [inner_conj_symm, inner_conj_symm, prolateCore_apply lam φ hdomφ] at hadj
+  simp only [lagrangeGreen]
+  rw [hW_hat, hW_u]
+  change ⟪𝓕 bImg, u⟫_ℂ - ⟪𝓕 b, prolateWMax lam ⟨u, hu⟩⟫_ℂ = 0
+  rw [hterm1, hterm2, hweak, sub_self]
+
 private theorem lagrangeGreen_fourier_of_supported_Icc {lam : ℝ} (hl : 0 < lam)
     {u₀ v₀ : ℝ → ℂ}
     (hu₀_cont : ContinuousOn u₀ (Set.Icc (-lam) lam))
@@ -2182,55 +2254,17 @@ private theorem lagrangeGreen_fourier_of_supported_Icc {lam : ℝ} (hl : 0 < lam
       ⟨𝓕 b, mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hbMax)⟩
       ⟨u, mem_wminAdjoint_of_wmax hu⟩ = 0 := by
   have hle : -lam ≤ lam := by linarith
-  let φ : 𝓢 := cutoffSchwartz lam hl (expInt (-lam) lam u₀) (expInt_contDiff hle hu₀_cont)
-  let ψ : 𝓢 := cutoffSchwartz lam hl (expInt (-lam) lam v₀) (expInt_contDiff hle hv₀_cont)
-  have hF_eq : chiMulL2 lam hl (𝓕 b) = schwartzToL2 φ :=
-    chiMulL2_fourier_eq_cutoff lam hl u₀ hu₀_cont b hb_ae
-  have hG_eq : chiMulL2 lam hl (𝓕 bImg) = schwartzToL2 ψ :=
-    chiMulL2_fourier_eq_cutoff lam hl v₀ hv₀_cont bImg hbImg_ae
-  have hterm1 : ⟪𝓕 bImg, u⟫_ℂ = ⟪prolateSchwartzToL2 lam φ, u⟫_ℂ := by
-    rw [← inner_chiMulL2_of_ae_zero_compl lam hl hsupp_u, hG_eq,
-      MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
-    apply integral_congr_ae
-    have hcψ : (schwartzToL2 ψ : ℝ → ℂ) =ᵐ[volume] fun x => ψ x := ψ.coeFn_toLp 2 volume
-    have hcφ : (prolateSchwartzToL2 lam φ : ℝ → ℂ) =ᵐ[volume]
-        fun x => prolateSchwartz lam φ x := (prolateSchwartz lam φ).coeFn_toLp 2 volume
-    filter_upwards [hsupp_u, hcψ, hcφ] with x hux hxψ hxφ
-    rw [RCLike.inner_apply, RCLike.inner_apply, hxψ, hxφ]
-    by_cases hx : x ∈ Set.Icc (-lam) lam
-    · have hx_oo : x ∈ Set.Ioo (-(2 * lam + 1)) (2 * lam + 1) :=
-        ⟨by linarith [hx.1], by linarith [hx.2]⟩
-      have hψ_val : ψ x = expInt (-lam) lam v₀ x :=
-        cutoffSchwartz_eq_on_Ioo lam hl (expInt (-lam) lam v₀) (expInt_contDiff hle hv₀_cont) hx_oo
-      have hφ_val : prolateSchwartz lam φ x = expInt (-lam) lam v₀ x := by
-        rw [prolateSchwartz_cutoffSchwartz_eq_on_Ioo lam hl (expInt (-lam) lam u₀)
-          (expInt_contDiff hle hu₀_cont) hx_oo]
-        exact hode x
-      rw [hψ_val, hφ_val]
-    · simp [hux hx]
-  have hterm2 :
-      ⟪𝓕 b, prolateWMax lam ⟨u, hu⟩⟫_ℂ = ⟪schwartzToL2 φ, prolateWMax lam ⟨u, hu⟩⟫_ℂ := by
-    rw [← inner_chiMulL2_of_ae_zero_compl lam hl hsupp_Wu, hF_eq]
-  have hW_hat :
-      (prolateWMin lam)† ⟨𝓕 b, mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hbMax)⟩ =
-        𝓕 bImg := by
-    rw [wminAdjoint_eq_wmax _ (fourier_mem_prolateWMax lam hbMax),
-      prolateWMax_fourier lam ⟨b, hbMax⟩, hbImg_eq]
-  have hW_u : (prolateWMin lam)† ⟨u, mem_wminAdjoint_of_wmax hu⟩ = prolateWMax lam ⟨u, hu⟩ :=
-    wminAdjoint_eq_wmax _ hu
-  have hdomφ : schwartzToL2 φ ∈ (prolateCore lam).domain := by
-    rw [prolateCore_domain_eq]; exact LinearMap.mem_range.mpr ⟨φ, rfl⟩
-  have hweak : ⟪prolateSchwartzToL2 lam φ, u⟫_ℂ =
-      ⟪schwartzToL2 φ, prolateWMax lam ⟨u, hu⟩⟫_ℂ := by
-    have hadj := congrArg (starRingEnd ℂ) (adjoint_isFormalAdjoint (T := prolateCore lam)
-      (prolateCore_hasDenseDomain lam) ⟨u, hu⟩ ⟨schwartzToL2 φ, hdomφ⟩).symm
-    change (starRingEnd ℂ) ⟪u, (prolateCore lam) ⟨schwartzToL2 φ, hdomφ⟩⟫_ℂ =
-      (starRingEnd ℂ) ⟪(prolateWMax lam) ⟨u, hu⟩, schwartzToL2 φ⟫_ℂ at hadj
-    rwa [inner_conj_symm, inner_conj_symm, prolateCore_apply lam φ hdomφ] at hadj
-  simp only [lagrangeGreen]
-  rw [hW_hat, hW_u]
-  change ⟪𝓕 bImg, u⟫_ℂ - ⟪𝓕 b, prolateWMax lam ⟨u, hu⟩⟫_ℂ = 0
-  rw [hterm1, hterm2, hweak, sub_self]
+  exact lagrangeGreen_fourier_of_supported_Icc_aux hl hbMax hbImg_eq hu hsupp_u hsupp_Wu
+    (cutoffSchwartz lam hl (expInt (-lam) lam u₀) (expInt_contDiff hle hu₀_cont))
+    (cutoffSchwartz lam hl (expInt (-lam) lam v₀) (expInt_contDiff hle hv₀_cont))
+    (chiMulL2_fourier_eq_cutoff lam hl u₀ hu₀_cont b hb_ae)
+    (chiMulL2_fourier_eq_cutoff lam hl v₀ hv₀_cont bImg hbImg_ae)
+    (fun x hx_oo =>
+      cutoffSchwartz_eq_on_Ioo lam hl (expInt (-lam) lam v₀) (expInt_contDiff hle hv₀_cont) hx_oo)
+    (fun x hx_oo => by
+      rw [prolateSchwartz_cutoffSchwartz_eq_on_Ioo lam hl (expInt (-lam) lam u₀)
+        (expInt_contDiff hle hu₀_cont) hx_oo]
+      exact hode x)
 
 /-- Any `u ∈ (prolateWMax lam).domain` such that both `u` and `prolateWMax lam u` vanish a.e.
 outside `[-lam, lam]` is Lagrange–Green orthogonal to `β̂₊`. -/

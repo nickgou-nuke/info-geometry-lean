@@ -259,7 +259,7 @@ theorem modularUnitary_star [DecidableEq ι]
     star (modularUnitary logits β t) = modularUnitary logits β (-t) := by
   dsimp [modularUnitary]
   rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-  congr 1
+  apply congrArg (Matrix.diagonal : (ι → ℂ) → Matrix ι ι ℂ)
   funext j
   exact star_modularPhase logits β t j
 

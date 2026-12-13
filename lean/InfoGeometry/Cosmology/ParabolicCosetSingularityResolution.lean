@@ -75,7 +75,7 @@ theorem isParabolicUpper_mul (A B : Matrix (Fin 2) (Fin 2) ℝ)
     (hA : IsParabolicUpper A) (hB : IsParabolicUpper B) :
     IsParabolicUpper (A * B) := by
   dsimp [IsParabolicUpper] at *
-  simp only [mul_apply, Fin.sum_univ_two, Fin.isValue]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue]
   rw [hA, hB]
   ring
 
@@ -302,25 +302,25 @@ theorem spinorProjector_idempotent (c s : ℝ) (h : c^2 + s^2 = 1) :
     spinorProjector c s * spinorProjector c s = spinorProjector c s := by
   ext i j
   fin_cases i <;> fin_cases j
-  · simp only [mul_apply, Fin.sum_univ_two, Fin.isValue]
+  · simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue]
     dsimp [spinorProjector]
     calc
       (c^2) * (c^2) + (c * s) * (c * s) = c^2 * (c^2 + s^2) := by ring
       _ = c^2 * 1 := by rw [h]
       _ = c^2 := by ring
-  · simp only [mul_apply, Fin.sum_univ_two, Fin.isValue]
+  · simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue]
     dsimp [spinorProjector]
     calc
       (c^2) * (c * s) + (c * s) * (s^2) = (c * s) * (c^2 + s^2) := by ring
       _ = (c * s) * 1 := by rw [h]
       _ = c * s := by ring
-  · simp only [mul_apply, Fin.sum_univ_two, Fin.isValue]
+  · simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue]
     dsimp [spinorProjector]
     calc
       (c * s) * (c^2) + (s^2) * (c * s) = (c * s) * (c^2 + s^2) := by ring
       _ = (c * s) * 1 := by rw [h]
       _ = c * s := by ring
-  · simp only [mul_apply, Fin.sum_univ_two, Fin.isValue]
+  · simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue]
     dsimp [spinorProjector]
     calc
       (c * s) * (c * s) + (s^2) * (s^2) = s^2 * (c^2 + s^2) := by ring

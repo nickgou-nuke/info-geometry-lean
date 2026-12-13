@@ -56,14 +56,14 @@ theorem kreinSymmetry_sq :
 theorem kreinAdjoint_involutive (A : M6C) :
     kreinAdjoint (kreinAdjoint A) = A := by
   unfold kreinAdjoint
-  simp only [Matrix.star_mul, star_star, kreinSymmetry_star, Matrix.mul_assoc]
+  simp only [star_mul, star_star, kreinSymmetry_star, Matrix.mul_assoc]
   simp only [← Matrix.mul_assoc]
   rw [Matrix.mul_assoc, kreinSymmetry_sq, Matrix.one_mul, Matrix.mul_one]
 
 theorem kreinAdjoint_mul (A B : M6C) :
     kreinAdjoint (A * B) = kreinAdjoint B * kreinAdjoint A := by
   unfold kreinAdjoint
-  simp only [Matrix.star_mul, kreinSymmetry_star, Matrix.mul_assoc]
+  simp only [star_mul, kreinSymmetry_star, Matrix.mul_assoc]
   simp only [← Matrix.mul_assoc, kreinSymmetry_sq, Matrix.one_mul,
     Matrix.mul_one]
 

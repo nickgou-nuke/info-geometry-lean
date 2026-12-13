@@ -14,7 +14,7 @@ theorem paper_conclusion_bernoulli_zeta_tower_explicit_triangular_inversion
   have hcoeff : ∀ r, 1 ≤ r → coefficientRecovered r := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
         intro hr
         exact hstep r hr (fun s hs hsr => ih s hsr hs)
   intro r hr

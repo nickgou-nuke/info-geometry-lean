@@ -86,10 +86,9 @@ theorem kitaev_majorana_clifford_relations :
     majB1 * majB2 + majB2 * majB1 = (0 : NestedMat B) ∧
     majB1 * majB3 + majB3 * majB1 = (0 : NestedMat B) ∧
     majB2 * majB3 + majB3 * majB2 = (0 : NestedMat B) := by
-  simp only [majC, majB1, majB2, majB3, sigmaOp, omegaOp]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     (apply ext_fin2 <;> apply ext_fin2 <;>
-      norm_num [mat2, Matrix.mul_apply, Fin.sum_univ_two])
+      simp [majC, majB1, majB2, majB3, sigmaOp, omegaOp])
 
 /-- Explicit non-commutativity witness for `majC` and `majB1` when `2 ≠ 0`. -/
 theorem kitaev_majorana_noncommuting [Nontrivial B] (hchar : (2 : B) ≠ 0) :

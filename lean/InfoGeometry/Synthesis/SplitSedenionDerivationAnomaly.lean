@@ -203,11 +203,14 @@ theorem so21_matrix_generator_relations (R : Type*) [Ring R] :
      matBracket (sl2GenK13 (R := R)) (sl2GenK23 (R := R)) = -sl2GenJ12 (R := R)) := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sl2GenJ12, eta21, mul_apply, Fin.sum_univ_three]
+      simp [sl2GenJ12, eta21, Matrix.mul_apply, Matrix.of_apply,
+        Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_three]
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sl2GenK13, eta21, mul_apply, Fin.sum_univ_three]
+      simp [sl2GenK13, eta21, Matrix.mul_apply, Matrix.of_apply,
+        Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_three]
   · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sl2GenK23, eta21, mul_apply, Fin.sum_univ_three]
+      simp [sl2GenK23, eta21, Matrix.mul_apply, Matrix.of_apply,
+        Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_three]
   · simp [sl2GenJ12, trace, diag, Fin.sum_univ_three]
   · simp [sl2GenK13, trace, diag, Fin.sum_univ_three]
   · simp [sl2GenK23, trace, diag, Fin.sum_univ_three]

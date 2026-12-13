@@ -121,7 +121,7 @@ theorem continuous_raw
     Continuous (fun p : ℝ × ℝ =>
       D.toFiniteKANCausalKernel.raw p.1 p.2) := by
   unfold FiniteKANCausalKernel.raw
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro k hk
   have hp : Continuous (fun p : ℝ × ℝ => D.parentInner k p.1) :=
     (D.continuous_parentInner k).comp continuous_fst

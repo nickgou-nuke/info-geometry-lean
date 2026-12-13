@@ -11,7 +11,7 @@ theorem induction_above {k : ℕ} (i j : ℕ) (h : k ≤ Nat.dist i j)
       (Nat.dist i'' j'' < Nat.dist i' j') →  p i'' j'') → p i' j') → p i j := by
     intro t
     induction t using Nat.strong_induction_on with
-    | h t ht =>
+    | ind t ht =>
       cases t with
       | zero =>
           intro i j ad_is bbase_case _
@@ -45,7 +45,7 @@ theorem induction_above_two (i j : ℕ) (h : 2 ≤ Nat.dist i j)
       (Nat.dist i'' j'' < Nat.dist i' j') →  p i'' j'') → p i' j') → p i j := by
     intro t
     induction t using Nat.strong_induction_on with
-    | h t ht =>
+    | ind t ht =>
       cases t with
       | zero =>
           intro i j ad_is bbase_case _
@@ -78,7 +78,7 @@ theorem induction_above' (i j : ℕ) (p : ℕ → ℕ → Prop)
       p i j := by
     intro t
     induction t using Nat.strong_induction_on with
-    | h t ht =>
+    | ind t ht =>
       cases t with
       | zero =>
           intro i j ad_is bbase_case _

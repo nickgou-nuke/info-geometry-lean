@@ -123,7 +123,7 @@ private theorem even_sigPos_of_orthogonal_complex_structure_aux :
       Even (sigPos (LinearMap.BilinMap.toQuadraticMap B)) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ hn B hSymm hND J hJ_sq hJ_iso
     rcases Nat.eq_zero_or_pos n with rfl | hn_pos
     · have hle : sigPos (LinearMap.BilinMap.toQuadraticMap B) ≤ Module.finrank ℝ V :=
@@ -587,12 +587,16 @@ theorem K_SO5xSO5_eq_K_O5xO5_inf_SO0 : K_SO5xSO5 = K_O5xO5 ⊓ SO0_55 := by
   rw [mem_SO0_55_iff, block11_embedO5xO5, block22_embedO5xO5] at hSO0
   have hdet1 := det_eq_one_or_neg_one_of_orthogonal5 p.1.2
   have hdet2 := det_eq_one_or_neg_one_of_orthogonal5 p.2.2
-  have hp1 : p.1.1 ∈ Matrix.specialOrthogonalGroup (Fin 5) ℝ := by
-    refine ⟨p.1.2, ?_⟩
+  have hp1_det : p.1.1.det = 1 := by
+    generalize p.1.1.det = d1 at hdet1 hSO0 ⊢
     rcases hdet1 with h | h <;> [exact h; linarith [hSO0.1]]
-  have hp2 : p.2.1 ∈ Matrix.specialOrthogonalGroup (Fin 5) ℝ := by
-    refine ⟨p.2.2, ?_⟩
+  have hp2_det : p.2.1.det = 1 := by
+    generalize p.2.1.det = d2 at hdet2 hSO0 ⊢
     rcases hdet2 with h | h <;> [exact h; linarith [hSO0.2]]
+  have hp1 : p.1.1 ∈ Matrix.specialOrthogonalGroup (Fin 5) ℝ :=
+    Matrix.mem_specialOrthogonalGroup_iff.mpr ⟨p.1.2, hp1_det⟩
+  have hp2 : p.2.1 ∈ Matrix.specialOrthogonalGroup (Fin 5) ℝ :=
+    Matrix.mem_specialOrthogonalGroup_iff.mpr ⟨p.2.2, hp2_det⟩
   refine ⟨(⟨p.1.1, hp1⟩, ⟨p.2.1, hp2⟩), rfl⟩
 
 theorem mem_K_SO5xSO5_iff (g : OrthogonalGroup55) :
@@ -609,10 +613,13 @@ theorem mem_K_SO5xSO5_iff (g : OrthogonalGroup55) :
     have hd2 : (block22 g).det = 1 ∨ (block22 g).det = -1 := by
       rw [← hp, block22_embedO5xO5]
       exact det_eq_one_or_neg_one_of_orthogonal5 p.2.2
-    obtain ⟨hpos1, hpos2⟩ := (mem_SO0_55_iff g).mp hgSO
+    change g ∈ SO0_55 at hgSO
+    rw [mem_SO0_55_iff] at hgSO
     refine ⟨h12, h21, ?_, ?_⟩
-    · rcases hd1 with h | h <;> [exact h; linarith]
-    · rcases hd2 with h | h <;> [exact h; linarith]
+    · generalize (block11 g).det = d1 at hd1 hgSO ⊢
+      rcases hd1 with h | h <;> [exact h; linarith [hgSO.1]]
+    · generalize (block22 g).det = d2 at hd2 hgSO ⊢
+      rcases hd2 with h | h <;> [exact h; linarith [hgSO.2]]
   · rintro ⟨h12, h21, hd1, hd2⟩
     refine ⟨(mem_K_O5xO5_iff g).mpr ⟨h12, h21⟩, (mem_SO0_55_iff g).mpr ?_⟩
     rw [hd1, hd2]
@@ -1065,16 +1072,9 @@ def GL5_paraKahler_Levi_mulEquiv :
     Matrix.GeneralLinearGroup (Fin 5) ℝ ≃* GL5_paraKahler_Levi :=
   rangeMulEquiv gl5ParaKahlerLeviHom gl5ParaKahlerLeviHom_injective
 
-private theorem det_half_add_invTranspose_pos_mul_det
-    (g : Matrix.GeneralLinearGroup (Fin 5) ℝ) :
-    ∃ c : ℝ, 0 < c ∧
-      ((1 / 2 : ℝ) • ((g : Matrix (Fin 5) (Fin 5) ℝ) +
-        ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 5) ℝ) : Matrix (Fin 5) (Fin 5) ℝ)ᵀ)).det =
-        c * (g : Matrix (Fin 5) (Fin 5) ℝ).det := by
-  let G : Matrix (Fin 5) (Fin 5) ℝ := g
-  let Gi : Matrix (Fin 5) (Fin 5) ℝ := (g⁻¹ : Matrix.GeneralLinearGroup (Fin 5) ℝ)
-  have hGiG : Gi * G = 1 := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
+private theorem det_half_add_invTranspose_aux {n : ℕ}
+    (G Gi : Matrix (Fin n) (Fin n) ℝ) (hGiG : Gi * G = 1) :
+    ∃ c : ℝ, 0 < c ∧ ((1 / 2 : ℝ) • (G + Giᵀ)).det = c * G.det := by
   have hfac : G + Giᵀ = (1 + Giᵀ * Gi) * G := by
     calc
       G + Giᵀ = 1 * G + Giᵀ * (Gi * G) := by rw [one_mul, hGiG, mul_one]
@@ -1083,12 +1083,20 @@ private theorem det_half_add_invTranspose_pos_mul_det
     refine Matrix.PosDef.add_posSemidef Matrix.PosDef.one ?_
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_conjTranspose_mul_self Gi
-  have hc : 0 < (1 / 2 : ℝ) ^ 5 * (1 + Giᵀ * Gi).det :=
-    mul_pos (by norm_num) hPos.det_pos
-  refine ⟨(1 / 2 : ℝ) ^ 5 * (1 + Giᵀ * Gi).det, hc, ?_⟩
-  rw [Matrix.det_smul, Fintype.card_fin, hfac, Matrix.det_mul]
-  change (1 / 2 : ℝ) ^ 5 * ((1 + Giᵀ * Gi).det * G.det) = _
-  rw [mul_assoc]
+  have hc : 0 < (1 / 2 : ℝ) ^ n * (1 + Giᵀ * Gi).det :=
+    mul_pos (by positivity) hPos.det_pos
+  refine ⟨(1 / 2 : ℝ) ^ n * (1 + Giᵀ * Gi).det, hc, ?_⟩
+  rw [Matrix.det_smul, Fintype.card_fin, hfac, Matrix.det_mul, mul_assoc]
+
+private theorem det_half_add_invTranspose_pos_mul_det
+    (g : Matrix.GeneralLinearGroup (Fin 5) ℝ) :
+    ∃ c : ℝ, 0 < c ∧
+      ((1 / 2 : ℝ) • ((g : Matrix (Fin 5) (Fin 5) ℝ) +
+        ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 5) ℝ) : Matrix (Fin 5) (Fin 5) ℝ)ᵀ)).det =
+        c * (g : Matrix (Fin 5) (Fin 5) ℝ).det :=
+  det_half_add_invTranspose_aux (g : Matrix (Fin 5) (Fin 5) ℝ)
+    ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 5) ℝ) : Matrix (Fin 5) (Fin 5) ℝ)
+    (by rw [← Units.val_mul, inv_mul_cancel, Units.val_one])
 
 theorem detPlus55_gl5ParaKahlerLevi (g : Matrix.GeneralLinearGroup (Fin 5) ℝ) :
     detPlus55 (gl5ParaKahlerLeviHom g) = signUnit (g : Matrix (Fin 5) (Fin 5) ℝ).det := by
@@ -1121,11 +1129,11 @@ theorem gl5ParaKahlerLeviHom_mem_SO0_iff (g : Matrix.GeneralLinearGroup (Fin 5) 
   rw [detPlus55_gl5ParaKahlerLevi, detMinus55_gl5ParaKahlerLevi, and_self]
   have hne : (g : Matrix (Fin 5) (Fin 5) ℝ).det ≠ 0 :=
     Matrix.GeneralLinearGroup.det_ne_zero g
+  generalize (g : Matrix (Fin 5) (Fin 5) ℝ).det = d at hne ⊢
   constructor
   · intro h
     by_contra hle
-    have hlt : (g : Matrix (Fin 5) (Fin 5) ℝ).det < 0 :=
-      lt_of_le_of_ne (not_lt.mp hle) hne
+    have hlt : d < 0 := lt_of_le_of_ne (not_lt.mp hle) hne
     rw [signUnit_neg hlt] at h
     exact absurd h (by decide)
   · intro hpos

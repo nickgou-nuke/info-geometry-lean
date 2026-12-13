@@ -52,7 +52,7 @@ theorem hestenesLapidusShift_commutes_I (D : HestenesModularDatum (M := M)) (c :
     simpa [ContinuousLinearMap.mul_def] using D.commute_I_V.eq
   ext x
   simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+    smul_apply, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.comp_apply, map_add, map_smul]
   have hx : D.I (D.V_op x) = D.V_op (D.I x) := by
     simpa [ContinuousLinearMap.comp_apply] using

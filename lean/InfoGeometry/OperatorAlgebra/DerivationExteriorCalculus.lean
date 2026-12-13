@@ -220,14 +220,14 @@ def alternatingOfCurry
     | zero =>
       have htail : ∀ a : M, Fin.tail (Function.update v 0 a) = Fin.tail v := fun a =>
         funext fun k => by simp [Fin.tail, Fin.succ_ne_zero]
-      simp only [Function.update_self, htail, map_smul, AlternatingMap.smul_apply]
+      simp only [Function.update_self, htail, map_smul, AlternatingMap.smul_apply, RingHom.id_apply]
     | succ k =>
       have htail : ∀ a : M, Fin.tail (Function.update v k.succ a) =
           Function.update (Fin.tail v) k a := fun a =>
         funext fun j => by
           by_cases hjk : j = k <;> simp [Fin.tail, hjk, Fin.succ_inj]
       simp only [Function.update_of_ne (Fin.succ_ne_zero k).symm, htail,
-        AlternatingMap.map_update_smul]
+        AlternatingMap.map_update_smul, RingHom.id_apply]
   map_eq_zero_of_eq' v i j hv hij := by
     induction i using Fin.cases with
     | zero =>
@@ -356,7 +356,7 @@ def lieDeriv (K : LieActionLane R A) (x : K.L) {n : ℕ}
       · simp only [Function.update_of_ne hji]
         rw [Function.update_comm (Ne.symm hji),
           Function.update_comm (Ne.symm hji) (a := i), ω.map_update_smul]
-    rw [hsum, ← smul_sub]
+    rw [hsum, ← smul_sub, RingHom.id_apply]
   map_eq_zero_of_eq' v a b hv hab := by
     have hω : ω v = 0 := ω.map_eq_zero_of_eq v hv hab
     rw [hω, map_zero, zero_sub]

@@ -2836,35 +2836,58 @@ theorem cartan8_eq_linear_comb_e8SimpleH (a : Fin 8) :
   have h7 := e8SimpleH7_eq
   fin_cases a <;> (dsimp; simp only [h0, h1, h2, h3, h4, h5, h6, h7]; try module)
 
+private theorem cartan8_mem_span_e8SimpleH (a : Fin 8) :
+    cartan8 a ∈ Submodule.span ℝ (Set.range e8SimpleH) := by
+  let S := Submodule.span ℝ (Set.range e8SimpleH)
+  have hadd : ∀ {x y : SplitE8Lie}, x ∈ S → y ∈ S → x + y ∈ S := fun {_ _} hx hy => S.add_mem hx hy
+  have hsub : ∀ {x y : SplitE8Lie}, x ∈ S → y ∈ S → x - y ∈ S := fun {_ _} hx hy => S.sub_mem hx hy
+  have hneg : ∀ {x : SplitE8Lie}, x ∈ S → -x ∈ S := fun {_} hx => S.neg_mem hx
+  have hsmul : ∀ (c : ℝ) {x : SplitE8Lie}, x ∈ S → c • x ∈ S := fun c {_} hx => S.smul_mem c hx
+  have hmem : ∀ i : Fin 8, e8SimpleH i ∈ S := fun i => Submodule.subset_span ⟨i, rfl⟩
+  change cartan8 a ∈ S
+  rw [cartan8_eq_linear_comb_e8SimpleH a]
+  fin_cases a
+  · exact hadd (hmem 6) (hmem 7)
+  · exact hmem 7
+  · exact hadd (hadd (hadd (hmem 1) (hmem 2)) (hsmul 2 (hmem 3))) (hmem 4)
+  · exact hneg (hmem 3)
+  · exact hsub (hmem 2) (hmem 4)
+  · exact hsub (hneg (hmem 1)) (hmem 2)
+  · exact hadd (hadd (hadd (hadd (hadd (hadd (hadd (hsmul 4 (hmem 0)) (hsmul 5 (hmem 1)))
+      (hsmul 7 (hmem 2))) (hsmul 10 (hmem 3))) (hsmul 8 (hmem 4))) (hsmul 6 (hmem 5)))
+      (hsmul 4 (hmem 6))) (hsmul 2 (hmem 7))
+  · exact hsub (hsub (hsub (hsub (hsmul (-2) (hmem 0)) (hmem 1)) (hsmul 2 (hmem 2)))
+      (hsmul 2 (hmem 3))) (hmem 4)
+
+private theorem e8SimpleH_mem_span_cartan8 (i : Fin 8) :
+    e8SimpleH i ∈ Submodule.span ℝ (Set.range cartan8) := by
+  let S := Submodule.span ℝ (Set.range cartan8)
+  have hadd : ∀ {x y : SplitE8Lie}, x ∈ S → y ∈ S → x + y ∈ S := fun {_ _} hx hy => S.add_mem hx hy
+  have hsub : ∀ {x y : SplitE8Lie}, x ∈ S → y ∈ S → x - y ∈ S := fun {_ _} hx hy => S.sub_mem hx hy
+  have hneg : ∀ {x : SplitE8Lie}, x ∈ S → -x ∈ S := fun {_} hx => S.neg_mem hx
+  have hsmul : ∀ (c : ℝ) {x : SplitE8Lie}, x ∈ S → c • x ∈ S := fun c {_} hx => S.smul_mem c hx
+  have hmem : ∀ a : Fin 8, cartan8 a ∈ S := fun a => Submodule.subset_span ⟨a, rfl⟩
+  change e8SimpleH i ∈ S
+  rw [e8SimpleH_eq_linear_comb_cartan8 i]
+  fin_cases i <;>
+    (dsimp
+     repeat' first
+       | exact hmem _
+       | refine hadd ?_ ?_
+       | refine hsub ?_ ?_
+       | refine hneg ?_
+       | refine hsmul _ ?_)
+
 theorem splitE8Cartan_eq_span_e8SimpleH :
     splitE8Cartan.toSubmodule = Submodule.span ℝ (Set.range e8SimpleH) := by
   apply le_antisymm
   · change Submodule.span ℝ (Set.range cartan8) ≤ _
     rw [Submodule.span_le]
     rintro x ⟨a, rfl⟩
-    rw [cartan8_eq_linear_comb_e8SimpleH a]
-    have hmem : ∀ i : Fin 8, e8SimpleH i ∈ Submodule.span ℝ (Set.range e8SimpleH) :=
-      fun i => Submodule.subset_span ⟨i, rfl⟩
-    fin_cases a <;>
-      repeat' first
-        | apply Submodule.add_mem
-        | apply Submodule.sub_mem
-        | apply Submodule.neg_mem
-        | apply Submodule.smul_mem
-        | exact hmem _
+    exact cartan8_mem_span_e8SimpleH a
   · rw [Submodule.span_le]
     rintro x ⟨i, rfl⟩
-    change e8SimpleH i ∈ Submodule.span ℝ (Set.range cartan8)
-    rw [e8SimpleH_eq_linear_comb_cartan8 i]
-    have hmem : ∀ a : Fin 8, cartan8 a ∈ Submodule.span ℝ (Set.range cartan8) :=
-      fun a => Submodule.subset_span ⟨a, rfl⟩
-    fin_cases i <;>
-      repeat' first
-        | apply Submodule.add_mem
-        | apply Submodule.sub_mem
-        | apply Submodule.neg_mem
-        | apply Submodule.smul_mem
-        | exact hmem _
+    exact e8SimpleH_mem_span_cartan8 i
 
 @[simp] theorem e8SimpleH_mem_splitE8Cartan (i : Fin 8) : e8SimpleH i ∈ splitE8Cartan := by
   change e8SimpleH i ∈ splitE8Cartan.toSubmodule
@@ -3403,12 +3426,15 @@ theorem e8Simple_bracket_EF_ne {i j : Fin 8} (hij : i ≠ j) :
         (lam - (cartan8Weight q a : ℝ))) • e8RootVec q = 0 := by
       have heq : lam • x - ⁅cartan8 a, x⁆ = 0 := by
         rw [h_eig a, sub_self]
+      have hpart_def : (∑ a : Fin 8, (splitE8Cartan8Basis.repr x) (Sum.inl a) • cartan8 a) = hpart := rfl
       have h1 : lam • x = lam • hpart + ∑ q : Fin 240,
           lam • ((splitE8Cartan8Basis.repr x) (Sum.inr q) • e8RootVec q) := by
-        conv_lhs => rw [← hrep]
-        rw [smul_add]
-        congr 1
-        rw [Finset.smul_sum]
+        calc lam • x = lam • (hpart + ∑ q : Fin 240, (splitE8Cartan8Basis.repr x) (Sum.inr q) • e8RootVec q) := by
+              conv_lhs => rw [← hrep, hpart_def]
+          _ = lam • hpart + lam • ∑ q : Fin 240, (splitE8Cartan8Basis.repr x) (Sum.inr q) • e8RootVec q :=
+              smul_add _ _ _
+          _ = lam • hpart + ∑ q : Fin 240, lam • ((splitE8Cartan8Basis.repr x) (Sum.inr q) • e8RootVec q) :=
+              congrArg (lam • hpart + ·) Finset.smul_sum
       rw [h1, hc0 a] at heq
       have hsub : lam • hpart + ∑ q : Fin 240, lam • (splitE8Cartan8Basis.repr x (Sum.inr q) •
           e8RootVec q) - ∑ q : Fin 240, (splitE8Cartan8Basis.repr x (Sum.inr q) *
@@ -3416,10 +3442,9 @@ theorem e8Simple_bracket_EF_ne {i j : Fin 8} (hij : i ≠ j) :
         lam • hpart + ∑ q : Fin 240, (splitE8Cartan8Basis.repr x (Sum.inr q) *
           (lam - (cartan8Weight q a : ℝ))) • e8RootVec q := by
         rw [add_sub_assoc, ← Finset.sum_sub_distrib]
-        congr 1
-        refine Finset.sum_congr rfl fun q _ => ?_
+        refine congrArg (lam • hpart + ·) (Finset.sum_congr rfl fun q _ => ?_)
         rw [smul_smul, ← sub_smul]
-        congr 1; ring
+        exact congrArg (· • e8RootVec q) (by ring)
       rw [← heq]
       exact hsub.symm
     have hkill := e8_cartan_weight_kill_mem ⊥

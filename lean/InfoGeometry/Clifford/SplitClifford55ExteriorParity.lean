@@ -84,7 +84,7 @@ noncomputable def gradeLinear : SpinorEnd := gradeInvolution.toLinearMap
 theorem gradeLinear_sq : gradeLinear * gradeLinear = (1 : SpinorEnd) := by
   apply LinearMap.ext
   intro ψ
-  simp only [Module.End.mul_apply, Module.End.one_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self]
   change gradeInvolution (gradeInvolution ψ) = ψ
   exact gradeInvolution_involutive ψ
 
@@ -481,7 +481,7 @@ noncomputable def chiralRangesLinearEquiv :
         (basisVector 0, dualBasisVector 0) ψ
   have hγsq (ψ : Spinor) : γ (γ ψ) = ψ := by
     have h := congrArg (fun T : SpinorEnd => T ψ) (gammaPlus_sq 0)
-    simpa only [γ, Module.End.mul_apply, Module.End.one_apply, one_smul] using h
+    simpa only [γ, Module.End.mul_apply, one_apply_eq_self, one_smul] using h
   { toFun := fun ψ =>
         ⟨γ ψ,
         (mem_range_chiralProjectorMinus_iff (γ ψ)).2 (by

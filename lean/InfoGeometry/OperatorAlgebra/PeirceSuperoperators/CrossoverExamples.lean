@@ -31,10 +31,10 @@ open InfoGeometry.OperatorAlgebra.IntrinsicGradedAdjoint
 attribute [local instance] LieRing.ofAssociativeRing
 
 local instance crossoverNormedAddCommGroup : NormedAddCommGroup (Matrix (Fin 4) (Fin 4) ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup (Fin 4) 1 Matrix.PosDef.one
 
 local instance crossoverInnerProductSpace : InnerProductSpace ℂ (Matrix (Fin 4) (Fin 4) ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace (Fin 4) 1 Matrix.PosSemidef.one
 
 local notation "adM" => LieAlgebra.ad ℂ (Matrix (Fin 4) (Fin 4) ℂ)
 local notation "J" => jordanLeft (R := ℂ)

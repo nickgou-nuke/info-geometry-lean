@@ -221,7 +221,7 @@ theorem diagRingMapLE_comp {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
 theorem cylinder_compatible_le {m n : ℕ} (h : m ≤ n) (f : DiagAlg m) :
     cylinder n (diagRingMapLE h f) = cylinder m f := by
   refine Nat.le_induction (m := m)
-    (P := fun k hk => cylinder k (diagRingMapLE hk f) = cylinder m f) ?base ?succ n h
+    (motive := fun k hk => cylinder k (diagRingMapLE hk f) = cylinder m f) ?base ?succ n h
   case base => simp [diagRingMapLE, InfoGeometry.Algebra.DirectLimitSuperClosureLemmas.bondMap_refl,
     RingHom.id_apply]
   case succ =>

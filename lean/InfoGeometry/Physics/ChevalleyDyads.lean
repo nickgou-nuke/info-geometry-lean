@@ -236,7 +236,7 @@ theorem E10_mul_E01 {X : C} (n p : X ⟶ X)
 
 /-- `E₁₀ ≫ E₁₀ = 0`. -/
 theorem E10_mul_E10 {X : C} (n p : X ⟶ X)
-    (hn : n ≫ n = 0) (hp : p ≫ p = 0) (hcar : n ≫ p + p ≫ n = 𝟙 X) :
+    (_hn : n ≫ n = 0) (hp : p ≫ p = 0) (hcar : n ≫ p + p ≫ n = 𝟙 X) :
     E10 n p ≫ E10 n p = 0 := by
   rw [E10_eq_p n p hp hcar]
   exact hp
@@ -349,8 +349,8 @@ abbrev EndOp (X : C) := (End X)ᵐᵒᵖ
 
 /-- The two CAR projectors, viewed in the composition-ordered endomorphism ring. -/
 def carPeirceIdempotents {X : C} (n p : X ⟶ X) : Fin 2 → EndOp X :=
-  ![(MulOpposite.op (n ≫ p) : EndOp X),
-    (MulOpposite.op (p ≫ n) : EndOp X)]
+  ![(MulOpposite.op (End.of (n ≫ p)) : EndOp X),
+    (MulOpposite.op (End.of (p ≫ n)) : EndOp X)]
 
 /-- The CAR projectors form a complete orthogonal pair in the opposite endomorphism ring. -/
 theorem carPeirceIdempotents_complete {X : C} (n p : X ⟶ X)
@@ -366,16 +366,16 @@ theorem carPeirceIdempotents_complete {X : C} (n p : X ⟶ X)
       (p ≫ n) ≫ (n ≫ p) = p ≫ (n ≫ n) ≫ p := by simp only [Category.assoc]
       _ = 0 := by rw [hn]; simp
   change CompleteOrthogonalIdempotents
-    ![(MulOpposite.op (n ≫ p) : EndOp X),
-      (MulOpposite.op (p ≫ n) : EndOp X)]
+    ![(MulOpposite.op (End.of (n ≫ p)) : EndOp X),
+      (MulOpposite.op (End.of (p ≫ n)) : EndOp X)]
   rw [CompleteOrthogonalIdempotents.pair_iff'ₛ]
   refine ⟨?_, ?_, ?_⟩
-  · change MulOpposite.op ((n ≫ p) ≫ (p ≫ n)) = 0
-    exact congrArg MulOpposite.op h01
-  · change MulOpposite.op ((p ≫ n) ≫ (n ≫ p)) = 0
-    exact congrArg MulOpposite.op h10
-  · change MulOpposite.op (n ≫ p + p ≫ n) = MulOpposite.op (𝟙 X)
-    exact congrArg MulOpposite.op hcar
+  · change MulOpposite.op (End.of ((n ≫ p) ≫ (p ≫ n))) = 0
+    rw [h01]; rfl
+  · change MulOpposite.op (End.of ((p ≫ n) ≫ (n ≫ p))) = 0
+    rw [h10]; rfl
+  · change MulOpposite.op (End.of (n ≫ p + p ≫ n)) = MulOpposite.op (End.of (𝟙 X))
+    rw [hcar]
 
 /-- The CAR pair gives the canonical linear coordinates in its four Peirce corners.
 

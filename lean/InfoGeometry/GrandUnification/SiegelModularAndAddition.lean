@@ -1086,23 +1086,20 @@ theorem theta2_sq_eq_two_mul_theta2_two_mul_theta3_two (τ : SiegelUpperHalfSpac
       Complex.exp (Complex.I * Real.pi * (τ.val 0 0 / 4)) * riemannTheta (0 : Fin 1 → ℝ) 0 zτ τ := by
     rw [theta2_eq_riemannTheta τ, riemannTheta_shift_char]
     dsimp only
-    congr 1
-    · congr 1
-      simp [dotProduct, Matrix.mulVec]
+    refine congrArg₂ (fun a b => Complex.exp a * riemannTheta (0 : Fin 1 → ℝ) 0 b τ) ?_ ?_
+    · simp [dotProduct, Matrix.mulVec]
       ring
-    · congr 1
-      ext i; fin_cases i; simp [zτ, Matrix.mulVec, dotProduct]; ring
+    · ext i; fin_cases i; simp [zτ, Matrix.mulVec, dotProduct]; ring
   have hshiftR1 : theta2 ((twoMulSiegel τ).val 0 0) =
       Complex.exp (Complex.I * Real.pi * (τ.val 0 0 / 2)) *
         riemannTheta (0 : Fin 1 → ℝ) 0 (zτ + zτ) (twoMulSiegel τ) := by
     rw [theta2_eq_riemannTheta (twoMulSiegel τ), riemannTheta_shift_char]
     dsimp only
-    congr 1
-    · congr 1
-      simp [twoMulSiegel_val, dotProduct, Matrix.mulVec]
+    refine congrArg₂
+      (fun a b => Complex.exp a * riemannTheta (0 : Fin 1 → ℝ) 0 b (twoMulSiegel τ)) ?_ ?_
+    · simp [twoMulSiegel_val, dotProduct, Matrix.mulVec]
       ring
-    · congr 1
-      ext i; fin_cases i; simp [zτ, twoMulSiegel_val, Matrix.mulVec, dotProduct]; ring
+    · ext i; fin_cases i; simp [zτ, twoMulSiegel_val, Matrix.mulVec, dotProduct]; ring
   have hshiftR2 : riemannTheta (fun _ : Fin 1 => 1 / 2) 0 (zτ + zτ) (twoMulSiegel τ) =
       Complex.exp (-Complex.I * Real.pi * (τ.val 0 0 / 2)) * theta3 ((twoMulSiegel τ).val 0 0) := by
     have h1 := riemannTheta_shift_char (fun _ : Fin 1 => 1 / 2) 0 (zτ + zτ) (twoMulSiegel τ)
@@ -1123,7 +1120,7 @@ theorem theta2_sq_eq_two_mul_theta2_two_mul_theta3_two (τ : SiegelUpperHalfSpac
         (fun j => ((0 : Fin 1 → ℝ) j : ℂ)) = (twoMulSiegel τ).val *ᵥ (1 : Fin 1 → ℂ) := by
       ext i; fin_cases i; simp [zτ, twoMulSiegel_val, Matrix.mulVec, dotProduct]; ring
     rw [h1z, hom, ← theta3_eq_riemannTheta (twoMulSiegel τ), ← mul_assoc, ← Complex.exp_add]
-    congr 1
+    refine congrArg (· * theta3 ((twoMulSiegel τ).val 0 0)) (congrArg Complex.exp ?_)
     simp [zτ, twoMulSiegel_val, dotProduct, Matrix.mulVec]
     ring
   rw [← theta2_eq_riemannTheta (twoMulSiegel τ), ← theta3_eq_riemannTheta (twoMulSiegel τ)] at hadd

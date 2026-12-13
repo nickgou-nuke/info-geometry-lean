@@ -140,10 +140,10 @@ theorem celestialPullbackLinearMonodromy_eq_ambient
   apply Units.ext
   apply LinearMap.ext
   intro x
-  change (celestialPullbackMonodromy n L p gamma).hom x =
+  change (celestialPullbackMonodromy n L p gamma).asHom.hom x =
     (localSystemMonodromy Q55 n L
       (celestialUnorderedConfigurationContinuousMap n p)
-      (celestialUnorderedFundamentalGroupMap n p gamma)).hom x
+      (celestialUnorderedFundamentalGroupMap n p gamma)).asHom.hom x
   rw [celestialPullbackMonodromy_eq_ambient]
   rfl
 

@@ -223,7 +223,7 @@ theorem ground_state_limit (n : ℕ) (primes : Fin n → ℕ)
       exact False.elim (h_univ (Finset.mem_univ _))
   have h_sum_lim : Tendsto (λ (β : ℝ) => ∑ j : Fin n, ((primes j : ℝ) / (primes 0 : ℝ)) ^ (-β)) atTop
       (𝓝 (∑ j : Fin n, if j.val = 0 then 1 else 0)) := by
-    refine tendsto_finset_sum Finset.univ ?_
+    refine tendsto_finsetSum Finset.univ ?_
     intro j _
     exact term_limit n primes hpos hmono j
   rw [h_sum_eq_one] at h_sum_lim

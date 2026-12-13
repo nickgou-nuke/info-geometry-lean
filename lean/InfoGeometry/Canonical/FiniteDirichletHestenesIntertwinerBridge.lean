@@ -92,7 +92,7 @@ theorem finiteDirichlet_hestenes_intertwining
   rw [h]
   apply Finset.sum_congr rfl
   intro x _
-  rw [ContinuousLinearMap.smul_apply]
+  rw [smul_apply]
 
 
 end InfoGeometry.Canonical.FiniteDirichletHestenesIntertwinerBridge

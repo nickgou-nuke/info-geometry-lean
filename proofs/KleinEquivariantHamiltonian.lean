@@ -242,8 +242,12 @@ theorem adjointAction_preserves_hermitian (U : U6) {A : Matrix6}
   simp [Matrix.mul_assoc]
 
 theorem adjointAction_continuous (U : U6) :
-    Continuous (adjointAction U) := by
-  exact (continuous_const.mul continuous_id).mul continuous_const
+    Continuous (adjointAction U) :=
+  Continuous.mul
+    (f := fun A : Matrix6 => U.1 * A)
+    (g := fun _ : Matrix6 => (U⁻¹).1)
+    (Continuous.mul (f := fun _ : Matrix6 => U.1) (g := id) continuous_const continuous_id)
+    continuous_const
 
 /-- A continuous Hermitian field remains a continuous Hermitian field after
 any fixed unitary change of frame. -/

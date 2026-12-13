@@ -65,32 +65,12 @@ theorem paper_delta_branchpoints_discriminant_lock :
     constructor
     · intro h
       simp only [delta_branchpoints_discriminant_lock_unit_circle_obstruction] at h ⊢
-      have h₁ : Real.cos (-(θ / 2)) = Real.cos (θ / 2) := by rw [Real.cos_neg]
-      have h₂ : (-(θ : ℝ)) / 2 = -(θ / 2) := by ring
-      have h₃ : D.branchPolynomial (2 * Real.cos ((-θ) / 2)) = 0 := by
-        calc
-          D.branchPolynomial (2 * Real.cos ((-θ) / 2)) = D.branchPolynomial (2 * Real.cos (-(θ / 2))) := by
-            congr 1 <;> ring_nf
-          _ = D.branchPolynomial (2 * Real.cos (θ / 2)) := by
-            have h₄ : Real.cos (-(θ / 2)) = Real.cos (θ / 2) := by rw [Real.cos_neg]
-            rw [show (2 : ℝ) * Real.cos (-(θ / 2)) = (2 : ℝ) * Real.cos (θ / 2) by rw [h₄]]
-          _ = 0 := by simpa using h
-      simpa using h₃
+      rw [show (-θ) / 2 = -(θ / 2) by ring, Real.cos_neg]
+      exact h
     · intro h
       simp only [delta_branchpoints_discriminant_lock_unit_circle_obstruction] at h ⊢
-      have h₁ : Real.cos (-(θ / 2)) = Real.cos (θ / 2) := by rw [Real.cos_neg]
-      have h₂ : (-(θ : ℝ)) / 2 = -(θ / 2) := by ring
-      have h₃ : D.branchPolynomial (2 * Real.cos (θ / 2)) = 0 := by
-        have h₄ : D.branchPolynomial (2 * Real.cos (-(θ / 2))) = 0 := by
-          simpa [h₂] using h
-        have h₅ : D.branchPolynomial (2 * Real.cos (θ / 2)) = D.branchPolynomial (2 * Real.cos (-(θ / 2))) := by
-          have h₆ : Real.cos (-(θ / 2)) = Real.cos (θ / 2) := by rw [Real.cos_neg]
-          congr 1
-          <;> simp [h₆]
-          <;> ring_nf
-        rw [h₅] at *
-        simpa using h₄
-      simpa using h₃
+      rw [show (-θ) / 2 = -(θ / 2) by ring, Real.cos_neg] at h
+      exact h
   · intro t ht0 htpi ht
     have h₁ : D.isBranchAngle t := by
       simp only [delta_branchpoints_discriminant_lock_unit_circle_obstruction, PressureUnitCircleBranchAnglesData.isBranchAngle] at ht ⊢

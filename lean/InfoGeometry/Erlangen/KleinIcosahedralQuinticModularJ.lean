@@ -1019,20 +1019,21 @@ private lemma conjMat_A_cubeFrame (m : Fin 5) :
   have hpow : conjMat icosianGenA '' cubeFrame m =
       conjMat (icosianGenA ^ (m.val + 1)) '' baseOctahedronSet := by
     rw [cubeFrame, ← Set.image_comp]
-    congr 1
-    funext X
-    change conjMat icosianGenA (conjMat (icosianGenA ^ m.val) X) =
-      conjMat (icosianGenA ^ (m.val + 1)) X
-    rw [← conjMat_mul, ← pow_succ']
-  rw [hpow]
+    have hcomp : conjMat icosianGenA ∘ conjMat (icosianGenA ^ m.val) =
+        conjMat (icosianGenA ^ (m.val + 1)) := by
+      funext X
+      change conjMat icosianGenA (conjMat (icosianGenA ^ m.val) X) =
+        conjMat (icosianGenA ^ (m.val + 1)) X
+      rw [← conjMat_mul, ← pow_succ']
+    rw [hcomp]
+  rw [hpow, permA5_apply]
   fin_cases m
   · rfl
   · rfl
   · rfl
   · rfl
-  · change conjMat (icosianGenA ^ (4 + 1)) '' baseOctahedronSet = cubeFrame (permA5 4)
-    rw [show 4 + 1 = 5 by norm_num, icosianGenA_pow_five,
-      show permA5 4 = 0 by decide, cubeFrame_zero]
+  · change conjMat (icosianGenA ^ (4 + 1)) '' baseOctahedronSet = cubeFrame 0
+    rw [show 4 + 1 = 5 by norm_num, icosianGenA_pow_five, cubeFrame_zero]
     ext Y
     simp [Set.mem_image, conjMat_negOne]
 
@@ -3419,12 +3420,12 @@ theorem not_isSolvable_alternatingGroup_five : ¬ Group.IsSolvable (alternatingG
   have hcomm_top : commutator (alternatingGroup (Fin 5)) = ⊤ :=
     (Subgroup.commutator_normal (⊤ : Subgroup (alternatingGroup (Fin 5))) ⊤).eq_bot_or_eq_top.resolve_left
       hder_ne
-  have hstep : ∀ n : ℕ, derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
+  have hstep : ∀ n : ℕ, Subgroup.derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero _
+    | zero => exact Subgroup.derivedSeries_zero _
     | succ k ih =>
-      rw [derivedSeries_succ, ih, Subgroup.commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, Subgroup.commutator_def]
       exact hcomm_top
   obtain ⟨N, hN⟩ := hsolv.solvable
   have htop_bot : (⊤ : Subgroup (alternatingGroup (Fin 5))) = ⊥ := (hstep N).symm.trans hN
@@ -3703,20 +3704,16 @@ theorem jInvariant_T_invariant (z : ℍ) : jInvariant (ModularGroup.T • z) = j
 theorem jInvariant_S_invariant (z : ℍ) : jInvariant (ModularGroup.S • z) = jInvariant z :=
   jInvariant_smul ModularGroup.S z
 
+private lemma div_sub_1728_of_eq {a b d : ℂ} (hd : d ≠ 0) (h : d = (a ^ 3 - b ^ 2) / 1728) :
+    a ^ 3 / d - 1728 = b ^ 2 / d := by
+  field_simp [hd]
+  linear_combination -1728 * h
+
 /-- The classical `1728` discriminant-Eisenstein syzygy for the `j`-invariant:
 `j(z) - 1728 = E₆(z)² / Δ(z)`. -/
 theorem jInvariant_sub_1728 (z : ℍ) :
-    jInvariant z - 1728 = ModularForm.E₆ z ^ 2 / ModularForm.discriminant z := by
-  have hΔ : ModularForm.discriminant z ≠ 0 := jInvariant_denom_ne_zero z
-  have hrel := ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq z
-  have h1728 : (1728 : ℂ) * ModularForm.discriminant z =
-      ModularForm.E₄ z ^ 3 - ModularForm.E₆ z ^ 2 := by
-    rw [hrel]
-    ring
-  simp only [jInvariant]
-  rw [div_sub' hΔ]
-  congr 1
-  linear_combination (-1 : ℂ) * h1728
+    jInvariant z - 1728 = ModularForm.E₆ z ^ 2 / ModularForm.discriminant z :=
+  div_sub_1728_of_eq (jInvariant_denom_ne_zero z) (ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq z)
 
 private lemma S_smul_I : ModularGroup.S • UpperHalfPlane.I = UpperHalfPlane.I := by
   rw [UpperHalfPlane.modular_S_smul]

@@ -182,8 +182,7 @@ theorem delta34_pow154_eq_144 : (34 : ZMod 571) ^ 154 = 144 := by
 
 private theorem order_delta34Unit571 :
     orderOf delta34Unit571 = 285 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (x := delta34Unit571) (n := 285)
-    (by norm_num) ?_ ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (x := delta34Unit571) (n := 285) ?_ ?_
   · apply Units.ext
     exact zmod34_pow_285
   · intro p hp hpdvd

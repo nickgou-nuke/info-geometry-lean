@@ -152,8 +152,10 @@ theorem regularizedZeta_mul_mertensMellin_of_bound {r C : ℝ}
     fun z _ => analyticAt_id.sub analyticAt_const
   have heq : (fun z => riemannZeta₁ z * mertensMellin z) =ᶠ[𝓝 (2 : ℂ)]
       (fun z : ℂ => z - 1) := by
-    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
-      (show 1 < (2 : ℂ).re by norm_num)] with z hz
+    have hmem : (2 : ℂ) ∈ {z : ℂ | 1 < z.re} := by
+      change (1 : ℝ) < (2 : ℂ).re
+      norm_num
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds hmem] with z hz
     have hz1 : z ≠ 1 := by intro h; simp [h] at hz
     have hzz : riemannZeta z ≠ 0 := actualRiemannZeta_ne_zero_of_one_lt_re hz
     have hne : z - 1 ≠ 0 := sub_ne_zero.mpr hz1

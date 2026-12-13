@@ -210,7 +210,7 @@ theorem pureSpinor_annihilator_isMaximalNeutralTotallyNull
   have hxorth : x ∈ B.orthogonal (neutralAnnihilator ψ) := by
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro y hy
-    simpa [LinearMap.BilinForm.IsOrtho, B,
+    simpa [B,
       InfoGeometry.Clifford.NeutralPhaseSpaceCore.canonicalNeutralBilin_apply,
       neutralPairing] using hT y (hsub hy) x hx
   rw [pureSpinor_annihilator_orthogonal_eq hψ] at hxorth

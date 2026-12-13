@@ -176,7 +176,8 @@ theorem rawFockNumber_commute_PMinus :
   unfold PPlus PMinus
   have he := gammaChiral_e_anticomm i
   change gammaChiral * creation i = -(creation i * gammaChiral) at he
-  noncomm_ring [he]
+  rw [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, one_mul, mul_one, he]
+  module
 
 /-- Negative projector moved through creation becomes the positive projector. -/
 @[simp] theorem PMinus_mul_creation_eq_creation_mul_PPlus (i : Fin 5) :
@@ -184,7 +185,8 @@ theorem rawFockNumber_commute_PMinus :
   unfold PPlus PMinus
   have he := gammaChiral_e_anticomm i
   change gammaChiral * creation i = -(creation i * gammaChiral) at he
-  noncomm_ring [he]
+  rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_add, one_mul, mul_one, he]
+  module
 
 /-- Positive projector moved through annihilation becomes the negative projector. -/
 @[simp] theorem PPlus_mul_annihilation_eq_annihilation_mul_PMinus (i : Fin 5) :
@@ -192,7 +194,8 @@ theorem rawFockNumber_commute_PMinus :
   unfold PPlus PMinus
   have hf := gammaChiral_f_anticomm i
   change gammaChiral * annihilation i = -(annihilation i * gammaChiral) at hf
-  noncomm_ring [hf]
+  rw [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, one_mul, mul_one, hf]
+  module
 
 /-- Negative projector moved through annihilation becomes the positive projector. -/
 @[simp] theorem PMinus_mul_annihilation_eq_annihilation_mul_PPlus (i : Fin 5) :
@@ -200,7 +203,8 @@ theorem rawFockNumber_commute_PMinus :
   unfold PPlus PMinus
   have hf := gammaChiral_f_anticomm i
   change gammaChiral * annihilation i = -(annihilation i * gammaChiral) at hf
-  noncomm_ring [hf]
+  rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_add, one_mul, mul_one, hf]
+  module
 
 /-- Right-sided creation intertwiner. -/
 theorem creation_mul_PPlus_eq_PMinus_mul_creation (i : Fin 5) :

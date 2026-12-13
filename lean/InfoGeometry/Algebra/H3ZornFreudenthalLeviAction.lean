@@ -361,7 +361,9 @@ theorem chevalleyE6_weyl_noncomm_witness :
   have hw : w0 * w2 ≠ w2 * w0 := by
     intro h
     apply h3zornWeylElt_noncomm_witness
-    exact congrArg Subtype.val h
+    have hval := congrArg Subtype.val h
+    simp only [Subgroup.coe_mul] at hval
+    exact hval
   refine ⟨?_, ?_⟩
   · intro h
     apply hw

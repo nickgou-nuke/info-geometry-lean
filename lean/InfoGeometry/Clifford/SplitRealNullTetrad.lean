@@ -440,10 +440,10 @@ theorem entropyBoostProjective_add (s t : ℝ) (p : ProjectiveCarrier) :
       entropyBoostProjective s (entropyBoostProjective t p) := by
   refine Projectivization.ind (p := p) ?_
   intro X hX
-  rw [entropyBoostProjective, Projectivization.map_mk]
-  change Projectivization.mk ℝ (entropyBoost (s + t) X) _ =
-    Projectivization.mk ℝ (entropyBoost s (entropyBoost t X)) _
-  congr 1
-  exact entropyBoost_add s t X
+  simp only [entropyBoostProjective, Projectivization.map_mk]
+  apply (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).2
+  refine ⟨1, ?_⟩
+  change (1 : ℝˣ) • entropyBoost s (entropyBoost t X) = entropyBoost (s + t) X
+  rw [one_smul, entropyBoost_add]
 
 end InfoGeometry.Clifford.SplitRealNullTetrad

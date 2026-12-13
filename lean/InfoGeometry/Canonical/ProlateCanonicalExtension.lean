@@ -1416,7 +1416,7 @@ private theorem smoothTransition_deriv_bound :
         · have hev : deriv Real.smoothTransition =ᶠ[𝓝 t] 0 := by
             filter_upwards [Ioi_mem_nhds ht1] with s hs
             have hev1 : Real.smoothTransition =ᶠ[𝓝 s] 1 := by
-              filter_upwards [Ioi_mem_nhds hs] with y hy
+              filter_upwards [Ioi_mem_nhds (Set.mem_Ioi.mp hs)] with y hy
               exact Real.smoothTransition.one_of_one_le hy.le
             rw [hev1.deriv_eq]
             simp

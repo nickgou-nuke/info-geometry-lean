@@ -13,7 +13,7 @@ theorem paper_conclusion_tate_rankone_finite_shadow_full_inverse_limit_hollow :
                 (k * v1) % (2 ^ n) = x ∧ (k * v2) % (2 ^ n) = y := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro x y hn hx hy
       by_cases hzero : x = 0 ∧ y = 0
       · refine ⟨1, 0, 0, ?_, ?_, ?_⟩

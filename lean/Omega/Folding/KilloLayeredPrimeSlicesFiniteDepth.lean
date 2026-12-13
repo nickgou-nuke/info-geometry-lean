@@ -15,7 +15,7 @@ noncomputable def layeredPrime (j n : ℕ) : ℕ :=
   nthPrime (primeSliceIndex j n)
 
 /-- The `j`-th prime slice. -/
-def primeSlice (j : ℕ) : Set ℕ :=
+noncomputable def primeSlice (j : ℕ) : Set ℕ :=
   Set.range (layeredPrime j)
 
 /-- Finite-depth prime-product encoding: one prime factor from each layer. -/

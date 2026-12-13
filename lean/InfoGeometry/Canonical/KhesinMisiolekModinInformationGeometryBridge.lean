@@ -1143,7 +1143,7 @@ theorem kmmAlphaDiv_affinePath_secondDeriv_fisherRao (α : ℝ)
       ((continuous_id.sub continuous_const).mul_const (h i))
   have hopen : IsOpen positiveTimes :=
     isOpen_iInter_of_finite (fun i =>
-      isOpen_Ioi.preimage (hcontinuous i))
+      isOpen_lt continuous_const (hcontinuous i))
   have hbase : t₀ ∈ positiveTimes := by
     apply Set.mem_iInter.mpr
     intro i

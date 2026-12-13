@@ -187,7 +187,7 @@ theorem restrictMatrixByPartialTrace_positive (n k : ℕ) (Dk : MatrixStage k)
     (hnk : n ≤ k) (hD : ComplexPositive Dk) :
     ComplexPositive (restrictMatrixByPartialTrace n k Dk hnk) := by
   induction d : k - n using Nat.strong_induction_on generalizing n with
-  | h d ih =>
+  | ind d ih =>
       by_cases heq : n = k
       · subst k
         rw [restrictMatrixByPartialTrace_eq n n Dk le_rfl rfl]
@@ -202,7 +202,7 @@ theorem restrictMatrixByPartialTrace_hermitian (n k : ℕ) (Dk : MatrixStage k)
     (hnk : n ≤ k) (hD : Dk.IsHermitian) :
     (restrictMatrixByPartialTrace n k Dk hnk).IsHermitian := by
   induction d : k - n using Nat.strong_induction_on generalizing n with
-  | h d ih =>
+  | ind d ih =>
       by_cases heq : n = k
       · subst k
         rw [restrictMatrixByPartialTrace_eq n n Dk le_rfl rfl]

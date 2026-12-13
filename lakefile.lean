@@ -850,22 +850,22 @@ input_file dagPathingFile where
 require InfoGeometryCore from "lib" / "InfoGeometryCore"
 -- Pin Mathlib to the Lean-matched upstream release; lake-manifest.json records
 -- the immutable commit selected for this release.
-require Paperproof from git "https://github.com/Paper-Proof/paperproof.git"
-  @ "c85fb0b45ce9ebaaa4715c7d043aadda80306c46" / "lean"
-require paranoia from git "https://github.com/oOo0oOo/LeanParanoia.git"
-  @ "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab"
+require Paperproof from git "https://github.com/nickgou-nuke/paperproof.git"
+  @ "137ed5e98004ede78876aebc6c998abe25a2779f" / "lean"
+require paranoia from git "https://github.com/nickgou-nuke/LeanParanoia.git"
+  @ "ab7844d13e10b5d45ad1c27fc2c5db5253865355"
 require LeanArchitect from git "https://github.com/hanwenzhu/LeanArchitect.git"
-  @ "54d3fb249685db8e5a564e0b3f331cff77991607"
+  @ "4b28c63de73395e13f36f4e4af598964c1d6eeae"
 require «doc-gen4» from git
   "https://github.com/leanprover/doc-gen4.git"
-  @ "v4.34.1"
+  @ "v4.36.0"
 
 require Atlas from
   "external_refs/atlas-lean"
 require HomotopyHypothesis from
   "external_refs/homotopy-hypothesis-lean4"
 require LeanCopilot from git "https://github.com/lean-dojo/LeanCopilot.git"
-  @ "c360b5df5d8a67ed8f1a8769aa157f6adca7dd53"
+  @ "ee9eb62cf3357d0991ce942f718ce0dafc75dc73"
 
 @[default_target]
 lean_lib DAG where
@@ -1232,5 +1232,5 @@ lean_lib Experimental where
   globs := #[.andSubmodules `Experimental]
 
 
-require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.34.1"
 require Stacks from "external_refs/Stacks"
+require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0"

@@ -138,6 +138,7 @@ private lemma metallic_compression_extremum_inside_diff {x y : ℝ} (hx : x ≠ 
 private lemma metallic_compression_extremum_objective_strictAntiOn_Ioi_two :
     StrictAntiOn metallicCompressionObjective (Set.Ioi 2) := by
   intro x hx y hy hxy
+  rw [Set.mem_Ioi] at hx hy
   have hx0 : 0 < x := lt_trans (by norm_num) hx
   have hy0 : 0 < y := lt_trans (by norm_num) hy
   have hx1 : 1 < x := lt_trans (by norm_num) hx
@@ -333,8 +334,8 @@ theorem paper_metallic_compression_extremum :
         have htwo_lt : (2 : ℝ) < 1 + Real.sqrt 2 := by
           nlinarith
         simpa using htwo_lt
-      have hroot_A_mem : Omega.Folding.metallicPerronRoot (A : ℝ) ∈ Set.Ioi 2 := by
-        exact lt_trans hroot_two_mem hroot_lt
+      have hroot_A_mem : Omega.Folding.metallicPerronRoot (A : ℝ) ∈ Set.Ioi 2 :=
+        Set.mem_Ioi.mpr (lt_trans (Set.mem_Ioi.mp hroot_two_mem) hroot_lt)
       have hcomp :
           metallicCompressionObjective (Omega.Folding.metallicPerronRoot (A : ℝ)) <
             metallicCompressionObjective (Omega.Folding.metallicPerronRoot (2 : ℝ)) := by

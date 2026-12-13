@@ -68,17 +68,17 @@ theorem obstructionFactor_continuousOn_boundary (m : ℕ) {μ z w : ℂ}
     (hp : μ⁻¹ ∈ Ioo z.re w.re ×ℂ Ioo z.im w.im) :
     ContinuousOn (fun s : ℂ => -((m : ℂ) * μ) / (1 - μ * s))
       ((Icc z.re w.re ×ℂ Icc z.im w.im) \ (Ioo z.re w.re ×ℂ Ioo z.im w.im)) := by
-  apply ContinuousOn.div continuousOn_const
-    (continuousOn_const.sub (continuousOn_const.mul continuousOn_id))
+  rw [obstructionFactor_eq_pole m hμ]
+  have hid : ContinuousOn (fun s : ℂ => s)
+      ((Icc z.re w.re ×ℂ Icc z.im w.im) \ (Ioo z.re w.re ×ℂ Ioo z.im w.im)) :=
+    continuousOn_id
+  have hsub : ContinuousOn (fun s : ℂ => s - μ⁻¹)
+      ((Icc z.re w.re ×ℂ Icc z.im w.im) \ (Ioo z.re w.re ×ℂ Ioo z.im w.im)) :=
+    hid.sub continuousOn_const
+  refine continuousOn_const.mul (hsub.inv₀ ?_)
   intro s hs hzero
-  change 1 - μ * s = 0 at hzero
-  have hsmul : μ * s = 1 := by
-    linear_combination -hzero
-  have hs_eq : s = μ⁻¹ := by
-    calc
-      s = μ⁻¹ * (μ * s) := by field_simp [hμ]
-      _ = μ⁻¹ := by rw [hsmul, mul_one]
-  exact hs.2 (by simpa [hs_eq] using hp)
+  rw [← sub_eq_zero.mp hzero] at hp
+  exact hs.2 hp
 
 /-- Rectangle integral of a finite family of obstruction factors. Every pole
 lies strictly inside the rectangle, so the residues add with positive natural

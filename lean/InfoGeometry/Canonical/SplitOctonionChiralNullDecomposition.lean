@@ -539,12 +539,12 @@ theorem spinFrameRightMulMinus_mul (r₁ r₂ : Quaternion ℝ) :
   ext <;> simp [Module.End.mul_apply, mul_assoc]
 
 theorem spinFrameRightMulPlus_eq_uPlus_mul (q r : Quaternion ℝ) :
-    (spinFrameRightMulPlus r ⟨uPlusCD * ⟨q, 0⟩, ⟨⟨q, 0⟩, rfl⟩⟩).1 =
+    (spinFrameRightMulPlus r ⟨uPlusCD * ⟨q, 0⟩, ⟨⟨q, 0⟩, by simp [leftMulEnd]⟩⟩).1 =
       uPlusCD * ⟨q * r, 0⟩ := by
   ext <;> simp [uPlusCD_components] <;> ring
 
 theorem spinFrameRightMulMinus_eq_uMinus_mul (q r : Quaternion ℝ) :
-    (spinFrameRightMulMinus r ⟨uMinusCD * ⟨q, 0⟩, ⟨⟨q, 0⟩, rfl⟩⟩).1 =
+    (spinFrameRightMulMinus r ⟨uMinusCD * ⟨q, 0⟩, ⟨⟨q, 0⟩, by simp [leftMulEnd]⟩⟩).1 =
       uMinusCD * ⟨q * r, 0⟩ := by
   ext <;> simp [uMinusCD_components] <;> ring
 

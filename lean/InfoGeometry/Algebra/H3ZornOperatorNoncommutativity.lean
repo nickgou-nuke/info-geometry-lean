@@ -59,8 +59,12 @@ dimension or classification certificate. -/
 theorem h3Zorn_offDiagonal_bundledDerivation_ne_zero :
     h3ZornJordanInnerDerivation (h3_off₁₂ 1) (h3_off₂₃ 2) ≠ 0 := by
   intro h
-  apply h3Zorn_offDiagonal_innerDerivation_ne_zero
-  exact congrArg (fun D : NonAssocDerivation.derivations ℝ (H3Zorn ℝ) =>
-    (D : Module.End ℝ (H3Zorn ℝ))) h
+  have hx := congrArg (fun D : NonAssocDerivation.derivations ℝ (H3Zorn ℝ) =>
+    ((D : Module.End ℝ (H3Zorn ℝ)) (h3_off₂₃ 3)).a.b) h
+  rw [h3ZornJordanInnerDerivation_apply, ← jordanInnerDerivation_apply (R := ℝ),
+    h3Zorn_offDiagonal_commutator_coordinate, ZeroMemClass.coe_zero,
+    LinearMap.zero_apply] at hx
+  change -(1 / 4 : ℝ) = 0 at hx
+  norm_num at hx
 
 end InfoGeometry.Algebra

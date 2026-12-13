@@ -190,9 +190,9 @@ theorem shortReflectionEquiv_longReflectionEquiv_order_six :
     q ^ 6 = q ^ 3 * q ^ 3 := by rw [← pow_add]
     _ = q ^ 3 * (q⁻¹) ^ 3 := by rw [hq3]
     _ = 1 := by
-      have h := congrArg (fun x => x ^ 3) (mul_inv_cancel q)
-      change (q * q⁻¹) ^ 3 = 1 at h
-      exact (Commute.mul_pow (Commute.inv_right (Commute.refl q)) 3).symm ▸ h
+      have h : (q * q⁻¹) ^ 3 = 1 := congrArg (fun x => x ^ 3) (mul_inv_cancel q)
+      rw [Commute.mul_pow (Commute.inv_right (Commute.refl q)) 3] at h
+      exact h
 
 theorem shortGenerator_longGenerator_braid :
     (shortGenerator.comp longGenerator) ^ 3 =

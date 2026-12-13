@@ -200,7 +200,7 @@ theorem yOp_mul_yOp (h : DownTransport τ) (i : Fin τ.rank) (c d : R) :
 
 theorem xOp_zero (i : Fin τ.rank) : xOp τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change xOp τ R i 0 (hVec τ R j) = hVec τ R j
     rw [xOp_hVec, mul_zero, zero_smul, add_zero]
@@ -218,7 +218,7 @@ theorem xOp_zero (i : Fin τ.rank) : xOp τ R i 0 = 1 := by
 
 theorem yOp_zero (i : Fin τ.rank) : yOp τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change yOp τ R i 0 (hVec τ R j) = hVec τ R j
     rw [yOp_hVec, mul_zero, zero_smul, add_zero]

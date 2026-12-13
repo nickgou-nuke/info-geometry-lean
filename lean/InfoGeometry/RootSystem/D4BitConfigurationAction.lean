@@ -23,7 +23,7 @@ abbrev D4BitConfiguration := Lattice → Bool
 
 /-- The integral D₄ Weyl group acts on lattice-indexed configurations by
 inverse reindexing. -/
-instance d4WeylGroupBitConfigurationAction :
+noncomputable instance d4WeylGroupBitConfigurationAction :
     MulAction d4WeylGroup D4BitConfiguration where
   smul g f x := f (((g⁻¹ : d4WeylGroup) : Lattice ≃ Lattice) x)
   one_smul := by
@@ -62,7 +62,7 @@ instance d4WeylGroup_faithfulSMul : FaithfulSMul d4WeylGroup D4BitConfiguration 
 
 /-- The induced permutation representation of the D₄ Weyl group on
 lattice-indexed Boolean configurations. -/
-def d4BitConfigurationPermRep :
+noncomputable def d4BitConfigurationPermRep :
     d4WeylGroup →* Equiv.Perm D4BitConfiguration :=
   MulAction.toPermHom d4WeylGroup D4BitConfiguration
 

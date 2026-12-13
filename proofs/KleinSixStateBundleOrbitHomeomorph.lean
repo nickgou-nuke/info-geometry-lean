@@ -64,8 +64,7 @@ private theorem continuousOn_fixed_chart_coordinate (i : Base) :
           continuousOn_fst (fun p hp ↦ hp.1)))
   have hv : ContinuousOn (fun p : BrillouinTorus × State ↦ p.2)
       ((coverTriv i).source ×ˢ Set.univ) := continuous_snd.continuousOn
-  exact isBoundedBilinearMap_apply.continuous.comp_continuousOn
-    (hc.prodMk hv)
+  exact hc.clm_apply hv
 
 private theorem representativeToCore_continuous (omega : ℂ)
     (homega : omega ^ 2 + omega + 1 = 0) :

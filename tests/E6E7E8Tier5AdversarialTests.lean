@@ -987,7 +987,8 @@ theorem e7_tkk_to_native_faithful_all_three_grades_nonzero :
     have hG_eq : (zeroInj ⟨JordanTKK.tripleD ℝ (1 : H3Zorn ℝ) 1,
         h3zornTKKDatum.tripleD_mem_str 1 1⟩ : H3ZornTKKLie) = h3zornTKKGradeOp := by
       rw [h3zornTKKGradeOp]
-      congr 1; apply Subtype.ext; exact h11.trans h3zornStrOne_coe_eq_id.symm
+      apply congrArg zeroInj
+      apply Subtype.ext; exact h11.trans h3zornStrOne_coe_eq_id.symm
     have hL1_1 : L₁.1 (1 : H3Zorn ℝ) = h3_diag₁ := by
       change h3_diag₁ * (1 : H3Zorn ℝ) = h3_diag₁
       exact candidateJordanMul_one_right h3_diag₁

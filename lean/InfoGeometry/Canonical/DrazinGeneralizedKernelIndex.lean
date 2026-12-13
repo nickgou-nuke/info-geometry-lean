@@ -412,7 +412,8 @@ theorem computedReadout_index_eq (Γ A D : SpinorOp) (k : ℕ)
     drazin_anomaly_index (computedReadout Γ A D k hD) =
       (Module.finrank ℝ (positiveCore (Matrix.toLin' A) (Matrix.toLin' Γ) k) : ℤ) -
         (Module.finrank ℝ (negativeCore (Matrix.toLin' A) (Matrix.toLin' Γ) k) : ℤ) :=
-  chiralIndex_eq _ _ _ _
+  chiralIndex_eq (Matrix.toLin' A) (Matrix.toLin' Γ) k
+    (finiteChiralCore_of_finiteAmbient _ _ _)
 
 /-- The existing split-spinor packet's computed value satisfies the matrix
 trace formula; no independently supplied index equality is used. -/
@@ -436,8 +437,9 @@ theorem computedReadout_trace (Γ A D : SpinorOp) (k : ℕ)
         LinearMap.trace ℝ (Fin 32 → ℝ) (e (Γ * (1 - A * D))) :=
       (Matrix.trace_toLin'_eq (Γ * (1 - A * D))).symm
     _ = LinearMap.trace ℝ (Fin 32 → ℝ) (e Γ * (1 - e A * e D)) := by
-      congr 1
-      simp only [map_mul, map_sub, map_one]
+      have he : e (Γ * (1 - A * D)) = e Γ * (1 - e A * e D) := by
+        rw [map_mul, map_sub, map_one, map_mul]
+      rw [he]
     _ = (chiralIndex (e A) (e Γ) k
         (finiteChiralCore_of_finiteAmbient _ _ _) : ℝ) :=
       trace_complement_eq_chiralIndex hDLin hΓLin hGradeLin _

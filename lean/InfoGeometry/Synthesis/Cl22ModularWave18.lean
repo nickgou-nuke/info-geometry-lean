@@ -93,17 +93,16 @@ theorem cl22_volume_gibbs_rotor_invariant
     rw [← volumeOmega_hermitian.cfc_eq]
     exact hsa.commute_cfc hHR (expWeight β)
   rw [gibbsFunctional_apply, gibbsFunctional_apply]
-  congr 1
+  change (Matrix.trace D)⁻¹ * Matrix.trace (D * (R * X * Rrev)) =
+    (Matrix.trace D)⁻¹ * Matrix.trace (D * X)
   have htrace : Matrix.trace (D * (R * X * Rrev)) = Matrix.trace (D * X) := by
     calc
       Matrix.trace (D * (R * X * Rrev)) =
           Matrix.trace (R * (D * X * Rrev)) := by
-        rw [show D * (R * X * Rrev) = (D * R) * X * Rrev by
-          simp [mul_assoc], hD.eq]
-        simp only [mul_assoc]
+        rw [← mul_assoc, ← mul_assoc, hD.eq, mul_assoc, mul_assoc, ← mul_assoc D X Rrev]
       _ = Matrix.trace ((D * X * Rrev) * R) := Matrix.trace_mul_comm _ _
       _ = Matrix.trace (D * X) := by
         rw [mul_assoc, hRrevR, mul_one]
-  exact htrace
+  rw [htrace]
 
 end InfoGeometry.Synthesis.Cl22ModularWave18

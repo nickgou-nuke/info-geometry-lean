@@ -1052,145 +1052,170 @@ theorem f8_t2_killingForm_strictly_neg_nonzero (X : CompactE8Lie) (hX : X ≠ 0)
   lt_of_le_of_ne (compactE8_killingForm_nonpos X)
     (fun h => hX ((compactE8_killingForm_eq_zero_iff X).mp h))
 
+private noncomputable def f8_t2_o3 : CompactOctonionTraceZero :=
+  ⟨CompactOctonion.basisVec 3, by
+    change CompactOctonion.trace (CompactOctonion.basisVec 3) = 0
+    simp [CompactOctonion.trace, CompactOctonion.basisVec]⟩
+
+private noncomputable def f8_t2_j1 : h3OctonionTraceZero :=
+  ⟨H3Octonion.diagCartan 1 0 (-1), by
+    change H3Octonion.linearTrace (H3Octonion.diagCartan 1 0 (-1)) = 0
+    simp [H3Octonion.linearTrace, H3Octonion.diagCartan]⟩
+
+private noncomputable def f8_t2_F0 : H3OctonionF4Derivations :=
+  h3OctonionJordanInnerDerivation
+    (H3Octonion.diagCartan (1 : ℝ) 0 0) (H3Octonion.embedJ12 (1 : CompactOctonion ℝ))
+
+private lemma f8_t2_act_F0_j1_nz :
+    (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1 ≠ 0 := by
+  intro h0
+  have ha :
+      (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1.a.e0 = -1 / 4 := by
+    change (H3Octonion.diagCartan (1 : ℝ) 0 0 *
+        (H3Octonion.embedJ12 (1 : CompactOctonion ℝ) * H3Octonion.diagCartan (1 : ℝ) 0 (-1)) -
+      H3Octonion.embedJ12 (1 : CompactOctonion ℝ) *
+        (H3Octonion.diagCartan (1 : ℝ) 0 0 * H3Octonion.diagCartan (1 : ℝ) 0 (-1))).a.e0 =
+      -1 / 4
+    have hm1 : H3Octonion.diagCartan (1 : ℝ) 0 0 * H3Octonion.diagCartan (1 : ℝ) 0 (-1) =
+        H3Octonion.diagCartan (1 : ℝ) 0 0 := by
+      rw [H3Octonion.mul_trace_formula]
+      have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 0) = 1 := by
+        simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
+      have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 0)
+          (H3Octonion.diagCartan (1 : ℝ) 0 (-1)) = ⟨0, -1, 0, 0, 0, 0⟩ := by
+        apply H3Octonion.ext_h3 <;> simp [H3Octonion.crossProduct, H3Octonion.diagCartan]
+      rw [hlt, hcr]
+      apply H3Octonion.ext_h3 <;>
+        simp [H3Octonion.diagCartan, H3Octonion.linearTrace]
+      norm_num
+    have hm2 : H3Octonion.embedJ12 (1 : CompactOctonion ℝ) *
+          H3Octonion.diagCartan (1 : ℝ) 0 (-1) =
+        (1 / 2 : ℝ) • H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
+      rw [_root_.mul_comm, H3Octonion.mul_trace_formula]
+      have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 (-1)) = 0 := by
+        simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
+      have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 (-1))
+          (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)) =
+          H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
+        apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
+          simp [H3Octonion.crossProduct, H3Octonion.diagCartan, H3Octonion.embedJ12]
+      rw [hlt, hcr]
+      apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
+        simp [H3Octonion.diagCartan, H3Octonion.linearTrace, H3Octonion.embedJ12]
+    have hm3 : H3Octonion.diagCartan (1 : ℝ) 0 0 *
+          H3Octonion.embedJ12 (1 : CompactOctonion ℝ) =
+        (1 / 2 : ℝ) • H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
+      rw [H3Octonion.mul_trace_formula]
+      have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 0) = 1 := by
+        simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
+      have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 0)
+          (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)) = 0 := by
+        apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
+          simp [H3Octonion.crossProduct, H3Octonion.diagCartan, H3Octonion.embedJ12]
+      rw [hlt, hcr]
+      apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
+        simp [H3Octonion.diagCartan, H3Octonion.linearTrace, H3Octonion.embedJ12]
+    rw [hm1, hm2, mul_smul_comm, hm3,
+      _root_.mul_comm (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)), hm3]
+    simp [H3Octonion.embedJ12]
+    rw [sub_eq_add_neg]
+    simp
+    norm_num
+  have he0 := congrArg (fun w : H3Octonion ℝ => w.a.e0) h0
+  rw [ha] at he0
+  norm_num at he0
+
+private lemma f8_t2_act_F0_j1_pos :
+    0 < H3Octonion.traceBilin (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1
+      (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1 :=
+  lt_of_le_of_ne (H3Octonion.traceBilin_self_nonneg _)
+    (fun h => f8_t2_act_F0_j1_nz ((H3Octonion.traceBilin_self_eq_zero_iff _).mp h.symm))
+
+private lemma f8_t2_g2_not_ideal :
+    ∃ D : CompactOctonionDerivations, ∃ X : CompactE8Lie,
+      ⁅msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum D, X⁆ ∉
+        Set.range (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum) := by
+  refine ⟨compactG2WitnessD1, msEmbedTensor compactOctonionDatum h3OctonionJordanDatum f8_t2_o3 f8_t2_j1, ?_⟩
+  rintro ⟨D', hD'⟩
+  have hm := congrArg (fun Y : CompactE8Lie =>
+    magicMixedBilin compactOctonionDatum h3OctonionJordanDatum
+      ((compactG2Act compactG2WitnessD1 f8_t2_o3) ⊗ₜ[ℝ] f8_t2_j1) Y.mixed) hD'
+  have hbr_mix :
+      (⁅msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum compactG2WitnessD1,
+        msEmbedTensor compactOctonionDatum h3OctonionJordanDatum f8_t2_o3 f8_t2_j1⁆ : CompactE8Lie).mixed =
+      (compactG2Act compactG2WitnessD1 f8_t2_o3) ⊗ₜ[ℝ] f8_t2_j1 := by
+    change (magicSquareBracketLM compactOctonionDatum h3OctonionJordanDatum
+      (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum compactG2WitnessD1)
+      (msEmbedMixed compactOctonionDatum h3OctonionJordanDatum (f8_t2_o3 ⊗ₜ[ℝ] f8_t2_j1))).mixed = _
+    simp [magicSquareBracketLM, msEmbedG2LM, msEmbedMixed]
+    rfl
+  have hD'm : (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum D').mixed = 0 := rfl
+  rw [hbr_mix, hD'm, map_zero, magicMixedBilin_tmul] at hm
+  have ho_nz : (compactG2Act compactG2WitnessD1 f8_t2_o3).1 ≠ 0 := by
+    intro h0
+    have he6 := congrArg CompactOctonion.e6 h0
+    have hact : (compactG2Act compactG2WitnessD1 f8_t2_o3).1.e6 = 2 :=
+      compactG2WitnessD1_apply_basis3_e6
+    rw [hact] at he6
+    norm_num at he6
+  have hj_nz : f8_t2_j1.1 ≠ 0 := by
+    intro h0
+    have hα := congrArg H3Octonion.α₁ h0
+    change (1 : ℝ) = 0 at hα
+    norm_num at hα
+  have ho_pos : 0 < CompactOctonion.bilin (compactG2Act compactG2WitnessD1 f8_t2_o3).1
+      (compactG2Act compactG2WitnessD1 f8_t2_o3).1 :=
+    f7_t2_bilin_pos_def_no_isotropic _ ho_nz
+  have hj_pos : 0 < H3Octonion.traceBilin f8_t2_j1.1 f8_t2_j1.1 :=
+    lt_of_le_of_ne (H3Octonion.traceBilin_self_nonneg f8_t2_j1.1)
+      (fun h => hj_nz ((H3Octonion.traceBilin_self_eq_zero_iff f8_t2_j1.1).mp h.symm))
+  have hbil : ∀ u : CompactOctonionTraceZero,
+      compactOctonionDatum.bilin₀ u u = CompactOctonion.bilin u.1 u.1 := fun _ => rfl
+  have htr : ∀ v : h3OctonionTraceZero,
+      h3OctonionJordanDatum.traceBilin₀ v v = H3Octonion.traceBilin v.1 v.1 := fun _ => rfl
+  rw [hbil, htr] at hm
+  exact (ne_of_gt (mul_pos ho_pos hj_pos)) hm.symm
+
+private lemma f8_t2_f4_not_ideal :
+    ∃ F : H3OctonionF4Derivations, ∃ X : CompactE8Lie,
+      ⁅msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F, X⁆ ∉
+        Set.range (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum) := by
+  refine ⟨f8_t2_F0, msEmbedTensor compactOctonionDatum h3OctonionJordanDatum f8_t2_o3 f8_t2_j1, ?_⟩
+  rintro ⟨F', hF'⟩
+  have hbr_mix :
+      (⁅msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum f8_t2_F0,
+        msEmbedTensor compactOctonionDatum h3OctonionJordanDatum f8_t2_o3 f8_t2_j1⁆ : CompactE8Lie).mixed =
+      f8_t2_o3 ⊗ₜ[ℝ] (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1) := by
+    change (magicSquareBracketLM compactOctonionDatum h3OctonionJordanDatum
+      (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum f8_t2_F0)
+      (msEmbedMixed compactOctonionDatum h3OctonionJordanDatum (f8_t2_o3 ⊗ₜ[ℝ] f8_t2_j1))).mixed = _
+    simp [magicSquareBracketLM, msEmbedF4LM, msEmbedMixed]
+  have hm := congrArg (fun Y : CompactE8Lie =>
+    magicMixedBilin compactOctonionDatum h3OctonionJordanDatum
+      (f8_t2_o3 ⊗ₜ[ℝ] (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1)) Y.mixed) hF'
+  have hF'm : (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F').mixed = 0 := rfl
+  rw [hbr_mix, hF'm, map_zero, magicMixedBilin_tmul] at hm
+  have ho_pos : 0 < CompactOctonion.bilin f8_t2_o3.1 f8_t2_o3.1 := by
+    change 0 < CompactOctonion.bilin (CompactOctonion.basisVec 3) (CompactOctonion.basisVec 3)
+    rw [CompactOctonion.bilin_basis 3 3]
+    norm_num
+  have hj_pos : 0 < H3Octonion.traceBilin (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1
+      (h3OctonionJordanDatum.act f8_t2_F0 f8_t2_j1).1 := f8_t2_act_F0_j1_pos
+  have hbil : ∀ u : CompactOctonionTraceZero,
+      compactOctonionDatum.bilin₀ u u = CompactOctonion.bilin u.1 u.1 := fun _ => rfl
+  have htr : ∀ v : h3OctonionTraceZero,
+      h3OctonionJordanDatum.traceBilin₀ v v = H3Octonion.traceBilin v.1 v.1 := fun _ => rfl
+  rw [hbil, htr] at hm
+  exact (ne_of_gt (mul_pos ho_pos hj_pos)) hm.symm
+
 theorem f8_t2_g2_f4_not_ideals :
     (∃ D : CompactOctonionDerivations, ∃ X : CompactE8Lie,
       ⁅msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum D, X⁆ ∉
         Set.range (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum)) ∧
     (∃ F : H3OctonionF4Derivations, ∃ X : CompactE8Lie,
       ⁅msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F, X⁆ ∉
-        Set.range (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum)) := by
-  let o₃ : CompactOctonionTraceZero :=
-    ⟨CompactOctonion.basisVec 3, by
-      change CompactOctonion.trace (CompactOctonion.basisVec 3) = 0
-      simp [CompactOctonion.trace, CompactOctonion.basisVec]⟩
-  let j₁ : h3OctonionTraceZero :=
-    ⟨H3Octonion.diagCartan 1 0 (-1), by
-      change H3Octonion.linearTrace (H3Octonion.diagCartan 1 0 (-1)) = 0
-      simp [H3Octonion.linearTrace, H3Octonion.diagCartan]⟩
-  let F0 := h3OctonionJordanInnerDerivation
-    (H3Octonion.diagCartan (1 : ℝ) 0 0) (H3Octonion.embedJ12 (1 : CompactOctonion ℝ))
-  refine ⟨⟨compactG2WitnessD1, msEmbedTensor compactOctonionDatum h3OctonionJordanDatum o₃ j₁, ?_⟩,
-    ⟨F0, msEmbedTensor compactOctonionDatum h3OctonionJordanDatum o₃ j₁, ?_⟩⟩
-  · rintro ⟨D', hD'⟩
-    have hm := congrArg (fun Y : CompactE8Lie =>
-      magicMixedBilin compactOctonionDatum h3OctonionJordanDatum
-        ((compactG2Act compactG2WitnessD1 o₃) ⊗ₜ[ℝ] j₁) Y.mixed) hD'
-    have hbr_mix :
-        (⁅msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum compactG2WitnessD1,
-          msEmbedTensor compactOctonionDatum h3OctonionJordanDatum o₃ j₁⁆ : CompactE8Lie).mixed =
-        (compactG2Act compactG2WitnessD1 o₃) ⊗ₜ[ℝ] j₁ := by
-      change (magicSquareBracketLM compactOctonionDatum h3OctonionJordanDatum
-        (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum compactG2WitnessD1)
-        (msEmbedMixed compactOctonionDatum h3OctonionJordanDatum (o₃ ⊗ₜ[ℝ] j₁))).mixed = _
-      simp [magicSquareBracketLM, msEmbedG2LM, msEmbedMixed]
-      rfl
-    have hD'm : (msEmbedG2LM compactOctonionDatum h3OctonionJordanDatum D').mixed = 0 := rfl
-    rw [hbr_mix, hD'm, map_zero, magicMixedBilin_tmul] at hm
-    have ho_nz : (compactG2Act compactG2WitnessD1 o₃).1 ≠ 0 := by
-      intro h0
-      have he6 := congrArg CompactOctonion.e6 h0
-      have hact : (compactG2Act compactG2WitnessD1 o₃).1.e6 = 2 :=
-        compactG2WitnessD1_apply_basis3_e6
-      rw [hact] at he6
-      norm_num at he6
-    have hj_nz : j₁.1 ≠ 0 := by
-      intro h0
-      have hα := congrArg H3Octonion.α₁ h0
-      change (1 : ℝ) = 0 at hα
-      norm_num at hα
-    have ho_pos : 0 < CompactOctonion.bilin (compactG2Act compactG2WitnessD1 o₃).1
-        (compactG2Act compactG2WitnessD1 o₃).1 :=
-      f7_t2_bilin_pos_def_no_isotropic _ ho_nz
-    have hj_pos : 0 < H3Octonion.traceBilin j₁.1 j₁.1 :=
-      lt_of_le_of_ne (H3Octonion.traceBilin_self_nonneg j₁.1)
-        (fun h => hj_nz ((H3Octonion.traceBilin_self_eq_zero_iff j₁.1).mp h.symm))
-    have hprod : 0 < compactOctonionDatum.bilin₀ (compactG2Act compactG2WitnessD1 o₃)
-        (compactG2Act compactG2WitnessD1 o₃) * h3OctonionJordanDatum.traceBilin₀ j₁ j₁ :=
-      mul_pos ho_pos hj_pos
-    linarith
-  · rintro ⟨F', hF'⟩
-    have hbr_mix :
-        (⁅msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F0,
-          msEmbedTensor compactOctonionDatum h3OctonionJordanDatum o₃ j₁⁆ : CompactE8Lie).mixed =
-        o₃ ⊗ₜ[ℝ] (h3OctonionJordanDatum.act F0 j₁) := by
-      change (magicSquareBracketLM compactOctonionDatum h3OctonionJordanDatum
-        (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F0)
-        (msEmbedMixed compactOctonionDatum h3OctonionJordanDatum (o₃ ⊗ₜ[ℝ] j₁))).mixed = _
-      simp [magicSquareBracketLM, msEmbedF4LM, msEmbedMixed]
-    have hm := congrArg (fun Y : CompactE8Lie =>
-      magicMixedBilin compactOctonionDatum h3OctonionJordanDatum
-        (o₃ ⊗ₜ[ℝ] (h3OctonionJordanDatum.act F0 j₁)) Y.mixed) hF'
-    have hF'm : (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum F').mixed = 0 := rfl
-    rw [hbr_mix, hF'm, map_zero, magicMixedBilin_tmul] at hm
-    have ho_pos : 0 < CompactOctonion.bilin o₃.1 o₃.1 := by
-      change 0 < CompactOctonion.bilin (CompactOctonion.basisVec 3) (CompactOctonion.basisVec 3)
-      rw [CompactOctonion.bilin_basis 3 3]
-      norm_num
-    have hFj_nz : (h3OctonionJordanDatum.act F0 j₁).1 ≠ 0 := by
-      intro h0
-      have ha : (h3OctonionJordanDatum.act F0 j₁).1.a.e0 = -1 / 4 := by
-        change (H3Octonion.diagCartan (1 : ℝ) 0 0 *
-            (H3Octonion.embedJ12 (1 : CompactOctonion ℝ) * H3Octonion.diagCartan (1 : ℝ) 0 (-1)) -
-          H3Octonion.embedJ12 (1 : CompactOctonion ℝ) *
-            (H3Octonion.diagCartan (1 : ℝ) 0 0 * H3Octonion.diagCartan (1 : ℝ) 0 (-1))).a.e0 =
-          -1 / 4
-        have hm1 : H3Octonion.diagCartan (1 : ℝ) 0 0 * H3Octonion.diagCartan (1 : ℝ) 0 (-1) =
-            H3Octonion.diagCartan (1 : ℝ) 0 0 := by
-          rw [H3Octonion.mul_trace_formula]
-          have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 0) = 1 := by
-            simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
-          have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 0)
-              (H3Octonion.diagCartan (1 : ℝ) 0 (-1)) = ⟨0, -1, 0, 0, 0, 0⟩ := by
-            apply H3Octonion.ext_h3 <;> simp [H3Octonion.crossProduct, H3Octonion.diagCartan]
-          rw [hlt, hcr]
-          apply H3Octonion.ext_h3 <;>
-            simp [H3Octonion.diagCartan, H3Octonion.linearTrace]
-          norm_num
-        have hm2 : H3Octonion.embedJ12 (1 : CompactOctonion ℝ) *
-              H3Octonion.diagCartan (1 : ℝ) 0 (-1) =
-            (1 / 2 : ℝ) • H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
-          rw [_root_.mul_comm, H3Octonion.mul_trace_formula]
-          have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 (-1)) = 0 := by
-            simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
-          have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 (-1))
-              (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)) =
-              H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
-            apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
-              simp [H3Octonion.crossProduct, H3Octonion.diagCartan, H3Octonion.embedJ12]
-          rw [hlt, hcr]
-          apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
-            simp [H3Octonion.diagCartan, H3Octonion.linearTrace, H3Octonion.embedJ12]
-        have hm3 : H3Octonion.diagCartan (1 : ℝ) 0 0 *
-              H3Octonion.embedJ12 (1 : CompactOctonion ℝ) =
-            (1 / 2 : ℝ) • H3Octonion.embedJ12 (1 : CompactOctonion ℝ) := by
-          rw [H3Octonion.mul_trace_formula]
-          have hlt : H3Octonion.linearTrace (H3Octonion.diagCartan (1 : ℝ) 0 0) = 1 := by
-            simp [H3Octonion.linearTrace, H3Octonion.diagCartan]
-          have hcr : H3Octonion.crossProduct (H3Octonion.diagCartan (1 : ℝ) 0 0)
-              (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)) = 0 := by
-            apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
-              simp [H3Octonion.crossProduct, H3Octonion.diagCartan, H3Octonion.embedJ12]
-          rw [hlt, hcr]
-          apply H3Octonion.ext_h3 <;> (try apply CompactOctonion.ext) <;>
-            simp [H3Octonion.diagCartan, H3Octonion.linearTrace, H3Octonion.embedJ12]
-        rw [hm1, hm2, mul_smul_comm, hm3,
-          _root_.mul_comm (H3Octonion.embedJ12 (1 : CompactOctonion ℝ)), hm3]
-        simp [H3Octonion.embedJ12]
-        rw [sub_eq_add_neg]
-        simp
-        norm_num
-      have he0 := congrArg (fun w : H3Octonion ℝ => w.a.e0) h0
-      rw [ha] at he0
-      norm_num at he0
-    have hj_pos : 0 < H3Octonion.traceBilin (h3OctonionJordanDatum.act F0 j₁).1
-        (h3OctonionJordanDatum.act F0 j₁).1 :=
-      lt_of_le_of_ne (H3Octonion.traceBilin_self_nonneg _)
-        (fun h => hFj_nz ((H3Octonion.traceBilin_self_eq_zero_iff _).mp h.symm))
-    have hprod : 0 < compactOctonionDatum.bilin₀ o₃ o₃ *
-        h3OctonionJordanDatum.traceBilin₀ (h3OctonionJordanDatum.act F0 j₁)
-          (h3OctonionJordanDatum.act F0 j₁) :=
-      mul_pos ho_pos hj_pos
-    linarith
+        Set.range (msEmbedF4LM compactOctonionDatum h3OctonionJordanDatum)) :=
+  ⟨f8_t2_g2_not_ideal, f8_t2_f4_not_ideal⟩
 
 theorem f8_t2_sector_invBilin_orthogonal
     (D : CompactOctonionDerivations) (F : H3OctonionF4Derivations)

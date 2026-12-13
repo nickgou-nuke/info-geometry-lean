@@ -55,7 +55,7 @@ theorem log_unitary_conjugate (U : unitary Mat) (P : Mat)
     exact ne_of_gt (hP.spectrum_pos hx)
   have hφ : Continuous φ := by
     change Continuous (fun X : Mat => (U : Mat) * X * star (U : Mat))
-    fun_prop
+    exact (continuous_const.mul continuous_id).mul continuous_const
   simpa only [CFC.log, φ, Unitary.conjStarAlgAut_apply] using
     (StarAlgHomClass.map_cfc φ Real.log P hf hφ hP.isSelfAdjoint
       (hP.isSelfAdjoint.map φ)).symm

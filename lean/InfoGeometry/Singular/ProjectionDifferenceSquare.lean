@@ -33,7 +33,7 @@ theorem boundary_square_idempotent_iff_commute (hp : IsStarProjection p)
       abel
     have hz : star (p * q - q * p) * (p * q - q * p) = 0 := by
       rw [hs, neg_mul, ← pow_two, hc, neg_zero]
-    exact sub_eq_zero.mp ((CStarRing.star_mul_self_eq_zero_iff _).mp hz)
+    exact sub_eq_zero.mp (star_mul_self_eq_zero.mp hz)
   · intro h
     exact (boundary_square_projection hp hq h).isIdempotentElem
 

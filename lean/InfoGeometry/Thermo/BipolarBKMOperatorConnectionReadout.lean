@@ -41,13 +41,13 @@ def finiteOperatorConnection {n : ℕ}
     apply ContinuousLinearMap.ext
     intro z
     simp only [Pi.add_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, add_smul]
+      smul_apply, add_smul]
     abel
   map_smul' c v := by
     apply ContinuousLinearMap.ext
     intro z
     simp [Pi.smul_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, smul_eq_mul, smul_add, smul_smul]
+      smul_apply, smul_eq_mul, smul_add, smul_smul]
 
 @[simp] theorem finiteOperatorConnection_eta {n : ℕ}
     (Kη Kθ : FiniteOperatorAlgebra n) :

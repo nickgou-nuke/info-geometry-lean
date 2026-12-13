@@ -37,7 +37,7 @@ theorem star_toeplitzMk (n : ℕ) (x : CuntzTensor n) :
     star (toeplitzMk n x) = toeplitzMk n (star x) := by
   change star ((RingQuot.mkAlgHom ℂ (CuntzToeplitzRel n)) x) =
     (RingQuot.mkAlgHom ℂ (CuntzToeplitzRel n)) (star x)
-  simp [RingQuot.mkAlgHom_def, RingQuot.mkRingHom_def]
+  simp [RingQuot.mkAlgHom, RingQuot.mkRingHom]
   rfl
 
 /-- Star swaps Toeplitz S with Sdag. -/

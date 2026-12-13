@@ -2073,7 +2073,7 @@ theorem endFin2_noncomm :
   intro h
   let e0 : Fin 2 → ℤ | 0 => 1 | 1 => 0
   have h0 := congrFun (congrArg (fun f : Module.End ℤ (Fin 2 → ℤ) => f e0) h) 0
-  dsimp [endFin2E01, endFin2E10, e0] at h0
+  simp only [mul_apply_eq_comp, endFin2E01, endFin2E10, LinearMap.coe_mk, AddHom.coe_mk, e0] at h0
   omega
 
 def endFin3E01 : Module.End ℤ (Fin 3 → ℤ) where
@@ -2092,7 +2092,7 @@ theorem endFin3_noncomm :
   intro h
   let e0 : Fin 3 → ℤ | 0 => 1 | 1 => 0 | 2 => 0
   have h0 := congrFun (congrArg (fun f : Module.End ℤ (Fin 3 → ℤ) => f e0) h) 0
-  dsimp [endFin3E01, endFin3E10, e0] at h0
+  simp only [mul_apply_eq_comp, endFin3E01, endFin3E10, LinearMap.coe_mk, AddHom.coe_mk, e0] at h0
   omega
 
 end NoncommutativityWitnesses

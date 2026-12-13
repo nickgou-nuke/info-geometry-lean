@@ -88,8 +88,8 @@ theorem tetradActiveProjectiveMap_intertwines
   intro X hX
   simp only [doubleWittBoostProjectiveMap_mk,
     tetradActiveProjectiveMap_mk, ellFlowActiveProjectiveMap_mk]
-  congr 1
-  exact toActive_intertwines_ellFlow t X
+  exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr
+    ⟨1, by simp [toActive_intertwines_ellFlow t X]⟩
 
 /-- The projective tetrad flow inherits the additive rapidity law. -/
 theorem doubleWittBoostProjectiveMap_add (s t : ℝ)
@@ -99,8 +99,8 @@ theorem doubleWittBoostProjectiveMap_add (s t : ℝ)
   refine Projectivization.ind (p := p) ?_
   intro X hX
   simp only [doubleWittBoostProjectiveMap_mk]
-  congr 1
-  exact doubleWittBoost_add s t X
+  exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr
+    ⟨1, by simp [doubleWittBoost_add s t X]⟩
 
 @[simp] theorem doubleWittBoostProjectiveMap_zero
     (p : TetradProjective) :
@@ -108,8 +108,8 @@ theorem doubleWittBoostProjectiveMap_add (s t : ℝ)
   refine Projectivization.ind (p := p) ?_
   intro X hX
   simp only [doubleWittBoostProjectiveMap_mk]
-  congr 1
-  exact doubleWittBoost_zero X
+  exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr
+    ⟨1, by simp [doubleWittBoost_zero X]⟩
 
 theorem doubleWittBoostProjectiveMap_neg_left (t : ℝ)
     (p : TetradProjective) :

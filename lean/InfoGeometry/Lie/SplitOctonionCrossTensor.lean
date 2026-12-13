@@ -78,7 +78,7 @@ theorem nativeCross_self (u : InfoGeometry.Algebra.FiniteSpin.Vec3R) :
 noncomputable def nativeCrossExteriorAlternating :
     InfoGeometry.Algebra.FiniteSpin.Vec3R [⋀^Fin 2]→ₗ[ℝ] InfoGeometry.Algebra.FiniteSpin.Vec3R := by
   classical
-  let f : MultilinearMap ℝ (fun _ : Fin 2 => InfoGeometry.Algebra.FiniteSpin.Vec3R) InfoGeometry.Algebra.FiniteSpin.Vec3R :=
+  let f : MultilinearMap (RingHom.id ℝ) (fun _ : Fin 2 => InfoGeometry.Algebra.FiniteSpin.Vec3R) InfoGeometry.Algebra.FiniteSpin.Vec3R :=
     { toFun := fun v => ZornMatrix.cross (v 0) (v 1)
       map_update_add' := by
         intro _ v i x y

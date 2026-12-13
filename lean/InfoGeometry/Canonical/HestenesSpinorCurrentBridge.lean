@@ -76,7 +76,7 @@ theorem coefficients_eq_zero_iff (ψ : STASpinor) :
 /-- The finite sum of squared coordinates is the already owned density polynomial. -/
 theorem sum_sq_coefficients (ψ : STASpinor) :
     (∑ i : Fin 8, coefficients ψ i ^ 2) = STASpinor.current_j0 ψ := by
-  simp [coefficients, STASpinor.current_j0, Fin.sum_univ_succ] <;> ring
+  simp [coefficients, STASpinor.current_j0, Fin.sum_univ_succ]; ring
 
 /-- The frame's literal Clifford sandwich is the already owned native current. -/
 theorem diracCurrent_synthesis_eq_iota (c : Fin 8 → ℝ) :
@@ -145,6 +145,7 @@ theorem timeCoefficient_diracCurrent_synthesis_pos {c : Fin 8 → ℝ} (hc : c �
   have hn := timeCoefficient_diracCurrent_synthesis_nonneg c
   have hz : timeCoefficient (diracCurrent (synthesis c)) ≠ 0 :=
     fun h => hc ((timeCoefficient_diracCurrent_synthesis_eq_zero_iff c).mp h)
+  rw [timeCoefficient_diracCurrent_synthesis] at hn hz ⊢
   exact lt_of_le_of_ne hn (Ne.symm hz)
 
 /-- Encode the existing eight-field record in the actual native even algebra. -/
@@ -202,9 +203,13 @@ theorem diracCurrent_encode_ne_zero {ψ : STASpinor} (hψ : ψ ≠ zeroSpinor) :
 theorem timeCoefficient_diracCurrent_encode_pos {ψ : STASpinor}
     (hψ : ψ ≠ zeroSpinor) :
     0 < timeCoefficient (diracCurrent (encode ψ)) := by
-  apply timeCoefficient_diracCurrent_synthesis_pos
-  intro h
-  exact hψ ((coefficients_eq_zero_iff ψ).mp h)
+  rw [timeCoefficient_diracCurrent_encode, ← sum_sq_coefficients]
+  have hc : coefficients ψ ≠ 0 := fun h => hψ ((coefficients_eq_zero_iff ψ).mp h)
+  have hnonneg : 0 ≤ ∑ i : Fin 8, coefficients ψ i ^ 2 :=
+    Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hne : (∑ i : Fin 8, coefficients ψ i ^ 2) ≠ 0 := by
+    rwa [ne_eq, sum_sq_eq_zero_iff]
+  exact lt_of_le_of_ne hnonneg (Ne.symm hne)
 
 end InfoGeometry.Canonical.HestenesSpinorCurrentBridge
 

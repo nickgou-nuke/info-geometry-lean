@@ -152,8 +152,8 @@ def quotientRepresentation : CliffordAlgebra q22 →ₐ[ℝ]
   cuntzRepresentation (cuntzTensorQuotientPresentation ℝ 2)
 
 @[simp] theorem gamma0_sq : gamma0 * gamma0 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
+  ext i j k l
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
     simp [gamma0, Matrix.mul_apply, Fin.sum_univ_two]
 
 @[simp] theorem gamma0_star : star gamma0 = gamma0 := by
@@ -166,14 +166,14 @@ def kreinAdjoint (T : Block) : Block := gamma0 * star T * gamma0
 
 theorem kreinAdjoint_involutive (T : Block) :
     kreinAdjoint (kreinAdjoint T) = T := by
-  simp only [kreinAdjoint, Matrix.star_mul, gamma0_star, star_star]
+  simp only [kreinAdjoint, star_mul, gamma0_star, star_star]
   calc
     _ = (gamma0 * gamma0) * T * (gamma0 * gamma0) := by noncomm_ring
     _ = T := by simp
 
 theorem kreinAdjoint_mul (T U : Block) :
     kreinAdjoint (T * U) = kreinAdjoint U * kreinAdjoint T := by
-  simp only [kreinAdjoint, Matrix.star_mul]
+  simp only [kreinAdjoint, star_mul]
   symm
   calc
     (gamma0 * star U * gamma0) * (gamma0 * star T * gamma0) =

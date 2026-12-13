@@ -24,7 +24,8 @@ local instance finiteCFSOperatorSecondCountableMeasurePairMoment :
     SecondCountableTopology (FiniteCFSOperator n d) := by
   change SecondCountableTopology
     {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
-  exact TopologicalSpace.Subtype.secondCountableTopology (admissibleOperator n)
+  exact TopologicalSpace.Subtype.secondCountableTopology
+    {A : Matrix (Fin d) (Fin d) ℂ | admissibleOperator n A}
 
 private theorem integrable_continuous_of_compact_measure_support
     {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]

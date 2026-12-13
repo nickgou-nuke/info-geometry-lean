@@ -335,6 +335,22 @@ omit [CompleteSpace E] [KreinSpace H₂] [KreinGradedModule H₂] in
       (inverseQuasilatticeFlow_commutes_grade (E := E) V hEven t)
   simpa [e, KreinGradedModule.gradeProjMinus] using hProj
 
+omit [CompleteSpace E] [KreinSpace H₂] [KreinGradedModule H₂] in
+private lemma clm_conjugate_toLinearMap_eq
+    (D eNeg ePos : EndH) (hCancel : eNeg * ePos = (1 : EndH)) :
+    D.toLinearMap.comp eNeg.toLinearMap =
+      eNeg.toLinearMap.comp ((ePos.comp D).comp eNeg).toLinearMap := by
+  have hMain : D.comp eNeg = eNeg.comp ((ePos.comp D).comp eNeg) := by
+    calc
+      D.comp eNeg = ((ContinuousLinearMap.id ℝ H₂).comp D).comp eNeg := by simp
+      _ = ((eNeg.comp ePos).comp D).comp eNeg := by
+        rw [show eNeg.comp ePos = ContinuousLinearMap.id ℝ H₂ by
+          rw [← ContinuousLinearMap.one_def]
+          exact hCancel]
+      _ = eNeg.comp ((ePos.comp D).comp eNeg) := by
+        simp [ContinuousLinearMap.comp_assoc]
+  exact congrArg ContinuousLinearMap.toLinearMap hMain
+
 omit [KreinSpace H₂] [KreinGradedModule H₂] in
 @[rep_depth transport] lemma inverseQuasilatticeFlow_conjugates_dirac
     (V : BogoliubovVielbeinBundle (E := E))
@@ -356,22 +372,6 @@ omit [KreinSpace H₂] [KreinGradedModule H₂] in
             simpa [eNeg, ePos] using NormedSpace.exp_add_of_commute hComm
       _ = (1 : EndH) := by
             simp
-  have hMain : D.comp eNeg = eNeg.comp (quasilatticeDirac V D t) := by
-    unfold quasilatticeDirac InfoGeometry.Canonical.expTransport
-    calc
-      D.comp eNeg = ((ContinuousLinearMap.id ℝ H₂).comp D).comp eNeg := by
-        simp
-      _ = ((eNeg.comp ePos).comp D).comp eNeg := by
-        rw [show eNeg.comp ePos = ContinuousLinearMap.id ℝ H₂ by
-          rw [← ContinuousLinearMap.one_def]
-          exact hCancel]
-      _ = eNeg.comp (((ePos.comp D).comp eNeg)) := by
-        simp [ContinuousLinearMap.comp_assoc]
-  have hMainLin :
-      D.toLinearMap.comp eNeg.toLinearMap
-        =
-      eNeg.toLinearMap.comp (quasilatticeDirac V D t).toLinearMap := by
-    simpa using congrArg ContinuousLinearMap.toLinearMap hMain
   have hFlowCLM :
       (((InfoGeometry.Krein.expAutomorphism (H := H₂) (A := -V.connectionGenerator) t :
             H₂ ≃L[ℝ] H₂) : H₂ →L[ℝ] H₂)) = eNeg := by
@@ -382,8 +382,9 @@ omit [KreinSpace H₂] [KreinGradedModule H₂] in
       (((InfoGeometry.Krein.expAutomorphism (H := H₂) (A := -V.connectionGenerator) t :
             H₂ ≃L[ℝ] H₂) : H₂ →L[ℝ] H₂)).toLinearMap = eNeg.toLinearMap
     exact congrArg ContinuousLinearMap.toLinearMap hFlowCLM
-  rw [hFlowLin]
-  exact hMainLin
+  have hDirac : quasilatticeDirac V D t = (ePos.comp D).comp eNeg := rfl
+  rw [hFlowLin, hDirac]
+  exact clm_conjugate_toLinearMap_eq D eNeg ePos hCancel
 
 @[rep_depth transport] theorem quasilatticeChiralKernelSlicePlus_map_eq
     (V : BogoliubovVielbeinBundle (E := E))

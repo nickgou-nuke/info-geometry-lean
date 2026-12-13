@@ -75,7 +75,7 @@ private theorem h1x1_conj (a : A) :
 private theorem homCol_quad_eq_hermKernel (J : Block2 A) (z : A) :
     (homCol z)ᴴ * J * homCol z = !![hermKernel J z z] := by
   ext i j; fin_cases i; fin_cases j
-  simp [homCol, hermKernel, mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]
+  simp [homCol, hermKernel, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]
   noncomm_ring
 
 private theorem grassmannProjector_chiralDiag_eq (a d z : A) (nU : Aˣ) :
@@ -83,8 +83,8 @@ private theorem grassmannProjector_chiralDiag_eq (a d z : A) (nU : Aˣ) :
       !![z * (↑nU⁻¹ : A) * star z * a, z * (↑nU⁻¹ : A) * d;
          (↑nU⁻¹ : A) * star z * a, (↑nU⁻¹ : A) * d] := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [grassmannProjector, homCol, chiralDiag, mul_apply, Fin.sum_univ_two,
-      Matrix.vecMul_apply, Matrix.vecHead, mul_assoc]
+    simp [grassmannProjector, homCol, chiralDiag, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.conjTranspose_apply, Matrix.vecMul_apply, Matrix.vecHead, mul_assoc]
 
 /-- General Krein adjoint `X ↦ J⁻¹ Xᴴ J` for an arbitrary invertible block matrix `J : (Block2 A)ˣ`
 (generalizing `ChiralKreinCayleyDicksonBridge.kreinAdj` from diagonal `diag(1, Ω)` to arbitrary `J`). -/
@@ -409,7 +409,8 @@ theorem pinMinus_on_canonical_krein (z nU : Aˣ)
   intro nNeg
   have hKε : (bivectorK : Block2 A)ᴴ * gradeEps * bivectorK = -gradeEps := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [bivectorK, negative, gradeEps, twisted, mul_apply, Fin.sum_univ_two]
+      simp [bivectorK, negative, gradeEps, twisted, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, Fin.sum_univ_two]
   have hpin := pinMinus_action_grassmannProjector (gradeEps : Block2 A) z nU hnU
   rw [hKε] at hpin
   have hnorm_neg : hermKernel (-gradeEps) (-(↑z⁻¹ : A)) (-(↑z⁻¹ : A)) =
@@ -882,8 +883,8 @@ theorem pinMinus_weighted_on_kreinSqrt (w : Aˣ) (hw : IsSelfAdjoint (w : A))
       simp [Kw, gradeEps, twisted, weightedBivectorK, mul_apply, Fin.sum_univ_two]
   have hKw_krein : Kwᴴ * KΩ * Kw = -KΩ := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Kw, KΩ, weightedBivectorK, chiralDiag, mul_apply, Fin.sum_univ_two,
-        hw.star_eq, hwinv_sa, mul_assoc]
+      simp [Kw, KΩ, weightedBivectorK, chiralDiag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_two, hw.star_eq, hwinv_sa, mul_assoc]
   have hcol : (Kw : Block2 A) * homCol (z : A) = homCol z' * !![-((↑w⁻¹ : A) * (z : A))] := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [Kw, z', weightedBivectorK, homCol, mul_apply, Fin.sum_univ_two, mul_assoc]

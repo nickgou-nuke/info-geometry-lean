@@ -72,7 +72,7 @@ theorem bondMap_exactCovariantDerivative {n m : ℕ} (hnm : n ≤ m)
           (matrixInnerLieHom ℝ (Idx n) X) T) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun m hnm =>
+    (motive := fun m hnm =>
       covariantDerivative (matrixDerivationsLane ℝ (Idx m))
           (exteriorDerivativeZero (matrixDerivationsLane ℝ (Idx m))
             (bondMap stageBond n m hnm P))
@@ -127,7 +127,7 @@ theorem bondMap_exactCutCurvature {n m : ℕ} (hnm : n ≤ m)
         (bondMap stageBond n m hnm Y) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun m hnm =>
+    (motive := fun m hnm =>
       bondMap stageBond n m hnm (exactCutCurvature n P X Y) =
         exactCutCurvature m
           (bondMap stageBond n m hnm P)

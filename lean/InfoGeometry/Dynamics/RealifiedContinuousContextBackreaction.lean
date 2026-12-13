@@ -113,7 +113,13 @@ theorem exists_realContext_state_on_Icc
         HasDerivWithinAt X
           (realContextRhs ctx response D (X t) (ψ t))
           (Set.Icc tmin tmax) t := by
-  exact IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt hR hX
+  exact @IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt
+    (RealContextOperator (V := V))
+    realContextOperatorNormedAddCommGroup
+    realContextOperatorNormedSpace
+    _
+    (fun t X => realContextRhs ctx response D X (ψ t))
+    tmin tmax t₀ X₀ X₀ a r L K hR hX
 
 theorem realContext_state_hasDerivAt_interior
     (ctx : RealContextField (V := V))

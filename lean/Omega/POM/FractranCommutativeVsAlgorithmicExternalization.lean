@@ -26,8 +26,8 @@ subgroup. -/
 theorem paper_pom_fractran_commutative_vs_algorithmic_externalization
     {n : ℕ} {X : Type*} (π : Fin n → X) :
     (∀ {A : Type*} [CommGroup A], ∀ ρ : fiberPermutationSubgroup π →* A,
-      ∃ ρbar : Abelianization (fiberPermutationSubgroup π) →* A,
-        ρ = ρbar.comp Abelianization.of) ∧
+      ∃ ρbar : Group.Abelianization (fiberPermutationSubgroup π) →* A,
+        ρ = ρbar.comp Group.Abelianization.of) ∧
       ∃ encode : Fin n ↪ Nat, ∃ compile : fiberPermutationSubgroup π → List (Nat × Nat),
         (∀ i, Nat.Prime (encode i)) ∧
           Function.Injective
@@ -42,7 +42,7 @@ theorem paper_pom_fractran_commutative_vs_algorithmic_externalization
     ⟨encode, compile, hPrime, hInjective, hComp, hEval, hLen, _hMin⟩
   refine ⟨?_, ?_⟩
   · intro A _ ρ
-    refine ⟨Abelianization.lift ρ, ?_⟩
+    refine ⟨Group.Abelianization.lift ρ, ?_⟩
     ext σ
     simp
   · refine ⟨encode, fun σ => compile σ.1, hPrime, ?_, ?_, ?_, ?_⟩

@@ -226,7 +226,7 @@ def actionCurvature (K : LieActionLane R A) (Γ : ActionOperatorForm K 1) :
       K.operatorAction x (Γ ![y]) - K.operatorAction y (Γ ![x]) -
         Γ ![⁅x, y⁆] + (Γ ![x] * Γ ![y] - Γ ![y] * Γ ![x]) := by
   dsimp [actionCurvature]
-  rw [actionWedge_one_one_apply]
+  rw [AlternatingMap.add_apply, actionWedge_one_one_apply]
   have h01 : ![x, y] = Matrix.vecCons x ![y] := by
     ext i; fin_cases i <;> rfl
   have h1 : (actionExteriorDerivative K 1 Γ) ![x, y] =
@@ -1617,7 +1617,7 @@ variable {R : Type uR} [CommRing R]
 def bond (T : MaurerCartanTower.{uR, uA, uL} R) {m n : ℕ} (h : m ≤ n) :
     MaurerCartanStageHom (T.stage m) (T.stage n) :=
   Nat.leRecOn h
-    (C := fun k => MaurerCartanStageHom (T.stage m) (T.stage k))
+    (motive := fun k => MaurerCartanStageHom (T.stage m) (T.stage k))
     (fun {k} ih => (T.step k).comp ih)
     (MaurerCartanStageHom.id (T.stage m))
 
@@ -1625,9 +1625,9 @@ def bond (T : MaurerCartanTower.{uR, uA, uL} R) {m n : ℕ} (h : m ≤ n) :
     T.bond (le_refl m) = MaurerCartanStageHom.id (T.stage m) := by
   simpa [bond] using
     (Nat.leRecOn_self
-      (C := fun k => MaurerCartanStageHom (T.stage m) (T.stage k))
+      (motive := fun k => MaurerCartanStageHom (T.stage m) (T.stage k))
       (next := fun {k} ih => (T.step k).comp ih)
-      (x := MaurerCartanStageHom.id (T.stage m)))
+      (base := MaurerCartanStageHom.id (T.stage m)))
 
 @[simp] theorem bond_succ (T : MaurerCartanTower.{uR, uA, uL} R) {m n : ℕ} (h : m ≤ n) :
     T.bond (Nat.le_trans h (Nat.le_succ n)) = (T.step n).comp (T.bond h) := by
@@ -1647,7 +1647,7 @@ theorem compat_bond {k : ℕ} (ω : TowerForm T k) {m n : ℕ} (h : m ≤ n) :
     MaurerCartanStageHom.StageFormCompatible (T.bond h) k (ω.atStage m) (ω.atStage n) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       MaurerCartanStageHom.StageFormCompatible (T.bond ht) k (ω.atStage m) (ω.atStage t))
     ?base ?succ n h
   · rw [bond_refl]
@@ -1960,7 +1960,7 @@ theorem tensorStageTower_bond_algHom {m n : ℕ} (h : m ≤ n) :
     (tensorStageTower.bond h).algHom = bondMap stageBond m n h := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => (tensorStageTower.bond ht).algHom = bondMap stageBond m t ht)
+    (motive := fun t ht => (tensorStageTower.bond ht).algHom = bondMap stageBond m t ht)
     ?base ?succ n h
   · rw [tensorStageTower.bond_refl, bondMap_refl]
     rfl
@@ -1973,7 +1973,7 @@ theorem tensorStageTower_bond_lieHom_apply {m n : ℕ} (h : m ≤ n) (X : Stage 
     (tensorStageTower.bond h).lieHom X = bondMap stageBond m n h X := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => (tensorStageTower.bond ht).lieHom X = bondMap stageBond m t ht X)
+    (motive := fun t ht => (tensorStageTower.bond ht).lieHom X = bondMap stageBond m t ht X)
     ?base ?succ n h
   · rw [tensorStageTower.bond_refl, bondMap_refl]
     rfl
@@ -2071,7 +2071,7 @@ theorem stageInnerExactOneForm_bond_compat {n m : ℕ} (hnm : n ≤ m) (P : Stag
       (stageInnerExactOneForm m (bondMap stageBond n m hnm P)) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t hnt =>
+    (motive := fun t hnt =>
       MaurerCartanStageHom.StageFormCompatible (tensorStageTower.bond hnt) 1
         (stageInnerExactOneForm n P)
         (stageInnerExactOneForm t (bondMap stageBond n t hnt P)))
@@ -2108,7 +2108,7 @@ theorem bondMap_algebraMap {n m : ℕ} (hnm : n ≤ m) (c : ℝ) :
     bondMap stageBond n m hnm (algebraMap ℝ (Stage n) c) = algebraMap ℝ (Stage m) c := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t hnt =>
+    (motive := fun t hnt =>
       bondMap stageBond n t hnt (algebraMap ℝ (Stage n) c) = algebraMap ℝ (Stage t) c)
     ?base ?succ m hnm
   · rw [bondMap_refl]
@@ -2127,7 +2127,8 @@ theorem stageExactOneForm_zero_flat (P : Stage 0) :
       oneFormAlternatingLinearEquiv (matrixDerivationsLane ℝ (Idx 0))
         (exteriorDerivativeZero (matrixDerivationsLane ℝ (Idx 0)) P) :=
     ceExteriorDerivative_zero_eq (matrixDerivationsLane ℝ (Idx 0)) P
-  rw [h0, ceCurvature_eq, ← map_zero (twoCochainEquivDerivationOperatorForm (matrixDerivationsLane ℝ (Idx 0)))]
+  rw [h0, ceCurvature_eq,
+    ← (twoCochainEquivDerivationOperatorForm (matrixDerivationsLane ℝ (Idx 0))).map_zero]
   congr 1
   apply Subtype.ext
   apply LinearMap.ext; intro D

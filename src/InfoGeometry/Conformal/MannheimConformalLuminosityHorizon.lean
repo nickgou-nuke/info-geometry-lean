@@ -194,7 +194,8 @@ theorem conformalLuminosityDist_deriv2_zero {c H₀ q₀ : ℝ}
     iteratedDeriv 2 (conformalLuminosityDist c H₀ q₀) 0 = (c / H₀) * (1 - q₀) ∧
     c / H₀ < (c / H₀) * (1 - q₀) := by
   have hev : deriv (conformalLuminosityDist c H₀ q₀) =ᶠ[𝓝 0] conformalLumDistDeriv1 c H₀ q₀ := by
-    filter_upwards [isOpen_Ioi.mem_nhds (by norm_num : (-1 : ℝ) < 0)] with z hz
+    filter_upwards [(isOpen_Ioi (a := (-1 : ℝ))).mem_nhds
+      (by norm_num : (-1 : ℝ) < 0)] with z hz
     exact conformal_luminosity_dist_deriv1_eq hH.ne' hq hz
   have hr0 : conformalRadicand q₀ 0 = 1 := by simp [conformalRadicand]
   have hr0_sqrt : Real.sqrt (conformalRadicand q₀ 0) = 1 := by rw [hr0, Real.sqrt_one]

@@ -121,7 +121,7 @@ theorem scalarExpertSum_smul {K : ℕ}
 theorem continuous_scalarExpertSum {K : ℕ} :
     Continuous (scalarExpertSum (K := K)) := by
   unfold scalarExpertSum
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   exact continuous_apply i
 
@@ -168,7 +168,7 @@ theorem scalarExpertEnergy_smul {K : ℕ}
 theorem continuous_scalarExpertEnergy {K : ℕ} :
     Continuous (scalarExpertEnergy (K := K)) := by
   unfold scalarExpertEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   exact (continuous_apply i).pow 2
 

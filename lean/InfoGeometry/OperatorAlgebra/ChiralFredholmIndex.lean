@@ -14,7 +14,7 @@ later as a refinement, not as the primitive definition of the index.
 
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import InfoGeometry.OperatorAlgebra.ModularChiralMirror
 
 noncomputable section

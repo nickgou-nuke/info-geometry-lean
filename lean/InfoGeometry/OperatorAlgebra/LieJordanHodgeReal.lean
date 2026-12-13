@@ -34,10 +34,10 @@ open InfoGeometry.OperatorAlgebra.LieJordanHodgeBridge
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 local instance : NormedAddCommGroup (Matrix n n ℝ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n 1 Matrix.PosDef.one
 
 local instance : InnerProductSpace ℝ (Matrix n n ℝ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n 1 Matrix.PosSemidef.one
 
 /-- A positive real Hilbert–Schmidt pairing, not the cyclic pairing tr(XY). -/
 theorem inner_eq_trace (x y : Matrix n n ℝ) :

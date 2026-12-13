@@ -190,7 +190,7 @@ theorem fermionicHelicity_homogeneous (r : ℕ) (ψ : ⋀[ℂ]^r FourModeSpace) 
     fermionicHelicity (ψ : FourModeForms) =
       (1 - (r : ℂ) / 2) • (ψ : FourModeForms) := by
   simp only [fermionicHelicity, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, exteriorEuler_homogeneous, smul_smul]
+    one_apply_eq_self, exteriorEuler_homogeneous, smul_smul]
   rw [sub_smul, one_smul]
   congr 2
   ring
@@ -225,7 +225,7 @@ theorem fourMode_helicity_and_phase_word (z : ℂ) (vs : List FourModeSpace) :
       phaseMap z (wedgeWord vs) = z ^ vs.length • wedgeWord vs := by
   constructor
   · simp only [fermionicHelicity, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, exteriorEuler_wedgeWord, smul_smul]
+      one_apply_eq_self, exteriorEuler_wedgeWord, smul_smul]
     rw [sub_smul, one_smul]
     congr 2
     ring

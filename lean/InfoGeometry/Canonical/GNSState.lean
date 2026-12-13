@@ -714,6 +714,12 @@ theorem gnsScaledPrefixCompletion_inner_coe_empty
     gnsNullQuotientPreInner_prefix_empty]
   simp
 
+private lemma gnsCompletion_inner_continuous {X E : Type*} [TopologicalSpace X]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {g₁ g₂ : X → E} (hg₁ : Continuous g₁) (hg₂ : Continuous g₂) :
+    Continuous (fun x => @inner ℝ E _ (g₁ x) (g₂ x)) :=
+  hg₁.inner hg₂
+
 theorem gnsScaledPrefixCompletion_inner_empty
     (b : Bool) (x : UniformSpace.Completion GNSNullQuotient) :
     @inner ℝ (UniformSpace.Completion GNSNullQuotient)
@@ -721,19 +727,13 @@ theorem gnsScaledPrefixCompletion_inner_empty
         (gnsNullQuotientEquiv.symm (cylinderBasis []) :
           UniformSpace.Completion GNSNullQuotient) = 0 := by
   refine UniformSpace.Completion.induction_on x ?_ ?_
-  · have hmap : Continuous
-        (fun z : UniformSpace.Completion GNSNullQuotient =>
-          (gnsScaledPrefixCompletion b z,
-            (gnsNullQuotientEquiv.symm (cylinderBasis []) :
-              UniformSpace.Completion GNSNullQuotient))) := by
-      exact (gnsScaledPrefixCompletion b).continuous.prodMk continuous_const
-    have hcont : Continuous
+  · have hcont : Continuous
         (fun z : UniformSpace.Completion GNSNullQuotient =>
           @inner ℝ (UniformSpace.Completion GNSNullQuotient) _
             (gnsScaledPrefixCompletion b z)
             (gnsNullQuotientEquiv.symm (cylinderBasis []) :
               UniformSpace.Completion GNSNullQuotient)) :=
-      UniformSpace.Completion.continuous_inner.comp hmap
+      gnsCompletion_inner_continuous (gnsScaledPrefixCompletion b).continuous continuous_const
     exact isClosed_singleton.preimage hcont
   · intro a
     exact gnsScaledPrefixCompletion_inner_coe_empty b a
@@ -883,18 +883,14 @@ theorem gnsScaledPrefixCompletion_inner_false_true
       _ (gnsScaledPrefixCompletion false x)
         (gnsScaledPrefixCompletion true y) = 0 := by
   refine UniformSpace.Completion.induction_on₂ x y ?_ ?_
-  · have hmap : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
-        UniformSpace.Completion GNSNullQuotient =>
-        (gnsScaledPrefixCompletion false p.1,
-          gnsScaledPrefixCompletion true p.2)) :=
-      (gnsScaledPrefixCompletion false).continuous.comp continuous_fst |>.prodMk
-        ((gnsScaledPrefixCompletion true).continuous.comp continuous_snd)
-    have hcont : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
+  · have hcont : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
         UniformSpace.Completion GNSNullQuotient =>
         @inner ℝ (UniformSpace.Completion GNSNullQuotient) _
           (gnsScaledPrefixCompletion false p.1)
           (gnsScaledPrefixCompletion true p.2)) :=
-      UniformSpace.Completion.continuous_inner.comp hmap
+      gnsCompletion_inner_continuous
+        ((gnsScaledPrefixCompletion false).continuous.comp continuous_fst)
+        ((gnsScaledPrefixCompletion true).continuous.comp continuous_snd)
     exact isClosed_singleton.preimage hcont
   · intro a b
     exact gnsScaledPrefixCompletion_inner_coe_false_true a b
@@ -905,18 +901,14 @@ theorem gnsScaledPrefixCompletion_inner_true_false
       _ (gnsScaledPrefixCompletion true x)
         (gnsScaledPrefixCompletion false y) = 0 := by
   refine UniformSpace.Completion.induction_on₂ x y ?_ ?_
-  · have hmap : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
-        UniformSpace.Completion GNSNullQuotient =>
-        (gnsScaledPrefixCompletion true p.1,
-          gnsScaledPrefixCompletion false p.2)) :=
-      (gnsScaledPrefixCompletion true).continuous.comp continuous_fst |>.prodMk
-        ((gnsScaledPrefixCompletion false).continuous.comp continuous_snd)
-    have hcont : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
+  · have hcont : Continuous (fun p : UniformSpace.Completion GNSNullQuotient ×
         UniformSpace.Completion GNSNullQuotient =>
         @inner ℝ (UniformSpace.Completion GNSNullQuotient) _
           (gnsScaledPrefixCompletion true p.1)
           (gnsScaledPrefixCompletion false p.2)) :=
-      UniformSpace.Completion.continuous_inner.comp hmap
+      gnsCompletion_inner_continuous
+        ((gnsScaledPrefixCompletion true).continuous.comp continuous_fst)
+        ((gnsScaledPrefixCompletion false).continuous.comp continuous_snd)
     exact isClosed_singleton.preimage hcont
   · intro a b
     exact gnsScaledPrefixCompletion_inner_coe_true_false a b
@@ -1103,29 +1095,19 @@ theorem gnsScaledPrefixCompletion_inner_branch_sum
           UniformSpace.Completion GNSNullQuotient =>
         @inner ℝ (UniformSpace.Completion GNSNullQuotient) _
           (gnsScaledPrefixCompletion false p.1)
-          (gnsScaledPrefixCompletion false p.2)) := by
-      have hmap : Continuous (fun p :
-          UniformSpace.Completion GNSNullQuotient ×
-            UniformSpace.Completion GNSNullQuotient =>
-          (gnsScaledPrefixCompletion false p.1,
-            gnsScaledPrefixCompletion false p.2)) :=
-        (gnsScaledPrefixCompletion false).continuous.comp continuous_fst |>.prodMk
-          ((gnsScaledPrefixCompletion false).continuous.comp continuous_snd)
-      exact UniformSpace.Completion.continuous_inner.comp hmap
+          (gnsScaledPrefixCompletion false p.2)) :=
+      gnsCompletion_inner_continuous
+        ((gnsScaledPrefixCompletion false).continuous.comp continuous_fst)
+        ((gnsScaledPrefixCompletion false).continuous.comp continuous_snd)
     have hright : Continuous (fun p :
         UniformSpace.Completion GNSNullQuotient ×
           UniformSpace.Completion GNSNullQuotient =>
         @inner ℝ (UniformSpace.Completion GNSNullQuotient) _
           (gnsScaledPrefixCompletion true p.1)
-          (gnsScaledPrefixCompletion true p.2)) := by
-      have hmap : Continuous (fun p :
-          UniformSpace.Completion GNSNullQuotient ×
-            UniformSpace.Completion GNSNullQuotient =>
-          (gnsScaledPrefixCompletion true p.1,
-            gnsScaledPrefixCompletion true p.2)) :=
-        (gnsScaledPrefixCompletion true).continuous.comp continuous_fst |>.prodMk
-          ((gnsScaledPrefixCompletion true).continuous.comp continuous_snd)
-      exact UniformSpace.Completion.continuous_inner.comp hmap
+          (gnsScaledPrefixCompletion true p.2)) :=
+      gnsCompletion_inner_continuous
+        ((gnsScaledPrefixCompletion true).continuous.comp continuous_fst)
+        ((gnsScaledPrefixCompletion true).continuous.comp continuous_snd)
     have hbase : Continuous (fun p :
         UniformSpace.Completion GNSNullQuotient ×
           UniformSpace.Completion GNSNullQuotient =>

@@ -42,8 +42,10 @@ theorem gramian_blocks_noncommuting :
       (couplingBlockᵀ * couplingBlock) * (couplingBlock * couplingBlockᵀ) := by
   intro h
   have hh := congrArg (fun M : Mat => M 0 1) h
-  norm_num [couplingBlock, Matrix.transpose_apply, Matrix.mul_apply,
-    Matrix.vecMul_apply, Fin.sum_univ_two] at hh
+  dsimp [couplingBlock] at hh
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hh
+  norm_num at hh
 
 theorem one_way_channel_nonzero_square_zero :
     chiral couplingBlock 0 ≠ 0 ∧

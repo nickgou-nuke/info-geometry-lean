@@ -40,10 +40,10 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι]
 
 local instance : NormedAddCommGroup (Matrix n n ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n 1 Matrix.PosDef.one
 
 local instance : InnerProductSpace ℂ (Matrix n n ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n 1 Matrix.PosSemidef.one
 
 /-- The actual degree-zero differential into the finite Hilbert product. -/
 def differential (Q : ι → Matrix n n ℂ) :

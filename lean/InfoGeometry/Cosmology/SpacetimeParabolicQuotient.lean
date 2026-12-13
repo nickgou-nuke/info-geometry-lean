@@ -108,10 +108,12 @@ theorem inGNSNull_iff_mulVec_vacuum (A : Matrix (Fin 2) (Fin 2) ℝ) :
   · intro h
     have h₁ : A 0 0 = 0 := by
       have h₁ := h (!![1, 0; 0, 0])
-      simpa [vacuumState, mul_apply, transpose_apply, Fin.sum_univ_two] using h₁
+      simpa [vacuumState, Matrix.mul_apply, Matrix.transpose_apply, Function.swap, Matrix.of_apply,
+        Fin.sum_univ_two] using h₁
     have h₂ : A 1 0 = 0 := by
       have h₂ := h (!![0, 0; 1, 0])
-      simpa [vacuumState, mul_apply, transpose_apply, Fin.sum_univ_two] using h₂
+      simpa [vacuumState, Matrix.mul_apply, Matrix.transpose_apply, Function.swap, Matrix.of_apply,
+        Fin.sum_univ_two] using h₂
     have h₃ : mulVec A cyclicVacuum = 0 := by
       ext i
       fin_cases i <;>
@@ -124,7 +126,8 @@ theorem inGNSNull_iff_mulVec_vacuum (A : Matrix (Fin 2) (Fin 2) ℝ) :
     have h₁ : A 1 0 = 0 := by
       have h₁ := congr_fun h 1
       simpa [mulVec, cyclicVacuum, dotProduct, Fin.sum_univ_two] using h₁
-    simp [vacuumState, mul_apply, Fin.sum_univ_two, transpose_apply, h₀, h₁]
+    simp [vacuumState, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply, Function.swap,
+      Matrix.of_apply, h₀, h₁]
 
 /-! ### 3. The finite null quotient as the vacuum spinor space -/
 

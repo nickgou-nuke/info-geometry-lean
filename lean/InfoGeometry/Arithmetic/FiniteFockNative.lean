@@ -145,8 +145,11 @@ theorem gibbsLinear_commute_totalNumber
   apply LinearMap.ext
   intro ψ
   funext occ
-  simp [LinearMap.comp_apply, gibbsLinear, totalNumberLinear,
-    numberProjectorLinear]
+  simp only [LinearMap.comp_apply, gibbsLinear, totalNumberLinear,
+    numberProjectorLinear, LinearMap.coe_mk, AddHom.coe_mk,
+    LinearMap.sum_apply, Finset.sum_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
 
 theorem numberProjectorLinear_idempotent
     {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :

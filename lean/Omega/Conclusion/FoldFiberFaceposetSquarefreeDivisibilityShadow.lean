@@ -76,7 +76,7 @@ theorem paper_conclusion_fold_fiber_faceposet_squarefree_divisibility_shadow
     · intro hdiv v hvI
       have hqvdvdI : q v ∣ ∏ w ∈ I, q w := Finset.dvd_prod_of_mem q hvI
       have hqvdvdJ : q v ∣ ∏ w ∈ J, q w := dvd_trans hqvdvdI hdiv
-      rcases (Prime.dvd_finset_prod_iff (hqprime v).prime q).mp hqvdvdJ with
+      rcases (Prime.dvd_finsetProd_iff (hqprime v).prime q).mp hqvdvdJ with
         ⟨w, hwJ, hvw_dvd⟩
       have hqeq : q v = q w :=
         (Nat.prime_dvd_prime_iff_eq (hqprime v) (hqprime w)).mp hvw_dvd

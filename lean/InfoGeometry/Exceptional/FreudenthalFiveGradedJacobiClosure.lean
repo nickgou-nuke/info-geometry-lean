@@ -151,25 +151,13 @@ theorem bracket_preserving_map_mixed_zero_relation
 
 theorem fiveJacobiator_cyclic_left (u v w : FiveGradedCarrier D) :
     fiveJacobiator D v w u = fiveJacobiator D u v w := by
-  apply FiveGradedCarrier.ext <;>
-    dsimp [fiveJacobiator, FiveGradedCarrier.instAdd]
-  · ring
-  · ext <;> abel
-  · abel
-  · ring
-  · ext <;> abel
-  · ring
+  dsimp [fiveJacobiator]
+  rw [add_comm _ (fiveGradedBracket D u (fiveGradedBracket D v w)), ← add_assoc]
 
 theorem fiveJacobiator_cyclic_right (u v w : FiveGradedCarrier D) :
     fiveJacobiator D w u v = fiveJacobiator D u v w := by
-  apply FiveGradedCarrier.ext <;>
-    dsimp [fiveJacobiator, FiveGradedCarrier.instAdd]
-  · ring
-  · ext <;> abel
-  · abel
-  · ring
-  · ext <;> abel
-  · ring
+  dsimp [fiveJacobiator]
+  rw [add_assoc, add_comm (fiveGradedBracket D w (fiveGradedBracket D u v))]
 
 /-! ## 2. Core Homogeneous Orbit Closures -/
 

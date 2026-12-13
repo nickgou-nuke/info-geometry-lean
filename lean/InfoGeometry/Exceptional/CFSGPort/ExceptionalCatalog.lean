@@ -126,6 +126,8 @@ def reeFixedGroup (τ : Tag) (K : Type) [Field K] (ρ : Equiv.Perm (Fin τ.rank)
 -- Suzuki's three root-generator matrices over a field of characteristic two.
 section Suzuki
 
+open scoped Pointwise
+
 variable (a : ℕ) {K : Type} [Field K]
 
 @[expose] def suzukiN (u v : K) : K :=

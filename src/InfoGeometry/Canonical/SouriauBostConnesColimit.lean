@@ -98,7 +98,7 @@ def finiteCutoffState (beta : ℝ) (n : ℕ) (f : DiagAlg n) : ℂ :=
 theorem zero_temperature_crystallization (n : ℕ) (f : DiagAlg n) :
     Tendsto (fun beta : ℝ => finiteCutoffState beta n f) atTop (𝓝 (f (fun _ => false))) := by
   dsimp [finiteCutoffState]
-  have h_sum := tendsto_finset_sum (Finset.univ : Finset (BitWord n))
+  have h_sum := tendsto_finsetSum (Finset.univ : Finset (BitWord n))
     (fun w _ => by
       have h_lim := tendsto_product n w
       have h_cast : Tendsto (fun beta : ℝ => (((∏ i : Fin n, if w i = true then (i.val + 2 : ℝ) ^ (-beta) else 1 - (i.val + 2 : ℝ) ^ (-beta)) : ℝ) : ℂ)) atTop (𝓝 (((if ∀ (i : Fin n), w i = false then 1 else 0 : ℝ) : ℂ))) :=

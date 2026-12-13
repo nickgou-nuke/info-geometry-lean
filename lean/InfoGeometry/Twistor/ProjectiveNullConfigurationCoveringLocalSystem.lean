@@ -180,7 +180,7 @@ lifted-endpoint action. -/
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   change (Finsupp.domLCongr (R := R) (M := R)
     (coveringMonodromyPathEquiv
-      (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma))
+      (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma.asHom))
       (Finsupp.single q a) = _
   rw [Finsupp.domLCongr_single]
   rfl
@@ -209,7 +209,7 @@ system monodromy is left multiplication by permutation monodromy. -/
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   change (Finsupp.domLCongr (R := R) (M := R)
     (coveringMonodromyPathEquiv
-      (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma))
+      (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma.asHom))
       (Finsupp.single (orderedFiberEquivPerm Q n p tau) a) = _
   rw [Finsupp.domLCongr_single]
   change Finsupp.single
@@ -244,7 +244,7 @@ theorem unorderedConfigurationCoveringFiberLinearEquiv_intertwines_monodromy
   dsimp only
   let fiberEquiv := unorderedConfigurationCoveringFiberLinearEquiv (R := R) Q n p
   let pathPerm := coveringMonodromyPathEquiv
-    (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma
+    (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap gamma.asHom
   let fiberMonodromy := Finsupp.domLCongr (R := R) (M := R) pathPerm
   let deckMonodromy : Module.End R (DeckPermutationModule R n) :=
     (unorderedCoveringPermutationLinearMonodromy R Q n hLC hT2 p gamma :
@@ -257,14 +257,14 @@ theorem unorderedConfigurationCoveringFiberLinearEquiv_intertwines_monodromy
           ((unorderedConfigurationCoveringLocalSystem (R := R) Q n hLC hT2).obj
             (FundamentalGroupoid.mk (Quotient.mk' p)))) =
         ((unorderedConfigurationCoveringLocalSystem (R := R) Q n hLC hT2).map
-          gamma).hom := by
+          gamma.asHom).hom := by
     ext z
     exact localSystemLinearMonodromy_apply Q n
       (unorderedConfigurationCoveringLocalSystem (R := R) Q n hLC hT2)
       (Quotient.mk' p) gamma z
   have hcat :
       ((unorderedConfigurationCoveringLocalSystem (R := R) Q n hLC hT2).map
-        gamma).hom = fiberMonodromy.toLinearMap := rfl
+        gamma.asHom).hom = fiberMonodromy.toLinearMap := rfl
   have htransport :
       fiberEquiv.toLinearMap.comp fiberMonodromy.toLinearMap =
         deckMonodromy.comp fiberEquiv.toLinearMap := by

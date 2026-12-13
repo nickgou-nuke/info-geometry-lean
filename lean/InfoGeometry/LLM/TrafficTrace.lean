@@ -478,10 +478,14 @@ theorem rightProj_trace_eq_rank [DecidableEq I] [DecidableEq J']
       (rightGram P * rightGramPinv P).trace =
         ∑ j : J', if μ j = 0 then (0 : ℝ) else 1 := by
     rw [rightProj_spectral P]
-    change (U * Matrix.diagonal (fun j => if μ j = 0 then (0 : ℝ) else 1) * star U).trace = _
-    rw [Matrix.mul_assoc U, Matrix.trace_mul_comm U,
-      Matrix.mul_assoc (Matrix.diagonal fun j => if μ j = 0 then (0 : ℝ) else 1) (star U) U,
-      hU1, Matrix.mul_one, Matrix.trace_diagonal]
+    rw [Matrix.mul_assoc ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J' J' ℝ),
+      Matrix.trace_mul_comm ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J' J' ℝ),
+      Matrix.mul_assoc
+        (Matrix.diagonal fun j => if (rightGram_isHermitian P).eigenvalues j = 0 then (0 : ℝ) else 1)
+        (star ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J' J' ℝ))
+        ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J' J' ℝ),
+      Unitary.coe_star_mul_self (rightGram_isHermitian P).eigenvectorUnitary,
+      Matrix.mul_one, Matrix.trace_diagonal]
   have hrank : J.rank = (rightGram P).rank := by
     rw [← rank_normMatrix_eq hJ, ← Matrix.rank_transpose_mul_self P]
     rfl

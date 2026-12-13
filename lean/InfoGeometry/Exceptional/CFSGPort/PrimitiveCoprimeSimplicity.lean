@@ -117,9 +117,7 @@ theorem quotient_card_dvd_stabilizer_card
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
     (N : Subgroup G) [N.Normal] [MulAction.IsPretransitive N Ω] (ω : Ω) :
     Nat.card (G ⧸ N) ∣ Nat.card (MulAction.stabilizer G ω) :=
-  Subgroup.card_dvd_of_surjective
-    ((QuotientGroup.mk' N).comp (MulAction.stabilizer G ω).subtype)
-    (stabilizer_quotient_surjective N ω)
+  Subgroup.card_dvd_of_surjective (stabilizer_quotient_surjective N ω)
 
 /-- Simplicity criterion from a faithful preprimitive action and two
 coprimality conditions on generators. -/

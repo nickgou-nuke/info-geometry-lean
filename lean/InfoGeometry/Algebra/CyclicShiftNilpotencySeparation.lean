@@ -77,14 +77,14 @@ theorem coordinateClock_fourth : coordinateClock ^ 4 = 1 := by
   apply LinearMap.ext
   intro x
   ext i
-  rw [coordinateClock_pow_apply, root4_pow_four, one_mul, Module.End.one_apply]
+  rw [coordinateClock_pow_apply, root4_pow_four, one_mul, one_apply_eq_self]
 
 /-- Native Fourier polynomial readback as an actual coordinate projector. -/
 theorem coordinateProjector_apply (k : Fin 4) (x : FourState) (i : Fin 4) :
     projector coordinateClock k x i = if i = k then x i else 0 := by
   have h_proj : projector coordinateClock k x i = fourierCoeff k i * x i := by
     dsimp [projector, fourierCoeff]
-    simp only [coordinateClock_pow_apply, coordinateClock_apply]
+    simp only [coordinateClock_pow_apply, coordinateClock_apply, one_apply_eq_self]
     ring
   rw [h_proj, fourierCoeff_eq]
   split_ifs <;> ring

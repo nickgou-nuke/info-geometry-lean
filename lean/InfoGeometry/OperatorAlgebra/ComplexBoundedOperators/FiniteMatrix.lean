@@ -46,11 +46,11 @@ def ketPi [DecidableEq ι] (i : ι) : FinKetSpace ι :=
 @[simp]
 theorem ketPi_apply_self [DecidableEq ι] (i : ι) :
     (ketPi i : ι → ℂ) i = 1 := by
-  simp [ketPi, EuclideanSpace.single_apply]
+  simp [ketPi, PiLp.single_apply]
 
 theorem ketPi_apply_of_ne [DecidableEq ι] {i j : ι} (hij : j ≠ i) :
     (ketPi i : ι → ℂ) j = 0 := by
-  simp [ketPi, EuclideanSpace.single_apply, hij]
+  simp [ketPi, PiLp.single_apply, hij]
 
 /-- Matrix action on finite coordinate functions as a bounded complex-linear map. -/
 def matrixOp [DecidableEq ι] (M : Matrix κ ι ℂ) :
@@ -68,7 +68,7 @@ theorem matrixOp_apply_ket [DecidableEq ι]
     (M : Matrix κ ι ℂ) (i : ι) :
     (matrixOp M (ketPi i) : κ → ℂ) = M.col i := by
   ext j
-  simp [matrixOp_apply, ketPi, EuclideanSpace.single_apply, Matrix.mulVec_single_one]
+  simp [matrixOp_apply, ketPi, PiLp.single_apply, Matrix.mulVec_single_one]
 
 /-- Matrix operator composition corresponds to matrix multiplication. -/
 theorem matrixOp_comp [DecidableEq ι] [DecidableEq κ]
@@ -110,7 +110,7 @@ theorem matrixOp_add [DecidableEq ι] (M N : Matrix κ ι ℂ) :
 theorem matrixOp_conjTranspose_apply_ket [DecidableEq ι] [DecidableEq κ]
     (M : Matrix κ ι ℂ) (j : κ) (i : ι) :
     (matrixOp Mᴴ (ketPi j) : ι → ℂ) i = star (M j i) := by
-  simp [matrixOp_apply, ketPi, EuclideanSpace.single_apply, Matrix.mulVec_single_one]
+  simp [matrixOp_apply, ketPi, PiLp.single_apply, Matrix.mulVec_single_one]
 
 /--
 Finite-dimensional adjoint identity in AFP dot-product form.

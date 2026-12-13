@@ -133,7 +133,7 @@ theorem loxodromicGen_sym_skew_split (κ ω : ℝ) :
     ((1 / 2 : ℝ) • (loxodromicGen κ ω - (loxodromicGen κ ω)ᵀ) = ω • J3) := by
   refine ⟨?_, ?_⟩ <;>
     { ext i j; fin_cases i <;> fin_cases j <;>
-        simp [loxodromicGen, K3, J3] <;> ring }
+        simp [loxodromicGen, K3, J3, Matrix.vecHead, Matrix.vecTail, Function.swap] <;> ring }
 
 /-- First Lorentz Casimir: `Tr(Λ²) / 2 = κ² - ω²`. -/
 theorem loxodromicGen_first_casimir (κ ω : ℝ) :

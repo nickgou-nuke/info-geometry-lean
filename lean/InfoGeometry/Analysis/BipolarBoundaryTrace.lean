@@ -35,14 +35,11 @@ theorem hasDerivAt_phiXY {x y : ℝ}
       simpa using (hasDerivAt_id x).sub_const 1
     simpa [pow_two, mul_comm, mul_left_comm, mul_assoc] using
       (hsub.pow 2).add_const (y ^ 2)
-  have hlog0 := (Real.hasDerivAt_log h0).comp x hg0
-  have hlog1 := (Real.hasDerivAt_log h1).comp x hg1
+  have hlog0 := hg0.log h0
+  have hlog1 := hg1.log h1
   have hmain := (hlog0.const_mul (1 / 2 : ℝ)).sub
     (hlog1.const_mul (1 / 2 : ℝ))
-  convert hmain using 1
-  · funext t
-    dsimp [phiXY, Function.comp_apply]
-  · ring
+  exact hmain.congr_deriv (by ring)
 
 theorem hasDerivAt_phiXY_half (y : ℝ) :
     HasDerivAt (fun t => phiXY t y)
@@ -66,14 +63,11 @@ theorem hasDerivAt_phiXY_second {x y : ℝ}
       (y / (x ^ 2 + y ^ 2) - y / ((x - 1) ^ 2 + y ^ 2)) y := by
   have hg (a : ℝ) : HasDerivAt (fun t : ℝ => a + t ^ 2) (2 * y) y := by
     simpa using ((hasDerivAt_id y).pow 2).const_add a
-  have hlog0 := (Real.hasDerivAt_log h0).comp y (hg (x ^ 2))
-  have hlog1 := (Real.hasDerivAt_log h1).comp y (hg ((x - 1) ^ 2))
+  have hlog0 := (hg (x ^ 2)).log h0
+  have hlog1 := (hg ((x - 1) ^ 2)).log h1
   have hmain := (hlog0.const_mul (1 / 2 : ℝ)).sub
     (hlog1.const_mul (1 / 2 : ℝ))
-  convert hmain using 1
-  · funext t
-    dsimp [phiXY, Function.comp_apply]
-  · ring
+  exact hmain.congr_deriv (by ring)
 
 theorem deriv_phiXY_half (y : ℝ) :
     deriv (fun t => phiXY t y) (1 / 2) = 1 / ((1 / 4 : ℝ) + y ^ 2) :=

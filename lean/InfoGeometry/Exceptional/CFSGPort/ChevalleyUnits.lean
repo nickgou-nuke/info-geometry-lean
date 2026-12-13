@@ -197,7 +197,7 @@ theorem isNilpotent_sub_one_of_single_sub_mem_supported {ι : Type*} [Finite ι]
     intro t
     rw [Finsupp.supported_eq_span_single, Submodule.span_le]
     rintro _ ⟨b, hb, rfl⟩
-    rw [SetLike.mem_coe, Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply]
+    rw [SetLike.mem_coe, Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self]
     refine Finsupp.supported_mono (fun b' hb' => ?_) (hf b)
     rw [Set.mem_ofPred_eq] at hb hb' ⊢
     omega

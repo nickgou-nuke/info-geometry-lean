@@ -168,7 +168,7 @@ theorem exists_complete_schedule (environment targetSet : Finset Node)
   classical
   generalize sizeEquation : (targetSet \ environment).card = size
   induction size using Nat.strong_induction_on generalizing environment with
-  | h size inductionHypothesis =>
+  | ind size inductionHypothesis =>
     by_cases empty : targetSet \ environment = ∅
     · refine ⟨[], trivial, ?_⟩
       simpa using Finset.Subset.antisymm inclusion (Finset.sdiff_eq_empty_iff_subset.mp empty)

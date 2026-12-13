@@ -431,8 +431,8 @@ theorem torusElt_rootVec (i : Fin τ.rank) (t : Rˣ) {α : Fin τ.rank → ℤ} 
 
 theorem torusElt_one (i : Fin τ.rank) : torusElt τ R i 1 = 1 := by
   refine Units.ext (end_ext (fun j => ?_) (fun α hα => ?_))
-  · rw [torusElt_hVec, Units.val_one, Module.End.one_apply]
-  · simp only [torusElt_rootVec i 1 hα, one_zpow, Units.val_one, one_smul, Module.End.one_apply]
+  · rw [torusElt_hVec, Units.val_one, one_apply_eq_self]
+  · simp only [torusElt_rootVec i 1 hα, one_zpow, Units.val_one, one_smul, one_apply_eq_self]
 
 theorem torusElt_mul (i : Fin τ.rank) (t u : Rˣ) :
     torusElt τ R i (t * u) = torusElt τ R i t * torusElt τ R i u := by

@@ -137,6 +137,9 @@ theorem so55Boost_krein (ξ : ℝ) :
     | ring
   }
 
+private lemma sq_eq_one_of_nonneg {d : ℝ} (hd0 : 0 ≤ d) (hd2 : d ^ 2 = 1) : d = 1 := by
+  nlinarith
+
 /-- The determinant of the hyperbolic boost is identically $1$. -/
 theorem so55Boost_det (ξ : ℝ) : (so55Boost ξ).det = 1 := by
   have h_add := so55Boost_add (ξ / 2) (ξ / 2)
@@ -160,22 +163,10 @@ theorem so55Boost_det (ξ : ℝ) : (so55Boost ξ).det = 1 := by
         _ = 0 := sub_self _
     cases mul_eq_zero.mp h_cancel with
     | inl h1 =>
-      linear_combination h1
+      exact sub_eq_zero.mp h1
     | inr h2 =>
       exact False.elim (h_det_J_ne h2)
-  have h_factor : ((so55Boost ξ).det - 1) * ((so55Boost ξ).det + 1) = 0 := by
-    calc
-      ((so55Boost ξ).det - 1) * ((so55Boost ξ).det + 1)
-        = (so55Boost ξ).det ^ 2 - 1 := by ring
-      _ = 1 - 1 := by rw [h_sq_one]
-      _ = 0 := sub_self _
-  cases mul_eq_zero.mp h_factor with
-  | inl h1 =>
-    exact sub_eq_zero.mp h1
-  | inr h2 =>
-    have h_contra : (so55Boost ξ).det + 1 > 0 := by
-      linarith
-    linarith
+  exact sq_eq_one_of_nonneg h_nonneg h_sq_one
 
 /-- The hyperbolic boost is a member of the global Lie group $SO(5,5)$. -/
 theorem so55Boost_isSO55 (ξ : ℝ) : IsSO55GroupMatrix (so55Boost ξ) :=

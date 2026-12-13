@@ -42,16 +42,19 @@ theorem prepotentialWDVVResidualReadout_eq_zero {dim : ℕ}
 theorem continuous_prepotentialWDVVResidualReadout {dim : ℕ}
     (i j k l : Fin dim) :
     Continuous (prepotentialWDVVResidualReadout i j k l) := by
-  unfold prepotentialWDVVResidualReadout
-  apply Continuous.sub
-  · apply continuous_finsetSum
+  have h1 : Continuous (fun F : GromovWittenPrepotential dim =>
+      ∑ a : Fin dim, F.F3 i j a * F.F3 a k l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_prepotentialEntryReadout i j a).mul
       (continuous_prepotentialEntryReadout a k l)
-  · apply continuous_finsetSum
+  have h2 : Continuous (fun F : GromovWittenPrepotential dim =>
+      ∑ a : Fin dim, F.F3 j k a * F.F3 i a l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_prepotentialEntryReadout j k a).mul
       (continuous_prepotentialEntryReadout i a l)
+  exact h1.sub h2
 
 theorem prepotentialWDVVResidualReadout_zeroLocus_isClosed {dim : ℕ}
     (i j k l : Fin dim) :

@@ -109,11 +109,11 @@ structure AbelianModularBerryData
   residue : Chain2 → Biv
   holonomy : Chain1 → Rotor
   lineIntegral_mem_phaseLine :
-    ∀ c : Chain1, (BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)) (lineIntegral c A)
+    ∀ c : Chain1, lineIntegral c A ∈ BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)
   surfaceIntegral_mem_phaseLine :
-    ∀ D : Chain2, (BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)) (surfaceIntegral D F)
+    ∀ D : Chain2, surfaceIntegral D F ∈ BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)
   residue_mem_phaseLine :
-    ∀ D : Chain2, (BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)) (residue D)
+    ∀ D : Chain2, residue D ∈ BivectorPhaseAlgebra.phaseLine (Rotor := Rotor)
   /-- The curvature two-form is the exterior derivative readout of `A`. -/
   curvature_eq_dA : F = exteriorDerivativeA
   stokes_with_residue :

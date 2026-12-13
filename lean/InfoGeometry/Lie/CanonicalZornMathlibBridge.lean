@@ -144,7 +144,7 @@ theorem mathlib_rootSpace_eq_bot_of_not_native_rootWeight
             ((((LieModule.toEnd ℝ axialCartanLieSubalgebra Der) k) X) -
               χ k • (1 : Module.End ℝ Der) X) =
           T (canonicalParameterLinearEquiv.symm X)
-        simp only [Module.End.one_apply]
+        simp only [one_apply_eq_self]
         rw [show ((LieModule.toEnd ℝ axialCartanLieSubalgebra Der) k) X =
             ⁅(k : Der), X⁆ by rfl]
         rw [map_sub, map_smul]

@@ -47,7 +47,7 @@ lemma hasFDerivAt_logPartition (η : E) :
       simpa [real_inner_comm] using (G.sigma_symm.isSymmetric η v).symm
     have hcomm : inner ℝ (G.sigma η) v = inner ℝ v (G.sigma η) := by
       simp [real_inner_comm]
-    rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+    rw [smul_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.prod_apply, fderivInnerCLM_apply]
     simp [hsymm, hcomm, InnerProductSpace.toDual_apply_apply]
     ring_nf

@@ -124,7 +124,9 @@ theorem diracKahler_hodge_conjugate (d : EndCZ) :
 theorem diracKahler_hodge_conjugate_apply (d : EndCZ) (x : CZ) :
     e0 • (diracKahler d (e0 • x)) = diracKahler d x := by
   have h := LinearMap.congr_fun (diracKahler_hodge_conjugate d) x
-  exact h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, cl11Rep_e0] at h
+  rw [e0_smul, e0_smul]
+  rw [h]
 
 /-! ### 4. Chirality Anticommutation and the Hodge Laplacian -/
 

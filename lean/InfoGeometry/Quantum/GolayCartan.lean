@@ -38,9 +38,9 @@ theorem cartanProj_sq {S : Module.End ℝ V} (hS : S * S = 1)
   intro v
   have hS_v : S (S v) = v := by
     have := LinearMap.congr_fun hS v
-    simpa [Module.End.mul_apply, Module.End.one_apply] using this
+    simpa [Module.End.mul_apply, one_apply_eq_self] using this
   simp only [cartanProj, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_smul, map_add, smul_add, smul_smul, hS_v]
+    one_apply_eq_self, map_smul, map_add, smul_add, smul_smul, hS_v]
   have hv1 : (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * σ * ((1 / 2) * σ) = 1 / 2 := by
     calc
       (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * σ * ((1 / 2) * σ) =
@@ -61,9 +61,9 @@ theorem cartanProj_orthogonal {S : Module.End ℝ V} (hS : S * S = 1)
   intro v
   have hS_v : S (S v) = v := by
     have := LinearMap.congr_fun hS v
-    simpa [Module.End.mul_apply, Module.End.one_apply] using this
+    simpa [Module.End.mul_apply, one_apply_eq_self] using this
   simp only [cartanProj, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, LinearMap.zero_apply, map_smul, map_add, smul_add, smul_smul, hS_v]
+    one_apply_eq_self, LinearMap.zero_apply, map_smul, map_add, smul_add, smul_smul, hS_v]
   have hs1 : (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * -σ * ((1 / 2) * σ) = 0 := by
     calc
       (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * -σ * ((1 / 2) * σ) =
@@ -81,7 +81,7 @@ theorem cartanProj_add_neg (S : Module.End ℝ V) (σ : ℝ) :
     cartanProj S σ + cartanProj S (-σ) = 1 := by
   apply LinearMap.ext
   intro v
-  simp only [cartanProj, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [cartanProj, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   rw [← smul_add]
   have h1 : v + σ • S v + (v + (-σ) • S v) = (2 : ℝ) • v := by
     rw [neg_smul, two_smul ℝ v]
@@ -98,7 +98,7 @@ theorem cartanProj_comm {S₁ S₂ : Module.End ℝ V} (hcomm : S₁ * S₂ = S�
     have := LinearMap.congr_fun hcomm v
     simpa [Module.End.mul_apply] using this
   simp only [cartanProj, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_smul, map_add, smul_add, smul_smul, h12]
+    one_apply_eq_self, map_smul, map_add, smul_add, smul_smul, h12]
   have hs1 : (1 / 2 : ℝ) * ((1 / 2) * σ₂) = (1 / 2) * σ₂ * (1 / 2) := by ring
   have hs2 : (1 / 2 : ℝ) * ((1 / 2) * σ₁) = (1 / 2) * σ₁ * (1 / 2) := by ring
   have hs3 : (1 / 2 : ℝ) * σ₁ * ((1 / 2) * σ₂) = (1 / 2) * σ₂ * ((1 / 2) * σ₁) := by ring
@@ -109,11 +109,11 @@ theorem cartanProj_eigen_split {S : Module.End ℝ V} {v : V} {σ : ℝ}
     (hσ : σ * σ = 1) (heig : S v = σ • v) :
     cartanProj S σ v = v ∧ cartanProj S (-σ) v = 0 := by
   constructor
-  · simp only [cartanProj, LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+  · simp only [cartanProj, LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
       heig, smul_smul, hσ, one_smul]
     rw [← two_smul ℝ v, smul_smul]
     norm_num
-  · simp only [cartanProj, LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+  · simp only [cartanProj, LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
       heig, smul_smul]
     have hneg : -σ * σ = -1 := by
       calc

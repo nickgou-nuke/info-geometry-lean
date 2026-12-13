@@ -17,7 +17,7 @@ def spinorEnergy (ψ : ColeFurySpinor ℝ) : ℝ :=
 theorem continuous_spinorEnergy :
     Continuous (spinorEnergy : ColeFurySpinor ℝ → ℝ) := by
   unfold spinorEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   exact (continuous_apply i).pow 2
 

@@ -2167,7 +2167,7 @@ theorem hsymm_fin3_pow_coeff_eq_c3D2 (twoS L M1 M2 : ℕ) (h1 : M2 ≤ M1) (h2 :
     refine congrArg (fun m => MvPolynomial.monomial m (1 : ℤ)) ?_
     apply Finsupp.ext
     intro i
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     fin_cases i <;> simp
   simp_rw [hprod, MvPolynomial.coeff_monomial]
   have hiff : ∀ f : Fin L → SiteProfile twoS 2,

@@ -599,7 +599,7 @@ theorem evenNonzeroCode_normFour_covered {a : IntegerWord24}
     exact hnorm
   obtain ⟨hweight, hcorrection⟩ :=
     (evenNumerator_normSq_eq_32_iff hc hc0 z).1 hnorm'
-  have hcCode : c ∈ code := (mem_code_iff_mem_codeSubmodule c).2 hc
+  have hcCode : c ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code := (mem_code_iff_mem_codeSubmodule c).2 hc
   rcases Finset.mem_image.mp hcCode with ⟨m, -, hencode⟩
   subst c
   let s : GolaySupport m → Bool := fun i => z i.1 = -1
@@ -938,7 +938,7 @@ theorem oddBranch_normFour_covered {a : IntegerWord24}
     exact hnorm
   have hclass := (oddNumerator_normSq_eq_32_iff_single_exception c z).1 hnorm'
   rcases hclass with ⟨j, hone, hzero⟩
-  have hcCode : c ∈ code := (mem_code_iff_mem_codeSubmodule c).2 hc
+  have hcCode : c ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code := (mem_code_iff_mem_codeSubmodule c).2 hc
   rcases Finset.mem_image.mp hcCode with ⟨m, -, hencode⟩
   subst c
   have hcarry : z = oddShellCarry m j := by

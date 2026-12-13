@@ -181,7 +181,7 @@ theorem sourceOrderedCliffordVolume_representation :
   apply diracVectorReadbackEquiv.injective
   rw [sourceOrderedVolume_readback, readback_neg_chirality,
     sourceLeftOperator_volume]
-  simp only [LinearMap.neg_apply, Module.End.one_apply, neg_neg]
+  simp only [LinearMap.neg_apply, one_apply_eq_self, neg_neg]
 
 /-- The represented source volume is an involution. -/
 theorem sourceOrderedCliffordVolume_operator_sq :
@@ -190,7 +190,7 @@ theorem sourceOrderedCliffordVolume_operator_sq :
   rw [sourceOrderedCliffordVolume_representation]
   apply LinearMap.ext
   intro Ψ
-  simp only [Module.End.mul_apply, LinearMap.neg_apply, map_neg, neg_neg, Module.End.one_apply]
+  simp only [Module.End.mul_apply, LinearMap.neg_apply, map_neg, neg_neg, one_apply_eq_self]
   exact diracChirality_sq Ψ
 
 /-- In the source orientation, the first eight-dimensional summand has

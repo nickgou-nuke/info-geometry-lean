@@ -27,7 +27,8 @@ theorem linearMap_trace_mul_zero_of_anticommute
     LinearMap.trace K M (A * B) = 0 := by
   have htrace := congrArg (LinearMap.trace K M) h
   rw [map_add, map_zero, LinearMap.trace_mul_comm K B A] at htrace
-  apply (IsAddTorsionFree.nsmul_right_injective (n := 2) (M := K) (by norm_num)).eq_iff.mp
+  apply IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute
+    (by norm_num : (2 : ℕ) ≠ 0) (AddCommute.all _ _)
   simpa only [two_nsmul, zero_nsmul, add_zero] using htrace
 
 end InfoGeometry.LinearAlgebra.TraceAnticommutation

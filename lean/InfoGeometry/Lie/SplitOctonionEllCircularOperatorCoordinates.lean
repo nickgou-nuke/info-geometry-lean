@@ -469,7 +469,7 @@ theorem regularJ_uPlus_uMinus_sq :
     regularJ uPlus uMinus * regularJ uPlus uMinus = 1 := by
   apply LinearMap.ext
   intro X
-  simp only [Module.End.mul_apply, Module.End.one_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self]
   apply coordinateEquiv.injective
   let x := coordinateEquiv X
   have h₁ := regularJ_uPlus_uMinus_coordinate_apply x
@@ -1183,7 +1183,7 @@ theorem ellCircular_regularJ_doubleComm_matrixUnit (T : Module.End ℝ Coordinat
     have hHsq_apply : ∀ x : Coordinate, H (H x) = x := by
       intro x
       have h := congrArg (fun F : Module.End ℝ Coordinate => F x) hHsq
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+      simpa only [Module.End.mul_apply, one_apply_eq_self] using h
     unfold ellCoordinateDoubleComm ellCoordinateComm
     apply LinearMap.ext
     intro x

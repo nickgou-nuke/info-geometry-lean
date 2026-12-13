@@ -36,7 +36,7 @@ theorem monodromy_commutator_reduction
   ext x
   simp only [operatorComm, monodromyOperator, ContinuousLinearMap.sub_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    smul_apply, ContinuousLinearMap.id_apply]
   rw [map_add, map_smul]
   abel
 

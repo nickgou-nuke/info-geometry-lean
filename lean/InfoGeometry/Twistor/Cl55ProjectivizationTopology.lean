@@ -105,13 +105,30 @@ theorem rayProjectorRep_continuous : Continuous rayProjectorRep := by
   unfold rayProjectorRep euclideanDot55
   have hscalar : Continuous (fun v : {v : V55 // v ≠ 0} =>
       (euclideanDot55 v x / euclideanDot55 v v)) := by
-    unfold euclideanDot55
-    apply Continuous.div
-    · fun_prop
-    · fun_prop
-    · intro v
-      exact ne_of_gt (euclideanDot55_self_pos v.property)
-  exact Continuous.smul hscalar continuous_subtype_val
+    have hsum : ∀ (g : Fin 5 → {v : V55 // v ≠ 0} → ℝ),
+        (∀ i, Continuous (g i)) → Continuous (fun v => ∑ i : Fin 5, g i v) := by
+      intro g hg
+      suffices h : ∀ s : Finset (Fin 5), Continuous (fun v => ∑ i ∈ s, g i v) from h Finset.univ
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simpa using continuous_const
+      | @insert a s ha ih =>
+          have hsum_ins : (fun v => ∑ i ∈ insert a s, g i v) =
+              fun v => g a v + ∑ i ∈ s, g i v := funext fun v => Finset.sum_insert ha
+          rw [hsum_ins]
+          exact (hg a).add ih
+    have hdot : ∀ (f : {v : V55 // v ≠ 0} → V55), Continuous f →
+        Continuous (fun v : {v : V55 // v ≠ 0} => euclideanDot55 (v : V55) (f v)) := by
+      intro f hf
+      unfold euclideanDot55
+      refine (hsum _ fun i => ?_).add (hsum _ fun i => ?_)
+      · exact ((continuous_apply i).comp (continuous_fst.comp continuous_subtype_val)).mul
+          ((continuous_apply i).comp (continuous_fst.comp hf))
+      · exact ((continuous_apply i).comp (continuous_snd.comp continuous_subtype_val)).mul
+          ((continuous_apply i).comp (continuous_snd.comp hf))
+    exact (hdot (fun _ => x) continuous_const).div (hdot _ continuous_subtype_val)
+      fun v => ne_of_gt (euclideanDot55_self_pos v.property)
+  exact hscalar.smul continuous_subtype_val
 
 theorem rayProjector_continuous :
     @Continuous (ℙ ℝ V55) (V55 → V55)

@@ -497,8 +497,8 @@ theorem colimitChiralDiracPlus_on_stage
       colimitDiracEnd D ((colimit.ι F j).hom y) =
         (colimit.ι F j).hom ((D.dirac.app j).hom y) :=
     congrArg (fun f => f y) (diracColimit_on_stage D j)
-  simp only [LinearMap.map_smul, LinearMap.map_add]
-  simp [hχ, hD]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+    one_apply_eq_self, hχ, hD, LinearMap.map_smul, LinearMap.map_add, LinearMap.map_sub]
 
 theorem colimitChiralDiracMinus_on_stage
     (D : Datum (F := F)) (j : ℕ) (x : F.obj j) :
@@ -515,8 +515,8 @@ theorem colimitChiralDiracMinus_on_stage
       colimitDiracEnd D ((colimit.ι F j).hom y) =
         (colimit.ι F j).hom ((D.dirac.app j).hom y) :=
     congrArg (fun f => f y) (diracColimit_on_stage D j)
-  simp only [LinearMap.map_smul, LinearMap.map_sub]
-  simp [hχ, hD]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+    one_apply_eq_self, hχ, hD, LinearMap.map_smul, LinearMap.map_add, LinearMap.map_sub]
 
 theorem colimitChiralLaplacianPlus_on_stage
     (D : Datum (F := F)) (j : ℕ) (x : F.obj j) :
@@ -533,8 +533,8 @@ theorem colimitChiralLaplacianPlus_on_stage
       colimitLaplacianEnd D ((colimit.ι F j).hom y) =
         (colimit.ι F j).hom ((D.laplacian.app j).hom y) :=
     congrArg (fun f => f y) (laplacianColimit_on_stage D j)
-  simp only [LinearMap.map_smul, LinearMap.map_add]
-  simp [hχ, hL]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+    one_apply_eq_self, hχ, hL, LinearMap.map_smul, LinearMap.map_add, LinearMap.map_sub]
 
 theorem colimitChiralLaplacianMinus_on_stage
     (D : Datum (F := F)) (j : ℕ) (x : F.obj j) :
@@ -551,7 +551,7 @@ theorem colimitChiralLaplacianMinus_on_stage
       colimitLaplacianEnd D ((colimit.ι F j).hom y) =
         (colimit.ι F j).hom ((D.laplacian.app j).hom y)
     := congrArg (fun f => f y) (laplacianColimit_on_stage D j)
-  simp only [LinearMap.map_smul, LinearMap.map_sub]
-  simp [hχ, hL]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+    one_apply_eq_self, hχ, hL, LinearMap.map_smul, LinearMap.map_add, LinearMap.map_sub]
 
 end InfoGeometry.Canonical.ChiralHodgeDiracFilteredColimitBlocks

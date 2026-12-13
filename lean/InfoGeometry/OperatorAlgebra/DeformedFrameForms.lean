@@ -168,13 +168,15 @@ theorem exists_selfAdjoint_frame_with_skew_contraction :
       ext j k
       fin_cases j <;> fin_cases k <;>
         norm_num [S, A, B, Matrix.mul_apply, Fin.sum_univ_two,
-          Matrix.star_eq_conjTranspose, Matrix.transpose_apply, Matrix.vecMul]
+          Matrix.star_eq_conjTranspose, Matrix.transpose_apply, Matrix.vecMul,
+          Matrix.vecHead, Matrix.vecTail, Function.swap]
     have hright : matrixMultiplier S (fun _ => 1) 1 0 = B * A := by
       rw [matrixMultiplier_apply]
       ext j k
       fin_cases j <;> fin_cases k <;>
         norm_num [S, A, B, Matrix.mul_apply, Fin.sum_univ_two,
-          Matrix.star_eq_conjTranspose, Matrix.transpose_apply, Matrix.vecMul]
+          Matrix.star_eq_conjTranspose, Matrix.transpose_apply, Matrix.vecMul,
+          Matrix.vecHead, Matrix.vecTail, Function.swap]
     have hAB : A * B ≠ B * A := by
       norm_num [A, B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul]
     exact hAB (hleft.symm.trans (h.trans hright))

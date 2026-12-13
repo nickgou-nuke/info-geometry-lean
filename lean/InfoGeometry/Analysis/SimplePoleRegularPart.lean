@@ -82,19 +82,24 @@ subtracting that pole's own principal part. The other pole remains separate. -/
 theorem bipolar_analytic_regular_parts :
     AnalyticAt ℂ (fun z => BipolarLogDifferential.dlog01 z - 1 / z) 0 ∧
     AnalyticAt ℂ (fun z => BipolarLogDifferential.dlog01 z + 1 / (z - 1)) 1 := by
-  have h0 : AnalyticAt ℂ (fun z : ℂ => 1 / (1 - z)) 0 :=
-    analyticAt_const.div (analyticAt_const.sub analyticAt_id) (by norm_num)
-  have h1 : AnalyticAt ℂ (fun z : ℂ => 1 / z) 1 :=
-    analyticAt_const.div analyticAt_id (by norm_num)
-  constructor
-  · convert h0 using 1
+  have h0 : AnalyticAt ℂ (fun z : ℂ => (1 - z)⁻¹) 0 := by
+    have hden : AnalyticAt ℂ (fun z : ℂ => (1 : ℂ) - z) 0 :=
+      analyticAt_const.sub analyticAt_id
+    refine hden.inv ?_
+    rw [sub_zero]
+    exact one_ne_zero
+  have h1 : AnalyticAt ℂ (fun z : ℂ => z⁻¹) 1 :=
+    analyticAt_id.inv one_ne_zero
+  have heq0 : (fun z => BipolarLogDifferential.dlog01 z - 1 / z) = fun z : ℂ => (1 - z)⁻¹ := by
     funext z
-    simp [BipolarLogDifferential.dlog01]
-  · convert h1 using 1
+    simp [BipolarLogDifferential.dlog01, one_div]
+  have heq1 : (fun z => BipolarLogDifferential.dlog01 z + 1 / (z - 1)) = fun z : ℂ => z⁻¹ := by
     funext z
     have hneg : (1 : ℂ) - z = -(z - 1) := by ring
     unfold BipolarLogDifferential.dlog01
-    rw [hneg, div_neg]
+    rw [hneg, div_neg, one_div]
     ring
+  rw [heq0, heq1]
+  exact ⟨h0, h1⟩
 
 end InfoGeometry.Analysis.SimplePoleRegularPart

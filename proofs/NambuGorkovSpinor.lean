@@ -41,7 +41,8 @@ theorem kreinDoubling_is_krein_hermitian (M : Patch2x2) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;>
     fin_cases i <;> fin_cases j <;>
-    simp [fromBlocks, symmPart, skewPart, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    simp [fromBlocks, symmPart, skewPart, Matrix.mul_apply, Matrix.transpose_apply,
+      Function.swap, Fin.sum_univ_two, smul_eq_mul] <;>
     ring
 
 /-- 

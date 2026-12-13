@@ -77,10 +77,9 @@ theorem positiveArtinFundamentalGroupMap_one
     rw [map_one]
     rfl
   cases hmap
-  unfold FundamentalGroup.map
   apply MonoidHom.ext
   intro q
-  change Path.Homotopic.Quotient.map q (ContinuousMap.id (Unordered Q n)) = q
+  rcases q with ⟨q⟩
   refine Quotient.inductionOn q ?_
   intro r
   rfl

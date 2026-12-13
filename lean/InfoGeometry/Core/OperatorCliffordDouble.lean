@@ -443,7 +443,7 @@ theorem matrix_end_noncommutative [Nontrivial M] :
   apply hxy
   have hx := congrArg (fun f : Module.End R M => f x) h01
   have hy := congrArg (fun f : Module.End R M => f y) h01
-  simp only [Module.End.one_apply, LinearMap.zero_apply] at hx hy
+  simp only [one_apply_eq_self, LinearMap.zero_apply] at hx hy
   exact hx.trans hy.symm
 
 end MatrixRingEquiv

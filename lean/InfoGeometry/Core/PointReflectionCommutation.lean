@@ -46,6 +46,7 @@ theorem pointReflection_commute_iff_of_four_injective
 theorem pointReflection_commute_iff [IsAddTorsionFree B] (p q : B) :
     Commute (pointReflection p) (pointReflection q) ↔ Commute p q :=
   pointReflection_commute_iff_of_four_injective
-    (IsAddTorsionFree.nsmul_right_injective (by decide : (4 : ℕ) ≠ 0)) p q
+    (fun _ _ h => IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute
+      (by decide : (4 : ℕ) ≠ 0) (AddCommute.all _ _) h) p q
 
 end InfoGeometry.Core.IdempotentGraphReflectionOrder

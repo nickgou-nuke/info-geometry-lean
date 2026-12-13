@@ -26,7 +26,7 @@ noncomputable def casGenerator : Fin 6 → SplitOctF2Aut
   | 4 => cas4
   | 5 => cas5
 
-def casGeneratedSubgroup : Subgroup SplitOctF2Aut :=
+noncomputable def casGeneratedSubgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure (Set.range casGenerator)
 
 theorem cas0_mem_flagGeneratedSubgroup : cas0 ∈ flagGeneratedSubgroup := by

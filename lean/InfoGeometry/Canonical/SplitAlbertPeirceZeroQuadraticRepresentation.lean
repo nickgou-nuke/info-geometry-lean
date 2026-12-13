@@ -103,13 +103,10 @@ McCrimmon/Freudenthal `U`-operator. -/
 theorem quadraticJordanOp_eq_U (y x : H3) :
     quadraticJordanOp y x = U y x := by
   have h := H3ZornJordanQuadraticReconstruction y x
-  simp only [quadraticJordanOp, candidateJordanMul, smul_sub, smul_smul,
-    smul_add, T_smul_left, T_smul_right]
-  calc
-    _ = (1 / 2 : ℝ) • T y 1 (T y 1 x) -
-        (1 / 4 : ℝ) • (T y 1 y).T 1 x := by
-      congr 1 <;> norm_num
-    _ = U y x := h.symm
+  simp only [quadraticJordanOp, candidateJordanMul, smul_smul, T_smul_left, T_smul_right]
+  rw [show (2 : ℝ) * ((1 / 2 : ℝ) * (1 / 2 : ℝ)) = 1 / 2 by norm_num,
+    show (1 / 2 : ℝ) * (1 / 2 : ℝ) = 1 / 4 by norm_num]
+  exact h.symm
 
 /-- Main closure theorem: the quadratic Jordan representation preserves the
 fixed-`e1` Peirce-zero/transversal subalgebra. -/

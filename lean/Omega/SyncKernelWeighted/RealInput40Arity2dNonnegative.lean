@@ -14,7 +14,7 @@ structure real_input_40_arity_2d_nonnegative_monomial where
 
 /-- Once the primitive-cycle charge audit is available, the 2D primitive support contains exactly
 the monomials whose `q`-exponents are nonnegative; otherwise the support is empty. -/
-def real_input_40_arity_2d_nonnegative_terms
+noncomputable def real_input_40_arity_2d_nonnegative_terms
     (D : Omega.SyncKernelWeighted.RealInput40ArityChargeDensityBoundData) :
     Set real_input_40_arity_2d_nonnegative_monomial :=
   if D.primitiveCycleDensityBound then {t | 0 ≤ t.qExponent} else ∅

@@ -49,7 +49,7 @@ private theorem indepCountRadius2_append_factor
           indepCountRadius2 (left ++ right) = indepCountRadius2 left * indepCountRadius2 right := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro left hlen right hsep
         cases left with
         | nil =>

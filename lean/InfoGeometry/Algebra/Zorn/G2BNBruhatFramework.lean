@@ -64,7 +64,7 @@ theorem s_c_s : s * c * s = c⁻¹ := by
     (DihedralGroup.r 1 : DihedralGroup 6)⁻¹
   simp [DihedralGroup.sr_mul_r, DihedralGroup.inv_r]
 
-def g2weylGroup : Subgroup SplitOctF2Aut :=
+noncomputable def g2weylGroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure {swap01Aut, cycle012Aut}
 
 theorem swap01Aut_mem_g2weylGroup : swap01Aut ∈ g2weylGroup := by
@@ -97,7 +97,7 @@ theorem g2weylGroup_card_le_twelve :
   rw [concreteWeylSubgroup_card_eq_twelve] at h
   exact h
 
-def concreteN : Subgroup SplitOctF2Aut := concreteWeylSubgroup
+noncomputable def concreteN : Subgroup SplitOctF2Aut := concreteWeylSubgroup
 
 noncomputable instance : Finite concreteN := by
   dsimp [concreteN]
@@ -428,7 +428,7 @@ theorem weyl_length_enumerator_at_two_eq_189 :
   norm_num
 
 /-- Concrete Bruhat double coset `B w_i B` indexed by `Fin 12`. -/
-def concreteBruhatCell (i : Fin 12) : Set SplitOctF2Aut :=
+noncomputable def concreteBruhatCell (i : Fin 12) : Set SplitOctF2Aut :=
   doubleCoset unipotentSubgroup (concreteWeylElement i)
 
 noncomputable instance : Fintype unipotentSubgroup := Fintype.ofFinite _

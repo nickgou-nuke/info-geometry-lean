@@ -11,7 +11,7 @@ noncomputable def pom_fiber_ab_convex_hull_atomic_point (n : ℕ) : ℝ × ℝ :
   (Real.log (Nat.fib (ell + 2)) / ell, Real.log (fenceMaxchainsEulerCount [ell]) / ell)
 
 /-- Chapter-local atomic point set for the normalized `(A,B)` invariants. -/
-def pom_fiber_ab_convex_hull_atomic_set : Set (ℝ × ℝ) :=
+noncomputable def pom_fiber_ab_convex_hull_atomic_set : Set (ℝ × ℝ) :=
   Set.range pom_fiber_ab_convex_hull_atomic_point
 
 /-- Finite decomposition points are represented by convex combinations of the atomic set. -/

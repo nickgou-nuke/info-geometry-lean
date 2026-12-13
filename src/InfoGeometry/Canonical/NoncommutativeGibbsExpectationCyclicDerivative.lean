@@ -472,7 +472,7 @@ theorem logTracedExponentialDerivative_apply_eq_expectation
     logTracedExponentialDerivative H T =
       operatorExpectation H T := by
   simp only [logTracedExponentialDerivative,
-    ContinuousLinearMap.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
   rw [tracedExponentialDerivative_apply,
     operatorExpectation_eq_trace_div]
   simp [div_eq_mul_inv, mul_comm]

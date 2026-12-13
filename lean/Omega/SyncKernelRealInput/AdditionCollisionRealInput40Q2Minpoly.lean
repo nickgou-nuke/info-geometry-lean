@@ -23,7 +23,7 @@ theorem paper_addition_collision_real_input40_q2_minpoly :
     · norm_num
   have hnatDegree : P.natDegree = 26 := by
     dsimp [P]
-    simpa using (Polynomial.natDegree_X_pow_sub_C (n := 26) (r := (2 : Int)))
+    simpa using (Polynomial.natDegree_X_pow_sub_C (n := 26) (a := (2 : Int)))
   have hEis : P.IsEisensteinAt I := by
     refine hmonic.isEisensteinAt_of_mem_of_notMem hprime.ne_top ?_ ?_
     · intro n hn
@@ -36,12 +36,7 @@ theorem paper_addition_collision_real_input40_q2_minpoly :
           omega
         have hcoeff : P.coeff n = 0 := by
           dsimp [P]
-          rw [sub_eq_add_neg, Polynomial.coeff_add]
-          have hC : ((2 : Polynomial Int).coeff n) = 0 := by
-            rcases n with _ | n
-            · exact (h0 rfl).elim
-            · simp
-          simp [Polynomial.coeff_X_pow, hn26, hC]
+          simp only [Polynomial.coeff_X_pow, Polynomial.coeff_C, hn26, h0, ↓reduceIte, sub_self]
         rw [hcoeff]
         exact Ideal.zero_mem I
     · dsimp [P, I]

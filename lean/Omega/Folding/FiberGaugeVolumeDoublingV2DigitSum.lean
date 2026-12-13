@@ -30,17 +30,18 @@ private lemma basePDigitSum_two_mul (n : ℕ) : basePDigitSum 2 (2 * n) = basePD
 
 private lemma fiberGaugeDoublingV2Term_eq_digitSum {m : ℕ} (x : Omega.X m) :
     fiberGaugeDoublingV2Term x = basePDigitSum 2 (Omega.X.fiberMultiplicity x) := by
-  have : Fact (Nat.Prime 2) := ⟨by decide⟩
   let d := Omega.X.fiberMultiplicity x
   let s := basePDigitSum 2 d
   have hdouble :
       padicValNat 2 ((2 * d).factorial) = 2 * d - basePDigitSum 2 (2 * d) := by
+    rw [Nat.padicValNat_def]
     simpa [basePDigitSum] using
-      (sub_one_mul_padicValNat_factorial (p := 2) (n := 2 * d))
+      Nat.prime_two.sub_one_mul_multiplicity_factorial (n := 2 * d)
   have hsingle :
       padicValNat 2 (d.factorial) = d - s := by
+    rw [Nat.padicValNat_def]
     simpa [s, basePDigitSum] using
-      (sub_one_mul_padicValNat_factorial (p := 2) (n := d))
+      Nat.prime_two.sub_one_mul_multiplicity_factorial (n := d)
   have hs_le : s ≤ d := by
     simpa [d, s, basePDigitSum] using Nat.digit_sum_le 2 d
   simp only [d, s] at hdouble hsingle hs_le ⊢

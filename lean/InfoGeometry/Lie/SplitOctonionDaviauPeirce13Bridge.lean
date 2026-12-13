@@ -116,16 +116,84 @@ theorem t16_cl14_noncommutative :
     ∃ a b : HestenesCl14.Cl14, a * b ≠ b * a :=
   ⟨HestenesCl14.gamma 1, HestenesCl14.gamma 2, gamma_one_two_ne⟩
 
+private def cl44VecToMat' : (Fin 8 → ℝ) →ₗ[ℝ] Matrix Krein16Idx Krein16Idx ℝ where
+  toFun x := ∑ i : Fin 8, x i • cl44Gen i
+  map_add' x y := by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  map_smul' r x := by
+    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, smul_smul]
+
+private lemma cl44VecToMat'_sq (x : Fin 8 → ℝ) :
+    cl44VecToMat' x * cl44VecToMat' x =
+      algebraMap ℝ (Matrix Krein16Idx Krein16Idx ℝ) (InfoGeometry.Clifford.splitQ44 x) := by
+  have h2 : (2 : ℝ) • (cl44VecToMat' x * cl44VecToMat' x) =
+      (2 : ℝ) • algebraMap ℝ (Matrix Krein16Idx Krein16Idx ℝ) (InfoGeometry.Clifford.splitQ44 x) := by
+    have hmul : (2 : ℝ) • (cl44VecToMat' x * cl44VecToMat' x) =
+        ∑ i : Fin 8, ∑ j : Fin 8, (x i * x j) • (cl44Gen i * cl44Gen j + cl44Gen j * cl44Gen i) := by
+      rw [two_smul]
+      have hexp : cl44VecToMat' x * cl44VecToMat' x =
+          ∑ i : Fin 8, ∑ j : Fin 8, (x i * x j) • (cl44Gen i * cl44Gen j) := by
+        simp only [cl44VecToMat', LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_mul, Matrix.mul_sum,
+          Matrix.smul_mul, Matrix.mul_smul, Finset.smul_sum, smul_smul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        rw [mul_comm (x j) (x i)]
+      rw [hexp]
+      conv_lhs =>
+        arg 2
+        rw [Finset.sum_comm]
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [mul_comm (x j) (x i), smul_add]
+    rw [hmul]
+    have hdiag : ∀ i : Fin 8,
+        (∑ j : Fin 8, (x i * x j) • (cl44Gen i * cl44Gen j + cl44Gen j * cl44Gen i)) =
+          (2 * (if i.val < 4 then (1 : ℝ) else -1) * (x i * x i)) •
+            (1 : Matrix Krein16Idx Krein16Idx ℝ) := by
+      intro i
+      rw [Finset.sum_eq_single i]
+      · rw [cl44Gen_sq i]
+        split_ifs
+        · rw [← two_smul ℝ (1 : Matrix Krein16Idx Krein16Idx ℝ), smul_smul]
+          congr 1; ring
+        · rw [← neg_add, ← two_smul ℝ (1 : Matrix Krein16Idx Krein16Idx ℝ), smul_neg,
+            smul_smul, ← neg_smul]
+          congr 1; ring
+      · intro j _ hji
+        rw [cl44Gen_anticomm hji.symm, smul_zero]
+      · intro hi; exact absurd (Finset.mem_univ i) hi
+    simp_rw [hdiag]
+    have hsum1 :
+        (∑ i : Fin 8,
+            (2 * (if i.val < 4 then (1 : ℝ) else -1) * (x i * x i)) •
+              (1 : Matrix Krein16Idx Krein16Idx ℝ)) =
+          (∑ i : Fin 8, 2 * (if i.val < 4 then (1 : ℝ) else -1) * (x i * x i)) •
+            (1 : Matrix Krein16Idx Krein16Idx ℝ) :=
+      (Finset.sum_smul).symm
+    rw [hsum1, Algebra.algebraMap_eq_smul_one, smul_smul]
+    congr 1
+    simp only [InfoGeometry.Clifford.splitQ44_apply, Fin.sum_univ_eight, Fin.val_zero, Fin.val_one,
+      Fin.val_two]
+    norm_num
+    ring
+  exact smul_right_injective _ (by norm_num : (2 : ℝ) ≠ 0) h2
+
+private lemma cl44AlgEquivMat16_iota (v : Fin 8 → ℝ) :
+    cl44AlgEquivMat16 (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v) =
+      ∑ i : Fin 8, v i • cl44Gen i := by
+  change (CliffordAlgebra.lift InfoGeometry.Clifford.splitQ44 ⟨cl44VecToMat', cl44VecToMat'_sq⟩)
+      (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v) = _
+  rw [CliffordAlgebra.lift_ι_apply]
+  rfl
+
 private lemma cl44AlgEquivMat16_iota_single (i : Fin 8) :
     cl44AlgEquivMat16
       (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 (Pi.single i 1)) = cl44Gen i := by
   have hι : cl44AlgEquivMat16
       (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 (Pi.single i 1)) =
-      ∑ j : Fin 8, (Pi.single i (1 : ℝ) : Fin 8 → ℝ) j • cl44Gen j := by
-    change CliffordAlgebra.lift InfoGeometry.Clifford.splitQ44 _
-        (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 (Pi.single i 1)) = _
-    rw [CliffordAlgebra.lift_ι_apply]
-    rfl
+      ∑ j : Fin 8, (Pi.single i (1 : ℝ) : Fin 8 → ℝ) j • cl44Gen j :=
+    cl44AlgEquivMat16_iota (Pi.single i 1)
   rw [hι, Finset.sum_eq_single i]
   · simp
   · intro j _ hji; simp [hji]
@@ -357,11 +425,8 @@ private theorem cl44AlgEquivMat16_iota_anticomm_gamma44 (v : Fin 8 → ℝ) :
     cl44AlgEquivMat16 (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v) * gamma44 =
       -(gamma44 * cl44AlgEquivMat16 (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v)) := by
   have hι : cl44AlgEquivMat16 (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v) =
-      ∑ i : Fin 8, v i • cl44Gen i := by
-    change CliffordAlgebra.lift InfoGeometry.Clifford.splitQ44 _
-        (CliffordAlgebra.ι InfoGeometry.Clifford.splitQ44 v) = _
-    rw [CliffordAlgebra.lift_ι_apply]
-    rfl
+      ∑ i : Fin 8, v i • cl44Gen i :=
+    cl44AlgEquivMat16_iota v
   rw [hι, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.smul_mul, Matrix.mul_smul, ← smul_neg]
@@ -818,11 +883,11 @@ theorem daviau_peirce13_cl13_bridge :
   · intro x hx
     have hp := htp_plus x hx
     refine ⟨hp, ?_⟩
-    rw [map_sub, map_one, LinearMap.sub_apply, Module.End.one_apply, hp, sub_self]
+    rw [map_sub, map_one, LinearMap.sub_apply, one_apply_eq_self, hp, sub_self]
   · intro x hx
     have hm := htp_minus x hx
     refine ⟨hm, ?_⟩
-    rw [map_sub, map_one, LinearMap.sub_apply, Module.End.one_apply, hm, sub_zero]
+    rw [map_sub, map_one, LinearMap.sub_apply, one_apply_eq_self, hm, sub_zero]
   · have hswap : cl13QuaternionEquiv spatialSwap = !![0, 1; 1, 0] :=
       quaternionRep_spatialSwap
     have hact : ∀ x : SplitOctCD, splitOctCDEquivQuatPair (cl13ToSplitOctCDEnd spatialSwap x) =

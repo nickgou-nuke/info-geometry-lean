@@ -39,9 +39,15 @@ abbrev zornBilin : LinearMap.BilinForm ℝ (ZornMatrix ℝ) :=
 theorem zornBilin_apply (a b : ZornMatrix ℝ) :
     zornBilin a b = (1 / 2 : ℝ) *
       (a.a * b.b + b.a * a.b - dot a.x b.y - dot b.x a.y) := by
-  simp [zornBilin, QuadraticMap.associated_apply, zornNorm_apply,
-    zornNormFun, dot]
-  ring
+  have h2 := congrArg (fun f : LinearMap.BilinForm ℝ (ZornMatrix ℝ) => f a b)
+    (QuadraticMap.two_nsmul_associated (S := ℝ) (Q := zornNorm (R := ℝ)))
+  change (2 : ℕ) • zornBilin a b = (zornNorm (R := ℝ)).polarBilin a b at h2
+  rw [nsmul_eq_mul, Nat.cast_ofNat] at h2
+  have hpolar : (zornNorm (R := ℝ)).polarBilin a b =
+      a.a * b.b + b.a * a.b - dot a.x b.y - dot b.x a.y := by
+    simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, zornNorm_apply, zornNormFun, dot]
+    ring
+  linarith
 
 theorem zornBilin_symm (a b : ZornMatrix ℝ) :
     zornBilin a b = zornBilin b a := by
@@ -128,7 +134,7 @@ theorem chiralGrading_square : chiralGrading * chiralGrading = 1 := by
   apply LinearMap.ext
   intro s
   simp only [Module.End.mul_apply, chiralGrading_apply, neg_neg,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 /-- A Clifford generator exchanges chirality. -/
 theorem diracGamma_odd (a : ZornMatrix ℝ) :

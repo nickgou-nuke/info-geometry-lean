@@ -30,10 +30,10 @@ attribute [local instance] LieRing.ofAssociativeRing
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 local instance : NormedAddCommGroup (Matrix n n ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n 1 Matrix.PosDef.one
 
 local instance : InnerProductSpace ℂ (Matrix n n ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n 1 Matrix.PosSemidef.one
 
 theorem parityEquiv_trace (p : Matrix n n ℂ) (hp : IsIdempotentElem p)
     (X : Matrix n n ℂ) :

@@ -65,12 +65,21 @@ theorem hasDerivAt_unnormalizedWeight_add_direction_zero
   have hlin : HasDerivAt
       (fun t : ℝ => -(t * directionalCharge F v m))
       (-(directionalCharge F v m)) 0 := by
-    convert (hasDerivAt_id (x := (0 : ℝ))).mul_const
-      (-(directionalCharge F v m)) using 1 <;> simp <;> ring
-  have hexp :=
-    (Real.hasDerivAt_exp (-(0 * directionalCharge F v m))).comp 0 hlin
+    have hmul : HasDerivAt (fun t : ℝ => t * (-(directionalCharge F v m)))
+        (-(directionalCharge F v m)) 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).mul_const (-(directionalCharge F v m))
+    have heq : (fun t : ℝ => -(t * directionalCharge F v m)) =
+        (fun t : ℝ => t * (-(directionalCharge F v m))) := by
+      funext t; ring
+    rw [heq]
+    exact hmul
+  have hexp : HasDerivAt
+      (fun t : ℝ => Real.exp (-(t * directionalCharge F v m)))
+      (Real.exp (-(0 * directionalCharge F v m)) * (-(directionalCharge F v m))) 0 :=
+    hlin.exp
   have hmul := hexp.const_mul (unnormalizedWeight F β m)
-  convert hmul using 1 <;> simp <;> ring
+  rw [zero_mul, neg_zero, Real.exp_zero, one_mul] at hmul
+  exact hmul.congr_deriv (by ring)
 
 theorem hasDerivAt_partition_add_direction_zero
     (F : Family ι) (β v : Fin 2 → ℝ) :
@@ -94,12 +103,13 @@ theorem massieu_directional_hasDerivAt_zero
   have hne0 : partition F (directionalParameter β v 0) ≠ 0 := by
     rw [hdir0]
     exact (partition_pos F β).ne'
-  have hlog := (Real.hasDerivAt_log hne0).comp 0 hpart
+  have hlog := hpart.log hne0
   have hfactor :
       -(∑ m : ι, probability F β m * directionalCharge F v m) =
-        (partition F β)⁻¹ *
-          ∑ m : ι, -(unnormalizedWeight F β m * directionalCharge F v m) := by
+        (∑ m : ι, -(unnormalizedWeight F β m * directionalCharge F v m)) /
+          partition F β := by
     unfold probability
+    rw [div_eq_mul_inv, mul_comm]
     calc
       -(∑ m : ι,
           (unnormalizedWeight F β m / partition F β) *
@@ -119,14 +129,10 @@ theorem massieu_directional_hasDerivAt_zero
             rw [Finset.sum_neg_distrib]
             ring
   rw [hdir0] at hlog
-  have hderiv :
-      (partition F β)⁻¹ *
-          ∑ m : ι, -(unnormalizedWeight F β m * directionalCharge F v m) =
-        -(∑ m : ι, probability F β m * directionalCharge F v m) := hfactor.symm
   change HasDerivAt
     (fun t => Real.log (partition F (directionalParameter β v t)))
     (-(∑ m : ι, probability F β m * directionalCharge F v m)) 0
-  exact hlog.congr_deriv hderiv
+  exact hlog.congr_deriv hfactor.symm
 
 theorem massieu_directional_deriv
     (F : Family ι) (β v : Fin 2 → ℝ) :

@@ -44,7 +44,7 @@ theorem primeBitInteger_primeFactors
     rw [Nat.mem_primeFactorsList (primeBitInteger_ne_zero ε)] at hp
     have hpprime : Nat.Prime p := hp.1
     have hpdiv : p ∣ primeBitInteger L ε := hp.2
-    rw [primeBitInteger, hpprime.prime.dvd_finset_prod_iff] at hpdiv
+    rw [primeBitInteger, hpprime.prime.dvd_finsetProd_iff] at hpdiv
     rcases hpdiv with ⟨a, ha, hpa⟩
     have haprime : Nat.Prime a := L.isPrime a (ε.property ha)
     have heq : a = p :=

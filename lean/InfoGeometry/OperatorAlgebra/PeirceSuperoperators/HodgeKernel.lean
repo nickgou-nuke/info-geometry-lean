@@ -31,7 +31,7 @@ attribute [-instance] instTopologicalSpaceMatrix Matrix.addCommGroup Matrix.modu
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 local instance : NormedAddCommGroup (Matrix n n ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n 1 Matrix.PosDef.one
 
 local instance : UniformSpace (Matrix n n ℂ) :=
   (inferInstance : NormedAddCommGroup (Matrix n n ℂ)).toUniformSpace
@@ -40,7 +40,7 @@ local instance : TopologicalSpace (Matrix n n ℂ) :=
   (inferInstance : UniformSpace (Matrix n n ℂ)).toTopologicalSpace
 
 local instance : InnerProductSpace ℂ (Matrix n n ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n 1 Matrix.PosSemidef.one
 
 /-- The full-matrix Jordan Gram action has four nonnegative energy terms. -/
 theorem hs_jordan_gram_energy (N X : Matrix n n ℂ) :
@@ -50,7 +50,7 @@ theorem hs_jordan_gram_energy (N X : Matrix n n ℂ) :
       inner ℂ (N * X) (N * X) + inner ℂ (Nᴴ * X) (Nᴴ * X) +
       inner ℂ (X * N) (X * N) + inner ℂ (X * Nᴴ) (X * Nᴴ) := by
     rw [hs_jordan_gram_eq]
-    simp only [LinearMap.add_apply, Module.End.mul_apply, inner_add_right]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, inner_add_right]
     rw [LinearMap.adjoint_inner_right (LinearMap.mulLeft ℂ N) X
         (LinearMap.mulLeft ℂ N X),
       ← LinearMap.adjoint_inner_left (LinearMap.mulLeft ℂ N)

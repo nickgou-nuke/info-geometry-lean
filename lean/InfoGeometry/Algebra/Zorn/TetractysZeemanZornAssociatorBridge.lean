@@ -1189,13 +1189,13 @@ theorem majorana_klein_twist_endomorphism_phase_separation_and_edge_pairing
     refine ⟨hTTv, ?_⟩
     constructor
     · intro hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hJTv v, hv,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hJTv v, hv,
         neg_add_cancel]
     · intro hTv
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hTv
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hTv
       have hJ_Tv : J_Δ (𝒯 v) = - 𝒯 v := add_eq_zero_iff_eq_neg.mp hTv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
       calc
         J_Δ v - v = J_Δ (𝒯 (𝒯 v)) - 𝒯 (𝒯 v) := by rw [hTTv]
         _ = - 𝒯 (J_Δ (𝒯 v)) - 𝒯 (𝒯 v) := by rw [hJTv (𝒯 v)]

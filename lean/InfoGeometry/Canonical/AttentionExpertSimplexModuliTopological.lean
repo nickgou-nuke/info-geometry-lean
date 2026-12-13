@@ -108,7 +108,7 @@ theorem continuous_expertSoftmaxConcentration :
     Continuous (expertSoftmaxConcentration (V := V) (K := K)) := by
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
   unfold expertSoftmaxConcentration
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have hlogits : ∀ j : Fin K,
       Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by
@@ -197,24 +197,26 @@ theorem expertSoftmaxEntropy_smul
 theorem continuous_expertSoftmaxEntropy :
     Continuous (expertSoftmaxEntropy (V := V) (K := K)) := by
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
-  unfold expertSoftmaxEntropy
-  apply Continuous.neg
-  apply continuous_finset_sum
-  intro i hi
-  have hlogits : ∀ j : Fin K,
-      Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by
-    intro j
-    exact continuous_fst.comp (continuous_apply j)
-  have hweight : Continuous (fun p : ExpertAttentionVector V K =>
-      softmax (fun j => (p j).1) i) :=
-    InfoGeometry.Topology.continuous_latentSoftmax_coordinate
-      (fun p : ExpertAttentionVector V K => fun j => (p j).1) hlogits i
-  have hweight_ne : ∀ p : ExpertAttentionVector V K,
-      softmax (fun j => (p j).1) i ≠ 0 := by
-    intro p
-    unfold softmax
-    exact (div_pos (Real.exp_pos _) (sumExp_pos _)).ne'
-  exact hweight.mul (hweight.log hweight_ne)
+  have hsum : Continuous (fun p : ExpertAttentionVector V K =>
+      ∑ i : Fin K, (softmax (fun j => (p j).1) i) *
+        Real.log (softmax (fun j => (p j).1) i)) := by
+    apply continuous_finsetSum
+    intro i hi
+    have hlogits : ∀ j : Fin K,
+        Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by
+      intro j
+      exact continuous_fst.comp (continuous_apply j)
+    have hweight : Continuous (fun p : ExpertAttentionVector V K =>
+        softmax (fun j => (p j).1) i) :=
+      InfoGeometry.Topology.continuous_latentSoftmax_coordinate
+        (fun p : ExpertAttentionVector V K => fun j => (p j).1) hlogits i
+    have hweight_ne : ∀ p : ExpertAttentionVector V K,
+        softmax (fun j => (p j).1) i ≠ 0 := by
+      intro p
+      unfold softmax
+      exact (div_pos (Real.exp_pos _) (sumExp_pos _)).ne'
+    exact hweight.mul (hweight.log hweight_ne)
+  exact hsum.neg
 
 noncomputable def expertSoftmaxEntropyOnModuli :
     KANModuliSpace (ℝ × V) K → ℝ :=

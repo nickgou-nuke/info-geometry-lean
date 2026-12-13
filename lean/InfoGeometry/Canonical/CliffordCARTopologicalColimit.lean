@@ -29,7 +29,7 @@ abbrev Stage (n : ℕ) : Type := MatStage n
 def bondAlgHom (m n : ℕ) (h : m ≤ n) :
     Stage m →ₐ[ℝ] Stage n :=
   Nat.leRecOn h
-    (C := fun n => Stage m →ₐ[ℝ] Stage n)
+    (motive := fun n => Stage m →ₐ[ℝ] Stage n)
     (fun {k} ih => (stageEmbed k).comp ih)
     (AlgHom.id ℝ (Stage m))
 
@@ -37,9 +37,9 @@ def bondAlgHom (m n : ℕ) (h : m ≤ n) :
     bondAlgHom m m le_rfl = AlgHom.id ℝ (Stage m) := by
   simpa [bondAlgHom] using
     (Nat.leRecOn_self
-      (C := fun n => Stage m →ₐ[ℝ] Stage n)
+      (motive := fun n => Stage m →ₐ[ℝ] Stage n)
       (next := fun {k} ih => (stageEmbed k).comp ih)
-      (x := AlgHom.id ℝ (Stage m)))
+      (base := AlgHom.id ℝ (Stage m)))
 
 @[simp] theorem bondAlgHom_succ (m n : ℕ) (h : m ≤ n) :
     bondAlgHom m (n + 1) (Nat.le_trans h (Nat.le_succ n)) =
@@ -53,7 +53,7 @@ theorem bondAlgHom_trans (m n k : ℕ) (hmn : m ≤ n) (hnk : n ≤ k) :
       (bondAlgHom n k hnk).comp (bondAlgHom m n hmn) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       bondAlgHom m t (hmn.trans ht) =
         (bondAlgHom n t ht).comp (bondAlgHom m n hmn))
     ?base ?succ k hnk

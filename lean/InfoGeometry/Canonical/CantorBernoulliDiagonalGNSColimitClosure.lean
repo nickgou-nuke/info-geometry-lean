@@ -408,12 +408,19 @@ theorem gaugeDiagonalGNSClosedSectorReadout_inner
       inner ℂ p.1 p.2) :=
     continuous_inner (𝕜 := ℂ)
       (E := gaugeDiagonalGNSClosedDiagonalSector.toSubmodule)
+  have hf1 : Continuous (fun p :
+      gaugeDiagonalGNSClosedDiagonalSector.toSubmodule ×
+        gaugeDiagonalGNSClosedDiagonalSector.toSubmodule => f p.1) :=
+    f.continuous.comp continuous_fst
+  have hf2 : Continuous (fun p :
+      gaugeDiagonalGNSClosedDiagonalSector.toSubmodule ×
+        gaugeDiagonalGNSClosedDiagonalSector.toSubmodule => f p.2) :=
+    f.continuous.comp continuous_snd
   have hright : Continuous (fun p :
       gaugeDiagonalGNSClosedDiagonalSector.toSubmodule ×
         gaugeDiagonalGNSClosedDiagonalSector.toSubmodule =>
       inner ℂ (f p.1) (f p.2)) :=
-    (continuous_inner (𝕜 := ℂ) (E := L2Boundary)).comp
-      (f.continuous.prodMap f.continuous)
+    hf1.inner hf2
   have hclosed : IsClosed {p :
       gaugeDiagonalGNSClosedDiagonalSector.toSubmodule ×
         gaugeDiagonalGNSClosedDiagonalSector.toSubmodule |

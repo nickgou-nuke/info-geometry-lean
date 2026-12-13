@@ -902,7 +902,7 @@ theorem bondMap_normalizedTrace_and_normalizedSurprisal_invariant
   dsimp only
   refine Nat.le_induction
     (m := n)
-    (P := fun m hnm =>
+    (motive := fun m hnm =>
       normalizedTrace m (bondMap stageBond n m hnm A) = normalizedTrace n A ∧
       (bondMap stageBond n m hnm A).det ≠ 0 ∧
       normalizedSurprisal m (bondMap stageBond n m hnm A) = normalizedSurprisal n A)
@@ -1432,7 +1432,7 @@ theorem bondMap_star_and_normalizedTrace {n m : ℕ} (hnm : n ≤ m) (A : Stage 
   dsimp only
   refine Nat.le_induction
     (m := n)
-    (P := fun m hnm =>
+    (motive := fun m hnm =>
       bondMap stageBond n m hnm (star A) = star (bondMap stageBond n m hnm A) ∧
       normalizedTrace m (bondMap stageBond n m hnm A) = normalizedTrace n A)
     ?base ?succ m hnm

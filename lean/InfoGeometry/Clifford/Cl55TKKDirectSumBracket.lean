@@ -202,7 +202,7 @@ theorem tkkFiveGradeDirectSumBracket_jacobi
     simpa only [tkkBracket, LieRing.of_associative_ring_bracket] using
       (lie_jacobi X Y Z)
   apply tkkFiveGradeDirectSumEquiv.injective
-  simp only [map_zero]
+  rw [LinearEquiv.map_zero]
   have hbracket (a b : TkkFiveGradeSum) :
       tkkFiveGradeDirectSumEquiv
           (tkkFiveGradeDirectSumBracket a b) =

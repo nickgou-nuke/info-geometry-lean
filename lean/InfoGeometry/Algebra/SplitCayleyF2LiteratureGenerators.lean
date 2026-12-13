@@ -36,11 +36,11 @@ noncomputable def elementaryDeltaNativeGenerator (kind : Bool) (t : Bool) (i : F
   else
     delta1NativeAutomorphism (fun j => if t then standardVec3 i j else 0)
 
-def elementaryDeltaNativeGeneratorSet : Set SplitOctF2Aut :=
+noncomputable def elementaryDeltaNativeGeneratorSet : Set SplitOctF2Aut :=
   Set.range (fun q : Bool × Bool × Fin 3 =>
     elementaryDeltaNativeGenerator q.1 q.2.1 q.2.2)
 
-def elementaryDeltaNativeSubgroup : Subgroup SplitOctF2Aut :=
+noncomputable def elementaryDeltaNativeSubgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure elementaryDeltaNativeGeneratorSet
 
 theorem elementaryDeltaNativeGenerator_mem_subgroup

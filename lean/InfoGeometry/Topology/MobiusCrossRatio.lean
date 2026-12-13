@@ -43,38 +43,42 @@ lemma factor_ne_zero (g : GL (Fin 2) ℂ) (z : OnePoint ℂ) : factor g z ≠ 0 
       exact hdet h1.symm
     · exact h
 
+@[simp] noncomputable def matAct (M : Matrix (Fin 2) (Fin 2) ℂ) (v : ℂ × ℂ) : ℂ × ℂ :=
+  (M 0 0 * v.1 + M 0 1 * v.2, M 1 0 * v.1 + M 1 1 * v.2)
+
 lemma rep_smul (g : GL (Fin 2) ℂ) (z : OnePoint ℂ) :
-    factor g z • rep (g • z) = g.1 • rep z := by
+    factor g z • rep (g • z) = matAct g.1 (rep z) := by
   cases z <;> dsimp [factor]
   · by_cases h : g 1 0 = 0
-    · simp only [smul_infty_eq_ite, h, if_true]
+    · simp only [smul_infty_eq_ite, h, ite_true]
       ext
-      · simp [rep, Matrix.fin_two_smul_prod]
-      · simp [rep, Matrix.fin_two_smul_prod, h]
-    · simp only [smul_infty_eq_ite, h, if_false]
+      · simp [rep, matAct]
+      · simp [rep, matAct, h]
+    · simp only [smul_infty_eq_ite, h, ite_false]
       ext
-      · simp [rep, Matrix.fin_two_smul_prod]
+      · simp [rep, matAct]
         exact mul_div_cancel₀ _ h
-      · simp [rep, Matrix.fin_two_smul_prod]
+      · simp [rep, matAct]
   · rename_i k
     by_cases h : g 1 0 * k + g 1 1 = 0
-    · simp only [smul_some_eq_ite, h, if_true]
+    · simp only [smul_some_eq_ite, h, ite_true]
       ext
-      · simp [rep, Matrix.fin_two_smul_prod]
-      · simp [rep, Matrix.fin_two_smul_prod, h]
-    · simp only [smul_some_eq_ite, h, if_false]
+      · simp [rep, matAct]
+      · simp [rep, matAct, h]
+    · simp only [smul_some_eq_ite, h, ite_false]
       ext
-      · simp [rep, Matrix.fin_two_smul_prod]
+      · simp [rep, matAct]
         exact mul_div_cancel₀ _ h
-      · simp [rep, Matrix.fin_two_smul_prod]
+      · simp [rep, matAct]
 
 lemma delta_smul_vec (c d : ℂ) (a b : ℂ × ℂ) :
     (d • b).1 * (c • a).2 - (d • b).2 * (c • a).1 = c * d * (b.1 * a.2 - b.2 * a.1) := by
   dsimp; ring
 
 lemma delta_matrix (M : Matrix (Fin 2) (Fin 2) ℂ) (a b : ℂ × ℂ) :
-    (M • b).1 * (M • a).2 - (M • b).2 * (M • a).1 = M.det * (b.1 * a.2 - b.2 * a.1) := by
-  simp [Matrix.fin_two_smul_prod, det_fin_two]; ring
+    (matAct M b).1 * (matAct M a).2 - (matAct M b).2 * (matAct M a).1 =
+      M.det * (b.1 * a.2 - b.2 * a.1) := by
+  simp [matAct, det_fin_two]; ring
 
 lemma delta_smul (g : GL (Fin 2) ℂ) (z1 z2 : OnePoint ℂ) :
     factor g z1 * factor g z2 * delta (g • z1) (g • z2) = g.1.det * delta z1 z2 := by

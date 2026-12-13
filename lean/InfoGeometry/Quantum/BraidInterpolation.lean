@@ -630,7 +630,6 @@ theorem hecke_8x8_spectral_yang_baxter {q y z : ℂ} (hq : q ≠ 0) (hy : y ≠ 
               baxterize (heckeT2 q) q y := by
             rw [P13_eq_P12_P23_P12]
             simp only [Matrix.mul_assoc]
-            congr 2
             rw [← Matrix.mul_assoc P12 P12 _, P12_sq, one_mul]
       _ = baxterize (heckeT2 q) q x * ((P12 * P23) * (P12 * P23)) *
             baxterize (heckeT2 q) q z * (P12 * P23) * baxterize (heckeT2 q) q y := by
@@ -645,7 +644,7 @@ theorem hecke_8x8_spectral_yang_baxter {q y z : ℂ} (hq : q ≠ 0) (hy : y ≠ 
             rw [cycle132_conj_bax]
             simp only [Matrix.mul_assoc]
       _ = baxterize (heckeT2 q) q x * baxterize (heckeT1 q) q z * baxterize (heckeT2 q) q y := by
-            rw [cycle132_mul_cycle123, mul_one]
+            rw [cycle132_mul_cycle123, Matrix.mul_one]
   have hR : P13 * (heckeSpecR23 q y * heckeSpecR13 q z * heckeSpecR12 q x) =
       baxterize (heckeT1 q) q y * baxterize (heckeT2 q) q (y * x) * baxterize (heckeT1 q) q x := by
     rw [hyx]

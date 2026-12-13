@@ -99,7 +99,7 @@ theorem partitionFunction_eq_configuration_sum
         ((configurationWeight D lam σ : ℝ) : ℂ) * z ^ occupiedCount σ := by
   classical
   dsimp [partitionFunction, partitionPolynomial]
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   apply Finset.sum_congr rfl
   intro σ _
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]

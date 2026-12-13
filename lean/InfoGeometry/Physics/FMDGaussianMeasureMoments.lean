@@ -255,13 +255,11 @@ theorem integral_fmdGaussian_score_sq (a : ℂ) (r : Position)
     ∫ x, fmdGaussianScoreSq a r x ∂fmdGaussianMeasure a r ha =
       6 / effectiveWidth a := by
   have hfun : (fun x : Position => fmdGaussianScoreSq a r x) =
-      (4 / effectiveWidth a ^ 2) • (fun x => spatialDistanceSq r x) := by
+      fun x => (4 / effectiveWidth a ^ 2) • spatialDistanceSq r x := by
     funext x
     rw [fmdGaussianScoreSq_eq a r x ha]
     simp [smul_eq_mul]
   rw [hfun]
-  change ∫ x, (4 / effectiveWidth a ^ 2) • spatialDistanceSq r x
-    ∂fmdGaussianMeasure a r ha = _
   have hscale := integral_smul (μ := fmdGaussianMeasure a r ha)
     (4 / effectiveWidth a ^ 2) (fun x : Position => spatialDistanceSq r x)
   rw [hscale, integral_fmdGaussian_spatialDistanceSq a r ha]

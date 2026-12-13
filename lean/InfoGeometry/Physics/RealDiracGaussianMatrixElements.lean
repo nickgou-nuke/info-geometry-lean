@@ -82,7 +82,7 @@ theorem packet_pairing_pointwise (a b r t : Position) (u v : Spinor)
       (m * c ^ 2) * (productEnvelope a r x * productEnvelope b t x) * massPairing u v := by
   simp only [diracAction_packet, packet, dotProduct_add, dotProduct_sum,
     smul_dotProduct, dotProduct_smul, smul_eq_mul, kineticPairing, massPairing]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · apply Finset.sum_congr rfl
     intro i _
     ring
@@ -93,11 +93,14 @@ theorem integrable_matrixElement {a b : Position}
     Integrable (fun x : Position =>
       packet a r u x ⬝ᵥ diracAction m c ℏ (packet b t v) x) := by
   simp_rw [packet_pairing_pointwise]
-  apply Integrable.add
-  · apply integrable_finsetSum
-    intro i _
-    exact ((integrable_product_pair_derivative ha hb r t i).const_mul (-(ℏ * c))).mul_const _
-  · exact ((integrable_product_pair ha hb r t).const_mul (m * c ^ 2)).mul_const _
+  have hk (i : Fin 3) : Integrable (fun x : Position => (-(ℏ * c)) *
+      (productEnvelope a r x * coordinateDerivative (productEnvelope b t) i x) *
+        kineticPairing i u v) :=
+    ((integrable_product_pair_derivative ha hb r t i).const_mul (-(ℏ * c))).mul_const _
+  have hm : Integrable (fun x : Position => (m * c ^ 2) *
+      (productEnvelope a r x * productEnvelope b t x) * massPairing u v) :=
+    ((integrable_product_pair ha hb r t).const_mul (m * c ^ 2)).mul_const _
+  exact Integrable.add (integrable_finsetSum (Finset.univ : Finset (Fin 3)) (fun i _ => hk i)) hm
 
 /-- Evaluated three-dimensional first-order Dirac matrix element. All order
 of the genuine matrix factors `αᵢ J` is retained. -/

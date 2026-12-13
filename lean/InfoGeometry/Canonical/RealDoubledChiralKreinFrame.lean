@@ -335,7 +335,6 @@ theorem dualConnectionWithMetric_compatibility
             simp [sub_eq_add_neg]
     _ = omegaPlus.transpose * eta -
           (eta * eta⁻¹) * omegaPlus.transpose * eta := by
-            congr 1
             simp only [mul_assoc]
     _ = omegaPlus.transpose * eta -
           (1 : Matrix (Fin 4) (Fin 4) ℝ) * omegaPlus.transpose * eta := by

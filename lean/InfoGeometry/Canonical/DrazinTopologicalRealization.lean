@@ -13,7 +13,7 @@ import InfoGeometry.Quantum.RealSplitClifford
 import InfoGeometry.Krein.Superalgebra
 import InfoGeometry.Meta.Architecture
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Topology.MetricSpace.Bounded
 
 /-!

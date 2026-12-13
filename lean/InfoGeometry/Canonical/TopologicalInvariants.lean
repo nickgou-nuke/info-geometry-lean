@@ -81,8 +81,8 @@ theorem chiralAnomalyIndex_eq_zero_of_projectors_commute
   have hEps : CST.epsilon = 0 := by
     rw [ChiralSpectralTriple.epsilon,
       InfoGeometry.Canonical.MoorePenrose.chiralScale,
-      InfoGeometry.Canonical.MoorePenrose.epsilon]
-    simp [hChi]
+      InfoGeometry.Canonical.MoorePenrose.epsilon, hChi]
+    simp [nnnorm, nnNorm_zero]
   simp [chiralAnomalyIndex, hEps]
 
 end ChiralIndex

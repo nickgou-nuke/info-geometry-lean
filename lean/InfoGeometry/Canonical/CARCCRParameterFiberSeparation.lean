@@ -83,7 +83,9 @@ theorem qCcrParameterZeroLocusFiber_inclusion_isClosedEmbedding
         qCcrParameterZeroLocusFiber (A := A) q ⊆
           qCcrParameterZeroLocus (A := A) from fun _ hp => hp.1)) := by
   have hclosed := qCcrParameterZeroLocusFiber_closed (A := A) q
-  exact Topology.IsClosedEmbedding.inclusion (fun _ hp => hp.1)
+  exact Topology.IsClosedEmbedding.inclusion
+    (show qCcrParameterZeroLocusFiber (A := A) q ⊆
+      qCcrParameterZeroLocus (A := A) from fun _ hp => hp.1)
     (hclosed.preimage continuous_subtype_val)
 
 theorem qCcrSpecializationZeroLocusMap_isClosedEmbedding

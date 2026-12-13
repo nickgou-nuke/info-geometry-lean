@@ -214,6 +214,7 @@ def bkmBilinFormInFrame (U : unitary (Matrix n n ℝ)) :
 theorem bkmBilinFormInFrame_pos (U : unitary (Matrix n n ℝ))
     (A : Matrix n n ℝ) (hA : A ≠ 0) :
     0 < rho.bkmBilinFormInFrame U A A := by
+  change 0 < rho.bkmBilinForm ((orthogonalConjugation U).symm A) ((orthogonalConjugation U).symm A)
   apply rho.bkmBilinForm_pos
   intro h
   apply hA
@@ -223,6 +224,8 @@ theorem bkmBilinFormInFrame_isSymm (U : unitary (Matrix n n ℝ)) :
     (rho.bkmBilinFormInFrame U).IsSymm := by
   constructor
   intro A B
+  change rho.bkmBilinForm ((orthogonalConjugation U).symm A) ((orthogonalConjugation U).symm B) =
+    rho.bkmBilinForm ((orthogonalConjugation U).symm B) ((orthogonalConjugation U).symm A)
   exact rho.bkmBilinForm_isSymm.eq _ _
 
 theorem bkmBilinFormInFrame_one_one (U : unitary (Matrix n n ℝ)) :

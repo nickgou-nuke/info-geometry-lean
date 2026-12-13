@@ -10,7 +10,7 @@ private theorem pom_witten_index_scan_sign_coupling_odd_fiber_fibConvSum_mod_two
     (ℓ : ℕ) :
     fibConvSum ℓ % 2 = if ℓ % 6 = 1 ∨ ℓ % 6 = 3 then 1 else 0 := by
   induction ℓ using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hsmall : n < 3
       · interval_cases n <;> decide
       · have hrec :

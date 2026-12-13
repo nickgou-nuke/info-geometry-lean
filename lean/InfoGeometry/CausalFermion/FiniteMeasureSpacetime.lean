@@ -38,7 +38,9 @@ instance finiteCFSOperatorSecondCountableTopology :
     SecondCountableTopology (FiniteCFSOperator n d) := by
   change SecondCountableTopology
     {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
-  exact TopologicalSpace.Subtype.secondCountableTopology (admissibleOperator n)
+  exact TopologicalSpace.secondCountableTopology_induced
+    {A : Matrix (Fin d) (Fin d) ℂ // admissibleOperator n A}
+    (Matrix (Fin d) (Fin d) ℂ) Subtype.val
 
 /-- The finite-dimensional support spacetime associated to a supplied
 probability measure on admissible CFS operators. -/

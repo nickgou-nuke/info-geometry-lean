@@ -400,7 +400,8 @@ variable {n : ℕ}
 
 local notation "Mat" => Matrix (Fin n) (Fin n) ℝ
 
-local instance : ContinuousENorm Mat := SeminormedAddGroup.toContinuousENorm
+local instance : ContinuousENorm Mat :=
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 /-- Resolvent integral representation of `Dlog_W[V] = ∫_{0}^{∞} (W + s•1)⁻¹ V (W + s•1)⁻¹ ds`. -/
 def dlogMatrix (W V : Mat) : Mat :=

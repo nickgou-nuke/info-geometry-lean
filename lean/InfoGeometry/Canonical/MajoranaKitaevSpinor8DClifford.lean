@@ -67,10 +67,21 @@ def majoranaZeroModeLeft8 : Vec8R :=
 def majoranaZeroModeRight8 : Vec8R :=
   ![0, 0, 0, 1, 0, 0, 0, 1]
 
+private lemma particleHole8_mul_apply (M : Mat8R) (i j : Fin 8) :
+    (particleHole8 * M) i j = M (i + 4) j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_eight]
+  fin_cases i <;> simp [particleHole8]
+
+private lemma mul_particleHole8_apply (M : Mat8R) (i j : Fin 8) :
+    (M * particleHole8) i j = M i (j + 4) := by
+  rw [Matrix.mul_apply, Fin.sum_univ_eight]
+  fin_cases j <;> simp [particleHole8]
+
 /-- **Theorem**: Particle-Hole Charge Conjugation Involutivity in 8D: C₈² = I₈ (Class BDI C₈² = +1). -/
 theorem particleHole8_square : particleHole8 * particleHole8 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [particleHole8, mul_apply, Fin.sum_univ_eight]
+  rw [particleHole8_mul_apply]
+  fin_cases i <;> fin_cases j <;> simp [particleHole8]
 
 /-- **Theorem**: Symmetry of 8D BdG Hamiltonian H_BdG8ᵀ = H_BdG8 for real parameters. -/
 theorem kitaevBdG8_symmetric (mu t delta : ℝ) :
@@ -84,7 +95,8 @@ theorem kitaevBdG8_particle_hole_symmetry (mu t delta : ℝ) :
     particleHole8 * (kitaevBdG8 mu t delta).transpose * particleHole8 = - kitaevBdG8 mu t delta := by
   rw [kitaevBdG8_symmetric]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [particleHole8, kitaevBdG8, mul_apply, neg_apply, Fin.sum_univ_eight]
+  rw [mul_particleHole8_apply, particleHole8_mul_apply]
+  fin_cases i <;> fin_cases j <;> simp [kitaevBdG8]
 
 /-- **Theorem**: Left Boundary 8D Majorana Zero Mode Energy Eigenvalue: H_sweet8 · γ₁ = 0. -/
 theorem left_majorana_zero_mode_energy8 (t : ℝ) :

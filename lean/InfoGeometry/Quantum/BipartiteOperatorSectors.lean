@@ -33,11 +33,11 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
 local instance {ι : Type*} [Fintype ι] [DecidableEq ι] :
     NormedAddCommGroup (Matrix ι ι ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup ι 1 Matrix.PosDef.one
 
 local instance {ι : Type*} [Fintype ι] [DecidableEq ι] :
     InnerProductSpace ℂ (Matrix ι ι ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace ι 1 Matrix.PosSemidef.one
 
 /-- The trace-zero linear subspace of the full matrix algebra. -/
 def traceZero (ι : Type*) [Fintype ι] : Submodule ℂ (Matrix ι ι ℂ) :=

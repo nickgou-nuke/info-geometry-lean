@@ -16,10 +16,15 @@ theorem continuous_realLoxodromicAction
     Continuous (fun p : ℝ × ℝ × V =>
       realLoxodromicAction K I p.1 p.2.1 p.2.2) := by
   unfold realLoxodromicAction
+  have hRotor : Continuous (fun p : ℝ × ℝ × V => realRotorAction I p.2.1 p.2.2) := by
+    change Continuous ((fun q : ℝ × V => realRotorAction I q.1 q.2) ∘
+      (fun p : ℝ × ℝ × V => (p.2.1, p.2.2)))
+    exact (continuous_realRotorAction I hI_cont).comp
+      (continuous_snd.fst.prodMk continuous_snd.snd)
+  change Continuous ((fun q : ℝ × V => realBoostAction K q.1 q.2) ∘
+    (fun p : ℝ × ℝ × V => (p.1, realRotorAction I p.2.1 p.2.2)))
   exact (continuous_realBoostAction K hK_cont).comp
-    (continuous_fst.prodMk
-      ((continuous_realRotorAction I hI_cont).comp
-        (continuous_snd.fst.prodMk continuous_snd.snd)))
+    (continuous_fst.prodMk hRotor)
 
 end
 

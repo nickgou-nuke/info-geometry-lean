@@ -58,7 +58,7 @@ theorem nilpotentFlow_add (N : H →L[ℂ] H)
       nilpotentFlow N (s + t) := by
   ext x
   simp only [nilpotentFlow, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.add_apply, smul_apply,
     ContinuousLinearMap.id_apply]
   rw [N.map_add, N.map_smul]
   have hNN : N (N x) = 0 := by

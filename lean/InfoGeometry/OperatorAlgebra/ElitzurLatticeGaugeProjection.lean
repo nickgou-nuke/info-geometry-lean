@@ -380,10 +380,12 @@ def rhoZ2 : Representation ℝ (Units ℤ) (ℝ × ℝ) where
     { toFun := fun ⟨x, y⟩ => ⟨x, (u : ℝ) * y⟩
       map_add' := by
         intro ⟨x1, y1⟩ ⟨x2, y2⟩
-        ext <;> dsimp <;> ring
+        change (x1 + x2, (u : ℝ) * (y1 + y2)) = (x1 + x2, (u : ℝ) * y1 + (u : ℝ) * y2)
+        simp [mul_add]
       map_smul' := by
         intro c ⟨x, y⟩
-        ext <;> dsimp <;> ring }
+        change (c * x, (u : ℝ) * (c * y)) = (c * x, c * ((u : ℝ) * y))
+        simp [mul_left_comm] }
   map_one' := by
     apply LinearMap.ext
     rintro ⟨x, y⟩
@@ -394,11 +396,8 @@ def rhoZ2 : Representation ℝ (Units ℤ) (ℝ × ℝ) where
   map_mul' u1 u2 := by
     apply LinearMap.ext
     rintro ⟨x, y⟩
-    ext
-    · rfl
-    · dsimp
-      push_cast
-      ring
+    change (x, ((u1 * u2 : Units ℤ) : ℝ) * y) = (x, (u1 : ℝ) * ((u2 : ℝ) * y))
+    simp [mul_assoc]
 
 /-- Character-covariant off-diagonal operator (Pauli X swap). -/
 def opA : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where
@@ -415,10 +414,12 @@ def opZ : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where
   toFun := fun ⟨x, y⟩ => ⟨x, -y⟩
   map_add' := by
     intro ⟨x1, y1⟩ ⟨x2, y2⟩
-    ext <;> dsimp <;> ring
+    change (x1 + x2, -(y1 + y2)) = (x1 + x2, -y1 + -y2)
+    simp [add_comm]
   map_smul' := by
     intro c ⟨x, y⟩
-    ext <;> dsimp <;> ring
+    change (c * x, -(c * y)) = (c * x, c * -y)
+    simp [mul_neg]
 
 /-- Non-trivial character of ℤ₂. -/
 def chiSign : Units ℤ → ℝ := fun u => (u : ℝ)
@@ -435,7 +436,10 @@ lemma opA_covariant : IsOpCovariant rhoZ2 opA chiSign := by
   intro u
   apply LinearMap.ext
   rintro ⟨x, y⟩
-  ext <;> dsimp [linHom, rhoZ2, opA, chiSign] <;> rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+  ext
+  · dsimp [linHom, rhoZ2, opA, chiSign]
+    rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+  · dsimp [linHom, rhoZ2, opA, chiSign]
 
 instance : Invertible ((Fintype.card (Units ℤ) : ℕ) : ℝ) where
   invOf := 1 / 2

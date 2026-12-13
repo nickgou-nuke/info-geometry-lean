@@ -383,7 +383,7 @@ theorem fockToZorn_annihilation (i : Fin 3) (ψ : Exterior3) :
     have hcar := LinearMap.congr_fun (rightAnnihilation_creationMap_CAR i v)
       (fockToZorn x)
     simp only [Module.End.mul_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply] at hcar
+      LinearMap.smul_apply, one_apply_eq_self] at hcar
     simpa [rightCreationMap, rightRegular_apply] using
       ((eq_sub_iff_add_eq).2 hcar).symm
 

@@ -273,7 +273,7 @@ theorem circleToLieEnd_isLieMobius {f : Module.End ℝ (Fin 4 → ℝ)}
 theorem circleToLieEnd_one : circleToLieEnd 1 = 1 := by
   apply LinearMap.ext
   intro u
-  rw [circleToLieEnd_apply, Module.End.one_apply, Module.End.one_apply,
+  rw [circleToLieEnd_apply, one_apply_eq_self, one_apply_eq_self,
     section_lieToGrassmannCircleProj, sub_add_cancel]
 
 theorem circleToLieEnd_mul (f g : Module.End ℝ (Fin 4 → ℝ)) :
@@ -733,13 +733,11 @@ def moebiusToLieQuadricLift (n : ℕ) :
     apply Subtype.ext
     apply DFunLike.ext
     intro u
-    change moebiusToLieSection n (f (g (lieQuadricProj n u))) +
-        u ⟨n + 2, by omega⟩ • lieQuadricRadialAxis n =
-      moebiusToLieSection n (f (lieQuadricProj n (moebiusToLieQuadricEnd n
-        (g : Module.End ℝ (Fin (n + 2) → ℝ)) u))) +
+    change moebiusToLieQuadricEnd n ((f * g : _) : Module.End ℝ (Fin (n + 2) → ℝ)) u =
+      moebiusToLieQuadricEnd n (f : Module.End ℝ (Fin (n + 2) → ℝ))
         (moebiusToLieQuadricEnd n (g : Module.End ℝ (Fin (n + 2) → ℝ)) u)
-          ⟨n + 2, by omega⟩ • lieQuadricRadialAxis n
-    rw [lieQuadricProj_moebiusToLieQuadricEnd, moebiusToLieQuadricEnd_apply_last]
+    rw [moebiusToLieQuadricEnd_apply, moebiusToLieQuadricEnd_apply,
+      lieQuadricProj_moebiusToLieQuadricEnd, moebiusToLieQuadricEnd_apply_last]
     rfl
 
 /-- Dimension-generic Lie-to-Möbius stabilizer isomorphism `lieQuadricMobiusStabilizer n ≃* O(n+1, 1)`,
@@ -2003,7 +2001,8 @@ def contactPointCLM (n : ℕ) (w : ContactJetSpace n ℝ) : ContactJetSpace n �
           fun dw => dw.2.1 - ∑ i : Fin n, w.2.2 i * dw.1 i := rfl
       rw [hfun]
       exact (continuous_fst.comp continuous_snd).sub
-        (continuous_finsetSum _ fun i _ => continuous_const.mul ((continuous_apply i).comp continuous_fst)) }
+        (continuous_finsetSum Finset.univ fun i _ =>
+          (by fun_prop : Continuous fun dw : ContactJetSpace n ℝ => w.2.2 i * dw.1 i)) }
 
 @[simp] theorem contactPointCLM_apply (n : ℕ) (w dw : ContactJetSpace n ℝ) :
     contactPointCLM n w dw =
@@ -2030,9 +2029,8 @@ private def contactCoeffSlopeCLM (n : ℕ) (dw : ContactJetSpace n ℝ) :
       simp only [Prod.smul_snd, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
       rw [mul_neg, Finset.mul_sum]
       refine congrArg Neg.neg (Finset.sum_congr rfl fun i _ => by ring)
-    cont := by
-      refine Continuous.neg (continuous_finsetSum _ fun i _ => ?_)
-      exact ((continuous_apply i).comp (continuous_snd.comp continuous_snd)).mul continuous_const }
+    cont := Continuous.neg (continuous_finsetSum Finset.univ fun i _ =>
+      (by fun_prop : Continuous fun u : ContactJetSpace n ℝ => u.2.2 i * dw.1 i)) }
 
 private theorem contactPointCLM_hasFDerivAt (n : ℕ) (w dw : ContactJetSpace n ℝ) :
     HasFDerivAt (fun y : ContactJetSpace n ℝ =>
@@ -2044,8 +2042,10 @@ private theorem contactPointCLM_hasFDerivAt (n : ℕ) (w dw : ContactJetSpace n 
       InfoGeometry.Canonical.KleinErlangenSphereContactAndBinaryForms.contactOneForm n w dw -
       contactCoeffSlopeCLM n dw h) = 0 := by
     funext h
+    have hc : contactCoeffSlopeCLM n dw h = -∑ i : Fin n, h.2.2 i * dw.1 i := rfl
+    rw [hc]
     simp [InfoGeometry.Canonical.KleinErlangenSphereContactAndBinaryForms.contactOneForm,
-      contactCoeffSlopeCLM, add_mul, Finset.sum_add_distrib]
+      add_mul, Finset.sum_add_distrib]
   rw [heq]
   exact Asymptotics.isLittleO_zero _ _
 
@@ -2190,9 +2190,9 @@ theorem fderiv_legendreContact (n : ℕ) (w dw : ContactJetSpace n ℝ) :
           ContactJetSpace n ℝ →ₗ[ℝ] ContactJetSpace n ℝ)
       cont := by
         refine (continuous_snd.comp continuous_snd).prodMk
-          (((continuous_finsetSum _ fun i _ =>
-            ((continuous_apply i).comp (continuous_snd.comp continuous_snd)).mul continuous_const |>.add
-            (continuous_const.mul ((continuous_apply i).comp continuous_fst))).sub
+          (((continuous_finsetSum Finset.univ fun i _ =>
+            (by fun_prop : Continuous fun x : ContactJetSpace n ℝ =>
+              x.2.2 i * w.1 i + w.2.2 i * x.1 i)).sub
             (continuous_fst.comp continuous_snd)).prodMk continuous_fst) }
   have hCLM : HasFDerivAt
       (InfoGeometry.Canonical.KleinErlangenSphereContactAndBinaryForms.legendreContact n)

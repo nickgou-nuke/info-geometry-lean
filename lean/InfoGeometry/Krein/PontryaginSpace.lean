@@ -3036,7 +3036,7 @@ theorem exists_eta_invariant_nonpositive_subspace_of_finiteDim :
           Module.finrank ℂ M = etaNegIndex η := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ _ hfin η A hη_sa hη_bij hA
     by_cases hκ : etaNegIndex η = 0
     · refine ⟨⊥, fun x hx => ?_, fun x hx => ?_, ?_⟩

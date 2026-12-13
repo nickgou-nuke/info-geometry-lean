@@ -86,14 +86,14 @@ hypothesis without finite-dimensionality or an order assumption. -/
 theorem sqZero_gramSum_eq_zero_iff_cstar {N : B} (hN : N * N = 0) :
     N * star N + star N * N = 0 ↔ N = 0 :=
   sqZero_gramSum_eq_zero_iff hN
-    (fun X h => (CStarRing.star_mul_self_eq_zero_iff X).mp h)
+    (fun _ h => star_mul_self_eq_zero.mp h)
 
 /-- The Peirce zero-coupling criterion in a native C-star ring. -/
 theorem genV_eq_zero_iff_conePlus_eq_zero_cstar {P : B}
     (hP : P * P = P) (hPs : star P = P) (A : B) :
     genV P A (star A) = 0 ↔ conePlus P A = 0 :=
   genV_eq_zero_iff_conePlus_eq_zero hP hPs
-    (fun X h => (CStarRing.star_mul_self_eq_zero_iff X).mp h) A
+    (fun _ h => star_mul_self_eq_zero.mp h) A
 
 end CStar
 

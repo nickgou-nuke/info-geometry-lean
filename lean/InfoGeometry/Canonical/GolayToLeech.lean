@@ -63,13 +63,13 @@ theorem golayNumeratorLift_scaled_normSq
 weight bound, rather than from a vacuous lattice-membership predicate. -/
 theorem golayNumeratorLift_norm_ge_four
     (c : Word24) (hc : c ∈ codeSubmodule) (hc0 : c ≠ 0)
-    (hMin : ∀ w ∈ code, w ≠ 0 → 8 ≤ hammingWeight w) :
+    (hMin : ∀ w ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code, w ≠ 0 → 8 ≤ hammingWeight w) :
     (4 : ℝ) ≤
       ∑ i, InfoGeometry.Combinatorics.LeechLattice.scaledRealization
         (golayNumeratorLift c) i *
         InfoGeometry.Combinatorics.LeechLattice.scaledRealization
           (golayNumeratorLift c) i := by
-  have hCode : c ∈ code :=
+  have hCode : c ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code :=
     (InfoGeometry.Combinatorics.ExtendedBinaryGolay.mem_code_iff_mem_codeSubmodule c).2 hc
   have hWeight := hMin c hCode hc0
   rw [golayNumeratorLift_scaled_normSq]

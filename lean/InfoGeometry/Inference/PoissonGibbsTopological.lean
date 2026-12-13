@@ -106,7 +106,7 @@ theorem continuous_poissonWeight
       (fun p => p.2.property)
   have hden : Continuous (fun p : Theta × NonzeroTemperature =>
       ∑ j : Data, Real.exp (-M.energy j p.1 / p.2.1)) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro j hj
     apply Real.continuous_exp.comp
     exact (henergy j).neg.div
@@ -124,7 +124,7 @@ theorem continuous_poissonPartitionFunction
     Continuous (fun p : Theta × NonzeroTemperature =>
       FiniteGibbs.partitionFunction M.gibbsModel p.1 p.2.1) := by
   unfold FiniteGibbs.partitionFunction
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have henergy : Continuous (fun p : Theta × NonzeroTemperature =>
       M.energy i p.1) := by
@@ -174,12 +174,11 @@ theorem exists_poissonFreeEnergy_minimum
       FiniteGibbs.freeEnergy M.gibbsModel θ ε.1 ≤
         FiniteGibbs.freeEnergy M.gibbsModel θ' ε.1 := by
   classical
-  have hf : Continuous (fun θ : Theta =>
-      FiniteGibbs.freeEnergy M.gibbsModel θ ε.1) := by
-    exact (continuous_poissonFreeEnergy M hmean).comp
-      (continuous_id.prodMk continuous_const)
-  rcases (isCompact_univ : IsCompact (Set.univ : Set Theta)).exists_isMinOn
-      Set.univ_nonempty hf.continuousOn with ⟨θ, hθ, hmin⟩
+  have hpair : Continuous (fun θ : Theta => (θ, ε)) :=
+    continuous_id.prodMk continuous_const
+  have hf := (continuous_poissonFreeEnergy M hmean).comp hpair
+  rcases isCompact_univ.exists_isMinOn
+      Set.univ_nonempty hf.continuousOn with ⟨θ, _, hmin⟩
   refine ⟨θ, ?_⟩
   intro θ'
   exact hmin (Set.mem_univ θ')

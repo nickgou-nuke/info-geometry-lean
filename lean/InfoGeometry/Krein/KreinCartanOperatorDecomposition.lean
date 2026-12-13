@@ -131,7 +131,7 @@ theorem cartanCompactPart_idempotent (T : X.H →L[ℝ] X.H) :
   have hε (y : X.H) : X.ε (X.ε y) = y := by
     simpa [ContinuousLinearMap.comp_apply]
       using congrArg (fun S : X.H →L[ℝ] X.H => S y) X.ε_sq
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+  simp only [smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.comp_apply, map_add, map_smul]
   rw [hε x, hε (T x)]
   module
@@ -145,7 +145,7 @@ theorem cartanNoncompactPart_idempotent (T : X.H →L[ℝ] X.H) :
   have hε (y : X.H) : X.ε (X.ε y) = y := by
     simpa [ContinuousLinearMap.comp_apply]
       using congrArg (fun S : X.H →L[ℝ] X.H => S y) X.ε_sq
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+  simp only [smul_apply, ContinuousLinearMap.sub_apply,
     ContinuousLinearMap.comp_apply, map_sub, map_smul]
   rw [hε x, hε (T x)]
   module
@@ -158,7 +158,7 @@ theorem cartanInvolution_cartanCompactPart (T : X.H →L[ℝ] X.H) :
   have hε (y : X.H) : X.ε (X.ε y) = y := by
     simpa [ContinuousLinearMap.comp_apply]
       using congrArg (fun S : X.H →L[ℝ] X.H => S y) X.ε_sq
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+  simp only [smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.comp_apply, map_add, map_smul]
   rw [hε x, hε (T x)]
   module
@@ -300,7 +300,7 @@ theorem cartan_decomposition (T : X.H →L[ℝ] X.H) :
     cartanCompactPart X T + cartanNoncompactPart X T = T := by
   unfold cartanCompactPart cartanNoncompactPart
   ext x
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+  simp only [smul_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.sub_apply]
   module
 

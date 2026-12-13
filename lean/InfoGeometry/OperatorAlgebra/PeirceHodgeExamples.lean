@@ -58,7 +58,8 @@ theorem harmonic_ne_zero : harmonic ≠ 0 := by
 theorem quadratic_eq : quadratic = (6 : ℝ) • (1 - harmonic) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [quadratic, jump, harmonic, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ]
+    norm_num [quadratic, jump, harmonic, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+      Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_succ]
 
 theorem quadratic_annihilates_harmonic : quadratic * harmonic = 0 := by
   rw [quadratic_eq, smul_mul_assoc, sub_mul, one_mul, harmonic_sq, sub_self, smul_zero]

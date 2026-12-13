@@ -1035,14 +1035,16 @@ theorem quarkAntiquark_sl3_gl1_split (u v w : Fin 3 → R) :
     ext i
     fin_cases i <;>
       (simp [quarkAntiquarkTraceless3R, quarkAntiquarkOuterR, dotNC,
-        Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring)
+        Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+        Function.swap, Pi.smul_apply, smul_eq_mul]; ring)
   · rw [(sl3Derivation_representation (quarkAntiquarkTraceless3R u v)
         (quarkAntiquarkTraceless3R u v) htr_sl3 htr_sl3 0 0 w).2.2.2.1]
     congr 1
     ext i
     fin_cases i <;>
       (simp [quarkAntiquarkTraceless3R, quarkAntiquarkOuterR, dotNC,
-        Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring)
+        Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+        Function.swap, Pi.smul_apply, smul_eq_mul]; ring)
 
 /-- Exact `sl₃ ⊕ gl₁` projection recovery whenever `3` is invertible in `R` (e.g. `R = ℝ` or `ℚ`):
 `⅟3 • quarkAntiquarkTraceless3R u v + (⅟3 * dotNC u v) • I₃ = quarkAntiquarkOuterR u v`. -/

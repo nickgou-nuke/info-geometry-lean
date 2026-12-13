@@ -304,7 +304,7 @@ theorem bcEulerCharacterState_zero {β : ℝ} (hβ : 1 < β) (σ : ℕ → ℂ)
 theorem bcEulerCharacterState_periodic (β : ℝ) (σ : ℕ → ℂ) (r : ℚ) :
     bcEulerCharacterState β σ (r + 1) = bcEulerCharacterState β σ r := by
   unfold bcEulerCharacterState
-  congr 1
+  refine congrArg ((partitionSeries (β : ℂ))⁻¹ * ·) ?_
   refine tsum_congr fun n => ?_
   by_cases hn : n = 0
   · simp [hn]

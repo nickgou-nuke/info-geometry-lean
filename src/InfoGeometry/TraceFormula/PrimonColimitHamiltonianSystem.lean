@@ -78,7 +78,7 @@ theorem isUnit_det_bondMap
     IsUnit (bondMap matrixBond m n h Q).det := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t _ => ∀ ht : m ≤ t, IsUnit (bondMap matrixBond m t ht Q).det)
+    (motive := fun t _ => ∀ ht : m ≤ t, IsUnit (bondMap matrixBond m t ht Q).det)
     ?base ?succ n h
     h
   · intro ht
@@ -109,7 +109,7 @@ theorem stageFisherHessian_bondMap_compatible
       bondMap matrixBond m n h (stageFisherHessian m P X) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t _ => ∀ ht : m ≤ t,
+    (motive := fun t _ => ∀ ht : m ≤ t,
       stageFisherHessian t (bondMap matrixBond m t ht P)
           (bondMap matrixBond m t ht X) =
         bondMap matrixBond m t ht (stageFisherHessian m P X))

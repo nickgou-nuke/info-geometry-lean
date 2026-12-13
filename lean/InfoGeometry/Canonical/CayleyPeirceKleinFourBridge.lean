@@ -106,28 +106,28 @@ theorem proj0_eq_character_formula :
     proj0 = (1 / 4 : ℝ) • (1 + P + GammaF + M_mid) := by
   apply LinearMap.ext
   intro x
-  ext <;> { dsimp [proj0, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; ring }
+  ext <;> { dsimp [proj0, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; simp only [one_apply_eq_self]; ring }
 
 /-- Character projector for (P = +1, Γ_F = -1): (1/4)(I + P - Γ_F - M). -/
 theorem proj1_eq_character_formula :
     proj1 = (1 / 4 : ℝ) • (1 + P - GammaF - M_mid) := by
   apply LinearMap.ext
   intro x
-  ext <;> { dsimp [proj1, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; ring }
+  ext <;> { dsimp [proj1, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; simp only [one_apply_eq_self]; ring }
 
 /-- Character projector for (P = -1, Γ_F = +1): (1/4)(I - P + GammaF - M_mid). -/
 theorem proj2_eq_character_formula :
     proj2 = (1 / 4 : ℝ) • (1 - P + GammaF - M_mid) := by
   apply LinearMap.ext
   intro x
-  ext <;> { dsimp [proj2, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; ring }
+  ext <;> { dsimp [proj2, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; simp only [one_apply_eq_self]; ring }
 
 /-- Character projector for (P = -1, Γ_F = -1): (1/4)(I - P - GammaF + M_mid). -/
 theorem proj3_eq_character_formula :
     proj3 = (1 / 4 : ℝ) • (1 - P - GammaF + M_mid) := by
   apply LinearMap.ext
   intro x
-  ext <;> { dsimp [proj3, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; ring }
+  ext <;> { dsimp [proj3, P, GammaF, M_mid, peirceGrading, chiralGrading, middleSignFlip]; simp only [one_apply_eq_self]; ring }
 
 /-- Completeness of character projectors: sum is identity. -/
 theorem character_projectors_sum_id :

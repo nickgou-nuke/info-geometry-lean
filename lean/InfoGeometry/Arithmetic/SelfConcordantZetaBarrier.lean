@@ -256,7 +256,7 @@ theorem logBarrier_self_concordant :
 
 
     rw [h₅, h₆]
-  exact ⟨by positivity, h₃⟩
+  exact ⟨h₂, h₃⟩
 
 /-- The third derivative of the logarithmic barrier is nonpositive on its domain. -/
 theorem logBarrier_third_derivative_nonpos {x : ℝ} (hx : logBarrierDomain x) :

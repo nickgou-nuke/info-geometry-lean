@@ -222,7 +222,7 @@ lemma gaussJordanElimFull_go_induction
       P X r c ops) :
     P A pivotRow col Es := by
   induction h : n - col using Nat.strong_induction_on generalizing A pivotRow col Es with
-  | h k ih =>
+  | ind k ih =>
     by_cases hc : col < n
     · by_cases hf : ∃ pi, findPivot A pivotRow ⟨col, hc⟩ = some pi
       · obtain ⟨pi, hpi⟩ := hf

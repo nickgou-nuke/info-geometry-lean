@@ -39,7 +39,7 @@ abbrev NativeHomotopyGroup
   HomotopyGroup.Pi n X x
 
 /-- The native fundamental-group comparison for the first homotopy group. -/
-def nativePiOneEquivFundamentalGroup
+noncomputable def nativePiOneEquivFundamentalGroup
     (X : Type u) [TopologicalSpace X] (x : X) :
     NativeHomotopyGroup 1 X x ≃ FundamentalGroup X x :=
   HomotopyGroup.pi1EquivFundamentalGroup

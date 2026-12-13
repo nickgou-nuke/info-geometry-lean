@@ -98,9 +98,9 @@ theorem ell_representation_boost_mirror
   rw [hρ_ell]
   ext x
   simp only [ContinuousLinearMap.comp_apply, map_add, map_smul,
-    ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply]
+    ContinuousLinearMap.add_apply, smul_apply]
   rw [M.J_chi_apply]
-  simp only [ContinuousLinearMap.id_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.id_apply, smul_apply,
     Pi.neg_apply]
   simp
 

@@ -6,7 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Quantum.RealSplitClifford
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Krein.Superalgebra
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
 open scoped InnerProductSpace
 

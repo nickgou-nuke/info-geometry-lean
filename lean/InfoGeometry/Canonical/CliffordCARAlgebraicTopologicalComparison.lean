@@ -32,7 +32,7 @@ theorem bondAlgHom_eq_bondMap
     bondAlgHom m n h A = bondMap stageBond m n h A := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => bondAlgHom m t ht A = bondMap stageBond m t ht A)
+    (motive := fun t ht => bondAlgHom m t ht A = bondMap stageBond m t ht A)
     ?base ?succ n h
   · simpa [bondAlgHom_refl, bondMap_refl]
   · intro t hmt ih

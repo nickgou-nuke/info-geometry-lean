@@ -159,7 +159,7 @@ def RealComplexifier (V : Type*) [AddCommGroup V] [Module ℝ V] : Module.End �
 lemma realComplexifier_sq_eq_neg_one (V : Type*) [AddCommGroup V] [Module ℝ V] :
     RealComplexifier V * RealComplexifier V = -(1 : Module.End ℝ (V × V)) := by
   ext p <;>
-    simp [RealComplexifier, Module.End.mul_eq_comp, LinearMap.comp_apply, Module.End.one_apply]
+    simp [RealComplexifier, Module.End.mul_eq_comp, LinearMap.comp_apply, one_apply_eq_self]
 
 -- Carrier- and Krein-level bridge lemmas for immediate reuse by existing lanes.
 namespace CarrierBridge

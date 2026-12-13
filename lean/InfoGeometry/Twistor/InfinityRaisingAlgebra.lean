@@ -130,8 +130,8 @@ theorem raisingDeformation_sq (lam : ℂ) :
     raisingDeformation lam * raisingDeformation lam = (-lam) • (A * Aᴴ + Aᴴ * A) := by
       dsimp [raisingDeformation]
       simp only [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
-        raising_sq_zero, raising_adjoint_sq_zero, smul_zero, smul_add, neg_smul]
-      abel
+        raising_sq_zero, raising_adjoint_sq_zero, smul_zero, sub_zero, zero_sub]
+      rw [sub_eq_add_neg, ← neg_smul, ← neg_smul, ← smul_add, add_comm]
     _ = (-lam) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by rw [raising_car]
 
 theorem raisingDeformation_left_inverse (lam : ℂ) (hlam : lam ≠ 0) :

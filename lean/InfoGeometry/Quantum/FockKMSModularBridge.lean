@@ -119,7 +119,7 @@ theorem gibbsState_kms {n : ℕ} (E : Fin n → ℝ) (β : ℝ)
     (A B : Matrix (FockBasis n) (FockBasis n) ℂ) :
     gibbsState E β (A * modularFlow E (Complex.I * (β : ℂ)) B) = gibbsState E β (B * A) := by
   unfold gibbsState
-  congr 1
+  refine congrArg (· / (fockPartitionZ (fun i => -β * E i) : ℂ)) ?_
   have hdiag : ∀ X : Matrix (FockBasis n) (FockBasis n) ℂ,
       (gibbsDiag E β * X).trace =
         ∑ s : FockBasis n, (unnormFockVec (fun i => -β * E i) s : ℂ) * X s s := by

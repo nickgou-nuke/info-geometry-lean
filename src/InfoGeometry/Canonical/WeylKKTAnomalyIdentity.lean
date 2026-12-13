@@ -587,12 +587,12 @@ theorem transportedEinsteinResidual_eq_zero_iff_projectors_commute
     have hNorm : ‖CBA.CI.projectorObstruction‖₊ = 0 :=
       NNReal.coe_eq_zero.mp hZero
     exact (CBA.CI.projectorObstruction_eq_zero_iff_commute).mp
-      (nnnorm_eq_zero.mp hNorm)
+      (nnNorm_eq_zero.mp hNorm)
   · intro hComm
     have hObstruction : CBA.CI.projectorObstruction = 0 :=
       (CBA.CI.projectorObstruction_eq_zero_iff_commute).mpr hComm
     have hNorm : ‖CBA.CI.projectorObstruction‖₊ = 0 :=
-      (nnnorm_eq_zero).mpr hObstruction
+      (nnNorm_eq_zero).mpr hObstruction
     exact_mod_cast hNorm
 
 end EinsteinResidualClosure

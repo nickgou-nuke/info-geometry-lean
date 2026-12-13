@@ -69,7 +69,7 @@ theorem offDiagonalMap_blocks (T : Module.End R (M × N)) :
   apply LinearMap.ext
   intro z
   simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-    Module.End.one_apply, graphProjector_apply, LinearMap.zero_apply, offDiagonalMap_apply]
+    one_apply_eq_self, graphProjector_apply, LinearMap.zero_apply, offDiagonalMap_apply]
   have hz : z - (z.1, (0 : N)) = (0, z.2) := by ext <;> simp
   rw [hz]
   ext <;> simp [lowerBlock, upperBlock]

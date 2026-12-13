@@ -105,8 +105,7 @@ def affineChartAction (g : SE2RotationCarrier) :
 theorem continuous_affineChartAction (g : SE2RotationCarrier) :
     Continuous (affineChartAction g) := by
   apply Continuous.subtype_mk
-  exact continuous_se2MatrixAction.comp
-    (continuous_const.prodMk continuous_subtype_val)
+  exact (continuous_se2MatrixAction_fixed g).comp continuous_subtype_val
 
 def affineChartActionHomeomorph (g : SE2RotationCarrier) :
     affineChart ≃ₜ affineChart where
@@ -440,6 +439,7 @@ theorem homogeneousOrbit_eq_affineChart (v : Point2) :
     homogeneousOrbit (homogeneousLift v) = affineChart := by
   apply Set.Subset.antisymm
   · rintro x ⟨g, rfl⟩
+    change se2MatrixAction g (homogeneousLift v) ∈ affineChart
     exact se2MatrixAction_mapsTo_affineChart g
       (by simp [affineChart, homogeneousLift])
   · intro x hx

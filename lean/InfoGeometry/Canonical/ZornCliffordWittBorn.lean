@@ -315,7 +315,7 @@ theorem bornReciprocityOp_sq : bornReciprocityOp * bornReciprocityOp = 1 := by
       rw [ha, hb]
       apply LinearMap.ext
       intro Ψ
-      simp only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply, neg_neg]
+      simp only [Module.End.mul_apply, LinearMap.neg_apply, one_apply_eq_self, neg_neg]
 
 private theorem neg_end_mul (T U : Module.End ℝ (DiracSpinor16 (R := ℝ))) :
     (-T) * U = -(T * U) := by

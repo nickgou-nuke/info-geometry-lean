@@ -205,7 +205,7 @@ theorem nonempty_partialIsometryArrow_iff_murrayVonNeumannEquivalent_of_cstar
     Nonempty (PartialIsometryGroupoid.Arrow p q) ↔
       InfoGeometry.OperatorAlgebra.MurrayVonNeumannEquivalent (p : A) (q : A) :=
   nonempty_partialIsometryArrow_iff_murrayVonNeumannEquivalent
-    (fun _ hx => (CStarRing.star_mul_self_eq_zero_iff _).mp hx) p q
+    (fun _ hx => star_mul_self_eq_zero.mp hx) p q
 
 /-- An explicit unitary conjugation `u p u* = q` yields a partial-isometry arrow `p ⟶ q`. -/
 def unitaryConjugate_implies_partialIsometryArrow
@@ -531,9 +531,9 @@ theorem pairGroupoid_fin2_finite_and_connected :
   refine ⟨Finite.of_equiv (Fin 2) heq.symm, ?_, ?_, ?_⟩
   · rw [Nat.card_congr heq, Nat.card_fin]
   · intro x y
-    exact ⟨{ hom := PUnit.unit, inv := PUnit.unit, hom_inv_id := rfl, inv_hom_id := rfl }⟩
+    exact ⟨⟨PUnit.unit, PUnit.unit, rfl, rfl⟩⟩
   · intro x
-    exact inferInstanceAs (Subsingleton PUnit)
+    exact ⟨fun ⟨⟨⟩⟩ ⟨⟨⟩⟩ => rfl⟩
 
 /-- In `PartialIsometryGroupoid`, `0` and `1` have no connecting arrow whenever `A` is nontrivial. -/
 theorem zero_not_iso_unit_in_partialIsometryGroupoid
@@ -634,15 +634,15 @@ theorem projectionGroupoid_vs_cartanGroupoid_separation :
     let p1 : StarProjectionUnitaryActionGroupoid.Point (Matrix (Fin 2) (Fin 2) ℂ) :=
       ⟨1, IsStarProjection.one _⟩
     let a1 : CategoryTheory.End (StarProjectionUnitaryActionGroupoid.object _ p1) :=
-      Functor.Elements.homMk (1 : unitary (Matrix (Fin 2) (Fin 2) ℂ))
+      CategoryTheory.End.of (Functor.Elements.homMk (1 : unitary (Matrix (Fin 2) (Fin 2) ℂ))
         ((StarProjectionUnitaryActionGroupoid.unitary_stabilizer_iff_commutes _ 1 p1).mpr
-          (by simp [p1]))
+          (by simp [p1])))
     let aneg : CategoryTheory.End (StarProjectionUnitaryActionGroupoid.object _ p1) :=
-      Functor.Elements.homMk (-1 : unitary (Matrix (Fin 2) (Fin 2) ℂ))
+      CategoryTheory.End.of (Functor.Elements.homMk (-1 : unitary (Matrix (Fin 2) (Fin 2) ℂ))
         ((StarProjectionUnitaryActionGroupoid.unitary_stabilizer_iff_commutes _ (-1) p1).mpr
-          (by simp [p1]))
+          (by simp [p1])))
     have heq : a1 = aneg := hSub.elim a1 aneg
-    have h00 := congrArg (fun f => ((f.hom : unitary (Matrix (Fin 2) (Fin 2) ℂ)) :
+    have h00 := congrArg (fun f => ((f.asHom.hom : unitary (Matrix (Fin 2) (Fin 2) ℂ)) :
         Matrix (Fin 2) (Fin 2) ℂ) 0 0) heq
     change (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = (-1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 at h00
     simp at h00

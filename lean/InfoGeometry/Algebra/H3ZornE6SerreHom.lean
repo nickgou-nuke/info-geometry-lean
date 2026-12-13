@@ -1817,7 +1817,7 @@ private theorem e6Serre_adH_posVec_mem (i : Fin 6) :
     ∀ p : Fin 36, ⁅e6SerreH i, e6SerrePosVec p⁆ ∈ e6SerrePosSpan := by
   intro p
   induction hp_val : p.val using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       subst hp_val
       cases hp : e6PosParent p with
       | none =>

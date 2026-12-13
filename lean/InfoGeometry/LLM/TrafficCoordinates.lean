@@ -37,18 +37,20 @@ private theorem real_matrix_star_eq_transpose {n : Type*} (M : Matrix n n ℝ) :
     star M = Mᵀ :=
   Matrix.conjTranspose_eq_transpose_of_trivial M
 
-/-- Spectral Moore–Penrose inverse `R⁺` built from `spectral_theorem` on `R = Pᵀ * P`. -/
-noncomputable def rightGramPinv (P : Matrix I J ℝ) : Matrix J J ℝ :=
-  let hR := rightGram_isHermitian P
-  let U : Matrix J J ℝ := (hR.eigenvectorUnitary : Matrix J J ℝ)
+private noncomputable def pinvOfHermitian {n : Type*} [Fintype n] [DecidableEq n]
+    {R : Matrix n n ℝ} (hR : R.IsHermitian) : Matrix n n ℝ :=
+  let U : Matrix n n ℝ := (hR.eigenvectorUnitary : Matrix n n ℝ)
   let μ := hR.eigenvalues
   U * Matrix.diagonal (fun j => if μ j = 0 then 0 else (μ j)⁻¹) * star U
 
-/-- Over `ℝ`, unitary conjugation reduces to transpose conjugation, so `rightGramPinv` is symmetric. -/
-theorem rightGramPinv_transpose (P : Matrix I J ℝ) :
-    (rightGramPinv P)ᵀ = rightGramPinv P := by
-  let hR := rightGram_isHermitian P
-  let U : Matrix J J ℝ := (hR.eigenvectorUnitary : Matrix J J ℝ)
+/-- Spectral Moore–Penrose inverse `R⁺` built from `spectral_theorem` on `R = Pᵀ * P`. -/
+noncomputable def rightGramPinv (P : Matrix I J ℝ) : Matrix J J ℝ :=
+  pinvOfHermitian (rightGram_isHermitian P)
+
+private theorem pinvOfHermitian_transpose {n : Type*} [Fintype n] [DecidableEq n]
+    {R : Matrix n n ℝ} (hR : R.IsHermitian) :
+    (pinvOfHermitian hR)ᵀ = pinvOfHermitian hR := by
+  let U : Matrix n n ℝ := (hR.eigenvectorUnitary : Matrix n n ℝ)
   let D := Matrix.diagonal (fun j => if hR.eigenvalues j = 0 then 0 else (hR.eigenvalues j)⁻¹)
   change (U * D * star U)ᵀ = U * D * star U
   rw [← real_matrix_star_eq_transpose (U * D * star U), star_mul, star_mul, star_star]
@@ -56,6 +58,11 @@ theorem rightGramPinv_transpose (P : Matrix I J ℝ) :
     rw [real_matrix_star_eq_transpose]
     exact Matrix.diagonal_transpose _
   rw [hD, Matrix.mul_assoc]
+
+/-- Over `ℝ`, unitary conjugation reduces to transpose conjugation, so `rightGramPinv` is symmetric. -/
+theorem rightGramPinv_transpose (P : Matrix I J ℝ) :
+    (rightGramPinv P)ᵀ = rightGramPinv P :=
+  pinvOfHermitian_transpose (rightGram_isHermitian P)
 
 private theorem diag_triple_mul {n : Type*} [Fintype n] [DecidableEq n]
     (U : Matrix n n ℝ) (hU : star U * U = 1) (a b c : n → ℝ) :
@@ -101,74 +108,91 @@ private theorem diag_pair_mul {n : Type*} [Fintype n] [DecidableEq n]
     _ = U * Matrix.diagonal (fun j => a j * b j) * star U := by
           rw [Matrix.diagonal_mul_diagonal]
 
-/-- Internal certification that `rightGramPinv P` satisfies all four Penrose equations. -/
-theorem rightGramPinv_isMoorePenrose (P : Matrix I J ℝ) :
-    IsMoorePenroseInverse (rightGram P) (rightGramPinv P) := by
-  let hR := rightGram_isHermitian P
-  let U : Matrix J J ℝ := (hR.eigenvectorUnitary : Matrix J J ℝ)
+private theorem pinvOfHermitian_isMoorePenrose {n : Type*} [Fintype n] [DecidableEq n]
+    (R : Matrix n n ℝ) (hR : R.IsHermitian) :
+    IsMoorePenroseInverse R (pinvOfHermitian hR) := by
+  let U : Matrix n n ℝ := (hR.eigenvectorUnitary : Matrix n n ℝ)
   let μ := hR.eigenvalues
-  let μinv : J → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
-  have hspec : rightGram P = U * Matrix.diagonal μ * star U := hR.spectral_theorem
+  let μinv : n → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
+  have hspec : R = U * Matrix.diagonal μ * star U := hR.spectral_theorem
   have hU : star U * U = 1 := Unitary.coe_star_mul_self hR.eigenvectorUnitary
-  have hRpinv : rightGramPinv P = U * Matrix.diagonal μinv * star U := rfl
+  have hRpinv : pinvOfHermitian hR = U * Matrix.diagonal μinv * star U := rfl
+  have hRT : Rᵀ = R := by
+    rw [← real_matrix_star_eq_transpose R]
+    exact hR.eq
   refine IsMoorePenroseInverse.mk ?_ ?_ ?_ ?_
-  · rw [hspec, hRpinv, diag_triple_mul U hU μ μinv μ]
+  · rw [hRpinv, hspec, diag_triple_mul U hU μ μinv μ]
     refine congrArg (fun d => U * Matrix.diagonal d * star U) (funext fun j => ?_)
     by_cases hj : μ j = 0
     · simp [μinv, hj]
     · simp [μinv, hj]
-  · rw [hspec, hRpinv, diag_triple_mul U hU μinv μ μinv]
+  · rw [hRpinv, hspec, diag_triple_mul U hU μinv μ μinv]
     refine congrArg (fun d => U * Matrix.diagonal d * star U) (funext fun j => ?_)
     by_cases hj : μ j = 0
     · simp [μinv, hj]
     · simp [μinv, hj]
-  · change star (rightGram P * rightGramPinv P) = rightGram P * rightGramPinv P
-    rw [star_mul, real_matrix_star_eq_transpose (rightGramPinv P), rightGramPinv_transpose P,
-      real_matrix_star_eq_transpose (rightGram P), rightGram_transpose P]
-    rw [hspec, hRpinv, diag_pair_mul U hU μinv μ, diag_pair_mul U hU μ μinv]
+  · change star (R * pinvOfHermitian hR) = R * pinvOfHermitian hR
+    rw [star_mul, real_matrix_star_eq_transpose (pinvOfHermitian hR), pinvOfHermitian_transpose hR,
+      real_matrix_star_eq_transpose R, hRT]
+    rw [hRpinv, hspec, diag_pair_mul U hU μinv μ, diag_pair_mul U hU μ μinv]
     exact congrArg (fun d => U * Matrix.diagonal d * star U)
       (funext fun j => mul_comm (μinv j) (μ j))
-  · change star (rightGramPinv P * rightGram P) = rightGramPinv P * rightGram P
-    rw [star_mul, real_matrix_star_eq_transpose (rightGramPinv P), rightGramPinv_transpose P,
-      real_matrix_star_eq_transpose (rightGram P), rightGram_transpose P]
-    rw [hspec, hRpinv, diag_pair_mul U hU μ μinv, diag_pair_mul U hU μinv μ]
+  · change star (pinvOfHermitian hR * R) = pinvOfHermitian hR * R
+    rw [star_mul, real_matrix_star_eq_transpose (pinvOfHermitian hR), pinvOfHermitian_transpose hR,
+      real_matrix_star_eq_transpose R, hRT]
+    rw [hRpinv, hspec, diag_pair_mul U hU μ μinv, diag_pair_mul U hU μinv μ]
     exact congrArg (fun d => U * Matrix.diagonal d * star U)
       (funext fun j => mul_comm (μ j) (μinv j))
 
-/-- For the spectral pseudoinverse, `R * R⁺ = R⁺ * R`. -/
-theorem rightGram_mul_rightGramPinv_comm (P : Matrix I J ℝ) :
-    rightGram P * rightGramPinv P = rightGramPinv P * rightGram P := by
-  let hR := rightGram_isHermitian P
-  let U : Matrix J J ℝ := (hR.eigenvectorUnitary : Matrix J J ℝ)
+/-- Internal certification that `rightGramPinv P` satisfies all four Penrose equations. -/
+theorem rightGramPinv_isMoorePenrose (P : Matrix I J ℝ) :
+    IsMoorePenroseInverse (rightGram P) (rightGramPinv P) :=
+  pinvOfHermitian_isMoorePenrose (rightGram P) (rightGram_isHermitian P)
+
+private theorem mul_pinvOfHermitian_comm {n : Type*} [Fintype n] [DecidableEq n]
+    (R : Matrix n n ℝ) (hR : R.IsHermitian) :
+    R * pinvOfHermitian hR = pinvOfHermitian hR * R := by
+  let U : Matrix n n ℝ := (hR.eigenvectorUnitary : Matrix n n ℝ)
   let μ := hR.eigenvalues
-  let μinv : J → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
-  have hspec : rightGram P = U * Matrix.diagonal μ * star U := hR.spectral_theorem
+  let μinv : n → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
+  have hspec : R = U * Matrix.diagonal μ * star U := hR.spectral_theorem
   have hU : star U * U = 1 := Unitary.coe_star_mul_self hR.eigenvectorUnitary
-  change rightGram P * (U * Matrix.diagonal μinv * star U) =
-    (U * Matrix.diagonal μinv * star U) * rightGram P
-  rw [hspec, diag_pair_mul U hU μ μinv, diag_pair_mul U hU μinv μ]
+  have hRpinv : pinvOfHermitian hR = U * Matrix.diagonal μinv * star U := rfl
+  rw [hRpinv, hspec, diag_pair_mul U hU μ μinv, diag_pair_mul U hU μinv μ]
   exact congrArg (fun d => U * Matrix.diagonal d * star U)
     (funext fun j => mul_comm (μ j) (μinv j))
+
+/-- For the spectral pseudoinverse, `R * R⁺ = R⁺ * R`. -/
+theorem rightGram_mul_rightGramPinv_comm (P : Matrix I J ℝ) :
+    rightGram P * rightGramPinv P = rightGramPinv P * rightGram P :=
+  mul_pinvOfHermitian_comm (rightGram P) (rightGram_isHermitian P)
+
+private theorem mul_pinvOfHermitian_spectral {n : Type*} [Fintype n] [DecidableEq n]
+    (R : Matrix n n ℝ) (hR : R.IsHermitian) :
+    R * pinvOfHermitian hR =
+      (hR.eigenvectorUnitary : Matrix n n ℝ) *
+        Matrix.diagonal (fun j => if hR.eigenvalues j = 0 then 0 else 1) *
+        star (hR.eigenvectorUnitary : Matrix n n ℝ) := by
+  let U : Matrix n n ℝ := (hR.eigenvectorUnitary : Matrix n n ℝ)
+  let μ := hR.eigenvalues
+  let μinv : n → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
+  have hspec : R = U * Matrix.diagonal μ * star U := hR.spectral_theorem
+  have hU : star U * U = 1 := Unitary.coe_star_mul_self hR.eigenvectorUnitary
+  have hRpinv : pinvOfHermitian hR = U * Matrix.diagonal μinv * star U := rfl
+  conv_lhs => rw [hRpinv, hspec]
+  rw [diag_pair_mul U hU μ μinv]
+  refine congrArg (fun d => U * Matrix.diagonal d * star U) (funext fun j => ?_)
+  by_cases hj : μ j = 0
+  · simp [μinv, μ, hj]
+  · simp [μinv, μ, hj]
 
 /-- The spectral support projector `E = R * R⁺` in the eigenvector basis of `R`. -/
 theorem rightProj_spectral (P : Matrix I J ℝ) :
     rightGram P * rightGramPinv P =
       ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J J ℝ) *
         Matrix.diagonal (fun j => if (rightGram_isHermitian P).eigenvalues j = 0 then 0 else 1) *
-        star ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J J ℝ) := by
-  let hR := rightGram_isHermitian P
-  let U : Matrix J J ℝ := (hR.eigenvectorUnitary : Matrix J J ℝ)
-  let μ := hR.eigenvalues
-  let μinv : J → ℝ := fun j => if μ j = 0 then 0 else (μ j)⁻¹
-  have hspec : rightGram P = U * Matrix.diagonal μ * star U := hR.spectral_theorem
-  have hU : star U * U = 1 := Unitary.coe_star_mul_self hR.eigenvectorUnitary
-  change rightGram P * (U * Matrix.diagonal μinv * star U) = _
-  conv_lhs => rw [hspec]
-  rw [diag_pair_mul U hU μ μinv]
-  refine congrArg (fun d => U * Matrix.diagonal d * star U) (funext fun j => ?_)
-  by_cases hj : μ j = 0
-  · simp [μinv, μ, hj]
-  · simp [μinv, μ, hj]
+        star ((rightGram_isHermitian P).eigenvectorUnitary : Matrix J J ℝ) :=
+  mul_pinvOfHermitian_spectral (rightGram P) (rightGram_isHermitian P)
 
 /-- The support subspace `S_P = {L * Y * R}` is invariant under `Δ_P` when using `rightGramPinv P`. -/
 theorem modularOp_mem_support (P : Matrix I J ℝ) {X : Matrix I J ℝ} (hX : InSupport P X) :

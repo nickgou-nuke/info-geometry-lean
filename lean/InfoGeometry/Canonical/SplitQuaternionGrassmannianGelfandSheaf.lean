@@ -39,7 +39,7 @@ noncomputable def gelfandSpectrumDescend
 noncomputable def gelfandSpectrumIsoTarget
   (F : J ⥤ TopCat.{u}) (P : Cocone F) (hP : IsColimit P) :
     GelfandSpectrum F ≅ P.pt :=
-  (Cocones.forget F).mapIso ((colimit.isColimit F).uniqueUpToIso hP)
+  (colimit.isColimit F).coconePointUniqueUpToIso hP
 
 @[reassoc (attr := simp)]
 theorem gelfandSpectrum_stage

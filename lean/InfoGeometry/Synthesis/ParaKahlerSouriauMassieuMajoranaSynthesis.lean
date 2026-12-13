@@ -454,7 +454,7 @@ theorem hasDerivAt_souriauAttentionWeight_diag {m : ℕ} [Nonempty (Fin m)]
             Real.exp (Function.update s j (s j) j) * Real.exp (s j)) /
           gibbsPartitionSum (Function.update s j (s j)) ^ 2)
         (s j) :=
-    HasDerivAt.div h_num h_den (by simpa [h_upd] using hZ_ne)
+    HasDerivAt.div h_num h_den (by rw [h_upd]; exact hZ_ne)
   have h_alg :
       (Real.exp (s j) * gibbsPartitionSum (Function.update s j (s j)) -
           Real.exp (Function.update s j (s j) j) * Real.exp (s j)) /
@@ -501,7 +501,7 @@ theorem hasDerivAt_souriauAttentionWeight_coord {m : ℕ} [Nonempty (Fin m)]
               Real.exp (Function.update s k (s k) j) * Real.exp (s k)) /
             gibbsPartitionSum (Function.update s k (s k)) ^ 2)
           (s k) :=
-      HasDerivAt.div h_num h_den (by simpa [h_upd] using hZ_ne)
+      HasDerivAt.div h_num h_den (by rw [h_upd]; exact hZ_ne)
     have h_alg :
         (0 * gibbsPartitionSum (Function.update s k (s k)) -
             Real.exp (Function.update s k (s k) j) * Real.exp (s k)) /
@@ -509,9 +509,9 @@ theorem hasDerivAt_souriauAttentionWeight_coord {m : ℕ} [Nonempty (Fin m)]
           fisherSouriauHessian s j k := by
       rw [h_upd]
       dsimp [fisherSouriauHessian, souriauAttentionWeight]
-      simp only [if_neg hjk]
+      simp only [hjk, ↓reduceIte]
       field_simp [hZ_ne]
-      <;> ring
+      ring
     rw [h_alg] at h_quot
     exact h_quot
 

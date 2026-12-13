@@ -1,7 +1,7 @@
 import InfoGeometry.Krein.KreinSpace
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Topology.Algebra.Module.StrongTopology
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Automorphisms of Krein Space

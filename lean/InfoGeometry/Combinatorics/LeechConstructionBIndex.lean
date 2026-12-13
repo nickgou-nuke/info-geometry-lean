@@ -92,7 +92,7 @@ theorem card_resid4Subgroup : Nat.card resid4Subgroup = 2 ^ 13 := by
       exact Prod.ext h'.1 (Subtype.ext h'.2)
     · rintro ⟨_, m, d, hd, rfl⟩
       exact ⟨(m, ⟨d, hd⟩), rfl⟩
-  let e : codeSubmodule ≃ {w : Word24 // w ∈ code} := {
+  let e : codeSubmodule ≃ {w : Word24 // w ∈ ExtendedBinaryGolay.code} := {
     toFun := fun c => ⟨c.val, (mem_code_iff_mem_codeSubmodule c.val).2 c.property⟩
     invFun := fun c => ⟨c.val, (mem_code_iff_mem_codeSubmodule c.val).1 c.property⟩
     left_inv := fun c => Subtype.ext rfl
@@ -302,7 +302,7 @@ theorem constructionA_index : GolayConstructionA.lattice.index = 2 ^ 12 := by
     ext i
     simp [GolayConstructionA.reduceModTwo]
   have hcodeCard : Nat.card codeSubmodule = 2 ^ 12 := by
-    let e : codeSubmodule ≃ {w : Word24 // w ∈ code} := {
+    let e : codeSubmodule ≃ {w : Word24 // w ∈ ExtendedBinaryGolay.code} := {
       toFun := fun c => ⟨c.val, (mem_code_iff_mem_codeSubmodule c.val).2 c.property⟩
       invFun := fun c => ⟨c.val, (mem_code_iff_mem_codeSubmodule c.val).1 c.property⟩
       left_inv := fun c => Subtype.ext rfl

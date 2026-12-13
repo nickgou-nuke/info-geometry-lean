@@ -46,7 +46,7 @@ theorem gen_selfAdjointPart (σ γ : ℝ) :
   rw [InfoGeometry.OperatorAlgebra.RealMatrixSplit.selfAdjointPart_eq_half]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [gen, Eplus, Eminus, Matrix.transpose_apply] <;> ring
+    simp [gen, Eplus, Eminus, Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap] <;> ring
 
 /-- The native skew-adjoint part is the rotation component. -/
 theorem gen_skewAdjointPart (σ γ : ℝ) :
@@ -54,7 +54,7 @@ theorem gen_skewAdjointPart (σ γ : ℝ) :
   rw [InfoGeometry.OperatorAlgebra.RealMatrixSplit.skewAdjointPart_eq_half]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [gen, Eplus, Eminus, Matrix.transpose_apply] <;> ring
+    simp [gen, Eplus, Eminus, Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail, Function.swap] <;> ring
 
 /-- A skew generator has zero real quadratic form. -/
 theorem smul_Eminus_quadratic (γ : ℝ) (v : Fin 2 → ℝ) :

@@ -988,7 +988,7 @@ def twoStrandOpEquivMat4 :
         ((algebraMap ℂ InfoGeometry.Physics.TwoStrandJonesCasimir.TwoStrandOperator c)
           (twoStrandStateEquivFin4.symm (Pi.single q 1))) p =
       (algebraMap ℂ (Matrix (Fin 4) (Fin 4) ℂ) c) p q
-    simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
       map_smul, LinearEquiv.apply_symm_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.smul_apply, Matrix.one_apply, Pi.single_apply]
 

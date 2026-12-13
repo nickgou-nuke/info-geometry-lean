@@ -200,13 +200,13 @@ def stageMorphism (m n : ℕ) (h : m ≤ n) : Stage m →⋆ₐ[ℂ] Stage n :=
 @[simp] theorem stageMorphism_id (m : ℕ) :
     stageMorphism m m (le_refl m) = StarAlgHom.id ℂ (Stage m) := by
   dsimp [stageMorphism]
-  exact Nat.leRecOn_self (C := fun k => Stage m →⋆ₐ[ℂ] Stage k)
+  exact Nat.leRecOn_self (motive := fun k => Stage m →⋆ₐ[ℂ] Stage k)
     (StarAlgHom.id ℂ (Stage m))
 
 theorem stageMorphism_step {m n : ℕ} (hmn : m ≤ n) :
     stageMorphism m (n + 1) (Nat.le.step hmn) = (bondStarAlgHom n).comp (stageMorphism m n hmn) := by
   dsimp [stageMorphism]
-  exact Nat.leRecOn_succ (C := fun k => Stage m →⋆ₐ[ℂ] Stage k)
+  exact Nat.leRecOn_succ (motive := fun k => Stage m →⋆ₐ[ℂ] Stage k)
     hmn (StarAlgHom.id ℂ (Stage m))
 
 theorem stageMorphism_comp {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :

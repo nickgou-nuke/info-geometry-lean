@@ -45,7 +45,7 @@ theorem mem_lattice_iff (x : IntegerWord24) :
 
 /-- Membership can equivalently be read against the finite encoded code. -/
 theorem mem_lattice_iff_reduction_mem_code (x : IntegerWord24) :
-    x ∈ lattice ↔ reduceModTwo x ∈ code := by
+    x ∈ lattice ↔ reduceModTwo x ∈ ExtendedBinaryGolay.code := by
   rw [mem_lattice_iff, ← mem_code_iff_mem_codeSubmodule]
 
 /-- Every vector with all coordinates divisible by two belongs to Construction A. -/

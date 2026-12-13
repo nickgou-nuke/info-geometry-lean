@@ -68,7 +68,7 @@ theorem hoeffding_bernoulli_mgf (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (t : �
   have h_mgf := h_subg.mgf_le t
   have hdiff : (1 - p : ℝ) - -p = 1 := by ring
   have h_norm : ‖(1 - p : ℝ) - -p‖₊ = 1 := by
-    rw [hdiff, nnnorm_one]
+    rw [hdiff, nnNorm_one]
   have h_c_coe : (((‖(1 - p : ℝ) - -p‖₊ / 2) ^ 2 : NNReal) : ℝ) = 1 / 4 := by
     rw [h_norm]
     push_cast

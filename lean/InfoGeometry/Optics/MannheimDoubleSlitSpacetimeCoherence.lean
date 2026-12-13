@@ -423,6 +423,20 @@ theorem doubleSlit_matrix2_noncommutative :
 
 /-! ## 4. Bridge to Penrose Eikonal Rays & Mannheim Wavefront Leaflets / Bloch Umegaki -/
 
+private lemma doubleSlit_umegaki_block (W : Matrix (Fin 2) (Fin 2) ℂ) (β α θ : ℝ)
+    (hdet : Matrix.det W ≠ 0) :
+    gramBlochState (scaleGaugeMultiplier β α • W) = gramBlochState W ∧
+    IsSelfAdjoint (gramBlochState W) ∧ Matrix.trace (gramBlochState W) = 1 ∧
+    blochNormSq (gramBlochState W) < 1 ∧
+    IsStrictlyPositive (gramBlochState W) ∧ 0 ≤ quantumUmegakiGibbs (gramBlochState W) θ ∧
+    quantumUmegakiGibbs (gramBlochState W) θ =
+      coherenceRelEntropy (gramBlochState W) +
+        bregmanPhi (blochZ (gramBlochState W)) (meanSpin θ) := by
+  have hgram := gramBlochState_determinant_and_unconditional_umegaki
+  have hgauge : gramBlochState (scaleGaugeMultiplier β α • W) = gramBlochState W := hgram.2.2.1 β α W
+  rcases hgram.2.2.2 W θ hdet with ⟨h1, h2, h3, h4, h5, h6⟩
+  exact ⟨hgauge, h1, h2, h3, h4, h5, h6⟩
+
 /-- **Double-Slit Null-Ray, Wavefront-Leaflet, & `M₂(ℂ)` Bloch–Umegaki Bridge**:
 Connects the double-slit spacetime coherence system without circularity to:
 1. `PenroseEikonalTwistorRay`: nullity of `slitRayDisplacement` and `waveFourVector`,
@@ -589,22 +603,19 @@ theorem doubleSlit_null_ray_and_leaflet_bridge :
     refine ⟨h_vis0, h_f0, h_s0, h_int0, h_sym_peak, h_tail, h_vis_top, h_vis_bot,
       hfisher_lim.1.comp h_div_top, hfisher_lim.2.comp h_div_bot, hstereo_lim.1, hstereo_lim.2⟩
   · intro ΔΦ β α θ I₀ τ_coh k ω ΔL Δt hτ hΦ
-    set W := twoSlitInterferometerOp ΔΦ
-    set ρ := gramBlochState W
+    dsimp only
     have hW := twoSlitInterferometerOp_unitary_and_det_ne_zero ΔΦ
     have hfringe :
-        2 * I₀ * (2 * Complex.normSq (W 0 0)) = twoSlitIntensity I₀ τ_coh k ω ΔL Δt 0 := by
+        2 * I₀ * (2 * Complex.normSq ((twoSlitInterferometerOp ΔΦ) 0 0)) =
+          twoSlitIntensity I₀ τ_coh k ω ΔL Δt 0 := by
       have hnorm := twoSlitInterferometerOp_fringe_normSq ΔΦ
       have h_vis0 : coherenceVisibility τ_coh 0 = 1 := by
         unfold coherenceVisibility
         rw [abs_zero, zero_div, sub_zero, max_eq_right zero_le_one]
       unfold twoSlitIntensity
       rw [hnorm, h_vis0, one_mul, hΦ]
-    have hgauge : gramBlochState (scaleGaugeMultiplier β α • W) = ρ :=
-      hgram.2.2.1 β α W
-    have hum := hgram.2.2.2 W θ hW.2.2
-    exact ⟨hW.1, hfringe, hgauge, hum.1, hum.2.1, hum.2.2.1, hum.2.2.2.1, hum.2.2.2.2.1,
-      hum.2.2.2.2.2⟩
+    refine ⟨hW.1, hfringe, ?_⟩
+    exact doubleSlit_umegaki_block (twoSlitInterferometerOp ΔΦ) β α θ hW.2.2
 
 /-! ## 5. Certified `TypedArchetype` Registration for `R₂` -/
 

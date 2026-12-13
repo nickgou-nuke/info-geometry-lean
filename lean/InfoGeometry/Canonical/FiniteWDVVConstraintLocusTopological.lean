@@ -27,16 +27,19 @@ theorem continuous_tensorWDVVResidual {dim : ℕ}
     (i j k l : Fin dim) :
     Continuous (fun C : FiniteStructureConstants dim =>
       tensorWDVVResidual C i j k l) := by
-  unfold tensorWDVVResidual
-  apply Continuous.sub
-  · apply continuous_finset_sum
+  have h1 : Continuous (fun C : FiniteStructureConstants dim =>
+      ∑ a : Fin dim, C i j a * C a k l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteStructureConstantsEntry i j a).mul
       (continuous_finiteStructureConstantsEntry a k l)
-  · apply continuous_finset_sum
+  have h2 : Continuous (fun C : FiniteStructureConstants dim =>
+      ∑ a : Fin dim, C j k a * C i a l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteStructureConstantsEntry j k a).mul
       (continuous_finiteStructureConstantsEntry i a l)
+  exact h1.sub h2
 
 def tensorWDVVLocus (dim : ℕ) : Set (FiniteStructureConstants dim) :=
   {C | ∀ i j k l, tensorWDVVResidual C i j k l = 0}

@@ -47,7 +47,7 @@ def legacyFrame (m : Message) : Word24 :=
 theorem frame_mem_codeSubmodule (u : Message) : frame u ∈ codeSubmodule :=
   (mem_codeSubmodule_iff_exists_sysEncode (frame u)).mpr ⟨u, rfl⟩
 
-theorem frame_mem_code (u : Message) : frame u ∈ code :=
+theorem frame_mem_code (u : Message) : frame u ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code :=
   (mem_code_iff_mem_codeSubmodule (frame u)).mpr (frame_mem_codeSubmodule u)
 
 theorem frame_basisEquiv (m : Message) : frame (toSysMsg m) = legacyFrame m :=
@@ -335,7 +335,7 @@ theorem pUndetected_eq (p : ℝ) :
   have hmap : ∀ c ∈ code.filter (fun c : Word24 => c ≠ 0),
       hammingWeight c ∈ ({8, 12, 16, 24} : Finset ℕ) := by
     intro c hc
-    have hcode : c ∈ code := (Finset.mem_filter.mp hc).1
+    have hcode : c ∈ InfoGeometry.Combinatorics.ExtendedBinaryGolay.code := (Finset.mem_filter.mp hc).1
     have hne : c ≠ 0 := (Finset.mem_filter.mp hc).2
     rcases Finset.mem_image.mp hcode with ⟨m, -, rfl⟩
     have hw := encoded_weight_data.2.2.2.2.2 m

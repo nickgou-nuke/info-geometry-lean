@@ -136,7 +136,7 @@ private theorem prime_dvd_285 {p : ℕ} (hp : Nat.Prime p) (hpdvd : p ∣ 285) :
         (Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 19)).mp h19
 
 private theorem order_unit21 : orderOf unit21 = 285 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (x := unit21) (n := 285) (by norm_num) ?_ ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (x := unit21) (n := 285) ?_ ?_
   · apply Units.ext
     exact zmod21_pow285
   · intro p hp hpdvd

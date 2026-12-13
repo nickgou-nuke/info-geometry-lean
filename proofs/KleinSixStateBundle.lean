@@ -49,12 +49,14 @@ theorem triality_fifth_formula :
     triality ^ 5 = tensor (sheetGamma ^ 5) (colorShift ^ 5) := by
       simp [triality, sixfoldTriality, pow_succ, tensor_mul, Matrix.mul_assoc]
     _ = tensor sheetGamma (colorShift ^ 2) := by
-      congr 1
-      · simp [pow_succ, hΓ]
-      · calc
+      have hΓ5 : sheetGamma ^ 5 = sheetGamma := by
+        simp [pow_succ, hΓ]
+      have hX5 : colorShift ^ 5 = colorShift ^ 2 := by
+        calc
           colorShift ^ 5 = colorShift ^ 3 * colorShift ^ 2 := by
             rw [← pow_add]
           _ = colorShift ^ 2 := by rw [hX, Matrix.one_mul]
+      rw [hΓ5, hX5]
 
 /-- Pin/chiral refinement of the ordinary dihedral reflection law:
 `Θ T Θ = -T⁻¹`, with `T⁵` serving as the concrete inverse of `T`. -/

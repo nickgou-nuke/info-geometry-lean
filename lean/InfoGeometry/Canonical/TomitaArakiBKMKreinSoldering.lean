@@ -138,16 +138,19 @@ def rightMulLinear (B : FiniteOperatorAlgebra n) :
 def leftMulAlgHom (n : ℕ) :
     FiniteOperatorAlgebra n →ₐ[ℂ] Module.End ℂ (FiniteOperatorAlgebra n) where
   toFun := leftMulLinear
-  map_one' := by ext X; simp
-  map_mul' A B := by ext X; simp [mul_assoc]
-  map_zero' := by ext X; simp
-  map_add' A B := by ext X; simp [add_mul]
-  commutes' c := by ext X; simp [Algebra.algebraMap_eq_smul_one]
+  map_one' := by ext X; simp only [one_apply_eq_self, leftMulLinear_apply, one_mul]
+  map_mul' A B := by ext X; simp only [mul_apply_eq_comp, leftMulLinear_apply, mul_assoc]
+  map_zero' := by ext X; simp only [LinearMap.zero_apply, leftMulLinear_apply, zero_mul]
+  map_add' A B := by ext X; simp only [LinearMap.add_apply, leftMulLinear_apply, add_mul]
+  commutes' c := by
+    ext X
+    simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
+      leftMulLinear_apply, smul_mul_assoc, one_mul]
 
 /-- Left and right actions commute: `[L_A, R_B] = 0`. -/
 theorem leftMul_comm_rightMul (A B X : FiniteOperatorAlgebra n) :
     leftMulLinear A (rightMulLinear B X) = rightMulLinear B (leftMulLinear A X) := by
-  simp [mul_assoc]
+  simp only [leftMulLinear_apply, rightMulLinear_apply, mul_assoc]
 
 /-- Tomita modular conjugation `J(X) = X*` on the Hilbert–Schmidt standard form. -/
 def tomitaJ (X : FiniteOperatorAlgebra n) : FiniteOperatorAlgebra n :=
@@ -169,7 +172,7 @@ theorem tomitaJ_real_smul (r : ℝ) (X : FiniteOperatorAlgebra n) :
 /-- **Tomita Commutant Theorem** (`J L_A J = R_{A*}`). -/
 theorem tomitaJ_leftMul_tomitaJ (A X : FiniteOperatorAlgebra n) :
     tomitaJ (leftMulLinear A (tomitaJ X)) = rightMulLinear (star A) X := by
-  simp [tomitaJ, star_mul]
+  simp only [tomitaJ, leftMulLinear_apply, rightMulLinear_apply, star_mul, star_star]
 
 /-- Anti-unitarity of Tomita conjugation `J` on the Hilbert–Schmidt pairing:
 `⟨J X, J Y⟩_HS = ⟨Y, X⟩_HS`. -/
@@ -219,8 +222,8 @@ theorem hsInner_naturalConeVector_self (D : FaithfulDensityOperator n) :
 def relativeModularOp (D₁ D₂ : FaithfulDensityOperator n) (s : ℝ) :
     FiniteOperatorAlgebra n →ₗ[ℂ] FiniteOperatorAlgebra n where
   toFun X := D₁.rpow s * X * D₂.rpow (-s)
-  map_add' X Y := by simp [mul_add, add_mul]
-  map_smul' c X := by simp [mul_smul_comm, smul_mul_assoc]
+  map_add' X Y := by simp only [mul_add, add_mul]
+  map_smul' c X := by simp only [mul_smul_comm, smul_mul_assoc, RingHom.id_apply]
 
 @[simp] theorem relativeModularOp_apply
     (D₁ D₂ : FaithfulDensityOperator n) (s : ℝ) (X : FiniteOperatorAlgebra n) :
@@ -240,14 +243,13 @@ def modularOp (D : FaithfulDensityOperator n) (s : ℝ) :
 @[simp] theorem relativeModularOp_zero
     (D₁ D₂ : FaithfulDensityOperator n) (X : FiniteOperatorAlgebra n) :
     relativeModularOp D₁ D₂ 0 X = X := by
-  simp
+  simp only [relativeModularOp_apply, neg_zero, D₁.rpow_zero, D₂.rpow_zero, one_mul, mul_one]
 
 theorem relativeModularOp_add
     (D₁ D₂ : FaithfulDensityOperator n) (s t : ℝ) (X : FiniteOperatorAlgebra n) :
     relativeModularOp D₁ D₂ (s + t) X =
       relativeModularOp D₁ D₂ s (relativeModularOp D₁ D₂ t X) := by
-  unfold relativeModularOp
-  simp only [LinearMap.coe_mk, AddHom.coe_mk]
+  simp only [relativeModularOp_apply]
   rw [D₁.rpow_add s t]
   have hneg : -(s + t) = -t + -s := by ring
   rw [hneg, D₂.rpow_add (-t) (-s)]
@@ -257,13 +259,14 @@ theorem tomitaJ_relativeModularOp_tomitaJ
     (D₁ D₂ : FaithfulDensityOperator n) (s : ℝ) (X : FiniteOperatorAlgebra n) :
     tomitaJ (relativeModularOp D₁ D₂ s (tomitaJ X)) =
       relativeModularOp D₂ D₁ (-s) X := by
-  simp [tomitaJ, star_mul, mul_assoc]
+  unfold tomitaJ
+  simp only [relativeModularOp_apply, star_mul, star_star, D₁.star_rpow, D₂.star_rpow,
+    neg_neg, mul_assoc]
 
 /-- Modular invariance of the natural-cone vector: `Δ_D^s(ξ_D) = ξ_D`. -/
 theorem modularOp_naturalConeVector (D : FaithfulDensityOperator n) (s : ℝ) :
     modularOp D s (naturalConeVector D) = naturalConeVector D := by
-  unfold modularOp relativeModularOp naturalConeVector
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_assoc]
+  simp only [modularOp_apply, naturalConeVector, mul_assoc]
   rw [← D.rpow_add (1 / 2 : ℝ) (-s), ← D.rpow_add s ((1 / 2 : ℝ) + -s)]
   congr 1
   ring
@@ -337,21 +340,21 @@ theorem hsInner_relativeTomitaS_eq_relativeTomitaF
 theorem relativeTomitaS_eq_tomitaJ_comp_relativeModularOp
     (D₁ D₂ : FaithfulDensityOperator n) (X : FiniteOperatorAlgebra n) :
     relativeTomitaS D₁ D₂ X = tomitaJ (relativeModularOp D₁ D₂ (1 / 2 : ℝ) X) := by
-  unfold relativeTomitaS tomitaJ relativeModularOp
-  simp [star_mul, mul_assoc]
+  simp only [relativeTomitaS, tomitaJ, relativeModularOp_apply, star_mul, D₁.star_rpow,
+    D₂.star_rpow, mul_assoc]
 
 /-- **Araki polar decomposition (form 2)**: `S_{D₁, D₂} = Δ_{D₂, D₁}^{-1/2} ∘ J`. -/
 theorem relativeTomitaS_eq_relativeModularOp_comp_tomitaJ
     (D₁ D₂ : FaithfulDensityOperator n) (X : FiniteOperatorAlgebra n) :
     relativeTomitaS D₁ D₂ X = relativeModularOp D₂ D₁ (-(1 / 2 : ℝ)) (tomitaJ X) := by
-  simp [relativeTomitaS, relativeModularOp, tomitaJ]
+  simp only [relativeTomitaS, relativeModularOp_apply, tomitaJ, neg_neg]
 
 /-- **Tomita modular factorization**: `F_{D₁, D₂} ∘ S_{D₁, D₂} = Δ_{D₁, D₂}^1`. -/
 theorem relativeTomitaF_comp_relativeTomitaS
     (D₁ D₂ : FaithfulDensityOperator n) (X : FiniteOperatorAlgebra n) :
     relativeTomitaF D₁ D₂ (relativeTomitaS D₁ D₂ X) = relativeModularOp D₁ D₂ 1 X := by
-  unfold relativeTomitaF relativeTomitaS relativeModularOp
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, star_mul, star_star, D₁.star_rpow, D₂.star_rpow]
+  simp only [relativeTomitaF, relativeTomitaS, relativeModularOp_apply, star_mul, star_star,
+    D₁.star_rpow, D₂.star_rpow]
   rw [← mul_assoc, ← mul_assoc, ← D₁.rpow_add]
   have h1 : (1 / 2 : ℝ) + (1 / 2 : ℝ) = 1 := by norm_num
   have h2 : -(1 / 2 : ℝ) + -(1 / 2 : ℝ) = -1 := by norm_num
@@ -370,8 +373,8 @@ variable {n : ℕ}
 theorem modularInterpolation_eq_modularOp_mul_rho
     (D : FaithfulDensityOperator n) (s : ℝ) (A : FiniteOperatorAlgebra n) :
     D.modularInterpolation s A = modularOp D s (A * D.rho) := by
-  unfold FaithfulDensityOperator.modularInterpolation modularOp relativeModularOp
-  simp only [LinearMap.coe_mk, AddHom.coe_mk]
+  unfold FaithfulDensityOperator.modularInterpolation
+  simp only [modularOp_apply]
   rw [← D.rpow_one]
   simp only [mul_assoc]
   rw [← D.rpow_add 1 (-s), sub_eq_add_neg]
@@ -382,7 +385,8 @@ theorem kuboMoriTransform_eq_integral_modularOp
     (D : FaithfulDensityOperator n) (A : FiniteOperatorAlgebra n) :
     D.kuboMoriTransform A = ∫ s in (0 : ℝ)..1, modularOp D s (A * D.rho) := by
   unfold FaithfulDensityOperator.kuboMoriTransform
-  simp_rw [modularInterpolation_eq_modularOp_mul_rho D]
+  exact intervalIntegral.integral_congr
+    (fun s _ => modularInterpolation_eq_modularOp_mul_rho D s A)
 
 /-- Hilbert–Schmidt GNS representation of the Kubo–Mori integrand:
 `⟨A, B⟩_{BKM,s} = ⟨A ξ_D, Δ_D^{1-s}(B ξ_D)⟩_HS`. -/
@@ -390,30 +394,26 @@ theorem kuboMoriIntegrand_eq_hsInner_modularOp
     (D : FaithfulDensityOperator n) (A B : FiniteOperatorAlgebra n) (s : ℝ) :
     D.kuboMoriIntegrand A B s =
       hsInner (A * naturalConeVector D) (modularOp D (1 - s) (B * naturalConeVector D)) := by
-  unfold FaithfulDensityOperator.kuboMoriIntegrand hsInner modularOp relativeModularOp naturalConeVector
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, star_mul, D.star_rpow]
+  unfold FaithfulDensityOperator.kuboMoriIntegrand hsInner naturalConeVector
+  simp only [modularOp_apply, star_mul, D.star_rpow]
   have hexp : (1 / 2 : ℝ) + -(1 - s) = s - 1 / 2 := by ring
   have hexp2 : (s - 1 / 2 : ℝ) + (1 / 2 : ℝ) = s := by ring
   have hsplit :
       D.rpow (1 / 2 : ℝ) * star A * (D.rpow (1 - s) * (B * D.rpow (1 / 2 : ℝ)) * D.rpow (-(1 - s))) =
         (D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B) * D.rpow (s - 1 / 2 : ℝ) := by
-    calc
-      D.rpow (1 / 2 : ℝ) * star A * (D.rpow (1 - s) * (B * D.rpow (1 / 2 : ℝ)) * D.rpow (-(1 - s)))
-          = D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B * (D.rpow (1 / 2 : ℝ) * D.rpow (-(1 - s))) := by
-            simp only [mul_assoc]
-      _ = (D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B) * D.rpow (s - 1 / 2 : ℝ) := by
-            rw [← D.rpow_add (1 / 2 : ℝ) (-(1 - s)), hexp]
-  rw [hsplit, finiteOperatorTrace_mul_comm]
+    rw [← mul_assoc (D.rpow (1 / 2 : ℝ) * star A),
+      ← mul_assoc (D.rpow (1 / 2 : ℝ) * star A),
+      ← mul_assoc (D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s)),
+      mul_assoc (D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B),
+      ← D.rpow_add (1 / 2 : ℝ) (-(1 - s)), hexp]
+  rw [hsplit]
   calc
-    finiteOperatorTrace (B * D.rpow s * star A * D.rpow (1 - s))
-        = finiteOperatorTrace (B * (D.rpow s * star A * D.rpow (1 - s))) := by
-          simp only [mul_assoc]
-    _ = finiteOperatorTrace ((D.rpow s * star A * D.rpow (1 - s)) * B) :=
-          finiteOperatorTrace_mul_comm _ _
-    _ = finiteOperatorTrace (((D.rpow (s - 1 / 2 : ℝ) * D.rpow (1 / 2 : ℝ)) * star A * D.rpow (1 - s)) * B) := by
+    finiteOperatorTrace (D.rpow s * star A * D.rpow (1 - s) * B)
+        = finiteOperatorTrace ((D.rpow (s - 1 / 2 : ℝ) * D.rpow (1 / 2 : ℝ)) * star A * D.rpow (1 - s) * B) := by
           rw [← D.rpow_add (s - 1 / 2 : ℝ) (1 / 2 : ℝ), hexp2]
     _ = finiteOperatorTrace (D.rpow (s - 1 / 2 : ℝ) * (D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B)) := by
-          simp only [mul_assoc]
+          rw [mul_assoc (D.rpow (s - 1 / 2 : ℝ)), mul_assoc (D.rpow (s - 1 / 2 : ℝ)),
+            mul_assoc (D.rpow (s - 1 / 2 : ℝ))]
     _ = finiteOperatorTrace ((D.rpow (1 / 2 : ℝ) * star A * D.rpow (1 - s) * B) * D.rpow (s - 1 / 2 : ℝ)) :=
           finiteOperatorTrace_mul_comm _ _
 
@@ -425,7 +425,14 @@ theorem kuboMoriPairing_eq_integral_hsInner_modularOp
       ∫ s in (0 : ℝ)..1,
         hsInner (A * naturalConeVector D) (modularOp D s (B * naturalConeVector D)) := by
   unfold FaithfulDensityOperator.kuboMoriPairing
-  simp_rw [kuboMoriIntegrand_eq_hsInner_modularOp D A B]
+  have hint :
+      (∫ s in (0 : ℝ)..1, D.kuboMoriIntegrand A B s) =
+        ∫ s in (0 : ℝ)..1,
+          hsInner (A * naturalConeVector D)
+            (modularOp D (1 - s) (B * naturalConeVector D)) :=
+    intervalIntegral.integral_congr
+      (fun s _ => kuboMoriIntegrand_eq_hsInner_modularOp D A B s)
+  rw [hint]
   simpa only [sub_zero, sub_self] using
     intervalIntegral.integral_comp_sub_left
       (fun s : ℝ =>
@@ -438,17 +445,18 @@ theorem gibbsState_mul_modularOp_one
     (D : FaithfulDensityOperator n) (A B : FiniteOperatorAlgebra n) :
     finiteOperatorTrace (D.rho * (A * modularOp D 1 B)) =
       finiteOperatorTrace (D.rho * (B * A)) := by
-  unfold modularOp relativeModularOp
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, D.rpow_one]
+  simp only [modularOp_apply, D.rpow_one]
   calc
     finiteOperatorTrace (D.rho * (A * (D.rho * B * D.rpow (-1))))
         = finiteOperatorTrace ((D.rho * A * D.rho * B) * D.rpow (-1)) := by
-            simp only [mul_assoc]
+            rw [← mul_assoc A (D.rho * B) (D.rpow (-1)), ← mul_assoc A D.rho B,
+              ← mul_assoc D.rho (A * D.rho * B) (D.rpow (-1)),
+              ← mul_assoc D.rho (A * D.rho) B, ← mul_assoc D.rho A D.rho]
     _ = finiteOperatorTrace (D.rpow (-1) * (D.rho * A * D.rho * B)) :=
             finiteOperatorTrace_mul_comm _ _
     _ = finiteOperatorTrace ((D.rpow (-1) * D.rpow 1) * (A * D.rho * B)) := by
-            rw [D.rpow_one]
-            simp only [mul_assoc]
+            rw [D.rpow_one, mul_assoc (D.rho * A) D.rho B, mul_assoc D.rho A (D.rho * B),
+              ← mul_assoc A D.rho B, ← mul_assoc (D.rpow (-1)) D.rho (A * D.rho * B)]
     _ = finiteOperatorTrace (A * (D.rho * B)) := by
             rw [← D.rpow_add (-1) 1]
             have h0 : (-1 : ℝ) + 1 = 0 := by norm_num
@@ -606,11 +614,16 @@ private def toMatrixFunLinear (n : ℕ) :
   toFun A p := matrixOfOp A.op p.1 p.2
   map_add' A B := by
     ext p
-    simp [matrixOfOp_add]
+    change matrixOfOp (A.op + B.op) p.1 p.2 = matrixOfOp A.op p.1 p.2 + matrixOfOp B.op p.1 p.2
+    rw [matrixOfOp_add]
+    rfl
   map_smul' r A := by
     ext p
     have hsm := matrixOfOp_complex_smul (r : ℂ) A.op
-    simp [hsm]
+    have hp := congrFun (congrFun hsm p.1) p.2
+    change matrixOfOp ((r : ℂ) • A.op) p.1 p.2 = (r : ℂ) * matrixOfOp A.op p.1 p.2
+    rw [hp]
+    rfl
 
 private theorem toMatrixFunLinear_injective (n : ℕ) :
     Function.Injective (toMatrixFunLinear n) := by
@@ -794,12 +807,18 @@ noncomputable def operatorToDoubledKrein (n : ℕ) :
   toFun X := to_doubled (hermRe X + hermIm X) (hermRe X - hermIm X)
   map_add' X Y := by
     apply DoubledSpace.ext
-    · simp; abel
-    · simp; abel
+    · change hermRe (X + Y) + hermIm (X + Y) = (hermRe X + hermIm X) + (hermRe Y + hermIm Y)
+      rw [hermRe_add, hermIm_add]
+      abel
+    · change hermRe (X + Y) - hermIm (X + Y) = (hermRe X - hermIm X) + (hermRe Y - hermIm Y)
+      rw [hermRe_add, hermIm_add]
+      abel
   map_smul' r X := by
     apply DoubledSpace.ext
-    · simp [WithLp.smul_fst, smul_add]
-    · simp [WithLp.smul_snd, smul_sub]
+    · change hermRe (r • X) + hermIm (r • X) = r • (hermRe X + hermIm X)
+      rw [hermRe_real_smul, hermIm_real_smul, smul_add]
+    · change hermRe (r • X) - hermIm (r • X) = r • (hermRe X - hermIm X)
+      rw [hermRe_real_smul, hermIm_real_smul, smul_sub]
   invFun u :=
     (1 / 2 : ℂ) • ((WithLp.fst u).op + (WithLp.snd u).op) +
       (Complex.I / 2) • ((WithLp.fst u).op - (WithLp.snd u).op)
@@ -827,7 +846,11 @@ noncomputable def operatorToDoubledKrein (n : ℕ) :
     let X : FiniteOperatorAlgebra n :=
       (1 / 2 : ℂ) • (x.op + ξ.op) + (Complex.I / 2) • (x.op - ξ.op)
     have hX : X = ((1 / 2 : ℝ) • (x + ξ)).op + Complex.I • ((1 / 2 : ℝ) • (x - ξ)).op := by
-      simp [X, smul_smul]; ring_nf
+      have hI : Complex.I * ((1 / 2 : ℝ) : ℂ) = Complex.I / 2 := by push_cast; ring
+      have hr : ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) := by push_cast; rfl
+      change (1 / 2 : ℂ) • (x.op + ξ.op) + (Complex.I / 2) • (x.op - ξ.op) =
+        ((1 / 2 : ℝ) : ℂ) • (x.op + ξ.op) + Complex.I • (((1 / 2 : ℝ) : ℂ) • (x.op - ξ.op))
+      rw [smul_smul, hI, hr]
     have hre : hermRe X = (1 / 2 : ℝ) • (x + ξ) := by
       rw [hX, hermRe_add, hermRe_of_isSelfAdjoint, hermRe_I_mul_selfAdjoint, add_zero]
     have him : hermIm X = (1 / 2 : ℝ) • (x - ξ) := by
@@ -930,7 +953,9 @@ theorem inner_operatorToDoubledKrein {n : ℕ} (X Y : FiniteOperatorAlgebra n) :
         Complex.I * finiteOperatorTrace ((hermRe X).op * (hermIm Y).op)) +
         (-Complex.I * finiteOperatorTrace ((hermIm X).op * (hermRe Y).op) +
           finiteOperatorTrace ((hermIm X).op * (hermIm Y).op)))).re = _
-    simp [him1, him2]
+    rw [Complex.add_re, Complex.add_re, Complex.add_re, Complex.mul_re, Complex.mul_re]
+    simp only [Complex.I_re, Complex.I_im, Complex.neg_re, Complex.neg_im, him1, him2]
+    ring
   rw [hre]
   rfl
 
@@ -964,8 +989,7 @@ theorem modular_j_doubledKreinModularOp
     have hm :
         modular_j u =
           operatorToDoubledKrein n (tomitaJ ((operatorToDoubledKrein n).symm u)) := by
-      rw [operatorToDoubledKrein_tomitaJ]
-      simp
+      rw [operatorToDoubledKrein_tomitaJ, (operatorToDoubledKrein n).apply_symm_apply]
     rw [hm, (operatorToDoubledKrein n).symm_apply_apply]
     simpa only [modularOp, tomitaJ_involutive] using
       tomitaJ_relativeModularOp_tomitaJ D D s (tomitaJ ((operatorToDoubledKrein n).symm u))

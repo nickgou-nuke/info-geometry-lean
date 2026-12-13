@@ -132,21 +132,22 @@ theorem klein_bottle_rel_refl (a : ℝ × ℝ) : KleinBottleRel a a := by
 
 /-- The finite shift is nontrivial, so its order is not a proper divisor of five. -/
 theorem fiveCycle_ne_one : fiveCycle ≠ 1 := by
-  native_decide
+  intro h
+  have h0 : fiveCycle 0 = (1 : Equiv.Perm (Fin 5)) 0 := congrArg (fun σ => σ 0) h
+  revert h0
+  decide
 
 /-- The finite shift has exact order five. -/
 theorem fiveCycle_order : orderOf fiveCycle = 5 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (n := 5)
-  · norm_num
-  · exact fiveCycle_pow_five
-  · intro p hp hdiv
-    have hp_le : p ≤ 5 := Nat.le_of_dvd (by norm_num) hdiv
-    interval_cases p
-    · norm_num at hp
-    · norm_num at hp
-    · norm_num at hdiv
-    · norm_num at hdiv
-    · norm_num at hdiv
-    · simpa using fiveCycle_ne_one
+  apply orderOf_eq_of_pow_and_pow_div_prime (n := 5) fiveCycle_pow_five
+  intro p hp hdiv
+  have hp_le : p ≤ 5 := Nat.le_of_dvd (by norm_num) hdiv
+  interval_cases p
+  · norm_num at hp
+  · norm_num at hp
+  · norm_num at hdiv
+  · norm_num at hdiv
+  · norm_num at hdiv
+  · simpa using fiveCycle_ne_one
 
 end InfoGeometry.Geometry.PenroseBraidCliffordDigest

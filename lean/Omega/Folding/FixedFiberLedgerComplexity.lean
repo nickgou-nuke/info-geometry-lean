@@ -438,7 +438,7 @@ def fold_layerwise_degenerate_hardness_decode_or_reject (z0 : List Bool) (word :
 the original language. -/
 def fold_layerwise_degenerate_hardness_encoded_language (L : Set (List Bool)) (z0 : List Bool) :
     Set (List Bool) :=
-  fun word => fold_layerwise_degenerate_hardness_decode_or_reject z0 word ∈ L
+  { word | fold_layerwise_degenerate_hardness_decode_or_reject z0 word ∈ L }
 
 private lemma fold_layerwise_degenerate_hardness_decode_encode_list (word : List Bool) :
     fold_layerwise_degenerate_hardness_decode_list
@@ -460,26 +460,26 @@ fiber. -/
 theorem paper_fold_layerwise_degenerate_hardness (L : Set (List Bool)) (z0 : List Bool)
     (hz0 : z0 ∉ L) :
     (∀ word,
-      fold_layerwise_degenerate_hardness_encoded_language L z0
-          (fold_layerwise_degenerate_hardness_encode_list word) ↔
+      fold_layerwise_degenerate_hardness_encode_list word ∈
+          fold_layerwise_degenerate_hardness_encoded_language L z0 ↔
         word ∈ L) ∧
       (∀ coded,
-        fold_layerwise_degenerate_hardness_encoded_language L z0 coded ↔
+        coded ∈ fold_layerwise_degenerate_hardness_encoded_language L z0 ↔
           fold_layerwise_degenerate_hardness_decode_or_reject z0 coded ∈ L) ∧
       (∀ coded,
         fold_layerwise_degenerate_hardness_decode_list coded = none →
-          ¬ fold_layerwise_degenerate_hardness_encoded_language L z0 coded) ∧
+          coded ∉ fold_layerwise_degenerate_hardness_encoded_language L z0) ∧
       (∀ n (word : FoldFibreStarBitstring n), foldFibreStarEncode word ∈ foldFibreStarFiber n) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro word
-    simp [fold_layerwise_degenerate_hardness_encoded_language,
+    simp only [fold_layerwise_degenerate_hardness_encoded_language, Set.mem_ofPred_eq,
       fold_layerwise_degenerate_hardness_decode_or_reject,
       fold_layerwise_degenerate_hardness_decode_encode_list]
   · intro coded
     rfl
   · intro coded hDecode hCoded
     have hz : z0 ∈ L := by
-      simpa [fold_layerwise_degenerate_hardness_encoded_language,
+      simpa only [fold_layerwise_degenerate_hardness_encoded_language, Set.mem_ofPred_eq,
         fold_layerwise_degenerate_hardness_decode_or_reject, hDecode] using hCoded
     exact hz0 hz
   · intro n word

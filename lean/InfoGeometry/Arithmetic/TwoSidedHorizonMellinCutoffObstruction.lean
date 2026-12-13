@@ -167,13 +167,13 @@ local instance instDirichletIsScalarTower :
     IsScalarTower ℝ (ArithmeticFunction ℝ) (ArithmeticFunction ℝ) :=
   ⟨fun r f g => by
     ext n
-    simp [ArithmeticFunction.mul_apply, Finset.mul_sum]⟩
+    simp [ArithmeticFunction.mul_apply, Finset.mul_sum, mul_assoc]⟩
 
 local instance instDirichletSMulCommClass :
     SMulCommClass ℝ (ArithmeticFunction ℝ) (ArithmeticFunction ℝ) :=
   ⟨fun r f g => by
     ext n
-    simp [ArithmeticFunction.mul_apply, Finset.mul_sum]⟩
+    simp [ArithmeticFunction.mul_apply, Finset.mul_sum, mul_left_comm]⟩
 
 /-- Exact §1.4.4 sign verification (`endgame.md`, p. 29) at `s = 5 / 2`:
 the Dirichlet series of `actionThetaL dirichletLogLane zetaUnit ![(1 : ℝ)]` equals

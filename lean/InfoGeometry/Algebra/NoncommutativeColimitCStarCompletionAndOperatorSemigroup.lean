@@ -290,28 +290,37 @@ instance instContinuousMulClInfOpCompletion : ContinuousMul (ClInfOpCompletion A
 
 noncomputable instance instNonUnitalRingClInfOpCompletion :
     NonUnitalRing (ClInfOpCompletion A) where
+  __ := (inferInstance : AddCommGroup (ClInfOpCompletion A))
   zero_mul a :=
-    UniformSpace.Completion.induction_on a (isClosed_eq (by fun_prop) continuous_const)
+    UniformSpace.Completion.induction_on a
+      (isClosed_eq (continuous_const.mul continuous_id) continuous_const)
       fun a => by rw [← UniformSpace.Completion.coe_zero, ← clInfOpCompletion_coe_mul, zero_mul]
   mul_zero a :=
-    UniformSpace.Completion.induction_on a (isClosed_eq (by fun_prop) continuous_const)
+    UniformSpace.Completion.induction_on a
+      (isClosed_eq (continuous_id.mul continuous_const) continuous_const)
       fun a => by rw [← UniformSpace.Completion.coe_zero, ← clInfOpCompletion_coe_mul, mul_zero]
   mul_assoc a b c :=
     UniformSpace.Completion.induction_on₃ a b c
-      (isClosed_eq (by fun_prop) (by fun_prop))
+      (isClosed_eq
+        ((continuous_fst.mul continuous_snd.fst).mul continuous_snd.snd)
+        (continuous_fst.mul (continuous_snd.fst.mul continuous_snd.snd)))
       fun a b c => by
         rw [← clInfOpCompletion_coe_mul, ← clInfOpCompletion_coe_mul,
             ← clInfOpCompletion_coe_mul, ← clInfOpCompletion_coe_mul, mul_assoc]
   left_distrib a b c :=
     UniformSpace.Completion.induction_on₃ a b c
-      (isClosed_eq (by fun_prop) (by fun_prop))
+      (isClosed_eq
+        (continuous_fst.mul (continuous_snd.fst.add continuous_snd.snd))
+        ((continuous_fst.mul continuous_snd.fst).add (continuous_fst.mul continuous_snd.snd)))
       fun a b c => by
         rw [← UniformSpace.Completion.coe_add, ← clInfOpCompletion_coe_mul,
             ← clInfOpCompletion_coe_mul, ← clInfOpCompletion_coe_mul,
             ← UniformSpace.Completion.coe_add, left_distrib]
   right_distrib a b c :=
     UniformSpace.Completion.induction_on₃ a b c
-      (isClosed_eq (by fun_prop) (by fun_prop))
+      (isClosed_eq
+        ((continuous_fst.add continuous_snd.fst).mul continuous_snd.snd)
+        ((continuous_fst.mul continuous_snd.snd).add (continuous_snd.fst.mul continuous_snd.snd)))
       fun a b c => by
         rw [← UniformSpace.Completion.coe_add, ← clInfOpCompletion_coe_mul,
             ← clInfOpCompletion_coe_mul, ← clInfOpCompletion_coe_mul,
@@ -319,11 +328,16 @@ noncomputable instance instNonUnitalRingClInfOpCompletion :
 
 noncomputable instance instNonUnitalNormedRingClInfOpCompletion :
     NonUnitalNormedRing (ClInfOpCompletion A) where
-  __ : NormedAddCommGroup (ClInfOpCompletion A) := inferInstance
-  __ : NonUnitalRing (ClInfOpCompletion A) := inferInstance
+  __ := (inferInstance : Norm (ClInfOpCompletion A))
+  __ := (inferInstance : NonUnitalRing (ClInfOpCompletion A))
+  __ := (inferInstance : MetricSpace (ClInfOpCompletion A))
+  dist_eq := dist_eq_norm_neg_add
   norm_mul_le x y := by
     induction x, y using UniformSpace.Completion.induction_on₂ with
-    | hp => apply isClosed_le <;> fun_prop
+    | hp =>
+        exact isClosed_le
+          (continuous_norm.comp (continuous_fst.mul continuous_snd))
+          ((continuous_norm.comp continuous_fst).mul (continuous_norm.comp continuous_snd))
     | ih x y =>
         simpa only [← clInfOpCompletion_coe_mul, UniformSpace.Completion.norm_coe] using
           norm_mul_le x y

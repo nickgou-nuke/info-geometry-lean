@@ -164,8 +164,9 @@ def tailGeneratorNatIso (i : ℕ) :
 /-- Automorphism induced by the `i`th checked-R generator on the tail colimit. -/
 def tailGeneratorColimitAut (i : ℕ) :
     Aut (colimit (tailTensorPowerModuleDiagram i)) :=
-  (colim : (ℕ ⥤ ModuleCat ℂ) ⥤ ModuleCat ℂ).mapIso
-    (tailGeneratorNatIso i)
+  Aut.of <|
+    (colim : (ℕ ⥤ ModuleCat ℂ) ⥤ ModuleCat ℂ).mapIso
+      (tailGeneratorNatIso i)
 
 /-- Removing a finite prefix does not change the sequential tensor-power
 colimit.  This is Mathlib's final-functor colimit isomorphism. -/
@@ -184,16 +185,16 @@ def infiniteGeneratorAut (i : ℕ) : Aut StandardTensorPowerColimit :=
 back as the already-proved finite checked-R slice. -/
 theorem infiniteGeneratorAut_stage
     (i k : ℕ) :
-    stageInclusion (i + k) ≫ (infiniteGeneratorAut i).hom =
+    stageInclusion (i + k) ≫ (infiniteGeneratorAut i).asIso.hom =
       ModuleCat.ofHom (tailGeneratorEquiv i k).toLinearMap ≫
         stageInclusion (i + k) := by
   change
     colimit.ι standardTensorPowerModuleDiagram (i + k) ≫
         ((tailToGlobalColimitIso i).conjAut
-          (tailGeneratorColimitAut i)).hom =
+          (tailGeneratorColimitAut i)).asIso.hom =
       ModuleCat.ofHom (tailGeneratorEquiv i k).toLinearMap ≫
         colimit.ι standardTensorPowerModuleDiagram (i + k)
-  rw [Iso.conjAut_hom, Iso.conj]
+  rw [Iso.conjAut_hom, Iso.conj_apply]
   change colimit.ι standardTensorPowerModuleDiagram (i + k) ≫
       (tailToGlobalColimitIso i).inv ≫
         colim.map (tailGeneratorNatTrans i) ≫
@@ -224,7 +225,7 @@ theorem infiniteGeneratorAut_stage
 /-- Readback at an arbitrary sufficiently late finite stage. -/
 theorem infiniteGeneratorAut_stage_of_le
     (i n : ℕ) (h : i ≤ n) :
-    stageInclusion n ≫ (infiniteGeneratorAut i).hom =
+    stageInclusion n ≫ (infiniteGeneratorAut i).asIso.hom =
       ModuleCat.ofHom
           (standardTensorPowerGenerator n ⟨i, by omega⟩).toLinearMap ≫
         stageInclusion n := by

@@ -192,9 +192,17 @@ theorem edgeHamiltonianChiralLift_commutes_supercharges (t : ℝ) :
     edgeHamiltonianChiralLift t * edgeQPlus = edgeQPlus * edgeHamiltonianChiralLift t ∧
     edgeHamiltonianChiralLift t * edgeQMinus = edgeQMinus * edgeHamiltonianChiralLift t := by
   rcases edgeHamiltonian_commutes_with_edge_modes t with ⟨ha, hc⟩
-  constructor <;> (ext i j; fin_cases i <;> fin_cases j <;>
-    simp [edgeHamiltonianChiralLift, edgeQPlus, edgeQMinus, qPlus, qMinus,
-      Matrix.mul_apply, Fin.sum_univ_two, ha, hc])
+  constructor
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [edgeHamiltonianChiralLift, edgeQPlus, qPlus, Matrix.mul_apply,
+        Fin.sum_univ_two, ha]
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [edgeHamiltonianChiralLift, edgeQMinus, qMinus, Matrix.mul_apply,
+        Fin.sum_univ_two, hc]
 
 def nambuMatrix : Mat4C :=
   !![Complex.I, 1, 0, 0; 0, 0, -Complex.I, 1;

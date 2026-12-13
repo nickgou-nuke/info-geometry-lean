@@ -444,14 +444,22 @@ theorem lhwrMassMat_chiralGauge (α : ℝ) (Φ : Vec8R) :
   rcases lochak_chiral_gauge_action α Φ with ⟨h1, h2, _, _, _⟩
   dsimp [lhwrMassMat]
   rw [h1, h2]
+  rw [← gamma0123Ring_real]
   have hcm : chiralGaugeMat (-2 * α) =
       trigGaugeMatRing (gamma0123Ring ℝ) (Real.cos (2 * α)) (-Real.sin (2 * α)) := by
     dsimp [chiralGaugeMat, trigGaugeMatRing]
-    rw [show -2 * α = -(2 * α) by ring, Real.cos_neg, Real.sin_neg]
+    rw [← gamma0123Ring_real, show -2 * α = -(2 * α) by ring, Real.cos_neg, Real.sin_neg]
+  rw [hcm]
   change trigGaugeMatRing (gamma0123Ring ℝ) _ _ =
-    chiralGaugeMat (-2 * α) * trigGaugeMatRing (gamma0123Ring ℝ) (omega1 Φ) (omega2 Φ)
-  rw [hcm, trig_sq_mat_prod (gamma0123Ring ℝ) (gamma0123Ring_sq ℝ)]
-  congr 1 <;> ring
+    trigGaugeMatRing (gamma0123Ring ℝ) (Real.cos (2 * α)) (-Real.sin (2 * α)) *
+      trigGaugeMatRing (gamma0123Ring ℝ) (omega1 Φ) (omega2 Φ)
+  rw [trig_sq_mat_prod (gamma0123Ring ℝ) (gamma0123Ring_sq ℝ)]
+  dsimp [trigGaugeMatRing]
+  have hc : Real.cos (2 * α) * omega1 Φ + Real.sin (2 * α) * omega2 Φ =
+      Real.cos (2 * α) * omega1 Φ - -Real.sin (2 * α) * omega2 Φ := by ring
+  have hs : -Real.sin (2 * α) * omega1 Φ + Real.cos (2 * α) * omega2 Φ =
+      Real.cos (2 * α) * omega2 Φ + -Real.sin (2 * α) * omega1 Φ := by ring
+  rw [hc, hs]
 
 /-- **LHWR Chiral Mass Gauge Covariance Theorem (Lochak Eq. 40)**:
 Under chiral rotation `Φ ↦ U(α) Φ`, the nonlinear mass vector transforms by `U(α)⁻¹`:
@@ -464,31 +472,29 @@ theorem lhwrChiralMassVec_chiralGauge_covariant (κ α : ℝ) (Φ : Vec8R) :
   rw [lhwrMassMat_chiralGauge α Φ]
   have hcommP : chiralGaugeMat α * quatPR 2 = quatPR 2 * chiralGaugeMat α := by
     dsimp [chiralGaugeMat]
-    rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
-      Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
+    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      smul_mul_assoc, mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
   have hcommM : chiralGaugeMat α * lhwrMassMat Φ = lhwrMassMat Φ * chiralGaugeMat α := by
     dsimp [lhwrMassMat]
-    rw [mul_add, add_mul, Algebra.mul_smul_comm, Algebra.smul_mul_assoc,
-      Algebra.mul_smul_comm, Algebra.smul_mul_assoc, mul_one, one_mul]
+    rw [mul_add, add_mul, mul_smul_comm, smul_mul_assoc,
+      mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
     have hcG : chiralGaugeMat α * gamma0123R = gamma0123R * chiralGaugeMat α := by
       dsimp [chiralGaugeMat]
-      rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
-        Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one]
+      rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+        smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
     rw [hcG]
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-  congr 1
+  refine congrArg (· *ᵥ Φ) ?_
   calc
     κ • (chiralGaugeMat (-2 * α) * lhwrMassMat Φ * quatPR 2) * chiralGaugeMat α
         = κ • (chiralGaugeMat (-2 * α) * lhwrMassMat Φ * (quatPR 2 * chiralGaugeMat α)) := by
             rw [smul_mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
     _ = κ • (chiralGaugeMat (-2 * α) * ((lhwrMassMat Φ * chiralGaugeMat α) * quatPR 2)) := by
-            rw [← hcommP]
-            simp only [Matrix.mul_assoc]
+            rw [← hcommP, Matrix.mul_assoc, Matrix.mul_assoc]
     _ = κ • ((chiralGaugeMat (-2 * α) * chiralGaugeMat α) * (lhwrMassMat Φ * quatPR 2)) := by
-            rw [← hcommM]
-            simp only [Matrix.mul_assoc]
+            rw [← hcommM, Matrix.mul_assoc, Matrix.mul_assoc]
     _ = chiralGaugeMat (-α) * (κ • (lhwrMassMat Φ * quatPR 2)) := by
-            rw [chiralGaugeMat_mul, show -2 * α + α = -α by ring, Algebra.mul_smul_comm]
+            rw [chiralGaugeMat_mul, show -2 * α + α = -α by ring, mul_smul_comm]
 
 /-- Under Daviau's electric `U(1)` gauge `E(α)`, the LHWR nonlinear mass transforms by `E(α)`:
 `lhwrChiralMassVec κ (E(α) Φ) = E(α) *ᵥ lhwrChiralMassVec κ Φ`. -/
@@ -501,22 +507,22 @@ theorem lhwrChiralMassVec_electricGauge_covariant (κ α : ℝ) (Φ : Vec8R) :
     rw [h1, h2]
   have hcommP : electricGaugeMat α * quatPR 2 = quatPR 2 * electricGaugeMat α := by
     dsimp [electricGaugeMat]
-    rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
-      Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one]
+    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   have hcommM : electricGaugeMat α * lhwrMassMat Φ = lhwrMassMat Φ * electricGaugeMat α := by
     dsimp [lhwrMassMat]
-    rw [mul_add, add_mul, Algebra.mul_smul_comm, Algebra.smul_mul_assoc,
-      Algebra.mul_smul_comm, Algebra.smul_mul_assoc, mul_one, one_mul]
+    rw [mul_add, add_mul, mul_smul_comm, smul_mul_assoc,
+      mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
     have hcG : electricGaugeMat α * gamma0123R = gamma0123R * electricGaugeMat α := by
       dsimp [electricGaugeMat]
-      rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
-        Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
+      rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+        smul_mul_assoc, mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
     rw [hcG]
   dsimp [lhwrChiralMassVec]
   rw [hM, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-  congr 1
-  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-  congr 1
+  refine congrArg (· *ᵥ Φ) ?_
+  rw [smul_mul_assoc, mul_smul_comm]
+  refine congrArg (κ • ·) ?_
   calc
     (lhwrMassMat Φ * quatPR 2) * electricGaugeMat α
         = lhwrMassMat Φ * (quatPR 2 * electricGaugeMat α) := Matrix.mul_assoc _ _ _

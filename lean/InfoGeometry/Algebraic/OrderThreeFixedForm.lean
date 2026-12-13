@@ -34,7 +34,7 @@ theorem orbitSum_mem_fixedSubmodule (A : Module.End ℝ V) (hA : A ^ 3 = 1)
   have hcycle : A (A (A y)) = y := by
     have h := congrArg (fun f : Module.End ℝ V => f y) hA
     simpa only [pow_succ, pow_zero, Module.End.mul_apply,
-      Module.End.one_apply] using h
+      one_apply_eq_self] using h
   change A (y + A y + A (A y)) = y + A y + A (A y)
   rw [map_add, map_add, hcycle]
   abel

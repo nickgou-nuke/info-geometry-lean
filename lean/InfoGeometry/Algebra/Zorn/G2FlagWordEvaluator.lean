@@ -91,7 +91,7 @@ theorem evaluateWord_pcFlagWord_eq_collect (w : List (Fin 6 × Int)) :
   rw [evaluateWord_pcFlagWord]
   exact (collect_eq_factor_product w).symm
 
-def flagGeneratedSubgroup : Subgroup SplitOctF2Aut :=
+noncomputable def flagGeneratedSubgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure (Set.range flagGeneratorValue)
 
 theorem evaluateToken_mem_flagGeneratedSubgroup (t : FlagGenerator × Int) :

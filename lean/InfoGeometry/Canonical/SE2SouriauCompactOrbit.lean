@@ -1037,6 +1037,10 @@ theorem continuous_rotationKKSOrbitReadout
   unfold rotationKKSOrbitReadout
   have hOrbit : Continuous (fun g : RotationCarrier => g • q) :=
     continuous_rotationOrbitMap q
+  change Continuous
+    ((fun p : CasimirFiberCarrier r × (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ) =>
+      affineKKSFiberCoordinates m r p.1 p.2.1 p.2.2) ∘
+      (fun g : RotationCarrier => (g • q, X, Y)))
   exact (continuous_affineKKSFiberCoordinates m r).comp
     (hOrbit.prodMk (continuous_const.prodMk continuous_const))
 

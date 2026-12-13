@@ -48,7 +48,7 @@ lemma anima_trivial_of_grading_one (Γ : Module.End R M) (h_one : Γ = 1) :
   · intro h
     have h_eval : (Γ + 1) x = 0 := h
     have h_eq : Γ x + x = 0 := h_eval
-    rw [h_one, Module.End.one_apply] at h_eq
+    rw [h_one, one_apply_eq_self] at h_eq
     have h_two : (2 : R) • x = 0 := by
       calc
         (2 : R) • x = x + x := two_smul R x
@@ -75,7 +75,7 @@ lemma ego_trivial_of_grading_neg_one (Γ : Module.End R M) (h_neg_one : Γ = -1)
   · intro h
     have h_eval : (Γ - 1) x = 0 := h
     have h_eq : Γ x - x = 0 := h_eval
-    rw [h_neg_one, LinearMap.neg_apply, Module.End.one_apply] at h_eq
+    rw [h_neg_one, LinearMap.neg_apply, one_apply_eq_self] at h_eq
     have h_add : -(x + x) = 0 := by
       calc
         -(x + x) = -x - x := by abel
@@ -112,7 +112,7 @@ theorem ego_inf_anima_eq_bot (Γ : Module.End R M) : Ego Γ ⊓ Anima Γ = ⊥ :
         (2 : R) • x = x + x := two_smul R x
         _ = Γ x + x - (Γ x - x) := by abel
         _ = (Γ + 1) x - (Γ - 1) x := by
-          rw [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply]
+          rw [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self]
         _ = 0 := h_diff
     have hx : x = (0 : M) := by
       calc

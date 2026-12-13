@@ -112,27 +112,30 @@ lemma expected_charge_transformation (g : G) (beta v : Fin 2 → ℝ) :
     rw [realGibbsWeight_sum_eq_one D beta]
     ring
   rw [h_one]
-  congr 1
-  unfold souriauChargeMean
-  calc
-    ∑ x : State, realGibbsWeight D beta x * ∑ i : Fin 2, v i * D.momentMap x i
-      = ∑ x : State, ∑ i : Fin 2, realGibbsWeight D beta x * (v i * D.momentMap x i) := by
-        apply Finset.sum_congr rfl
-        intro x _
-        rw [Finset.mul_sum]
-    _ = ∑ i : Fin 2, ∑ x : State, realGibbsWeight D beta x * (v i * D.momentMap x i) := by
-        rw [Finset.sum_comm]
-    _ = ∑ i : Fin 2, v i * ∑ x : State, realGibbsWeight D beta x * D.momentMap x i := by
-        apply Finset.sum_congr rfl
-        intro i _
-        calc
-          ∑ x : State, realGibbsWeight D beta x * (v i * D.momentMap x i)
-            = ∑ x : State, v i * (realGibbsWeight D beta x * D.momentMap x i) := by
-              apply Finset.sum_congr rfl
-              intro x _
-              ring
-          _ = v i * ∑ x : State, realGibbsWeight D beta x * D.momentMap x i := by
-              rw [Finset.mul_sum]
+  have h_sum_eq :
+      (∑ x : State, realGibbsWeight D beta x * ∑ i : Fin 2, v i * D.momentMap x i) =
+        ∑ i : Fin 2, v i * souriauChargeMean D beta i := by
+    unfold souriauChargeMean
+    calc
+      ∑ x : State, realGibbsWeight D beta x * ∑ i : Fin 2, v i * D.momentMap x i
+        = ∑ x : State, ∑ i : Fin 2, realGibbsWeight D beta x * (v i * D.momentMap x i) := by
+          apply Finset.sum_congr rfl
+          intro x _
+          rw [Finset.mul_sum]
+      _ = ∑ i : Fin 2, ∑ x : State, realGibbsWeight D beta x * (v i * D.momentMap x i) := by
+          rw [Finset.sum_comm]
+      _ = ∑ i : Fin 2, v i * ∑ x : State, realGibbsWeight D beta x * D.momentMap x i := by
+          apply Finset.sum_congr rfl
+          intro i _
+          calc
+            ∑ x : State, realGibbsWeight D beta x * (v i * D.momentMap x i)
+              = ∑ x : State, v i * (realGibbsWeight D beta x * D.momentMap x i) := by
+                apply Finset.sum_congr rfl
+                intro x _
+                ring
+            _ = v i * ∑ x : State, realGibbsWeight D beta x * D.momentMap x i := by
+                rw [Finset.mul_sum]
+  rw [h_sum_eq]
 
 theorem heatVector_pairing_covariance (g : G) (beta v : Fin 2 → ℝ) :
     (toSouriauThermodynamicAction D sys).heatVector (sys.Ad g beta)
@@ -171,7 +174,7 @@ theorem fisherSouriauQuadratic_covariance (g : G) (beta v : Fin 2 → ℝ) :
   simp_rw [realGibbsWeight_invariance D sys g beta]
   apply Finset.sum_congr rfl
   intro x _
-  congr 2
+  refine congrArg (fun a => realGibbsWeight D beta x * a ^ 2) ?_
   have h_expand_LHS : (∑ i : Fin 2, (sys.Ad g v) i * (D.momentMap (sys.stateEquiv g x) i - souriauChargeMean D (sys.Ad g beta) i)) =
       (∑ i : Fin 2, (sys.Ad g v) i * D.momentMap (sys.stateEquiv g x) i) - (∑ i : Fin 2, (sys.Ad g v) i * souriauChargeMean D (sys.Ad g beta) i) := by
     simp_rw [mul_sub, Finset.sum_sub_distrib]

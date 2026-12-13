@@ -11,10 +11,7 @@ theorem paper_group_jg_leyang_ellipse_doubling_shift (r : ℝ) (hr : 1 < r) :
           ((r : ℂ)⁻¹) * Complex.exp (-θ * Complex.I)
     ∃ T : ℂ → ℂ, (∀ θ : ℝ, T (h θ) = h (2 * θ)) ∧ Real.log 2 = Real.log 2 := by
   classical
-  let h : ℝ → ℂ :=
-    fun θ =>
-      (r : ℂ) * Complex.exp (θ * Complex.I) +
-        ((r : ℂ)⁻¹) * Complex.exp (-θ * Complex.I)
+  intro h
   let a : ℝ := r + r⁻¹
   let b : ℝ := r - r⁻¹
   have ha_pos : 0 < a := by
@@ -61,7 +58,10 @@ theorem paper_group_jg_leyang_ellipse_doubling_shift (r : ℝ) (hr : 1 < r) :
     have hsin : Real.sin θ₁ = Real.sin θ₂ := by
       nlinarith [hsin', hb_pos]
     rw [hform (2 * θ₁), hform (2 * θ₂)]
-    apply Complex.ext <;> simp [Real.cos_two_mul, Real.sin_two_mul, hcos, hsin]
+    apply Complex.ext <;>
+      simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        mul_zero, mul_one, sub_zero, add_zero, Real.cos_two_mul, Real.sin_two_mul, hcos, hsin]
   let T : ℂ → ℂ := fun z =>
     if hz : ∃ θ : ℝ, h θ = z then h (2 * Classical.choose hz) else 0
   refine ⟨T, ?_, rfl⟩
@@ -70,6 +70,8 @@ theorem paper_group_jg_leyang_ellipse_doubling_shift (r : ℝ) (hr : 1 < r) :
   have hchoose : h (2 * Classical.choose hz) = h (2 * θ) := by
     apply hdouble_eq
     exact Classical.choose_spec hz
-  simpa [T, hz, h] using hchoose
+  dsimp only [T]
+  rw [dite_eq_left]
+  exact hchoose
 
 end Omega.GU

@@ -724,13 +724,13 @@ private def torusWeightCharacterSubgroup (i : Fin τ.rank) :
     have h1 : (g : Module.End K (RootModule τ K))
         (((g⁻¹ : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K))
           (Finsupp.single b 1)) = Finsupp.single b 1 := by
-      rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+      rw [← Module.End.mul_apply, Units.mul_inv, one_apply_eq_self]
     have hinj : Function.Injective (g : Module.End K (RootModule τ K)) := by
       intro x y hxy
       have h := congrArg
         (((g⁻¹ : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K))) hxy
       simpa only [LinearMap.comp_apply, ← Module.End.mul_apply, Units.inv_mul,
-        Module.End.one_apply] using h
+        one_apply_eq_self] using h
     exact hinj (h1.trans h2.symm)
 
 private theorem simpleRootTorusSubgroup_le_torusWeightCharacterSubgroup

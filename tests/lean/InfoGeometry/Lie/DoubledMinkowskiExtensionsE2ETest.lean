@@ -1167,8 +1167,17 @@ theorem t2_f9_04_exact_abelian_curvature_zero (f : FourSpace → ℝ) (hf : Cont
   intro A
   have hf1 : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := 2) (by norm_num)).differentiable (by norm_num)
-  have hL : Differentiable ℝ (fun y => (fderiv ℝ f y).smulRight (1 : Mat4C)) :=
-    ((ContinuousLinearMap.smulRightL ℝ FourSpace Mat4C).flip (1 : Mat4C)).differentiable.comp hf1
+  have hL : Differentiable ℝ (fun y => (fderiv ℝ f y).smulRight (1 : Mat4C)) := by
+    let T : (FourSpace →L[ℝ] ℝ) →ₗ[ℝ] (FourSpace →L[ℝ] Mat4C) :=
+      { toFun := fun φ => φ.smulRight (1 : Mat4C)
+        map_add' := fun φ₁ φ₂ => by
+          ext x a b; simp [ContinuousLinearMap.smulRight_apply, add_smul]
+        map_smul' := fun c φ => by
+          ext x a b; simp [ContinuousLinearMap.smulRight_apply, mul_assoc] }
+    let T_clm : (FourSpace →L[ℝ] ℝ) →L[ℝ] (FourSpace →L[ℝ] Mat4C) :=
+      { toLinearMap := T
+        cont := LinearMap.continuous_of_finiteDimensional T }
+    exact T_clm.differentiable.comp hf1
   have hA : Differentiable ℝ A :=
     (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := FourSpace) (F := Mat4C)
       (0 : Fin 1)).toContinuousLinearMap.differentiable.comp hL

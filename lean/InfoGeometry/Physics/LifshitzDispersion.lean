@@ -249,10 +249,15 @@ theorem sextic_x_axis_stationary_iff (α A B C x : ℝ) (hx : x ≠ 0) :
       α + 2 * A * x ^ 2 + 3 * (B + C) * x ^ 4 = 0 := by
   have hd : HasDerivAt (fun u => sexticDispersion α A B C u 0)
       ((α + 2 * A * x ^ 2 + 3 * (B + C) * x ^ 4) * (2 * x)) x := by
-    simp_rw [sexticDispersion_x_axis]
-    convert (hasDerivAt_sexticRadialBranch α A (B + C) (x ^ 2)).comp x
-      ((hasDerivAt_id x).pow 2) using 1
-    all_goals (try funext u); (try dsimp); (try ring)
+    have heq : (fun u => sexticDispersion α A B C u 0) =
+        (fun u => sexticRadialBranch α A (B + C) (u ^ 2)) :=
+      funext (sexticDispersion_x_axis α A B C)
+    have hpow : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x) x := by
+      simpa using hasDerivAt_pow 2 x
+    have hcomp := (hasDerivAt_sexticRadialBranch α A (B + C) (x ^ 2)).comp x hpow
+    rw [heq, show (α + 2 * A * x ^ 2 + 3 * (B + C) * x ^ 4) * (2 * x) =
+        (α + 2 * A * x ^ 2 + 3 * (B + C) * (x ^ 2) ^ 2) * (2 * x) by ring]
+    exact hcomp
   rw [hd.deriv, mul_eq_zero]
   simp [mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hx]
 

@@ -27,32 +27,8 @@ theorem frameSpacetimeNode_right_rescale
     (P Ω D : Matrix (Fin 2) (Fin 2) ℂ)
     (hP : IsUnit P.det) (hD : IsUnit D.det) :
     frameSpacetimeNode (P * D) (Ω * D) =
-      frameSpacetimeNode P Ω := by
-  have hPD : IsUnit (P * D).det := by
-    rw [Matrix.det_mul]
-    exact IsUnit.mul hP hD
-  have hleft :
-      (D⁻¹ * P⁻¹) * (P * D) =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    calc
-      (D⁻¹ * P⁻¹) * (P * D) =
-          D⁻¹ * (P⁻¹ * P) * D := by simp [Matrix.mul_assoc]
-      _ = D⁻¹ * (1 : Matrix (Fin 2) (Fin 2) ℂ) * D := by
-        rw [Matrix.nonsing_inv_mul P hP]
-      _ = D⁻¹ * D := by simp
-      _ = 1 := Matrix.nonsing_inv_mul D hD
-  have hinv : (P * D)⁻¹ = D⁻¹ * P⁻¹ :=
-    Matrix.inv_eq_left_inv hleft
-  change (-Complex.I) • ((Ω * D) * (P * D)⁻¹) =
-    (-Complex.I) • (Ω * P⁻¹)
-  rw [hinv]
-  congr 1
-  calc
-    (Ω * D) * (D⁻¹ * P⁻¹) = Ω * (D * D⁻¹) * P⁻¹ := by
-      noncomm_ring
-    _ = Ω * P⁻¹ := by
-      rw [Matrix.mul_nonsing_inv D hD]
-      simp
+      frameSpacetimeNode P Ω :=
+  frameSpacetimeNode_invariant_under_frame_change P Ω D hP hD
 
 theorem frameSpacetimeNode_left_covariant
     (A P Ω : Matrix (Fin 2) (Fin 2) ℂ)

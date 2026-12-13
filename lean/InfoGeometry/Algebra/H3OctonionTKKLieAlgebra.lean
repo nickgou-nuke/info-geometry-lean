@@ -343,7 +343,7 @@ theorem h3OctonionTKKGradeOp_bracket_neg_one_ne_zero :
 theorem negInj_one_bracket_posInj_one_eq_gradeOp :
     ⁅negInj (1 : H3Octonion ℝ), posInj (1 : H3Octonion ℝ)⁆ = h3OctonionTKKGradeOp := by
   rw [negInj_bracket_posInj, h3OctonionTKKGradeOp]
-  congr 1
+  apply congrArg zeroInj
   apply Subtype.ext
   apply LinearMap.ext
   intro z
@@ -1892,22 +1892,19 @@ theorem tkkCartanInner_ad_self_on_noncompact {Z : H3OctonionTKKLie}
   have hinv := tkkInvariantBilin_lieInvariant Z X (h3OctonionCartanInvolution Y)
   linarith
 
-private theorem trace_sq_nonpos_of_skew_ortho
-    (A : Module.End ℝ H3OctonionTKKLie)
-    (hskew : ∀ X Y, tkkCartanInner (A X) Y + tkkCartanInner X (A Y) = 0) :
-    LinearMap.trace ℝ H3OctonionTKKLie (A * A) ≤ 0 ∧
-      (LinearMap.trace ℝ H3OctonionTKKLie (A * A) = 0 → A = 0) := by
-  have : FiniteDimensional ℝ H3OctonionTKKLie := inferInstance
-  obtain ⟨v, hv⟩ :=
-    LinearMap.BilinForm.exists_orthogonal_basis (B := tkkCartanInner) tkkCartanInner_isSymm
-  have hpos : ∀ i, 0 < tkkCartanInner (v i) (v i) := fun i =>
-    lt_of_le_of_ne (tkkCartanInner_nonneg (v i))
-      (fun h => (v.ne_zero i) ((tkkCartanInner_eq_zero_iff (v i)).mp h.symm))
-  have hrepr : ∀ i (W : H3OctonionTKKLie),
-      v.repr W i = tkkCartanInner (v i) W / tkkCartanInner (v i) (v i) := by
+private theorem abstract_trace_sq_nonpos_of_skew
+    {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
+    (B : LinearMap.BilinForm ℝ E) (hSymm : LinearMap.IsSymm B)
+    (hNonneg : ∀ x, 0 ≤ B x x) (hPosDef : ∀ x, B x x = 0 ↔ x = 0)
+    (A : Module.End ℝ E) (hskew : ∀ x y, B (A x) y + B x (A y) = 0) :
+    LinearMap.trace ℝ E (A * A) ≤ 0 ∧
+      (LinearMap.trace ℝ E (A * A) = 0 → A = 0) := by
+  obtain ⟨v, hv⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B) hSymm
+  have hpos : ∀ i, 0 < B (v i) (v i) := fun i =>
+    lt_of_le_of_ne (hNonneg (v i)) (fun h => (v.ne_zero i) ((hPosDef (v i)).mp h.symm))
+  have hrepr : ∀ i (W : E), v.repr W i = B (v i) W / B (v i) (v i) := by
     intro i W
-    have hsum : tkkCartanInner (v i) W =
-        ∑ j, v.repr W j * tkkCartanInner (v i) (v j) := by
+    have hsum : B (v i) W = ∑ j, v.repr W j * B (v i) (v j) := by
       conv_lhs => rw [← v.sum_repr W]
       rw [map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -1917,75 +1914,87 @@ private theorem trace_sq_nonpos_of_skew_ortho
     · intro j _ hji
       rw [hv hji.symm, mul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
-  have htr : LinearMap.trace ℝ H3OctonionTKKLie (A * A) =
-      ∑ i, -(tkkCartanInner (A (v i)) (A (v i)) / tkkCartanInner (v i) (v i)) := by
-    rw [LinearMap.trace_eq_matrix_trace ℝ v]
-    simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, Module.End.mul_apply]
+  have htr : LinearMap.trace ℝ E (A * A) =
+      ∑ i, -(B (A (v i)) (A (v i)) / B (v i) (v i)) := by
+    rw [LinearMap.trace_eq_matrix_trace ℝ v, Matrix.trace]
     refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.diag_apply, LinearMap.toMatrix_apply]
+    change v.repr (A (A (v i))) i = _
     rw [hrepr i (A (A (v i)))]
     have hsk := hskew (v i) (A (v i))
-    have hneg : tkkCartanInner (v i) (A (A (v i))) =
-        -tkkCartanInner (A (v i)) (A (v i)) := by linarith
+    have hneg : B (v i) (A (A (v i))) = -B (A (v i)) (A (v i)) := by linarith
     rw [hneg, neg_div]
   rw [htr, Finset.sum_neg_distrib]
   refine ⟨neg_nonpos.mpr (Finset.sum_nonneg fun i _ =>
-    div_nonneg (tkkCartanInner_nonneg _) (hpos i).le), ?_⟩
+    div_nonneg (hNonneg _) (hpos i).le), ?_⟩
   intro hz
   rw [neg_eq_zero] at hz
   have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
-    div_nonneg (tkkCartanInner_nonneg _) (hpos i).le).mp hz
+    div_nonneg (hNonneg _) (hpos i).le).mp hz
   apply v.ext
   intro i
   have hi := hall i (Finset.mem_univ i)
   rw [div_eq_zero_iff] at hi
-  have hAi0 : tkkCartanInner (A (v i)) (A (v i)) = 0 :=
-    hi.resolve_right (ne_of_gt (hpos i))
-  exact (tkkCartanInner_eq_zero_iff _).mp hAi0
+  have hAi0 : B (A (v i)) (A (v i)) = 0 := hi.resolve_right (ne_of_gt (hpos i))
+  exact (hPosDef _).mp hAi0
+
+private theorem abstract_trace_sq_nonneg_of_self
+    {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
+    (B : LinearMap.BilinForm ℝ E) (hSymm : LinearMap.IsSymm B)
+    (hNonneg : ∀ x, 0 ≤ B x x) (hPosDef : ∀ x, B x x = 0 ↔ x = 0)
+    (A : Module.End ℝ E) (hself : ∀ x y, B (A x) y = B x (A y)) :
+    0 ≤ LinearMap.trace ℝ E (A * A) ∧
+      (LinearMap.trace ℝ E (A * A) = 0 → A = 0) := by
+  obtain ⟨v, hv⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B) hSymm
+  have hpos : ∀ i, 0 < B (v i) (v i) := fun i =>
+    lt_of_le_of_ne (hNonneg (v i)) (fun h => (v.ne_zero i) ((hPosDef (v i)).mp h.symm))
+  have hrepr : ∀ i (W : E), v.repr W i = B (v i) W / B (v i) (v i) := by
+    intro i W
+    have hsum : B (v i) W = ∑ j, v.repr W j * B (v i) (v j) := by
+      conv_lhs => rw [← v.sum_repr W]
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [map_smul, smul_eq_mul]
+    rw [hsum, Finset.sum_eq_single i]
+    · exact (eq_div_iff (ne_of_gt (hpos i))).mpr rfl
+    · intro j _ hji
+      rw [hv hji.symm, mul_zero]
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  have htr : LinearMap.trace ℝ E (A * A) =
+      ∑ i, B (A (v i)) (A (v i)) / B (v i) (v i) := by
+    rw [LinearMap.trace_eq_matrix_trace ℝ v, Matrix.trace]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.diag_apply, LinearMap.toMatrix_apply]
+    change v.repr (A (A (v i))) i = _
+    rw [hrepr i (A (A (v i))), ← hself (v i) (A (v i))]
+  rw [htr]
+  refine ⟨Finset.sum_nonneg fun i _ =>
+    div_nonneg (hNonneg _) (hpos i).le, ?_⟩
+  intro hz
+  have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
+    div_nonneg (hNonneg _) (hpos i).le).mp hz
+  apply v.ext
+  intro i
+  have hi := hall i (Finset.mem_univ i)
+  rw [div_eq_zero_iff] at hi
+  have hAi0 : B (A (v i)) (A (v i)) = 0 := hi.resolve_right (ne_of_gt (hpos i))
+  exact (hPosDef _).mp hAi0
+
+private theorem trace_sq_nonpos_of_skew_ortho
+    (A : Module.End ℝ H3OctonionTKKLie)
+    (hskew : ∀ X Y, tkkCartanInner (A X) Y + tkkCartanInner X (A Y) = 0) :
+    LinearMap.trace ℝ H3OctonionTKKLie (A * A) ≤ 0 ∧
+      (LinearMap.trace ℝ H3OctonionTKKLie (A * A) = 0 → A = 0) :=
+  abstract_trace_sq_nonpos_of_skew tkkCartanInner tkkCartanInner_isSymm
+    tkkCartanInner_nonneg tkkCartanInner_eq_zero_iff A hskew
 
 private theorem trace_sq_nonneg_of_self_ortho
     (A : Module.End ℝ H3OctonionTKKLie)
     (hself : ∀ X Y, tkkCartanInner (A X) Y = tkkCartanInner X (A Y)) :
     0 ≤ LinearMap.trace ℝ H3OctonionTKKLie (A * A) ∧
-      (LinearMap.trace ℝ H3OctonionTKKLie (A * A) = 0 → A = 0) := by
-  have : FiniteDimensional ℝ H3OctonionTKKLie := inferInstance
-  obtain ⟨v, hv⟩ :=
-    LinearMap.BilinForm.exists_orthogonal_basis (B := tkkCartanInner) tkkCartanInner_isSymm
-  have hpos : ∀ i, 0 < tkkCartanInner (v i) (v i) := fun i =>
-    lt_of_le_of_ne (tkkCartanInner_nonneg (v i))
-      (fun h => (v.ne_zero i) ((tkkCartanInner_eq_zero_iff (v i)).mp h.symm))
-  have hrepr : ∀ i (W : H3OctonionTKKLie),
-      v.repr W i = tkkCartanInner (v i) W / tkkCartanInner (v i) (v i) := by
-    intro i W
-    have hsum : tkkCartanInner (v i) W =
-        ∑ j, v.repr W j * tkkCartanInner (v i) (v j) := by
-      conv_lhs => rw [← v.sum_repr W]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul, smul_eq_mul]
-    rw [hsum, Finset.sum_eq_single i]
-    · exact (eq_div_iff (ne_of_gt (hpos i))).mpr rfl
-    · intro j _ hji
-      rw [hv hji.symm, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  have htr : LinearMap.trace ℝ H3OctonionTKKLie (A * A) =
-      ∑ i, tkkCartanInner (A (v i)) (A (v i)) / tkkCartanInner (v i) (v i) := by
-    rw [LinearMap.trace_eq_matrix_trace ℝ v]
-    simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, Module.End.mul_apply]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hrepr i (A (A (v i))), ← hself (v i) (A (v i))]
-  rw [htr]
-  refine ⟨Finset.sum_nonneg fun i _ =>
-    div_nonneg (tkkCartanInner_nonneg _) (hpos i).le, ?_⟩
-  intro hz
-  have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
-    div_nonneg (tkkCartanInner_nonneg _) (hpos i).le).mp hz
-  apply v.ext
-  intro i
-  have hi := hall i (Finset.mem_univ i)
-  rw [div_eq_zero_iff] at hi
-  have hAi0 : tkkCartanInner (A (v i)) (A (v i)) = 0 :=
-    hi.resolve_right (ne_of_gt (hpos i))
-  exact (tkkCartanInner_eq_zero_iff _).mp hAi0
+      (LinearMap.trace ℝ H3OctonionTKKLie (A * A) = 0 → A = 0) :=
+  abstract_trace_sq_nonneg_of_self tkkCartanInner tkkCartanInner_isSymm
+    tkkCartanInner_nonneg tkkCartanInner_eq_zero_iff A hself
 
 private theorem ad_eq_zero_iff (X : H3OctonionTKKLie) :
     LieAlgebra.ad ℝ H3OctonionTKKLie X = 0 ↔ X = 0 := by

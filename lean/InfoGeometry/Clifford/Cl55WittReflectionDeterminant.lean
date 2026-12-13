@@ -1,4 +1,4 @@
-import Mathlib.LinearAlgebra.Transvection
+import Mathlib.LinearAlgebra.Transvection.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.Cl55WittQuadraticReflection
 import InfoGeometry.Clifford.Cl55WittReflectionGeneratedSubgroup

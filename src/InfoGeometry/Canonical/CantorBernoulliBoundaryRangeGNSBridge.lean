@@ -327,7 +327,7 @@ theorem boundaryRep_diagonal_vacuum_wordIndicator (n : ℕ) (f : DiagAlg n) :
         ∑ u : BitWord n, f u •
           (operatorCylinderProjection (List.ofFn u) vacuumL2) := by
     rw [ContinuousLinearMap.sum_apply]
-    simp only [ContinuousLinearMap.smul_apply]
+    simp only [smul_apply]
   rw [hsum]
   apply Finset.sum_congr rfl
   intro u hu

@@ -386,7 +386,7 @@ theorem c2x2_fixedSpaceDefect_strict :
     intro v _
     rw [mem_fixedSubspace_iff]
     intro h hh
-    rw [Subgroup.mem_bot.mp hh, map_one, Module.End.one_apply]
+    rw [Subgroup.mem_bot.mp hh, map_one, one_apply_eq_self]
   have hsup : fixedSubspace ρ (H₁ ⊔ H₂) = ⊥ := by
     rw [fixedSubspace_sup, h1, h2, bot_inf_eq]
   have hdef := finrank_fixedSubspace_add_defect_eq ρ H₁ H₂

@@ -559,7 +559,7 @@ proof defining `stageMapAlg`. -/
 theorem stageMapAlg_injective (m n : ℕ) (h : m ≤ n) :
     Function.Injective (stageMapAlg m n h) := by
   refine Nat.le_induction (m := m)
-    (P := fun k hk => Function.Injective (stageMapAlg m k hk)) ?_ ?_ n h
+    (motive := fun k hk => Function.Injective (stageMapAlg m k hk)) ?_ ?_ n h
   · intro a b hab
     simpa [stageMapAlg_refl] using hab
   · intro k hmk ih

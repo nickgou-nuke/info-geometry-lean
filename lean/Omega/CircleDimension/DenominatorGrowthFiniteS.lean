@@ -85,8 +85,7 @@ theorem factorization_lt_log_succ {n p B : ℕ} (hn : n ∈ Finset.Icc 1 B)
     (hp : 2 ≤ p) : n.factorization p < Nat.log p B + 1 := by
   simp only [Finset.mem_Icc] at hn
   by_cases hpp : p.Prime
-  · have hfact : p ^ n.factorization p ∣ n := by
-      rw [Nat.factorization_def n hpp]; exact pow_padicValNat_dvd
+  · have hfact : p ^ n.factorization p ∣ n := Nat.ordProj_dvd n p
     have hle : p ^ n.factorization p ≤ B :=
       le_trans (Nat.le_of_dvd (by omega) hfact) hn.2
     exact Nat.lt_succ_of_le (exponent_le_log p B (n.factorization p) hp hle)

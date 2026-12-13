@@ -27,12 +27,12 @@ def realBoostHomeomorph
     right_inv := by
       intro v
       simpa only [neg_neg] using realBoostAction_inverse K hK (-t) v
-    continuous_toFun :=
-      (continuous_realBoostAction K hK_cont).comp
-        (continuous_const.prodMk continuous_id)
+    continuous_toFun := by
+      unfold realBoostAction
+      exact (continuous_const.smul continuous_id).add (continuous_const.smul hK_cont)
     continuous_invFun := by
-      exact (continuous_realBoostAction K hK_cont).comp
-        (continuous_const.prodMk continuous_id) }
+      unfold realBoostAction
+      exact (continuous_const.smul continuous_id).add (continuous_const.smul hK_cont) }
 
 @[simp] theorem realBoostHomeomorph_apply
     (K : V →ₗ[ℝ] V) (hK : IsRealInvolution K)

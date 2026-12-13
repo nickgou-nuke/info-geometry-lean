@@ -105,7 +105,7 @@ theorem paper_conclusion_leyang_arithmetic_three_channel_exact_independence :
                                 (s := (Finset.univ : Finset (Equiv.Perm (Fin 3))))
                                 (f := fun b : Equiv.Perm (Fin 3) => g b * EH) (a := f a)).symm
                     _ = f a * (EG * EH) := by
-                          congr 1
+                          refine congrArg (f a * ·) ?_
                           symm
                           simpa [EG,
                             conclusion_leyang_arithmetic_three_channel_exact_independence_expectation,

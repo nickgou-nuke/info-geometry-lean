@@ -156,13 +156,13 @@ def map (T : Data) {i j : ℕ} (hij : i ≤ j) :
 @[simp] theorem map_id (T : Data) (i : ℕ) :
     map T (le_refl i) = StarAlgHom.id ℂ (MatrixStage i) := by
   dsimp [map]
-  exact Nat.leRecOn_self (C := fun k => MatrixStage i →⋆ₐ[ℂ] MatrixStage k)
+  exact Nat.leRecOn_self (motive := fun k => MatrixStage i →⋆ₐ[ℂ] MatrixStage k)
     (StarAlgHom.id ℂ (MatrixStage i))
 
 theorem map_succ (T : Data) {i j : ℕ} (hij : i ≤ j) :
     map T (Nat.le.step hij) = (T j).comp (map T hij) := by
   dsimp [map]
-  exact Nat.leRecOn_succ (C := fun k => MatrixStage i →⋆ₐ[ℂ] MatrixStage k)
+  exact Nat.leRecOn_succ (motive := fun k => MatrixStage i →⋆ₐ[ℂ] MatrixStage k)
     hij (StarAlgHom.id ℂ (MatrixStage i))
 
 theorem map_comp (T : Data) {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :

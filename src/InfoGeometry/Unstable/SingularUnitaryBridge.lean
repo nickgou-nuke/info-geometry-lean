@@ -71,11 +71,11 @@ lemma rg_dissipation_bounded_by_anomaly
     (flow : ScalarRicciFlow E) (τ f : ℝ → ℝ)
     (χ : HilbertDoubled E →L[ℝ] HilbertDoubled E)
     (hDiff : Differentiable ℝ (fun s => WFunctional flow τ f s))
-    (hLaw : ∀ s : ℝ, WDissipation flow τ f s = nnnorm χ) :
+    (hLaw : ∀ s : ℝ, WDissipation flow τ f s = nnNorm χ) :
     Monotone (fun s => WFunctional flow τ f s) := by
-  apply WFunctional_monotone_of_nonneg_dissipation (diss := fun _ => (nnnorm χ : ℝ))
+  apply WFunctional_monotone_of_nonneg_dissipation (diss := fun _ => (nnNorm χ : ℝ))
   · exact hDiff
   · intro s; exact hLaw s
-  · intro s; exact (nnnorm χ).2
+  · intro s; exact (nnNorm χ).2
 
 end InfoGeometry.Unstable.SingularUnitaryBridge

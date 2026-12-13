@@ -162,16 +162,11 @@ theorem realWeylUpperTensor_rootPlus_noncommute :
     (InfoGeometry.Lie.SplitOctonionEllPolarization.rootPlus 1)
   have hReal := congrArg E h
   rw [map_mul, map_mul] at hReal
-  change realNestedMatrixToFin4 (twoMatrixGradedTensorMoritaEquiv
-      (realWeylUpperTensor x₀)) *
-      realNestedMatrixToFin4 (twoMatrixGradedTensorMoritaEquiv
-        (realWeylUpperTensor x₁)) =
-    realNestedMatrixToFin4 (twoMatrixGradedTensorMoritaEquiv
-      (realWeylUpperTensor x₁)) *
-      realNestedMatrixToFin4 (twoMatrixGradedTensorMoritaEquiv
-        (realWeylUpperTensor x₀)) at hReal
-  rw [realWeylUpperTensor_represents_weylUpperMat x₀,
-    realWeylUpperTensor_represents_weylUpperMat x₁] at hReal
+  have hE (y : Tensor2) :
+      E y = realNestedMatrixToFin4 (twoMatrixGradedTensorMoritaEquiv y) := rfl
+  rw [hE, hE] at hReal
+  rw [realWeylUpperTensor_represents_weylUpperMat,
+    realWeylUpperTensor_represents_weylUpperMat] at hReal
   have hComplex :
       InfoGeometry.Lie.DoubledMinkowskiCircularChiralYangMillsBridge.weylUpperMat x₀ *
         InfoGeometry.Lie.DoubledMinkowskiCircularChiralYangMillsBridge.weylUpperMat x₁ =

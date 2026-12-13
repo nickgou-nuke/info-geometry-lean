@@ -148,7 +148,9 @@ theorem qCcrZeroLocusSpecializationTopCatHom_isEmbedding
           (⟨p.1, p.2.1⟩ :
             {p : QCCRParameterSpace (Stage i) //
               p ∈ qCcrParameterZeroLocus (A := Stage i)})) := by
-    exact Topology.IsEmbedding.inclusion (fun _ hp => hp.1)
+    exact Topology.IsEmbedding.inclusion
+      (show qCcrParameterZeroLocusFiber (A := Stage i) (qdata.q i) ⊆
+        qCcrParameterZeroLocus (A := Stage i) from fun _ hp => hp.1)
   exact hinclusion.comp hspecial
 
 theorem qCcrZeroLocusSpecializationTopCatHom_isClosedEmbedding

@@ -33,6 +33,10 @@ open LieAlgebra
 open LieAlgebra.LoopAlgebra
 
 universe u
+local instance {R : Type*} [CommRing R] [IsAddTorsionFree R] : HasUniqueDiv R where
+  nsmul_right_injective _ hn _ _ h :=
+    IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute hn (AddCommute.all _ _) h
+
 variable (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜]
 variable (𝓰 : Type u) [LieRing 𝓰] [LieAlgebra 𝕜 𝓰]
 variable (Φ : LinearMap.BilinForm 𝕜 𝓰)

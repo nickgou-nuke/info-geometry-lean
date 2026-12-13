@@ -62,9 +62,9 @@ theorem continuous_arnoldCohenFrobeniusLoss {dIn dE : ℕ}
     Continuous (fun Γ : BasisMatrix dIn dE =>
       arnoldCohenFrobeniusLoss Γ i j k) := by
   unfold arnoldCohenFrobeniusLoss
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro p hp
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro q hq
   exact (continuous_arnoldCohenMatrixResidual i j k p q).pow 2
 

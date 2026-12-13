@@ -462,7 +462,7 @@ theorem rootProductSubgroup_same_eq_rootSubgroup (α : G2Root) :
     apply Subgroup.subset_closure
     exact Set.mem_union_left _ hx
 
-def rootProductImage (α β : G2Root) : Set SplitOctF2Aut :=
+noncomputable def rootProductImage (α β : G2Root) : Set SplitOctF2Aut :=
   Set.range (fun e : Bool × Bool => xRoot α e.1 * xRoot β e.2)
 
 theorem rootAut_short_zero_ne_short_two :

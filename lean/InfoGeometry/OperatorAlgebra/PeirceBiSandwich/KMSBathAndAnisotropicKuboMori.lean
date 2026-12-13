@@ -1020,7 +1020,8 @@ theorem nernst_boundary_divergence :
   have hs₀_gt : -1 < s₀ := Real.neg_one_lt_tanh (M + 1)
   have h_mem : Ioo s₀ 1 ∈ nhdsWithin 1 (Iio 1) := by
     rw [nhdsWithin, mem_inf_iff]
-    refine ⟨Ioi s₀, isOpen_Ioi.mem_nhds hs₀_lt, Iio 1, mem_principal_self _, ?_⟩
+    refine ⟨Ioi s₀, (isOpen_Ioi (a := s₀)).mem_nhds hs₀_lt,
+      Iio 1, mem_principal_self _, ?_⟩
     ext x; simp [Ioo, Ioi, Iio, and_comm]
   filter_upwards [h_mem] with s hs
   have h_lt : s₀ < s := hs.1

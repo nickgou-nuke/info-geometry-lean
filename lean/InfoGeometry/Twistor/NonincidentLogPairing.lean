@@ -69,7 +69,7 @@ theorem mixedLogKernel_eq_complement (p : Carrier V) (h : p.2 p.1 ≠ 0)
     (u : V) (ψ : Module.Dual ℝ V) :
     mixedLogKernel p u ψ =
       ψ ((1 - normalizedDyad p.1 p.2) u) / p.2 p.1 := by
-  simp only [mixedLogKernel_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [mixedLogKernel_apply, LinearMap.sub_apply, one_apply_eq_self,
     normalizedDyad_apply, map_sub, map_smul, smul_eq_mul]
   field_simp [h]
 
@@ -104,7 +104,7 @@ theorem mixedLogKernel_left_radical (p : Carrier V) (h : p.2 p.1 ≠ 0) (u : V) 
       rw [mixedLogKernel_eq_complement p h] at hh
       exact (div_eq_zero_iff.mp hh).resolve_right h
     have heq : u = (p.2 u / p.2 p.1) • p.1 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply,
+      simpa only [LinearMap.sub_apply, one_apply_eq_self,
         normalizedDyad_apply, sub_eq_zero] using hzero
     exact Submodule.mem_span_singleton.mpr ⟨_, heq.symm⟩
   · intro hu ψ

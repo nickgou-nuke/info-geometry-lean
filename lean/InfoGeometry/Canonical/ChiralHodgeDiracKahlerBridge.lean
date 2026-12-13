@@ -205,7 +205,7 @@ theorem projPlus_add_projMinus (gamma : Module.End R V) :
   rw [← smul_add]
   have h : (1 + gamma) + (1 - gamma) = (2 : R) • (1 : Module.End R V) := by
     ext x
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, two_smul]
     abel
   rw [h, smul_smul, invOf_mul_self, one_smul]
@@ -217,7 +217,7 @@ theorem projPlus_sub_projMinus (gamma : Module.End R V) :
   rw [← smul_sub]
   have h : (1 + gamma) - (1 - gamma) = (2 : R) • gamma := by
     ext x
-    simp only [LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, two_smul]
     abel
   rw [h, smul_smul, invOf_mul_self, one_smul]
@@ -228,7 +228,7 @@ theorem projPlus_sq (gamma : Module.End R V) (hgamma2 : gamma * gamma = 1) :
   dsimp [projPlus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_smul, map_add]
+    one_apply_eq_self, map_smul, map_add]
   have hgamma_app : gamma (gamma x) = x := by
     have h : (gamma * gamma) x = (1 : Module.End R V) x := by rw [hgamma2]
     exact h
@@ -250,7 +250,7 @@ theorem projMinus_sq (gamma : Module.End R V) (hgamma2 : gamma * gamma = 1) :
   dsimp [projMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, map_smul, map_sub]
+    one_apply_eq_self, map_smul, map_sub]
   have hgamma_app : gamma (gamma x) = x := by
     have h : (gamma * gamma) x = (1 : Module.End R V) x := by rw [hgamma2]
     exact h
@@ -273,7 +273,7 @@ theorem proj_orthogonal (gamma : Module.End R V) (hgamma2 : gamma * gamma = 1) :
   · dsimp [projPlus, projMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply, map_smul, map_add, map_sub]
     have hgamma_app : gamma (gamma x) = x := by
       have h : (gamma * gamma) x = (1 : Module.End R V) x := by rw [hgamma2]
       exact h
@@ -284,7 +284,7 @@ theorem proj_orthogonal (gamma : Module.End R V) (hgamma2 : gamma * gamma = 1) :
   · dsimp [projPlus, projMinus]
     ext x
     simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-      LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply, map_smul, map_add, map_sub]
+      LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply, map_smul, map_add, map_sub]
     have hgamma_app : gamma (gamma x) = x := by
       have h : (gamma * gamma) x = (1 : Module.End R V) x := by rw [hgamma2]
       exact h
@@ -301,7 +301,7 @@ theorem diracKahler_projPlus_intertwine (d delta gamma : Module.End R V)
   dsimp [projPlus, projMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+    LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
   have h_anticomm := diracKahler_anticomm_gamma d delta gamma hd_gamma hdelta_gamma
   have h_anticomm_x : ((diracKahler d delta) * gamma + gamma * (diracKahler d delta)) x = 0 := by
     rw [h_anticomm, LinearMap.zero_apply]
@@ -324,7 +324,7 @@ theorem diracKahler_projMinus_intertwine (d delta gamma : Module.End R V)
   dsimp [projPlus, projMinus]
   ext x
   simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, map_sub]
+    LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, map_sub]
   have h_anticomm := diracKahler_anticomm_gamma d delta gamma hd_gamma hdelta_gamma
   have h_anticomm_x : ((diracKahler d delta) * gamma + gamma * (diracKahler d delta)) x = 0 := by
     rw [h_anticomm, LinearMap.zero_apply]
@@ -444,6 +444,7 @@ theorem laplacian_on_harmonic (d delta : Module.End R V) (gamma_form : V)
     (h_d : d gamma_form = 0) (h_delta : delta gamma_form = 0) :
     (laplacian d delta) gamma_form = 0 := by
   dsimp [laplacian]
+  simp only [mul_apply_eq_comp]
   rw [h_delta, h_d, map_zero, map_zero, add_zero]
 
 /-! ## 6. 6-Fold Polarized Hodge Sectors under Chiral Grading -/
@@ -453,7 +454,7 @@ theorem projPlus_on_exact (d gamma : Module.End R V)
     (hd_gamma : d * gamma + gamma * d = 0) (alpha : V) :
     (projPlus gamma) (d alpha) = d ((projMinus gamma) alpha) := by
   dsimp [projPlus, projMinus]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     map_smul, map_sub]
   congr 1
   have h_d_g : gamma (d alpha) = - d (gamma alpha) := by
@@ -471,7 +472,7 @@ theorem projMinus_on_exact (d gamma : Module.End R V)
     (hd_gamma : d * gamma + gamma * d = 0) (alpha : V) :
     (projMinus gamma) (d alpha) = d ((projPlus gamma) alpha) := by
   dsimp [projPlus, projMinus]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     map_smul, map_add]
   congr 1
   have h_d_g : gamma (d alpha) = - d (gamma alpha) := by
@@ -489,7 +490,7 @@ theorem projPlus_on_coexact (delta gamma : Module.End R V)
     (hdelta_gamma : delta * gamma + gamma * delta = 0) (beta : V) :
     (projPlus gamma) (delta beta) = delta ((projMinus gamma) beta) := by
   dsimp [projPlus, projMinus]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     map_smul, map_sub]
   congr 1
   have h_delta_g : gamma (delta beta) = - delta (gamma beta) := by
@@ -507,7 +508,7 @@ theorem projMinus_on_coexact (delta gamma : Module.End R V)
     (hdelta_gamma : delta * gamma + gamma * delta = 0) (beta : V) :
     (projMinus gamma) (delta beta) = delta ((projPlus gamma) beta) := by
   dsimp [projPlus, projMinus]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     map_smul, map_add]
   congr 1
   have h_delta_g : gamma (delta beta) = - delta (gamma beta) := by
@@ -528,7 +529,7 @@ theorem projPlus_on_harmonic (d delta gamma : Module.End R V)
     d ((projPlus gamma) gamma_form) = 0 ∧ delta ((projPlus gamma) gamma_form) = 0 := by
   constructor
   · dsimp [projPlus]
-    simp only [map_smul, map_add, Module.End.one_apply, h_d, zero_add]
+    simp only [map_smul, map_add, one_apply_eq_self, h_d, zero_add]
     have h_d_g : d (gamma gamma_form) = - gamma (d gamma_form) := by
       have h : (d * gamma + gamma * d) gamma_form = 0 := by rw [hd_gamma, LinearMap.zero_apply]
       simp only [LinearMap.add_apply, Module.End.mul_apply] at h
@@ -538,7 +539,7 @@ theorem projPlus_on_harmonic (d delta gamma : Module.End R V)
         _ = - gamma (d gamma_form) := by abel
     rw [h_d_g, h_d, map_zero, neg_zero, smul_zero]
   · dsimp [projPlus]
-    simp only [map_smul, map_add, Module.End.one_apply, h_delta, zero_add]
+    simp only [map_smul, map_add, one_apply_eq_self, h_delta, zero_add]
     have h_delta_g : delta (gamma gamma_form) = - gamma (delta gamma_form) := by
       have h : (delta * gamma + gamma * delta) gamma_form = 0 := by rw [hdelta_gamma, LinearMap.zero_apply]
       simp only [LinearMap.add_apply, Module.End.mul_apply] at h
@@ -556,7 +557,7 @@ theorem projMinus_on_harmonic (d delta gamma : Module.End R V)
     d ((projMinus gamma) gamma_form) = 0 ∧ delta ((projMinus gamma) gamma_form) = 0 := by
   constructor
   · dsimp [projMinus]
-    simp only [map_smul, map_sub, Module.End.one_apply, h_d, zero_sub]
+    simp only [map_smul, map_sub, one_apply_eq_self, h_d, zero_sub]
     have h_d_g : d (gamma gamma_form) = - gamma (d gamma_form) := by
       have h : (d * gamma + gamma * d) gamma_form = 0 := by rw [hd_gamma, LinearMap.zero_apply]
       simp only [LinearMap.add_apply, Module.End.mul_apply] at h
@@ -567,7 +568,7 @@ theorem projMinus_on_harmonic (d delta gamma : Module.End R V)
     rw [h_d_g, h_d, map_zero]
     simp only [neg_zero, smul_zero]
   · dsimp [projMinus]
-    simp only [map_smul, map_sub, Module.End.one_apply, h_delta, zero_sub]
+    simp only [map_smul, map_sub, one_apply_eq_self, h_delta, zero_sub]
     have h_delta_g : delta (gamma gamma_form) = - gamma (delta gamma_form) := by
       have h : (delta * gamma + gamma * delta) gamma_form = 0 := by rw [hdelta_gamma, LinearMap.zero_apply]
       simp only [LinearMap.add_apply, Module.End.mul_apply] at h

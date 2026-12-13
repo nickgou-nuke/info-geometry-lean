@@ -40,5 +40,6 @@ theorem normalizedTraceReadoutAtTime_add
   rw [normalizedTraceReadoutAtTime_eq_postcomposition,
     normalizedTraceReadoutAtTime_eq_postcomposition]
   simp [scalarValueMap, Real.exp_add, mul_assoc]
+  rfl
 
 end InfoGeometry.Canonical.RealUHFCompatibleReadoutTopologicalActionDescent

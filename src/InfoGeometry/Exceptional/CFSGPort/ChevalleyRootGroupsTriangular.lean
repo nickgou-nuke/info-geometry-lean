@@ -132,7 +132,7 @@ variable {pos : Label τ → ℕ} {m n : ℕ} {A B : Module.End R (RootModule τ
 theorem zero (m : ℕ) : RaisesPos (R := R) pos m 0 := fun _ _ h => absurd rfl h
 
 theorem one : RaisesPos (R := R) pos 0 1 := fun a b h => by
-  rw [Module.End.one_apply] at h
+  rw [one_apply_eq_self] at h
   obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 h
   omega
 
@@ -302,7 +302,7 @@ theorem raisesPos_pinnedX_of_pos {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (c : R) :
     RaisesPos Label.position 1 ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℤ) < k := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hk)
@@ -316,7 +316,7 @@ theorem raisesPos_pinnedX_of_neg {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (c : R) :
     RaisesPos Label.coposition 1 ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℤ) < k := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hk)
@@ -363,13 +363,13 @@ theorem isUpperUnitriangular_of_mem {g : (Module.End R (RootModule τ R))ˣ}
   refine ⟨fun b => ?_, fun a b hba => ?_⟩
   · by_contra h
     have := hg.1 b b (by
-      rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, Finsupp.single_eq_same]
+      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, Finsupp.single_eq_same]
       exact sub_ne_zero.2 h)
     omega
   · by_contra h
     have hab : a ≠ b := fun h' => Label.Precedes.irrefl b (h' ▸ hba)
     have h₁ := hg.1 a b (by
-      rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero]
       exact h)
     have h₂ := Label.position_lt_position hba
@@ -381,13 +381,13 @@ theorem isLowerUnitriangular_of_mem {g : (Module.End R (RootModule τ R))ˣ}
   refine ⟨fun b => ?_, fun a b hab' => ?_⟩
   · by_contra h
     have := hg.1 b b (by
-      rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, Finsupp.single_eq_same]
+      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, Finsupp.single_eq_same]
       exact sub_ne_zero.2 h)
     omega
   · by_contra h
     have hab : a ≠ b := fun h' => Label.Precedes.irrefl a (h' ▸ hab')
     have h₁ := hg.1 a b (by
-      rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero]
       exact h)
     have h₂ := Label.coposition_lt_coposition hab'

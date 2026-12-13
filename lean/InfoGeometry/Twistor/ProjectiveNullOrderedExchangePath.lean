@@ -158,6 +158,6 @@ theorem orderedExchangeLoopClass_eq_of_homotopic
   letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   unfold orderedExchangeLoopClass configurationLoopClass
-  exact Quotient.sound h
+  exact congrArg FundamentalGroup.fromPath (Quotient.sound h)
 
 end InfoGeometry.Twistor.ProjectiveNullOrderedExchangePath

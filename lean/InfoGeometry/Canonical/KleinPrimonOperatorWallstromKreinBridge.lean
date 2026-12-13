@@ -171,13 +171,15 @@ def polarizedMinusHomeoPuncturedDisk : PolarizedMinusSub ≃ₜ PuncturedDisk wh
   continuous_toFun := by
     refine Continuous.subtype_mk ?_ _
     unfold cayleyToFugacity
-    refine continuous_subtype_val.div (continuous_const.sub continuous_subtype_val) ?_
+    have hval : Continuous (fun s : PolarizedMinusSub => s.val) := continuous_subtype_val
+    refine hval.div (continuous_const.sub hval) ?_
     intro s
     exact sub_ne_zero.mpr (polarizedMinus_ne_one s.prop.1).symm
   continuous_invFun := by
     refine Continuous.subtype_mk ?_ _
     unfold cayleyToTemperature
-    refine continuous_subtype_val.div (continuous_const.add continuous_subtype_val) ?_
+    have hval : Continuous (fun z : PuncturedDisk => z.val) := continuous_subtype_val
+    refine hval.div (continuous_const.add hval) ?_
     intro z
     exact puncturedDisk_one_add_ne_zero z.prop.2
 

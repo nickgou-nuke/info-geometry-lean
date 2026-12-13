@@ -40,7 +40,7 @@ private lemma finite_rh_spectral_annihilation_filter_action_geometric
     _ = (∑ k ∈ Q.support, Q.coeff k * μ ^ k) * μ ^ n := by
           rw [← Finset.sum_mul]
     _ = Q.eval μ * μ ^ n := by
-          congr 1
+          refine congrArg (· * μ ^ n) ?_
           rw [Polynomial.eval_eq_sum, Polynomial.sum_def]
 
 private lemma finite_rh_spectral_annihilation_filter_action_add

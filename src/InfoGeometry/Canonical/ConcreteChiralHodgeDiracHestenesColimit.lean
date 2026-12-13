@@ -216,7 +216,7 @@ theorem concreteHestenesPhaseFlow_commutes_dirac
   apply LinearMap.ext
   intro x
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    Module.End.one_apply, LinearMap.map_smul]
+    one_apply_eq_self, LinearMap.map_smul]
   have hphase : hestenesPhase3 (concreteDirac3 v φ x) =
       concreteDirac3 v φ (hestenesPhase3 x) := by
     simpa only [Module.End.mul_apply] using

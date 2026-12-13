@@ -98,8 +98,11 @@ theorem exponentialDerivative_apply_of_commute
   have hFromFrechet :
       HasDerivAt
         (fun s : ℝ => NormedSpace.exp (a + (s • h)))
-        (exponentialDerivative (𝕜 := ℝ) a h) 0 :=
-    hFrechetAt.comp_hasDerivAt 0 hLine
+        (exponentialDerivative (𝕜 := ℝ) a h) 0 := by
+    simpa [Function.comp_def] using
+      (hFrechetAt.comp_hasDerivAt (x := (0 : ℝ)) hLine :
+        HasDerivAt (NormedSpace.exp ∘ fun s : ℝ => a + (s • h))
+          (exponentialDerivative (𝕜 := ℝ) a h) 0)
   have hFactor :
       (fun s : ℝ => NormedSpace.exp (a + (s • h))) =
         fun s : ℝ => NormedSpace.exp a * NormedSpace.exp (s • h) := by

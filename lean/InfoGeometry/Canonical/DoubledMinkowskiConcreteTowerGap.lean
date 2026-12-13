@@ -399,7 +399,7 @@ abbrev BdgTowerState (n : ℕ) := Fin n ⊕ Fin n → ℝ
 
 /-- Iterated padding from stage `i` to stage `j`, defined by `Nat.leRecOn`. -/
 def padFun (i j : ℕ) (h : i ≤ j) : BdgTowerState i → BdgTowerState j :=
-  Nat.leRecOn (C := fun n => BdgTowerState i → BdgTowerState n) h
+  Nat.leRecOn (motive := fun n => BdgTowerState i → BdgTowerState n) h
     (fun {_k} f x => padSum (f x)) id
 
 /-- Iterated padding over a reflexive step is the identity. -/
@@ -416,9 +416,9 @@ theorem padFun_map_map {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k)
     simp [padFun_self]
   | succ e ih =>
     simp only [padFun]
-    rw [Nat.leRecOn_succ (n := j) (m := j + e) (h1 := Nat.le_add_right j e) (h2 := hjk)]
+    rw [Nat.leRecOn_succ (n := j) (m := j + e) (hm := Nat.le_add_right j e)]
     rw [Nat.leRecOn_succ (n := i) (m := j + e)
-      (h1 := hij.trans (Nat.le_add_right j e)) (h2 := hij.trans hjk)]
+      (hm := hij.trans (Nat.le_add_right j e))]
     exact congrArg padSum (ih (Nat.le_add_right j e))
 
 /-- Iterated padding is additive. -/
@@ -432,7 +432,7 @@ theorem padFun_add (i j : ℕ) (h : i ≤ j) (x y : BdgTowerState i) :
   | zero => simp [padFun, Nat.leRecOn_self]
   | succ d ih =>
     simp only [padFun]
-    rw [Nat.leRecOn_succ (n := i) (m := i + d) (h1 := Nat.le_add_right i d) (h2 := h)]
+    rw [Nat.leRecOn_succ (n := i) (m := i + d) (hm := Nat.le_add_right i d)]
     change padSum (padFun i (i + d) (Nat.le_add_right i d) (x + y)) =
       padSum (padFun i (i + d) (Nat.le_add_right i d) x) +
         padSum (padFun i (i + d) (Nat.le_add_right i d) y)
@@ -449,7 +449,7 @@ theorem padFun_smul (i j : ℕ) (h : i ≤ j) (a : ℝ) (x : BdgTowerState i) :
   | zero => simp [padFun, Nat.leRecOn_self]
   | succ d ih =>
     simp only [padFun]
-    rw [Nat.leRecOn_succ (n := i) (m := i + d) (h1 := Nat.le_add_right i d) (h2 := h)]
+    rw [Nat.leRecOn_succ (n := i) (m := i + d) (hm := Nat.le_add_right i d)]
     change padSum (padFun i (i + d) (Nat.le_add_right i d) (a • x)) =
       a • padSum (padFun i (i + d) (Nat.le_add_right i d) x)
     rw [ih (Nat.le_add_right i d)]

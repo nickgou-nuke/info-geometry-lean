@@ -41,7 +41,7 @@ theorem zero (n : ℤ) : RaisesBy (R := R) φ n 0 :=
 
 theorem one : RaisesBy (R := R) φ 0 1 := by
   intro a b h
-  rw [Module.End.one_apply, Finsupp.single_apply] at h
+  rw [one_apply_eq_self, Finsupp.single_apply] at h
   split_ifs at h with hab
   · subst hab
     simp
@@ -125,7 +125,7 @@ theorem raisesBy_pinnedX_sub_one (φ : (Fin τ.rank → ℤ) →+ ℤ)
     RaisesBy (R := R) φ (φ α)
       ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hshift : φ a.latticeWeight = φ b.latticeWeight + (k : ℤ) * φ α := by
     rw [hw, map_add, map_nsmul, nsmul_eq_mul]
@@ -140,7 +140,7 @@ theorem raisesBy_pinnedX_sub_one_of_nonneg (φ : (Fin τ.rank → ℤ) →+ ℤ)
     RaisesBy (R := R) φ 0
       ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hshift : φ a.latticeWeight = φ b.latticeWeight + (k : ℤ) * φ α := by
     rw [hw, map_add, map_nsmul, nsmul_eq_mul]
@@ -286,7 +286,7 @@ private theorem pinnedCoeff_apply_eq_zero_of_weightShift
       have hz : α = 0 := add_left_cancel hcancel
       exact hα.ne_zero hz
     rw [pinnedCoeff_zero]
-    simp [Module.End.one_apply, Finsupp.single_apply, hab]
+    simp [one_apply_eq_self, Finsupp.single_apply, hab]
   · have hk2 : 1 ≤ k := by omega
     have hweight := mapsWeights_pinnedCoeff (R := R) hα hk2 a b
     by_contra hne
@@ -355,7 +355,7 @@ theorem pinnedX_sub_apply_eq_zero_of_weightShift_ne
       ((pinnedX τ R α c : Module.End R (RootModule τ R)) -
         (pinnedX τ R α d : Module.End R (RootModule τ R)))
         (Finsupp.single b 1) a := by
-    simp [x, y, LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply]
+    simp [x, y, LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply]
   by_contra hne
   have hxy : x - y ≠ 0 := by rw [hcoeff]; exact hne
   have hαpos : 0 < φ α := lt_of_lt_of_le hδ hδα
@@ -365,7 +365,7 @@ theorem pinnedX_sub_apply_eq_zero_of_weightShift_ne
     have ht' : (pinnedX τ R α t : Module.End R (RootModule τ R))
         (Finsupp.single b 1) a ≠ (Finsupp.single b 1 : RootModule τ R) a := by
       apply sub_ne_zero.mp
-      simpa only [LinearMap.sub_apply, Module.End.one_apply,
+      simpa only [LinearMap.sub_apply, one_apply_eq_self,
         Finsupp.sub_apply] using ht
     obtain ⟨k, hk, hwk⟩ := pinnedX_weight_shift hα t a b ht'
     have hshift : δ = (k : ℤ) • α :=

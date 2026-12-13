@@ -848,16 +848,13 @@ theorem bdgOrbit_preserves_reducedNorm
     zornNorm (G2BdGOrbit.firstOrderFlow D Z₀ t) = zornNorm Z₀ := by
   dsimp [G2BdGOrbit.firstOrderFlow]
   rw [hD₀]
-  change zornNorm (Z₀ + t • ⟨0, fun _ => 0, fun _ => 0, 0⟩) = zornNorm Z₀
-  cases Z₀ with
-  | mk a u v b =>
-    change
-      (a + t * 0) * (b + t * 0) -
-          ((u 0 + t * 0) * (v 0 + t * 0) +
-            (u 1 + t * 0) * (v 1 + t * 0) +
-            (u 2 + t * 0) * (v 2 + t * 0)) =
-        a * b - (u 0 * v 0 + u 1 * v 1 + u 2 * v 2)
-    ring
+  have hsmul : t • (⟨0, fun _ => 0, fun _ => 0, 0⟩ : Zorn ℂ) = ⟨0, fun _ => 0, fun _ => 0, 0⟩ := by
+    change zornSMul t ⟨0, fun _ => 0, fun _ => 0, 0⟩ = ⟨0, fun _ => 0, fun _ => 0, 0⟩
+    ext i <;> simp [zornSMul]
+  have hadd : Z₀ + (⟨0, fun _ => 0, fun _ => 0, 0⟩ : Zorn ℂ) = Z₀ := by
+    change zornAdd Z₀ ⟨0, fun _ => 0, fun _ => 0, 0⟩ = Z₀
+    ext i <;> simp [zornAdd]
+  rw [hsmul, hadd]
 
 end BdGStarOrbitPreservation
 

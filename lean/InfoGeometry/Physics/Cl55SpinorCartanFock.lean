@@ -3101,12 +3101,17 @@ private theorem trace_flip_vacant_at (a : Fin 5) (L R : MatStage 5)
       = Matrix.trace (L * (gammaPlus a * modeOccupied a * gammaPlus a) * R) := by
           rw [gammaPlus_mul_modeOccupied_mul_gammaPlus a]
     _ = Matrix.trace (gammaPlus a * (L * modeOccupied a * R) * gammaPlus a) := by
-          congr 1
-          calc
-            L * (gammaPlus a * modeOccupied a * gammaPlus a) * R
-              = (L * gammaPlus a) * modeOccupied a * (gammaPlus a * R) := by simp only [mul_assoc]
-            _ = (gammaPlus a * L) * modeOccupied a * (R * gammaPlus a) := by rw [hL, hR]
-            _ = gammaPlus a * (L * modeOccupied a * R) * gammaPlus a := by simp only [mul_assoc]
+          have hmat :
+              L * (gammaPlus a * modeOccupied a * gammaPlus a) * R =
+                gammaPlus a * (L * modeOccupied a * R) * gammaPlus a := by
+            calc
+              L * (gammaPlus a * modeOccupied a * gammaPlus a) * R
+                = (L * gammaPlus a) * modeOccupied a * (gammaPlus a * R) := by
+                    simp only [mul_assoc]
+              _ = (gammaPlus a * L) * modeOccupied a * (R * gammaPlus a) := by rw [hL, hR]
+              _ = gammaPlus a * (L * modeOccupied a * R) * gammaPlus a := by
+                    simp only [mul_assoc]
+          rw [hmat]
     _ = Matrix.trace (L * modeOccupied a * R) := trace_conjugate_gammaPlus a _
 
 private theorem trace_split_mode (a : Fin 5) (L R : MatStage 5)
@@ -3117,7 +3122,11 @@ private theorem trace_split_mode (a : Fin 5) (L R : MatStage 5)
       = Matrix.trace (L * (modeOccupied a + modeVacant a) * R) := by
           rw [modeOccupied_add_modeVacant a, mul_one]
     _ = Matrix.trace (L * modeOccupied a * R + L * modeVacant a * R) := by
-          congr 1; noncomm_ring
+          have hmat :
+              L * (modeOccupied a + modeVacant a) * R =
+                L * modeOccupied a * R + L * modeVacant a * R := by
+            rw [mul_add, add_mul]
+          rw [hmat]
     _ = Matrix.trace (L * modeOccupied a * R) + Matrix.trace (L * modeVacant a * R) :=
           Matrix.trace_add _ _
     _ = 2 * Matrix.trace (L * modeOccupied a * R) := by

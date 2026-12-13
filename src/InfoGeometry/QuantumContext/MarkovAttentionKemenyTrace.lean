@@ -248,7 +248,7 @@ theorem groupInversePotentialDifference_laplacian_eq_one_off_target
   have hprojection_form :
       principalIdempotent A D e = e - A (D e) := by
     simp [principalIdempotent, regularIdempotent, Module.End.mul_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hAcol (i : ι) :
       A (D e) i = (if i = target then 1 else 0) - π target := by
     have hi := congrFun hprojection i

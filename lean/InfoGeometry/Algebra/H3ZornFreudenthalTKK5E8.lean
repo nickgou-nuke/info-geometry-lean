@@ -305,7 +305,7 @@ private theorem jordanTKK_triple_eq_half_T (x y z : H3Zorn ℝ) :
           ((2 : ℝ) • (x * (x * y)) - x * x * y) -
           ((2 : ℝ) • (z * (z * y)) - z * z * y)) =
         (1 / 2 : ℝ) • ((2 : ℝ) • (x * (z * y) + z * (x * y)) - (x * z * y + z * x * y)) := by
-    congr 1
+    apply congrArg ((1 / 2 : ℝ) • ·)
     simp only [smul_add]
     abel
   rw [JordanTKK.triple, hgoal, hxz1, hxz2]
@@ -407,7 +407,7 @@ private theorem jordanLmul_crossProduct_rule (a x y : H3Zorn ℝ) :
     dsimp [F]
     rw [H3Zorn.crossProduct_symm u v, H3Zorn.crossProduct_symm (a * u) v,
       H3Zorn.crossProduct_symm u (a * v)]
-    congr 2
+    refine congrArg (fun X => H3Zorn.traceBilin X w) ?_
     abel
   have h23 : ∀ u v w, F u v w = F u w v := by
     intro u v w
@@ -683,7 +683,7 @@ theorem polarized_mccrimmon_12_tripleD (u v y z : H3Zorn ℝ) :
         JordanTKK.tripleD ℝ y (H3Zorn.crossProduct u v)) =
       h3zornTraceAdjoint (H3Zorn.traceBilin (H3Zorn.crossProduct u v) y •
         (LinearMap.id : Module.End ℝ (H3Zorn ℝ))) := by
-    congr 1
+    apply congrArg h3zornTraceAdjoint
     apply LinearMap.ext
     intro w
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply]
@@ -6156,7 +6156,7 @@ private theorem inner12_zornEigBasis_linearIndependent {n : ℕ}
     refine Finset.sum_congr rfl fun k _ => ?_
     change zornBilin _ ((d k) • _) = _
     rw [zornBilin_smul_right]
-    congr 1
+    apply congrArg (d k * ·)
     rw [inner12_embedJ12_a, zornBilin_smul_right, zornBilin_sub_right,
       zornBilin_smul_right, zornBilin_smul_right]
   rw [hsum] at hev

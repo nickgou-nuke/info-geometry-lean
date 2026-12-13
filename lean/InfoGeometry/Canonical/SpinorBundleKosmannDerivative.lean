@@ -129,7 +129,7 @@ theorem connectionCorrectedDerivative_smul
       g x • connectionCorrectedDerivative I cov X C ψ x +
         (d% g x (X x)) • ψ x := by
   simp only [connectionCorrectedDerivative]
-  rw [cov.isCovariantDerivativeOn.leibniz hψ hg]
+  rw [cov.isCovariantDerivativeOnUniv.leibniz hψ hg]
   change (g x • cov ψ x (X x) + (d% g x (X x)) • ψ x) -
       C x (g x • ψ x) (X x) =
     g x • (cov ψ x (X x) - C x (ψ x) (X x)) +

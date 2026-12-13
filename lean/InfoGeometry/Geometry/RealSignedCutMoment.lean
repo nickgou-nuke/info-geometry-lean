@@ -235,7 +235,7 @@ theorem hasFDerivAt_cutMoment (ωM : M →L[ℝ] M →L[ℝ] ℝ)
     intro V
     change ωM (v X.1) V.1 + q * planeOmega (planeJ X.2) V.2 =
       ωM (v X.1) V.1 + planeOmega (q • planeJ X.2) V.2
-    simp only [map_smul, ContinuousLinearMap.smul_apply, smul_eq_mul]
+    simp only [map_smul, smul_apply, smul_eq_mul]
   change HasFDerivAt (fun Y => μ Y.1 + q * planeEnergy Y.2) _ X
   rw [← hderivative]
   exact hbase.add (haux.const_mul q)

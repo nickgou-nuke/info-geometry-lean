@@ -34,7 +34,8 @@ theorem associated_Q55 (x y : V55) :
     intro i hi
     ring
   rw [hp, hn]
-  norm_num [invOf_eq_inv]
+  rw [invOf_smul_eq_iff]
+  simp only [two_smul]
   ring
 
 @[simp] theorem B55_self (x : V55) : B55 x x = Q55 x := by

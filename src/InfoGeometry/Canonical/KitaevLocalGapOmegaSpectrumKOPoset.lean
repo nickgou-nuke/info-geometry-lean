@@ -1191,7 +1191,7 @@ theorem diagonal_double_comm_norm_le_of_bond_oscillation
             · simp [hM]
             · calc
                 ‖(u i - u j) ^ 2 * M i j‖₊ = ‖u i - u j‖₊ ^ 2 * ‖M i j‖₊ := by
-                  simp [nnnorm_mul, nnnorm_pow]
+                  simp [nnNorm_mul, nnNorm_pow]
                 _ ≤ δ ^ 2 * ‖M i j‖₊ := by
                   gcongr
                   exact hOsc i j hM

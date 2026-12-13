@@ -132,7 +132,7 @@ theorem transportCommutator_sub_smul_id
   apply ContinuousLinearMap.ext
   intro u
   simp only [transportCommutator, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.sub_apply, smul_apply,
     ContinuousLinearMap.id_apply, map_sub, map_smul, smul_sub, smul_smul]
   rw [mul_comm a b]
   abel

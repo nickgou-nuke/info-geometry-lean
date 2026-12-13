@@ -10,7 +10,7 @@ noncomputable def xiSingleBasePhase (b : ℝ) (s : ℂ) : ℂ :=
 
 /-- Collision bases for a fixed distinct pair are parameterized by the integer winding number when
 the real parts coincide, and are empty otherwise. -/
-def xiSingleBaseCollisionBases (s s' : ℂ) : Set ℝ :=
+noncomputable def xiSingleBaseCollisionBases (s s' : ℂ) : Set ℝ :=
   if _h : (s - s').re = 0 then
     Set.range fun k : ℤ => Real.exp (-((k : ℝ) * (2 * Real.pi)) / (s - s').im)
   else
@@ -21,7 +21,7 @@ def xiSingleBaseDistinctPairs (S : Set ℂ) : Set (ℂ × ℂ) :=
   {p | p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 ≠ p.2}
 
 /-- The countable exceptional set of bases where two distinct phases can collide. -/
-def xiSingleBaseExceptionalBases (S : Set ℂ) : Set ℝ :=
+noncomputable def xiSingleBaseExceptionalBases (S : Set ℂ) : Set ℝ :=
   ⋃ p ∈ xiSingleBaseDistinctPairs S, xiSingleBaseCollisionBases p.1 p.2
 
 theorem xiSingleBaseCollisionBases_countable (s s' : ℂ) :

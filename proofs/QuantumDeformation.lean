@@ -45,8 +45,11 @@ theorem scaledBogoliubov_pullback_metric
         scaledBogoliubovTransform q θ = 
       qWeightedKreinMetric q := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [scaledBogoliubovTransform, qWeightedKreinMetric, kreinMetric, sectorScaling, bogoliubovTransform, fromBlocks, Matrix.mul_apply]
+  rcases i with i | i <;> rcases j with j | j <;>
+    fin_cases i <;> fin_cases j <;>
+    simp [scaledBogoliubovTransform, qWeightedKreinMetric, kreinMetric, sectorScaling,
+      bogoliubovTransform, fromBlocks, Matrix.mul_apply, Matrix.transpose_apply,
+      Function.swap, Fin.sum_univ_two]
   all_goals {
     have h_cosh_sinh := Real.cosh_sq_sub_sinh_sq θ
     nlinarith
@@ -101,16 +104,20 @@ def qDeformedBogoliubovTransform (q θ : ℝ) : Matrix4x4 :=
 theorem qDeformedBogoliubovTransform_zero (q : ℝ) (hq : q ≠ 0) :
     qDeformedBogoliubovTransform q 0 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [qDeformedBogoliubovTransform, sectorScaling, bogoliubovTransform, fromBlocks, Matrix.mul_apply]
+  rcases i with i | i <;> rcases j with j | j <;>
+    fin_cases i <;> fin_cases j <;>
+    simp [qDeformedBogoliubovTransform, sectorScaling, bogoliubovTransform, fromBlocks,
+      Matrix.mul_apply, Fin.sum_univ_two]
   all_goals field_simp [hq] <;> ring
 
 theorem qDeformedBogoliubovTransform_add (q θ φ : ℝ) (hq : q ≠ 0) :
     qDeformedBogoliubovTransform q (θ + φ) = 
       qDeformedBogoliubovTransform q θ * qDeformedBogoliubovTransform q φ := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [qDeformedBogoliubovTransform, sectorScaling, bogoliubovTransform, fromBlocks, Matrix.mul_apply, Real.cosh_add, Real.sinh_add]
+  rcases i with i | i <;> rcases j with j | j <;>
+    fin_cases i <;> fin_cases j <;>
+    simp [qDeformedBogoliubovTransform, sectorScaling, bogoliubovTransform, fromBlocks,
+      Matrix.mul_apply, Fin.sum_univ_two, Real.cosh_add, Real.sinh_add]
   all_goals field_simp [hq] <;> ring
 
 theorem qDeformedBogoliubovTransform_neg_mul (q θ : ℝ) (hq : q ≠ 0) :
@@ -142,7 +149,8 @@ theorem qDeformedBogoliubov_pullback_metric (q θ : ℝ) (hq : q ≠ 0) :
     ext i j
     rcases i with i | i <;> rcases j with j | j <;>
       fin_cases i <;> fin_cases j <;>
-      simp [fromBlocks, Matrix.mul_apply, Fin.sum_univ_two] <;>
+      simp [fromBlocks, Matrix.mul_apply, Matrix.transpose_apply, Function.swap,
+        Fin.sum_univ_two] <;>
       nlinarith [Real.cosh_sq_sub_sinh_sq θ]
   have hmetric : (sectorScaling q)ᵀ * kreinMetric * sectorScaling q =
       qWeightedKreinMetric q := by
@@ -150,7 +158,8 @@ theorem qDeformedBogoliubov_pullback_metric (q θ : ℝ) (hq : q ≠ 0) :
     rcases i with i | i <;> rcases j with j | j <;>
       fin_cases i <;> fin_cases j <;>
       simp [sectorScaling, qWeightedKreinMetric, kreinMetric, fromBlocks,
-        Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+        Matrix.mul_apply, Matrix.transpose_apply, Function.swap,
+        Fin.sum_univ_two] <;> ring
   rw [qDeformedBogoliubovTransform, ← hmetric]
   exact conjugation_pullback_metric (D := sectorScaling q)
     (Dinv := sectorScaling q⁻¹) (B := bogoliubovTransform θ)

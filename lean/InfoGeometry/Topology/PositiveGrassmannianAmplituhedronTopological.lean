@@ -56,7 +56,7 @@ theorem isOpen_positiveGrassmannianInterior :
         {C : Matrix (Fin k) (Fin n) ℝ |
           ¬ StrictMono s ∨ 0 < maximalMinor C s} := by
     ext C
-    simp only [positiveGrassmannianInterior, Set.mem_setOf_eq,
+    simp only [positiveGrassmannianInterior, Set.mem_ofPred_eq,
       HasPositiveMaximalMinors, Set.mem_iInter]
     constructor
     · intro h s
@@ -72,6 +72,7 @@ theorem isOpen_positiveGrassmannianInterior :
   intro s
   by_cases hs : StrictMono s
   · simp only [hs, not_true_eq_false, false_or]
+    change IsOpen ((fun C : Matrix (Fin k) (Fin n) ℝ => maximalMinor C s) ⁻¹' Set.Ioi (0 : ℝ))
     exact isOpen_Ioi.preimage (continuous_maximalMinor s)
   · simp [hs]
 

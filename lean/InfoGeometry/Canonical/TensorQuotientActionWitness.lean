@@ -61,9 +61,8 @@ def denseQuotient : LimitDeriv ⧸ (cutEvaluation (ofStage 2 p)).ker :=
 theorem denseQuotient_ne_zero : denseQuotient ≠ 0 := by
   intro h
   have he := congrArg (quotientEquivIdempotentTangent (ofStage 2 p) denseCut_idempotent) h
-  have ht : denseTangent = 0 := by
-    simpa [denseQuotient] using he
-  exact denseTangent_ne_zero ht
+  rw [denseQuotient, LinearEquiv.apply_symm_apply, LinearEquiv.map_zero] at he
+  exact denseTangent_ne_zero he
 
 /-- The native quotient representation is genuinely nontrivial: the dense
 nonzero class is fixed by a concrete stabilizer element. -/

@@ -50,7 +50,7 @@ theorem paper_cdim_phase_spectrum_monoid {r t : Nat} (ht : 0 < t) (N : Nat) :
         _ = Nat.gcd (g p) N * s.prod (fun q => Nat.gcd (g q) N) := by rw [ih hsSupport]
         _ = (insert p s).prod (fun q => Nat.gcd (g q) N) := by simp [hpnotin]
   have ht_prod : t.factorization.support.prod g = t := by
-    simpa [g, Finsupp.prod] using Nat.factorization_prod_pow_eq_self (Nat.ne_of_gt ht)
+    simpa [g, Finsupp.prod] using Nat.prod_factorization_pow_eq_self (Nat.ne_of_gt ht)
   have ht_prod' : t.primeFactors.prod g = t := by
     simpa using ht_prod
   have hGcdEq :

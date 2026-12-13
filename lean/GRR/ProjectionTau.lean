@@ -309,7 +309,7 @@ theorem cap_firstChernQ_pow_of_tmul (j : ℕ) (a : ℤ) (q : ℚ)
           (by ring) x) := by
   induction j generalizing a with
   | zero =>
-    rw [pow_zero, Module.End.one_apply]
+    rw [pow_zero, one_apply_eq_self]
     refine of_tmul_eq_of_tmul_of_heq (fieldChowSituation k) sX (by simp) q ?_
     rw [capPow_zero_apply]
     exact (chowGroupCast_heq (fieldChowSituation k) sX _ x).symm

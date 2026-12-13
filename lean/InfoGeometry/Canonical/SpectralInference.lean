@@ -299,8 +299,8 @@ theorem epsilon_eq_zero_of_projectors_commute
     exact sub_eq_zero.mpr hCommRaw
   rw [CertifiedChiralSpectralTriple.epsilon, ChiralSpectralTriple.epsilon,
     InfoGeometry.Canonical.MoorePenrose.chiralScale,
-    InfoGeometry.Canonical.MoorePenrose.epsilon]
-  simp [hChi]
+    InfoGeometry.Canonical.MoorePenrose.epsilon, hChi]
+  exact_mod_cast (nnNorm_zero (E := E →L[ℝ] E))
 
 /-- Global finite-dimensional constructor for the certified chiral layer. -/
 theorem exists_of_spectralTriple (ST : SpectralTriple E) :

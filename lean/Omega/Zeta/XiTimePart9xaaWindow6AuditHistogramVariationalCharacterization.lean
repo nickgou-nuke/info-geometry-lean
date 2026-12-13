@@ -13,7 +13,7 @@ private theorem xi_time_part9xaa_window6_audit_histogram_variational_characteriz
       L n ≤ Phi n ∧ (n ≠ 3 → n ≠ 4 → L n < Phi n) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn_pos hn_ne_two
       let L : ℕ → ℝ := fun k => (4 - (k : ℝ)) * Phi 3 + ((k : ℝ) - 3) * Phi 4
       by_cases hn1 : n = 1

@@ -131,14 +131,14 @@ def checkZ (k : Word23) : Module.End ℝ (Word23 → ℝ) :=
 theorem checkX_sq (k : Word23) : checkX k * checkX k = 1 := by
   apply LinearMap.ext
   intro Ψ
-  simp only [Module.End.mul_apply, Module.End.one_apply, checkX, pauliEnd_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self, checkX, pauliEnd_apply]
   rw [pauliOp_comp, dot, word_add_self, add_zero]
   simp [pauliOp_zero_zero]
 
 theorem checkZ_sq (k : Word23) : checkZ k * checkZ k = 1 := by
   apply LinearMap.ext
   intro Ψ
-  simp only [Module.End.mul_apply, Module.End.one_apply, checkZ, pauliEnd_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self, checkZ, pauliEnd_apply]
   rw [pauliOp_comp, dot, zero_add, word_add_self]
   simp [pauliOp_zero_zero]
 

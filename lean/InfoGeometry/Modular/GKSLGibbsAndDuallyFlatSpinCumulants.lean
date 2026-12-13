@@ -411,9 +411,7 @@ theorem dually_flat_legendre_reciprocity_and_metric_inversion :
     have h1 : 1 + η ≠ 0 := by linarith
     have h2 : 1 - η ≠ 0 := by linarith
     have h_fn : ∀ᶠ u in 𝓝 η, canonicalTheta u = (1 / 2 : ℝ) * (Real.log (1 + u) - Real.log (1 - u)) := by
-      have h_open : IsOpen { u : ℝ | -1 < u ∧ u < 1 } := isOpen_lt continuous_const continuous_id |>.inter
-        (isOpen_lt continuous_id continuous_const)
-      filter_upwards [h_open.mem_nhds ⟨h_lo, h_hi⟩] with u ⟨hu1, hu2⟩
+      filter_upwards [isOpen_Ioo.mem_nhds ⟨h_lo, h_hi⟩] with u ⟨hu1, hu2⟩
       dsimp [canonicalTheta]
       rw [Real.log_div (by linarith) (by linarith)]
     have hd1 : HasDerivAt (fun u : ℝ => Real.log (1 + u)) (1 / (1 + η)) η := by
@@ -1089,6 +1087,17 @@ theorem kms_detailed_balance_unique_gibbs_and_semigroup_law
               (ρ 1 1 - (boltzmannMinus θ : ℂ) * (ρ 0 0 + ρ 1 1)) := by rw [h_exp1]
   · apply ext_mat2 <;> simp [thermalSemigroupC, gibbsDensityC, h_bsum]
 
+private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' x : ℝ}
+    (hf : HasDerivAt f f' (g x)) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f (g t)) (f' * g') x :=
+  hf.comp x hg
+
+private lemma tendsto_comp_real {f g : ℝ → ℝ} {b c : ℝ}
+    (hf : ContinuousAt f b) (hg : Tendsto g atTop (𝓝 b)) (hfb : f b = c) :
+    Tendsto (fun s => f (g s)) atTop (𝓝 c) := by
+  rw [← hfb]
+  exact hf.tendsto.comp hg
+
 -- theorem-class: capstone
 /-- **Archetype $\mathcal{G}_7$: Master Thermodynamic Synthesis — Affine $m$-Geodesic Spin Relaxation,
 Spohn's Entropy Production Law, Asymptotic Spin Limit & Free-Energy Convergence**. -/
@@ -1127,7 +1136,7 @@ theorem master_spohn_entropy_production_and_gibbs_relaxation
     have hd_lin : HasDerivAt (fun s : ℝ => -γ * s) (-γ) t :=
       (((hasDerivAt_const t (-γ)).fun_mul (hasDerivAt_id t))).congr_deriv (by ring)
     have hd_exp : HasDerivAt (fun s : ℝ => Real.exp (-γ * s)) (Real.exp (-γ * t) * (-γ)) t :=
-      (Real.hasDerivAt_exp (-γ * t)).comp t hd_lin
+      hasDerivAt_comp_real (f := Real.exp) (Real.hasDerivAt_exp (-γ * t)) hd_lin
     have hd_mul := (hasDerivAt_const t η_eq).fun_add (hd_exp.mul_const (η₀ - η_eq))
     have h_alg : 0 + Real.exp (-γ * t) * (-γ) * (η₀ - η_eq) = -γ * (η_t - η_eq) := by
       dsimp [η_t, η_eq, etaTraj]; ring
@@ -1147,8 +1156,11 @@ theorem master_spohn_entropy_production_and_gibbs_relaxation
     unfold bregmanPhi
     simp only [h_th_eq] at hd_tot ⊢
     exact hd_tot.congr_deriv (by ring)
-  have hd_breg_u := hd_breg_at η_t h_in_Ioo.1 h_in_Ioo.2
-  have hd_spohn := hd_breg_u.comp t hd_eta
+  have hd_breg_u : HasDerivAt (fun v => bregmanPhi v η_eq) (canonicalTheta η_t - θ) (etaTraj γ θ η₀ t) :=
+    hd_breg_at η_t h_in_Ioo.1 h_in_Ioo.2
+  have hd_spohn : HasDerivAt (fun s => bregmanPhi (etaTraj γ θ η₀ s) η_eq)
+      ((canonicalTheta η_t - θ) * (-γ * (η_t - η_eq))) t :=
+    hasDerivAt_comp_real (f := fun v => bregmanPhi v η_eq) (g := etaTraj γ θ η₀) hd_breg_u hd_eta
   have h_spohn_eq : (canonicalTheta η_t - θ) * (-γ * (η_t - η_eq)) =
       -γ * (bregmanPhi η_t η_eq + bregmanPhi η_eq η_t) := by
     have hj := h_jeffreys η_t η_eq
@@ -1177,9 +1189,8 @@ theorem master_spohn_entropy_production_and_gibbs_relaxation
     (hd_breg_at η_eq heq_lo heq_hi).continuousAt
   have h_breg_zero : bregmanPhi η_eq η_eq = 0 :=
     ((h_breg_pos η_eq η_eq heq_lo heq_hi heq_lo heq_hi).2).2 rfl
-  have h_tendsto_breg : Tendsto (fun s => bregmanPhi (etaTraj γ θ η₀ s) η_eq) atTop (𝓝 0) := by
-    rw [← h_breg_zero]
-    exact h_cont_breg.tendsto.comp h_tendsto_eta
+  have h_tendsto_breg : Tendsto (fun s => bregmanPhi (etaTraj γ θ η₀ s) η_eq) atTop (𝓝 0) :=
+    tendsto_comp_real (f := fun u => bregmanPhi u η_eq) h_cont_breg h_tendsto_eta h_breg_zero
   exact ⟨h_in_Ioo, hd_eta, hd_spohn, h_prod_nonpos, h_tendsto_eta, h_tendsto_breg⟩
 
 end ArchetypeG2_G3_G7_ThermalGKSLSemigroupAndSpohnSynthesis

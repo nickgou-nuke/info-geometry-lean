@@ -118,7 +118,7 @@ def derivN (n : ℕ) (D : FormDerivation R A) (ω : OpForm R V A n) : OpForm R V
   map_update_add' v i x y := by
     simp only [AlternatingMap.map_update_add, D.map_add]
   map_update_smul' v i c x := by
-    simp only [AlternatingMap.map_update_smul, D.map_smul]
+    simp only [AlternatingMap.map_update_smul, RingHom.id_apply, D.map_smul]
   map_eq_zero_of_eq' v i j hij h_eq := by
     rw [AlternatingMap.map_eq_zero_of_eq ω v hij h_eq, D.map_zero]
 

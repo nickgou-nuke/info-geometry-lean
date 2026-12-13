@@ -1258,7 +1258,7 @@ private theorem prodEndFin_update_smul {n : ℕ} (A : Fin n → Module.End ℝ S
         rw [hstep (r • x), hstep x, ih, Algebra.mul_smul_comm]
 
 private def leftMulProd7 :
-    MultilinearMap ℝ (fun _ : Fin 7 => imagSubmodule) (Module.End ℝ SplitOctCD) where
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 7 => imagSubmodule) (Module.End ℝ SplitOctCD) where
   toFun v := prodEndFin 7 (fun i => leftMulEnd (v i).1)
   map_update_add' v i x y := by
     have hadd : leftMulEnd (x + y).1 = leftMulEnd x.1 + leftMulEnd y.1 := by
@@ -1304,8 +1304,8 @@ private def leftMulProd7 :
       funext j
       by_cases hj : j = i <;> simp only [Function.update_apply, hj, ↓reduceIte]
     change prodEndFin 7 (fun j => leftMulEnd (Function.update v i (r • x) j).1) =
-      r • prodEndFin 7 (fun j => leftMulEnd (Function.update v i x j).1)
-    rw [h1, h2, prodEndFin_update_smul]
+      (RingHom.id ℝ) r • prodEndFin 7 (fun j => leftMulEnd (Function.update v i x j).1)
+    rw [h1, h2, prodEndFin_update_smul, RingHom.id_apply]
 
 private theorem leftMulProd7_apply (v : Fin 7 → imagSubmodule) :
     leftMulProd7 v = prodEndFin 7 (fun i => leftMulEnd (v i).1) := rfl
@@ -1373,7 +1373,7 @@ private theorem bImag_prod_one : (leftMulProd7 bImag) 1 = 1 := by
   change (leftMulEnd (bImag 0).1 * (leftMulEnd (bImag 1).1 * (leftMulEnd (bImag 2).1 *
     (leftMulEnd (bImag 3).1 * (leftMulEnd (bImag 4).1 * (leftMulEnd (bImag 5).1 *
     (leftMulEnd (bImag 6).1 * 1))))))) 1 = 1
-  simp only [Module.End.mul_apply, Module.End.one_apply, leftMulEnd_apply_cd, bImag_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self, leftMulEnd_apply_cd, bImag_apply]
   rw [h7, h6, h5, h4, h3, h2, h1]
 
 private theorem leftMulEnd_aut_conj (φ : SplitOctCDAut) (x z : SplitOctCD) :
@@ -1433,23 +1433,30 @@ private theorem oct7Form_bImag : oct7Form bImag = 5040 := by
 private theorem restrictImag_apply (φ : SplitOctCDAut) (x : imagSubmodule) :
     (restrictImag φ x).1 = φ.1 x.1 := rfl
 
+private theorem alternating_matrix_det_one_gen
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (g : (n → ℝ) [⋀^n]→ₗ[ℝ] ℝ) (A : Matrix n n ℝ) (c : ℝ) (hc : c ≠ 0)
+    (hb : g (Pi.basisFun ℝ n) = c)
+    (hfb : g (A.mulVecLin ∘ Pi.basisFun ℝ n) = c) :
+    A.det = 1 := by
+  have hmat : (⇑A.mulVecLin ∘ ⇑(Pi.basisFun ℝ n)) = Aᵀ := by
+    ext i j
+    simp [Matrix.mulVec_single]
+  have hrow : (Pi.basisFun ℝ n).det (⇑A.mulVecLin ∘ ⇑(Pi.basisFun ℝ n)) = A.det := by
+    rw [Pi.basisFun_det, hmat]
+    exact Matrix.det_transpose A
+  have heq : g (A.mulVecLin ∘ Pi.basisFun ℝ n) = g (Pi.basisFun ℝ n) * A.det := by
+    conv_lhs => rw [g.eq_smul_basis_det (Pi.basisFun ℝ n)]
+    rw [smul_apply, smul_eq_mul, hrow]
+  rw [hb, hfb] at heq
+  exact mul_left_cancel₀ hc (heq.symm.trans (mul_one c).symm)
+
 private theorem alternating_matrix_det_one_rn
     (g : (Fin 7 → ℝ) [⋀^Fin 7]→ₗ[ℝ] ℝ) (A : Matrix (Fin 7) (Fin 7) ℝ)
     (hb : g (Pi.basisFun ℝ (Fin 7)) = 5040)
     (hfb : g (A.mulVecLin ∘ Pi.basisFun ℝ (Fin 7)) = 5040) :
-    A.det = 1 := by
-  have hrow : Matrix.detRowAlternating (⇑A.mulVecLin ∘ ⇑(Pi.basisFun ℝ (Fin 7))) = A.det := by
-    change Matrix.det (⇑A.mulVecLin ∘ ⇑(Pi.basisFun ℝ (Fin 7))) = A.det
-    rw [← Matrix.det_transpose]
-    congr 1
-    ext i j
-    simp [Matrix.mulVec_single]
-  have heq : g (A.mulVecLin ∘ Pi.basisFun ℝ (Fin 7)) =
-      g (Pi.basisFun ℝ (Fin 7)) * A.det := by
-    conv_lhs => rw [g.eq_smul_basis_det (Pi.basisFun ℝ (Fin 7))]
-    simp [hrow]
-  rw [hb, hfb] at heq
-  linarith
+    A.det = 1 :=
+  alternating_matrix_det_one_gen g A 5040 (by norm_num) hb hfb
 
 private def bImagLin : (Fin 7 → ℝ) →ₗ[ℝ] imagSubmodule :=
   bImag.equivFun.symm.toLinearMap

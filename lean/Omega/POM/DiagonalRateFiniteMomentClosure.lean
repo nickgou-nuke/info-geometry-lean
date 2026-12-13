@@ -14,7 +14,7 @@ theorem paper_pom_diagonal_rate_finite_moment_closure
   revert j
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
       intro hj
       by_cases hbase : j = 2
       · simpa [hbase] using h2

@@ -108,7 +108,7 @@ theorem continuous_expertSoftmaxConcentration :
     Continuous (expertSoftmaxConcentration (V := V) (K := K)) := by
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
   unfold expertSoftmaxConcentration
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have hlogits : ∀ j : Fin K,
       Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by
@@ -199,7 +199,7 @@ theorem continuous_expertSoftmaxEntropy :
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
   unfold expertSoftmaxEntropy
   apply Continuous.neg
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have hlogits : ∀ j : Fin K,
       Continuous (fun p : ExpertAttentionVector V K => (p j).1) := by

@@ -214,11 +214,20 @@ theorem trajectory_logit (v ξ₀ t : ℝ) :
     logit (trajectory v ξ₀ t) = 2 * (v * t + ξ₀) :=
   logit_logistic _
 
+private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' t : ℝ}
+    (hf : HasDerivAt f f' (g t)) (hg : HasDerivAt g g' t) :
+    HasDerivAt (fun x => f (g x)) (f' * g') t :=
+  hf.comp t hg
+
 theorem hasDerivAt_trajectory (v ξ₀ t : ℝ) :
     HasDerivAt (trajectory v ξ₀)
       (2 * v * trajectory v ξ₀ t * (1 - trajectory v ξ₀ t)) t := by
-  have hin := (((hasDerivAt_id t).const_mul v).add_const ξ₀).const_mul 2
-  have h := (hasDerivAt_logistic (2 * (v * t + ξ₀))).comp t hin
+  have hin : HasDerivAt (fun u : ℝ => 2 * (v * u + ξ₀)) (2 * (v * 1)) t :=
+    (((hasDerivAt_id t).const_mul v).add_const ξ₀).const_mul 2
+  have h : HasDerivAt (fun u : ℝ => logistic (2 * (v * u + ξ₀)))
+      (logistic (2 * (v * t + ξ₀)) * (1 - logistic (2 * (v * t + ξ₀))) * (2 * (v * 1))) t :=
+    hasDerivAt_comp_real (hasDerivAt_logistic (2 * (v * t + ξ₀))) hin
+  change HasDerivAt (trajectory v ξ₀) _ t at h
   have hderiv_eq : logistic (2 * (v * t + ξ₀)) * (1 - logistic (2 * (v * t + ξ₀))) * (2 * (v * 1)) =
       2 * v * trajectory v ξ₀ t * (1 - trajectory v ξ₀ t) := by
     dsimp [trajectory]

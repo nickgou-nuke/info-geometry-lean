@@ -45,7 +45,7 @@ theorem euler_grandPartitionPoly_as_sum
       ∑ m ∈ range (n + 1),
         monomial m ((m : R) * canonicalPartition b n m) := by
   ext k
-  rw [eulerOp_coeff, Polynomial.finset_sum_coeff]
+  rw [eulerOp_coeff, Polynomial.finsetSum_coeff]
   by_cases hk : k ∈ range (n + 1)
   · rw [Finset.sum_eq_single k]
     · simp [canonicalPartition]
@@ -79,7 +79,7 @@ theorem eulerOp_euler_grandPartitionPoly_as_sum
       ∑ m ∈ range (n + 1),
         monomial m ((m : R) ^ 2 * canonicalPartition b n m) := by
   ext k
-  rw [eulerOp_coeff, eulerOp_coeff, Polynomial.finset_sum_coeff]
+  rw [eulerOp_coeff, eulerOp_coeff, Polynomial.finsetSum_coeff]
   by_cases hk : k ∈ range (n + 1)
   · rw [Finset.sum_eq_single k]
     · simp [canonicalPartition]
@@ -114,7 +114,7 @@ theorem eval_euler_grandPartitionPoly_eq_sum
     (eulerOp (grandPartitionPoly b n)).eval q =
       ∑ m ∈ range (n + 1),
         (m : R) * q ^ m * canonicalPartition b n m := by
-  rw [euler_grandPartitionPoly_as_sum, eval_finset_sum]
+  rw [euler_grandPartitionPoly_as_sum, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro m hm
   rw [eval_monomial]
@@ -127,7 +127,7 @@ theorem eval_eulerOp_euler_grandPartitionPoly_eq_sum
     (eulerOp (eulerOp (grandPartitionPoly b n))).eval q =
       ∑ m ∈ range (n + 1),
         (m : R) ^ 2 * q ^ m * canonicalPartition b n m := by
-  rw [eulerOp_euler_grandPartitionPoly_as_sum, eval_finset_sum]
+  rw [eulerOp_euler_grandPartitionPoly_as_sum, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro m hm
   rw [eval_monomial]

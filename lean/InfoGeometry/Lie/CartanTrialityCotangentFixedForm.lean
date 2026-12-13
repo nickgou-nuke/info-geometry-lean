@@ -67,7 +67,7 @@ theorem cotangentCycle_pow_three :
       (1 : Module.End ℝ (Carrier (Fin 4 → ℝ))) := by
   apply LinearMap.ext
   intro p
-  simp only [pow_succ, pow_zero, Module.End.mul_apply, Module.End.one_apply]
+  simp only [pow_succ, pow_zero, Module.End.mul_apply, one_apply_eq_self]
   apply Prod.ext
   · exact cycleEquiv_three_apply p.1
   · apply LinearMap.ext

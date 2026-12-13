@@ -35,7 +35,7 @@ structure conclusion_widom_nearest_branch_semi_algebraic_closure_interface where
       conclusion_widom_nearest_branch_semi_algebraic_closure_is_semialgebraic (n + 1) A →
         conclusion_widom_nearest_branch_semi_algebraic_closure_is_semialgebraic n
           {x | ∃ t : ℝ,
-            A (conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t)}
+            conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t ∈ A}
 
 /-- The discriminant equation defining the ambient Widom branch locus. -/
 def conclusion_widom_nearest_branch_semi_algebraic_closure_discriminant
@@ -72,8 +72,9 @@ def conclusion_widom_nearest_branch_semi_algebraic_closure_W : Set (Fin 3 → �
 
 /-- The parameter projection `P = π_T(W)`. -/
 def conclusion_widom_nearest_branch_semi_algebraic_closure_P : Set (Fin 2 → ℝ) :=
-  {x | ∃ t : ℝ, conclusion_widom_nearest_branch_semi_algebraic_closure_W
-    (conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t)}
+  {x | ∃ t : ℝ,
+    conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t ∈
+      conclusion_widom_nearest_branch_semi_algebraic_closure_W}
 
 /-- Paper-facing closure statement: the concrete sets `S`, `U`, `V`, `W`, and `P` are obtained
 from the abstract semialgebraic closure interface, with `W = S \ V` and `P` exactly the projection
@@ -94,8 +95,9 @@ def conclusion_widom_nearest_branch_semi_algebraic_closure_statement : Prop :=
         conclusion_widom_nearest_branch_semi_algebraic_closure_S \
           conclusion_widom_nearest_branch_semi_algebraic_closure_V ∧
       conclusion_widom_nearest_branch_semi_algebraic_closure_P =
-        {x | ∃ t : ℝ, conclusion_widom_nearest_branch_semi_algebraic_closure_W
-          (conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t)}
+        {x | ∃ t : ℝ,
+          conclusion_widom_nearest_branch_semi_algebraic_closure_lift x t ∈
+            conclusion_widom_nearest_branch_semi_algebraic_closure_W}
 
 /-- Paper label: `thm:conclusion-widom-nearest-branch-semi-algebraic-closure`. -/
 theorem paper_conclusion_widom_nearest_branch_semi_algebraic_closure :

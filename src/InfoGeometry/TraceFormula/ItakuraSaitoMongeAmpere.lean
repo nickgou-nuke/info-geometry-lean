@@ -96,7 +96,7 @@ theorem bondMap_det_pos
     0 < Matrix.det (bondMap matrixBond m n h P) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       0 < Matrix.det (bondMap matrixBond m k hk P))
     ?base ?succ n h
   · simpa only [bondMap_refl, RingHom.id_apply] using hP
@@ -116,7 +116,7 @@ theorem mongeAmpere_bondMap_compatible
       (2 ^ (n - m) : ℝ) * mongeAmperePotential m P := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       mongeAmperePotential k (bondMap matrixBond m k hk P) =
         (2 ^ (k - m) : ℝ) * mongeAmperePotential m P)
     ?base ?succ n h
@@ -226,7 +226,7 @@ theorem bondMap_det_isUnit
     IsUnit (Matrix.det (bondMap matrixBond m n h Q)) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk => IsUnit (Matrix.det (bondMap matrixBond m k hk Q)))
+    (motive := fun k hk => IsUnit (Matrix.det (bondMap matrixBond m k hk Q)))
     ?base ?succ n h
   · simpa only [bondMap_refl, RingHom.id_apply] using hQ
   · intro k hmk ih
@@ -265,7 +265,7 @@ theorem normalized_itakuraSaito_bondMap_compatible
       (1 / (2 ^ m : ℝ)) * itakuraSaitoDivergence m P Q := by
   refine Nat.le_induction
     (m := m)
-    (P := fun k hk =>
+    (motive := fun k hk =>
       (1 / (2 ^ k : ℝ)) *
           itakuraSaitoDivergence k (bondMap matrixBond m k hk P)
             (bondMap matrixBond m k hk Q) =

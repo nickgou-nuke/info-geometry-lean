@@ -12,7 +12,7 @@ theorem paper_conclusion_coordinate_bundle_logscale_unique_nointeraction (n : �
     refine ⟨u 0, u 1 - u 0, ?_⟩
     intro s hs
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
         rcases s with _ | s
         · simp
         rcases s with _ | s

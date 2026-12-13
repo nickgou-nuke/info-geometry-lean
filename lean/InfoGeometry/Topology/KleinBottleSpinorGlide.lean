@@ -224,12 +224,12 @@ theorem halfAngleSection_equivariant : halfAngleSection ∈ equivariantSections 
   · intro k
     rfl
 
-set_option maxHeartbeats 1000000 in
 theorem contDiff_halfAngleSection : ContDiff ℝ ⊤ halfAngleSection := by
   rw [contDiff_prod_iff]
   constructor
-  · fun_prop
-  · have harg : ContDiff ℝ ⊤ (fun k : Cover => k.1 / 2) := by fun_prop
+  · exact contDiff_const
+  · have harg : ContDiff ℝ ⊤ (fun k : Cover => k.1 / 2) :=
+      contDiff_fst.div_const 2
     have hcos : ContDiff ℝ ⊤ (fun k : Cover =>
         ((Real.cos (k.1 / 2) : ℝ) : ℂ)) := by
       convert (Complex.ofRealCLM.contDiff.comp (Real.contDiff_cos.comp harg)) using 1 <;>

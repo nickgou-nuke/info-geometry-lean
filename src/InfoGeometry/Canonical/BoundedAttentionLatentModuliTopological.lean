@@ -109,7 +109,7 @@ theorem continuous_boundedExpertSoftmaxConcentration :
       (boundedExpertSoftmaxConcentration (B := B) (V := V) (K := K)) := by
   letI : Nonempty (Fin K) := ⟨⟨0, Fact.out⟩⟩
   unfold boundedExpertSoftmaxConcentration
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have hlogits : ∀ j : Fin K,
       Continuous (fun p : BoundedExpertAttentionVector B V K =>

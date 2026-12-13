@@ -135,7 +135,7 @@ theorem incidenceSpace_maximal_isotropic (A : Module.End ℝ E)
 /-- Pointwise square-minus-one law for the supplied real phase. -/
 theorem phase_sq_apply (J : Module.End ℝ E) (hJ : J * J = -1) (u : E) :
     J (J u) = -u := by
-  simpa only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply]
+  simpa only [Module.End.mul_apply, LinearMap.neg_apply, one_apply_eq_self]
     using LinearMap.congr_fun hJ u
 
 /-- Square minus one makes the phase injective on the original real carrier. -/

@@ -33,16 +33,19 @@ theorem continuous_finiteWDVVResidual {dim : ℕ}
     (i j k l : Fin dim) :
     Continuous (fun W : FiniteWDVVSystem dim =>
       finiteWDVVResidual W i j k l) := by
-  unfold finiteWDVVResidual
-  apply Continuous.sub
-  · apply continuous_finset_sum
+  have h1 : Continuous (fun W : FiniteWDVVSystem dim =>
+      ∑ a : Fin dim, W.structureConstants i j a * W.structureConstants a k l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteWDVVEntryReadout i j a).mul
       (continuous_finiteWDVVEntryReadout a k l)
-  · apply continuous_finset_sum
+  have h2 : Continuous (fun W : FiniteWDVVSystem dim =>
+      ∑ a : Fin dim, W.structureConstants j k a * W.structureConstants i a l) := by
+    apply continuous_finsetSum
     intro a ha
     exact (continuous_finiteWDVVEntryReadout j k a).mul
       (continuous_finiteWDVVEntryReadout i a l)
+  exact h1.sub h2
 
 theorem finiteWDVVResidual_zeroLocus_isClosed {dim : ℕ}
     (i j k l : Fin dim) :

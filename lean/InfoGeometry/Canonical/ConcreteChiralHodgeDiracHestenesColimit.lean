@@ -216,7 +216,7 @@ theorem concreteHestenesPhaseFlow_commutes_dirac
   apply LinearMap.ext
   intro x
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    Module.End.one_apply, LinearMap.map_smul]
+    one_apply_eq_self, LinearMap.map_smul]
   have hphase : hestenesPhase3 (concreteDirac3 v φ x) =
       concreteDirac3 v φ (hestenesPhase3 x) := by
     simpa only [Module.End.mul_apply] using
@@ -271,11 +271,13 @@ theorem concreteHestenesPhaseFlowColimit_add (s t : ℝ) :
   change colim.map (constantEndNatTrans (concreteHestenesPhaseFlow (s + t))) =
     colim.map (constantEndNatTrans (concreteHestenesPhaseFlow t)) ≫
       colim.map (constantEndNatTrans (concreteHestenesPhaseFlow s))
-  rw [← colim.map_comp]
-  congr 1
-  ext j x
-  simpa [constantEndNatTrans, ModuleCat.comp_apply] using
-    congrArg (fun f => f x) (concreteHestenesPhaseFlow_add s t)
+  have hnat : constantEndNatTrans (concreteHestenesPhaseFlow (s + t)) =
+      constantEndNatTrans (concreteHestenesPhaseFlow t) ≫
+        constantEndNatTrans (concreteHestenesPhaseFlow s) := by
+    ext j x
+    simpa [constantEndNatTrans, ModuleCat.comp_apply] using
+      congrArg (fun f => f x) (concreteHestenesPhaseFlow_add s t)
+  rw [hnat, colim.map_comp]
 
 theorem concreteHestenesPhaseFlowColimit_two_pi (t : ℝ) :
     concreteHestenesPhaseFlowColimit (t + 2 * Real.pi) =

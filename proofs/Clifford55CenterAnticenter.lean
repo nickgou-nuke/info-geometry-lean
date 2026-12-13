@@ -87,7 +87,7 @@ theorem eq_algebraMap_of_commutes_all_gamma (x : Cl55)
     have hnall : ¬ ∀ j : Fin 10, Even (swapExponent55 j I) := by
       intro hall
       exact hne ((all_swapExponent55_even_iff I).1 hall)
-    push_neg at hnall
+    rw [not_forall] at hnall
     obtain ⟨j, hj⟩ := hnall
     have hodd : Odd (swapExponent55 j I) :=
       Nat.not_even_iff_odd.mp hj
@@ -150,7 +150,7 @@ theorem eq_smul_volume_of_anticommutes_all_gamma (x : Cl55)
     have hnall : ¬ ∀ j : Fin 10, Odd (swapExponent55 j I) := by
       intro hall
       exact hne ((all_swapExponent55_odd_iff I).1 hall)
-    push_neg at hnall
+    rw [not_forall] at hnall
     obtain ⟨j, hj⟩ := hnall
     have heven : Even (swapExponent55 j I) :=
       Nat.not_odd_iff_even.mp hj

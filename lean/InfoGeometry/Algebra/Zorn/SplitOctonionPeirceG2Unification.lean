@@ -547,7 +547,7 @@ theorem peirce_ends_sum_one :
   apply LinearMap.ext
   intro x
   simp only [LinearMap.add_apply, peirce11End_apply, conePlusEnd_apply,
-    coneMinusEnd_apply, peirce00End_apply, Module.End.one_apply]
+    coneMinusEnd_apply, peirce00End_apply, one_apply_eq_self]
   exact (zorn_peirce_decomposition x).symm
 
 theorem peirce_ends_idempotent :

@@ -211,7 +211,7 @@ theorem cartan_souriau_directional_massieu_secondDeriv_eq_covariance
       rw [logSumExpWeight_directional_zero_eq_probability F β v j]
       ring
     rw [hsum_eq]
-    congr 1
+    apply congrArg Neg.neg
     calc
       ∑ j : ι, probability F β j * directionalCharge F v j =
           ∑ j : ι, ∑ a : Fin 2, probability F β j * (v a * F.charge j a) := by

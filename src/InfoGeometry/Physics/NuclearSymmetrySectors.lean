@@ -56,7 +56,7 @@ theorem sum_sectorProjector [Fintype ι] :
     (∑ s : ι, sectorProjector (K := K) (V := V) s) = 1 := by
   apply LinearMap.ext
   intro v
-  simp only [LinearMap.sum_apply, sectorProjector_apply, Module.End.one_apply]
+  simp only [LinearMap.sum_apply, sectorProjector_apply, one_apply_eq_self]
   exact LinearMap.sum_single_apply (fun _ : ι => V) v
 
 end Projectors

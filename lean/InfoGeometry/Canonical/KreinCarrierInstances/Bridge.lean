@@ -31,7 +31,8 @@ theorem concreteBridgeKlein_kreinTrace :
 
 /-- The arithmetic input for `137`: its 2-adic valuation is zero. -/
 theorem padicValNat_two_137 : padicValNat 2 137 = 0 := by
-  norm_num [padicValNat.eq_zero_of_not_dvd]
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd (by decide : ¬ (2 ∣ 137))
 
 /--
 The concrete bridge has the stated trace-zero law for `137`.  The proof is

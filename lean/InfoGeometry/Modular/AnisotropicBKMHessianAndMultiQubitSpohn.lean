@@ -507,6 +507,11 @@ theorem umegakiDiv_eq_bregmanPhi3 (r_vec s_vec : EuclideanSpace ℝ (Fin 3))
     rw [inner_sub_left]
   linarith [h_fy_s, h_inner_sub]
 
+private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' x : ℝ}
+    (hf : HasDerivAt f f' (g x)) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f (g t)) (f' * g') x :=
+  hf.comp x hg
+
 /-- The directional first derivative of quantum Umegaki relative entropy along any tangent vector. -/
 theorem umegaki_directional_first_deriv (r_vec v : EuclideanSpace ℝ (Fin 3)) (hr : ‖r_vec‖ < 1) :
     HasDerivAt (fun (u : ℝ) => umegakiDiv (blochDensity3 (r_vec + u • v)) (blochDensity3 r_vec))
@@ -655,8 +660,9 @@ theorem umegaki_directional_first_deriv (r_vec v : EuclideanSpace ℝ (Fin 3)) (
           have h_s := Real.hasDerivAt_sqrt h_pos_sq
           rw [Real.sqrt_sq (norm_nonneg r_vec)] at h_s
           exact h_s
-        have h_comp_sqrt := HasDerivAt.comp 0 h_sqrt_der h_norm_sq_der
-        have h_comp_sqrt_fn : (Real.sqrt ∘ (fun u : ℝ => ‖r_vec + u • v‖ ^ 2)) =
+        have h_comp_sqrt := hasDerivAt_comp_real (f := Real.sqrt)
+            (g := fun u : ℝ => ‖r_vec + u • v‖ ^ 2) h_sqrt_der h_norm_sq_der
+        have h_comp_sqrt_fn : (fun u : ℝ => Real.sqrt (‖r_vec + u • v‖ ^ 2)) =
             (fun u : ℝ => ‖r_vec + u • v‖) := by
           funext u
           exact Real.sqrt_sq (norm_nonneg (r_vec + u • v))
@@ -670,10 +676,8 @@ theorem umegaki_directional_first_deriv (r_vec v : EuclideanSpace ℝ (Fin 3)) (
         have h_phi_der : HasDerivAt negEntropyPhi (canonicalTheta ‖r_vec‖) (‖r_vec + (0 : ℝ) • v‖) := by
           rw [h_at0_norm]
           exact dually_flat_legendre_reciprocity_and_metric_inversion.2.2.2.1 ‖r_vec‖ h_r_lo hr
-        have h_comp_phi := HasDerivAt.comp 0 h_phi_der h_norm_der
-        have h_comp_phi_fn : (negEntropyPhi ∘ (fun u : ℝ => ‖r_vec + u • v‖)) =
-            (fun u : ℝ => negEntropyPhi ‖r_vec + u • v‖) := rfl
-        rw [h_comp_phi_fn] at h_comp_phi
+        have h_comp_phi := hasDerivAt_comp_real (f := negEntropyPhi)
+            (g := fun u : ℝ => ‖r_vec + u • v‖) h_phi_der h_norm_der
         have h_alg : canonicalTheta ‖r_vec‖ * ((1 / (2 * ‖r_vec‖)) * (2 * inner ℝ r_vec v)) =
             inner ℝ v (legendreTheta3 r_vec) := by
           dsimp [legendreTheta3, artanhRatio]
@@ -782,7 +786,8 @@ theorem umegaki_directional_hessian_eq_bkmMetric3 (r_vec v : EuclideanSpace ℝ 
         exact h_d
       have h_inner_der : HasDerivAt (fun s : ℝ => s * ‖v‖) ‖v‖ 0 := by
         simpa using (hasDerivAt_id (0 : ℝ)).mul_const ‖v‖
-      have h_comp := HasDerivAt.comp 0 h_th_der h_inner_der
+      have h_comp := hasDerivAt_comp_real (f := canonicalTheta)
+          (g := fun s : ℝ => s * ‖v‖) h_th_der h_inner_der
       have h_mul := h_comp.const_mul ‖v‖
       have h_sq : ‖v‖ * (1 * ‖v‖) = ‖v‖ ^ 2 := by
         ring
@@ -853,8 +858,9 @@ theorem umegaki_directional_hessian_eq_bkmMetric3 (r_vec v : EuclideanSpace ℝ 
         have h_s := Real.hasDerivAt_sqrt h_pos_sq
         rw [Real.sqrt_sq (norm_nonneg r_vec)] at h_s
         exact h_s
-      have h_comp_sqrt := HasDerivAt.comp 0 h_sqrt_der h_norm_sq_der
-      have h_comp_sqrt_fn : (Real.sqrt ∘ (fun s : ℝ => ‖r_vec + s • v‖ ^ 2)) =
+      have h_comp_sqrt := hasDerivAt_comp_real (f := Real.sqrt)
+          (g := fun s : ℝ => ‖r_vec + s • v‖ ^ 2) h_sqrt_der h_norm_sq_der
+      have h_comp_sqrt_fn : (fun s : ℝ => Real.sqrt (‖r_vec + s • v‖ ^ 2)) =
           (fun s : ℝ => ‖r_vec + s • v‖) := by
         funext s
         exact Real.sqrt_sq (norm_nonneg (r_vec + s • v))
@@ -868,16 +874,14 @@ theorem umegaki_directional_hessian_eq_bkmMetric3 (r_vec v : EuclideanSpace ℝ 
       have h_th_der : HasDerivAt canonicalTheta (1 / (1 - ‖r_vec‖ ^ 2)) (‖r_vec + (0 : ℝ) • v‖) := by
         rw [h_at0_norm]
         exact dually_flat_legendre_reciprocity_and_metric_inversion.2.2.2.2.1 ‖r_vec‖ h_r_lo hr
-      have h_id_der : HasDerivAt id 1 (‖r_vec + (0 : ℝ) • v‖) := hasDerivAt_id _
-      have h_div_ne : id (‖r_vec + (0 : ℝ) • v‖) ≠ 0 := by
+      have h_id_der : HasDerivAt (fun x : ℝ => x) 1 (‖r_vec + (0 : ℝ) • v‖) := hasDerivAt_id _
+      have h_div_ne : ‖r_vec + (0 : ℝ) • v‖ ≠ 0 := by
         rw [h_at0_norm]
         exact hr_norm_pos.ne'
-      have h_ratio_der := HasDerivAt.div h_th_der h_id_der h_div_ne
-      have h_comp_ratio := HasDerivAt.comp 0 h_ratio_der h_norm_der
+      have h_ratio_der := h_th_der.fun_div h_id_der h_div_ne
+      have h_comp_ratio := hasDerivAt_comp_real (f := fun x : ℝ => canonicalTheta x / x)
+          (g := fun s : ℝ => ‖r_vec + s • v‖) h_ratio_der h_norm_der
       rw [h_at0_norm] at h_comp_ratio
-      have h_comp_ratio_fn : ((canonicalTheta / id) ∘ (fun s : ℝ => ‖r_vec + s • v‖)) =
-          (fun s : ℝ => canonicalTheta ‖r_vec + s • v‖ / ‖r_vec + s • v‖) := rfl
-      rw [h_comp_ratio_fn] at h_comp_ratio
       have h_ev_ratio : (fun s : ℝ => canonicalTheta ‖r_vec + s • v‖ / ‖r_vec + s • v‖) =ᶠ[𝓝 0]
           (fun s : ℝ => artanhRatio ‖r_vec + s • v‖) := by
         have h_cont : Continuous (fun s : ℝ => ‖r_vec + s • v‖) := by
@@ -891,7 +895,6 @@ theorem umegaki_directional_hessian_eq_bkmMetric3 (r_vec v : EuclideanSpace ℝ 
         dsimp [artanhRatio]
         simp only [hs_pos.ne', ↓reduceIte]
       have h_g_der := HasDerivAt.congr_of_eventuallyEq h_comp_ratio h_ev_ratio.symm
-      dsimp only [id] at h_g_der
       have h_alg_g : (((1 / (1 - ‖r_vec‖ ^ 2)) * ‖r_vec‖ - canonicalTheta ‖r_vec‖ * 1) / ‖r_vec‖ ^ 2) *
           ((1 / (2 * ‖r_vec‖)) * (2 * inner ℝ r_vec v)) =
           bkmRadialDiff ‖r_vec‖ * inner ℝ r_vec v := by

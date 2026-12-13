@@ -191,9 +191,7 @@ noncomputable def fullOperatorAlgebra : VonNeumannAlgebra H where
     · intro _
       rw [Set.mem_centralizer_iff]
       intro x hx
-      have hxC : x ∈ Set.center (H →L[ℂ] H) := by
-        simpa [Set.centralizer_univ] using hx
-      exact ((Set.mem_center_iff.mp hxC).comm T).eq
+      exact (Set.mem_centralizer_iff.mp hx T (Set.mem_univ T)).symm
 
 /-- **Schur's Lemma on Arbitrary Hilbert Spaces (`B(H)` is a Factor):**
 For every complete complex Hilbert space `H`, the full bounded-operator algebra has trivial center. -/

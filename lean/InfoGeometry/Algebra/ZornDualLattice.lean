@@ -252,16 +252,20 @@ theorem standardLattice_fg : standardLattice.FG := by
   have : AddGroup.FG ZornIntegerMatrix :=
     AddGroup.fg_of_surjective (f := ZornIntegerMatrix.coordAddEquiv.symm.toAddMonoidHom)
       ZornIntegerMatrix.coordAddEquiv.symm.surjective
-  exact (AddGroup.fg_iff_addSubgroup_fg _).mp (AddGroup.fg_range (ZornIntegerMatrix.cast ℚ))
+  exact (AddGroup.fg_iff_addSubgroup_fg _).mp
+    (AddGroup.fg_of_surjective (ZornIntegerMatrix.cast ℚ).rangeRestrict_surjective)
 
 /-- It suffices to clear the denominators of the upper left coordinates of
 a finite additive generating set. -/
 private theorem bounded_a_den {L : AddSubgroup (ZornVectorMatrix ℚ)} (hfg : L.FG) :
     ∃ N : ℕ, 0 < N ∧ ∀ X ∈ L, X.a.den ∣ N := by
-  obtain ⟨s, rfl⟩ := hfg
+  classical
+  obtain ⟨S, rfl, hfin⟩ := (AddSubgroup.fg_iff L).mp hfg
+  let s : Finset (ZornVectorMatrix ℚ) := hfin.toFinset
   let N := ∏ X ∈ s, X.a.den
   refine ⟨N, Finset.prod_pos (fun X _ => Nat.pos_of_ne_zero X.a.den_nz), ?_⟩
   intro X hX
+  rw [← hfin.coe_toFinset] at hX
   refine AddSubgroup.closure_induction (p := fun Y _ => Y.a.den ∣ N) ?_ ?_ ?_ ?_ hX
   · intro Y hY
     exact Finset.dvd_prod_of_mem (fun W : ZornVectorMatrix ℚ => W.a.den) hY

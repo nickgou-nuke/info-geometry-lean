@@ -1,5 +1,6 @@
 import proofs.KleinOperatorAlgebraAssociatedQuotient
 import proofs.KleinSixStateVectorBundleCore
+import Mathlib.Topology.Algebra.Monoid
 
 /-!
 # Locally trivial operator-algebra bundle over the Klein quotient
@@ -21,7 +22,20 @@ abbrev Base := KleinBrillouinQuotient
 abbrev Op := KleinOperatorAlgebraAssociatedQuotient.Operator
 
 theorem operatorGlide_continuous : Continuous operatorGlide := by
-  exact (continuous_const.mul continuous_id).mul continuous_const
+  have hmulL : ∀ A0 : Op, Continuous (fun A : Op ↦ A0 * A) := by
+    intro A0
+    refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
+    change Continuous (fun A : Op ↦ ∑ k, A0 i k * A k j)
+    exact continuous_finsetSum Finset.univ fun k _ ↦
+      continuous_const.mul ((continuous_apply j).comp (continuous_apply k))
+  have hmulR : ∀ A0 : Op, Continuous (fun A : Op ↦ A * A0) := by
+    intro A0
+    refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
+    change Continuous (fun A : Op ↦ ∑ k, A i k * A0 k j)
+    exact continuous_finsetSum Finset.univ fun k _ ↦
+      ((continuous_apply k).comp (continuous_apply i : Continuous fun A : Op ↦ A i)).mul
+        continuous_const
+  exact (hmulR KleinSixStateBundle.theta).comp (hmulL KleinSixStateBundle.theta)
 
 def operatorDeckMap (g : Deck2) (A : Op) : Op :=
   if g = 0 then A else operatorGlide A

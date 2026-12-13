@@ -17,7 +17,7 @@ namespace InfoGeometry.Canonical.FierzKleinFoundation
 
 /-- The coordinate wedge as a bilinear map in its two vector arguments. -/
 def wedgeVec4Multilinear :
-    MultilinearMap ℝ (fun _ : Fin 2 => Vec4) Bivector4 :=
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 2 => Vec4) Bivector4 :=
   MultilinearMap.mk
     (fun v => wedgeVec4 (v 0) (v 1))
     (by

@@ -68,7 +68,7 @@ Its finiteness is obtained by restricting the coordinate function to the
 finite-measure interval, where its absolute value is bounded by `λ`. -/
 noncomputable def betaMinusL2 (lam : ℝ) : L² :=
   MemLp.toLp ((Set.Icc (-lam) lam).indicator fun x : ℝ => (x : ℂ)) (by
-    rw [memLp_indicator_iff_restrict measurableSet_Icc]
+    rw [memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet]
     apply MemLp.of_bound (Complex.measurable_ofReal.aestronglyMeasurable)
     filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
     change ‖(x : ℂ)‖ ≤ lam
@@ -89,7 +89,7 @@ theorem memLp_interval_indicator (lam : ℝ) (g : ℝ → ℂ)
     (hg : Measurable g) (C : ℝ)
     (hbound : ∀ x ∈ Set.Icc (-lam) lam, ‖g x‖ ≤ C) :
     MemLp ((Set.Icc (-lam) lam).indicator g) 2 volume := by
-  rw [memLp_indicator_iff_restrict measurableSet_Icc]
+  rw [memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet]
   apply MemLp.of_bound hg.aestronglyMeasurable C
   filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
   exact hbound x hx

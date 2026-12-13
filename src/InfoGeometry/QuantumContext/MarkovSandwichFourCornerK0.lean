@@ -72,7 +72,7 @@ theorem markovSandwich_principalIdempotent_eq_otherThreeCorners
       cornerEnd E F .kernelRange + cornerEnd E F .kernelKernel = 1 := by
     apply LinearMap.ext
     intro X
-    simp only [cornerEnd, cornerMap, Module.End.one_apply]
+    simp only [cornerEnd, cornerMap, one_apply_eq_self]
     change E * (X * E) + E * (X * F) + F * (X * E) + F * (X * F) = X
     calc
       _ = (E + F) * (X * (E + F)) := by noncomm_ring

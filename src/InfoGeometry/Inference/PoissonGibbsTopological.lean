@@ -106,7 +106,7 @@ theorem continuous_poissonWeight
       (fun p => p.2.property)
   have hden : Continuous (fun p : Theta × NonzeroTemperature =>
       ∑ j : Data, Real.exp (-M.energy j p.1 / p.2.1)) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro j hj
     apply Real.continuous_exp.comp
     exact (henergy j).neg.div
@@ -124,7 +124,7 @@ theorem continuous_poissonPartitionFunction
     Continuous (fun p : Theta × NonzeroTemperature =>
       FiniteGibbs.partitionFunction M.gibbsModel p.1 p.2.1) := by
   unfold FiniteGibbs.partitionFunction
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   have henergy : Continuous (fun p : Theta × NonzeroTemperature =>
       M.energy i p.1) := by

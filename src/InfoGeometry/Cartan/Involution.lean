@@ -253,13 +253,13 @@ lemma anticommutingEnd_comp_Pminus (T : Module.End 𝕜 E)
 /-! ### Vector Bridge Lemmas (Pointwise Descent) -/
 
 lemma Pplus_apply (x : E) : (Pplus θ) x = (⅟(2 : 𝕜)) • (x + θ x) := by
-  simp only [Pplus, LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [Pplus, LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self]
 
 lemma Pminus_apply (x : E) : (Pminus θ) x = (⅟(2 : 𝕜)) • (x - θ x) := by
-  simp only [Pminus, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [Pminus, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self]
 
 lemma decompose (hθ : IsCartanInvolution θ) (x : E) : x = (Pplus θ) x + (Pminus θ) x := by
   have _ := Pplus_idempotent θ hθ
-  rw [← LinearMap.add_apply, Pplus_add_Pminus_eq_id, Module.End.one_apply]
+  rw [← LinearMap.add_apply, Pplus_add_Pminus_eq_id, one_apply_eq_self]
 
 end InfoGeometry.Cartan

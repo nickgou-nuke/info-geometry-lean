@@ -119,7 +119,7 @@ This is the directed-system transition map used to form the direct limit.
 noncomputable def splitCliffordMap (m n : ℕ) (h : m ≤ n) :
     SplitClNNAlg m →ₐ[ℝ] SplitClNNAlg n :=
   Nat.leRecOn h
-    (C := fun n => SplitClNNAlg m →ₐ[ℝ] SplitClNNAlg n)
+    (motive := fun n => SplitClNNAlg m →ₐ[ℝ] SplitClNNAlg n)
     (fun {k} ih => (splitCliffordStep k).comp ih)
     (AlgHom.id ℝ (SplitClNNAlg m))
 
@@ -128,9 +128,9 @@ theorem splitCliffordMap_refl (m : ℕ) :
     splitCliffordMap m m le_rfl = AlgHom.id ℝ (SplitClNNAlg m) := by
   simpa [splitCliffordMap] using
     (Nat.leRecOn_self
-      (C := fun n => SplitClNNAlg m →ₐ[ℝ] SplitClNNAlg n)
+      (motive := fun n => SplitClNNAlg m →ₐ[ℝ] SplitClNNAlg n)
       (next := fun {k} ih => (splitCliffordStep k).comp ih)
-      (x := AlgHom.id ℝ (SplitClNNAlg m)))
+      (base := AlgHom.id ℝ (SplitClNNAlg m)))
 
 @[simp, rep_depth krein]
 theorem splitCliffordMap_succ (m n : ℕ) (h : m ≤ n) :
@@ -149,7 +149,7 @@ theorem splitCliffordMap_trans (m n k : ℕ) (hmn : m ≤ n) (hnk : n ≤ k) :
   simpa [splitCliffordMap] using
     (Nat.leRecOn_trans hmn hnk
       (next := fun {k} ih => (splitCliffordStep k).comp ih)
-      (x := AlgHom.id ℝ (SplitClNNAlg m)))
+      (base := AlgHom.id ℝ (SplitClNNAlg m)))
 
 @[rep_depth krein]
 theorem splitCliffordMap_apply_trans (m n k : ℕ) (hmn : m ≤ n) (hnk : n ≤ k)

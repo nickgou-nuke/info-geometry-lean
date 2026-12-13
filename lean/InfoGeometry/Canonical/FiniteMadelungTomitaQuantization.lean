@@ -212,6 +212,11 @@ theorem chiralPhaseRate_mul_normSq (z : RealChiralPhase) (d : ℝ × ℝ)
   unfold chiralPhaseRate
   exact mul_div_cancel₀ _ hz
 
+private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' t : ℝ}
+    (hf : HasDerivAt f f' (g t)) (hg : HasDerivAt g g' t) :
+    HasDerivAt (fun x => f (g x)) (f' * g') t :=
+  hf.comp t hg
+
 theorem ancestor_log_normSq_derivative
     (Ξ Υ dΞ dΥ : ℝ → ℝ) (t : ℝ)
     (hΞ : HasDerivAt Ξ (dΞ t) t)
@@ -222,7 +227,9 @@ theorem ancestor_log_normSq_derivative
   have h_normSq : HasDerivAt (fun u => normSq (ancestor Ξ Υ u))
       (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t) t := by
     exact hasDerivAt_normSq_of_components Ξ Υ (dΞ t) (dΥ t) t hΞ hΥ
-  have h_comp := (Real.hasDerivAt_log hρ).comp t h_normSq
+  have h_comp : HasDerivAt (fun u => Real.log (normSq (ancestor Ξ Υ u)))
+      ((normSq (ancestor Ξ Υ t))⁻¹ * (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t)) t :=
+    hasDerivAt_comp_real (Real.hasDerivAt_log hρ) h_normSq
   have h_deriv : (normSq (ancestor Ξ Υ t))⁻¹ * (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t) =
       2 * chiralRadialRate (ancestor Ξ Υ t) (dΞ t, dΥ t) := by
     dsimp [chiralRadialRate, radialNumerator, ancestor]

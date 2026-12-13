@@ -146,7 +146,15 @@ theorem dirichletLogActionLane_isLeibniz :
   intro c f g
   change c • dirichletLogDerivEnd (f * g) =
     (c • dirichletLogDerivEnd f) * g + f * (c • dirichletLogDerivEnd g)
-  rw [dirichletLogDerivEnd_mul, smul_add, smul_mul_assoc, mul_smul_comm]
+  rw [dirichletLogDerivEnd_mul]
+  ext n
+  change c * ((dirichletLogDerivEnd f * g) n + (f * dirichletLogDerivEnd g) n) =
+    (c • dirichletLogDerivEnd f * g) n + (f * (c • dirichletLogDerivEnd g)) n
+  simp only [ArithmeticFunction.mul_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  change c * (dirichletLogDerivEnd f d.1 * g d.2 + f d.1 * dirichletLogDerivEnd g d.2) =
+    (c * dirichletLogDerivEnd f d.1) * g d.2 + f d.1 * (c * dirichletLogDerivEnd g d.2)
+  ring
 
 /-- The Dirichlet zeta function `ζ` as a unit in `(ArithmeticFunction ℝ)ˣ`,
 with convolution inverse `μ`. -/

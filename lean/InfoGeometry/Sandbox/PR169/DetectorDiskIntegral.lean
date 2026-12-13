@@ -29,11 +29,10 @@ private theorem root_pos {d : ℝ} (hd : 0 < d) (ρ : ℝ) :
 theorem continuous_diskDensity {d : ℝ} (hd : 0 < d) :
     Continuous (diskDensity d) := by
   unfold diskDensity
-  apply Continuous.div
-  · fun_prop
-  · fun_prop
-  · intro ρ
-    exact ne_of_gt (mul_pos (by norm_num) (pow_pos (root_pos hd ρ) 3))
+  exact (continuous_const.mul continuous_id).div
+    (continuous_const.mul
+      (((continuous_const.add (continuous_id.pow 2)).sqrt).pow 3))
+    (fun ρ => ne_of_gt (mul_pos (by norm_num : (0 : ℝ) < 2) (pow_pos (root_pos hd ρ) 3)))
 
 theorem hasDerivAt_diskPrimitive {d : ℝ} (hd : 0 < d) (ρ : ℝ) :
     HasDerivAt

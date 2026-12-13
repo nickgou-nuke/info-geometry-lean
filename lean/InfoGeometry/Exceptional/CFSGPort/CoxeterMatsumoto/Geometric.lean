@@ -191,7 +191,7 @@ theorem geometricReflection_apply_of_eq_zero {i : B} {v : B →₀ ℝ}
 theorem geometricReflection_mul_self (i : B) :
     M.geometricReflection i * M.geometricReflection i = 1 := by
   refine LinearMap.ext fun v ↦ ?_
-  simp only [Module.End.mul_apply, Module.End.one_apply, geometricReflection_apply, map_sub,
+  simp only [Module.End.mul_apply, one_apply_eq_self, geometricReflection_apply, map_sub,
     map_smul, geometricForm_single_self]
   module
 
@@ -314,7 +314,7 @@ private theorem pow_geometricReflection_mul_apply_single_right
           (((M.geometricReflection i' * M.geometricReflection i) ^ M i i') (Finsupp.single i' 1)) :=
         by rw [hswap]
     _ = Finsupp.single i' (1 : ℝ) := by
-        rw [← Module.End.mul_apply, hinv, Module.End.one_apply]
+        rw [← Module.End.mul_apply, hinv, one_apply_eq_self]
 
 /-- **The braid relation in the geometric representation**, for a finite Coxeter-matrix entry at
 least two: the rotation through `2 π / M i i'` has order dividing `M i i'`. The plane spanned by
@@ -338,7 +338,7 @@ private theorem geometricReflection_mul_pow_eq_one (hm : 2 ≤ M i i') :
     apply this
     linarith
   refine LinearMap.ext fun v ↦ ?_
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   obtain ⟨x, y, hx, hy⟩ :
       ∃ x y : ℝ,
         M.geometricForm (Finsupp.single i 1)
@@ -409,7 +409,7 @@ private theorem pow_geometricReflection_mul_eq_one_iff (n : ℕ) :
         have := M.off_diagonal i i' hne
         omega
       have key := M.pow_geometricReflection_mul_apply_single_of_eq_zero i i' hzero n
-      rw [hR, Module.End.one_apply] at key
+      rw [hR, one_apply_eq_self] at key
       obtain ⟨-, h2⟩ := hpair (2 * n) (2 * n) (by linear_combination (norm := module) -key)
       have : (n : ℝ) = 0 := by linarith
       have : n = 0 := by exact_mod_cast this
@@ -424,7 +424,7 @@ private theorem pow_geometricReflection_mul_eq_one_iff (n : ℕ) :
         linarith
       have hs : sin (π / M i i') ≠ 0 := ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hpos hlt')
       have key := M.pow_geometricReflection_mul_apply_single i i' hs n
-      rw [hR, Module.End.one_apply] at key
+      rw [hR, one_apply_eq_self] at key
       obtain ⟨hc, hsi⟩ := hpair
         (cos (2 * (n : ℝ) * (π / M i i')) +
             cos (π / M i i') * (sin (2 * (n : ℝ) * (π / M i i')) / sin (π / M i i')) - 1)
@@ -548,7 +548,7 @@ theorem simple_ne_one (i : B) : cs.simple i ≠ 1 := by
   have hrep : M.geometricReflection i = 1 := by
     rw [← cs.geometricRepresentation_simple i, h, map_one]
   have hneg := M.geometricReflection_apply_single_self i
-  rw [hrep, Module.End.one_apply] at hneg
+  rw [hrep, one_apply_eq_self] at hneg
   have : (Finsupp.single i (1 : ℝ)) i = 0 := by
     have := congrArg (fun f : B →₀ ℝ ↦ f i) hneg
     simp only [Finsupp.neg_apply, Finsupp.single_eq_same] at this

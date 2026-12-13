@@ -45,7 +45,14 @@ theorem fibonacci_artin_pair
         ((bLinearEquiv q τ s hs hτ0).trans (rLinearEquiv q)) =
       (bLinearEquiv q τ s hs hτ0).trans
         ((rLinearEquiv q).trans (bLinearEquiv q τ s hs hτ0)) := by
-  exact fusionTree_artin_equiv q τ s hq_inv hq_pow3 hq5 h_poly hτ hs hτ0
+  have h := fusionTree_artin_equiv q τ s
+    (by simpa [Units.val_zpow_eq_zpow_val] using hq_inv)
+    (by simpa [Units.val_zpow_eq_zpow_val] using hq_pow3)
+    hq5 h_poly hτ hs hτ0
+  apply LinearEquiv.ext
+  intro x
+  have hx := congrArg (fun e : FusionTree ≃ₗ[ℂ] FusionTree => e x) h
+  simpa only [LinearEquiv.trans_apply] using hx
 
 def fibonacciB3Representation
     (q : Units ℂ) (τ s : ℂ)

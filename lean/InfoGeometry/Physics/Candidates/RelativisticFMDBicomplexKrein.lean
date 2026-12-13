@@ -72,17 +72,17 @@ theorem Jspin2_sq : Jspin2 * Jspin2 = -(1 : M2) := by
     norm_num [Jspin2, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem Jspin4_sq : Jspin4 * Jspin4 = -(1 : M4) := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [Jspin4, Matrix.mul_apply, Fin.sum_univ_two, Jspin2_sq]
 
 theorem Jtube8_sq : Jtube8 * Jtube8 = -(1 : M8) := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [Jtube8, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem Jspin8_sq : Jspin8 * Jspin8 = -(1 : M8) := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [Jspin8, Matrix.mul_apply, Fin.sum_univ_two, Jspin4_sq]
 
@@ -103,13 +103,13 @@ theorem Jspin8_transpose : Jspin8ᵀ = Jspin8 := by
       simp [Jspin8, Matrix.transpose_apply]
 
 theorem Jtube8_comm_Jspin8 : Jtube8 * Jspin8 = Jspin8 * Jtube8 := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [Jtube8, Jspin8, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem twistInvolution_block :
     twistInvolution = !![0, -Jspin4; Jspin4, 0] := by
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [twistInvolution, Jtube8, Jspin8, Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -209,7 +209,7 @@ theorem tubeOperator_commutes_twist (X Y : M4)
     (hX : X * Jspin4 = Jspin4 * X) (hY : Y * Jspin4 = Jspin4 * Y) :
     tubeOperator X Y * twistInvolution = twistInvolution * tubeOperator X Y := by
   rw [twistInvolution_block]
-  ext i j
+  refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
     simp [tubeOperator, Matrix.mul_apply, Fin.sum_univ_two, hX, hY]
 

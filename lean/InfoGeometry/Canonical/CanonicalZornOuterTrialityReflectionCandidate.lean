@@ -91,11 +91,8 @@ theorem reflection_preserves_trialityForm
     trialityForm (spinorPlusToVectorReflection S)
         (vectorToSpinorPlusReflection V) (spinorMinusReflection C) =
       trialityForm V S C := by
-  change zornTrace
-      (zornMul
-        (zornMul (zornConj S.val) (zornConj V.val))
-        (zornConj C.val)) =
-    zornTrace (zornMul (zornMul V.val S.val) C.val)
+  rw [trialityForm, trialityForm, spinorPlusToVectorReflection_val,
+    vectorToSpinorPlusReflection_val, spinorMinusReflection_val]
   calc
     zornTrace
         (zornMul

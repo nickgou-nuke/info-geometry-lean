@@ -14,7 +14,7 @@ lemma xi_equality_pattern_2n_complete_identifiability_fin_esymm_eq
         MvPolynomial.aeval v (MvPolynomial.esymm (Fin n) ℝ k) := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
       intro hm
       cases m with
       | zero =>

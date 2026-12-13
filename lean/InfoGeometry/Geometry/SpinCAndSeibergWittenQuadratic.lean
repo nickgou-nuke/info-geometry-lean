@@ -134,7 +134,7 @@ theorem exterior_end_noncomm_witness (n : ℕ) (hn : 1 ≤ n) :
   have h1 := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ (Fin n → ℂ)) => T 1) h
   have hcar := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ (Fin n → ℂ)) => T 1)
     (exterior_cartan_homotopy_car (R := ℂ) φ v)
-  simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply, one_apply_eq_self]
     at hcar
   have hv_phi : φ v = 1 := by simp [φ, v]
   rw [hv_phi, one_smul] at hcar
@@ -703,7 +703,7 @@ theorem spinorCliffordMap_sq (n : ℕ) (v : Fin (2 * n) → ℝ) :
   rw [hval]
   apply LinearMap.ext; intro ω
   simp only [Algebra.algebraMap_eq_smul_one, LinearMap.neg_apply, LinearMap.smul_apply,
-    Module.End.one_apply, neg_smul, Complex.ofReal_neg, neg_neg]
+    one_apply_eq_self, neg_smul, Complex.ofReal_neg, neg_neg]
   change (cliffordNegSqForm ℝ (2 * n) v : ℂ) • ω = cliffordNegSqForm ℝ (2 * n) v • ω
   exact algebraMap_smul ℂ (cliffordNegSqForm ℝ (2 * n) v) ω
 
@@ -1160,7 +1160,7 @@ theorem spinorRepC_spinCEmbed_injective (n : ℕ) [NeZero n] :
           rw [← Algebra.TensorProduct.one_def, map_one]
         rw [h1] at hval
         have h11 := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ (Fin n → ℂ)) => T 1) hval
-        simp only [LinearMap.smul_apply, Module.End.one_apply, Algebra.smul_def, mul_one] at h11
+        simp only [LinearMap.smul_apply, one_apply_eq_self, Algebra.smul_def, mul_one] at h11
         have heq := congrArg ExteriorAlgebra.algebraMapInv h11
         simpa [ExteriorAlgebra.algebraMap_leftInverse _] using heq
       have hz' : z = 1 := Circle.ext hz1
@@ -1173,7 +1173,7 @@ theorem spinorRepC_spinCEmbed_injective (n : ℕ) [NeZero n] :
           rw [TensorProduct.tmul_neg, map_neg, ← Algebra.TensorProduct.one_def, map_one]
         rw [hneg] at hval
         have h11 := congrArg (fun T : Module.End ℂ (ExteriorAlgebra ℂ (Fin n → ℂ)) => T 1) hval
-        simp only [LinearMap.smul_apply, LinearMap.neg_apply, Module.End.one_apply] at h11
+        simp only [LinearMap.smul_apply, LinearMap.neg_apply, one_apply_eq_self] at h11
         have h11' : -(algebraMap ℂ (ExteriorAlgebra ℂ (Fin n → ℂ)) (z : ℂ)) = 1 := by
           simpa [smul_neg, Algebra.smul_def, mul_one] using h11
         have heq := congrArg ExteriorAlgebra.algebraMapInv h11'
@@ -1214,7 +1214,7 @@ def unitarySpinorAction (n : ℕ) :
             simpa [Matrix.mul_apply, star_sum, star_mul', mul_comm, Matrix.one_apply] using hij
           rw [hmul, Matrix.toLin'_one, ExteriorAlgebra.map_id]
         simp only [Module.End.mul_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-          Module.End.one_apply]
+          one_apply_eq_self]
         rw [map_smul, smul_smul, hdet, one_smul]
         exact congrArg (fun f : ExteriorAlgebra ℂ (Fin n → ℂ) →ₐ[ℂ] _ => f ω) hcomp
       inv_val := by
@@ -1234,7 +1234,7 @@ def unitarySpinorAction (n : ℕ) :
             simpa [Matrix.mul_apply, star_sum, star_mul', mul_comm, Matrix.one_apply] using hij
           rw [hmul, Matrix.toLin'_one, ExteriorAlgebra.map_id]
         simp only [Module.End.mul_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-          Module.End.one_apply]
+          one_apply_eq_self]
         rw [map_smul, smul_smul, hdet, one_smul]
         exact congrArg (fun f : ExteriorAlgebra ℂ (Fin n → ℂ) →ₐ[ℂ] _ => f ω) hcomp }
   map_one' := Units.ext <| by

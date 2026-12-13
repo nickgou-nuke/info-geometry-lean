@@ -242,7 +242,7 @@ theorem tendsto_accepted_count_variance_high_temperature
   have line_limit (line : Line) :=
     (tendsto_line_weight_high_temperature (energies line) cutoff).mul
       ((tendsto_line_weight_high_temperature (energies line) cutoff).const_sub 1)
-  have sum_limit := tendsto_finset_sum Finset.univ (fun line _ => line_limit line)
+  have sum_limit := tendsto_finsetSum Finset.univ (fun line _ => line_limit line)
   convert sum_limit using 1
   · ext temperature
     exact accepted_count_variance_eq_sum energies cutoff temperature
@@ -276,7 +276,7 @@ theorem tendsto_accepted_count_variance_low_temperature
     Tendsto (fun temperature => acceptedCountVariance energies cutoff temperature)
       (𝓝[>] 0) (𝓝 ((cutoffTieCount energies cutoff : ℝ) / 4)) := by
   classical
-  have sum_limit := tendsto_finset_sum Finset.univ (fun line _ =>
+  have sum_limit := tendsto_finsetSum Finset.univ (fun line _ =>
     tendsto_line_variance_low_temperature (energies line) cutoff)
   convert sum_limit using 1
   · ext temperature

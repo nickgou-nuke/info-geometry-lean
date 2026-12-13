@@ -38,6 +38,7 @@ theorem creation_sq_zero (alpha : Module.Dual R U) :
     creation alpha * creation alpha = 0 := by
   ext ψ
   dsimp [creation]
+  simp only [mul_apply_eq_comp, LinearMap.mulLeft_apply]
   have h1 : ExteriorAlgebra.ι R alpha * (ExteriorAlgebra.ι R alpha * ψ) =
             (ExteriorAlgebra.ι R alpha * ExteriorAlgebra.ι R alpha) * ψ := by noncomm_ring
   rw [h1, ExteriorAlgebra.ι_sq_zero, zero_mul]
@@ -64,6 +65,7 @@ theorem creation_anticomm (alpha beta : Module.Dual R U) :
       _ = 0 := by noncomm_ring
   ext ψ
   dsimp [creation]
+  simp only [mul_apply_eq_comp, LinearMap.mulLeft_apply]
   have h1 : ExteriorAlgebra.ι R alpha * (ExteriorAlgebra.ι R beta * ψ) +
             ExteriorAlgebra.ι R beta * (ExteriorAlgebra.ι R alpha * ψ) =
             (ExteriorAlgebra.ι R alpha * ExteriorAlgebra.ι R beta +

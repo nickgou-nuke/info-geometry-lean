@@ -980,7 +980,7 @@ theorem primitiveWeightSum_eq_integral_mellinKernel (A : Finset ℕ) :
             simp [primitiveWeightSum, primitiveWeight_eq_integral_mellinKernel]
     _ = ∫ s : ℝ in Set.Ioi 1, Finset.sum A (fun n => primitiveMellinKernel n s) := by
           symm
-          refine MeasureTheory.integral_finset_sum A ?_
+          refine MeasureTheory.integral_finsetSum A ?_
           intro n hn
           by_cases h : 1 < n
           · have hlog_pos : 0 < Real.log (n : ℝ) := by

@@ -38,9 +38,11 @@ private theorem list_singleton_flatten {α : Type*} (z : Bool) (l : List α) :
 theorem lift_to_pair_map {a b : FreeMonoid α} {z : Bool}
     (h1 : FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) a =
     FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) b) :
-    List.map (fun x ↦ (x, z)) a = List.map (fun x ↦ (x, z)) b := by
+    List.map (fun x ↦ (x, z)) (FreeMonoid.toList a) =
+      List.map (fun x ↦ (x, z)) (FreeMonoid.toList b) := by
   have h := congrArg FreeMonoid.toList h1
-  simp [FreeMonoid.lift_apply] at h
+  rw [FreeMonoid.lift_apply, FreeMonoid.lift_apply, FreeMonoid.toList_prod,
+    FreeMonoid.toList_prod, List.map_map, List.map_map] at h
   change (List.map (fun x : α => [(x, z)]) (FreeMonoid.toList a)).flatten =
     (List.map (fun x : α => [(x, z)]) (FreeMonoid.toList b)).flatten at h
   rw [list_singleton_flatten z (FreeMonoid.toList a),
@@ -49,7 +51,8 @@ theorem lift_to_pair_map {a b : FreeMonoid α} {z : Bool}
 
 theorem lift_to_map_inj' {a b : FreeMonoid α} {z : Bool} (h1 : FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) a =
     FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) b) :
-    List.map (fun x ↦ FreeMonoid.of (x, z)) a = List.map (fun x ↦ FreeMonoid.of (x, z)) b := by
+    List.map (fun x ↦ FreeMonoid.of (x, z)) (FreeMonoid.toList a) =
+      List.map (fun x ↦ FreeMonoid.of (x, z)) (FreeMonoid.toList b) := by
   have hp := lift_to_pair_map h1
   have normalize (l : List α) :
       List.map (fun p : α × Bool => FreeMonoid.of p)
@@ -59,27 +62,26 @@ theorem lift_to_map_inj' {a b : FreeMonoid α} {z : Bool} (h1 : FreeMonoid.lift 
     | nil => rfl
     | cons x xs ih => simp [ih]
   have h := congrArg (List.map (fun p : α × Bool => FreeMonoid.of p)) hp
-  rw [normalize a, normalize b] at h
+  rw [normalize (FreeMonoid.toList a), normalize (FreeMonoid.toList b)] at h
   exact h
 
 theorem lift_to_map_inj {a b : FreeMonoid α} {z : Bool} (h1 : FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) a =
     FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) b) :
-    List.map (fun x ↦ FreeMonoid.of (x, z)) a = List.map (fun x ↦ FreeMonoid.of (x, z)) b := by
+    List.map (fun x ↦ FreeMonoid.of (x, z)) (FreeMonoid.toList a) =
+      List.map (fun x ↦ FreeMonoid.of (x, z)) (FreeMonoid.toList b) := by
   exact lift_to_map_inj' h1
 
 theorem FreeMonoid.lift_bool {a b : FreeMonoid α} {z : Bool}
     (h1 : FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) a =
     FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, z)) b) : a = b := by
-  apply List.map_injective _ (lift_to_map_inj h1)
-  intro x x1 h_x
-  apply FreeMonoid.of_injective at h_x
-  rw [Prod.mk.injEq] at h_x
-  exact h_x.1
+  exact FreeMonoid.ext_iff.mpr
+    (List.map_injective (fun _ _ h_x => (Prod.mk.inj (FreeMonoid.of_injective h_x)).1)
+      (lift_to_map_inj h1))
 
 theorem FreeMonoid.lift_bool_one {a : FreeMonoid α} {b : Bool}
     (h1 : FreeMonoid.lift (fun x ↦ FreeMonoid.of (x, b)) a = 1) :
     a = 1 := by
-  have H1 : (FreeMonoid.lift fun x ↦ FreeMonoid.of (x, b)) ([] : List α) = 1 := rfl
+  have H1 : (FreeMonoid.lift fun x ↦ FreeMonoid.of (x, b)) (1 : FreeMonoid α) = 1 := map_one _
   rw [← H1] at h1
   exact FreeMonoid.lift_bool h1
 

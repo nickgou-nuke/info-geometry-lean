@@ -29,7 +29,7 @@ theorem rankOne_sandwich (u v x y : H) (Q : H →L[ℂ] H) :
       ⟪v, Q x⟫_ℂ • InnerProductSpace.rankOne ℂ u y := by
   ext z
   simp only [ContinuousLinearMap.comp_apply, InnerProductSpace.rankOne_apply,
-    map_smul, ContinuousLinearMap.smul_apply, smul_smul]
+    map_smul, smul_apply, smul_smul]
   congr 1
   ring
 

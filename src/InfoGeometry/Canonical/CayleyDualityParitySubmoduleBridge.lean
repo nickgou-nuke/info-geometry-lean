@@ -36,7 +36,7 @@ private theorem map_eq_of_involution_maps
   · intro y hy
     refine ⟨f y, hTS hy, ?_⟩
     have hfy := congrArg (fun A : CoordEnd => A y) hf
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using hfy
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using hfy
 
 noncomputable def involutionRestrictedEquiv
     {f : CoordEnd} (hf : f * f = 1)
@@ -50,12 +50,12 @@ noncomputable def involutionRestrictedEquiv
       intro x
       apply Subtype.ext
       have hx := congrArg (fun A : CoordEnd => A (x : Coord)) hf
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using hx
+      simpa only [Module.End.mul_apply, one_apply_eq_self] using hx
     right_inv := by
       intro y
       apply Subtype.ext
       have hy := congrArg (fun A : CoordEnd => A (y : Coord)) hf
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using hy
+      simpa only [Module.End.mul_apply, one_apply_eq_self] using hy
     map_add' := by
       intro x y
       apply Subtype.ext

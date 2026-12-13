@@ -13,7 +13,7 @@ import InfoGeometry.Arithmetic.MajoranaPolyaHilbertSocket
 import InfoGeometry.Convex.HessianGeometry
 import InfoGeometry.Krein.DoubledSpace
 import Mathlib.Tactic
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
 /-!
 # InfoGeometry.Canonical.HamiltonianFlowBridge

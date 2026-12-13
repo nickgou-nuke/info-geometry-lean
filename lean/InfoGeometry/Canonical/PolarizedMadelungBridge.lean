@@ -167,7 +167,7 @@ theorem kreinExpectation_smul_id
     kreinExpectation (E := E) ψ (H • ContinuousLinearMap.id ℝ H₂)
       = H * KreinSpace.kreinInner (H := H₂) ψ ψ := by
   unfold kreinExpectation
-  rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+  rw [smul_apply, ContinuousLinearMap.id_apply]
   rw [KreinSpace.kreinInner_smul_right]
 
 omit [InnerProductSpace ℝ E] [CompleteSpace E] in

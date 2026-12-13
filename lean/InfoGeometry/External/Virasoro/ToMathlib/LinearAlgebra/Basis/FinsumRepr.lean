@@ -16,7 +16,7 @@ lemma finsum_mem_span {ι R V : Type*} [Semiring R] [AddCommMonoid V] [Module R 
   classical
   by_cases h : {i | cfs i • vs i ≠ 0}.Finite
   · let s : Finset ι := h.toFinset
-    rw [finsum_eq_finset_sum_of_support_subset (s := s) _ (fun i hi ↦ by simpa [s] using hi)]
+    rw [finsum_eq_finsetSum_of_support_subset (s := s) _ (fun i hi ↦ by simpa [s] using hi)]
     apply Submodule.sum_smul_mem
     exact fun i his ↦ Submodule.mem_span_of_mem (Set.mem_range_self i)
   · suffices junk : ∑ᶠ i, cfs i • vs i = 0 by simp [junk]
@@ -32,10 +32,10 @@ lemma finsum_mem_mem_span {ι R V : Type*}
     (vs : ι → V) (cfs : ι → R) (s : Set ι) :
     ∑ᶠ i ∈ s, cfs i • vs i ∈ Submodule.span R (vs '' s) := by
   classical
-  letI : DecidablePred s := Classical.decPred s
+  letI : DecidablePred (· ∈ s) := Classical.decPred _
   by_cases h : {i | cfs i • vs i ≠ 0 ∧ i ∈ s}.Finite
   · let t : Finset ι := h.toFinset
-    rw [finsum_eq_finset_sum_of_support_subset (s := t) _ ?_]
+    rw [finsum_eq_finsetSum_of_support_subset (s := t) _ ?_]
     · classical
       have aux : ∑ i ∈ t, ∑ᶠ (_ : i ∈ s), cfs i • vs i =
           ∑ i ∈ t.filter (fun i => i ∈ s), cfs i • vs i := by
@@ -86,7 +86,7 @@ lemma finsum_repr_smul_basis {R M ι : Type*} [Semiring R] [Nontrivial R]
     (B : Basis ι R M) (v : M) :
     ∑ᶠ i, B.repr v i • B i = v := by
   have obs : (Function.support fun i ↦ B.repr v i • B i).Finite :=
-    (Finsupp.finite_support (B.repr v)).subset
+    (Finsupp.hasFiniteSupport (B.repr v)).subset
       (smul_support_subset_left
         (fun i : ι ↦ B i)
         (fun i : ι ↦ B.repr v i))
@@ -95,7 +95,7 @@ lemma finsum_repr_smul_basis {R M ι : Type*} [Semiring R] [Nontrivial R]
   rw [map_sum]
   simp only [map_smul, Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one]
   ext i
-  simp only [Finsupp.coe_finset_sum, Finset.sum_apply]
+  simp only [Finsupp.coe_finsetSum, Finset.sum_apply]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ j_ne_i
@@ -115,7 +115,7 @@ lemma repr_finsum {R M ι : Type*} [Semiring R] [Nontrivial R]
     B.repr (∑ᶠ i, cf i • B i) = cf := by
   convert show B.repr (B.repr.symm cf) = cf by simp
   have aux_finite : (Function.support fun i ↦ cf i • B i).Finite :=
-    (Finsupp.finite_support cf).subset
+    (Finsupp.hasFiniteSupport cf).subset
       (smul_support_subset_left
         (fun i : ι ↦ B i)
         (fun i : ι ↦ cf i))
@@ -163,11 +163,11 @@ noncomputable def basis_submodule_span {R M ι : Type*} [Semiring R] [Nontrivial
       simp only [Finsupp.coe_add, Pi.add_apply, AddMemClass.mk_add_mk, Subtype.mk.injEq]
       rw [← finsum_add_distrib]
       · simp [add_smul]
-      · exact cf₁.finite_support.subset <| smul_support_subset_left ..
-      · exact cf₂.finite_support.subset <| smul_support_subset_left ..
+      · exact cf₁.hasFiniteSupport.subset <| smul_support_subset_left ..
+      · exact cf₂.hasFiniteSupport.subset <| smul_support_subset_left ..
     map_smul' r cf := by
       have hfin : (Function.support (fun i : I ↦ cf i • B (i : ι))).Finite :=
-        (Finsupp.finite_support cf).subset
+        (Finsupp.hasFiniteSupport cf).subset
           (smul_support_subset_left
             (fun i : I ↦ B (i : ι))
             (fun i : I ↦ cf i))

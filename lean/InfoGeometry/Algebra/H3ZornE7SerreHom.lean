@@ -1631,7 +1631,7 @@ theorem e7Serre_adH_posVec_mem (i : Fin 7) :
     ∀ p : Fin 63, ⁅e7SerreH i, e7SerrePosVec p⁆ ∈ e7SerrePosSpan := by
   intro p
   induction hp_val : p.val using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       subst hp_val
       cases hp : e7PosParent p with
       | none =>

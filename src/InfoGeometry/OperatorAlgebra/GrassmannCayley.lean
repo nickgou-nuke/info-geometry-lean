@@ -45,7 +45,7 @@ theorem regressiveOperator_mul (a c : ExteriorAlgebra K V) :
 @[simp] theorem regressiveOperator_volume : regressiveOperator b (volume b) = 1 := by
   apply LinearMap.ext
   intro a
-  simp only [regressiveOperator_apply, Module.End.one_apply]
+  simp only [regressiveOperator_apply, one_apply_eq_self]
   exact volume_regressive b a
 
 @[simp] theorem regressiveOperator_zero :

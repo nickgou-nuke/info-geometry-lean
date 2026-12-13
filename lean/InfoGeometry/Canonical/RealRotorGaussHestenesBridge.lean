@@ -67,7 +67,7 @@ structure RealRotorCalculus
   phaseLineReadout : Biv → Prop
   phaseLineReadout_iff :
     ∀ X, phaseLineReadout X ↔
-      BerryRotorBridge.BivectorPhaseAlgebra.phaseLine (Biv := Biv) (Rotor := Rotor) X
+      X ∈ BerryRotorBridge.BivectorPhaseAlgebra.phaseLine (Biv := Biv) (Rotor := Rotor)
 
 namespace RealRotorCalculus
 
@@ -88,7 +88,7 @@ theorem rotorOfBivector_eq_exp (R : RealRotorCalculus Biv Rotor) :
 theorem phaseLineReadout_iff_phaseLine
     (R : RealRotorCalculus Biv Rotor) (X : Biv) :
     R.phaseLineReadout X ↔
-      BerryRotorBridge.BivectorPhaseAlgebra.phaseLine (Biv := Biv) (Rotor := Rotor) X :=
+      X ∈ BerryRotorBridge.BivectorPhaseAlgebra.phaseLine (Biv := Biv) (Rotor := Rotor) :=
   R.phaseLineReadout_iff X
 
 end RealRotorCalculus

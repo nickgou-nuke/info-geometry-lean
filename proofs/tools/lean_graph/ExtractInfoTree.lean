@@ -44,7 +44,7 @@ def visitInfo (path : String) (ctx : ContextInfo) (info : Info) (acc : Array Jso
       let goalsBeforeJson ← ppGoalsJson ctx ti.mctxBefore ti.goalsBefore
       let goalsAfterJson  ← ppGoalsJson ctx ti.mctxAfter  ti.goalsAfter
 
-      let tacticStr := (ti.stx.reprint.getD (toString ti.stx)).trim
+      let tacticStr := (ti.stx.reprint.getD (toString ti.stx)).trimAscii.toString
       let thmName := parentDeclName ctx
       let dbHash := parentDeclHash ctx
 

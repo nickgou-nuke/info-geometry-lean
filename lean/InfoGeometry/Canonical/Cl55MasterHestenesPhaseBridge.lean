@@ -150,7 +150,7 @@ theorem masterHestenesPhase_mul_chiralProjPlus :
   have h := masterHestenesPhase_anticomm_chirality
   dsimp [chiralProjPlus, chiralProjMinus]
   rw [Matrix.mul_smul, Matrix.smul_mul]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [mul_add, sub_mul, mul_one, one_mul]
   rw [eq_neg_of_add_eq_zero_left h]
   noncomm_ring
@@ -161,7 +161,7 @@ theorem masterHestenesPhase_mul_chiralProjMinus :
   have h := masterHestenesPhase_anticomm_chirality
   dsimp [chiralProjPlus, chiralProjMinus]
   rw [Matrix.mul_smul, Matrix.smul_mul]
-  congr 1
+  apply congrArg ((1 / 2 : ℝ) • ·)
   rw [mul_sub, add_mul, mul_one, one_mul]
   rw [eq_neg_of_add_eq_zero_left h]
   noncomm_ring

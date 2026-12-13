@@ -233,13 +233,13 @@ theorem dagChiralProjectors_commute_laplacian
   · apply LinearMap.ext
     intro x
     simp only [dagChiralProjectorPlus, Module.End.mul_apply,
-      LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply,
+      LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self,
       map_smul, map_add]
     rw [hcomm]
   · apply LinearMap.ext
     intro x
     simp only [dagChiralProjectorMinus, Module.End.mul_apply,
-      LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+      LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
       map_smul, map_sub]
     rw [hcomm]
 
@@ -272,7 +272,7 @@ theorem dagChiralProjectorPlus_sq (tc : DAG.TwoComplex α) :
   intro x
   have hγ := congrArg (fun T : Module.End ℚ (DAGCellSpace tc) => T x)
     (dagChirality_sq tc)
-  simp only [Module.End.mul_apply, Module.End.one_apply] at hγ
+  simp only [Module.End.mul_apply, one_apply_eq_self] at hγ
   change (1 / 2 : ℚ) •
       ((1 / 2 : ℚ) • (x + dagChirality tc x) +
         dagChirality tc ((1 / 2 : ℚ) • (x + dagChirality tc x))) =
@@ -288,7 +288,7 @@ theorem dagChiralProjectorMinus_sq (tc : DAG.TwoComplex α) :
   intro x
   have hγ := congrArg (fun T : Module.End ℚ (DAGCellSpace tc) => T x)
     (dagChirality_sq tc)
-  simp only [Module.End.mul_apply, Module.End.one_apply] at hγ
+  simp only [Module.End.mul_apply, one_apply_eq_self] at hγ
   change (1 / 2 : ℚ) •
       ((1 / 2 : ℚ) • (x - dagChirality tc x) -
         dagChirality tc ((1 / 2 : ℚ) • (x - dagChirality tc x))) =
@@ -335,7 +335,7 @@ theorem dagDirac_comp_projectorPlus_eq_projectorMinus_comp
       (dagDirac_anticommutes_chirality tc) ▸ rfl
   simp only [Module.End.mul_apply, dagChiralProjectorPlus,
     dagChiralProjectorMinus, LinearMap.add_apply, LinearMap.sub_apply,
-    LinearMap.smul_apply, Module.End.one_apply, map_smul, map_add,
+    LinearMap.smul_apply, one_apply_eq_self, map_smul, map_add,
     smul_add, smul_sub]
   rw [← smul_add, ← smul_sub]
   rw [hodd]
@@ -354,7 +354,7 @@ theorem dagDirac_comp_projectorMinus_eq_projectorPlus_comp
       (dagDirac_anticommutes_chirality tc) ▸ rfl
   simp only [Module.End.mul_apply, dagChiralProjectorPlus,
     dagChiralProjectorMinus, LinearMap.add_apply, LinearMap.sub_apply,
-    LinearMap.smul_apply, Module.End.one_apply, map_smul, map_sub,
+    LinearMap.smul_apply, one_apply_eq_self, map_smul, map_sub,
     smul_add, smul_sub]
   rw [← smul_sub, ← smul_add]
   rw [hodd]

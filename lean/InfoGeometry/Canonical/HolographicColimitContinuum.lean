@@ -86,7 +86,7 @@ def holographicStageMap {R : Type*} [Ring R]
     (tower : HolographicTower (R := R) T) (m n : ℕ) (h : m ≤ n) :
     T m →ₗ[R] T n :=
   Nat.leRecOn h
-    (C := fun k => T m →ₗ[R] T k)
+    (motive := fun k => T m →ₗ[R] T k)
     (fun {k} f => (tower.iota k).comp f)
     (LinearMap.id : T m →ₗ[R] T m)
 
@@ -97,9 +97,9 @@ theorem holographicStageMap_refl {R : Type*} [Ring R]
     holographicStageMap tower m m le_rfl = LinearMap.id := by
   simpa [holographicStageMap] using
     (Nat.leRecOn_self
-      (C := fun k => T m →ₗ[R] T k)
+      (motive := fun k => T m →ₗ[R] T k)
       (next := fun {k} f => (tower.iota k).comp f)
-      (x := (LinearMap.id : T m →ₗ[R] T m)))
+      (base := (LinearMap.id : T m →ₗ[R] T m)))
 
 theorem holographicStageMap_succ {R : Type*} [Ring R]
     {T : ℕ → Type*} [∀ n, AddCommGroup (T n)] [∀ n, Module R (T n)]

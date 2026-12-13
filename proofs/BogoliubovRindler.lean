@@ -33,7 +33,8 @@ theorem bogoliubov_preserves_kreinMetric (θ : ℝ) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;>
     fin_cases i <;> fin_cases j <;>
-    simp [fromBlocks, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    simp [fromBlocks, Matrix.mul_apply, Matrix.transpose_apply, Function.swap,
+      Fin.sum_univ_two] <;>
     nlinarith [Real.cosh_sq_sub_sinh_sq θ]
 
 theorem bogoliubov_preserves_kreinInnerProduct
@@ -111,8 +112,8 @@ theorem kreinAdjoint_bogoliubov
   rcases i with i | i <;> rcases j with j | j <;>
     fin_cases i <;> fin_cases j <;>
     simp [kreinAdjoint, kreinMetric, bogoliubovTransform, fromBlocks,
-      Matrix.mul_apply, Matrix.conjTranspose, Fin.sum_univ_two,
-      Real.sinh_neg, Real.cosh_neg] <;>
+      Matrix.mul_apply, Matrix.transpose_apply, Function.swap,
+      Matrix.conjTranspose, Fin.sum_univ_two, Real.sinh_neg, Real.cosh_neg] <;>
     ring
 
 theorem bogoliubov_krein_unitary
@@ -143,7 +144,7 @@ theorem kreinAdjoint_bogoliubovGenerator :
   rcases i with i | i <;> rcases j with j | j <;>
     fin_cases i <;> fin_cases j <;>
     simp [kreinAdjoint, kreinMetric, bogoliubovGenerator, fromBlocks,
-      Matrix.mul_apply, Fin.sum_univ_two]
+      Matrix.mul_apply, Matrix.transpose_apply, Function.swap, Fin.sum_univ_two]
 
 theorem bogoliubovTransform_eq
     (θ : ℝ) :

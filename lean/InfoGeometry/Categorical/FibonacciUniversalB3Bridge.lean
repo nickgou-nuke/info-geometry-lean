@@ -48,16 +48,29 @@ def fibonacciArtinSystem
     ArtinBraidSystem FibAut 2 where
   gen i := if i = 0 then rLinearEquiv q else bLinearEquiv q τ s hs hτ
   adjacent i j hij := by
-    fin_cases i <;> fin_cases j
+    have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+    have hj : j = 0 ∨ j = 1 := by fin_cases j <;> simp
+    rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
     · norm_num at hij
-    · have h := fusionTree_artin_equiv q τ s hq_inv hq_pow3 hq5 h_poly hτq hs hτ
-      rw [LinearEquiv.trans_assoc] at h
-      rw [← LinearEquiv.mul_eq_trans] at h
-      exact h
+    · have h0 : (if (0 : Fin 2) = 0 then rLinearEquiv q else bLinearEquiv q τ s hs hτ) =
+          rLinearEquiv q := ite_eq_left_iff.mpr (fun h => absurd rfl h)
+      have h1 : (if (1 : Fin 2) = 0 then rLinearEquiv q else bLinearEquiv q τ s hs hτ) =
+          bLinearEquiv q τ s hs hτ := ite_eq_right_iff.mpr (fun h => absurd h (by decide))
+      rw [h0, h1]
+      have h := fusionTree_artin_equiv q τ s hq_inv hq_pow3 hq5 h_poly hτq hs hτ
+      apply LinearEquiv.ext
+      intro x
+      have hx := congrArg (fun e : FusionTree ≃ₗ[ℂ] FusionTree => e x) h
+      simp only [LinearEquiv.trans_apply] at hx
+      simp only [LinearEquiv.mul_eq_trans, LinearEquiv.trans_apply]
+      exact hx
     · norm_num at hij
     · norm_num at hij
   farCommute i j hij := by
-    fin_cases i <;> fin_cases j <;> norm_num at hij
+    have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+    have hj : j = 0 ∨ j = 1 := by fin_cases j <;> simp
+    rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+      norm_num at hij
 
 /-- Universal Fibonacci representation on the canonical `Braid.braid_group 3`. -/
 def fibonacciUniversalB3Hom

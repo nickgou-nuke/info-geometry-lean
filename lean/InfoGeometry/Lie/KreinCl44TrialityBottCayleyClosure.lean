@@ -503,8 +503,6 @@ private lemma trace_clMonomial (m : Fin 8 → Bool) :
     · have hcomm := clMonomial_mul_gamma44_tail 0 m
       dsimp only at hcomm
       have hS0 : (Finset.univ.filter (fun j : Fin 8 => 0 ≤ j.val ∧ m j = true)).card = S.card := by
-        congr 1
-        ext j
         simp [S]
       rw [hS0] at hcomm
       simp only [hpar, ↓reduceIte, neg_one_smul] at hcomm
@@ -3459,7 +3457,7 @@ private lemma le_iff_turn14CausalLe (u v : Turn14KreinPosetNode) :
       exact h (6 - u.rank) u v rfl
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
         intro u v hd hle
         rw [← turn14OfFin_toFin u, ← turn14OfFin_toFin v] at hle ⊢
         rcases turn14CausalLe_step (turn14ToFin u) (turn14ToFin v) hle with

@@ -2409,13 +2409,17 @@ theorem splitOctonion_alternative_and_moufang (X Y Z : SplitOctonion) :
   refine ⟨?_, ?_, ?_⟩
   · apply splitOctonionToZornVectorEquiv.injective
     rw [hmul, hmul, hmul, hmul]
-    exact sub_eq_zero.mp (ZornVectorMatrix.associator_left_alternative _ _)
+    exact sub_eq_zero.mp (ZornVectorMatrix.associator_left_alternative
+      (splitOctonionToZornVectorEquiv X) (splitOctonionToZornVectorEquiv Y))
   · apply splitOctonionToZornVectorEquiv.injective
     rw [hmul, hmul, hmul, hmul]
-    exact sub_eq_zero.mp (ZornVectorMatrix.associator_right_alternative _ _)
+    exact sub_eq_zero.mp (ZornVectorMatrix.associator_right_alternative
+      (splitOctonionToZornVectorEquiv Y) (splitOctonionToZornVectorEquiv X))
   · apply splitOctonionToZornVectorEquiv.injective
     rw [hmul, hmul, hmul, hmul, hmul, hmul]
-    exact ZornVectorMatrix.middle_moufang _ _ _
+    exact ZornVectorMatrix.middle_moufang
+      (splitOctonionToZornVectorEquiv X) (splitOctonionToZornVectorEquiv Y)
+      (splitOctonionToZornVectorEquiv Z)
 
 /-- **Zorn (`S2-10` 1933; `R3.2`)**:
 standard upper off-diagonal basis unit `u₀ ∈ SplitOctonion`. -/

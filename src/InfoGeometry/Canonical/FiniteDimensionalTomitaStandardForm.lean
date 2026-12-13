@@ -48,7 +48,7 @@ theorem modularConjugation_modularOperator
       (modularConjugation X)) =
       inverseModularOperator rho rhoInv X := by
   simp [modularConjugation, modularOperator, inverseModularOperator,
-    hRho, hRhoInv, Matrix.star_mul, Matrix.mul_assoc]
+    hRho, hRhoInv, star_mul, Matrix.mul_assoc]
 
 theorem modularOperator_inverse_left
     (rho rhoInv X : HSMatrix)

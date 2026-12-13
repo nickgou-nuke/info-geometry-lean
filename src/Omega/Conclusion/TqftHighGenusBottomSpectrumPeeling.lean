@@ -25,7 +25,7 @@ theorem paper_conclusion_tqft_high_genus_bottom_spectrum_peeling {s : ℕ}
               (((δ r : ℝ) / (δ (j : Fin s) : ℝ)) ^ (2 * g - 2)))
         Filter.atTop (nhds 0) := by
     rw [show (0 : ℝ) = ∑ _j : {j : Fin s // r < j}, (0 : ℝ) by simp]
-    refine tendsto_finset_sum Finset.univ ?_
+    refine tendsto_finsetSum Finset.univ ?_
     intro j _hj
     have hδj_pos_nat : 0 < δ (j : Fin s) := hδ_pos (j : Fin s)
     have hδ_lt_nat : δ r < δ (j : Fin s) := hδ_strict j.property

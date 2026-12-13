@@ -41,7 +41,7 @@ def probabilitySimplex : Set (Fin n → ℝ) :=
 
 theorem continuous_probabilityMass :
     Continuous (fun P : Fin n → ℝ => ∑ i, P i) := by
-  simpa using continuous_finset_sum (s := (Finset.univ : Finset (Fin n)))
+  simpa using continuous_finsetSum (s := (Finset.univ : Finset (Fin n)))
     (fun i _ => continuous_apply i)
 
 theorem isClosed_probabilitySimplex :
@@ -114,7 +114,7 @@ noncomputable def uniformProbability (hn : 0 < n) :
 theorem continuous_kineticAction_left (v : Fin n → ℝ) :
     Continuous (fun P : Fin n → ℝ => benamouBrenierKineticAction P v) := by
   unfold benamouBrenierKineticAction
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   fun_prop
 
@@ -122,7 +122,7 @@ theorem continuous_kineticAction :
     Continuous (fun Pv : (Fin n → ℝ) × (Fin n → ℝ) =>
       benamouBrenierKineticAction Pv.1 Pv.2) := by
   unfold benamouBrenierKineticAction
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   fun_prop
 

@@ -881,7 +881,7 @@ theorem rawPrependBitFunction_eLpNorm (b : Bool) (f : L2Boundary) :
       (1 / 2 : ℝ≥0∞) ^ (1 / (2 : ℝ≥0∞)).toReal *
         eLpNorm (f : Boundary →ₘ[μC] ℂ) 2 μC := by
   rw [rawPrependBitFunction,
-    eLpNorm_indicator_eq_eLpNorm_restrict (measurableSet_prependBitBranch b),
+    eLpNorm_indicator_eq_eLpNorm_restrict (measurableSet_prependBitBranch b).nullMeasurableSet,
     prependBitBranch_eq_range b,
     prependBit_restrict_branch_eq_half_smul_measure b]
   rw [eLpNorm_smul_measure_of_ne_zero (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0)]
@@ -934,7 +934,8 @@ theorem rawPrependBitLp_norm_le (b : Bool) (f : L2Boundary) :
   calc
     eLpNorm (rawPrependBitFunction b f) 2 μC ≤
         eLpNorm ((fun x : Boundary => f x) ∘ tail) 2 μC := by
-      exact eLpNorm_indicator_le (fun x => f (tail x)) (measurableSet_prependBitBranch b)
+      exact eLpNorm_indicator_le (fun x => f (tail x))
+        (measurableSet_prependBitBranch b).nullMeasurableSet
     _ = eLpNorm (f : Boundary →ₘ[μC] ℂ) 2 μC := by
       rw [← AEEqFun.eLpNorm_compMeasurePreserving
         (f : Boundary →ₘ[μC] ℂ) tail_measurePreserving]
@@ -1164,7 +1165,7 @@ def branchIndicatorFunction (b : Bool) (f : L2Boundary) : Boundary → ℂ :=
 
 theorem branchIndicatorFunction_memLp (b : Bool) (f : L2Boundary) :
     MemLp (branchIndicatorFunction b f) 2 μC := by
-  apply MemLp.indicator (measurableSet_prependBitBranch b)
+  apply MemLp.indicator (measurableSet_prependBitBranch b).nullMeasurableSet
   exact Lp.memLp f
 
 def branchIndicatorLp (b : Bool) (f : L2Boundary) : L2Boundary :=

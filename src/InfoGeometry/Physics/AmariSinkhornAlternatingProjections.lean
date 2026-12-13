@@ -51,14 +51,14 @@ def colMass (P : TransportPlan I J) (j : J) : ℝ :=
 theorem continuous_rowMass (i : I) :
     Continuous (fun P : TransportPlan I J => rowMass P i) := by
   unfold rowMass
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   exact (continuous_apply j).comp (continuous_apply i)
 
 theorem continuous_colMass (j : J) :
     Continuous (fun P : TransportPlan I J => colMass P j) := by
   unfold colMass
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   exact (continuous_apply j).comp (continuous_apply i)
 

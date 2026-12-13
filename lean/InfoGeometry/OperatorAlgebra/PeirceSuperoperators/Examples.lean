@@ -175,10 +175,10 @@ theorem charge_not_joint_graded_kernel :
   exact gram_ne_zero (by simpa only [gram, add_comm] using hc)
 
 local instance : NormedAddCommGroup (Matrix (Fin 4) (Fin 4) ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup 1 Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup (Fin 4) 1 Matrix.PosDef.one
 
 local instance : InnerProductSpace ℂ (Matrix (Fin 4) (Fin 4) ℂ) :=
-  Matrix.toMatrixInnerProductSpace 1 Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace (Fin 4) 1 Matrix.PosSemidef.one
 
 theorem metric_adjoint_ne_graded_adjoint :
     (gradedAdjoint θ charge).adjoint ≠ gradedAdjoint θ chargeᴴ := by

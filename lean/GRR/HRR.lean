@@ -170,7 +170,7 @@ theorem cap_natCast {X : Scheme.{u}} (sX : X ⟶ Spec (.of k)) [LocallyOfFiniteT
     (x : CHQ k sX) : cap k sX (n : AQ k sX) x = n • x := by
   unfold cap
   rw [← nsmul_one, map_nsmul, map_nsmul, totalRationalChowCap_one, LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 end Point
 

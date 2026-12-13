@@ -188,23 +188,17 @@ theorem hestenesStokesFlowTopCatIso_symm
   apply Iso.ext
   apply ConcreteCategory.hom_ext
   intro q
-  change (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm q = _
-  change (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm q =
-    hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q
+  let e := hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p
+  let eNeg := hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2)
+  change e.symm q = eNeg q
   have hfg := congrArg
     (fun f : HestenesStokesCarrier ≃ₜ HestenesStokesCarrier => f q)
     (hestenesStokesFlow_neg_trans K I hK hI hKI hK_cont hI_cont p)
   simp only [Homeomorph.trans_apply, Homeomorph.refl_apply] at hfg
-  change (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p)
-      ((hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2)) q) = q at hfg
+  change e (eNeg q) = q at hfg
   calc
-    (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm q =
-        (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm
-          ((hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p)
-            (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q)) := by
-              rw [hfg]
-    _ = hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q := by
-      exact (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).left_inv _
+    e.symm q = e.symm (e (eNeg q)) := by rw [hfg]
+    _ = eNeg q := e.left_inv (eNeg q)
 
 theorem hestenesStokesFlowInverseTopCatHom_eq_neg
     (K I : HestenesStokesCarrier →ₗ[ℝ] HestenesStokesCarrier)
@@ -221,22 +215,17 @@ theorem hestenesStokesFlowInverseTopCatHom_eq_neg
         (-p.1, -p.2) := by
   apply ConcreteCategory.hom_ext
   intro q
-  change (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm q =
-    hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q
+  let e := hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p
+  let eNeg := hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2)
+  change e.symm q = eNeg q
   have hfg := congrArg
     (fun f : HestenesStokesCarrier ≃ₜ HestenesStokesCarrier => f q)
     (hestenesStokesFlow_neg_trans K I hK hI hKI hK_cont hI_cont p)
   simp only [Homeomorph.trans_apply, Homeomorph.refl_apply] at hfg
-  change (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p)
-      ((hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2)) q) = q at hfg
+  change e (eNeg q) = q at hfg
   calc
-    (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm q =
-        (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).symm
-          ((hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p)
-            (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q)) := by
-              rw [hfg]
-    _ = hestenesStokesFlow K I hK hI hKI hK_cont hI_cont (-p.1, -p.2) q := by
-      exact (hestenesStokesFlow K I hK hI hKI hK_cont hI_cont p).left_inv _
+    e.symm q = e.symm (e (eNeg q)) := by rw [hfg]
+    _ = eNeg q := e.left_inv (eNeg q)
 
 end
 

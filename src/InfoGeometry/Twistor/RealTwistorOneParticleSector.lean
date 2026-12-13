@@ -117,7 +117,7 @@ theorem oneParticleProjector_ne_zero [Nonempty ι] :
 theorem oneParticleProjector_ne_one : oneParticleProjector (ι := ι) ≠ 1 := by
   intro h
   have heq := congrArg (fun T : Operator ι => T 1) h
-  simp only [oneParticleProjector_vacuum, Module.End.one_apply] at heq
+  simp only [oneParticleProjector_vacuum, one_apply_eq_self] at heq
   exact zero_ne_one heq
 
 omit [DecidableEq ι] in

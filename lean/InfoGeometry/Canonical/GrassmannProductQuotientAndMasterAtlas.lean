@@ -1096,7 +1096,7 @@ theorem note68_extInner_cauchy_schwarz {V : Type*} [AddCommGroup V] [Module ℝ 
    determinant `(Matrix.of fun i j => φ i (v j)).det`. -/
 theorem note111_multilinear_alternatization {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {n : ℕ} (b : Module.Basis (Fin n) R M)
-    (L : MultilinearMap R (fun _ : Fin n => M) R) (φ : Fin n → Module.Dual R M)
+    (L : MultilinearMap (RingHom.id R) (fun _ : Fin n => M) R) (φ : Fin n → Module.Dual R M)
     (v : Fin n → M) :
     MultilinearMap.alternatization L v = (MultilinearMap.alternatization L b) * b.det v ∧
       MultilinearMap.alternatization ((MultilinearMap.mkPiRing R (Fin n) (1 : R)).compLinearMap φ) v =

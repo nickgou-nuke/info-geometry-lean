@@ -78,7 +78,7 @@ private theorem gamma_one_apply (s t : ZornMatrix ℝ) :
     ext i <;> simp [zornConj]
   change (L 1 t, L (zornConj 1) s) = _
   rw [hconj, leftRegular_one]
-  simp only [Module.End.one_apply]
+  simp only [one_apply_eq_self]
 
 private theorem positive_product_apply (s t : ZornMatrix ℝ) :
     cl44Representation (e 0 * e 1 * e 2 * e 3) (s, t) =
@@ -97,13 +97,11 @@ private theorem positive_product_apply (s t : ZornMatrix ℝ) :
 private theorem born_apply_reflect (s t : ZornMatrix ℝ) :
     cl44Representation bornElement (s, t) = (reflect s, reflect t) := by
   rw [bornElement_ordered_product]
-  simp only [map_mul, f, cl44Representation_ι, splitZornIsometry_fVec_zero]
-  change Γ ell
-    (Γ (splitZornIsometry (fVec (Fin.succ 0)))
-      (Γ (splitZornIsometry (fVec (Fin.succ 1)))
-        (Γ (splitZornIsometry (fVec (Fin.succ 2))) (s, t)))) = _
-  rw [splitZornIsometry_fVec_succ, splitZornIsometry_fVec_succ,
-    splitZornIsometry_fVec_succ]
+  have h1 : (1 : Fin 4) = Fin.succ 0 := rfl
+  have h2 : (2 : Fin 4) = Fin.succ 1 := rfl
+  have h3 : (3 : Fin 4) = Fin.succ 2 := rfl
+  simp only [map_mul, f, cl44Representation_ι, mul_apply_eq_comp,
+    splitZornIsometry_fVec_zero, h1, h2, h3, splitZornIsometry_fVec_succ]
   rw [gamma_imaginary_apply _ (conj_h 2), gamma_imaginary_apply _ (conj_h 1),
     gamma_imaginary_apply _ (conj_h 0), gamma_imaginary_apply _ conj_ell]
   simp only [map_neg, neg_neg, negative_quadruple]

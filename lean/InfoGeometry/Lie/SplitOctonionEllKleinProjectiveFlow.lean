@@ -72,14 +72,14 @@ def ellFlowActiveProjectiveEquiv (t : ℝ) :
     refine Projectivization.ind (p := p) ?_
     intro X hX
     simp only [ellFlowActiveProjectiveMap, Projectivization.map_mk]
-    congr 1
-    exact ellFlowActive_neg_apply t X
+    exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr
+      ⟨1, by simp [ellFlowActive_neg_apply]⟩
   right_inv p := by
     refine Projectivization.ind (p := p) ?_
     intro X hX
     simp only [ellFlowActiveProjectiveMap, Projectivization.map_mk]
-    congr 1
-    exact ellFlowActive_apply_neg t X
+    exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr
+      ⟨1, by simp [ellFlowActive_apply_neg]⟩
 
 theorem ellFlowActiveProjectiveMap_preserves_Klein_null
     (t : ℝ) (p : ActiveProjective) :
@@ -104,11 +104,12 @@ theorem ellFlowActiveProjectiveMap_add (s t : ℝ)
   refine Projectivization.ind (p := p) ?_
   intro X hX
   simp only [ellFlowActiveProjectiveMap_mk]
-  congr 1
-  apply Subtype.ext
-  have h := congrArg (fun F : Module.End ℝ CanonicalZorn => F X.1)
-    (ellFlowPhi_add s t)
-  simpa [ellFlowActive, Module.End.mul_apply] using h
+  have h : ellFlowActive (s + t) X = ellFlowActive s (ellFlowActive t X) := by
+    apply Subtype.ext
+    have h := congrArg (fun F : Module.End ℝ CanonicalZorn => F X.1)
+      (ellFlowPhi_add s t)
+    simpa [ellFlowActive, Module.End.mul_apply] using h
+  exact (Projectivization.mk_eq_mk_iff ℝ _ _ _ _).mpr ⟨1, by simp [h]⟩
 
 theorem ellFlowActiveProjectiveEquiv_add_apply (s t : ℝ)
     (p : ActiveProjective) :

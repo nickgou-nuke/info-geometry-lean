@@ -1206,11 +1206,11 @@ theorem S3Saturation_idem (K : Set (H3Zorn ℝ)) :
       S3Perm.s12_s23 K
     have h₅ := S3OnH3ZornHomeomorph_image_S3Saturation_subset
       S3Perm.s23_s12 K
-    simpa [S3Saturation] using Set.union_subset_union
-      (Set.union_subset_union
-        (Set.union_subset_union
-          (Set.union_subset_union
-            (Set.union_subset_union h₀ h₁) h₂) h₃) h₄) h₅
+    refine Set.union_subset
+      (Set.union_subset
+        (Set.union_subset
+          (Set.union_subset
+            (Set.union_subset h₀ h₁) h₂) h₃) h₄) h₅
   · exact S3Saturation_mono (subset_S3Saturation K)
 
 theorem S3Saturation_singleton_eq_orbit (X : H3Zorn ℝ) :

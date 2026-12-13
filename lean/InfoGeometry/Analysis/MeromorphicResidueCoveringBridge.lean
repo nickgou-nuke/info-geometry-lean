@@ -112,6 +112,39 @@ theorem meromorphicAt_simplePole_local_decomposition
   rw [hfz, smul_eq_mul, zpow_neg, zpow_one, mul_comm _ (h z), ← div_eq_mul_inv,
     quotient_eq_principal_add_regular h a z (by simpa using hz), har]
 
+private lemma analyticAt_add_fn {f g : ℂ → ℂ} {z : ℂ}
+    (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z) : AnalyticAt ℂ (fun w => f w + g w) z :=
+  hf.add hg
+
+private lemma analyticAt_sub_fn {f g : ℂ → ℂ} {z : ℂ}
+    (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z) : AnalyticAt ℂ (fun w => f w - g w) z :=
+  hf.sub hg
+
+private lemma analyticAt_div_fn {f g : ℂ → ℂ} {z : ℂ}
+    (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z) (h0 : g z ≠ 0) :
+    AnalyticAt ℂ (fun w => f w / g w) z :=
+  hf.div hg h0
+
+private lemma meromorphicAt_zpow_smul_fn {f g : ℂ → ℂ} {a : ℂ} {n : ℤ}
+    (hf : MeromorphicAt f a) (hg : MeromorphicAt g a) :
+    MeromorphicAt (fun w => f w ^ n • g w) a :=
+  (hf.zpow n).smul hg
+
+private lemma meromorphicAt_sub_fn {f g : ℂ → ℂ} {a : ℂ}
+    (hf : MeromorphicAt f a) (hg : MeromorphicAt g a) :
+    MeromorphicAt (fun w => f w - g w) a :=
+  hf.sub hg
+
+private lemma continuousAt_div_fn {f g : ℂ → ℂ} {z : ℂ}
+    (hf : ContinuousAt f z) (hg : ContinuousAt g z) (h0 : g z ≠ 0) :
+    ContinuousAt (fun w => f w / g w) z :=
+  hf.div hg h0
+
+private lemma differentiableAt_div_fn {f g : ℂ → ℂ} {z : ℂ}
+    (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) (h0 : g z ≠ 0) :
+    DifferentiableAt ℂ (fun w => f w / g w) z :=
+  hf.div hg h0
+
 /-- `dlog01` is meromorphic of order `-1` at `0` with trailing coefficient `+1`. -/
 theorem dlog01_meromorphic_and_order_zero :
     MeromorphicAt dlog01 0 ∧
@@ -119,7 +152,8 @@ theorem dlog01_meromorphic_and_order_zero :
       meromorphicTrailingCoeffAt dlog01 0 = 1 := by
   let g : ℂ → ℂ := fun z => 1 + z / (1 - z)
   have hg : AnalyticAt ℂ g 0 :=
-    analyticAt_const.add (analyticAt_id.div (analyticAt_const.sub analyticAt_id) (by norm_num))
+    analyticAt_add_fn analyticAt_const
+      (analyticAt_div_fn analyticAt_id (analyticAt_sub_fn analyticAt_const analyticAt_id) (by norm_num))
   have hg0 : g 0 = 1 := by simp [g]
   have heq : dlog01 =ᶠ[𝓝[≠] (0 : ℂ)] fun z => (z - 0) ^ (-1 : ℤ) • g z := by
     filter_upwards [self_mem_nhdsWithin] with z hz
@@ -128,7 +162,7 @@ theorem dlog01_meromorphic_and_order_zero :
     rw [mul_add, mul_one, mul_div_assoc', inv_mul_cancel₀ hz0, one_div]
   have hm : MeromorphicAt dlog01 0 := by
     rw [MeromorphicAt.meromorphicAt_congr heq]
-    exact (((MeromorphicAt.id 0).sub (MeromorphicAt.const 0 0)).zpow (-1)).smul hg.meromorphicAt
+    exact meromorphicAt_zpow_smul_fn (meromorphicAt_sub_fn (MeromorphicAt.id 0) (MeromorphicAt.const 0 0)) hg.meromorphicAt
   exact ⟨hm, (meromorphicOrderAt_eq_int_iff hm).2 ⟨g, hg, by rw [hg0]; exact one_ne_zero, heq⟩,
     by rw [hg.meromorphicTrailingCoeffAt_of_ne_zero_of_eq_nhdsNE
       (by rw [hg0]; exact one_ne_zero) heq, hg0]⟩
@@ -152,7 +186,7 @@ theorem dlog01_meromorphic_and_order_one :
     field_simp [hz0, hz1]; ring
   have hm : MeromorphicAt dlog01 1 := by
     rw [MeromorphicAt.meromorphicAt_congr heq]
-    exact (((MeromorphicAt.id 1).sub (MeromorphicAt.const 1 1)).zpow (-1)).smul hg.meromorphicAt
+    exact meromorphicAt_zpow_smul_fn (meromorphicAt_sub_fn (MeromorphicAt.id 1) (MeromorphicAt.const 1 1)) hg.meromorphicAt
   exact ⟨hm, (meromorphicOrderAt_eq_int_iff hm).2 ⟨g, hg, hg_ne, heq⟩,
     by rw [hg.meromorphicTrailingCoeffAt_of_ne_zero_of_eq_nhdsNE hg_ne heq, hg1]⟩
 
@@ -188,14 +222,17 @@ private theorem dlog01_circleIntegral_of_hne {a r : ℂ} {R : ℝ} (hR0 : 0 < R)
     (hne : ∀ z ∈ closedBall a R \ {a}, z ≠ 0 ∧ 1 - z ≠ 0)
     (hr : HasSimplePoleCoefficientAt dlog01 a r) :
     (∮ z in C(a, R), dlog01 z) = (2 * Real.pi * Complex.I : ℂ) * r := by
-  have hc : ContinuousOn dlog01 (closedBall a R \ {a}) := fun z hz =>
-    ((continuousAt_const.div continuousAt_id (hne z hz).1).add
-      (continuousAt_const.div (continuousAt_const.sub continuousAt_id)
-        (hne z hz).2)).continuousWithinAt
+  have hc : ContinuousOn dlog01 (closedBall a R \ {a}) := fun z hz => by
+    have h1 : ContinuousAt (fun w : ℂ => 1 / w) z :=
+      continuousAt_div_fn continuousAt_const continuousAt_id (hne z hz).1
+    have h2 : ContinuousAt (fun w : ℂ => 1 / (1 - w)) z :=
+      continuousAt_div_fn continuousAt_const (continuousAt_const.sub continuousAt_id) (hne z hz).2
+    exact (h1.add h2).continuousWithinAt
   have hd : ∀ z ∈ (ball a R \ {a}) \ (∅ : Set ℂ), DifferentiableAt ℂ dlog01 z := fun z hz =>
     have hp := hne z ⟨ball_subset_closedBall hz.1.1, hz.1.2⟩
-    (differentiableAt_const _ |>.div differentiableAt_id hp.1).add
-      (differentiableAt_const _ |>.div (differentiableAt_const _ |>.sub differentiableAt_id) hp.2)
+    (differentiableAt_div_fn (differentiableAt_const _) differentiableAt_id hp.1).add
+      (differentiableAt_div_fn (differentiableAt_const _)
+        ((differentiableAt_const _).sub differentiableAt_id) hp.2)
   exact circleIntegral_eq_two_pi_I_mul_of_hasSimplePoleCoefficientAt hR0 countable_empty hc hd hr
 
 /-- For `0 < R < 1`, the contour integral of `dlog01` around `0` equals

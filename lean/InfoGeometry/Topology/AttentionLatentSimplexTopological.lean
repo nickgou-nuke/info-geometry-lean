@@ -21,7 +21,7 @@ theorem continuous_latentSoftmax_coordinate
     Continuous (fun x => latentSoftmax logits x i) := by
   have hsum : Continuous (fun x => ∑ j : n, Real.exp (logits x j)) := by
     simpa using
-      (continuous_finset_sum (s := (Finset.univ : Finset n))
+      (continuous_finsetSum (s := (Finset.univ : Finset n))
         (fun j _ => Real.continuous_exp.comp (hlogits j)))
   have hne : ∀ x : X, (∑ j : n, Real.exp (logits x j)) ≠ 0 := by
     intro x

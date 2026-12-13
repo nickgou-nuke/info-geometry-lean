@@ -70,6 +70,7 @@ private lemma metallicCompressionInside_diff {x y : ℝ} (hx : x ≠ 0) (hy : y 
 private lemma metallicCompressionObjective_strictAntiOn_Ioi_two :
     StrictAntiOn metallicCompressionObjective (Set.Ioi 2) := by
   intro x hx y hy hxy
+  rw [Set.mem_Ioi] at hx hy
   have hx0 : 0 < x := lt_trans (by norm_num) hx
   have hy0 : 0 < y := lt_trans (by norm_num) hy
   have hx1 : 1 < x := lt_trans (by norm_num) hx
@@ -198,10 +199,10 @@ theorem paper_conclusion_metallic_integer_binary_collapse :
           (metallicPerronRoot (A : ℝ)) := by
     have htwo : metallicPerronRoot (2 : ℝ) ∈ Set.Ioi 1 := by
       show 1 < metallicPerronRoot (2 : ℝ)
-      exact lt_trans (by norm_num) hroot_two_mem
+      exact lt_trans (by norm_num) (Set.mem_Ioi.mp hroot_two_mem)
     have hA' : metallicPerronRoot (A : ℝ) ∈ Set.Ioi 1 := by
       show 1 < metallicPerronRoot (A : ℝ)
-      exact lt_trans (by norm_num) hroot_A_mem
+      exact lt_trans (by norm_num) (Set.mem_Ioi.mp hroot_A_mem)
     have hcert' :
         Omega.Folding.MetallicParetoFrontier.metallicCertificateObjective
             (metallicPerronRoot (2 : ℝ)) <

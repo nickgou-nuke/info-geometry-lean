@@ -210,7 +210,7 @@ theorem leftMulOp_comm_rightMulOp {c : U}
         data.triple (data.triple c c z) c c - data.triple z c c := by
       simpa [sub_eq_add_neg] using hL
     exact eq_of_sub_eq_zero (by rw [← sub_sub_sub_cancel_right _ _ (data.triple z c c), hL', sub_self])
-  simpa [Module.End.mul_apply, leftMulOp, rightMulOp] using hEq
+  simpa [mul_apply_eq_comp, leftMulOp, rightMulOp] using hEq
 
 /-- Fundamental Kamiya Peirce orthogonality `N_δ ∘ T_δ = 0` for any tripotent `c`
 when `δ^2 = 1`. -/
@@ -229,7 +229,7 @@ theorem peirceN_mul_peirceT {c : U}
   have hinner :
       z + leftMulOp data c z + data.delta • peirceN data c z = peirceT data c z := by
     simp only [peirceN, peirceT, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply]
+      LinearMap.smul_apply, one_apply_eq_self]
     rw [smul_sub, smul_smul, hd2, one_smul, add_smul, one_smul]
     abel
   have hmap :
@@ -238,7 +238,7 @@ theorem peirceN_mul_peirceT {c : U}
           data.delta • peirceN data c (peirceN data c z) := by
     simp [map_add, map_smul]
   rw [← hmap, hinner] at hK'
-  simpa [Module.End.mul_apply] using hK'
+  simpa [mul_apply_eq_comp] using hK'
 
 /-- Commuting Peirce orthogonality `T_δ ∘ N_δ = 0` for any tripotent `c`
 in a `(-1, δ)`-FKTS with `δ^2 = 1`. -/
@@ -250,8 +250,8 @@ theorem peirceT_mul_peirceN {c : U}
     intro z
     have hLR : leftMulOp data c (rightMulOp data c z) = rightMulOp data c (leftMulOp data c z) :=
       LinearMap.congr_fun (leftMulOp_comm_rightMulOp data heps hc) z
-    simp only [Module.End.mul_apply, peirceT, peirceN, LinearMap.add_apply, LinearMap.sub_apply,
-      LinearMap.smul_apply, Module.End.one_apply, map_add, map_sub, map_smul]
+    simp only [mul_apply_eq_comp, peirceT, peirceN, LinearMap.add_apply, LinearMap.sub_apply,
+      LinearMap.smul_apply, one_apply_eq_self, map_add, map_sub, map_smul]
     rw [hLR]
     simp only [smul_add, smul_sub, smul_smul]
     module
@@ -292,7 +292,7 @@ theorem peirceVHalf_le_ker_peirceT {c : U}
   rintro _ ⟨x, rfl⟩
   rw [LinearMap.mem_ker]
   have h := LinearMap.congr_fun (peirceT_mul_peirceN data heps hdelta hc) x
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 theorem peirceV1_le_ker_peirceN {c : U}
     (hdelta : data.delta ^ 2 = 1) (hc : IsTripotent data c) :
@@ -300,7 +300,7 @@ theorem peirceV1_le_ker_peirceN {c : U}
   rintro _ ⟨x, rfl⟩
   rw [LinearMap.mem_ker]
   have h := LinearMap.congr_fun (peirceN_mul_peirceT data hdelta hc) x
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 theorem peirce_iSupIndep {c : U}
     (hNT : peirceN data c * peirceT data c = 0)
@@ -311,11 +311,11 @@ theorem peirce_iSupIndep {c : U}
   have hV1_kerN : peirceV1 data c ≤ LinearMap.ker (peirceN data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun hNT x
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hNT x
   have hVH_kerT : peirceVHalf data c ≤ LinearMap.ker (peirceT data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun hTN x
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hTN x
   have hN_bot : ∀ (y : U), y ∈ LinearMap.range (peirceN data c) →
       y ∈ LinearMap.ker (peirceN data c) → y = 0 := fun y hy1 hy2 => by
     have hbot : LinearMap.range (peirceN data c) ⊓ LinearMap.ker (peirceN data c) = ⊥ :=
@@ -407,7 +407,7 @@ theorem peirce_iSup_eq_top {c : U}
   have hV1_kerN : peirceV1 data c ≤ LinearMap.ker (peirceN data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun hNT x
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hNT x
   rw [eq_top_iff]
   intro x _
   have hxN : x ∈ LinearMap.range (peirceN data c) ⊔ LinearMap.ker (peirceN data c) := by
@@ -571,7 +571,8 @@ theorem peirce_isInternal_hermitian {V : Type*}
   have hT_sym : (peirceT data c).IsSymmetric := fun u v => by
     dsimp [peirceT]
     simp only [inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
-      inner_smul_left, inner_smul_right, starRingEnd_apply, star_trivial]
+      inner_smul_left, inner_smul_right, starRingEnd_apply, star_trivial,
+      one_apply_eq_self]
     have hL' : @inner ℝ V _ (data.triple c c u) v = @inner ℝ V _ u (data.triple c c v) := hL u v
     have hR' : @inner ℝ V _ (data.triple u c c) v = @inner ℝ V _ u (data.triple v c c) := hR u v
     rw [hL', hR']
@@ -1333,7 +1334,7 @@ theorem matrixJordanFKTS_peirce_c_jordan :
     have hker : LinearMap.ker (matrixJordanFKTS.peirceT c_jordan) = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rw [LinearMap.mem_ker, hT, LinearMap.smul_apply, Module.End.one_apply] at hx
+      rw [LinearMap.mem_ker, hT, LinearMap.smul_apply, one_apply_eq_self] at hx
       have h2 : ((2 : ℂ) : ℂ) ≠ 0 := by norm_num
       exact (Submodule.mem_bot ℂ).mpr ((smul_eq_zero.mp hx).resolve_left h2)
     rw [hrange, hker]
@@ -1496,7 +1497,7 @@ theorem vec2OrthFKTS_nonJordan_and_peirce :
             FreudenthalKantorTripleSystem.bilinearRankOneFKTS,
             FreudenthalKantorTripleSystem.bilinearRankOneTriple, vec2Dot,
             LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-            Module.End.one_apply, LinearMap.coe_mk, AddHom.coe_mk,
+            one_apply_eq_self, LinearMap.coe_mk, AddHom.coe_mk,
             Matrix.cons_val_zero, Matrix.cons_val_one,
             Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] <;> ring
       · rw [Submodule.span_le, Set.singleton_subset_iff]
@@ -1507,7 +1508,7 @@ theorem vec2OrthFKTS_nonJordan_and_peirce :
             FreudenthalKantorTripleSystem.bilinearRankOneFKTS,
             FreudenthalKantorTripleSystem.bilinearRankOneTriple, vec2Dot,
             LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-            Module.End.one_apply, LinearMap.coe_mk, AddHom.coe_mk,
+            one_apply_eq_self, LinearMap.coe_mk, AddHom.coe_mk,
             Matrix.cons_val_zero, Matrix.cons_val_one,
             Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] <;> norm_num
     have hker : LinearMap.ker (vec2OrthFKTS.peirceT c) = Submodule.span ℝ {![0, 1]} := by
@@ -1520,7 +1521,7 @@ theorem vec2OrthFKTS_nonJordan_and_peirce :
           FreudenthalKantorTripleSystem.bilinearRankOneFKTS,
           FreudenthalKantorTripleSystem.bilinearRankOneTriple, vec2Dot,
           LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-          Module.End.one_apply, LinearMap.coe_mk, AddHom.coe_mk,
+          one_apply_eq_self, LinearMap.coe_mk, AddHom.coe_mk,
           Matrix.cons_val_zero, Matrix.cons_val_one,
           Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hx0
         have hx0' : x 0 = 0 := by linarith
@@ -1534,7 +1535,7 @@ theorem vec2OrthFKTS_nonJordan_and_peirce :
             FreudenthalKantorTripleSystem.bilinearRankOneFKTS,
             FreudenthalKantorTripleSystem.bilinearRankOneTriple, vec2Dot,
             LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-            Module.End.one_apply, LinearMap.coe_mk, AddHom.coe_mk,
+            one_apply_eq_self, LinearMap.coe_mk, AddHom.coe_mk,
             Matrix.cons_val_zero, Matrix.cons_val_one,
             Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] <;> norm_num
     rw [hrange, hker, isCompl_iff]

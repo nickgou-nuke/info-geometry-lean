@@ -43,7 +43,8 @@ theorem cuntzMatrixS1_isometry :
   ext i j
   fin_cases i
   fin_cases j
-  simp [cuntzMatrixS1, conjTranspose_apply, mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  simp [cuntzMatrixS1]
 
 /-- **Theorem**: The second frame vector is an isometry. -/
 theorem cuntzMatrixS2_isometry :
@@ -51,21 +52,26 @@ theorem cuntzMatrixS2_isometry :
   ext i j
   fin_cases i
   fin_cases j
-  simp [cuntzMatrixS2, conjTranspose_apply, mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  simp [cuntzMatrixS2]
 
 /-- **Theorem**: Projection P₁ = S₁ S₁* = [1 0; 0 0]. -/
 theorem cuntzMatrix_projector1 :
     cuntzMatrixS1 * cuntzMatrixS1.conjTranspose = !![1, 0; 0, 0] := by
   dsimp [cuntzMatrixS1]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, conjTranspose_apply]
+  fin_cases i <;> fin_cases j <;>
+  · rw [Matrix.mul_apply, Fin.sum_univ_one]
+    simp
 
 /-- **Theorem**: Projection P₂ = S₂ S₂* = [0 0; 0 1]. -/
 theorem cuntzMatrix_projector2 :
     cuntzMatrixS2 * cuntzMatrixS2.conjTranspose = !![0, 0; 0, 1] := by
   dsimp [cuntzMatrixS2]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, conjTranspose_apply]
+  fin_cases i <;> fin_cases j <;>
+  · rw [Matrix.mul_apply, Fin.sum_univ_one]
+    simp
 
 /-- **Theorem**: Completeness Relation S₁ S₁* + S₂ S₂* = 1 (2×2 identity matrix). -/
 theorem cuntzMatrix_completeness :
@@ -80,7 +86,8 @@ theorem cuntzMatrix_orthogonality1 :
   ext i j
   fin_cases i
   fin_cases j
-  simp [cuntzMatrixS1, cuntzMatrixS2, conjTranspose_apply, mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  simp [cuntzMatrixS1, cuntzMatrixS2]
 
 /-- **Theorem**: Orthogonality S₂* S₁ = 0 (1×1 zero matrix). -/
 theorem cuntzMatrix_orthogonality2 :
@@ -88,6 +95,7 @@ theorem cuntzMatrix_orthogonality2 :
   ext i j
   fin_cases i
   fin_cases j
-  simp [cuntzMatrixS1, cuntzMatrixS2, conjTranspose_apply, mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  simp [cuntzMatrixS1, cuntzMatrixS2]
 
 end InfoGeometry.Canonical.ConcreteCuntzMatrixIsometries

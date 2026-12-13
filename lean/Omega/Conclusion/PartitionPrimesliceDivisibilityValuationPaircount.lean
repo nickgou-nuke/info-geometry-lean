@@ -133,7 +133,7 @@ lemma refines_of_partitionPrimeCode_dvd {n k : ℕ}
   intro e he
   have hp : E.edgePrime e ∣ partitionPrimeCode E σ := by
     exact dvd_trans (Finset.dvd_prod_of_mem E.edgePrime he) h
-  rcases ((E.edgePrime_prime e).prime.dvd_finset_prod_iff E.edgePrime).mp hp with ⟨e', he', hp'⟩
+  rcases (Prime.dvd_finsetProd_iff (E.edgePrime_prime e).prime E.edgePrime).mp hp with ⟨e', he', hp'⟩
   have heq :
       E.edgePrime e = E.edgePrime e' := by
     exact (Nat.prime_dvd_prime_iff_eq (E.edgePrime_prime e) (E.edgePrime_prime e')).mp hp'

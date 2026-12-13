@@ -105,10 +105,10 @@ theorem erase_weight_four (u₀ : Message) (e : Word24) (he : hammingWeight e = 
         omega
       exact syndrome_ne_zero_of_weight_le_seven hzero hwt7 hsyn_sum
 
-/-- Regular Feshbach eigenvector reconstruction on the concrete `Message`-indexed Hilbert space. -/
-theorem feshbach_full_eigenvector {P H : Matrix Message Message ℝ} (hP : P * P = P)
+private theorem feshbach_full_eigenvector_gen {n : Type*} [Fintype n] [DecidableEq n]
+    {P H : Matrix n n ℝ} (hP : P * P = P)
     {E : ℝ} (hE : IsUnit (liftedBlock P H E))
-    {v : Message → ℝ} (hvP : P.mulVec v = v) (hv_ne : v ≠ 0)
+    {v : n → ℝ} (hvP : P.mulVec v = v) (hv_ne : v ≠ 0)
     (hv_eff : (effective P H E).mulVec v = E • v) :
     let ψ := (wave P H E).mulVec v
     ψ ≠ 0 ∧ H.mulVec ψ = E • ψ ∧ P.mulVec ψ = v := by
@@ -144,14 +144,14 @@ theorem feshbach_full_eigenvector {P H : Matrix Message Message ℝ} (hP : P * P
       _ = (effective P H E).mulVec v - E • v := by rw [hPHW, hPψ]
       _ = 0 := by rw [hv_eff, sub_self]
   have hdiff_Q : (1 - P).mulVec (H.mulVec ψ - E • ψ) = 0 := by
-    set Q : Matrix Message Message ℝ := 1 - P
-    set R : Matrix Message Message ℝ := response P H E
-    have hQW_mat : Q * ((H - E • (1 : Matrix Message Message ℝ)) * wave P H E) = 0 := by
+    set Q : Matrix n n ℝ := 1 - P
+    set R : Matrix n n ℝ := response P H E
+    have hQW_mat : Q * ((H - E • (1 : Matrix n n ℝ)) * wave P H E) = 0 := by
       have hQP : Q * P = 0 := one_sub_mul_self hP
       have hQR : Q * R = R := response_left_support hP E
       have hBR : block P H E * R = Q := block_mul_response hP hE
       have hexp :
-          Q * ((H - E • (1 : Matrix Message Message ℝ)) * wave P H E) =
+          Q * ((H - E • (1 : Matrix n n ℝ)) * wave P H E) =
             Q * (H * P) + Q * (H * (R * (H * P))) - E • (Q * P + Q * (R * (H * P))) := by
         dsimp [R]
         simp only [wave, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_add,
@@ -172,10 +172,10 @@ theorem feshbach_full_eigenvector {P H : Matrix Message Message ℝ} (hP : P * P
         _ = 0 := sub_self _
     calc
       Q.mulVec (H.mulVec ψ - E • ψ)
-        = Q.mulVec ((H - E • (1 : Matrix Message Message ℝ)).mulVec ψ) := by
+        = Q.mulVec ((H - E • (1 : Matrix n n ℝ)).mulVec ψ) := by
             congr 1
             rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-      _ = (Q * ((H - E • (1 : Matrix Message Message ℝ)) * wave P H E)).mulVec v := by
+      _ = (Q * ((H - E • (1 : Matrix n n ℝ)) * wave P H E)).mulVec v := by
             dsimp [ψ]
             rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
       _ = 0 := by rw [hQW_mat, Matrix.zero_mulVec]
@@ -188,6 +188,15 @@ theorem feshbach_full_eigenvector {P H : Matrix Message Message ℝ} (hP : P * P
           rw [Matrix.add_mulVec]
       _ = 0 := by rw [hdiff_P, hdiff_Q, add_zero]
   exact ⟨hψ_ne, hHψ, hPψ⟩
+
+/-- Regular Feshbach eigenvector reconstruction on the concrete `Message`-indexed Hilbert space. -/
+theorem feshbach_full_eigenvector {P H : Matrix Message Message ℝ} (hP : P * P = P)
+    {E : ℝ} (hE : IsUnit (liftedBlock P H E))
+    {v : Message → ℝ} (hvP : P.mulVec v = v) (hv_ne : v ≠ 0)
+    (hv_eff : (effective P H E).mulVec v = E • v) :
+    let ψ := (wave P H E).mulVec v
+    ψ ≠ 0 ∧ H.mulVec ψ = E • ψ ∧ P.mulVec ψ = v :=
+  feshbach_full_eigenvector_gen hP hE hvP hv_ne hv_eff
 
 /-- Combined Engram–Feshbach recovery theorem: a regular reduced eigenpair lifts to
 a nonzero full eigenvector recovered intact by Golay syndrome selection across up to three

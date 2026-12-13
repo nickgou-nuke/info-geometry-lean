@@ -52,7 +52,7 @@ noncomputable def cptEps : RoutingSplitCliffordAlg :=
   cptJ * cptJeps
 
 /-- The four CPT atoms `{1, J, ε, Jε}` in split Clifford form. -/
-def cptAtomSet : Set RoutingSplitCliffordAlg :=
+noncomputable def cptAtomSet : Set RoutingSplitCliffordAlg :=
   {1, cptJ, cptEps, cptJeps}
 
 @[simp] lemma cptJ_sq :

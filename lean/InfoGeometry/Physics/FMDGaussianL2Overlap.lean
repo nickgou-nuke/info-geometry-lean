@@ -243,6 +243,11 @@ theorem fmdGaussianPacketGram_det_ne_zero_iff_linearIndependent
       fmdGaussianWavefunctionL2 (a i) (r i) (k i) (ha i))).det ≠ 0 ↔ _
   exact Matrix.det_gram_ne_zero_iff_linearIndependent
 
+private lemma hasDerivAt_cexp_comp {g : ℝ → ℂ} {g' : ℂ} {t : ℝ}
+    (hg : HasDerivAt g g' t) :
+    HasDerivAt (fun s => Complex.exp (g s)) (Complex.exp (g t) * g') t :=
+  (Complex.hasDerivAt_exp (g t)).comp t hg
+
 /-- The pointwise probability current of the normalized, actual FMD Gaussian
 packet is its density times the derivative of its phase. The derivative is
 computed from the complex packet itself; the right hand side is the exact
@@ -265,11 +270,16 @@ theorem fmdGaussianWavefunction_current_density
           (fmdComplexExponent a (Function.update x i t) r k))
         (Complex.exp (fmdComplexExponent a x r k) *
           (-(x i - r i) / fmdEffWidth a + Complex.I * phaseSlope)) (x i) := by
-      convert (Complex.hasDerivAt_exp
-        (fmdComplexExponent a (Function.update x i (x i)) r k)).comp (x i) hExponent
-        using 1 <;> simp [Function.comp_def, phaseSlope]
-    convert hexp.const_mul (fmdGaussianWaveNormalization a r k ha : ℂ) using 1 <;>
-      simp [fmdGaussianWavefunction, phaseSlope, mul_comm, mul_left_comm, mul_assoc]
+      have h0 := hasDerivAt_cexp_comp hExponent
+      rw [Function.update_eq_self] at h0
+      exact h0.congr_deriv (by simp [phaseSlope])
+    have hnorm := hexp.const_mul (fmdGaussianWaveNormalization a r k ha : ℂ)
+    have hfn : (fun t : ℝ => fmdGaussianWavefunction a r k ha (Function.update x i t)) =
+        fun t => (fmdGaussianWaveNormalization a r k ha : ℂ) *
+          Complex.exp (fmdComplexExponent a (Function.update x i t) r k) := rfl
+    rw [hfn]
+    exact hnorm.congr_deriv (by
+      simp only [fmdGaussianWavefunction]; ring)
   have hCurrent :
       (star (fmdGaussianWavefunction a r k ha x) *
         deriv (fun t : ℝ => fmdGaussianWavefunction a r k ha

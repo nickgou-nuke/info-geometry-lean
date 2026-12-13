@@ -20,7 +20,7 @@ theorem continuous_latentAttentionHead
     (hlogits : ∀ i, Continuous (fun x => logits x i)) :
     Continuous (latentAttentionHead logits values) := by
   unfold latentAttentionHead
-  apply continuous_finset_sum (s := (Finset.univ : Finset n))
+  apply continuous_finsetSum (s := (Finset.univ : Finset n))
   intro i hi
   exact (continuous_latentSoftmax_coordinate logits hlogits i).smul
     continuous_const

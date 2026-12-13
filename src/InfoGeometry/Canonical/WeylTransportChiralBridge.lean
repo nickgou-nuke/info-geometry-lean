@@ -126,12 +126,12 @@ theorem holonomy_eq_zero_iff_projectors_commute
     have hNorm : ‖CI.projectorObstruction‖₊ = 0 :=
       NNReal.coe_eq_zero.mp hHol
     exact (CI.projectorObstruction_eq_zero_iff_commute).mp
-      (nnnorm_eq_zero.mp hNorm)
+      (nnNorm_eq_zero.mp hNorm)
   · intro hComm
     have hObstruction : CI.projectorObstruction = 0 :=
       (CI.projectorObstruction_eq_zero_iff_commute).mpr hComm
     have hNorm : ‖CI.projectorObstruction‖₊ = 0 :=
-      (nnnorm_eq_zero).mpr hObstruction
+      (nnNorm_eq_zero).mpr hObstruction
     exact_mod_cast hNorm
 
 omit [Fintype I] [FiniteDimensional ℝ E] in
@@ -390,7 +390,7 @@ theorem holonomy_pos_of_flat_of_noncommute
     rw [CI.projectorObstruction_eq_commutator]
     exact sub_ne_zero.mpr hNonComm
   have hObsNormPos : 0 < (‖CI.projectorObstruction‖₊ : ℝ) := by
-    exact NNReal.coe_pos.mpr ((nnnorm_pos).mpr hObsNe)
+    exact NNReal.coe_pos.mpr ((nnNorm_pos).mpr hObsNe)
   have hHol :
       bridge.lineIntegrator.holonomy bridge.holonomyMap B γ = ‖CI.projectorObstruction‖₊ := by
     exact holonomy_eq_projectorObstruction_nnnorm_of_flat

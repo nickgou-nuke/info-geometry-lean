@@ -95,7 +95,7 @@ def subsetToArithmeticEquiv : {S : Finset ℕ // S ⊆ P.primes} ≃ ArithmeticR
         exact (P.prime_mem x (S.property hx)).squarefree
     · intro p hp hdiv
       have hp_prime : Nat.Prime p := hp
-      rw [hp_prime.prime.dvd_finset_prod_iff] at hdiv
+      rw [hp_prime.prime.dvd_finsetProd_iff] at hdiv
       rcases hdiv with ⟨a, ha, hpa⟩
       have ha_prime : a.Prime := P.prime_mem a (S.property ha)
       have heq : a = p := (Nat.Prime.dvd_iff_eq ha_prime hp_prime.ne_one).mp hpa
@@ -121,7 +121,7 @@ def subsetToArithmeticEquiv : {S : Finset ℕ // S ⊆ P.primes} ≃ ArithmeticR
       rw [Nat.mem_primeFactorsList hne] at hp
       have hprime : p.Prime := hp.1
       have hdvd : p ∣ ∏ x ∈ S.val, x := hp.2
-      rw [hprime.prime.dvd_finset_prod_iff] at hdvd
+      rw [hprime.prime.dvd_finsetProd_iff] at hdvd
       rcases hdvd with ⟨a, ha, hpa⟩
       have ha_prime : a.Prime := P.prime_mem a (S.property ha)
       have heq : a = p := (Nat.Prime.dvd_iff_eq ha_prime hprime.ne_one).mp hpa

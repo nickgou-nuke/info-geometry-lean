@@ -34,9 +34,7 @@ theorem braidGroup3Hom_of
     (f : Generator → G)
     (hArtin : FreeGroup.lift f braidRelation = 1) :
     PresentedGroup.toGroup (fun r hr => by
-      have hr' : r = braidRelation := by
-        change r = braidRelation at hr
-        exact hr
+      have hr' : r = braidRelation := Set.mem_singleton_iff.mp hr
       rw [hr']
       exact hArtin) (PresentedGroup.of (0 : Generator)) = f 0 := by
   exact PresentedGroup.toGroup.of _
@@ -46,9 +44,7 @@ theorem braidGroup3Hom_of_one
     (f : Generator → G)
     (hArtin : FreeGroup.lift f braidRelation = 1) :
     PresentedGroup.toGroup (fun r hr => by
-      have hr' : r = braidRelation := by
-        change r = braidRelation at hr
-        exact hr
+      have hr' : r = braidRelation := Set.mem_singleton_iff.mp hr
       rw [hr']
       exact hArtin) (PresentedGroup.of (1 : Generator)) = f 1 := by
   exact PresentedGroup.toGroup.of _
@@ -59,9 +55,7 @@ noncomputable def braidGroup3Hom
     (hArtin : FreeGroup.lift f braidRelation = 1) :
     BraidGroup3 →* G :=
   PresentedGroup.toGroup (fun r hr => by
-    have hr' : r = braidRelation := by
-      change r = braidRelation at hr
-      exact hr
+    have hr' : r = braidRelation := Set.mem_singleton_iff.mp hr
     rw [hr']
     exact hArtin)
 
@@ -81,18 +75,27 @@ theorem fibonacciGenerators_artin_lift (q : Units ℂ) (τ s : ℂ)
     (hτspec : τ = (q : ℂ) ^ 2 - (q : ℂ) ^ 3)
     (hs : s ^ 2 = τ) (hτ : τ ^ 2 + τ = 1) :
     FreeGroup.lift (fibonacciGenerators q τ s hs hτ) braidRelation = 1 := by
-  let R : FusionAutomorphism := rLinearEquiv q
-  let B : FusionAutomorphism := bLinearEquiv q τ s hs hτ
-  have hArtin : R * B * R = B * R * B := by
-    change (R.trans B).trans R = (B.trans R).trans B
-    exact fusionTree_artin_equiv q τ s hq_inv hq_pow3 hq5 h_poly hτspec hs hτ
-  have hArtinExpanded :
+  have hArtin :
       rLinearEquiv q * bLinearEquiv q τ s hs hτ * rLinearEquiv q =
         bLinearEquiv q τ s hs hτ * rLinearEquiv q *
           bLinearEquiv q τ s hs hτ := by
-    simpa [R, B] using hArtin
-  simp [braidRelation, FreeGroup.lift_apply_of, fibonacciGenerators, R, B]
-  rw [hArtinExpanded]
+    have h := fusionTree_artin_equiv q τ s hq_inv hq_pow3 hq5 h_poly hτspec hs hτ
+    apply LinearEquiv.ext
+    intro x
+    have hx := congrArg (fun e : FusionTree ≃ₗ[ℂ] FusionTree => e x) h
+    simp only [LinearEquiv.trans_apply] at hx
+    simp only [LinearEquiv.mul_eq_trans, LinearEquiv.trans_apply]
+    exact hx
+  have h0 : fibonacciGenerators q τ s hs hτ 0 = rLinearEquiv q := by
+    dsimp only [fibonacciGenerators]
+    split_ifs <;> [rfl; contradiction]
+  have h1 : fibonacciGenerators q τ s hs hτ 1 = bLinearEquiv q τ s hs hτ := by
+    dsimp only [fibonacciGenerators]
+    split_ifs with h
+    · exact absurd h (by decide)
+    · rfl
+  simp only [braidRelation, map_mul, map_inv, FreeGroup.lift_apply_of, h0, h1]
+  rw [hArtin]
   group
 
 noncomputable def fibonacciBraidGroup3Hom (q : Units ℂ) (τ s : ℂ)

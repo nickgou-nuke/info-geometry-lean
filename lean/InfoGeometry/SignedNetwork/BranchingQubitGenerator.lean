@@ -100,7 +100,7 @@ section RandomReadouts
 open scoped Matrix.Norms.Elementwise
 
 local instance : ContinuousENorm PauliContextBridge.Mat2 :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 

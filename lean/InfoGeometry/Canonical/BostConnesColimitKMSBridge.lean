@@ -370,7 +370,7 @@ private theorem normalizedTrace_bondMap (m n : ℕ) (h : m ≤ n) (A : Stage m) 
     normalizedTrace n (bondMap stageBond m n h A) = normalizedTrace m A := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => normalizedTrace t (bondMap stageBond m t ht A) = normalizedTrace m A)
+    (motive := fun t ht => normalizedTrace t (bondMap stageBond m t ht A) = normalizedTrace m A)
     ?base ?succ n h
   · simp [bondMap_refl]
   · intro t hmt ih
@@ -555,7 +555,7 @@ private theorem isDiagUnitLe_bondMap (m n : ℕ) (h : m ≤ n) {M : Stage m}
     IsDiagUnitLe n (bondMap stageBond m n h M) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => IsDiagUnitLe t (bondMap stageBond m t ht M))
+    (motive := fun t ht => IsDiagUnitLe t (bondMap stageBond m t ht M))
     ?base ?succ n h
   · simpa [bondMap_refl] using hM
   · intro t hmt ih

@@ -347,7 +347,7 @@ theorem hasDerivAt_det_leibniz
           (fun z : ℂ => ∏ i : n, X z (σ i) i)
           (∑ i : n, (∏ j ∈ Finset.univ.erase i, X t (σ j) j) * X' (σ i) i) t := by
       simpa [smul_eq_mul] using
-        (HasDerivAt.fun_finset_prod (u := Finset.univ)
+        (HasDerivAt.fun_finsetProd (u := Finset.univ)
           (f := fun i z => X z (σ i) i)
           (f' := fun i => X' (σ i) i)
           (x := t)

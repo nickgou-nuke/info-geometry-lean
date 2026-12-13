@@ -32,15 +32,15 @@ theorem exists_swapExponent55_opposite_parity (I J : Finset (Fin 10))
       (Even (swapExponent55 j I) ∧ Odd (swapExponent55 j J)) ∨
       (Odd (swapExponent55 j I) ∧ Even (swapExponent55 j J)) := by
   by_contra hsep
-  push_neg at hsep
+  push Not at hsep
   have hodd (j : Fin 10) :
       Odd (swapExponent55 j I) ↔ Odd (swapExponent55 j J) := by
     rcases Nat.even_or_odd (swapExponent55 j I) with hIe | hIo <;>
       rcases Nat.even_or_odd (swapExponent55 j J) with hJe | hJo
     · exact ⟨fun h => False.elim (Nat.not_even_iff_odd.mpr h hIe),
         fun h => False.elim (Nat.not_even_iff_odd.mpr h hJe)⟩
-    · exact False.elim ((hsep j).1 hIe hJo)
-    · exact False.elim ((hsep j).2 hIo hJe)
+    · exact False.elim (Nat.not_even_iff_odd.mpr hJo ((hsep j).1 hIe))
+    · exact False.elim (Nat.not_even_iff_odd.mpr ((hsep j).2 hIo) hJe)
     · exact ⟨fun _ => hJo, fun _ => hIo⟩
   rcases Nat.even_or_odd I.card with hIe | hIo <;>
     rcases Nat.even_or_odd J.card with hJe | hJo

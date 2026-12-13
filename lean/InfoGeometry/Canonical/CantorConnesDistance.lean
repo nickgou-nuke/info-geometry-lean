@@ -50,18 +50,21 @@ theorem metricTestOp_commutator_sq :
   ext f x
   dsimp [DiracComm, metricTestOp, DiracOp, S_L_linear, star_S_R_linear, S_R_linear, star_S_L_linear, S_L_op, star_S_R_op, S_R_op, star_S_L_op]
   by_cases h : x 0 = false
-  · simp [h, tail_prependBit, prependBit_tail_of_head]
+  · simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+      h, tail_prependBit, prependBit_tail_of_head]
   · have h_true : x 0 = true := by
       cases hx : x 0
       · contradiction
       · rfl
-    simp [h_true, tail_prependBit, prependBit_tail_of_head]
+    simp [S_L_op, S_R_op, star_S_L_op, star_S_R_op,
+      h_true, tail_prependBit, prependBit_tail_of_head]
 
 /-- The metric test operator realizes an evaluation difference of exactly 1,
     establishing that the emergent Connes distance between the boundary poles is at least 1. -/
 theorem metricTestOp_evaluation_diff :
     evalR metricTestOp - evalL metricTestOp = 1 := by
   dsimp [evalR, evalL, metricTestOp]
+  rw [mul_apply_eq_comp]
   have h_R : S_R_linear (star_S_R_linear vacuumState) wR = 1 := by
     dsimp [S_R_linear, star_S_R_linear, S_R_op, star_S_R_op, wR, vacuumState]
   have h_L : S_R_linear (star_S_R_linear vacuumState) wL = 0 := by

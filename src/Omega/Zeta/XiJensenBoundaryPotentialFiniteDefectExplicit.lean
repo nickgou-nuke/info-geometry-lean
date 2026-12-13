@@ -121,7 +121,7 @@ theorem paper_xi_jensen_boundary_potential_finite_defect_explicit
               rw [← hmass]
         _ = 4 * Real.pi * ∑ i, (m i : ℝ) * (δ i / (1 + δ i)) := by ring
     unfold xi_jensen_boundary_potential_finite_defect_explicit_profile
-    rw [MeasureTheory.integral_finset_sum (Finset.univ : Finset ι)]
+    rw [MeasureTheory.integral_finsetSum (Finset.univ : Finset ι)]
     · simpa using hsum
     · intro i hi
       exact xi_jensen_boundary_potential_finite_defect_explicit_singleProfile_integrable γ δ m i

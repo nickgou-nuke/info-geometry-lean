@@ -154,23 +154,11 @@ def extremeJacobiator (u v w : FiveGradedCarrier D) : FiveGradedCarrier D :=
 theorem extremeJacobiator_cyclic_left (u v w : FiveGradedCarrier D) :
     extremeJacobiator D E v w u = extremeJacobiator D E u v w := by
   apply FiveGradedCarrier.ext <;>
-    dsimp [extremeJacobiator, FiveGradedCarrier.instAdd]
-  · ring
-  · ext <;> abel
-  · abel
-  · ring
-  · ext <;> abel
-  · ring
+    (dsimp [extremeJacobiator, FiveGradedCarrier.instAdd]; rw [add_comm, ← add_assoc])
 
 theorem extremeJacobiator_cyclic_right (u v w : FiveGradedCarrier D) :
     extremeJacobiator D E w u v = extremeJacobiator D E u v w := by
   apply FiveGradedCarrier.ext <;>
-    dsimp [extremeJacobiator, FiveGradedCarrier.instAdd]
-  · ring
-  · ext <;> abel
-  · abel
-  · ring
-  · ext <;> abel
-  · ring
+    (dsimp [extremeJacobiator, FiveGradedCarrier.instAdd]; rw [add_assoc, add_comm])
 
 end InfoGeometry.Exceptional.Freudenthal

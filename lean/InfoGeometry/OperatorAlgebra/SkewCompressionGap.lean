@@ -104,7 +104,7 @@ theorem negative_square_compression_defect_eq_zero_iff_transfer (p a : A)
     p * (-(a * a)) * p + (p * a * p) * (p * a * p) = 0 ↔
       (1 - p) * a * p = 0 := by
   rw [negative_square_compression_defect_eq_gram p a hp hps has]
-  exact CStarRing.star_mul_self_eq_zero_iff _
+  exact star_mul_self_eq_zero
 
 /-- A skew-adjoint operator has zero square-compression defect precisely
 when it commutes with the projection. -/

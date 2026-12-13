@@ -868,7 +868,7 @@ theorem completedRiemannZeta_kreinMirror (s : ℂ) :
     completedRiemannZeta (kreinMirror s) = starRingEnd ℂ (completedRiemannZeta s) := by
   unfold kreinMirror
   rw [completedRiemannZeta_one_sub]
-  exact completedRiemannZeta_conj s
+  exact _root_.completedRiemannZeta_conj s
 
 theorem completedRiemannZeta_kreinMirror_zero_iff (s : ℂ) :
     completedRiemannZeta (kreinMirror s) = 0 ↔ completedRiemannZeta s = 0 := by

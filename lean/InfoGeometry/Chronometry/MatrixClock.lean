@@ -28,7 +28,7 @@ theorem M_clock_order_12 : M_clock ^ 12 = 1 :=
   pow_twelve_of_quartic M_clock M_clock_annihilated_by_phi12
 
 theorem M_clock_exact_order : orderOf M_clock = 12 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num) M_clock_order_12
+  apply orderOf_eq_of_pow_and_pow_div_prime M_clock_order_12
   intro prime prime_is_prime divides
   have bound : prime ≤ 12 := Nat.le_of_dvd (by decide) divides
   have possibilities : prime = 2 ∨ prime = 3 := by

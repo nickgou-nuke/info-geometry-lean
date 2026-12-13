@@ -213,7 +213,7 @@ theorem modifiedChirality_apply_of_mem_ker {gamma d : Module.End ℝ V} {x : V}
     (hx : x ∈ LinearMap.ker d) : modifiedChirality gamma d x = gamma x := by
   rw [LinearMap.mem_ker] at hx
   simp only [modifiedChirality, Module.End.mul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, hx, sub_zero]
+    one_apply_eq_self, hx, sub_zero]
 
 /-- The Ginsparg--Wilson relation makes the native kernel invariant under
 original chirality, even though the full operator need not anticommute with it. -/
@@ -230,19 +230,19 @@ theorem mem_ker_overlap_iff {gamma sigma : Module.End ℝ V}
     (hgamma : gamma * gamma = 1) (x : V) :
     x ∈ LinearMap.ker (overlap gamma sigma) ↔ sigma x = -(gamma x) := by
   have hgammaApply (v : V) : gamma (gamma v) = v := by
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [Module.End.mul_apply, one_apply_eq_self] using
       congrArg (fun T : Module.End ℝ V => T v) hgamma
   rw [LinearMap.mem_ker]
   constructor
   · intro hx
     have hsum : gamma x + sigma x = 0 := by
       have h := congrArg (fun v : V => gamma v) hx
-      simpa only [overlap, LinearMap.add_apply, Module.End.one_apply,
+      simpa only [overlap, LinearMap.add_apply, one_apply_eq_self,
         Module.End.mul_apply, map_add, hgammaApply, map_zero] using h
     apply eq_neg_iff_add_eq_zero.mpr
     simpa only [add_comm] using hsum
   · intro hx
-    simp only [overlap, LinearMap.add_apply, Module.End.one_apply,
+    simp only [overlap, LinearMap.add_apply, one_apply_eq_self,
       Module.End.mul_apply, hx, map_neg, hgammaApply, add_neg_cancel]
 
 end RealEndomorphisms

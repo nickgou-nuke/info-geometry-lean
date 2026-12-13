@@ -122,7 +122,7 @@ def celestialConfigurationCoveringLinearMonodromy
             (celestialReindexSetoid n))
           (celestialConfigurationCoveringIsCoveringMap n)
           p p
-          gamma) q) a := by
+          gamma.asHom) q) a := by
   letI : TopologicalSpace (CelestialOrderedConfiguration n) :=
     celestialOrderedConfigurationTopology n
   letI : TopologicalSpace (CelestialUnorderedConfiguration n) :=
@@ -138,7 +138,7 @@ def celestialConfigurationCoveringLinearMonodromy
         (celestialReindexSetoid n))
       (celestialConfigurationCoveringIsCoveringMap n)
       p p
-      gamma)) (Finsupp.single q a) = _
+      gamma.asHom)) (Finsupp.single q a) = _
   rw [Finsupp.domLCongr_single]
 
 end InfoGeometry.Twistor.Cl55CelestialConfigurationCoveringLocalSystem

@@ -37,7 +37,7 @@ theorem one_add_mem_unitary_iff {N : B} (hSq : N * N = 0) :
       have hsum : 1 + star N = 1 + (-N) := by
         simpa only [star_add, star_one, sub_eq_add_neg] using hstar
       exact add_left_cancel hsum
-    apply (CStarRing.star_mul_self_eq_zero_iff N).mp
+    apply (star_mul_self_eq_zero (x := N)).mp
     rw [hNstar, neg_mul, hSq, neg_zero]
   · intro hN
     rw [hN, add_zero]

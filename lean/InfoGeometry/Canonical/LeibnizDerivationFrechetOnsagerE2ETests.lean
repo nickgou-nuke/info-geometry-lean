@@ -2251,6 +2251,54 @@ theorem t1_f4_04_finiteGibbsCEParitySystem :
     ne_of_gt hdiss_pos,
     ne_of_gt hrev_pos⟩
 
+private lemma finiteCEOperatorForm_innerFrechet (T a : GibbsOperator 2) :
+    finiteCEOperatorForm 2 a (finiteCEFrechetDirection (innerFrechetComplexDeriv T)) =
+      T * a - a * T :=
+  rfl
+
+private lemma t1_f4_05_op_diff_eq :
+    ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
+        A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) =
+      ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) +
+        (2 * Complex.I) • tiltOp2 := by
+  apply matrixOfOp_injective
+  simp only [matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_add, matrixOfOp_complex_smul,
+    switchOp2_eq_A_swap, matrixOfOp_A_swap, matrixOfOp_tiltOp2]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Complex.ext_iff, swapMatrix, InfoGeometry.Physics.KleinBottleSewingExact.tilt2,
+      Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+
+private lemma t1_f4_05_R1_not_gauge :
+    (1 : ℝ) • ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) +
+      (2 : ℝ) • ((Complex.I • tiltOp2) * B_tilt - B_tilt * (Complex.I • tiltOp2)) ∉
+        scalarGauge 2 := by
+  apply matrixOp_ne_scalarGauge _ 0 1 (by decide)
+  rw [matrixOfOp_add, matrixOfOp_real_smul, matrixOfOp_real_smul,
+    matrixOfOp_sub_eq, matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
+    matrixOfOp_mul_eq, matrixOfOp_mul_eq, matrixOfOp_complex_smul,
+    matrixOfOp_A_swap, matrixOfOp_B_tilt, matrixOfOp_tiltOp2]
+  norm_num [Complex.ext_iff, swapMatrix, tiltedMatrix,
+    InfoGeometry.Physics.KleinBottleSewingExact.tilt2, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.vecMul, dotProduct]
+
+private lemma t1_f4_05_comm0 :
+    ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) *
+        ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
+          A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) -
+      ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
+          A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) *
+        ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) =
+      (8 : ℝ) • A_swap := by
+  apply matrixOfOp_injective
+  rw [matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
+    matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
+    matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
+    matrixOfOp_add, matrixOfOp_complex_smul, matrixOfOp_complex_smul, matrixOfOp_real_smul,
+    matrixOfOp_mul_eq, switchOp2_eq_A_swap, matrixOfOp_tiltOp2, matrixOfOp_A_swap]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Complex.ext_iff, swapMatrix, InfoGeometry.Physics.KleinBottleSewingExact.tilt2,
+      Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+
 /-- `T1-F4-05`: `finiteGibbsCEFamilyNOperatorParitySystem` preserves N-operator Hessian dissipation identity, nonzero dissipation, and nonzero reversibility. -/
 theorem t1_f4_05_finiteGibbsFamilyNOperatorParity :
     let a : Fin 2 → GibbsOperator 2 := ![A_swap, B_tilt]
@@ -2277,56 +2325,37 @@ theorem t1_f4_05_finiteGibbsFamilyNOperatorParity :
       P_fam.dissipative x1 x2 ≠ 0 ∧
       P_fam.reversible x1 x2 ≠ 0 := by
   intro a ha c P_fam D1 D2 x1 x2
+  have hR1_eq : finiteGibbsCEFamilyNOperatorReadoutLinear a c x1 =
+      (1 : ℝ) • ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) +
+        (2 : ℝ) • ((Complex.I • tiltOp2) * B_tilt - B_tilt * (Complex.I • tiltOp2)) := by
+    rw [finiteGibbsCEFamilyNOperatorReadoutLinear_apply, Fin.sum_univ_two,
+      finiteGibbsCEFamilyComponentForm_apply, finiteGibbsCEFamilyComponentForm_apply]
+    simp only [a, c, x1, finiteCEFrechetFamilyDirection, D1,
+      Matrix.cons_val_zero, Matrix.cons_val_one, finiteCEOperatorForm_innerFrechet]
   have hD1 : IsSelfAdjoint (finiteGibbsCEFamilyNOperatorReadoutLinear a c x1) := by
+    rw [hR1_eq]
     have h0 := isSelfAdjoint_I_smul_comm tiltOp2 A_swap tiltOp2_isSelfAdjoint hA_swap_sa
     have h1 := isSelfAdjoint_I_smul_comm tiltOp2 B_tilt tiltOp2_isSelfAdjoint hB_tilt_sa
-    change IsSelfAdjoint
-      (∑ i : Fin 2, c i • finiteCEOperatorForm 2 (a i)
-        (finiteCEFrechetDirection (D1 i)))
-    rw [Fin.sum_univ_two]
     exact isSelfAdjoint_add_op (isSelfAdjoint_real_smul _ _ h0) (isSelfAdjoint_real_smul _ _ h1)
   have hdiss :
       (finiteGibbsCEFamilyNOperatorSystem H_d63 hH_d63_sa hZ_d63_pos a c B_tilt).dissipative
           (finiteCEFrechetFamilyDirection D1) (finiteCEFrechetFamilyDirection D2) =
-        P_fam.dissipative x1 x2 := by
-    dsimp only [P_fam, finiteGibbsCEFamilyNOperatorParitySystem, x1, x2]
+        P_fam.dissipative x1 x2 :=
+    rfl
   have hpair := finiteGibbsCEFamilyNOperatorSystem_pairwise_eq_dissipation_hessian
     H_d63 hH_d63_sa hZ_d63_pos a c B_tilt D1 D2 hD1
   let X_anti : GibbsOperator 2 := (2 * Complex.I) • tiltOp2
   have hR2_eq : finiteGibbsCEFamilyNOperatorReadoutLinear a c x2 =
       finiteGibbsCEFamilyNOperatorReadoutLinear a c x1 + X_anti := by
-    apply matrixOfOp_injective
-    change matrixOfOp (∑ i : Fin 2, c i • finiteCEOperatorForm 2 (a i)
-        (finiteCEFrechetDirection (D2 i))) =
-      matrixOfOp ((∑ i : Fin 2, c i • finiteCEOperatorForm 2 (a i)
-        (finiteCEFrechetDirection (D1 i))) + (2 * Complex.I) • tiltOp2)
-    rw [Fin.sum_univ_two, Fin.sum_univ_two, matrixOfOp_add, matrixOfOp_add, matrixOfOp_add,
-      matrixOfOp_real_smul, matrixOfOp_real_smul, matrixOfOp_real_smul, matrixOfOp_real_smul]
-    change (1 : ℝ) • matrixOfOp ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
-          A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) +
-        (2 : ℝ) • matrixOfOp ((Complex.I • tiltOp2) * B_tilt - B_tilt * (Complex.I • tiltOp2)) =
-      ((1 : ℝ) • matrixOfOp ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) +
-        (2 : ℝ) • matrixOfOp ((Complex.I • tiltOp2) * B_tilt - B_tilt * (Complex.I • tiltOp2))) +
-        matrixOfOp ((2 * Complex.I) • tiltOp2)
-    simp only [matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_add, matrixOfOp_complex_smul,
-      switchOp2_eq_A_swap, matrixOfOp_A_swap, matrixOfOp_B_tilt, matrixOfOp_tiltOp2]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      norm_num [Complex.ext_iff, swapMatrix, tiltedMatrix,
-        InfoGeometry.Physics.KleinBottleSewingExact.tilt2, Matrix.mul_apply,
-        Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+    rw [finiteGibbsCEFamilyNOperatorReadoutLinear_apply, Fin.sum_univ_two,
+      finiteGibbsCEFamilyComponentForm_apply, finiteGibbsCEFamilyComponentForm_apply]
+    simp only [a, c, x2, finiteCEFrechetFamilyDirection, D2,
+      Matrix.cons_val_zero, Matrix.cons_val_one, finiteCEOperatorForm_innerFrechet]
+    rw [hR1_eq, t1_f4_05_op_diff_eq, one_smul, one_smul, add_assoc,
+      add_comm ((2 * Complex.I) • tiltOp2), ← add_assoc]
   have hR1_not_gauge : finiteGibbsCEFamilyNOperatorReadoutLinear a c x1 ∉ scalarGauge 2 := by
-    apply matrixOp_ne_scalarGauge _ 0 1 (by decide)
-    change matrixOfOp (∑ i : Fin 2, c i • finiteCEOperatorForm 2 (a i)
-      (finiteCEFrechetDirection (D1 i))) 0 1 ≠ 0
-    rw [Fin.sum_univ_two, matrixOfOp_add, matrixOfOp_real_smul, matrixOfOp_real_smul]
-    change ((1 : ℝ) • matrixOfOp ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) +
-      (2 : ℝ) • matrixOfOp ((Complex.I • tiltOp2) * B_tilt - B_tilt * (Complex.I • tiltOp2))) 0 1 ≠ 0
-    rw [matrixOfOp_sub_eq, matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
-      matrixOfOp_mul_eq, matrixOfOp_mul_eq, matrixOfOp_complex_smul,
-      matrixOfOp_A_swap, matrixOfOp_B_tilt, matrixOfOp_tiltOp2]
-    norm_num [Complex.ext_iff, swapMatrix, tiltedMatrix,
-      InfoGeometry.Physics.KleinBottleSewingExact.tilt2, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.vecMul, dotProduct]
+    rw [hR1_eq]
+    exact t1_f4_05_R1_not_gauge
   have hX_anti_star : star X_anti = -X_anti := by
     dsimp only [X_anti]
     rw [star_smul, Complex.star_def, map_mul, Complex.conj_ofNat, Complex.conj_I,
@@ -2360,7 +2389,10 @@ theorem t1_f4_05_finiteGibbsFamilyNOperatorParity :
     rw [finiteCEFamilyNOperatorCurvatureProbeForm_apply, Fin.sum_univ_two]
     have h1_zero : ceCurvatureBKMProbeForm D hpow (a 1) B_tilt (x1 1) (x2 1) = 0 := by
       rw [ceCurvatureBKMProbeForm_apply]
-      have hx_eq : x1 1 = x2 1 := rfl
+      have hx_eq : x1 1 = x2 1 := by
+        change finiteCEFrechetDirection (D1 1) = finiteCEFrechetDirection (D2 1)
+        refine congrArg finiteCEFrechetDirection ?_
+        simp only [D1, D2, Matrix.cons_val_one]
       have hcurv : connectionCurvature (realDerivationsLane (GibbsOperator 2))
           (exteriorDerivativeZero (realDerivationsLane (GibbsOperator 2)) (a 1)) (x1 1) (x2 1) = 0 := by
         rw [hx_eq, connectionCurvature, exteriorDerivativeOne_exteriorDerivativeZero, zero_add]
@@ -2368,22 +2400,12 @@ theorem t1_f4_05_finiteGibbsFamilyNOperatorParity :
       rw [hcurv, _root_.map_zero, LinearMap.zero_apply]
     have hcomm0 : (x1 0).1 (a 0) * (x2 0).1 (a 0) - (x2 0).1 (a 0) * (x1 0).1 (a 0) =
         (8 : ℝ) • A_swap := by
-      apply matrixOfOp_injective
-      change matrixOfOp (((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2)) *
-          ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
-            A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) -
-        ((Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2)) * A_swap -
-            A_swap * (Complex.I • tiltOp2 + Complex.I • (tiltOp2 * switchOp2))) *
-          ((Complex.I • tiltOp2) * A_swap - A_swap * (Complex.I • tiltOp2))) =
-        matrixOfOp ((8 : ℝ) • A_swap)
-      rw [matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
-        matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
-        matrixOfOp_sub_eq, matrixOfOp_mul_eq, matrixOfOp_mul_eq,
-        matrixOfOp_add, matrixOfOp_complex_smul, matrixOfOp_complex_smul, matrixOfOp_real_smul,
-        matrixOfOp_mul_eq, switchOp2_eq_A_swap, matrixOfOp_tiltOp2, matrixOfOp_A_swap]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        norm_num [Complex.ext_iff, swapMatrix, InfoGeometry.Physics.KleinBottleSewingExact.tilt2,
-          Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+      change finiteCEOperatorForm 2 (a 0) (finiteCEFrechetDirection (D1 0)) *
+          finiteCEOperatorForm 2 (a 0) (finiteCEFrechetDirection (D2 0)) -
+        finiteCEOperatorForm 2 (a 0) (finiteCEFrechetDirection (D2 0)) *
+          finiteCEOperatorForm 2 (a 0) (finiteCEFrechetDirection (D1 0)) = (8 : ℝ) • A_swap
+      simp only [a, D1, D2, Matrix.cons_val_zero, finiteCEOperatorForm_innerFrechet]
+      exact t1_f4_05_comm0
     have h0_val : ceCurvatureBKMProbeForm D hpow (a 0) B_tilt (x1 0) (x2 0) =
         8 * D.bkmRealBilinForm hpow A_swap B_tilt := by
       rw [ceCurvatureBKMProbeForm_apply]
@@ -4973,9 +4995,13 @@ theorem t2_f7_03_starDerivationProperSubtypeBoundary :
     star (H * X - X * H) ≠ H * star X - star X * H := by
   intro H X heq
   have hm := congrArg (fun M : Mat2R => M 0 0) heq
-  norm_num [H, X, swapMatrix, matrixUnit01, Matrix.mul_apply,
-    Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
-    Matrix.vecMul, dotProduct, Fin.sum_univ_two] at hm
+  dsimp only [H, X] at hm
+  rw [Matrix.star_apply, Matrix.sub_apply, Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply,
+    Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+    Fin.sum_univ_two, Fin.sum_univ_two] at hm
+  simp only [Matrix.star_apply, star_trivial, swapMatrix, matrixUnit01,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hm
+  norm_num at hm
 
 /-- `T2-F7-04`: Non-abelian Lie bracket `⁅D₁, D₂⁆ ≠ 0` preserved across `Modular.*` bridges. -/
 theorem t2_f7_04_modularNonAbelianBracket :
@@ -7073,6 +7099,69 @@ theorem t3_cd_01_modularDerivationMetriplecticFlow :
 
 end Tier3_CD_01_L2
 
+private lemma t3_cd_02_hdiag_sq :
+    InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+      InfoGeometry.Algebra.h3_diag₁ = InfoGeometry.Algebra.h3_diag₁ := by
+  apply InfoGeometry.Algebra.H3Zorn.ext_h3 <;>
+    (simp only [InfoGeometry.Algebra.candidateJordanMul,
+      InfoGeometry.Algebra.H3Zorn.T, InfoGeometry.Algebra.H3Zorn.U,
+      InfoGeometry.Algebra.H3Zorn.crossProduct, InfoGeometry.Algebra.H3Zorn.adjointQuad,
+      InfoGeometry.Algebra.H3Zorn.traceBilin,
+      InfoGeometry.Algebra.H3Zorn.add_readback, InfoGeometry.Algebra.H3Zorn.sub_readback,
+      InfoGeometry.Algebra.H3Zorn.smul_readback, InfoGeometry.Algebra.H3Zorn.one_readback,
+      InfoGeometry.Algebra.h3_diag₁, InfoGeometry.Algebra.ZornVectorMatrix.add,
+      InfoGeometry.Algebra.ZornVectorMatrix.sub, InfoGeometry.Algebra.ZornVectorMatrix.neg,
+      InfoGeometry.Algebra.ZornVectorMatrix.smul, InfoGeometry.Algebra.ZornVectorMatrix.zero,
+      InfoGeometry.Algebra.ZornVectorMatrix.conj, InfoGeometry.Algebra.ZornVectorMatrix.mul,
+      InfoGeometry.Algebra.ZornVectorMatrix.norm, InfoGeometry.Algebra.ZornVectorMatrix.trace,
+      InfoGeometry.Algebra.ZornVec3.dot, InfoGeometry.Algebra.ZornVec3.cross,
+      Fin.sum_univ_three]; try norm_num)
+  all_goals (ext i <;> simp)
+
+private lemma t3_cd_02_hoff_mul_diag :
+    InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
+      InfoGeometry.Algebra.h3_diag₁ = (1 / 2 : ℝ) • InfoGeometry.Algebra.h3_off₁₂ 0 := by
+  apply InfoGeometry.Algebra.H3Zorn.ext_h3 <;>
+    (simp only [InfoGeometry.Algebra.candidateJordanMul,
+      InfoGeometry.Algebra.H3Zorn.T, InfoGeometry.Algebra.H3Zorn.U,
+      InfoGeometry.Algebra.H3Zorn.crossProduct, InfoGeometry.Algebra.H3Zorn.adjointQuad,
+      InfoGeometry.Algebra.H3Zorn.traceBilin,
+      InfoGeometry.Algebra.H3Zorn.add_readback, InfoGeometry.Algebra.H3Zorn.sub_readback,
+      InfoGeometry.Algebra.H3Zorn.smul_readback, InfoGeometry.Algebra.H3Zorn.one_readback,
+      InfoGeometry.Algebra.h3_diag₁, InfoGeometry.Algebra.h3_off₁₂, InfoGeometry.Algebra.zorn_basis,
+      InfoGeometry.Algebra.ZornVectorMatrix.add, InfoGeometry.Algebra.ZornVectorMatrix.sub,
+      InfoGeometry.Algebra.ZornVectorMatrix.neg, InfoGeometry.Algebra.ZornVectorMatrix.smul,
+      InfoGeometry.Algebra.ZornVectorMatrix.zero, InfoGeometry.Algebra.ZornVectorMatrix.conj,
+      InfoGeometry.Algebra.ZornVectorMatrix.mul, InfoGeometry.Algebra.ZornVectorMatrix.norm,
+      InfoGeometry.Algebra.ZornVectorMatrix.trace, InfoGeometry.Algebra.ZornVec3.dot,
+      InfoGeometry.Algebra.ZornVec3.cross, Fin.sum_univ_three]; try norm_num)
+
+private lemma t3_cd_02_hv_ne :
+    (h3ZornF4DerivationLane.operatorAction
+      (⟨(InfoGeometry.Algebra.f4Basis 0).1, (InfoGeometry.Algebra.f4Basis 0).2⟩ :
+        InfoGeometry.Algebra.H3ZornF4Derivations)
+      (InfoGeometry.Algebra.h3_diag₁ * InfoGeometry.Algebra.h3_diag₁)).a.a ≠ 0 := by
+  intro h0
+  have hdiag_mul_off : InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+      (InfoGeometry.Algebra.h3_off₁₂ 0) = (1 / 2 : ℝ) • InfoGeometry.Algebra.h3_off₁₂ 0 := by
+    rw [InfoGeometry.Algebra.candidateJordanMul_comm, t3_cd_02_hoff_mul_diag]
+  change (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+      (InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
+        (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+          InfoGeometry.Algebra.h3_diag₁)) -
+    InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
+      (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+        (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
+          InfoGeometry.Algebra.h3_diag₁))).a.a = 0 at h0
+  rw [t3_cd_02_hdiag_sq, t3_cd_02_hoff_mul_diag,
+    InfoGeometry.Algebra.candidateJordanMul_smul_right,
+    hdiag_mul_off, t3_cd_02_hdiag_sq, t3_cd_02_hoff_mul_diag] at h0
+  simp only [InfoGeometry.Algebra.H3Zorn.sub_readback, InfoGeometry.Algebra.H3Zorn.smul_readback,
+    InfoGeometry.Algebra.h3_off₁₂, InfoGeometry.Algebra.zorn_basis,
+    InfoGeometry.Algebra.ZornVectorMatrix.sub, InfoGeometry.Algebra.ZornVectorMatrix.neg,
+    InfoGeometry.Algebra.ZornVectorMatrix.smul] at h0
+  norm_num at h0
+
 /-- `T3-CD-02`: `gapCD_exceptionalSuperDerivation_metriplecticFlow_secondLaw` coupling `H3ZornF4Derivations` (`f4Basis 0`) to `GenericMetriplecticFlow.System ℝ`. -/
 theorem t3_cd_02_exceptionalSuperDerivationMetriplecticFlow :
     let d_f4 : InfoGeometry.Algebra.H3ZornF4Derivations :=
@@ -7118,89 +7207,48 @@ theorem t3_cd_02_exceptionalSuperDerivationMetriplecticFlow :
         -(1 * (sys t).dS (embed (h3ZornF4DerivationLane.operatorAction d_f4 (x_zorn * y_zorn)))) < 0) ∧
       AntitoneOn (fun s => H_fn (x s) - 1 * S_fn (x s)) (Set.Icc 0 1) := by
   intro d_f4 x_zorn y_zorn embed v_val sys H_fn S_fn x
-  have hv_ne : v_val ≠ 0 := by
-    intro h0
-    have hdiag_sq : InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-        InfoGeometry.Algebra.h3_diag₁ = InfoGeometry.Algebra.h3_diag₁ := by
-      apply InfoGeometry.Algebra.H3Zorn.ext_h3 <;>
-        (simp only [InfoGeometry.Algebra.candidateJordanMul,
-          InfoGeometry.Algebra.H3Zorn.T, InfoGeometry.Algebra.H3Zorn.U,
-          InfoGeometry.Algebra.H3Zorn.crossProduct, InfoGeometry.Algebra.H3Zorn.adjointQuad,
-          InfoGeometry.Algebra.H3Zorn.traceBilin,
-          InfoGeometry.Algebra.H3Zorn.add_readback, InfoGeometry.Algebra.H3Zorn.sub_readback,
-          InfoGeometry.Algebra.H3Zorn.smul_readback, InfoGeometry.Algebra.H3Zorn.one_readback,
-          InfoGeometry.Algebra.h3_diag₁, InfoGeometry.Algebra.ZornVectorMatrix.add,
-          InfoGeometry.Algebra.ZornVectorMatrix.sub, InfoGeometry.Algebra.ZornVectorMatrix.neg,
-          InfoGeometry.Algebra.ZornVectorMatrix.smul, InfoGeometry.Algebra.ZornVectorMatrix.zero,
-          InfoGeometry.Algebra.ZornVectorMatrix.conj, InfoGeometry.Algebra.ZornVectorMatrix.mul,
-          InfoGeometry.Algebra.ZornVectorMatrix.norm, InfoGeometry.Algebra.ZornVectorMatrix.trace,
-          InfoGeometry.Algebra.ZornVec3.dot, InfoGeometry.Algebra.ZornVec3.cross,
-          Fin.sum_univ_three]; try norm_num)
-      all_goals (ext i <;> simp)
-    have hoff_mul_diag : InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
-        InfoGeometry.Algebra.h3_diag₁ = (1 / 2 : ℝ) • InfoGeometry.Algebra.h3_off₁₂ 0 := by
-      apply InfoGeometry.Algebra.H3Zorn.ext_h3 <;>
-        (simp only [InfoGeometry.Algebra.candidateJordanMul,
-          InfoGeometry.Algebra.H3Zorn.T, InfoGeometry.Algebra.H3Zorn.U,
-          InfoGeometry.Algebra.H3Zorn.crossProduct, InfoGeometry.Algebra.H3Zorn.adjointQuad,
-          InfoGeometry.Algebra.H3Zorn.traceBilin,
-          InfoGeometry.Algebra.H3Zorn.add_readback, InfoGeometry.Algebra.H3Zorn.sub_readback,
-          InfoGeometry.Algebra.H3Zorn.smul_readback, InfoGeometry.Algebra.H3Zorn.one_readback,
-          InfoGeometry.Algebra.h3_diag₁, InfoGeometry.Algebra.h3_off₁₂, InfoGeometry.Algebra.zorn_basis,
-          InfoGeometry.Algebra.ZornVectorMatrix.add, InfoGeometry.Algebra.ZornVectorMatrix.sub,
-          InfoGeometry.Algebra.ZornVectorMatrix.neg, InfoGeometry.Algebra.ZornVectorMatrix.smul,
-          InfoGeometry.Algebra.ZornVectorMatrix.zero, InfoGeometry.Algebra.ZornVectorMatrix.conj,
-          InfoGeometry.Algebra.ZornVectorMatrix.mul, InfoGeometry.Algebra.ZornVectorMatrix.norm,
-          InfoGeometry.Algebra.ZornVectorMatrix.trace, InfoGeometry.Algebra.ZornVec3.dot,
-          InfoGeometry.Algebra.ZornVec3.cross, Fin.sum_univ_three]; try norm_num)
-    have hdiag_mul_off : InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-        (InfoGeometry.Algebra.h3_off₁₂ 0) = (1 / 2 : ℝ) • InfoGeometry.Algebra.h3_off₁₂ 0 := by
-      rw [InfoGeometry.Algebra.candidateJordanMul_comm, hoff_mul_diag]
-    dsimp [v_val, embed, h3ZornF4DerivationLane, d_f4, x_zorn, y_zorn,
-      InfoGeometry.Algebra.f4Basis] at h0
-    change (((InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-        (InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
-          (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-            InfoGeometry.Algebra.h3_diag₁)) -
-      InfoGeometry.Algebra.candidateJordanMul (InfoGeometry.Algebra.h3_off₁₂ 0)
-        (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-          (InfoGeometry.Algebra.candidateJordanMul InfoGeometry.Algebra.h3_diag₁
-            InfoGeometry.Algebra.h3_diag₁))).a.a)) = 0 at h0
-    rw [hdiag_sq, hoff_mul_diag, InfoGeometry.Algebra.candidateJordanMul_smul_right,
-      hdiag_mul_off, hdiag_sq, hoff_mul_diag] at h0
-    simp only [InfoGeometry.Algebra.H3Zorn.sub_readback, InfoGeometry.Algebra.H3Zorn.smul_readback,
-      InfoGeometry.Algebra.h3_off₁₂, InfoGeometry.Algebra.zorn_basis,
-      InfoGeometry.Algebra.ZornVectorMatrix.sub, InfoGeometry.Algebra.ZornVectorMatrix.neg,
-      InfoGeometry.Algebra.ZornVectorMatrix.smul] at h0
-    norm_num at h0
+  have hv_ne : v_val ≠ 0 := t3_cd_02_hv_ne
   let dH_clm : ℝ → (ℝ →L[ℝ] ℝ) := fun _ => 0
   let dS_clm : ℝ → (ℝ →L[ℝ] ℝ) := fun _ => (ContinuousLinearMap.id ℝ ℝ).smulRight v_val
-  have hcont : ContinuousOn (fun s => H_fn (x s) - 1 * S_fn (x s)) (Set.Icc 0 1) :=
-    ((continuous_const.sub (continuous_const.mul ((continuous_id.mul continuous_const).mul
-      continuous_const)))).continuousOn
+  have hcont : ContinuousOn (fun s => H_fn (x s) - 1 * S_fn (x s)) (Set.Icc 0 1) := by
+    have hlin : (fun s => H_fn (x s) - 1 * S_fn (x s)) = fun s => -(s * v_val * v_val) := by
+      funext s; simp only [H_fn, S_fn, x]; ring
+    rw [hlin]
+    exact (((continuous_id.mul continuous_const).mul continuous_const).neg).continuousOn
   have hS : ∀ t ∈ interior (Set.Icc (0 : ℝ) 1), HasFDerivAt S_fn (dS_clm t) (x t) := by
     intro t _
     have hsm : S_fn = dS_clm t := by
       ext r
-      simp [S_fn, dS_clm, smul_eq_mul]
+      simp only [S_fn, dS_clm, ContinuousLinearMap.smulRight_apply,
+        ContinuousLinearMap.id_apply, smul_eq_mul]
     rw [hsm]
     exact (dS_clm t).hasFDerivAt
+  have hdiss_eq : ∀ t : ℝ, (sys t).M (sys t).dS = v_val := by
+    intro t
+    change ((LinearMap.id (R := ℝ) (M := ℝ)).smulRight v_val 1) • (1 : ℝ) = v_val
+    rw [LinearMap.smulRight_apply, LinearMap.id_apply, smul_eq_mul, smul_eq_mul,
+      one_mul, mul_one]
   have hx : ∀ t ∈ interior (Set.Icc (0 : ℝ) 1), HasDerivAt x (sys t).flow t := by
     intro t _
     have hflow : (sys t).flow = v_val := by
-      simp [GenericMetriplecticFlow.System.flow, sys, v_val, smul_eq_mul]
+      change (0 : ℝ →ₗ[ℝ] ℝ) 0 + (sys t).M (sys t).dS = v_val
+      rw [LinearMap.zero_apply, zero_add, hdiss_eq t]
     rw [hflow]
-    simpa using ((hasDerivAt_id t).mul_const v_val)
+    have hmv := (hasDerivAt_id t).mul_const v_val
+    rwa [one_mul] at hmv
   have hgap := gapCD_exceptionalSuperDerivation_metriplecticFlow_secondLaw d_f4 x_zorn y_zorn
     embed sys H_fn S_fn (T := 1) (by norm_num) dH_clm dS_clm x (convex_Icc 0 1) hcont
     (fun _ _ _ => rfl) (fun _ _ _ => rfl)
     (fun _ _ => hasFDerivAt_const _ _) hS
-    (fun _ _ => by simp [sys, v_val, smul_eq_mul]) hx
+    (fun t _ => hdiss_eq t) hx
   refine ⟨hgap.1, fun t ht => ?_, hgap.2.2⟩
   refine ⟨(hgap.2.1 t ht).2.1, ?_⟩
   have hneg : -(1 * (sys t).dS v_val) = -(v_val * v_val) := by
-    simp [sys, smul_eq_mul]
+    change -(1 * ((LinearMap.id (R := ℝ) (M := ℝ)).smulRight v_val v_val)) = -(v_val * v_val)
+    rw [LinearMap.smulRight_apply, LinearMap.id_apply, smul_eq_mul, one_mul]
+  change -(1 * (sys t).dS v_val) < 0
   rw [hneg]
+  clear_value v_val
   exact neg_lt_zero.mpr (mul_self_pos.mpr hv_ne)
 
 section Tier3_GapAC_L2

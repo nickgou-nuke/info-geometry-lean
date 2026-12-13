@@ -147,7 +147,7 @@ theorem factorization_of_depth
     ∀ k i, T.representative k i = T.factorized k i := by
   intro k i
   induction h : depth i using Nat.strong_induction_on generalizing i with
-  | h n ih =>
+  | ind n ih =>
       by_cases hzero : n = 0
       · exact hbase k i (h.trans hzero)
       · obtain ⟨j, g, hlt, hrep, hfac⟩ := hstep k i (by
@@ -232,7 +232,7 @@ theorem flagRepresentative_factorization_of_cell_certificate
       flagRepresentative i = g2FlagFactorizationTarget.factorized k i := by
   intro i hi
   induction h : C.depth i using Nat.strong_induction_on generalizing i with
-  | h n ih =>
+  | ind n ih =>
       by_cases hzero : n = 0
       · have hanchor : i = orbitCellAnchor k :=
           (C.depth_zero_iff_anchor i hi).mp (h.trans hzero)
@@ -367,7 +367,7 @@ theorem flagRepresentative_factorization_of_cell_depth_certificates
   intro k i hi
   let C := cert k
   induction hdepth : C.depth i using Nat.strong_induction_on generalizing i with
-  | h n ih =>
+  | ind n ih =>
       by_cases hanchor : i = orbitCellAnchor k
       · subst i
         exact hbase k

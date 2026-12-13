@@ -1,9 +1,10 @@
 import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic
 
 namespace Omega.SyncKernelRealInput
 
-open Polynomial
+open Polynomial AddMonoidAlgebra
 
 noncomputable section
 

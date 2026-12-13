@@ -510,8 +510,7 @@ theorem rootTupleVietaEvaluationResolvent_eq_homogeneous_root_orbit
           ((kleinOrderFiveIterate k.val z).2 -
             x i * (kleinOrderFiveIterate k.val z).1)) ^ 2)) := by
   unfold binaryQuinticEvaluationResolvent
-  congr 1
-  funext k
+  refine Finset.prod_congr rfl fun k _ => ?_
   rw [rootTupleResolventTuple_eq_homogeneous_root_values]
 
 /-- The degree-five resolvent for the binary form obtained from an ordered
@@ -527,8 +526,7 @@ theorem rootTupleVietaEvaluationResolvent_eq_polynomial_orbit
             ((kleinOrderFiveIterate k.val z).2 /
               (kleinOrderFiveIterate k.val z).1) ^ 2)) := by
   unfold binaryQuinticEvaluationResolvent
-  congr 1
-  funext k
+  refine Finset.prod_congr rfl fun k _ => ?_
   rw [rootTupleResolventTuple_eq_polynomial_values x z hfirst k]
 
 /-- Reordering an ordered root tuple does not change its associated binary

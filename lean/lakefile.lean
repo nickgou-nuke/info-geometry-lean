@@ -17,7 +17,7 @@ script strictCheck (args) do
 
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git"
-  @ "v4.34.1"
+  @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 @[default_target]
 lean_lib InfoGeometry where

@@ -53,7 +53,7 @@ theorem state_convolution (T : Module.End ℝ V) (u : ℕ → V) (x : V) (n : �
       rfl
     rw [hsum, pow_succ']
     simp only [Module.End.mul_apply, Nat.add_sub_cancel, Nat.sub_self, pow_zero,
-      Module.End.one_apply]
+      one_apply_eq_self]
     abel
 
 theorem state_add (T : Module.End ℝ V) (u v : ℕ → V) (x y : V) (n : ℕ) :

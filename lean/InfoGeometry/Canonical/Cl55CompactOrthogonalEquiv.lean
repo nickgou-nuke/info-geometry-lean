@@ -352,11 +352,10 @@ theorem nativeBivector_bracket_bivector (i j k l : Fin 5) :
         (if j = l then (2 : ℝ) • nativeBivector k i else 0) := by
   apply Subtype.ext
   rw [LieSubalgebra.coe_bracket]
-  by_cases hik : i = k <;> by_cases hjk : j = k <;>
-    by_cases hil : i = l <;> by_cases hjl : j = l <;>
-    simpa [LieRing.of_associative_ring_bracket, bracket, nativeBivector,
-      compactSector_coe_ite, hik, hjk, hil, hjl] using
-      negativeBivector_bracket_negativeBivector i j k l
+  change bracket (negativeBivector i j) (negativeBivector k l) = _
+  rw [negativeBivector_bracket_negativeBivector i j k l]
+  simp only [AddMemClass.coe_add, AddSubgroupClass.coe_sub, SetLike.val_smul,
+    compactSector_coe_ite, ZeroMemClass.coe_zero, nativeBivector]
 
 private theorem rho_bivector_vector (i j k : Fin 5) :
     rho ⁅nativeBivector i j, nativeVector k⁆ =

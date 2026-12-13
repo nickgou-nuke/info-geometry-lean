@@ -3808,7 +3808,7 @@ example :
           ((2 : ℝ) • tiltOp2) * ((2 : ℝ) • switchOp2)) := by
       abel
     rw [hsplit, hcore]
-    congr 1
+    refine congrArg ((-8 : ℝ) • switchOp2 + ·) ?_
     have hsw : switchOp2 * tiltOp2 = -(tiltOp2 * switchOp2) := by
       rw [tiltOp2_switchOp2_anticomm, neg_neg]
     have hrsmul : ∀ (r : ℝ) (X Y : GibbsOperator 2), (r • X) * Y = r • (X * Y) :=

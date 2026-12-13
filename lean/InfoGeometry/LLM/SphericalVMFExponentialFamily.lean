@@ -320,23 +320,21 @@ theorem covarianceHessian_le_norm_sq (θ v : E) :
     covarianceHessian σ θ v v ≤ ‖v‖ ^ 2 := by
   rw [covarianceHessian, ProbabilityTheory.covariance_self
     (continuous_spinObservable v).aemeasurable]
-  have hvariance := ProbabilityTheory.variance_le_expectation_sq
-    (μ := law σ θ) (continuous_spinObservable v).aestronglyMeasurable
-  calc
-    ProbabilityTheory.variance (spinObservable v) (law σ θ)
-        ≤ (law σ θ)[fun s => (spinObservable v s) ^ 2] := hvariance
-    _ ≤ ∫ s, ‖v‖ ^ 2 ∂(law σ θ) := by
-          change (∫ s, (spinObservable v s) ^ 2 ∂(law σ θ)) ≤
-            ∫ s, ‖v‖ ^ 2 ∂(law σ θ)
-          apply integral_mono
-          · exact (spinObservable_memLp_two (law σ θ) v).integrable_sq
-          · exact integrable_const _
-          · intro s
-            have habs := abs_spinObservable_le_norm v s
-            change (spinObservable v s) ^ 2 ≤ ‖v‖ ^ 2
-            calc (spinObservable v s) ^ 2 = |spinObservable v s| ^ 2 := (sq_abs _).symm
-              _ ≤ ‖v‖ ^ 2 := by gcongr
-    _ = ‖v‖ ^ 2 := by simp
+  have hvariance : ProbabilityTheory.variance (spinObservable v) (law σ θ) ≤
+      ∫ s, (spinObservable v s) ^ 2 ∂(law σ θ) :=
+    ProbabilityTheory.variance_le_expectation_sq
+      (μ := law σ θ) (continuous_spinObservable v).aestronglyMeasurable
+  have hint_le : (∫ s, (spinObservable v s) ^ 2 ∂(law σ θ)) ≤
+      ∫ _s, ‖v‖ ^ 2 ∂(law σ θ) := by
+    refine integral_mono
+      (spinObservable_memLp_two (law σ θ) v).integrable_sq
+      (integrable_const _) fun s => ?_
+    have habs := abs_spinObservable_le_norm v s
+    calc (spinObservable v s) ^ 2 = |spinObservable v s| ^ 2 := (sq_abs _).symm
+      _ ≤ ‖v‖ ^ 2 := by gcongr
+  have hint_const : (∫ _s, ‖v‖ ^ 2 ∂(law σ θ)) = ‖v‖ ^ 2 := by
+    rw [integral_const, probReal_univ, one_smul]
+  exact hvariance.trans (hint_le.trans_eq hint_const)
 
 /-- Cauchy--Schwarz bound for the spherical covariance form. Positivity and the
 diagonal estimate control its mixed terms by applying them to normalized sums

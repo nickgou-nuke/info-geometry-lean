@@ -137,7 +137,7 @@ theorem waveOperator_gram_eq_projection_iff_correction_eq_zero
   · intro h
     have hzero : star (feshbachCorrection P H R) * feshbachCorrection P H R = 0 := by
       exact add_left_cancel (h.trans (by rw [add_zero]))
-    exact (CStarRing.star_mul_self_eq_zero_iff _).mp hzero
+    exact CStarRing.star_mul_self_eq_zero_iff.mp hzero
   · intro h
     rw [h, star_zero, zero_mul, add_zero]
 

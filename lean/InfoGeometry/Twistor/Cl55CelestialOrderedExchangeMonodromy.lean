@@ -85,8 +85,9 @@ def celestialOrderedExchangeLoopClass
     celestialOrderedConfigurationTopology n
   letI : TopologicalSpace (CelestialUnorderedConfiguration n) :=
     celestialUnorderedConfigurationTopology n
-  exact Path.Homotopic.Quotient.mk
-    (celestialOrderedExchangeLoop n p sigma gamma)
+  exact FundamentalGroup.fromPath
+    (Path.Homotopic.Quotient.mk
+      (celestialOrderedExchangeLoop n p sigma gamma))
 
 /-- The ambient ordered path obtained by applying the concrete celestial
 embedding componentwise. -/
@@ -146,6 +147,7 @@ theorem celestialUnorderedFundamentalGroupMap_orderedExchangeLoopClass
   unfold celestialUnorderedFundamentalGroupMap
   unfold celestialOrderedExchangeLoopClass orderedExchangeLoopClass
   unfold InfoGeometry.Twistor.ProjectiveNullConfigurationExchangeLoop.configurationLoopClass
+  apply congrArg FundamentalGroup.fromPath
   apply congrArg Path.Homotopic.Quotient.mk
   apply (Path.ext_iff).2
   funext t

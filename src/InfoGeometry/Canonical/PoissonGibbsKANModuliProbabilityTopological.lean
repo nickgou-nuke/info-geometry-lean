@@ -51,7 +51,7 @@ theorem continuous_averagePoissonWeight {K : ℕ} [NeZero K]
         poissonWeight M θ ε.1 i) := by
       exact (continuous_poissonWeight M hmean i).comp
         (continuous_id.prodMk continuous_const)
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro k hk
     exact hfixed.comp (continuous_apply k)
   have hK : (K : ℝ) ≠ 0 := by

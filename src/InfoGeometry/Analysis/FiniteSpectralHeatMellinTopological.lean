@@ -17,7 +17,7 @@ theorem continuous_scalarHeatTaylorPrefix
     (lam : ℂ) (N : ℕ) :
     Continuous (fun t : ℂ => scalarHeatTaylorPrefix t lam N) := by
   unfold scalarHeatTaylorPrefix
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro k hk
   exact (continuous_heatTaylorCoeff k).mul continuous_const
 
@@ -25,7 +25,7 @@ theorem continuous_heatTaylorReadout
     (D : FiniteSpectralData ι ℂ) (N : ℕ) :
     Continuous (fun t : ℂ => heatTaylorReadout D t N) := by
   unfold heatTaylorReadout
-  apply continuous_finset_sum (s := (Finset.univ : Finset ι))
+  apply continuous_finsetSum (s := (Finset.univ : Finset ι))
   intro i hi
   exact continuous_const.mul
     (continuous_scalarHeatTaylorPrefix (D.spectralValue i) N)

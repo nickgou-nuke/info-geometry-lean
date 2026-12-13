@@ -56,7 +56,7 @@ theorem transportedGrading_sq (G : GeneralizedMetricDatum E) :
   intro X
   obtain ⟨⟨x, y⟩, rfl⟩ := (generalizedSoldering G).surjective X
   change transportedGrading G (transportedGrading G (generalizedSoldering G (x, y))) = _
-  simp only [transportedGrading_soldering, neg_neg, Module.End.one_apply]
+  simp only [transportedGrading_soldering, neg_neg, one_apply_eq_self]
 
 theorem transportedGrading_neutral_anti_isometry (G : GeneralizedMetricDatum E)
     (X Y : PhaseSpaceCarrier E) :

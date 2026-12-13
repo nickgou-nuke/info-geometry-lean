@@ -784,11 +784,11 @@ theorem mem_so55Witt_of_mem_krein {A : Matrix (Fin 10) (Fin 10) ℝ}
     _ = (2 : ℝ) • (Q_wittᵀ * Aᵀ * (P_wittᵀ * Q_wittᵀ) * J55 * Q_witt +
           Q_wittᵀ * J55 * (Q_witt * P_witt) * A * Q_witt) := by
         simp only [Matrix.transpose_mul, Matrix.mul_smul, Matrix.smul_mul, ← smul_add]
-        congr 1
+        apply congrArg ((2 : ℝ) • ·)
         noncomm_ring
     _ = (2 : ℝ) • (Q_wittᵀ * (Aᵀ * J55 + J55 * A) * Q_witt) := by
         rw [hPQ_T, hPQ]
-        congr 1
+        apply congrArg ((2 : ℝ) • ·)
         noncomm_ring
     _ = 0 := by rw [hA']; simp
 
@@ -823,12 +823,12 @@ def kreinToWittLieEquiv :
             P_wittᵀ * InfoGeometry.Lie.SO55MatrixSubalgebra.eta55 * (P_witt * Q_witt) *
               B' * P_witt) := by
           simp only [Matrix.transpose_mul, Matrix.mul_smul, Matrix.smul_mul, ← smul_add]
-          congr 1
+          apply congrArg ((1 / 2 : ℝ) • ·)
           noncomm_ring
       _ = (1 / 2 : ℝ) • (P_wittᵀ * (B'ᵀ * InfoGeometry.Lie.SO55MatrixSubalgebra.eta55 +
             InfoGeometry.Lie.SO55MatrixSubalgebra.eta55 * B') * P_witt) := by
           rw [hQP_T, hQP]
-          congr 1
+          apply congrArg ((1 / 2 : ℝ) • ·)
           noncomm_ring
       _ = 0 := by rw [hB]; simp⟩
   left_inv A := by

@@ -161,7 +161,7 @@ theorem schwarz_defect_eq_zero_iff (p : A) (u : unitary A) (x : A)
     compress p u (star x * x) - star (compress p u x) * compress p u x = 0 ↔
       transfer p u x = 0 := by
   rw [schwarz_defect p u x x hp]
-  exact CStarRing.star_mul_self_eq_zero_iff _
+  exact star_mul_self_eq_zero
 
 /-- The transferred observable measures the exact defect in any C-star ring. -/
 theorem norm_schwarz_defect (p : A) (u : unitary A) (x : A)
@@ -174,7 +174,7 @@ theorem norm_schwarz_defect (p : A) (u : unitary A) (x : A)
 theorem corner_unital_iff (p : A) (u : unitary A) (hp : IsStarProjection p) :
     compress p u p = p ↔ (1 - p) * star (u : A) * p = 0 := by
   rw [eq_comm, ← sub_eq_zero, corner_unit_defect p u hp]
-  exact CStarRing.star_mul_self_eq_zero_iff _
+  exact star_mul_self_eq_zero
 
 end CStar
 

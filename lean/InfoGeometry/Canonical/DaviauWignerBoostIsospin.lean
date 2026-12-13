@@ -433,12 +433,12 @@ theorem isoTau_su2_relations :
     isoTau1 * isoTau2 = -(isoTau2 * isoTau1) := by
   have hq : quatPR 2 * quatPR 2 = -(1 : Mat8R) := quatPR_sq 2
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [isoTau1, Matrix.mul_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [isoTau2, Matrix.mul_apply, hq]
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [isoTau3, Matrix.mul_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [isoTau1, Matrix.mul_apply]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [isoTau2, Matrix.mul_apply, hq]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [isoTau3, Matrix.mul_apply]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;>
       simp [isoTau1, isoTau2, isoTau3, lorentzLift16, Matrix.mul_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;>
       simp [isoTau1, isoTau2, Matrix.mul_apply]
 
 /-- Any `Mat8R` operator commuting with `quatPR 2` commutes identically with all three
@@ -448,9 +448,9 @@ theorem lorentzLift16_comm_isoTau {M : Mat8R} (hM : M * quatPR 2 = quatPR 2 * M)
     lorentzLift16 M * isoTau2 = isoTau2 * lorentzLift16 M ∧
     lorentzLift16 M * isoTau3 = isoTau3 * lorentzLift16 M := by
   refine ⟨?_, ?_, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau1, Matrix.mul_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau2, Matrix.mul_apply, hM]
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau3, Matrix.mul_apply]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau1, Matrix.mul_apply]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau2, Matrix.mul_apply, hM]
+  · refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;> simp [lorentzLift16, isoTau3, Matrix.mul_apply]
 
 theorem boostRotor16_comm_isoTau (i : Fin 3) (ζ : ℝ) :
     lorentzLift16 (boostRotor i ζ) * isoTau1 = isoTau1 * lorentzLift16 (boostRotor i ζ) ∧

@@ -535,8 +535,9 @@ private lemma antinucleonSpin_mul_e00 (u : Fin 3 → ℝ) (k : Fin 3) :
 private lemma rmf_mass_comm_pseudospin (u : Fin 3 → ℝ) (m : ℝ) (k : Fin 3) :
     ((m : ℂ) • diracBeta) * pseudospinGen u k = pseudospinGen u k * ((m : ℂ) • diracBeta) := by
   unfold diracBeta pseudospinGen
-  rw [← E00_sub_E11, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul]
-  congr 1
+  rw [← E00_sub_E11, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
+    smul_smul, smul_smul, mul_comm (m : ℂ) (1 / 2 : ℂ)]
+  apply congrArg (((1 / 2 : ℂ) * (m : ℂ)) • ·)
   simp only [sub_eq_add_neg, Matrix.add_kronecker, Matrix.add_mul, Matrix.mul_add,
     ← Matrix.mul_kronecker_mul, Matrix.neg_mul, Matrix.mul_neg,
     E00_mul_E00, E11_mul_E11, E00_mul_E11, E11_mul_E00,
@@ -546,8 +547,9 @@ private lemma rmf_mass_comm_antinucleonSpin (u : Fin 3 → ℝ) (m : ℝ) (k : F
     ((m : ℂ) • diracBeta) * antinucleonSpinGen u k =
       antinucleonSpinGen u k * ((m : ℂ) • diracBeta) := by
   unfold diracBeta antinucleonSpinGen
-  rw [← E00_sub_E11, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul]
-  congr 1
+  rw [← E00_sub_E11, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
+    smul_smul, smul_smul, mul_comm (m : ℂ) (1 / 2 : ℂ)]
+  apply congrArg (((1 / 2 : ℂ) * (m : ℂ)) • ·)
   simp only [sub_eq_add_neg, Matrix.add_kronecker, Matrix.add_mul, Matrix.mul_add,
     ← Matrix.mul_kronecker_mul, Matrix.neg_mul, Matrix.mul_neg,
     E00_mul_E00, E11_mul_E11, E00_mul_E11, E11_mul_E00,

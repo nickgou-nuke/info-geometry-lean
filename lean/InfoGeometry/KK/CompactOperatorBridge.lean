@@ -1,6 +1,6 @@
 import InfoGeometry.KK.KasparovCycle
 import InfoGeometry.Algebra.FiniteSpinAlgebra
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
 /-!
 # InfoGeometry.KK.CompactOperatorBridge

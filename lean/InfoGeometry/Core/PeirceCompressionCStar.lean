@@ -56,7 +56,7 @@ theorem compression_adjoint_square_eq_iff (p x : A)
     p * (star x * x) * p = (p * star x * p) * (p * x * p) ↔
       (1 - p) * x * p = 0 := by
   exact compression_adjoint_square_eq_iff_transfer_zero
-    (fun z => (CStarRing.star_mul_self_eq_zero_iff z).mp) p x hp hps
+    (fun _ h => star_mul_self_eq_zero.mp h) p x hp hps
 
 /-- For a self-adjoint input, equality is exactly commutation with the
 projection; properness is discharged by the native C-star structure. -/
@@ -64,6 +64,6 @@ theorem compression_square_eq_iff (p x : A)
     (hp : p * p = p) (hps : star p = p) (hxs : star x = x) :
     p * (x * x) * p = (p * x * p) * (p * x * p) ↔ p * x = x * p := by
   exact compression_square_eq_iff_commute
-    (fun z => (CStarRing.star_mul_self_eq_zero_iff z).mp) p x hp hps hxs
+    (fun _ h => star_mul_self_eq_zero.mp h) p x hp hps hxs
 
 end InfoGeometry.Core.PeirceCompressionCStar

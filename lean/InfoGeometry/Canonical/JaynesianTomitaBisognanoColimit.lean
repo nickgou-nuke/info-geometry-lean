@@ -1335,26 +1335,42 @@ theorem colimit_wedge_kms_condition (a : ℝ) (ha : a > 0) (x y : RealBlockColim
   rw [← hmod]
   exact colimit_modularOp_kms_identity (rindlerThermalDensity (2 * Real.pi / a)) x y
 
+private lemma colimitHSInner_zero_stage (A B : Matrix (Fin 10) (Fin 10) ℝ) :
+    colimitHSInner (toBlockColimit 0 A) (toBlockColimit 0 B) = hsInner A B := by
+  rw [colimitHSInner_toBlockColimit]
+  unfold normHSInner
+  simp [pow_zero]
+
 /-- Forward boost semigroup `t ≥ 0` is strictly contractive on `colimitLightconeModePlus`. -/
 theorem colimit_wedgeBoostFlow_hsNormSq_contractive_plus (t : ℝ) (ht : 0 ≤ t) :
     colimitHSInner (colimitWedgeBoostFlow t colimitLightconeModePlus)
         (colimitWedgeBoostFlow t colimitLightconeModePlus) ≤
       colimitHSInner colimitLightconeModePlus colimitLightconeModePlus := by
   unfold colimitLightconeModePlus
-  rw [colimitWedgeBoostFlow_zero_stage, colimitHSInner_toBlockColimit,
-      colimitHSInner_toBlockColimit]
-  unfold normHSInner
-  simpa using wedgeBoostFlow_hsNormSq_contractive_plus t ht
+  rw [colimitWedgeBoostFlow_zero_stage, colimitHSInner_zero_stage, colimitHSInner_zero_stage]
+  exact wedgeBoostFlow_hsNormSq_contractive_plus t ht
 
 /-- Forward boost semigroup `t > 0` expands the opposite mode `colimitLightconeModeMinus`. -/
 theorem colimit_wedgeBoostFlow_hsNormSq_expanding_minus (t : ℝ) (ht : 0 < t) :
     colimitHSInner colimitLightconeModeMinus colimitLightconeModeMinus <
       colimitHSInner (colimitWedgeBoostFlow t colimitLightconeModeMinus)
         (colimitWedgeBoostFlow t colimitLightconeModeMinus) := by
-  unfold colimitLightconeModeMinus
-  rw [colimitWedgeBoostFlow_zero_stage, colimitHSInner_toBlockColimit,
-      colimitHSInner_toBlockColimit]
-  unfold normHSInner
-  simpa using wedgeBoostFlow_hsNormSq_expanding_minus t ht
+  have h1 : colimitHSInner colimitLightconeModeMinus colimitLightconeModeMinus = 4 := by
+    rw [colimitLightconeModeMinus, colimitHSInner_zero_stage, hsInner_lightconeModeMinus]
+  have h2 : colimitHSInner (colimitWedgeBoostFlow t colimitLightconeModeMinus)
+        (colimitWedgeBoostFlow t colimitLightconeModeMinus) =
+      Real.exp (4 * Real.pi * t) ^ 2 * 4 := by
+    rw [colimitLightconeModeMinus, colimitWedgeBoostFlow_zero_stage,
+        wedgeBoostFlow_lightconeModeMinus, colimitHSInner_zero_stage, hsInner_smul,
+        hsInner_lightconeModeMinus]
+  rw [h1, h2]
+  have harg : 0 < 4 * Real.pi * t := mul_pos (mul_pos (by norm_num) Real.pi_pos) ht
+  have hexp : 1 < Real.exp (4 * Real.pi * t) := Real.one_lt_exp_iff.mpr harg
+  have hsq : 1 < Real.exp (4 * Real.pi * t) ^ 2 := by
+    rw [sq]
+    simpa [one_mul] using mul_lt_mul hexp hexp.le (by norm_num) (Real.exp_pos _).le
+  calc
+    (4 : ℝ) = 1 * 4 := (one_mul 4).symm
+    _ < Real.exp (4 * Real.pi * t) ^ 2 * 4 := mul_lt_mul_of_pos_right hsq (by norm_num)
 
 end InfoGeometry.Canonical.JaynesianTomitaBisognanoColimit

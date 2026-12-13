@@ -154,6 +154,7 @@ theorem groupedProjection_apply_branch_two :
           if headN w = (2 : Fin 4) then (1 : ℂ) else 0)
         (fun _ : ℕ => (2 : Fin 4)) = (1 / 2 : ℂ) := by
   dsimp [groupedProjection]
+  simp only [mul_apply_eq_comp]
   rw [groupedS1_apply_branch_two, zero_add]
   exact groupedS2_groupedS2star_apply_branch_two
 
@@ -174,7 +175,7 @@ theorem groupedComplement_ne_zero : groupedComplement ≠ 0 := by
           if headN w = (2 : Fin 4) then (1 : ℂ) else 0)
         (fun _ : ℕ => (2 : Fin 4))) = 0 at h_eval
   rw [groupedProjection_apply_branch_two] at h_eval
-  simp only [Module.End.one_apply, headN] at h_eval
+  simp only [one_apply_eq_self, headN] at h_eval
   norm_num at h_eval
 
 /-- A chiral projected-sector datum on the concrete O₄ Cantor carrier. -/

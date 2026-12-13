@@ -8,15 +8,18 @@ def in_order (a : List (α × Bool)) := ∀ (i : Fin (a.length -1)),
   (List.get a ⟨i.val, Nat.lt_of_lt_pred i.prop⟩).2 = true ∨
   (List.get a ⟨i.val + 1, Nat.add_lt_of_lt_sub i.prop⟩).2 = false
 
-def part_split (a : FreeMonoid (α × Bool)) : FreeMonoid (α × Bool) × (Option ((α × Bool) × (α × Bool))) × FreeMonoid (α × Bool) :=
-  match a with
+private def part_split_list :
+    List (α × Bool) → FreeMonoid (α × Bool) × (Option ((α × Bool) × (α × Bool))) × FreeMonoid (α × Bool)
   | [] => (1, none, 1)
-  | (b, true) :: c => (FreeMonoid.of (b, true) * (part_split c).1, (part_split c).2.1, (part_split c).2.2)
+  | (b, true) :: c => (FreeMonoid.of (b, true) * (part_split_list c).1, (part_split_list c).2.1, (part_split_list c).2.2)
   | (b, false) :: c =>
     match c with
     | [] => (FreeMonoid.of (b, false), none, 1)
-    | (d, true) :: e => (1, some ((b, false), (d, true)), e)
-    | (_, false) :: _ => (FreeMonoid.of (b, false) * (part_split c).1, (part_split c).2.1, (part_split c).2.2)
+    | (d, true) :: e => (1, some ((b, false), (d, true)), FreeMonoid.ofList e)
+    | (_, false) :: _ => (FreeMonoid.of (b, false) * (part_split_list c).1, (part_split_list c).2.1, (part_split_list c).2.2)
+
+def part_split (a : FreeMonoid (α × Bool)) : FreeMonoid (α × Bool) × (Option ((α × Bool) × (α × Bool))) × FreeMonoid (α × Bool) :=
+  part_split_list a.toList
 
 inductive reversing_rels : List (α × Bool) → List (α × Bool) → Prop
   | inverse (a : ℕ) : reversing_rels [(a, false), (a, true)] []
@@ -32,10 +35,12 @@ inductive reversing_rels : List (α × Bool) → List (α × Bool) → Prop
 
 inductive reversing_rels' : FreeMonoid (α × Bool) → FreeMonoid (α × Bool) → Prop
   | inverse (a : ℕ) : reversing_rels' (FreeMonoid.of (a, false) * FreeMonoid.of (a, true)) 1
-  | adjacent (i j : ℕ) (h : i.dist j = 1) : reversing_rels' [(i, false), (j, true)]
-      [(j, true), (i, true), (j, false), (i, false)]
-  | separated (i j : ℕ) (h : i.dist j >= 2): reversing_rels' [(i, false), (j, true)]
-      [(j, true), (i, false)]
+  | adjacent (i j : ℕ) (h : i.dist j = 1) :
+      reversing_rels' (FreeMonoid.of (i, false) * FreeMonoid.of (j, true))
+        (FreeMonoid.of (j, true) * FreeMonoid.of (i, true) * FreeMonoid.of (j, false) * FreeMonoid.of (i, false))
+  | separated (i j : ℕ) (h : i.dist j >= 2) :
+      reversing_rels' (FreeMonoid.of (i, false) * FreeMonoid.of (j, true))
+        (FreeMonoid.of (j, true) * FreeMonoid.of (i, false))
 
 inductive first_rw_closure (rels : List (α × Bool) → List (α × Bool) → Prop) :
     List (α × Bool) → List (α × Bool) → Prop

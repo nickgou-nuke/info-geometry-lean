@@ -70,7 +70,7 @@ theorem jordan_zero_of_assoc {f x : A}
   simp
 
 theorem peirce11_is_jordan_one
-    {f x : A} (hf : f * f = f) (hx : peirce11 f x) :
+    {f x : A} (hf : f * f = f) (hx : x ∈ peirce11 f) :
     IsJordanPeirceOne f x := by
   rcases hx with ⟨a, rfl⟩
   apply jordan_one_of_assoc
@@ -78,7 +78,7 @@ theorem peirce11_is_jordan_one
   · simp [mul_assoc, hf]
 
 theorem peirce10_is_jordan_half
-    {f x : A} (hf : f * f = f) (hx : peirce10 f x) :
+    {f x : A} (hf : f * f = f) (hx : x ∈ peirce10 f) :
     IsJordanPeirceHalf f x := by
   rcases hx with ⟨a, rfl⟩
   apply jordan_half_of_assoc_left
@@ -90,7 +90,7 @@ theorem peirce10_is_jordan_half
       _ = 0 := by rw [complement_mul_idempotent f hf, mul_zero]
 
 theorem peirce01_is_jordan_half
-    {f x : A} (hf : f * f = f) (hx : peirce01 f x) :
+    {f x : A} (hf : f * f = f) (hx : x ∈ peirce01 f) :
     IsJordanPeirceHalf f x := by
   rcases hx with ⟨a, rfl⟩
   apply jordan_half_of_assoc_right
@@ -101,7 +101,7 @@ theorem peirce01_is_jordan_half
   · simp [mul_assoc, hf]
 
 theorem peirce00_is_jordan_zero
-    {f x : A} (hf : f * f = f) (hx : peirce00 f x) :
+    {f x : A} (hf : f * f = f) (hx : x ∈ peirce00 f) :
     IsJordanPeirceZero f x := by
   rcases hx with ⟨a, rfl⟩
   apply jordan_zero_of_assoc

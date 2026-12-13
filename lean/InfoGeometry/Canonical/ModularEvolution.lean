@@ -28,7 +28,7 @@ def IsModularInvariantState (F : CausalFunctor α) [HasColimit F]
     (σ : ModularAutomorphismGroup F) 
     (ω : UniversalCausalFuture F → ℝ) : Prop :=
   ∀ (t : Multiplicative ℝ) (x : UniversalCausalFuture F),
-    ω (((σ t).hom : UniversalCausalFuture F → UniversalCausalFuture F) x) = ω x
+    ω (((σ t).asIso.hom : UniversalCausalFuture F → UniversalCausalFuture F) x) = ω x
 
 /--
   The Tomita-Takesaki Time-Evolution Generator.
@@ -40,13 +40,13 @@ theorem modular_evolution_preserves_commutativity
     (σ : ModularAutomorphismGroup F)
     {A B : CausalSpacetime α} (h : A ≁ B) (x : F.obj A) (y : F.obj B) (t : Multiplicative ℝ) :
     Commute 
-      (((σ t).hom : UniversalCausalFuture F → UniversalCausalFuture F) ((colimit.ι F A) x)) 
-      (((σ t).hom : UniversalCausalFuture F → UniversalCausalFuture F) ((colimit.ι F B) y)) := by
+      (((σ t).asIso.hom : UniversalCausalFuture F → UniversalCausalFuture F) ((colimit.ι F A) x)) 
+      (((σ t).asIso.hom : UniversalCausalFuture F → UniversalCausalFuture F) ((colimit.ι F B) y)) := by
   have h_comm := EinsteinCausality.commute_of_spacelike (F := F) hca h x y
   -- Since σ(t) is an algebra automorphism, it preserves algebraic commutativity.
   dsimp [Commute, SemiconjBy] at h_comm ⊢
   -- applying the ring homomorphism
-  have H := congr_arg (σ t).hom h_comm
+  have H := congr_arg (σ t).asIso.hom h_comm
   simp only [map_mul] at H
   exact H
 
@@ -57,4 +57,4 @@ theorem modular_evolution_preserves_commutativity
 -/
 def KMSFixedPoints (F : CausalFunctor α) [HasColimit F]
     (σ : ModularAutomorphismGroup F) : Set (UniversalCausalFuture F) :=
-  { x | ∀ t : Multiplicative ℝ, (σ t).hom x = x }
+  { x | ∀ t : Multiplicative ℝ, (σ t).asIso.hom x = x }

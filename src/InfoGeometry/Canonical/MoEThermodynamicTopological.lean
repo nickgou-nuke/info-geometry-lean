@@ -36,7 +36,7 @@ theorem continuous_unnormalizedWeights (β : ℝ) (i : Tok) (e : ExpertIdx n) :
 theorem continuous_routerPartition (β : ℝ) (i : Tok) :
     Continuous (fun x : Tok → V => routerPartition n β x i) := by
   unfold routerPartition
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro e he
   exact continuous_unnormalizedWeights (n := n) β i e
 
@@ -91,7 +91,7 @@ theorem continuous_unnormalizedMixture
     (happly : ∀ e : ExpertIdx n, Continuous (layer.experts e).apply) :
     Continuous (fun x : Tok → V => unnormalizedMixture layer β x i) := by
   unfold unnormalizedMixture
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro e he
   exact (continuous_unnormalizedWeights (n := n) β i e).smul
     ((happly e).comp (continuous_apply i))
@@ -101,7 +101,7 @@ theorem continuous_normalizedMixture
     (happly : ∀ e : ExpertIdx n, Continuous (layer.experts e).apply) :
     Continuous (fun x : Tok → V => normalizedMixture layer β x i) := by
   unfold normalizedMixture
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro e he
   exact (continuous_normalizedWeights (n := n) β i e).smul
     ((happly e).comp (continuous_apply i))

@@ -158,7 +158,7 @@ theorem matrixToCuntz_conjTranspose {K A : Type*} [Ring K] [StarRing K] [Ring A]
 theorem matrixToCuntz_mul {K A : Type*} [CommRing K] [Ring A] [Algebra K A] [StarRing A]
     (ck : CuntzTwoIsometry K A) (M N : Matrix (Fin 2) (Fin 2) K) :
     matrixToCuntz ck (M * N) = matrixToCuntz ck M * matrixToCuntz ck N := by
-  simp only [matrixToCuntz, mul_apply]
+  simp only [matrixToCuntz, Matrix.mul_apply]
   rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [mul_add, add_mul, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
   have h11 : (ck.S1 * star ck.S1) * (ck.S1 * star ck.S1) = ck.S1 * star ck.S1 := by

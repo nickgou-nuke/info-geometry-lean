@@ -5,11 +5,13 @@ namespace Omega.EA.PrimeLedger
 
 private lemma padicValNat_two_mul_three (p : ℕ) [Fact p.Prime] :
     padicValNat p (2 * 3) = padicValNat p 2 + padicValNat p 3 := by
-  exact padicValNat.mul (by norm_num) (by norm_num)
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_mul (by norm_num) (by norm_num)
 
 private lemma padicValNat_four_mul_six (p : ℕ) [Fact p.Prime] :
     padicValNat p (4 * 6) = padicValNat p 4 + padicValNat p 6 := by
-  exact padicValNat.mul (by norm_num) (by norm_num)
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_mul (by norm_num) (by norm_num)
 
 /-- Prime ledger additivity: padicValNat seeds.
     prop:ordinary-prime-ledger-linearises-multiplication -/
@@ -37,17 +39,18 @@ theorem paper_prime_ledger_linearizes_multiplication :
     letI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     exact padicValNat_four_mul_six 3
   have h21 : padicValNat 2 1 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num)
+    Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd (by norm_num))
   have h31 : padicValNat 3 1 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num)
+    Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd (by norm_num))
   have h51 : padicValNat 5 1 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num)
+    Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd (by norm_num))
   have h6 : padicValNat 3 6 = 1 := by
-    letI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    rw [show 6 = 2 * 3 by norm_num, padicValNat.mul (by norm_num) (by norm_num)]
-    rw [padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self (by norm_num)]
+    have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+    rw [Nat.padicValNat_def, show 6 = 2 * 3 by norm_num,
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), Nat.multiplicity_self (by norm_num)]
   have h10 : padicValNat 3 10 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num)
+    Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd (by norm_num))
   exact ⟨h23_2, h23_3, h46_2, h46_3, h21, h31, h51,
     Or.inr (Or.inl (by rw [h6, h10]; norm_num))⟩
 

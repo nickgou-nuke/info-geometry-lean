@@ -47,7 +47,7 @@ def spectralQuarticIntegerScalars : Set ℚ := Set.range fun z : ℤ => (z : ℚ
 
 /-- The modeled geometric endomorphism ring: if the common Frobenius field is trivial, only the
 integral scalars remain. -/
-def spectralQuarticGeometricEndomorphismRing : Set ℚ :=
+noncomputable def spectralQuarticGeometricEndomorphismRing : Set ℚ :=
   if spectralQuarticCommonFrobeniusField = .base then spectralQuarticIntegerScalars else Set.univ
 
 /-- In this wrapper, trivial common Frobenius field means the Jacobian is absolutely simple. -/

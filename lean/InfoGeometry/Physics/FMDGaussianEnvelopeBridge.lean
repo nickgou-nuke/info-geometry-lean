@@ -306,8 +306,8 @@ theorem fmdComplexIntensity_proportional_to_productGaussianPDF
     have hx' : Real.exp (2 * (fmdComplexExponent a x rₖ kₖ).re) =
         Real.exp (-d) * Real.exp (a.re * ∑ i : Fin 3, kₖ i ^ 2) := by
       rw [hx]
-      congr 1
-      congr 1
+      apply congrArg (· * Real.exp (a.re * ∑ i : Fin 3, kₖ i ^ 2))
+      apply congrArg Real.exp
       dsimp [d]
       ring
     have hr' : Real.exp (2 * (fmdComplexExponent a rₖ rₖ kₖ).re) =

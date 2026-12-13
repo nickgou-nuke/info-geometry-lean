@@ -52,7 +52,7 @@ noncomputable section
 
 namespace InfoGeometry.OperatorAlgebra.MeasuredGroupoidCocycle
 
-open scoped ENNReal NNReal ComplexConjugate InnerProductSpace MeasureTheory
+open scoped ENNReal NNReal ComplexConjugate InnerProductSpace MeasureTheory Pointwise
 open MeasureTheory CategoryTheory
 
 universe u
@@ -2216,8 +2216,8 @@ theorem relShift_measurePreserving (R : CountableMeasuredEquivRelation.{u})
 /-- First-coordinate projection `RelPair R.rel → R.X` is quasi-measure-preserving
 from `R.νR` to `R.μ` by `R.νL_apply` and `R.quasiInvariant_RL`. -/
 theorem fstQuasiMeasurePreserving (R : CountableMeasuredEquivRelation.{u}) :
-    Measure.QuasiMeasurePreserving (fun p : RelPair R.rel => p.1.1) R.νR R.μ where
-  measurable := measurable_fst.comp measurable_subtype_coe
+    QuasiMeasurePreserving (fun p : RelPair R.rel => p.1.1) R.νR R.μ where
+  aemeasurable := (measurable_fst.comp measurable_subtype_coe).aemeasurable
   absolutelyContinuous := by
     refine Measure.AbsolutelyContinuous.mk fun s hs hμs => ?_
     rw [Measure.map_apply _ hs]
@@ -2843,7 +2843,7 @@ private lemma leftActionFun_memLp (σ : NormalizedGroupoidTwoCocycle R)
             let f : {x : R.X // R.rel x q.1.1} → ℝ≥0∞ :=
               fun x => if a.toFun ⟨(x.1, q.1.1), x.2⟩ ≠ 0 then 1 else 0
             let Ssub : Finset {x : R.X // R.rel x q.1.1} :=
-              S.attach.map ⟨fun x => ⟨x.1, ((Set.Finite.mem_toFinset _).mp x.2).1⟩,
+              S.attach.map ⟨fun x => ⟨x.1, ((a.finite_right_fiber q.1.1).mem_toFinset.mp x.2).1⟩,
                 fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                   have h1 : a = b := congrArg Subtype.val hab
                   subst h1; rfl⟩
@@ -3475,7 +3475,7 @@ theorem leftRegularOp_star (σ : NormalizedGroupoidTwoCocycle R)
             let f : {y : R.X // R.rel p.1.1 y} → ℝ≥0∞ :=
               fun y => if a.toFun ⟨(p.1.1, y.1), y.2⟩ ≠ 0 then 1 else 0
             let Ssub : Finset {y : R.X // R.rel p.1.1 y} :=
-              S.attach.map ⟨fun y => ⟨y.1, ((Set.Finite.mem_toFinset _).mp y.2).1⟩,
+              S.attach.map ⟨fun y => ⟨y.1, ((a.finite_left_fiber p.1.1).mem_toFinset.mp y.2).1⟩,
                 fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                   have h1 : a = b := congrArg Subtype.val hab; subst h1; rfl⟩
             have hts : (∑' y : {y : R.X // R.rel p.1.1 y}, f y) = ∑ y ∈ Ssub, f y :=
@@ -3524,7 +3524,7 @@ theorem leftRegularOp_star (σ : NormalizedGroupoidTwoCocycle R)
             let f : {x : R.X // R.rel x q.1.1} → ℝ≥0∞ :=
               fun x => if a.toFun ⟨(x.1, q.1.1), x.2⟩ ≠ 0 then 1 else 0
             let Ssub : Finset {x : R.X // R.rel x q.1.1} :=
-              S.attach.map ⟨fun x => ⟨x.1, ((Set.Finite.mem_toFinset _).mp x.2).1⟩,
+              S.attach.map ⟨fun x => ⟨x.1, ((a.finite_right_fiber q.1.1).mem_toFinset.mp x.2).1⟩,
                 fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                   have h1 : a = b := congrArg Subtype.val hab; subst h1; rfl⟩
             have hts : (∑' x : {x : R.X // R.rel x q.1.1}, f x) = ∑ x ∈ Ssub, f x :=
@@ -3997,7 +3997,7 @@ private lemma rightActionFun_memLp (σ : NormalizedGroupoidTwoCocycle R)
                   let f : {z : R.X // R.rel q.1.2 z} → ℝ≥0∞ :=
                     fun z => if b.toFun ⟨(q.1.2, z.1), z.2⟩ ≠ 0 then 1 else 0
                   let Ssub : Finset {z : R.X // R.rel q.1.2 z} :=
-                    S.attach.map ⟨fun z => ⟨z.1, ((Set.Finite.mem_toFinset _).mp z.2).1⟩,
+                    S.attach.map ⟨fun z => ⟨z.1, ((b.finite_left_fiber q.1.2).mem_toFinset.mp z.2).1⟩,
                       fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                         have h1 : a = b := congrArg Subtype.val hab; subst h1; rfl⟩
                   have hts : (∑' z : {z : R.X // R.rel q.1.2 z}, f z) = ∑ z ∈ Ssub, f z :=
@@ -4342,7 +4342,7 @@ theorem rightRegularOp_adjoint (σ : NormalizedGroupoidTwoCocycle R)
             let f : {y : R.X // R.rel y p.1.2} → ℝ≥0∞ :=
               fun y => if b.toFun ⟨(y.1, p.1.2), y.2⟩ ≠ 0 then 1 else 0
             let Ssub : Finset {y : R.X // R.rel y p.1.2} :=
-              S.attach.map ⟨fun y => ⟨y.1, ((Set.Finite.mem_toFinset _).mp y.2).1⟩,
+              S.attach.map ⟨fun y => ⟨y.1, ((b.finite_right_fiber p.1.2).mem_toFinset.mp y.2).1⟩,
                 fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                   have h1 : a = b := congrArg Subtype.val hab; subst h1; rfl⟩
             have hts : (∑' y : {y : R.X // R.rel y p.1.2}, f y) = ∑ y ∈ Ssub, f y :=
@@ -4399,7 +4399,7 @@ theorem rightRegularOp_adjoint (σ : NormalizedGroupoidTwoCocycle R)
                     let f : {z : R.X // R.rel q.1.2 z} → ℝ≥0∞ :=
                       fun z => if b.toFun ⟨(q.1.2, z.1), z.2⟩ ≠ 0 then 1 else 0
                     let Ssub : Finset {z : R.X // R.rel q.1.2 z} :=
-                      S.attach.map ⟨fun z => ⟨z.1, ((Set.Finite.mem_toFinset _).mp z.2).1⟩,
+                      S.attach.map ⟨fun z => ⟨z.1, ((b.finite_left_fiber q.1.2).mem_toFinset.mp z.2).1⟩,
                         fun ⟨a, _⟩ ⟨b, _⟩ hab => by
                           have h1 : a = b := congrArg Subtype.val hab; subst h1; rfl⟩
                     have hts : (∑' z : {z : R.X // R.rel q.1.2 z}, f z) = ∑ z ∈ Ssub, f z :=
@@ -4705,8 +4705,8 @@ theorem leftRegularOp_comm_rightRegularOp (σ : NormalizedGroupoidTwoCocycle R)
 omit [Countable R.X] [MeasurableSingletonClass R.X] in
 /-- Second-coordinate projection `(x, z) ↦ z` is quasi-measure-preserving from `R.νR` to `R.μ`. -/
 theorem sndQuasiMeasurePreserving :
-    Measure.QuasiMeasurePreserving (fun p : RelPair R.rel => p.1.2) R.νR R.μ where
-  measurable := measurable_snd.comp measurable_subtype_coe
+    QuasiMeasurePreserving (fun p : RelPair R.rel => p.1.2) R.νR R.μ where
+  aemeasurable := (measurable_snd.comp measurable_subtype_coe).aemeasurable
   absolutelyContinuous := by
     refine Measure.AbsolutelyContinuous.mk fun s hs hμs => ?_
     rw [Measure.map_apply (by fun_prop : Measurable (fun p : RelPair R.rel => p.1.2)) hs]
@@ -6676,8 +6676,8 @@ noncomputable def modularFlipSemilinear (D : RadonNikodymOneCocycle R) :
     L2R R →ₛₗᵢ[starRingEnd ℂ] L2R R :=
   have _ : Countable (RelPair R.rel) := countable_relPair_mod R
   let swap : RelPair R.rel → RelPair R.rel := fun p => ⟨(p.1.2, p.1.1), R.equiv.symm p.2⟩
-  have hswap_qmp : Measure.QuasiMeasurePreserving swap R.νR R.νR := by
-    refine ⟨measurable_of_countable swap, Measure.AbsolutelyContinuous.mk fun s hs hs0 => ?_⟩
+  have hswap_qmp : QuasiMeasurePreserving swap R.νR R.νR := by
+    refine ⟨(measurable_of_countable swap).aemeasurable, Measure.AbsolutelyContinuous.mk fun s hs hs0 => ?_⟩
     rw [Measure.map_apply (measurable_of_countable swap) hs]
     have hL0 : R.νL s = 0 := R.quasiInvariant_LR hs0
     have hnuR : R.νR (swap ⁻¹' s) = ∑' p : RelPair R.rel, R.νR {p} * (swap ⁻¹' s).indicator 1 p := by
@@ -6730,8 +6730,8 @@ theorem modularFlip_involutive (D : RadonNikodymOneCocycle R) (ξ : L2R R) :
     modularFlipSemilinear R D (modularFlipSemilinear R D ξ) = ξ := by
   have _ : Countable (RelPair R.rel) := countable_relPair_mod R
   let swap : RelPair R.rel → RelPair R.rel := fun p => ⟨(p.1.2, p.1.1), R.equiv.symm p.2⟩
-  have hswap_qmp : Measure.QuasiMeasurePreserving swap R.νR R.νR := by
-    refine ⟨measurable_of_countable swap, Measure.AbsolutelyContinuous.mk fun s hs hs0 => ?_⟩
+  have hswap_qmp : QuasiMeasurePreserving swap R.νR R.νR := by
+    refine ⟨(measurable_of_countable swap).aemeasurable, Measure.AbsolutelyContinuous.mk fun s hs hs0 => ?_⟩
     rw [Measure.map_apply (measurable_of_countable swap) hs]
     have hL0 : R.νL s = 0 := R.quasiInvariant_LR hs0
     have hnuR : R.νR (swap ⁻¹' s) = ∑' p : RelPair R.rel, R.νR {p} * (swap ⁻¹' s).indicator 1 p := by

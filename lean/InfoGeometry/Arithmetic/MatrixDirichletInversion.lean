@@ -49,7 +49,7 @@ theorem zeta_mul_injective :
 theorem mobius_zeta_delta (k : ℕ) :
     ((moebius : MatrixData n) * (zeta : MatrixData n)) k =
       if k = 1 then (1 : Matrix n n ℂ) else 0 := by
-  rw [coe_moebius_mul_coe_zeta, one_apply]
+  rw [coe_moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
 
 /-- Logarithmic divisor weights are the zeta sum of prime-power weights,
 acting on arbitrary matrix-valued data. -/
@@ -103,7 +103,7 @@ theorem zeta_mul_impulse_apply {A : Matrix n n ℂ} {k : ℕ} (hk : k ≠ 0) :
 @[simp] theorem impulse_identity : impulse (1 : Matrix n n ℂ) = 1 := by
   apply ArithmeticFunction.ext
   intro k
-  by_cases hk : k = 1 <;> simp [impulse, hk, one_apply]
+  by_cases hk : k = 1 <;> simp [impulse, hk]
 
 /-- The coefficient-at-one embedding preserves ordered matrix multiplication
 under Dirichlet convolution.  Its support is precisely the convolution unit,

@@ -65,7 +65,7 @@ theorem expertNormEnergy_smul {K : ℕ}
 theorem continuous_expertNormEnergy {K : ℕ} :
     Continuous (expertNormEnergy (V := V) (K := K)) := by
   unfold expertNormEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
   exact (continuous_norm.comp (continuous_apply i)).pow 2
 

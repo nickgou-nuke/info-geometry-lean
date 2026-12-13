@@ -86,6 +86,37 @@ private def forbiddenRegionKind
     (info : ConstantInfo) : Bool :=
   region == .protectedRegion && (info matches .axiomInfo _)
 
+private def stripLeadingLams : Expr → Expr
+  | .lam _ _ body _ => stripLeadingLams body
+  | e => e
+
+/-- Lean v4.36.0 generates a safe `<Inductive>.ctorIdx` kernel definition with
+`@[implemented_by <Inductive>.ctorIdx._impl]` whose body is strictly
+`fun ... (x : <Inductive> ...) => getObjTagNat x`. Allow only that exact
+compiler-generated constructor-tag intrinsic so real `@[implemented_by]` /
+`unsafe` leaks are never bypassed. -/
+private def isBenignCompilerCtorIdxImpl
+    (queryEnv : Environment) (declName implName : Name) (ci : ConstantInfo) : Bool :=
+  match declName with
+  | .str indName "ctorIdx" =>
+    if implName != .str declName "_impl" then
+      false
+    else if !(ci matches .defnInfo { safety := .safe, .. }) then
+      false
+    else if !(queryEnv.find? indName matches some (.inductInfo _)) then
+      false
+    else
+      match queryEnv.find? implName with
+      | some (.defnInfo { safety := .unsafe, value := implVal, .. }) =>
+        match stripLeadingLams implVal with
+        | .app (.app (.const ``getObjTagNat [_]) ty) (.bvar 0) =>
+          match ty.getAppFn with
+          | .const tyName _ => tyName == indName
+          | _ => false
+        | _ => false
+      | _ => false
+  | _ => false
+
 private def repoDepsOfInfo
     (queryEnv : Environment) (declName : Name) (ci : ConstantInfo) : Array Name := Id.run do
   let mut seen : Std.HashSet Name := {}
@@ -100,9 +131,10 @@ private def repoDepsOfInfo
         seen := seen.insert ctor
         deps := deps.push ctor
   if let some implName := Lean.Compiler.getImplementedBy? queryEnv declName then
-    if !seen.contains implName then
-      seen := seen.insert implName
-      deps := deps.push implName
+    if !isBenignCompilerCtorIdxImpl queryEnv declName implName ci then
+      if !seen.contains implName then
+        seen := seen.insert implName
+        deps := deps.push implName
   return deps
 
 private def insertSortedUniqueNames (acc : Array Name) (items : Array Name) : Array Name := Id.run do

@@ -91,7 +91,7 @@ def gradingDecomposition : W ≃ₗ[ℝ] evenSpace ρ × oddSpace ρ :=
 theorem generator_sq_apply (v : M) (w : W) :
     ρ.representation (ι Q v) (ρ.representation (ι Q v) w) = Q v • w := by
   simpa only [Module.End.mul_apply, Algebra.algebraMap_eq_smul_one,
-    LinearMap.smul_apply, Module.End.one_apply] using
+    LinearMap.smul_apply, one_apply_eq_self] using
     congrArg (fun T : Module.End ℝ W => T w)
       (CliffordAlgebra.comp_ι_sq_scalar ρ.representation v)
 

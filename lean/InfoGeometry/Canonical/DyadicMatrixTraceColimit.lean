@@ -64,7 +64,7 @@ def transitionAlg (i j : ℕ) (h : i ≤ j) : Stage K i →ₐ[K] Stage K j wher
   commutes' c := by
     refine Nat.le_induction
       (m := i)
-      (P := fun j h =>
+      (motive := fun j h =>
         bondMap (MatrixAmplificationTower.bond (Fin 2) (RingCat.of K)) i j h
           (algebraMap K (Stage K i) c) = algebraMap K (Stage K j) c)
       ?_ ?_ j h
@@ -171,7 +171,7 @@ theorem stageTrace_transition (i j : ℕ) (h : i ≤ j) (x : Stage K i) :
     stageTrace K j (transitionAlg K i j h x) = stageTrace K i x := by
   refine Nat.le_induction
     (m := i)
-    (P := fun j h =>
+    (motive := fun j h =>
       stageTrace K j
         (bondMap (MatrixAmplificationTower.bond (Fin 2) (RingCat.of K)) i j h x) = stageTrace K i x)
     ?_ ?_ j h

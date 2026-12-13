@@ -101,7 +101,7 @@ theorem bondMap_algebraMap {i j : ℕ} (hij : i ≤ j) (r : ℝ) :
       algebraMap ℝ (Stage j) r := by
   refine Nat.le_induction
     (m := i)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       bondMap stageBond i t ht (algebraMap ℝ (Stage i) r) =
         algebraMap ℝ (Stage t) r)
     ?base ?succ j hij

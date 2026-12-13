@@ -65,7 +65,11 @@ noncomputable def celestialConfigurationFiberMonodromy
         (@Quotient.mk' (CelestialOrderedConfiguration n)
           (celestialReindexSetoid n))
         (celestialConfigurationCoveringIsCoveringMap n)
-      (Quotient.mk' p) (Quotient.mk' p) gamma) q := by
+      (Quotient.mk' p) (Quotient.mk' p)
+        (@FundamentalGroup.toPath
+          (CelestialUnorderedConfiguration n)
+          (celestialUnorderedConfigurationTopology n)
+          (Quotient.mk' p) gamma)) q := by
   letI : TopologicalSpace (CelestialOrderedConfiguration n) :=
     celestialOrderedConfigurationTopology n
   letI : TopologicalSpace (CelestialUnorderedConfiguration n) :=
@@ -88,7 +92,7 @@ noncomputable def celestialConfigurationCoveringFiberLinearMonodromy
     Module.End R (DeckPermutationModule R n) :=
   (celestialConfigurationCoveringFiberLinearEquiv R n p).toLinearMap.comp
     ((celestialConfigurationCoveringMonodromy R n
-      (Quotient.mk' p) gamma).hom.comp
+      (Quotient.mk' p) gamma).asHom.hom.comp
       (celestialConfigurationCoveringFiberLinearEquiv R n p).symm.toLinearMap)
 
 theorem celestialConfigurationCoveringFiberLinearMonodromy_intertwines
@@ -101,14 +105,14 @@ theorem celestialConfigurationCoveringFiberLinearMonodromy_intertwines
       Quotient.mk' q = (Quotient.mk' p : CelestialUnorderedConfiguration n)} →₀ R)) :
     celestialConfigurationCoveringFiberLinearEquiv R n p
         ((celestialConfigurationCoveringMonodromy R n
-          (Quotient.mk' p) gamma).hom x) =
+          (Quotient.mk' p) gamma).asHom.hom x) =
       celestialConfigurationCoveringFiberLinearMonodromy R n p gamma
         (celestialConfigurationCoveringFiberLinearEquiv R n p x) := by
   let e := celestialConfigurationCoveringFiberLinearEquiv R n p
   change e ((celestialConfigurationCoveringMonodromy R n
-      (Quotient.mk' p) gamma).hom x) =
+      (Quotient.mk' p) gamma).asHom.hom x) =
     e ((celestialConfigurationCoveringMonodromy R n
-      (Quotient.mk' p) gamma).hom (e.symm (e x)))
+      (Quotient.mk' p) gamma).asHom.hom (e.symm (e x)))
   rw [e.symm_apply_apply]
 
 @[simp] theorem celestialConfigurationCoveringLocalSystem_monodromy_label_single
@@ -146,7 +150,11 @@ theorem celestialConfigurationCoveringFiberLinearMonodromy_intertwines
           (@Quotient.mk' (CelestialOrderedConfiguration n)
             (celestialReindexSetoid n))
           (celestialConfigurationCoveringIsCoveringMap n)
-          (Quotient.mk' p) (Quotient.mk' p) gamma))
+          (Quotient.mk' p) (Quotient.mk' p)
+            (@FundamentalGroup.toPath
+              (CelestialUnorderedConfiguration n)
+              (celestialUnorderedConfigurationTopology n)
+              (Quotient.mk' p) gamma)))
         (Finsupp.single (celestialOrderedFiberEquivPerm n p tau) a)) = _
   rw [Finsupp.domLCongr_single,
     celestialConfigurationCoveringFiberLinearEquiv_single]

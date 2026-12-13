@@ -221,8 +221,8 @@ def hGrad : Matrix (Fin 4) (Fin 4) R := Matrix.diagonal ![1, -1, 1, -1]
 /-- The grading element belongs to the fixed (symplectic) subalgebra. -/
 theorem hGrad_mem_k : (hGrad : Matrix (Fin 4) (Fin 4) R) ∈ kAlg := by
   rw [mem_k_iff]; ext a b; fin_cases a <;> fin_cases b <;>
-    simp [theta, omega, hGrad, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.diagonal, Matrix.vecMul,
-      dotProduct, Matrix.transpose_apply]
+    simp [theta, omega, hGrad, Matrix.mul_apply, Matrix.diagonal,
+      Matrix.vecHead, Matrix.vecTail, Function.swap]
 
 /-- `ad H` is a derivation: graded pieces multiply additively. -/
 theorem lie_graded {X Y : Matrix (Fin 4) (Fin 4) R} {a b : R}

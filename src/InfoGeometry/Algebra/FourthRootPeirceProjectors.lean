@@ -116,7 +116,7 @@ theorem projector_apply_on_eigenvector {E : Type*} [AddCommGroup E] [Module ℂ 
     (T : Module.End ℂ E) (x : E) (j k : Fin 4) (hx : T x = phase k • x) :
     projector T j x = if j = k then x else 0 := by
   simp only [projector, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, power_apply_on_eigenvector T x (phase k) hx,
+    one_apply_eq_self, power_apply_on_eigenvector T x (phase k) hx,
     hx, smul_add (M := ℂ) (A := E), smul_smul (M := ℂ) (α := E)]
   fin_cases j <;> fin_cases k <;> (
     norm_num [phase, pow_succ, Complex.I_mul_I]

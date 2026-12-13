@@ -58,7 +58,7 @@ theorem rightIdealParity_sq :
     rightIdealParity * rightIdealParity = (1 : Module.End ℝ MinimalRightIdeal) := by
   apply LinearMap.ext
   intro x
-  simp only [Module.End.mul_apply, Module.End.one_apply]
+  simp only [Module.End.mul_apply, one_apply_eq_self]
   have hx : rightIdealParity (rightIdealParity x) = x := by
     apply rightIdealSpinorEquiv.injective
     simp [rightIdealParity, LinearMap.comp_apply]

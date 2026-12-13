@@ -62,7 +62,7 @@ theorem continuous_clr {n : ℕ} (hn : 0 < n) :
     rfl
   have hsum : Continuous
       (fun p : PositiveSimplex n => ∑ j : Fin n, Real.log (p.1 j)) := by
-    exact continuous_finset_sum _ (fun j _ => by
+    exact continuous_finsetSum _ (fun j _ => by
       let f : PositiveSimplex n → {x : ℝ // 0 < x} :=
         fun p => ⟨p.1 j, p.2.1 j⟩
       have hf : Continuous f := by
@@ -120,7 +120,7 @@ theorem continuous_softmax {n : ℕ} (hn : 0 < n) :
     intro i
     apply Continuous.div₀
     · exact Real.continuous_exp.comp (continuous_apply i)
-    · exact continuous_finset_sum _ (fun j _ =>
+    · exact continuous_finsetSum _ (fun j _ =>
         Real.continuous_exp.comp (continuous_apply j))
     · intro z
       exact ne_of_gt (Finset.sum_pos' (fun j _ => le_of_lt (Real.exp_pos (z j)))

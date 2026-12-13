@@ -32,12 +32,8 @@ def identityDoubled : BlockMat :=
 theorem Gamma_sq : (Gamma : BlockMat) * Gamma = 1 := by
   dsimp [Gamma]
   rw [fromBlocks_multiply]
-  simp only [mul_one, mul_zero, add_zero, mul_neg, neg_neg, zero_add]
-  ext (i | i) (j | j)
-  · simp [fromBlocks_apply₁₁, one_apply]
-  · simp [fromBlocks_apply₁₂, Matrix.zero_apply]
-  · simp [fromBlocks_apply₂₁, Matrix.zero_apply]
-  · simp [fromBlocks_apply₂₂, one_apply]
+  simp only [mul_one, mul_zero, add_zero, mul_neg, neg_neg, zero_add, neg_zero]
+  exact (fromBlocks_one : fromBlocks (1 : SubMat) 0 0 (1 : SubMat) = (1 : BlockMat))
 
 /-- The Supertrace of a block matrix: STr(M) = Tr(M₁₁) - Tr(M₂₂). -/
 def superTrace (M : BlockMat) : R :=

@@ -20,10 +20,6 @@ open scoped Matrix.Norms.Elementwise
 
 abbrev Family (n : ℕ) := Fin n → Mat2
 
-local instance : NormedAddCommGroup Mat2 := Matrix.normedAddCommGroup
-local instance : TopologicalSpace Mat2 :=
-  (inferInstance : NormedAddCommGroup Mat2).toPseudoMetricSpace.toUniformSpace.toTopologicalSpace
-local instance : NormedSpace ℝ Mat2 := Matrix.normedSpace
 local instance (n : ℕ) : NormedAddCommGroup (Family n) :=
   Pi.normedAddCommGroup
 local instance (n : ℕ) : TopologicalSpace (Family n) :=
@@ -32,17 +28,19 @@ local instance (n : ℕ) : NormedSpace ℝ (Family n) :=
   Pi.normedSpace
 
 def familyMetric (n : ℕ) : Family n →L[ℝ] Family n →L[ℝ] ℝ :=
-  ∑ i : Fin n,
-    ((metricCLM.precompR (Family n)).flip (ContinuousLinearMap.proj i)).comp
-      (ContinuousLinearMap.proj i)
+  LinearMap.toContinuousLinearMap
+    { toFun := fun u =>
+        LinearMap.toContinuousLinearMap
+          { toFun := fun v => ∑ i : Fin n, metric (u i) (v i)
+            map_add' := fun v w => by simp [map_add, Finset.sum_add_distrib]
+            map_smul' := fun r v => by simp [map_smul, smul_eq_mul, Finset.mul_sum] }
+      map_add' := fun u w => by
+        ext v; simp [map_add, Finset.sum_add_distrib]
+      map_smul' := fun r u => by
+        ext v; simp [map_smul, smul_eq_mul, Finset.mul_sum] }
 
 @[simp] theorem familyMetric_apply {n : ℕ} (u v : Family n) :
-    familyMetric n u v = ∑ i, metric (u i) (v i) := by
-  simp only [familyMetric, ContinuousLinearMap.sum_apply]
-  apply Finset.sum_congr rfl
-  intro i hi
-  change metricCLM (u i) (ContinuousLinearMap.proj i v) = _
-  simp [metricCLM_apply]
+    familyMetric n u v = ∑ i, metric (u i) (v i) := rfl
 
 theorem familyMetric_symm {n : ℕ} (u v : Family n) :
     familyMetric n u v = familyMetric n v u := by
@@ -55,7 +53,7 @@ theorem familyMetric_nondegenerate {n : ℕ} (u : Family n)
   intro v
   have h := hu (Pi.single i v)
   simpa only [familyMetric_apply, Pi.single_apply, apply_ite, map_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true] using h
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] using h
 
 def familyPotential (n : ℕ) : Family n → ℝ := potential (familyMetric n)
 

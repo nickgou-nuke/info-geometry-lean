@@ -62,10 +62,10 @@ theorem eta55_bilinear_add (x y : Fin 10 → ℝ) :
 
 theorem associated_Qcoord55 (x y : Fin 10 → ℝ) :
     QuadraticMap.associated Qcoord55 x y = dotProduct x (eta55.mulVec y) := by
-  rw [QuadraticMap.associated_apply]
+  rw [QuadraticMap.associated_apply, invOf_smul_eq_iff, Module.End.smul_def,
+    ← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self]
   simp only [Qcoord55_apply]
   rw [eta55_bilinear_add]
-  norm_num
   ring
 
 theorem Qcoord55_toMatrix : Qcoord55.toMatrix' = eta55 := by

@@ -120,10 +120,9 @@ theorem chiral_projectors_orthogonal_sum :
         u, v, w, Cl11Matrix.J1, Cl11Matrix.Eplus, Cl11Matrix.Eminus,
         Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j k l
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      norm_num [chiralPlus, chiralMinus, volumeElement, gamma0, gamma1, gamma2, gamma3,
-        u, v, w, Cl11Matrix.J1, Cl11Matrix.Eplus, Cl11Matrix.Eminus,
-        Matrix.mul_apply, Fin.sum_univ_two]
+    simp only [chiralPlus, chiralMinus, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
+      smul_eq_mul]
+    ring
 
 set_option maxHeartbeats 2000000 in
 /-- All sixteen Clifford relations, including their diagonal signs. -/
@@ -328,8 +327,8 @@ theorem cuntzQuotient_matrix_noncommute :
   simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 @[simp] theorem gamma0_sq : gamma0 * gamma0 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
+  ext i j k l
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
     simp [gamma0, Matrix.mul_apply, Fin.sum_univ_two]
 
 @[simp] theorem gamma0_star : star gamma0 = gamma0 := by
@@ -342,14 +341,14 @@ def kreinAdjoint (T : Block) : Block := gamma0 * star T * gamma0
 
 theorem kreinAdjoint_involutive (T : Block) :
     kreinAdjoint (kreinAdjoint T) = T := by
-  simp only [kreinAdjoint, Matrix.star_mul, gamma0_star, star_star]
+  simp only [kreinAdjoint, star_mul, gamma0_star, star_star]
   calc
     _ = (gamma0 * gamma0) * T * (gamma0 * gamma0) := by noncomm_ring
     _ = T := by simp
 
 theorem kreinAdjoint_mul (T U : Block) :
     kreinAdjoint (T * U) = kreinAdjoint U * kreinAdjoint T := by
-  simp only [kreinAdjoint, Matrix.star_mul]
+  simp only [kreinAdjoint, star_mul]
   symm
   calc
     (gamma0 * star U * gamma0) * (gamma0 * star T * gamma0) =

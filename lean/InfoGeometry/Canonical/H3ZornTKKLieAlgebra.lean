@@ -424,7 +424,7 @@ theorem h3zornTKKGradeOp_bracket_neg_one_ne_zero :
 theorem negInj_one_bracket_posInj_one_eq_gradeOp :
     ⁅negInj (1 : H3Zorn ℝ), posInj (1 : H3Zorn ℝ)⁆ = h3zornTKKGradeOp := by
   rw [negInj_bracket_posInj, h3zornTKKGradeOp]
-  congr 1
+  refine congrArg zeroInj ?_
   apply Subtype.ext
   apply LinearMap.ext
   intro z

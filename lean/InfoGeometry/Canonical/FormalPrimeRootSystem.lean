@@ -417,8 +417,8 @@ theorem hasDerivAt_log_finitePrimonPartition
       (-souriauEnergy L β) β := by
   have hev : (fun t : ℝ => Real.log (finitePrimonPartition L t)) =ᶠ[𝓝 β]
       (fun t : ℝ => -∑ p ∈ L.primes, Real.log (1 - boltzmannRootVariable t p)) := by
-    filter_upwards [isOpen_Ioi.mem_nhds hβ] with t ht
-    exact log_finitePrimonPartition_eq_neg_sum L ht
+    filter_upwards [isOpen_Ioi.mem_nhds (Set.mem_Ioi.mpr hβ)] with t ht
+    exact log_finitePrimonPartition_eq_neg_sum L (Set.mem_Ioi.mp ht)
   refine HasDerivAt.congr_of_eventuallyEq ?_ hev
   have hterm : ∀ p ∈ L.primes,
       HasDerivAt (fun t : ℝ => Real.log (1 - boltzmannRootVariable t p))

@@ -35,7 +35,7 @@ def bondMap
     (bond : ∀ n : Nat, Stage n →+* Stage (n + 1))
     (m n : Nat) (h : m ≤ n) : Stage m →+* Stage n :=
   Nat.leRecOn h
-    (C := fun n => Stage m →+* Stage n)
+    (motive := fun n => Stage m →+* Stage n)
     (fun {k} ih => (bond k).comp ih)
     (RingHom.id (Stage m))
 
@@ -46,9 +46,9 @@ theorem bondMap_refl
     bondMap bond m m le_rfl = RingHom.id (Stage m) := by
   simpa [bondMap] using
     (Nat.leRecOn_self
-      (C := fun n => Stage m →+* Stage n)
+      (motive := fun n => Stage m →+* Stage n)
       (next := fun {k} ih => (bond k).comp ih)
-      (x := RingHom.id (Stage m)))
+      (base := RingHom.id (Stage m)))
 
 @[simp]
 theorem bondMap_succ
@@ -71,7 +71,7 @@ theorem bondMap_trans
   simpa [bondMap] using
     (Nat.leRecOn_trans hmn hnk
       (next := fun {k} ih => (bond k).comp ih)
-      (x := RingHom.id (Stage m)))
+      (base := RingHom.id (Stage m)))
 
 /-- Pointwise form of `bondMap_trans`. -/
 theorem bondMap_apply_trans
@@ -82,7 +82,7 @@ theorem bondMap_apply_trans
       bondMap bond n k hnk (bondMap bond m n hmn x) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       bondMap bond m t (Nat.le_trans hmn ht) x =
         bondMap bond n t ht (bondMap bond m n hmn x))
     ?base ?succ k hnk
@@ -101,7 +101,7 @@ theorem bondMap_injective
     Function.Injective (bondMap bond m n h) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t _ => ∀ ht : m ≤ t, Function.Injective (bondMap bond m t ht))
+    (motive := fun t _ => ∀ ht : m ≤ t, Function.Injective (bondMap bond m t ht))
     ?base ?succ n h
     h
   · intro ht
@@ -364,7 +364,7 @@ theorem compatibleCone_bondMap
     toLimit n (bondMap bond m n h x) = toLimit m x := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => toLimit t (bondMap bond m t ht x) = toLimit m x)
+    (motive := fun t ht => toLimit t (bondMap bond m t ht x) = toLimit m x)
     ?base ?succ n h
   · simp
   · intro t hmt ih

@@ -638,7 +638,7 @@ theorem sl2ParabolicLocus_isClosed : IsClosed sl2ParabolicLocus := by
   exact IsClosed.preimage continuous_sl2Discriminant isClosed_singleton
 
 theorem sl2HyperbolicLocus_isOpen : IsOpen sl2HyperbolicLocus := by
-  exact IsOpen.preimage continuous_sl2Discriminant isOpen_Ioi
+  exact IsOpen.preimage continuous_sl2Discriminant (isOpen_Ioi : IsOpen (Set.Ioi (0 : ℝ)))
 
 theorem sl2EllipticLocus_mem_iff
     (g : InfoGeometry.Geometry.SL2R) :
@@ -1182,8 +1182,12 @@ theorem splitNull_conjugation_fiber_iff
 theorem continuous_conjugation_on_splitNull :
     Continuous (fun P : Matrix.GeneralLinearGroup (Fin 2) ℝ =>
       conjugateSplitMatrix P splitNull) := by
-  exact continuous_conjugationAction.comp
-    (continuous_id.prodMk continuous_const)
+  unfold conjugateSplitMatrix
+  have hv : Continuous (fun P : Matrix.GeneralLinearGroup (Fin 2) ℝ =>
+      (P : SplitQuaternion)) := Units.continuous_val
+  have hPinv : Continuous (fun P : Matrix.GeneralLinearGroup (Fin 2) ℝ =>
+      (↑(P⁻¹) : SplitQuaternion)) := hv.comp continuous_inv
+  exact (hv.mul continuous_const).mul hPinv
 
 /-!
 The orbit is represented as a subtype, so the orbit map carries the
@@ -1629,8 +1633,8 @@ theorem continuous_normalizedMobiusDiscriminant :
     Continuous normalizedMobiusDiscriminant := by
   rw [continuous_iff_continuousAt]
   intro M
-  unfold normalizedMobiusDiscriminant
-    InfoGeometry.MobiusTransform.discriminant mobiusDet
+  have hnum : ContinuousAt (fun N : InfoGeometry.MobiusTransform => N.discriminant) M :=
+    continuous_mobiusDiscriminant.continuousAt
   have ha : ContinuousAt
       (fun M : InfoGeometry.MobiusTransform => M.a) M :=
     continuous_mobius_a.continuousAt
@@ -1643,10 +1647,9 @@ theorem continuous_normalizedMobiusDiscriminant :
   have hd : ContinuousAt
       (fun M : InfoGeometry.MobiusTransform => M.d) M :=
     continuous_mobius_d.continuousAt
-  apply ContinuousAt.div
-  · fun_prop
-  · fun_prop
-  · exact mul_ne_zero (by norm_num) M.det_ne_zero
+  have hdet : ContinuousAt (fun N : InfoGeometry.MobiusTransform => (4 : ℂ) * mobiusDet N) M :=
+    continuousAt_const.mul ((ha.mul hd).sub (hb.mul hc))
+  exact hnum.div hdet (mul_ne_zero (by norm_num) M.det_ne_zero)
 
 theorem continuous_pglNormalizedMobiusDiscriminant :
     Continuous pglNormalizedMobiusDiscriminant := by
@@ -1654,7 +1657,7 @@ theorem continuous_pglNormalizedMobiusDiscriminant :
   apply Continuous.quotient_lift
   exact continuous_normalizedMobiusDiscriminant
 
-def pglParabolicLocus : Set InfoGeometry.PGL2C :=
+noncomputable def pglParabolicLocus : Set InfoGeometry.PGL2C :=
   pglNormalizedMobiusDiscriminant ⁻¹' ({0} : Set ℂ)
 
 theorem pglParabolicLocus_isClosed : IsClosed pglParabolicLocus := by
@@ -1689,7 +1692,7 @@ theorem pglParabolicLocus_pullback_eq_discriminant_zero :
   ext M
   exact pglParabolicLocus_mk_iff M
 
-def pglNonParabolicLocus : Set InfoGeometry.PGL2C :=
+noncomputable def pglNonParabolicLocus : Set InfoGeometry.PGL2C :=
   pglParabolicLocusᶜ
 
 theorem pglNonParabolicLocus_isOpen : IsOpen pglNonParabolicLocus := by

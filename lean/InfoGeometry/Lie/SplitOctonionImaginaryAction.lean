@@ -306,7 +306,7 @@ theorem imaginaryPolarBilin_isSymm : imaginaryPolarBilin.IsSymm := by
 /-- A subspace is totally isotropic when every pair of its vectors is
 orthogonal for the native determinant polar form. -/
 def IsTotallyIsotropic (V : Submodule ℝ Imaginary) : Prop :=
-  ∀ Y ∈ V, ∀ Z ∈ V, imaginaryPolarBilin.IsOrtho Y Z
+  ∀ Y ∈ V, ∀ Z ∈ V, imaginaryPolarBilin Y Z = 0
 
 /-- The right annihilator of a nonzero imaginary split octonion is totally
 isotropic for the determinant polar form. -/

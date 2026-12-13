@@ -27,7 +27,7 @@ theorem continuousOn_algebraicAmplitude
     (c z_star : I → ℂ) :
     ContinuousOn (algebraicAmplitude c z_star) (poleComplement z_star) := by
   unfold algebraicAmplitude poleComplement
-  apply continuousOn_finset_sum
+  apply continuousOn_finsetSum
   intro i hi
   apply ContinuousOn.div continuousOn_const
     (continuousOn_id.sub continuousOn_const)

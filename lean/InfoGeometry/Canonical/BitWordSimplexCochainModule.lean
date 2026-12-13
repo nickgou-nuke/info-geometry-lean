@@ -43,11 +43,11 @@ vertices to their free modules.  `fromDFinsuppEquiv` is Mathlib's universal
 property for multilinear maps on free modules. -/
 noncomputable def coefficientSimplexMultilinearExtension
     {n k : ℕ} (f : SimplexVertexTuple n k → BitWordMatrixStage n) :
-    MultilinearMap ℂ (fun _ : Fin (k + 1) => bitWordVertexFreeModule n)
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin (k + 1) => bitWordVertexFreeModule n)
       (BitWordMatrixStage n) :=
   MultilinearMap.fromDFinsuppEquiv
     (M := fun _ _ => ℂ) (N := BitWordMatrixStage n)
-    (fun _ : Fin (k + 1) => Vertex n) ℂ
+    (fun _ : Fin (k + 1) => Vertex n) (RingHom.id ℂ)
     (fun p =>
       (MultilinearMap.mkPiAlgebra ℂ (Fin (k + 1)) ℂ).smulRight (f p))
     |>.compLinearMap (fun _ =>
@@ -111,14 +111,14 @@ theorem coefficientSimplexAlternatingOpForm_eq_factorial_smul
 operator-form carrier.  The multilinear input is explicit: no extension is
 claimed for an arbitrary tuple-function. -/
 noncomputable def multilinearOpFormOf {n k : ℕ}
-    (m : MultilinearMap ℂ (fun _ : Fin k => bitWordVertexFreeModule n)
+    (m : MultilinearMap (RingHom.id ℂ) (fun _ : Fin k => bitWordVertexFreeModule n)
       (BitWordMatrixStage n)) :
     InfoGeometry.OperatorAlgebra.General.OpForm ℂ
       (bitWordVertexFreeModule n) (BitWordMatrixStage n) k :=
   m.alternatization
 
 @[simp] theorem multilinearOpFormOf_apply {n k : ℕ}
-    (m : MultilinearMap ℂ (fun _ : Fin k => bitWordVertexFreeModule n)
+    (m : MultilinearMap (RingHom.id ℂ) (fun _ : Fin k => bitWordVertexFreeModule n)
       (BitWordMatrixStage n)) (v : Fin k → bitWordVertexFreeModule n) :
     multilinearOpFormOf m v = m.alternatization v := rfl
 
@@ -192,7 +192,7 @@ theorem pairCochainLinearExtension_smul_right {n : ℕ}
 
 noncomputable def pairCochainMultilinearExtension {n : ℕ}
     (f : Vertex n → Vertex n → BitWordMatrixStage n) :
-    MultilinearMap ℂ (fun _ : Fin 2 => bitWordVertexFreeModule n)
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin 2 => bitWordVertexFreeModule n)
       (BitWordMatrixStage n) :=
   { toFun := fun v =>
       pairCochainLinearExtension f (v 0) (v 1)
@@ -220,7 +220,7 @@ noncomputable def pairCochainMultilinearExtension {n : ℕ}
 /- Antisymmetrization has diagonal zero by construction. -/
 noncomputable def pairCochainAntisymmetrization {n : ℕ}
     (f : Vertex n → Vertex n → BitWordMatrixStage n) :
-    MultilinearMap ℂ (fun _ : Fin 2 => bitWordVertexFreeModule n)
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin 2 => bitWordVertexFreeModule n)
       (BitWordMatrixStage n) :=
   { toFun := fun v =>
       pairCochainLinearExtension f (v 0) (v 1) -

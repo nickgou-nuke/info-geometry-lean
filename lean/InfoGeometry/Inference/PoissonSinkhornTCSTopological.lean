@@ -42,7 +42,7 @@ theorem continuous_poissonTransportAssignment_temperature
   have hden :
       Continuous (fun ε : NonzeroTemperature =>
         ∑ k : Component, Real.exp (-C.cost i k / (ε : ℝ))) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro k hk
     exact Real.continuous_exp.comp (harg k)
   have hden_ne : ∀ ε : NonzeroTemperature,
@@ -101,9 +101,9 @@ theorem continuous_weightedPoissonTransportEnergy
       (Component := Component)) :
     Continuous (weightedPoissonTransportEnergy C) := by
   unfold weightedPoissonTransportEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i hi
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j hj
   have hwij : Continuous
       (fun w : Observation → Component → ℝ => w i j) :=

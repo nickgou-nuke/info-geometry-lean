@@ -63,16 +63,11 @@ theorem zornCoordinate_commutator_eq_boundary :
     zornCoordinate * zornDerivative - zornDerivative * zornCoordinate = zornBoundary := by
   apply LinearMap.ext
   intro x
-  dsimp [zornCoordinate, zornDerivative, zornBoundary, transportPenroseEnd]
-  simp only [LinearEquiv.symm_apply_apply]
-  change penroseToZornVectorEquiv
-      (firstQuantizedCoordinate (firstQuantizedDerivative
-        (penroseToZornVectorEquiv.symm x))) -
-    penroseToZornVectorEquiv
-      (firstQuantizedDerivative (firstQuantizedCoordinate
-        (penroseToZornVectorEquiv.symm x))) =
-    penroseToZornVectorEquiv
-      (firstQuantizedBoundary (penroseToZornVectorEquiv.symm x))
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp]
+  dsimp only [zornCoordinate, zornDerivative, zornBoundary]
+  rw [transportPenroseEnd_apply, transportPenroseEnd_apply, transportPenroseEnd_apply,
+    transportPenroseEnd_apply, transportPenroseEnd_apply,
+    LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
   calc
     _ = penroseToZornVectorEquiv
         (firstQuantizedCoordinate (firstQuantizedDerivative

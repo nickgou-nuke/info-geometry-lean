@@ -2125,7 +2125,9 @@ theorem functorial_composition_noncomm_vs_prop_symm :
   intro h
   have hmat := congrFun h !![0, 0; (1 : ℂ), 0]
   have hentry := congrFun (congrFun hmat 0) 1
-  simp [Function.comp, obliqueCorner, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two] at hentry
+  simp [Function.comp, obliqueCorner, Matrix.mul_apply, Fin.sum_univ_two] at hentry
+  dsimp [Matrix.vecHead, Function.swap] at hentry
+  norm_num at hentry
 
 /-- **Five-Stage Data-Carrying Functorial Spine Theorem (`Ded.2` + `Ded.5`)**: -/
 theorem five_stage_functorial_anomaly_spine

@@ -180,8 +180,7 @@ noncomputable def phaseFlipAlg : Alg ≃ₐ[ℝ] Alg :=
     phaseFlipAlg kGen = CliffordAlgebra.ι splitQ11 (0, (-1 : ℝ)) := by
       simp [phaseFlipAlg, kGen, phaseFlip_apply]
     _ = CliffordAlgebra.ι splitQ11 (-((0, (1 : ℝ)) : ℝ × ℝ)) := by
-      congr 1
-      ext <;> norm_num
+      rfl
     _ = -(CliffordAlgebra.ι splitQ11 (0, (1 : ℝ))) := by
       simpa using (CliffordAlgebra.ι splitQ11).map_neg ((0, (1 : ℝ)) : ℝ × ℝ)
     _ = -kGen := by rfl

@@ -77,7 +77,7 @@ theorem coordinateClock_fourth : coordinateClock ^ 4 = 1 := by
   apply LinearMap.ext
   intro x
   ext i
-  rw [coordinateClock_pow_apply, root4_pow_four, one_mul, Module.End.one_apply]
+  rw [coordinateClock_pow_apply, root4_pow_four, one_mul, one_apply_eq_self]
 
 /-- Native Fourier polynomial readback as an actual coordinate projector. -/
 theorem coordinateProjector_apply (k : Fin 4) (x : FourState) (i : Fin 4) :

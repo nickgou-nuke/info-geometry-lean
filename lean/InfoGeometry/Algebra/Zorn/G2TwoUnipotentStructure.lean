@@ -46,7 +46,7 @@ theorem coordsToAut_mem_positiveRootSubgroup (c : UnipotentCoords) :
     coordsToAut c ∈ positiveRootSubgroup := by
   exact unipotentWord6_mem_positiveRootSubgroup _
 
-def orderedRootWords : Set SplitOctF2Aut := Set.range unipotentWord6
+noncomputable def orderedRootWords : Set SplitOctF2Aut := Set.range unipotentWord6
 
 theorem orderedRootWords_subset_positiveRootSubgroup :
     orderedRootWords ⊆ positiveRootSubgroup := by

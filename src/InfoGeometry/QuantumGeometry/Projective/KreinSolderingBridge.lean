@@ -85,7 +85,7 @@ theorem projPlus_add_projMinus :
     K.projPlus + K.projMinus = ContinuousLinearMap.id ℂ V := by
   dsimp [projPlus, projMinus]
   ext x
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.add_apply, smul_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.sub_apply]
   have h_half : (1 / 2 : ℂ) + 1 / 2 = 1 := by ring
   calc
@@ -102,7 +102,7 @@ theorem projPlus_idempotent :
     K.projPlus.comp K.projPlus = K.projPlus := by
   dsimp [projPlus]
   ext x
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply]
   have hJ2 : K.J (K.J x) = x := by
     have h := congrArg (fun T : V →L[ℂ] V => T x) K.J_involutive
@@ -123,7 +123,7 @@ theorem projMinus_idempotent :
     K.projMinus.comp K.projMinus = K.projMinus := by
   dsimp [projMinus]
   ext x
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.id_apply]
   have hJ2 : K.J (K.J x) = x := by
     have h := congrArg (fun T : V →L[ℂ] V => T x) K.J_involutive
@@ -146,7 +146,7 @@ theorem projPlus_comp_projMinus :
     K.projPlus.comp K.projMinus = 0 := by
   dsimp [projPlus, projMinus]
   ext x
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.zero_apply]
   have hJ2 : K.J (K.J x) = x := by

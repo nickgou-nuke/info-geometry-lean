@@ -173,7 +173,7 @@ theorem phaseFlow_conj_spectral_epsilon (θ : ℝ) :
   apply ContinuousLinearMap.ext
   intro u
   simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.sub_apply, smul_apply,
     ContinuousLinearMap.one_apply, ContinuousLinearMap.neg_apply,
     spectral_epsilon_apply, clockAxis_apply, modular_j_apply]
   have htrig : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 :=
@@ -319,7 +319,7 @@ theorem phaseConjugation_smul (θ : ℝ) (c : ℝ) (A : EndH) :
   apply ContinuousLinearMap.ext
   intro u
   dsimp only [phaseConjugation]
-  simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.mul_apply, smul_apply,
     ContinuousLinearMap.map_smul]
 
 /-- Negation transport. -/
@@ -375,7 +375,7 @@ theorem phaseFlow_conj_modular_j (θ : ℝ) :
   apply ContinuousLinearMap.ext
   intro u
   simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.sub_apply, smul_apply,
     ContinuousLinearMap.one_apply, ContinuousLinearMap.neg_apply,
     spectral_epsilon_apply, clockAxis_apply, modular_j_apply]
   have htrig : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 :=

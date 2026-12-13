@@ -37,7 +37,7 @@ variable {R K V : Type*} [Ring R] [Field K] [AddCommGroup V] [Module K V]
 object to linear endomorphisms of its underlying module. -/
 def moduleCatEndToLinearEnd (M : ModuleCat R) :
     End M →* Module.End R M where
-  toFun f := f.hom
+  toFun f := f.asHom.hom
   map_one' := by
     apply LinearMap.ext
     intro x
@@ -49,7 +49,7 @@ def moduleCatEndToLinearEnd (M : ModuleCat R) :
 
 @[simp] theorem moduleCatEndToLinearEnd_apply
     (M : ModuleCat R) (f : End M) :
-    moduleCatEndToLinearEnd M f = f.hom := rfl
+    moduleCatEndToLinearEnd M f = f.asHom.hom := rfl
 
 /-- A module-valued local system on unordered projective-null configurations. -/
 abbrev ConfigurationLocalSystem
@@ -88,7 +88,7 @@ def localSystemMonodromy
     (γ : @FundamentalGroup (Unordered Q n)
       (unorderedConfigurationTopology Q n) p) :
     let _inst : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-    localSystemMonodromy Q n L p γ = L.map γ := by
+    localSystemMonodromy Q n L p γ = CategoryTheory.End.of (L.map γ.asHom) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   rfl
 
@@ -145,7 +145,7 @@ of the categorical local-system transport. -/
       unorderedConfigurationTopology Q n
     (localSystemLinearMonodromy Q n L p γ :
       Module.End R (L.obj (FundamentalGroupoid.mk p))) x =
-      (L.map γ).hom x := by
+      (L.map γ.asHom).hom x := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   rfl
 
@@ -255,12 +255,10 @@ theorem positiveArtinPullbackLocalSystem_monodromy
           hcont hcont_inv n a L) p γ =
       localSystemMonodromy Q n L
         (positiveArtinConfigurationAction Q ρ hQ hArtin hComm n a p)
-        ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).map γ) := by
+        ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).mapEnd
+          (FundamentalGroupoid.mk p) γ) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
-  change L.map
-      ((positiveArtinFundamentalGroupoidEquivalence Q ρ hQ hArtin hComm
-        hcont hcont_inv n a).functor.map γ) =
-    L.map ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).map γ)
+  unfold localSystemMonodromy positiveArtinPullbackLocalSystem
   have hfunctor := positiveArtinFundamentalGroupoidEquivalence_functor
     Q ρ hQ hArtin hComm hcont hcont_inv n a
   cases hfunctor
@@ -294,15 +292,17 @@ theorem positiveArtinPullbackLocalSystem_linearMonodromy
           hcont hcont_inv n a L) p γ =
       localSystemLinearMonodromy Q n L
         (positiveArtinConfigurationAction Q ρ hQ hArtin hComm n a p)
-        ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).map γ) := by
+        ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).mapEnd
+          (FundamentalGroupoid.mk p) γ) := by
   letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   apply Units.ext
   apply LinearMap.ext
   intro x
-  change L.map
+  change (L.map
       ((positiveArtinFundamentalGroupoidEquivalence Q ρ hQ hArtin hComm
-        hcont hcont_inv n a).functor.map γ) x =
-    L.map ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).map γ) x
+        hcont hcont_inv n a).functor.map γ.asHom)).hom x =
+    (L.map ((positiveArtinFundamentalGroupoidMap Q ρ hQ hArtin hComm hcont n a).map
+      γ.asHom)).hom x
   have hfunctor := positiveArtinFundamentalGroupoidEquivalence_functor
     Q ρ hQ hArtin hComm hcont hcont_inv n a
   cases hfunctor

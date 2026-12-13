@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 import time
@@ -12,7 +13,15 @@ from typing import Any, TextIO
 from uuid import uuid4
 
 
-DEFAULT_BUILD_LOCK_PATH = Path("/tmp/info-geometry-build.lock")
+_CHECKOUT_ID = hashlib.sha256(
+    str(Path(__file__).resolve().parents[1]).encode("utf-8")
+).hexdigest()[:12]
+DEFAULT_BUILD_LOCK_PATH = Path(
+    os.environ.get(
+        "INFO_GEOMETRY_BUILD_LOCK",
+        f"/tmp/info-geometry-build-{_CHECKOUT_ID}.lock",
+    )
+)
 _QUEUE_POLL_SECONDS = 0.1
 
 

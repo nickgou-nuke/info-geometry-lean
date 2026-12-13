@@ -141,8 +141,6 @@ theorem suspended_glide_action (s : Spinor) :
     positiveRepresentation_vector]
   rw [reflection_false_native]
   congr 1
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vectorPlus, plusUnit, reflectionPlus]
 
 /-- The differential operator's coefficients are exactly the represented
 ordered suspension products. Its Fréchet derivatives and spinor carrier are

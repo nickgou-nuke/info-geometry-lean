@@ -615,6 +615,112 @@ theorem pairingCompetitionHam_on_isovector_and_deuteron (g0 g1 : ℂ) :
     change (-g1) • projS0T1.comp projS1T0 + (-g0) • projS1T0.comp projS1T0 = (-g0) • projS1T0
     rw [projS0T1_projS1T0_orthogonal.1, projS1T0_idem, smul_zero, zero_add]
 
+private theorem singletProjector_comp_spinSwap :
+    singletProjector.comp spinSwap = -singletProjector := by
+  rw [spinSwap_eq_triplet_sub_singlet]
+  change singletProjector * (tripletProjector - singletProjector) = -singletProjector
+  rw [mul_sub]
+  change singletProjector.comp tripletProjector - singletProjector.comp singletProjector =
+    -singletProjector
+  rw [singlet_triplet_orthogonal.1, singletProjector_idem, zero_sub]
+
+private theorem tripletProjector_comp_spinSwap :
+    tripletProjector.comp spinSwap = tripletProjector := by
+  rw [spinSwap_eq_triplet_sub_singlet]
+  change tripletProjector * (tripletProjector - singletProjector) = tripletProjector
+  rw [mul_sub]
+  change tripletProjector.comp tripletProjector - tripletProjector.comp singletProjector =
+    tripletProjector
+  rw [tripletProjector_idem, singlet_triplet_orthogonal.2, sub_zero]
+
+private theorem comm_spin_projS0T1 :
+    spinLift spinSquared * projS0T1 = projS0T1 * spinLift spinSquared := by
+  rw [spinSquared_eq_two_triplet, spinLift_smul, smul_mul_assoc, mul_smul_comm]
+  congr 1
+  dsimp [projS0T1]
+  change spinLift tripletProjector * (spinLift singletProjector * isospinLift tripletProjector) =
+    (spinLift singletProjector * isospinLift tripletProjector) * spinLift tripletProjector
+  rw [← mul_assoc, mul_assoc (spinLift singletProjector), ← spinLift_mul_isospinLift_comm,
+    ← mul_assoc]
+  change spinLift (tripletProjector.comp singletProjector) * isospinLift tripletProjector =
+    spinLift (singletProjector.comp tripletProjector) * isospinLift tripletProjector
+  rw [singlet_triplet_orthogonal.2, singlet_triplet_orthogonal.1]
+
+private theorem comm_spin_projS1T0 :
+    spinLift spinSquared * projS1T0 = projS1T0 * spinLift spinSquared := by
+  rw [spinSquared_eq_two_triplet, spinLift_smul, smul_mul_assoc, mul_smul_comm]
+  congr 1
+  dsimp [projS1T0]
+  change spinLift tripletProjector * (spinLift tripletProjector * isospinLift singletProjector) =
+    (spinLift tripletProjector * isospinLift singletProjector) * spinLift tripletProjector
+  rw [mul_assoc (spinLift tripletProjector) (isospinLift singletProjector) (spinLift tripletProjector),
+    ← spinLift_mul_isospinLift_comm, ← mul_assoc]
+
+private theorem comm_iso_projS0T1 :
+    isospinLift spinSquared * projS0T1 = projS0T1 * isospinLift spinSquared := by
+  rw [spinSquared_eq_two_triplet, isospinLift_smul, smul_mul_assoc, mul_smul_comm]
+  congr 1
+  dsimp [projS0T1]
+  change isospinLift tripletProjector * (spinLift singletProjector * isospinLift tripletProjector) =
+    (spinLift singletProjector * isospinLift tripletProjector) * isospinLift tripletProjector
+  rw [← mul_assoc, ← spinLift_mul_isospinLift_comm, mul_assoc]
+
+private theorem comm_iso_projS1T0 :
+    isospinLift spinSquared * projS1T0 = projS1T0 * isospinLift spinSquared := by
+  rw [spinSquared_eq_two_triplet, isospinLift_smul, smul_mul_assoc, mul_smul_comm]
+  congr 1
+  dsimp [projS1T0]
+  change isospinLift tripletProjector * (spinLift tripletProjector * isospinLift singletProjector) =
+    (spinLift tripletProjector * isospinLift singletProjector) * isospinLift tripletProjector
+  rw [← mul_assoc, ← spinLift_mul_isospinLift_comm, mul_assoc, mul_assoc]
+  change spinLift tripletProjector * isospinLift (tripletProjector.comp singletProjector) =
+    spinLift tripletProjector * isospinLift (singletProjector.comp tripletProjector)
+  rw [singlet_triplet_orthogonal.2, singlet_triplet_orthogonal.1]
+
+private theorem comm_ex_projS0T1 :
+    totalSpinIsospinExchange * projS0T1 = projS0T1 * totalSpinIsospinExchange := by
+  dsimp [totalSpinIsospinExchange, projS0T1]
+  change (spinLift spinSwap * isospinLift spinSwap) *
+      (spinLift singletProjector * isospinLift tripletProjector) =
+    (spinLift singletProjector * isospinLift tripletProjector) *
+      (spinLift spinSwap * isospinLift spinSwap)
+  calc
+    _ = (spinLift spinSwap * spinLift singletProjector) *
+          (isospinLift spinSwap * isospinLift tripletProjector) := by
+        rw [mul_assoc (spinLift spinSwap), ← mul_assoc (isospinLift spinSwap),
+          ← spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
+    _ = (spinLift singletProjector * spinLift spinSwap) *
+          (isospinLift tripletProjector * isospinLift spinSwap) := by
+        change spinLift (spinSwap.comp singletProjector) * isospinLift (spinSwap.comp tripletProjector) =
+          spinLift (singletProjector.comp spinSwap) * isospinLift (tripletProjector.comp spinSwap)
+        rw [spinSwap_on_singlet, spinSwap_on_triplet,
+          singletProjector_comp_spinSwap, tripletProjector_comp_spinSwap]
+    _ = _ := by
+        rw [mul_assoc (spinLift singletProjector), ← mul_assoc (spinLift spinSwap),
+          spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
+
+private theorem comm_ex_projS1T0 :
+    totalSpinIsospinExchange * projS1T0 = projS1T0 * totalSpinIsospinExchange := by
+  dsimp [totalSpinIsospinExchange, projS1T0]
+  change (spinLift spinSwap * isospinLift spinSwap) *
+      (spinLift tripletProjector * isospinLift singletProjector) =
+    (spinLift tripletProjector * isospinLift singletProjector) *
+      (spinLift spinSwap * isospinLift spinSwap)
+  calc
+    _ = (spinLift spinSwap * spinLift tripletProjector) *
+          (isospinLift spinSwap * isospinLift singletProjector) := by
+        rw [mul_assoc (spinLift spinSwap), ← mul_assoc (isospinLift spinSwap),
+          ← spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
+    _ = (spinLift tripletProjector * spinLift spinSwap) *
+          (isospinLift singletProjector * isospinLift spinSwap) := by
+        change spinLift (spinSwap.comp tripletProjector) * isospinLift (spinSwap.comp singletProjector) =
+          spinLift (tripletProjector.comp spinSwap) * isospinLift (singletProjector.comp spinSwap)
+        rw [spinSwap_on_triplet, spinSwap_on_singlet,
+          tripletProjector_comp_spinSwap, singletProjector_comp_spinSwap]
+    _ = _ := by
+        rw [mul_assoc (spinLift tripletProjector), ← mul_assoc (spinLift spinSwap),
+          spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
+
 /-- Both competing pairing channels commute with total spin `S²`, total isospin `T²`,
 and the combined spin-isospin exchange `P^σ P^τ`. -/
 theorem pairingCompetitionHam_commutes_casimirs (g0 g1 : ℂ) :
@@ -624,126 +730,22 @@ theorem pairingCompetitionHam_commutes_casimirs (g0 g1 : ℂ) :
         (isospinLift spinSquared).comp (pairingCompetitionHam g0 g1) ∧
       (pairingCompetitionHam g0 g1).comp totalSpinIsospinExchange =
         totalSpinIsospinExchange.comp (pairingCompetitionHam g0 g1) := by
-  have comm_spin_S0T1 : spinLift spinSquared * projS0T1 = projS0T1 * spinLift spinSquared := by
-    rw [spinSquared_eq_two_triplet, spinLift_smul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-    congr 1
-    dsimp [projS0T1]
-    change spinLift tripletProjector * (spinLift singletProjector * isospinLift tripletProjector) =
-      (spinLift singletProjector * isospinLift tripletProjector) * spinLift tripletProjector
-    rw [← mul_assoc, mul_assoc (spinLift singletProjector), ← spinLift_mul_isospinLift_comm,
-      ← mul_assoc]
-    change spinLift (tripletProjector.comp singletProjector) * isospinLift tripletProjector =
-      spinLift (singletProjector.comp tripletProjector) * isospinLift tripletProjector
-    rw [singlet_triplet_orthogonal.2, singlet_triplet_orthogonal.1]
-  have comm_spin_S1T0 : spinLift spinSquared * projS1T0 = projS1T0 * spinLift spinSquared := by
-    rw [spinSquared_eq_two_triplet, spinLift_smul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-    congr 1
-    dsimp [projS1T0]
-    change spinLift tripletProjector * (spinLift tripletProjector * isospinLift singletProjector) =
-      (spinLift tripletProjector * isospinLift singletProjector) * spinLift tripletProjector
-    rw [mul_assoc (spinLift tripletProjector) (isospinLift singletProjector) (spinLift tripletProjector),
-      ← spinLift_mul_isospinLift_comm, ← mul_assoc]
-  have comm_iso_S0T1 : isospinLift spinSquared * projS0T1 = projS0T1 * isospinLift spinSquared := by
-    rw [spinSquared_eq_two_triplet, isospinLift_smul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-    congr 1
-    dsimp [projS0T1]
-    change isospinLift tripletProjector * (spinLift singletProjector * isospinLift tripletProjector) =
-      (spinLift singletProjector * isospinLift tripletProjector) * isospinLift tripletProjector
-    rw [← mul_assoc, ← spinLift_mul_isospinLift_comm, mul_assoc]
-  have comm_iso_S1T0 : isospinLift spinSquared * projS1T0 = projS1T0 * isospinLift spinSquared := by
-    rw [spinSquared_eq_two_triplet, isospinLift_smul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-    congr 1
-    dsimp [projS1T0]
-    change isospinLift tripletProjector * (spinLift tripletProjector * isospinLift singletProjector) =
-      (spinLift tripletProjector * isospinLift singletProjector) * isospinLift tripletProjector
-    rw [← mul_assoc, ← spinLift_mul_isospinLift_comm, mul_assoc, mul_assoc]
-    change spinLift tripletProjector * isospinLift (tripletProjector.comp singletProjector) =
-      spinLift tripletProjector * isospinLift (singletProjector.comp tripletProjector)
-    rw [singlet_triplet_orthogonal.2, singlet_triplet_orthogonal.1]
-  have comm_ex_S0T1 : totalSpinIsospinExchange * projS0T1 = projS0T1 * totalSpinIsospinExchange := by
-    dsimp [totalSpinIsospinExchange, projS0T1]
-    change (spinLift spinSwap * isospinLift spinSwap) *
-        (spinLift singletProjector * isospinLift tripletProjector) =
-      (spinLift singletProjector * isospinLift tripletProjector) *
-        (spinLift spinSwap * isospinLift spinSwap)
-    calc
-      _ = (spinLift spinSwap * spinLift singletProjector) *
-            (isospinLift spinSwap * isospinLift tripletProjector) := by
-          rw [mul_assoc (spinLift spinSwap), ← mul_assoc (isospinLift spinSwap),
-            ← spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
-      _ = (spinLift singletProjector * spinLift spinSwap) *
-            (isospinLift tripletProjector * isospinLift spinSwap) := by
-          change spinLift (spinSwap.comp singletProjector) * isospinLift (spinSwap.comp tripletProjector) =
-            spinLift (singletProjector.comp spinSwap) * isospinLift (tripletProjector.comp spinSwap)
-          rw [spinSwap_on_singlet, spinSwap_on_triplet]
-          have h1 : singletProjector.comp spinSwap = -singletProjector := by
-            rw [spinSwap_eq_triplet_sub_singlet]
-            change singletProjector * (tripletProjector - singletProjector) = -singletProjector
-            rw [mul_sub]
-            change singletProjector.comp tripletProjector - singletProjector.comp singletProjector =
-              -singletProjector
-            rw [singlet_triplet_orthogonal.1, singletProjector_idem, zero_sub]
-          have h2 : tripletProjector.comp spinSwap = tripletProjector := by
-            rw [spinSwap_eq_triplet_sub_singlet]
-            change tripletProjector * (tripletProjector - singletProjector) = tripletProjector
-            rw [mul_sub]
-            change tripletProjector.comp tripletProjector - tripletProjector.comp singletProjector =
-              tripletProjector
-            rw [tripletProjector_idem, singlet_triplet_orthogonal.2, sub_zero]
-          rw [h1, h2]
-      _ = _ := by
-          rw [mul_assoc (spinLift singletProjector), ← mul_assoc (spinLift spinSwap),
-            spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
-  have comm_ex_S1T0 : totalSpinIsospinExchange * projS1T0 = projS1T0 * totalSpinIsospinExchange := by
-    dsimp [totalSpinIsospinExchange, projS1T0]
-    change (spinLift spinSwap * isospinLift spinSwap) *
-        (spinLift tripletProjector * isospinLift singletProjector) =
-      (spinLift tripletProjector * isospinLift singletProjector) *
-        (spinLift spinSwap * isospinLift spinSwap)
-    calc
-      _ = (spinLift spinSwap * spinLift tripletProjector) *
-            (isospinLift spinSwap * isospinLift singletProjector) := by
-          rw [mul_assoc (spinLift spinSwap), ← mul_assoc (isospinLift spinSwap),
-            ← spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
-      _ = (spinLift tripletProjector * spinLift spinSwap) *
-            (isospinLift singletProjector * isospinLift spinSwap) := by
-          change spinLift (spinSwap.comp tripletProjector) * isospinLift (spinSwap.comp singletProjector) =
-            spinLift (tripletProjector.comp spinSwap) * isospinLift (singletProjector.comp spinSwap)
-          rw [spinSwap_on_triplet, spinSwap_on_singlet]
-          have h1 : singletProjector.comp spinSwap = -singletProjector := by
-            rw [spinSwap_eq_triplet_sub_singlet]
-            change singletProjector * (tripletProjector - singletProjector) = -singletProjector
-            rw [mul_sub]
-            change singletProjector.comp tripletProjector - singletProjector.comp singletProjector =
-              -singletProjector
-            rw [singlet_triplet_orthogonal.1, singletProjector_idem, zero_sub]
-          have h2 : tripletProjector.comp spinSwap = tripletProjector := by
-            rw [spinSwap_eq_triplet_sub_singlet]
-            change tripletProjector * (tripletProjector - singletProjector) = tripletProjector
-            rw [mul_sub]
-            change tripletProjector.comp tripletProjector - tripletProjector.comp singletProjector =
-              tripletProjector
-            rw [tripletProjector_idem, singlet_triplet_orthogonal.2, sub_zero]
-          rw [h1, h2]
-      _ = _ := by
-          rw [mul_assoc (spinLift tripletProjector), ← mul_assoc (spinLift spinSwap),
-            spinLift_mul_isospinLift_comm, mul_assoc, ← mul_assoc]
   refine ⟨?_, ?_, ?_⟩
   · change pairingCompetitionHam g0 g1 * spinLift spinSquared =
       spinLift spinSquared * pairingCompetitionHam g0 g1
     dsimp [pairingCompetitionHam]
-    rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.smul_mul_assoc,
-      Algebra.mul_smul_comm, Algebra.mul_smul_comm, comm_spin_S0T1, comm_spin_S1T0]
+    rw [add_mul, mul_add, smul_mul_assoc, smul_mul_assoc,
+      mul_smul_comm, mul_smul_comm, comm_spin_projS0T1, comm_spin_projS1T0]
   · change pairingCompetitionHam g0 g1 * isospinLift spinSquared =
       isospinLift spinSquared * pairingCompetitionHam g0 g1
     dsimp [pairingCompetitionHam]
-    rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.smul_mul_assoc,
-      Algebra.mul_smul_comm, Algebra.mul_smul_comm, comm_iso_S0T1, comm_iso_S1T0]
+    rw [add_mul, mul_add, smul_mul_assoc, smul_mul_assoc,
+      mul_smul_comm, mul_smul_comm, comm_iso_projS0T1, comm_iso_projS1T0]
   · change pairingCompetitionHam g0 g1 * totalSpinIsospinExchange =
       totalSpinIsospinExchange * pairingCompetitionHam g0 g1
     dsimp [pairingCompetitionHam]
-    rw [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.smul_mul_assoc,
-      Algebra.mul_smul_comm, Algebra.mul_smul_comm, comm_ex_S0T1, comm_ex_S1T0]
+    rw [add_mul, mul_add, smul_mul_assoc, smul_mul_assoc,
+      mul_smul_comm, mul_smul_comm, comm_ex_projS0T1, comm_ex_projS1T0]
 
 end TwoNucleonSpinIsospin
 

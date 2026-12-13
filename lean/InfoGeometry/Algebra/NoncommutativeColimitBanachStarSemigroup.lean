@@ -488,9 +488,11 @@ theorem cohSemigroupCompletion_coercive_decay [NormedAlgebra ℝ A] [CompleteSpa
       Real.exp (-t * (μ * μ)) * ‖coherenceProjCompletion z‖ := by
   induction z using UniformSpace.Completion.induction_on with
   | hp =>
+      have h_coh : Continuous (fun w : ClInfOpCompletion A => coherenceProjCompletion w) :=
+        UniformSpace.Completion.continuous_map
       exact isClosed_le
         (continuous_norm.comp UniformSpace.Completion.continuous_map)
-        (continuous_const.mul (continuous_norm.comp UniformSpace.Completion.continuous_map))
+        (continuous_const.mul (continuous_norm.comp h_coh))
   | ih x =>
       rcases exists_toClInf (toCl' x) with ⟨n, X, hx⟩
       have hx' : x = toClInfOp n X := hx

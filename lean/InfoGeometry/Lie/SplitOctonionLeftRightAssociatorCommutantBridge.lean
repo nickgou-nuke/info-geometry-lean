@@ -55,6 +55,7 @@ def rightMul (z : A) : Module.End ℝ A where
     [L_x, R_z](y) = -[x, y, z]. -/
 theorem leftRight_commutator_apply_eq_neg_associator (x z y : A) :
     (leftMul x * rightMul z - rightMul z * leftMul x) y = -associator x y z := by
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   dsimp [leftMul, rightMul, associator]
   abel
 

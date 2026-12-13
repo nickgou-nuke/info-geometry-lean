@@ -35,7 +35,11 @@ theorem continuous_poincareMetricFactorOnDisk (rho : ℝ) :
     Continuous (poincareMetricFactorOnDisk rho) := by
   unfold poincareMetricFactorOnDisk poincareMetricFactor
   apply Continuous.div continuous_const
-  · fun_prop
+  · have hcoord1 : Continuous (fun p : PoincareDisk => p.1.1) :=
+      continuous_fst.comp continuous_subtype_val
+    have hcoord2 : Continuous (fun p : PoincareDisk => p.1.2) :=
+      continuous_snd.comp continuous_subtype_val
+    exact (continuous_const.sub ((hcoord1.pow 2).add (hcoord2.pow 2))).pow 2
   · intro p
     have hp : p.1.1 ^ 2 + p.1.2 ^ 2 < 1 := p.2
     have hpos : 0 < 1 - (p.1.1 ^ 2 + p.1.2 ^ 2) := by linarith
@@ -81,7 +85,11 @@ theorem continuous_poincareMetricDetOnDisk (rho : ℝ) :
     Continuous (poincareMetricDetOnDisk rho) := by
   unfold poincareMetricDetOnDisk poincareMetricDet
   apply Continuous.div continuous_const
-  · fun_prop
+  · have hcoord1 : Continuous (fun p : PoincareDisk => p.1.1) :=
+      continuous_fst.comp continuous_subtype_val
+    have hcoord2 : Continuous (fun p : PoincareDisk => p.1.2) :=
+      continuous_snd.comp continuous_subtype_val
+    exact (continuous_const.sub ((hcoord1.pow 2).add (hcoord2.pow 2))).pow 4
   · intro p
     have hp : p.1.1 ^ 2 + p.1.2 ^ 2 < 1 := p.2
     have hpos : 0 < 1 - (p.1.1 ^ 2 + p.1.2 ^ 2) := by linarith
@@ -128,7 +136,11 @@ theorem continuous_poincareRiemannR1212OnDisk (rho : ℝ) :
   unfold poincareRiemannR1212OnDisk poincareRiemannR1212
   apply Continuous.neg
   apply Continuous.div continuous_const
-  · fun_prop
+  · have hcoord1 : Continuous (fun p : PoincareDisk => p.1.1) :=
+      continuous_fst.comp continuous_subtype_val
+    have hcoord2 : Continuous (fun p : PoincareDisk => p.1.2) :=
+      continuous_snd.comp continuous_subtype_val
+    exact (continuous_const.sub ((hcoord1.pow 2).add (hcoord2.pow 2))).pow 4
   · intro p
     have hp : p.1.1 ^ 2 + p.1.2 ^ 2 < 1 := p.2
     have hpos : 0 < 1 - (p.1.1 ^ 2 + p.1.2 ^ 2) := by linarith

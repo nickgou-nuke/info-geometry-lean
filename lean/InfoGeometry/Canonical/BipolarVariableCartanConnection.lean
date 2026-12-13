@@ -206,11 +206,10 @@ theorem hasDerivAt_plusWeight
     HasDerivAt plusWeight
       ((dlog01 s / 2) * plusWeight s) s := by
   have hhalf := (hasDerivAt_bipolarLog hs hslit).div_const (2 : ℂ)
-  have hexp :=
-    (Complex.hasDerivAt_exp (bipolarLog s / 2)).comp s hhalf
-  convert hexp using 1
-  · rfl
-  · simpa [plusWeight, mul_comm]
+  have hexp := hhalf.cexp
+  have hfn : (fun s => Complex.exp (bipolarLog s / 2)) = plusWeight := rfl
+  rw [← hfn, mul_comm]
+  exact hexp
 
 /-- Genuine derivative of the negative half-weight on a compatible log chart. -/
 theorem hasDerivAt_minusWeight
@@ -219,11 +218,10 @@ theorem hasDerivAt_minusWeight
     HasDerivAt minusWeight
       ((-dlog01 s / 2) * minusWeight s) s := by
   have hhalf := (hasDerivAt_bipolarLog hs hslit).neg.div_const (2 : ℂ)
-  have hexp :=
-    (Complex.hasDerivAt_exp (-bipolarLog s / 2)).comp s hhalf
-  convert hexp using 1
-  · rfl
-  · simpa [minusWeight, mul_comm]
+  have hexp := hhalf.cexp
+  have hfn : (fun s => Complex.exp ((-bipolarLog) s / 2)) = minusWeight := rfl
+  rw [← hfn, mul_comm]
+  exact hexp
 
 /-- The matrix half-log lift has the displayed genuine derivative. -/
 theorem hasDerivAt_halfLogLift

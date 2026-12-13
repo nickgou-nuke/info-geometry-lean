@@ -100,7 +100,7 @@ theorem hadjiivanovBraidProject3CategoricalHom_artin :
 recovers the existing BraidProject carrier representation. -/
 theorem hadjiivanov_sigmaZero_forget :
     (hadjiivanovBraidProject3CategoricalHom
-      (σ' 2 (0 : Fin 2))).hom.hom =
+      (σ' 2 (0 : Fin 2))).asIso.hom.hom =
         standardHadjiivanovBraidProject3Representation
           (σ' 2 (0 : Fin 2)) := by
   rw [hadjiivanovBraidProject3CategoricalHom_sigmaZero,
@@ -116,7 +116,7 @@ theorem hadjiivanov_sigmaZero_forget :
 recovers the existing BraidProject carrier representation. -/
 theorem hadjiivanov_sigmaOne_forget :
     (hadjiivanovBraidProject3CategoricalHom
-      (σ' 2 (1 : Fin 2))).hom.hom =
+      (σ' 2 (1 : Fin 2))).asIso.hom.hom =
         standardHadjiivanovBraidProject3Representation
           (σ' 2 (1 : Fin 2)) := by
   rw [hadjiivanovBraidProject3CategoricalHom_sigmaOne,
@@ -198,7 +198,7 @@ theorem hadjiivanov_finite_to_infinite
     ModuleCat.ofHom (hadjiivanovBraidProjectHom n g).toLinearMap ≫
         stageInclusion n =
       stageInclusion n ≫
-        (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).hom :=
+        (hadjiivanovBraidGroupInfHom (finiteToInfiniteGroupHom (n + 1) g)).asIso.hom :=
   hadjiivanov_finite_infinite_compatibility_hom n g
 
 /-- Structural group-theoretic closure: the repository-presented `B_∞` is

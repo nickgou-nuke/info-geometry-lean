@@ -151,7 +151,7 @@ theorem one_le_of_eventually_ge_tendsto_one
   by_contra ha
   have ha' : a < 1 := lt_of_not_ge ha
   have hu' : ∀ᶠ m in atTop, a < u m := by
-    exact hu (isOpen_Ioi.mem_nhds ha')
+    exact hu ((isOpen_Ioi (a := a)).mem_nhds ha')
   obtain ⟨m, hm_lt, hm_le⟩ := (hu'.and hbound).exists
   linarith
 

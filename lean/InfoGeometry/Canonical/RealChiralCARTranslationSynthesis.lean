@@ -606,9 +606,8 @@ private theorem rindlerMajoranaBivector_double_conjugates :
       _ = -((realMajoranaTimeHead * realMajoranaSpaceTail) *
           realMajoranaSpaceTail) := by simp
       _ = -(realMajoranaTimeHead *
-          (realMajoranaSpaceTail * realMajoranaSpaceTail)) := by
-            congr 1
-            noncomm_ring
+          (realMajoranaSpaceTail * realMajoranaSpaceTail)) :=
+            congrArg Neg.neg (mul_assoc _ _ _)
       _ = realMajoranaTimeHead := by
             rw [realMajorana_minkowski_diagonal_squares.2.2.2]
             simp
@@ -649,6 +648,23 @@ private theorem rindlerMajoranaBivector_double_conjugates :
       _ = realMajoranaSpaceMiddle * (B * B) := by rw [hComm]; simp
       _ = realMajoranaSpaceMiddle := by rw [hB2, mul_one]
 
+private lemma cosh_eq_cosh_half_sq_add_sinh_half_sq (s : ℝ) :
+    Real.cosh s = Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2 := by
+  have h2 : s = 2 * (s / 2) := by ring
+  calc
+    Real.cosh s = Real.cosh (2 * (s / 2)) := congrArg Real.cosh h2
+    _ = Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2 := by
+      rw [Real.cosh_two_mul]
+
+private lemma sinh_eq_two_cosh_half_mul_sinh_half (s : ℝ) :
+    Real.sinh s = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) := by
+  have h2 : s = 2 * (s / 2) := by ring
+  calc
+    Real.sinh s = Real.sinh (2 * (s / 2)) := congrArg Real.sinh h2
+    _ = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) := by
+      rw [Real.sinh_two_mul]
+      ring
+
 private theorem rindlerMajoranaRotor_time_action (s : ℝ) :
     rindlerMajoranaSpinRotor s * realMajoranaTimeHead *
         rindlerMajoranaSpinRotorReverse s =
@@ -680,16 +696,10 @@ private theorem rindlerMajoranaRotor_time_action (s : ℝ) :
         rw [mul_neg, ← mul_assoc, realMajorana_minkowski_diagonal_squares.1]
         simp
   have hdouble := rindlerMajoranaBivector_double_conjugates.1
-  have hc : Real.cosh s = Real.cosh (s / 2) ^ 2 +
-      Real.sinh (s / 2) ^ 2 := by
-    rw [show s = 2 * (s / 2) by ring, Real.cosh_two_mul]
-    congr 1 <;> ring_nf
-  have hs : Real.sinh s = 2 * Real.sinh (s / 2) * Real.cosh (s / 2) := by
-    rw [show s = 2 * (s / 2) by ring, Real.sinh_two_mul]
-    congr 1 <;> ring_nf
-  have hs' : Real.sinh s = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) := by
-    rw [hs]
-    ring
+  have hc : Real.cosh s = Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2 :=
+    cosh_eq_cosh_half_sq_add_sinh_half_sq s
+  have hs' : Real.sinh s = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) :=
+    sinh_eq_two_cosh_half_mul_sinh_half s
   calc
     _ = (Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2) •
           realMajoranaTimeHead +
@@ -703,6 +713,16 @@ private theorem rindlerMajoranaRotor_time_action (s : ℝ) :
       module
     _ = Real.cosh s • realMajoranaTimeHead +
         Real.sinh s • realMajoranaSpaceTail := by rw [hc, hs']
+
+private lemma rotor_sandwich_algebra {A : Type*} [Ring A] [Module ℝ A]
+    [IsScalarTower ℝ A A] [SMulCommClass ℝ A A]
+    (c sh : ℝ) (X B : A) :
+    (c • (1 : A) - sh • B) * X * (c • (1 : A) + sh • B) =
+      (c ^ 2) • X + (c * sh) • (X * B - B * X) - (sh ^ 2) • (B * X * B) := by
+  rw [sub_mul, sub_mul, mul_add, mul_add]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_smul, one_mul, mul_one]
+  rw [sq, sq, mul_comm sh c]
+  module
 
 private theorem rindlerMajoranaRotor_tail_action (s : ℝ) :
     rindlerMajoranaSpinRotor s * realMajoranaSpaceTail *
@@ -744,31 +764,28 @@ private theorem rindlerMajoranaRotor_tail_action (s : ℝ) :
               (realMajoranaSpaceTail * realMajoranaSpaceTail) := by rw [neg_mul]
       _ = realMajoranaTimeHead := by rw [hz2]; simp
   have hdouble := rindlerMajoranaBivector_double_conjugates.2.1
-  have hc : Real.cosh s = Real.cosh (s / 2) ^ 2 +
-      Real.sinh (s / 2) ^ 2 := by
-    rw [show s = 2 * (s / 2) by ring, Real.cosh_two_mul]
-    congr 1 <;> ring_nf
-  have hs : Real.sinh s = 2 * Real.sinh (s / 2) * Real.cosh (s / 2) := by
-    rw [show s = 2 * (s / 2) by ring, Real.sinh_two_mul]
-    congr 1 <;> ring_nf
-  have hs' : Real.sinh s = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) := by
-    rw [hs]
-    ring
+  have hc : Real.cosh s = Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2 :=
+    cosh_eq_cosh_half_sq_add_sinh_half_sq s
+  have hs' : Real.sinh s = 2 * Real.cosh (s / 2) * Real.sinh (s / 2) :=
+    sinh_eq_two_cosh_half_mul_sinh_half s
+  unfold rindlerMajoranaSpinRotor rindlerMajoranaSpinRotorReverse
+  rw [rotor_sandwich_algebra (Real.cosh (s / 2)) (Real.sinh (s / 2))
+    realMajoranaSpaceTail rindlerMajoranaBivector]
+  rw [hdouble, hzb, hBz, sub_neg_eq_add, smul_neg, sub_neg_eq_add]
+  have h2t : realMajoranaTimeHead + realMajoranaTimeHead =
+      (2 : ℝ) • realMajoranaTimeHead := by module
+  have hcoeff : Real.cosh (s / 2) * Real.sinh (s / 2) * 2 = Real.sinh s := by
+    rw [hs']; ring
+  rw [h2t, smul_smul, hcoeff]
   calc
-    _ = (Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2) •
-          realMajoranaSpaceTail +
-        (2 * Real.cosh (s / 2) * Real.sinh (s / 2)) •
-          realMajoranaTimeHead := by
-      simp only [rindlerMajoranaSpinRotor,
-        rindlerMajoranaSpinRotorReverse]
-      noncomm_ring
-      simp only [← mul_assoc]
-      rw [hdouble, hBz, hzb]
-      module
-    _ = Real.sinh s • realMajoranaTimeHead +
-        Real.cosh s • realMajoranaSpaceTail := by
-      rw [hc, hs']
-      module
+    Real.cosh (s / 2) ^ 2 • realMajoranaSpaceTail +
+        Real.sinh s • realMajoranaTimeHead +
+        Real.sinh (s / 2) ^ 2 • realMajoranaSpaceTail =
+      Real.sinh s • realMajoranaTimeHead +
+        (Real.cosh (s / 2) ^ 2 + Real.sinh (s / 2) ^ 2) • realMajoranaSpaceTail := by
+          module
+    _ = Real.sinh s • realMajoranaTimeHead + Real.cosh s • realMajoranaSpaceTail := by
+          rw [← hc]
 
 /-! ### Null CAR channels and the real boost flow
 
@@ -1654,8 +1671,7 @@ theorem realConformalMajoranaAction_CAR_anticommutator_derivative
     _ = (8 * sigma * minkowski4Form X Y) •
         (1 : realThreeMatrixGradedTensor) := by
           rw [hCAR, smul_smul]
-          congr 1
-          ring
+          exact congrArg (· • (1 : realThreeMatrixGradedTensor)) (by ring)
 
 /-- The full real Lorentz spin action remains valid after transport to the
 existing doubled-Krein endomorphism carrier. -/

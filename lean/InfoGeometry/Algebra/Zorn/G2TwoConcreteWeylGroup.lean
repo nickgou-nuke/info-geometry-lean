@@ -109,7 +109,7 @@ theorem concreteWeylElement_injective :
     decide
 
 /-- The concrete Weyl subgroup in SplitOctF2Aut. -/
-def concreteWeylSubgroup : Subgroup SplitOctF2Aut :=
+noncomputable def concreteWeylSubgroup : Subgroup SplitOctF2Aut :=
   Subgroup.closure {swap01Aut, cycle012Aut, swapCartanAut}
 
 lemma swap01Aut_mem_subgroup : swap01Aut ∈ concreteWeylSubgroup := by

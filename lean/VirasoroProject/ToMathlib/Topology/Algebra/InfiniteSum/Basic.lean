@@ -21,6 +21,6 @@ lemma DiscreteTopology.summable_iff_eventually_zero
     have obs : ∑ b ∈ insert i s, f b = v := hs (insert i s) (by simp)
     simpa [Finset.sum_insert con, show ∑ b ∈ s, f b = v from hs s le_rfl, add_eq_right] using obs
   · intro ev_zero
-    exact summable_of_finite_support ev_zero
+    exact summable_of_hasFiniteSupport (eventually_cofinite.mp ev_zero)
 
 end

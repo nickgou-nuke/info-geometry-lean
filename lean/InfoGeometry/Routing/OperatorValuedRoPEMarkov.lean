@@ -99,7 +99,8 @@ theorem nonzero_defect_witness :
   norm_num [defect, pool, positionwise, conjugate, transition, positions,
     witnessFamily, e01, e10, ropeRotor,
     InfoGeometry.Routing.PlanarRotation.rotation, Matrix.mul_apply,
-    Matrix.transpose_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
+    Matrix.transpose_apply, Matrix.vecMul, dotProduct,
+    Matrix.vecHead, Matrix.vecTail, Function.swap, Fin.sum_univ_two,
     Real.cos_pi_div_two,
     Real.sin_pi_div_two] at hentry
 

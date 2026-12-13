@@ -301,7 +301,7 @@ theorem ιMultiSpan_mul
 def ιMultiSubalgebra
     {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (S : Set M) : Subalgebra R (ExteriorAlgebra R M) where
-  carrier := fun x => x ∈ ιMultiSpan (R := R) (M := M) S
+  carrier := (ιMultiSpan (R := R) (M := M) S : Set (ExteriorAlgebra R M))
   mul_mem' := ιMultiSpan_mul S
   one_mem' := ιMultiSpan_one S
   add_mem' := fun ha hb => (ιMultiSpan (R := R) (M := M) S).add_mem ha hb

@@ -136,11 +136,18 @@ theorem hasDerivAt_omegaCoeff_along
     have h := ((hasDerivAt_id (0 : ℂ)).mul_const u).const_add s
     rw [one_mul] at h
     exact h
-  have hs0 : s + 0 * u ∈ punctured01 := by simpa using hs
-  have hcomp := (hasDerivAt_omegaCoeff hs0).comp 0 hline
-  have h_zero : s + 0 * u = s := by ring
-  rw [h_zero] at hcomp
-  exact hcomp
+  have hs0 : s + 0 * u ≠ 0 := by
+    rw [zero_mul, add_zero]
+    exact hs.1
+  have hs1 : (s + 0 * u) - 1 ≠ 0 := by
+    rw [zero_mul, add_zero]
+    exact sub_ne_zero.mpr hs.2
+  have h0 := hline.inv hs0
+  have h1 := (hline.sub_const 1).inv hs1
+  refine (h0.sub h1).congr_deriv ?_
+  rw [zero_mul, add_zero]
+  simp [omegaCoeffDeriv, div_eq_mul_inv]
+  ring
 
 /-- Local coordinate exterior derivative obtained by alternating the two
 complex tangent directions. -/
@@ -212,7 +219,7 @@ theorem hasDerivAt_plusWeight
   have hhalf :
       HasDerivAt (fun z : ℂ => bipolarLog z / 2) (dlog01 s / 2) s :=
     hW.div_const 2
-  exact (Complex.hasDerivAt_exp (bipolarLog s / 2)).comp s hhalf
+  exact hhalf.cexp
 
 /-- On the same chart, the negative diagonal entry has the opposite analytic
 derivative. -/
@@ -227,7 +234,7 @@ theorem hasDerivAt_minusWeight
       HasDerivAt (fun z : ℂ => -bipolarLog z / 2)
         (-dlog01 s / 2) s :=
     hW.neg.div_const 2
-  exact (Complex.hasDerivAt_exp (-bipolarLog s / 2)).comp s hneg
+  exact hneg.cexp
 
 /-- Compact variable-connection packet. -/
 theorem bipolar_variable_cartan_packet

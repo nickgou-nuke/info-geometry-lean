@@ -153,7 +153,7 @@ theorem denominator_discardedEigenvector (Eqp omega g E : ℝ) (hg : g ≠ 0) :
       (discardedEigenvector E omega g) = 0 := by
   have hQ : (1 - modelProjection) (discardedEigenvector E omega g) =
       discardedEigenvector E omega g := by
-    simp only [LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self,
       modelProjection_discardedEigenvector, sub_zero]
   change E • ((1 - modelProjection) (discardedEigenvector E omega g)) -
     (1 - modelProjection) (fullHamiltonian Eqp omega g
@@ -171,7 +171,7 @@ theorem no_left_complementary_resolvent (Eqp omega g E : ℝ) (hg : g ≠ 0)
   have hv := LinearMap.congr_fun h (discardedEigenvector E omega g)
   simp only [Module.End.mul_apply,
     denominator_discardedEigenvector Eqp omega g E hg, map_zero,
-    LinearMap.sub_apply, Module.End.one_apply,
+    LinearMap.sub_apply, one_apply_eq_self,
     modelProjection_discardedEigenvector, sub_zero] at hv
   exact discardedEigenvector_ne_zero E omega g hv.symm
 

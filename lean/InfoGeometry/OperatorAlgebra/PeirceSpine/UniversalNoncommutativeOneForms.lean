@@ -134,7 +134,7 @@ theorem oneForms_addHom_ext {M : Type*} [AddCommGroup M]
   · intro x y hx hy hfx hgy
     simp [hfx, hgy]
   · intro z x hx hfx
-    simp [map_zsmul, hfx]
+    rw [map_zsmul f, map_zsmul g, hfx]
 
 /-- The universal differential satisfies the Leibniz rule when its left and
 right module terms are written in the tensor-kernel carrier. -/

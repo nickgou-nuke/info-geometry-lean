@@ -117,7 +117,7 @@ theorem positiveInertia_le_of_tendsto_admissible
     have hcoord : Tendsto (fun k => (roots (φ k) i).re) atTop (𝓝 ((r i).re)) := by
       exact (Complex.continuous_re.tendsto (r i)).comp <|
         (continuous_apply i).tendsto r |>.comp hlim
-    exact hcoord.eventually (isOpen_Ioi.mem_nhds hri)
+    exact hcoord.eventually ((isOpen_Ioi (a := (0 : ℝ))).mem_nhds hri)
   obtain ⟨k, hk⟩ := hevent.exists
   obtain ⟨hUk, hposk, hnegk⟩ := huadm (φ k)
   have hcountk :

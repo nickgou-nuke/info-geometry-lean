@@ -172,7 +172,7 @@ theorem residualToPCExponent_active_readback
     residualToPCExponent w e (rootPCAlignment α.1) = e α := by
   exact residualToPCExponent_at w e α
 
-def canonicalActiveCoordinateImage (w : G2WeylElement) :
+noncomputable def canonicalActiveCoordinateImage (w : G2WeylElement) :
     Set (canonicalActivePCIndices w → Bool) :=
   Set.range (fun e : CanonicalResidualExponent w =>
     fun i => residualToPCExponent w e i.1)

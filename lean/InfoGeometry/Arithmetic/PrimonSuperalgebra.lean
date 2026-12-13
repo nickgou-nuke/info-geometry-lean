@@ -754,7 +754,7 @@ lemma primonWeight_nonneg {n p : ℕ} (hp : p ∈ n.primeFactors) :
 theorem sum_primonWeight_eq_log {n : ℕ} (hn : n ≠ 0) :
     ∑ p ∈ n.primeFactors, primonWeight n p = Real.log (n : ℝ) := by
   have hprod : ∏ p ∈ n.primeFactors, p ^ (n.factorization p) = n := by
-    have h := Nat.factorization_prod_pow_eq_self hn
+    have h := Nat.prod_factorization_pow_eq_self hn
     simpa only [Finsupp.prod, Nat.support_factorization] using h
   have hprodR : (∏ p ∈ n.primeFactors, ((p : ℝ) ^ (n.factorization p))) = (n : ℝ) := by
     exact_mod_cast hprod

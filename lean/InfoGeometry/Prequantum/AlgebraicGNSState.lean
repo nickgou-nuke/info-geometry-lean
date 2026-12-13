@@ -381,7 +381,7 @@ theorem stable_embedMap
     S.state n (Net.embedMap m n h x) = S.state m x := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t ht => S.state t (Net.embedMap m t ht x) = S.state m x)
+    (motive := fun t ht => S.state t (Net.embedMap m t ht x) = S.state m x)
     ?base ?succ n h
   · change S.state m (Net.embedMap m m le_rfl x) = S.state m x
     rw [Net.embedMap_refl]

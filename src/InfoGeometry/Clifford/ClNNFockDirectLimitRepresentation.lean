@@ -59,7 +59,7 @@ theorem involute_contractLeft
 /-- The iterated zero-head inclusion between finite Fock stages. -/
 def fockStageMap (m n : ℕ) (h : m ≤ n) : FockStage m →ₗ[ℝ] FockStage n :=
   Nat.leRecOn h
-    (C := fun n => FockStage m →ₗ[ℝ] FockStage n)
+    (motive := fun n => FockStage m →ₗ[ℝ] FockStage n)
     (fun {k} ih => (fockTailMap k).toLinearMap.comp ih)
     (LinearMap.id : FockStage m →ₗ[ℝ] FockStage m)
 
@@ -67,9 +67,9 @@ def fockStageMap (m n : ℕ) (h : m ≤ n) : FockStage m →ₗ[ℝ] FockStage n
     fockStageMap m m le_rfl = (LinearMap.id : FockStage m →ₗ[ℝ] FockStage m) := by
   simpa [fockStageMap] using
     (Nat.leRecOn_self
-      (C := fun n => FockStage m →ₗ[ℝ] FockStage n)
+      (motive := fun n => FockStage m →ₗ[ℝ] FockStage n)
       (next := fun {k} ih => (fockTailMap k).toLinearMap.comp ih)
-      (x := (LinearMap.id : FockStage m →ₗ[ℝ] FockStage m)))
+      (base := (LinearMap.id : FockStage m →ₗ[ℝ] FockStage m)))
 
 /-- An iterated Fock inclusion factors through its final one-step tail map. -/
 theorem fockStageMap_succ (m n : ℕ) (h : m ≤ n) :

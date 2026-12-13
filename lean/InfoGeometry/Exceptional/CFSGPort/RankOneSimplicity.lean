@@ -165,10 +165,12 @@ theorem isPerfect_commutator_of_le {S : Subgroup Γ}
     Group.IsPerfect (commutator Γ) := by
   rw [Subgroup.isPerfect_iff]
   refine le_antisymm (Subgroup.commutator_le_left _ _) ?_
-  have hnormal : Subgroup.normalClosure (S : Set Γ) ≤ derivedSeries Γ 2 :=
+  haveI : (Subgroup.derivedSeries Γ 2).Normal := Subgroup.derivedSeries_normal Γ 2
+  have hnormal : Subgroup.normalClosure (S : Set Γ) ≤ Subgroup.derivedSeries Γ 2 :=
     Subgroup.normalClosure_le_normal hS
-  have hle := hX.trans hnormal
-  rwa [derivedSeries_succ, derivedSeries_one] at hle
+  have hle : Subgroup.derivedSeries Γ 2 ≥ commutator Γ := hX.trans hnormal
+  change commutator Γ ≤ Subgroup.derivedSeries Γ 2 at hle
+  rwa [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one] at hle
 
 theorem bruhat_of_le {B S A D : Subgroup Γ} {n n' a₀ : Γ}
     (hbruhat : ∀ g, g ∈ B ∨ ∃ b₁ ∈ B, ∃ b₂ ∈ B, g = b₁ * n * b₂)

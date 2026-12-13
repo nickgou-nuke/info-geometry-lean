@@ -324,8 +324,8 @@ theorem scaledCenteredLeftMul_sq
       (c * c * (discriminant X.tr X.norm / 4)) • (1 : A →ₗ[ℝ] A) := by
   apply LinearMap.ext
   intro y
-  dsimp
-  rw [map_smul, smul_smul]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply]
+  rw [show (1 : A →ₗ[ℝ] A) y = y from rfl, map_smul, smul_smul]
   rw [centeredLeftMul_sq_eq_discriminant_div_four X halt y]
   rw [smul_smul]
 
@@ -336,8 +336,8 @@ theorem scaledCenteredRightMul_sq
       (c * c * (discriminant X.tr X.norm / 4)) • (1 : A →ₗ[ℝ] A) := by
   apply LinearMap.ext
   intro y
-  dsimp
-  rw [map_smul, smul_smul]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply]
+  rw [show (1 : A →ₗ[ℝ] A) y = y from rfl, map_smul, smul_smul]
   rw [centeredRightMul_sq_eq_discriminant_div_four X halt y]
   rw [smul_smul]
 

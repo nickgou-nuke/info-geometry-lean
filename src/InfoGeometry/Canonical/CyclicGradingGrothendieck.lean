@@ -115,7 +115,7 @@ def grothendieckMap
     (shiftMap : ∀ n : ℕ, A n →+ A (n + 1)) (i : ℕ) :
     grothendieckMap A shiftMap (le_refl i) = AddMonoidHom.id (A i) := by
   dsimp [grothendieckMap]
-  exact Nat.leRecOn_self (C := fun k => A i →+ A k) (AddMonoidHom.id (A i))
+  exact Nat.leRecOn_self (motive := fun k => A i →+ A k) (AddMonoidHom.id (A i))
 
 theorem grothendieckMap_succ
     (A : ℕ → Type*) [∀ n, AddCommGroup (A n)]
@@ -124,7 +124,7 @@ theorem grothendieckMap_succ
     grothendieckMap A shiftMap (Nat.le.step hij) =
       (shiftMap j).comp (grothendieckMap A shiftMap hij) := by
   dsimp [grothendieckMap]
-  exact Nat.leRecOn_succ (C := fun k => A i →+ A k) hij
+  exact Nat.leRecOn_succ (motive := fun k => A i →+ A k) hij
     (AddMonoidHom.id (A i))
 
 theorem grothendieckMap_comp

@@ -85,8 +85,8 @@ noncomputable def xi_time_part65d_chain_interior_interval_squarefree_divisor_iso
     apply Subtype.ext
     simpa using Finset.union_sdiff_of_subset K.2.1
   right_inv S := by
-    ext x
-    simp [xi_time_part65d_chain_interior_interval_squarefree_divisor_isomorphism_union_sdiff_eq]
+    apply Subtype.ext
+    exact xi_time_part65d_chain_interior_interval_squarefree_divisor_isomorphism_union_sdiff_eq S
 
 lemma xi_time_part65d_chain_interior_interval_squarefree_divisor_isomorphism_meet_sdiff
     {n : ℕ} {I J : Finset (Fin (n + 1))}

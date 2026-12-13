@@ -54,7 +54,7 @@ def firstCollisionKernel (μ d : ℝ) (p : Point) : ℝ :=
   μ * Real.exp (-μ * materialPath d p) / (4 * Real.pi * rangeSq d p)
 
 theorem isClosed_transverseDisk (R : ℝ) : IsClosed (transverseDisk R) := by
-  exact isClosed_le (by fun_prop) continuous_const
+  exact isClosed_le ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const
 
 theorem isCompact_transverseDisk (R : ℝ) (hR : 0 ≤ R) :
     IsCompact (transverseDisk R) := by
@@ -114,7 +114,7 @@ theorem materialPath_sq_eq_separationSq {d : ℝ} {p : Point}
   dsimp only
   rw [div_pow, mul_pow, hs]
   unfold rangeSq
-  field_simp [hgap] <;> ring
+  field_simp [hgap]; ring
 
 theorem materialPath_on_axis {d z : ℝ} (hd : 0 < d) (hz : 0 ≤ z) :
     materialPath d ((0, 0), z) = z := by
@@ -153,7 +153,8 @@ theorem entrance_mem_cylinder {d R L : ℝ} {p : Point}
 
 theorem continuous_rangeSq (d : ℝ) : Continuous (rangeSq d) := by
   unfold rangeSq
-  fun_prop
+  exact ((continuous_fst.fst.pow 2).add (continuous_fst.snd.pow 2)).add
+    ((continuous_const.add continuous_snd).pow 2)
 
 theorem continuous_sourceRange (d : ℝ) : Continuous (sourceRange d) :=
   (continuous_rangeSq d).sqrt
@@ -163,7 +164,7 @@ theorem continuousOn_materialPath (R L d : ℝ) (hd : 0 < d) :
   unfold materialPath
   apply ContinuousOn.div
   · exact continuous_snd.continuousOn.mul (continuous_sourceRange d).continuousOn
-  · fun_prop
+  · exact (continuous_const.add continuous_snd).continuousOn
   · intro p hp
     exact ne_of_gt (axial_gap_pos hd hp.2.1)
 
@@ -181,7 +182,7 @@ theorem continuousOn_firstCollisionKernel (R L μ d : ℝ) (hd : 0 < d) :
   · exact continuousOn_const.mul hdecay
   · exact continuousOn_const.mul (continuous_rangeSq d).continuousOn
   · intro p hp
-    exact mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero)
+    exact mul_ne_zero (mul_ne_zero (by norm_num : (4 : ℝ) ≠ 0) Real.pi_ne_zero)
       (ne_of_gt (rangeSq_pos hd hp.2.1))
 
 theorem firstCollisionKernel_nonneg {μ d : ℝ} {p : Point}

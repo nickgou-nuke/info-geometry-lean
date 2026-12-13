@@ -66,13 +66,13 @@ theorem gen_selfAdjointPart (δ γ : ℝ) :
     (selfAdjointPart ℝ (gen (δ, γ)) : Mat2) = δ • Eplus := by
   rw [selfAdjointPart_eq_half]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [gen, Eplus, Eminus] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [gen, Eplus, Eminus, Matrix.vecHead, Matrix.vecTail, Function.swap] <;> ring
 
 theorem gen_skewAdjointPart (δ γ : ℝ) :
     (skewAdjointPart ℝ (gen (δ, γ)) : Mat2) = γ • Eminus := by
   rw [skewAdjointPart_eq_half]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [gen, Eplus, Eminus] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [gen, Eplus, Eminus, Matrix.vecHead, Matrix.vecTail, Function.swap] <;> ring
 
 /-- Full skew-adjointness is a condition on the generator, not on one test vector. -/
 theorem gen_mem_skewAdjoint_iff (δ γ : ℝ) :

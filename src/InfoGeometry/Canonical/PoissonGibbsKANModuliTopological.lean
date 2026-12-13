@@ -46,7 +46,7 @@ theorem continuous_expertPoissonFreeEnergy {K : ℕ}
     (ε : NonzeroTemperature) :
     Continuous (expertPoissonFreeEnergy (K := K) M ε) := by
   unfold expertPoissonFreeEnergy
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro k hk
   have hfree : Continuous (fun θ : Theta =>
       FiniteGibbs.freeEnergy M.gibbsModel θ ε.1) := by

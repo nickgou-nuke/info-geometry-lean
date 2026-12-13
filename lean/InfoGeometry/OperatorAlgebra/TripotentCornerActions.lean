@@ -238,7 +238,7 @@ theorem dual_negative_kernel_eq {S Nplus Nminus : Module.End ℝ V}
     apply Submodule.mem_sup.mpr
     refine ⟨projZero S v, ⟨v, rfl⟩, projNeg S v, ⟨v, rfl⟩, ?_⟩
     have hsum := congrArg (fun T : Module.End ℝ V => T v) (proj_sum_eq_id (T := S))
-    simpa only [LinearMap.add_apply, Module.End.one_apply, hpv, zero_add] using hsum
+    simpa only [LinearMap.add_apply, one_apply_eq_self, hpv, zero_add] using hsum
   · exact range_zero_sup_range_neg_le_ker hS hm
 
 /-- A left inverse on the negative support determines the positive operator's kernel. -/
@@ -255,7 +255,7 @@ theorem dual_positive_kernel_eq {S Nplus Nminus : Module.End ℝ V}
     apply Submodule.mem_sup.mpr
     refine ⟨projZero S v, ⟨v, rfl⟩, projPos S v, ⟨v, rfl⟩, ?_⟩
     have hsum := congrArg (fun T : Module.End ℝ V => T v) (proj_sum_eq_id (T := S))
-    simpa only [LinearMap.add_apply, Module.End.one_apply, hmv, zero_add, add_zero, add_comm] using hsum
+    simpa only [LinearMap.add_apply, one_apply_eq_self, hmv, zero_add, add_zero, add_comm] using hsum
   · exact range_zero_sup_range_pos_le_ker hS hp
 
 /-- Two dual extreme operators with the specified product equations isolate
@@ -275,7 +275,7 @@ theorem dual_extreme_kernel_inf {S Nplus Nminus : Module.End ℝ V}
       rw [← hmp, Module.End.mul_apply, hvp, map_zero]
     refine ⟨v, ?_⟩
     have hsum := congrArg (fun T : Module.End ℝ V => T v) (proj_sum_eq_id (T := S))
-    simpa only [LinearMap.add_apply, Module.End.one_apply, hpv, hmv,
+    simpa only [LinearMap.add_apply, one_apply_eq_self, hpv, hmv,
       zero_add, add_zero] using hsum
   · exact le_inf
       (le_trans le_sup_left (range_zero_sup_range_pos_le_ker hS hp))

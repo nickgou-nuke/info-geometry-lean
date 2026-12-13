@@ -136,7 +136,7 @@ theorem streamPrefix_mem_closedCylinder_of_le (s : BitStream) (m n : ℕ) (h : m
     streamPrefix s n ∈ TypeIIIModularCantorSystem.BinaryWord.closedCylinder (streamPrefix s m) := by
   refine Nat.le_induction
     (m := m)
-    (P := fun t _ =>
+    (motive := fun t _ =>
       streamPrefix s t ∈ TypeIIIModularCantorSystem.BinaryWord.closedCylinder (streamPrefix s m))
     ?base ?succ n h
   · refine ⟨[], ?_⟩

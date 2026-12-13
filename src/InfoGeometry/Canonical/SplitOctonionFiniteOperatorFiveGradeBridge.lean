@@ -141,10 +141,10 @@ theorem root_defect_negOne_readout :
     simp only [projPos, LinearMap.smul_apply, LinearMap.add_apply, Module.End.mul_apply, hp]
     module
   have hzero : projZero peirceDefectOperator (rootPlus 2) = 0 := by
-    simp only [projZero, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, hp,
+    simp only [projZero, LinearMap.sub_apply, one_apply_eq_self, Module.End.mul_apply, hp,
       sub_self]
   have hzeroOut : projZero peirceDefectOperator lUnit = lUnit := by
-    simp only [projZero, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, hz,
+    simp only [projZero, LinearMap.sub_apply, one_apply_eq_self, Module.End.mul_apply, hz,
       map_zero, sub_zero]
   simp only [fiveGradeProjector_negOne, gradeNegOneProjector, LinearMap.add_apply,
     jointPeirceProjector_apply, peirceProjector_zero, peirceProjector_pos,
@@ -193,7 +193,7 @@ theorem root_defect_negOne_axis_readout :
     simp only [projPos, LinearMap.smul_apply, LinearMap.add_apply, Module.End.mul_apply, hz,
       map_zero, add_zero, smul_zero]
   have hzzero : projZero peirceDefectOperator lUnit = lUnit := by
-    simp only [projZero, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, hz,
+    simp only [projZero, LinearMap.sub_apply, one_apply_eq_self, Module.End.mul_apply, hz,
       map_zero, sub_zero]
   have hnneg : projNeg peirceDefectOperator (rootMinus 2) = rootMinus 2 := by
     simp only [projNeg, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.mul_apply,

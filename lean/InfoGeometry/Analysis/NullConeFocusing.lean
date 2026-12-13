@@ -214,7 +214,7 @@ theorem clock_congr {energy₁ energy₂ : ℝ → ℝ} {ε radius : ℝ}
     (hε1 : ε ≤ 1) (h : EqOn energy₁ energy₂ (Icc ε 1)) :
     clock energy₁ ε radius = clock energy₂ ε radius := by
   unfold clock
-  congr 1
+  refine congrArg (radius * ·) ?_
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le hε1]
   intro v hv

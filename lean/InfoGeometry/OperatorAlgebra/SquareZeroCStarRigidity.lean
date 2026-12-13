@@ -51,8 +51,8 @@ theorem self_mul_star_mul_self_eq_zero_iff (a : A) :
     a * star a * a = 0 ↔ a = 0 := by
   constructor
   · intro h
-    apply (CStarRing.star_mul_self_eq_zero_iff a).mp
-    apply (CStarRing.star_mul_self_eq_zero_iff (star a * a)).mp
+    apply (star_mul_self_eq_zero (x := a)).mp
+    apply (star_mul_self_eq_zero (x := star a * a)).mp
     simpa only [star_mul, star_star, mul_assoc, mul_zero] using
       congrArg (fun x : A => star a * x) h
   · rintro rfl

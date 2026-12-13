@@ -598,8 +598,8 @@ def frechetVectorFieldDerivationLane (𝕜 A : Type*) [NontriviallyNormedField �
         change fderiv 𝕜 f.toFun x (⁅D, E⁆.toDerivation x) = _
         rw [FrechetVectorField.lie_apply_eq_vectorField_lieBracket]
         exact VectorField.fderiv_apply_lieBracket f.contDiff.contDiffAt le_top
-          E.toDerivation.toContinuousLinearMap.differentiableAt
-          D.toDerivation.toContinuousLinearMap.differentiableAt) }
+          D.toDerivation.toContinuousLinearMap.differentiableAt
+          E.toDerivation.toContinuousLinearMap.differentiableAt) }
   faithful := fun D E h => by
     ext a
     have hact := congrArg (fun T : NonAssocDerivation.derivations 𝕜 (SmoothOpMap 𝕜 A) =>

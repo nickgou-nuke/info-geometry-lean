@@ -48,7 +48,7 @@ lemma xi_godel_birkhoff_ideal_lattice_squarefree_code_dvd_iff
   · intro hx
     unfold Omega.POM.fiberLatticePhi at hx
     rcases
-      ((xi_godel_birkhoff_ideal_lattice_squarefree_prime x).prime.dvd_finset_prod_iff
+      ((xi_godel_birkhoff_ideal_lattice_squarefree_prime x).prime.dvd_finsetProd_iff
         (fun y => q y)).mp hx with
       ⟨y, hy, hxy⟩
     have hqeq : q x = q y :=

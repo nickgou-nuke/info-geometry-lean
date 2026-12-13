@@ -49,7 +49,7 @@ theorem paper_xi_atomic_wallcrossing_stieltjes_identifiability {n : ℕ}
     calc
       P.eval z
           = ∑ i : Fin n, (α i - β i) * (∏ j ∈ Finset.univ.erase i, (z + t j)) := by
-              simp [P, Polynomial.eval_finset_sum, Polynomial.eval_prod]
+              simp [P, Polynomial.eval_finsetSum, Polynomial.eval_prod]
       _ = ∑ i : Fin n, (∏ j : Fin n, (z + t j)) * ((α i - β i) / (z + t i)) := by
               refine Finset.sum_congr rfl ?_
               intro i _
@@ -79,7 +79,7 @@ theorem paper_xi_atomic_wallcrossing_stieltjes_identifiability {n : ℕ}
   have hsum_at_pole :
       (∑ i : Fin n, (α i - β i) * (∏ j ∈ Finset.univ.erase i, (-t k + t j))) =
         0 := by
-    simpa [P, Polynomial.eval_finset_sum, Polynomial.eval_prod] using heval
+    simpa [P, Polynomial.eval_finsetSum, Polynomial.eval_prod] using heval
   have hsingle :
       (∑ i : Fin n, (α i - β i) * (∏ j ∈ Finset.univ.erase i, (-t k + t j))) =
         (α k - β k) * ∏ j ∈ Finset.univ.erase k, (-t k + t j) := by

@@ -173,9 +173,10 @@ theorem differentiableAt_jacobiTheta1 (τ z : ℂ) : DifferentiableAt ℂ (jacob
       (differentiableAt_const _).mul (Complex.differentiableAt_exp.comp z hlin1)
     have hlin2 : DifferentiableAt ℂ (fun w : ℂ => w + 1 / 2 + τ / 2) z :=
       (differentiableAt_id.add (differentiableAt_const _)).add (differentiableAt_const _)
-    have hθ : DifferentiableAt ℂ (fun w : ℂ => jacobiTheta₂ (w + 1 / 2 + τ / 2) τ) z := by
-      change DifferentiableAt ℂ ((fun w : ℂ => jacobiTheta₂ w τ) ∘ (fun w : ℂ => w + 1 / 2 + τ / 2)) z
-      exact (differentiableAt_jacobiTheta₂_fst (z + 1 / 2 + τ / 2) hτ).comp z hlin2
+    have hθ : DifferentiableAt ℂ (fun w : ℂ => jacobiTheta₂ (w + 1 / 2 + τ / 2) τ) z :=
+      DifferentiableAt.comp (𝕜 := ℂ) (f := fun w : ℂ => w + 1 / 2 + τ / 2)
+        (g := fun w : ℂ => jacobiTheta₂ w τ) z
+        (differentiableAt_jacobiTheta₂_fst (z + 1 / 2 + τ / 2) hτ) hlin2
     exact hexp.mul hθ
 
 theorem differentiable_jacobiTheta1 (τ : ℂ) : Differentiable ℂ (jacobiTheta1 τ) :=

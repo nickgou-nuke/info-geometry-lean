@@ -69,6 +69,19 @@ private def ceRefArtifactKey (e : CheckEvent) : Nat := e.2.2.2.2.2.2.2.2
 
 /-- Protocol event `(tag, manifestKey, author, checkEventOpt)`. -/
 abbrev Event := Fin 7 × Nat × Nat × Option CheckEvent
+
+local instance : DecidableEq (Fin 6 × Fin 4 × Nat × Nat × Nat) :=
+  fun a b => instDecidableEqProd a b
+local instance : DecidableEq (Nat × Nat × Nat × Nat × Nat × Fin 6 × Fin 4 × Nat × Nat × Nat) :=
+  fun a b => instDecidableEqProd a b
+local instance : DecidableEq (Nat × Fin 6 × Nat × Nat) :=
+  fun a b => instDecidableEqProd a b
+local instance : DecidableEq (Nat × Nat × Nat × Nat × Nat × Fin 6 × Nat × Nat) :=
+  fun a b => instDecidableEqProd a b
+local instance : DecidableEq CheckEvent :=
+  fun a b => instDecidableEqProd a b
+local instance : DecidableEq Event :=
+  fun a b => instDecidableEqProd a b
 private def evAcceptContract : Event := (0, 0, 0, none)
 private def evSubmitCandidate (manifest author : Nat) : Event := (1, manifest, author, none)
 private def evRecordCheck (item : CheckEvent) : Event := (2, 0, 0, some item)
@@ -247,7 +260,7 @@ private def advance (state : State) (event : Event) : Option State :=
   | ⟨1, _⟩ =>
       let manifest := event.2.1
       let author := event.2.2.1
-      if stPhase state == phContractAccepted && evAcceptContract ∈ stHistory state then
+      if stPhase state == phContractAccepted && decide (evAcceptContract ∈ stHistory state) then
         let s' := appendHistory state (evSubmitCandidate manifest author) phCandidateFixed
         some ((stPhase s', stTaskKey s', stContractKey s', stInitialManifestKey s',
           manifest, stAttempt s', stRevision s', author),
@@ -263,7 +276,7 @@ private def advance (state : State) (event : Event) : Option State :=
       | none => none
   | ⟨3, _⟩ =>
       if (stPhase state == phCandidateFixed || stPhase state == phBlocked) &&
-          evAcceptContract ∈ stHistory state then
+          decide (evAcceptContract ∈ stHistory state) then
         let s' := appendHistory state evRetry phCandidateFixed
         some ((stPhase s', stTaskKey s', stContractKey s', stInitialManifestKey s',
           stSourceManifestKey s', stAttempt s' + 1, stRevision s', stAuthor s'),
@@ -279,7 +292,7 @@ private def advance (state : State) (event : Event) : Option State :=
           (stHistory s', [], none))
       else none
   | ⟨5, _⟩ =>
-      if stPhase state == phCandidateFixed && evAcceptContract ∈ stHistory state then
+      if stPhase state == phCandidateFixed && decide (evAcceptContract ∈ stHistory state) then
         match acceptanceRecordFor state with
         | some acceptance =>
             let s' := appendHistory state evAcceptQMS phQmsAccepted

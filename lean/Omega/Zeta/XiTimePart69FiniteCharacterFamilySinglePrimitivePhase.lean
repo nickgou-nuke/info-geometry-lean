@@ -70,7 +70,7 @@ private lemma xi_time_part69_finite_character_family_single_primitive_phase_inv_
   have hp_dvd_period :
       p ∣ xi_time_part69_finite_character_family_single_primitive_phase_period χ := by
     simpa [hden] using hdiv
-  rcases (hp.prime.dvd_finset_prod_iff
+  rcases (hp.prime.dvd_finsetProd_iff
       (fun i : Fin r =>
         xi_time_part69_finite_character_family_single_primitive_phase_den χ i)).mp
       hp_dvd_period with ⟨i, -, hp_dvd_den⟩

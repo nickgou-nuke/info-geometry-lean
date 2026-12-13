@@ -224,8 +224,8 @@ theorem fisherSouriauQuadratic_short_covariant (beta v : Fin 2 → ℝ) :
     apply Finset.sum_congr rfl
     intro x _
     rw [realGibbsWeight_short_covariant_inv W beta x]
-    congr 1
-    congr 1
+    apply congrArg (realGibbsWeight W.datum beta x * ·)
+    apply congrArg (· ^ (2 : ℕ))
     have h1 := short_pairing_equiv v (W.datum.momentMap x)
     have h2 := short_pairing_equiv v (souriauChargeMean W.datum beta)
     have h3 : (∑ i, v i * W.datum.momentMap (W.shortReflection x) i) = ∑ i, v i * canonicalShortReflectionChargeReal (W.datum.momentMap x) i := by
@@ -250,8 +250,8 @@ theorem fisherSouriauQuadratic_long_covariant (beta v : Fin 2 → ℝ) :
     apply Finset.sum_congr rfl
     intro x _
     rw [realGibbsWeight_long_covariant_inv W beta x]
-    congr 1
-    congr 1
+    apply congrArg (realGibbsWeight W.datum beta x * ·)
+    apply congrArg (· ^ (2 : ℕ))
     have h1 := long_pairing_equiv v (W.datum.momentMap x)
     have h2 := long_pairing_equiv v (souriauChargeMean W.datum beta)
     have h3 : (∑ i, v i * W.datum.momentMap (W.longReflection x) i) = ∑ i, v i * canonicalLongReflectionChargeReal (W.datum.momentMap x) i := by

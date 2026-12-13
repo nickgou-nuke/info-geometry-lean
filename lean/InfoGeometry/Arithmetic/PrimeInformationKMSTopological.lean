@@ -53,7 +53,7 @@ noncomputable def partitionContinuousMap
     (partition modes)
     (by
       unfold partition boltzmannWeight
-      refine continuous_finset_sum modes ?_
+      refine continuous_finsetSum modes ?_
       intro p hp
       fun_prop)
 

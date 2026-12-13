@@ -331,7 +331,7 @@ to stage `n`, for `m ≤ n`. -/
 noncomputable def bondMap {m n : ℕ} (h : m ≤ n) :
     DoubledSpace (C.Base m) →L[ℝ] DoubledSpace (C.Base n) :=
   Nat.leRecOn h
-    (C := fun n => DoubledSpace (C.Base m) →L[ℝ] DoubledSpace (C.Base n))
+    (motive := fun n => DoubledSpace (C.Base m) →L[ℝ] DoubledSpace (C.Base n))
     (fun {k} f => (C.bond k).comp f)
     (ContinuousLinearMap.id ℝ (DoubledSpace (C.Base m)))
 
@@ -339,9 +339,9 @@ noncomputable def bondMap {m n : ℕ} (h : m ≤ n) :
     C.bondMap (le_rfl : n ≤ n) = ContinuousLinearMap.id ℝ (DoubledSpace (C.Base n)) := by
   simpa [bondMap] using
     (Nat.leRecOn_self
-      (C := fun k => DoubledSpace (C.Base n) →L[ℝ] DoubledSpace (C.Base k))
+      (motive := fun k => DoubledSpace (C.Base n) →L[ℝ] DoubledSpace (C.Base k))
       (next := fun {k} f => (C.bond k).comp f)
-      (x := ContinuousLinearMap.id ℝ (DoubledSpace (C.Base n))))
+      (ContinuousLinearMap.id ℝ (DoubledSpace (C.Base n))))
 
 @[simp] theorem bondMap_succ (m n : ℕ) (h : m ≤ n) :
     C.bondMap (h.trans (Nat.le_succ n)) =
@@ -355,9 +355,9 @@ theorem bondMap_comp {m n k : ℕ} (h₁ : m ≤ n) (h₂ : n ≤ k) :
     C.bondMap (h₁.trans h₂) = (C.bondMap h₂).comp (C.bondMap h₁) := by
   refine Nat.le_induction
     (m := n)
-    (P := fun t ht =>
+    (motive := fun t ht =>
       C.bondMap (h₁.trans ht) = (C.bondMap ht).comp (C.bondMap h₁))
-    ?base ?succ k h₂
+    ?_ ?_ k h₂
   · simp [bondMap_refl]
   · intro t hnt ih
     rw [bondMap_succ (C := C) _ _ (h₁.trans hnt)]

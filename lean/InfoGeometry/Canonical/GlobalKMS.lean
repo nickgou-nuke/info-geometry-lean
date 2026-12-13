@@ -42,7 +42,7 @@ theorem global_kms_implies_local_equilibrium
     (n : CantorIndexCategory)
     (x : (CliffordTowerCausalFunctor Q h_compat).obj n)
     (t : Multiplicative ℝ) :
-    ω (((σ t).hom) ((colimit.ι (CliffordTowerCausalFunctor Q h_compat) n) x)) = 
+    ω (((σ t).asIso.hom) ((colimit.ι (CliffordTowerCausalFunctor Q h_compat) n) x)) = 
     ω ((colimit.ι (CliffordTowerCausalFunctor Q h_compat) n) x) := by
   -- By definition, the Global KMS State is invariant on the entire Universal Causal Future.
   -- The local observable is pushed forward into the Universal Causal Future via the colimit leg.

@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.ERHArithmeticTensor.PrimeDivisibilityAndVandermonde
+import InfoGeometry.Arithmetic.ERHArithmeticTensor.MaskingAndFilteredPowers
+import InfoGeometry.Arithmetic.ERHArithmeticTensor.FinitePressureDuality
+import InfoGeometry.Arithmetic.ERHArithmeticTensor.ConditionalContradictionSchema
+
+/-!
+# Transitive Axiom Audit for `InfoGeometry.Arithmetic.ERHArithmeticTensor`
+
+This module runs `#print axioms` on every public declaration across all four modules of
+`InfoGeometry.Arithmetic.ERHArithmeticTensor`:
+1. `PrimeDivisibilityAndVandermonde` (18 public declarations)
+2. `MaskingAndFilteredPowers` (15 public declarations)
+3. `FinitePressureDuality` (14 public declarations)
+4. `ConditionalContradictionSchema` (6 public declarations)
+
+Permitted foundational axioms: `propext`, `Classical.choice`, `Quot.sound` (or empty).
+-/
+
+-- 1. PrimeDivisibilityAndVandermonde (18 public declarations)
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.stepanov_prime_power_prod_dvd
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.stepanov_prime_log_bound
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.stepanov_prime_log_bound_of_height
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.stepanov_uniform_multiplicity_log_bound
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.vandermonde_pair_prod_dvd
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.vandermonde_mod_collision_dvd
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.fiber
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.vandermonde_residue_fiber_multiplicity_dvd
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrix
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrix_det
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrix_zmod_det_zero
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrix_int_det_ne_zero
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrixParam
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.hiddenDependenceMatrixParam_det
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.rational_product_formula_mul
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.padicNorm_eq_zpow_padicValNat
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.rational_product_formula_padicNorm
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.rational_product_formula_padicNorm_units
+
+-- 2. MaskingAndFilteredPowers (15 public declarations)
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePadSubLeftEquiv
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePadSubRightEquiv
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePad_sum_over_key
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePad_sum_over_msg
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePad_fiber_card
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePad_subset_card
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.oneTimePad_uniform_prob
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.independentDigits_subset_card
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.independentDigits_uniform_prob
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.filteredTwoFactorPoly
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.filteredTwoFactorPoly_coeff_x2_y
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.unfilteredTwoFactorPoly
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.unfilteredTwoFactorPoly_coeff_two
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.filteredTwoFactorPoly_eval_y_one
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.filtered_vs_unfiltered_isolation
+
+-- 3. FinitePressureDuality (14 public declarations)
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.tropicalPressure
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.smoothPressure
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.gibbsEntropy
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.gibbsWeight
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.gibbsWeight_nonneg
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.gibbsWeight_pos
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.gibbsWeight_sum_eq_one
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.tropical_le_smoothPressure
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.smoothPressure_le_tropical_add_log_card
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.slope_activation_inequality
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.finite_variational_pressure_inequality
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.finite_variational_pressure_eq_gibbs
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.affine_pressure_gap_contradiction
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.legendreModel_smoothPressure_fenchelGap_nonneg
+
+-- 4. ConditionalContradictionSchema (6 public declarations)
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_conditional_slope_contradiction
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_conditional_dedekindZeta_grh_of_contradiction
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_conditional_hecke_grh_of_contradiction
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_conditional_dedekind_of_hecke_grh
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_conditional_riemannHypothesis_of_contradiction
+#print axioms InfoGeometry.Arithmetic.ERHArithmeticTensor.erh_existing_owners_halfPlane_compatibility

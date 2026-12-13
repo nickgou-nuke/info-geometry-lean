@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
@@ -180,7 +186,7 @@ noncomputable def phaseFlipAlg : Alg ≃ₐ[ℝ] Alg :=
     phaseFlipAlg kGen = CliffordAlgebra.ι splitQ11 (0, (-1 : ℝ)) := by
       simp [phaseFlipAlg, kGen, phaseFlip_apply]
     _ = CliffordAlgebra.ι splitQ11 (-((0, (1 : ℝ)) : ℝ × ℝ)) := by
-      congr 1
+      rfl
     _ = -(CliffordAlgebra.ι splitQ11 (0, (1 : ℝ))) := by
       simpa using (CliffordAlgebra.ι splitQ11).map_neg ((0, (1 : ℝ)) : ℝ × ℝ)
     _ = -kGen := by rfl

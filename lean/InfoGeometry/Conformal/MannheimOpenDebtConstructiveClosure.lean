@@ -757,8 +757,8 @@ theorem njlGapIntegral_eval_and_strictAnti {Λ : ℝ} (hΛ : 0 < Λ) :
     have hden : 0 < Λ ^ 2 + m ^ 2 := by linarith
     have hev_nhds : njlGapIntegral Λ =ᶠ[nhds m]
         fun x : ℝ => Λ ^ 2 - x ^ 2 * Real.log ((Λ ^ 2 + x ^ 2) / x ^ 2) := by
-      filter_upwards [isOpen_Ioi.mem_nhds (Set.mem_Ioi.mpr hm)] with x hx
-      exact (heval_pos x (Set.mem_Ioi.mp hx)).1
+      filter_upwards [(isOpen_Ioi (a := (0 : ℝ))).mem_nhds hm] with x hx
+      exact (heval_pos x hx).1
     have hx2 : HasDerivAt (fun x : ℝ => x ^ 2) (2 * m) m := by
       simpa using (hasDerivAt_pow 2 m).congr_deriv (by ring)
     have hLadd : HasDerivAt (fun x : ℝ => Λ ^ 2 + x ^ 2) (2 * m) m :=

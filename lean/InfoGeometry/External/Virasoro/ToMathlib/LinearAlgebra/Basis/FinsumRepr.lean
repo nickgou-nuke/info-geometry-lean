@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.LinearAlgebra.Basis.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.DFinsupp
@@ -32,7 +38,6 @@ lemma finsum_mem_mem_span {ι R V : Type*}
     (vs : ι → V) (cfs : ι → R) (s : Set ι) :
     ∑ᶠ i ∈ s, cfs i • vs i ∈ Submodule.span R (vs '' s) := by
   classical
-  letI : DecidablePred (· ∈ s) := Classical.decPred _
   by_cases h : {i | cfs i • vs i ≠ 0 ∧ i ∈ s}.Finite
   · let t : Finset ι := h.toFinset
     rw [finsum_eq_finsetSum_of_support_subset (s := t) _ ?_]
@@ -85,11 +90,10 @@ lemma finsum_repr_smul_basis {R M ι : Type*} [Semiring R] [Nontrivial R]
     [AddCommGroup M] [Module R M] [Module.IsTorsionFree R M] [IsCancelMulZero R]
     (B : Basis ι R M) (v : M) :
     ∑ᶠ i, B.repr v i • B i = v := by
-  have obs : (Function.support fun i ↦ B.repr v i • B i).Finite :=
-    (Finsupp.hasFiniteSupport (B.repr v)).subset
-      (smul_support_subset_left
-        (fun i : ι ↦ B i)
-        (fun i : ι ↦ B.repr v i))
+  have obs : (Function.support fun i ↦ B.repr v i • B i).Finite := by
+    refine ((B.repr v).support.finite_toSet).subset ?_
+    simpa only [← (B.repr v).fun_support_eq] using
+      (smul_support_subset_left (fun i : ι ↦ B i) (fun i : ι ↦ B.repr v i))
   rw [finsum_eq_sum _ obs]
   apply B.repr.injective
   rw [map_sum]
@@ -114,11 +118,10 @@ lemma repr_finsum {R M ι : Type*} [Semiring R] [Nontrivial R]
     (B : Basis ι R M) (cf : ι →₀ R) :
     B.repr (∑ᶠ i, cf i • B i) = cf := by
   convert show B.repr (B.repr.symm cf) = cf by simp
-  have aux_finite : (Function.support fun i ↦ cf i • B i).Finite :=
-    (Finsupp.hasFiniteSupport cf).subset
-      (smul_support_subset_left
-        (fun i : ι ↦ B i)
-        (fun i : ι ↦ cf i))
+  have aux_finite : (Function.support fun i ↦ cf i • B i).Finite := by
+    refine cf.support.finite_toSet.subset ?_
+    simpa only [← cf.fun_support_eq] using
+      (smul_support_subset_left (fun i : ι ↦ B i) (fun i : ι ↦ cf i))
   rw [finsum_eq_sum _ aux_finite]
   simp only [Basis.repr_symm_apply, Finsupp.linearCombination, Finsupp.coe_lsum,
              LinearMap.coe_smulRight, LinearMap.id_coe, id_eq, Finsupp.sum]
@@ -163,14 +166,17 @@ noncomputable def basis_submodule_span {R M ι : Type*} [Semiring R] [Nontrivial
       simp only [Finsupp.coe_add, Pi.add_apply, AddMemClass.mk_add_mk, Subtype.mk.injEq]
       rw [← finsum_add_distrib]
       · simp [add_smul]
-      · exact cf₁.hasFiniteSupport.subset <| smul_support_subset_left ..
-      · exact cf₂.hasFiniteSupport.subset <| smul_support_subset_left ..
+      ·
+        refine cf₁.support.finite_toSet.subset ?_
+        simpa only [← cf₁.fun_support_eq] using (smul_support_subset_left ..)
+      ·
+        refine cf₂.support.finite_toSet.subset ?_
+        simpa only [← cf₂.fun_support_eq] using (smul_support_subset_left ..)
     map_smul' r cf := by
-      have hfin : (Function.support (fun i : I ↦ cf i • B (i : ι))).Finite :=
-        (Finsupp.hasFiniteSupport cf).subset
-          (smul_support_subset_left
-            (fun i : I ↦ B (i : ι))
-            (fun i : I ↦ cf i))
+      have hfin : (Function.support (fun i : I ↦ cf i • B (i : ι))).Finite := by
+        refine cf.support.finite_toSet.subset ?_
+        simpa only [← cf.fun_support_eq] using
+          (smul_support_subset_left (fun i : I ↦ B (i : ι)) (fun i : I ↦ cf i))
       apply Subtype.ext
       show ∑ᶠ i, (r • cf) i • B ↑i = r • ∑ᶠ i, cf i • B ↑i
       simp_rw [Finsupp.coe_smul, Pi.smul_apply, smul_assoc]

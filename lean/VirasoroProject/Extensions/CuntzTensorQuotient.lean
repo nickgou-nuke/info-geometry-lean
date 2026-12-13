@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import Mathlib.LinearAlgebra.TensorAlgebra.Basic
 import Mathlib.Algebra.Star.RingQuot
@@ -241,48 +247,16 @@ theorem dagger_CuntzRel {n : ℕ} : ∀ {x y : CuntzTensor n},
   · change CuntzRel n (dagger n (∑ i : Fin n, S n i * Sdag n i)) (dagger n 1)
     simpa using CuntzRel.ranges_sum_one (n := n)
 
-private def cuntzStarMap (n : ℕ) : CuntzTensor n →+* (CuntzAlg n)ᵐᵒᵖ where
-  toFun x := MulOpposite.op (cuntzMk n (star x))
-  map_one' := by simp
-  map_mul' x y := by simp [star_mul]
-  map_zero' := by simp
-  map_add' x y := by simp [star_add]
-
-private def cuntzStarHom (n : ℕ) : CuntzAlg n →+* (CuntzAlg n)ᵐᵒᵖ :=
-  RingQuot.lift (r := CuntzRel n)
-    ⟨cuntzStarMap n, fun _ _ h => by
-      simp only [cuntzStarMap, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-        MulOpposite.op_inj]
-      exact RingQuot.mkAlgHom_rel ℂ (dagger_CuntzRel h)⟩
-
-private theorem cuntzStarHom_mk (n : ℕ) (x : CuntzTensor n) :
-    MulOpposite.unop (cuntzStarHom n (cuntzMk n x)) = cuntzMk n (star x) := by
-  have hcoe : (cuntzMk n x : CuntzAlg n) = RingQuot.mkRingHom (CuntzRel n) x :=
-    congrArg (fun f : CuntzTensor n →+* CuntzAlg n => f x)
-      (RingQuot.mkAlgHom_coe ℂ (CuntzRel n))
-  rw [hcoe, cuntzStarHom, RingQuot.lift_mkRingHom_apply]
-  rfl
-
 /-- The Cuntz algebra carries the star structure descended from formal dagger. -/
-instance (n : ℕ) : StarRing (CuntzAlg n) where
-  star y := MulOpposite.unop (cuntzStarHom n y)
-  star_involutive y := by
-    rcases RingQuot.mkAlgHom_surjective ℂ (CuntzRel n) y with ⟨x, rfl⟩
-    change MulOpposite.unop (cuntzStarHom n (MulOpposite.unop (cuntzStarHom n (cuntzMk n x)))) =
-      cuntzMk n x
-    rw [cuntzStarHom_mk, cuntzStarHom_mk, star_star]
-  star_mul y₁ y₂ := by
-    change MulOpposite.unop (cuntzStarHom n (y₁ * y₂)) =
-      MulOpposite.unop (cuntzStarHom n y₂) * MulOpposite.unop (cuntzStarHom n y₁)
-    rw [map_mul, MulOpposite.unop_mul]
-  star_add y₁ y₂ := by
-    change MulOpposite.unop (cuntzStarHom n (y₁ + y₂)) =
-      MulOpposite.unop (cuntzStarHom n y₁) + MulOpposite.unop (cuntzStarHom n y₂)
-    rw [map_add, MulOpposite.unop_add]
+instance (n : ℕ) : StarRing (CuntzAlg n) :=
+  RingQuot.starRing (CuntzRel n) (fun _ _ h => dagger_CuntzRel h)
 
 theorem star_cuntzMk (n : ℕ) (x : CuntzTensor n) :
-    star (cuntzMk n x) = cuntzMk n (star x) :=
-  cuntzStarHom_mk n x
+    star (cuntzMk n x) = cuntzMk n (star x) := by
+  change star ((RingQuot.mkAlgHom ℂ (CuntzRel n)) x) =
+    (RingQuot.mkAlgHom ℂ (CuntzRel n)) (star x)
+  simp [RingQuot.mkAlgHom, RingQuot.mkRingHom]
+  rfl
 
 /-- Star swaps the quotient generator `Sᵢ` with its formal adjoint. -/
 theorem star_cuntzS (n : ℕ) (i : Fin n) :

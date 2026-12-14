@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "scope": "Exact repository source closure and native axiom audit",
+  "targets": [
+    "InfoGeometry.Geometry.BlochBallMetricComparison"
+  ],
+  "modules": [
+    {
+      "module": "InfoGeometry.Geometry.BlochBallMetricComparison",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Geometry/BlochBallMetricComparison.olean": "a023883aad8d5cb8ed9093f69b39d9dc5bea6bcc8ce578ce771af2e52cc2d7cc"
+      },
+      "reused": false
+    }
+  ],
+  "audit_required": true,
+  "verification_source_sha256": {
+    "tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+    "tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+    "tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+    "tools/build_lock.py": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0"
+  },
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "source_sha256": {
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "e02c15edce38949d6d837ad5f242ffd0e7fa4da3c69a5e380e412272e8f2c63d"
+  },
+  "fingerprints": {
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "34045b13572dfb8b03e530e919b9e90c063f1630330a932dce6f58bca31a3285"
+  },
+  "source_paths": {
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "lean/InfoGeometry/Geometry/BlochBallMetricComparison.lean"
+  },
+  "fingerprint_version": 2,
+  "repository_import_dependencies": {
+    "InfoGeometry.Geometry.BlochBallMetricComparison": []
+  },
+  "local_revision": "73513a3e99bd421f234506da4eb17d75121ac39b",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "declaration_counts": {
+    "InfoGeometry.Geometry.BlochBallMetricComparison": 59
+  },
+  "axioms": [
+    "[propext, Classical.choice, Quot.sound]"
+  ]
+}

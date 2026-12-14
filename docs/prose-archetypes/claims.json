@@ -1,0 +1,582 @@
+{
+  "schema_version": 2,
+  "intake": {
+    "path": "intake.txt",
+    "uploaded_filename": "Pasted text(20261214-142851).txt",
+    "sha256": "c464d7308e7438b3a5983b86defb20bed5394e3ce7d583eaaecbf0d5633e6034",
+    "line_count": 1749
+  },
+  "base_commit": "73513a3e99bd421f234506da4eb17d75121ac39b",
+  "status_semantics": {
+    "conditional": "Named extra data or hypotheses are required.",
+    "rejected_overstrong": "Source statement is false or conflates distinct constructions.",
+    "open_debt": "The requested stronger construction is not supplied by this implementation.",
+    "verified_exact_claim": "The explicitly stated canonical claim has passed local native Lean compilation and transitive axiom inspection; this does not certify every interpretation of the source.",
+    "verified_obstruction": "The exact stated finite counterexample or positive-inner-product obstruction has passed local native Lean compilation and axiom inspection.",
+    "owner_source_inspected": "Existing owner source inspected; this status alone does not claim fresh compilation of that wider owner.",
+    "verified_boundary": "The specified boundary on a stronger interpretation is locally proved; the original weaker source construction is retained."
+  },
+  "claims": [
+    {
+      "id": "A01",
+      "source_lines": [
+        35,
+        38
+      ],
+      "archetype": "majorana_signature",
+      "source_claim_summary": "All generators are Hermitian including a negative-square generator.",
+      "status": "verified_obstruction",
+      "canonical_claim_or_boundary": "Positive real inner-product symmetry excludes A²=−id on a nontrivial carrier.",
+      "owner_declarations": [
+        "InfoGeometry.Algebra.MajoranaSignatureObstruction.symmetric_square_ne_neg_one"
+      ],
+      "additional_data": [],
+      "verified_declarations": [
+        "InfoGeometry.Algebra.MajoranaSignatureObstruction.symmetric_square_ne_neg_one"
+      ],
+      "verification_note": "Exact declaration checked in the native source-closure audit. See VALIDATION.md for independent acceptance and complete scope."
+    },
+    {
+      "id": "A02",
+      "source_lines": [
+        41,
+        51
+      ],
+      "archetype": "quadratic_presentation",
+      "source_claim_summary": "Bilinears generate Lorentz transformations.",
+      "status": "verified_exact_claim",
+      "canonical_claim_or_boundary": "The 1/4-normalized native Clifford bivectors act on vectors with polar/2 coefficients and their span is a Lie subalgebra.",
+      "owner_declarations": [
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivector_commutator_vector",
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivector_bracket",
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivectorLieSubalgebra"
+      ],
+      "additional_data": [
+        "Quadratic form",
+        "Associative Clifford product"
+      ],
+      "verified_declarations": [
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivector_commutator_vector",
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivector_bracket",
+        "InfoGeometry.Algebra.CliffordBivectorAction.bivectorLieSubalgebra"
+      ],
+      "verification_note": "Exact declaration checked in the native source-closure audit. See VALIDATION.md for independent acceptance and complete scope."
+    },
+    {
+      "id": "A03",
+      "source_lines": [
+        52,
+        131
+      ],
+      "archetype": "supertranslation_extension",
+      "source_claim_summary": "Clifford generators alone force the super-Poincare algebra.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Needs a spinor module, a symmetric equivariant Sym²S→V map and graded identities; no automatic uniqueness/isomorphism established.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Spinor representation",
+        "Symmetric equivariant odd bracket"
+      ]
+    },
+    {
+      "id": "A04",
+      "source_lines": [
+        189,
+        196
+      ],
+      "archetype": "real_internal_phase",
+      "source_claim_summary": "A bivector square of −1 provides an internal complex structure.",
+      "status": "verified_boundary",
+      "canonical_claim_or_boundary": "The internal complex structure is valid. The additional strengthening that it acts as a central scalar throughout the Clifford algebra is false: the orthonormal-plane product does not commute with its first generator.",
+      "owner_declarations": [
+        "InfoGeometry.Algebra.CliffordBivectorAction.orthonormal_phase_not_commute"
+      ],
+      "additional_data": [
+        "Positive orthonormal pair"
+      ],
+      "tested_strengthening": "The internal plane element is central in the full Clifford algebra.",
+      "verified_declarations": [
+        "InfoGeometry.Algebra.CliffordBivectorAction.orthonormal_phase_not_commute"
+      ],
+      "verification_note": "The newly verified theorem concerns the tested strengthening (full-algebra centrality); it does not reject the source construction of an internal complex unit."
+    },
+    {
+      "id": "A05",
+      "source_lines": [
+        249,
+        268
+      ],
+      "archetype": "scale_log_coordinates",
+      "source_claim_summary": "Exponential time is a Laplace transformation.",
+      "status": "owner_source_inspected",
+      "canonical_claim_or_boundary": "A log coordinate maps multiplicative scaling to addition; Mellin/log pullback transform identities need chosen kernels.",
+      "owner_declarations": [
+        "InfoGeometry.Analysis.MellinWaveletConformalMapping.positiveScaleExpHomeomorph"
+      ],
+      "additional_data": [
+        "Positive scale"
+      ]
+    },
+    {
+      "id": "A06",
+      "source_lines": [
+        270,
+        283
+      ],
+      "archetype": "generator_representation",
+      "source_claim_summary": "A scalar Laplace parameter is the entire Lorentz Lie algebra.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "A complex scalar has two real coordinates; a map s↦sH needs a chosen generator and does not exhaust sl(2,C).",
+      "owner_declarations": [],
+      "additional_data": [
+        "Chosen representation and generator"
+      ]
+    },
+    {
+      "id": "A07",
+      "source_lines": [
+        287,
+        315
+      ],
+      "archetype": "state_modular_flow",
+      "source_claim_summary": "The represented Majorana algebra and vacuum are asserted to supply observer-independent physical time through modular flow.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Choose a represented von Neumann algebra and cyclic/separating or faithful normal standard-form state. Physical-time identification remains a model interpretation. Modular theory also exists in finite dimensions; Type III and an infinite limit are not prerequisites.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Represented von Neumann algebra",
+        "Cyclic/separating vector or faithful normal standard-form state",
+        "Physical-time identification"
+      ]
+    },
+    {
+      "id": "A08",
+      "source_lines": [
+        297,
+        340
+      ],
+      "archetype": "oriented_modular_boundary",
+      "source_claim_summary": "For σ_t=Ad Δ^(it), the text asserts an upper-strip β=1 cyclic identity with ordering φ(Aσ_t(B)).",
+      "status": "verified_obstruction",
+      "canonical_claim_or_boundary": "The derived finite inverse-twist test gives 1/6≠2/3 for a positive trace-one real density. This corrects the joint flow-sign, strip and operator-order convention; it is not an analytic KMS theorem.",
+      "owner_declarations": [
+        "InfoGeometry.Modular.KMSOrientationCounterexample.reversed_boundary_fails",
+        "InfoGeometry.NCG.KMS.kms_condition"
+      ],
+      "additional_data": [
+        "Certified inverse",
+        "Cyclic trace"
+      ],
+      "verified_declarations": [
+        "InfoGeometry.Modular.KMSOrientationCounterexample.reversed_boundary_fails"
+      ],
+      "verification_note": "Exact declaration checked in the native source-closure audit. See VALIDATION.md for independent acceptance and complete scope."
+    },
+    {
+      "id": "A09",
+      "source_lines": [
+        356,
+        392
+      ],
+      "archetype": "connection_holonomy",
+      "source_claim_summary": "State-space holonomy is identified with Cauchy contour integrals around chiral poles.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Specify a bundle/connection and an actual pullback or transport theorem to the complex-time contour; Berry, Levi-Civita and modular transport have different carriers.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Connection",
+        "Loop and transport"
+      ]
+    },
+    {
+      "id": "A10",
+      "source_lines": [
+        398,
+        464
+      ],
+      "archetype": "variational_dynamics",
+      "source_claim_summary": "An information metric entails a convex Feynman integral, eikonal and spacetime causality.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Requires chosen action, path measure or oscillatory analysis, asymptotic theorem and a map to a Lorentz cone.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Metric",
+        "Action",
+        "Path space",
+        "Lorentzian map"
+      ]
+    },
+    {
+      "id": "A11",
+      "source_lines": [
+        431,
+        437
+      ],
+      "archetype": "contrast_hessian",
+      "source_claim_summary": "The fidelity-derived information Lagrangian is also described as relative-entropy distance.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "These are different contrast constructions. The listed owner proves that an additive Gibbs log-partition Hessian is centered BKM covariance under its hypotheses; it does not itself construct the state-tangent relative-entropy Hessian or its duality to observable covariance.",
+      "owner_declarations": [
+        "InfoGeometry.Canonical.NoncommutativeGibbsBKMHessianBridge.secondFDeriv_logPartition_apply_eq_centeredBKM"
+      ],
+      "additional_data": [
+        "Contrast",
+        "Differentiability",
+        "Self-adjoint inputs"
+      ]
+    },
+    {
+      "id": "A12",
+      "source_lines": [
+        480,
+        536
+      ],
+      "archetype": "action_noether",
+      "source_claim_summary": "Clifford bilinears alone derive the Dirac action and conservation.",
+      "status": "conditional",
+      "canonical_claim_or_boundary": "A Clifford module supports operator formulas; an action, differential geometry, equations and boundary conditions are additional inputs.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Fields",
+        "Action",
+        "Symmetry"
+      ]
+    },
+    {
+      "id": "A13",
+      "source_lines": [
+        539,
+        553
+      ],
+      "archetype": "symmetric_stress",
+      "source_claim_summary": "The printed unsymmetrized μν expression is the symmetric stress tensor.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "The correct structural readout explicitly symmetrizes μ↔ν.",
+      "owner_declarations": [
+        "InfoGeometry.Canonical.EmergentGravity.stress_energy_symmetry"
+      ],
+      "additional_data": [
+        "Specified bilinear stress formula"
+      ]
+    },
+    {
+      "id": "A14",
+      "source_lines": [
+        557,
+        632
+      ],
+      "archetype": "gravitational_field_equation",
+      "source_claim_summary": "Matter stress coupled through assumed Einstein equations is presented as emergent gravity.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "The source explicitly introduces the Einstein equations; their selection is additional gravitational dynamics, not a consequence of matter stress. The separate rest-solution argument incorrectly sets all derivatives to zero.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Matter action",
+        "Gravitational action",
+        "Variation"
+      ]
+    },
+    {
+      "id": "A15",
+      "source_lines": [
+        637,
+        695
+      ],
+      "archetype": "scale_calibration",
+      "source_claim_summary": "Vacuum rigidity determines G and quantum gravity.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "A dimensional relation and a model proposal do not fix numerical G or a quantum metric algebra.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Microscopic model",
+        "Calibration",
+        "Dynamics"
+      ]
+    },
+    {
+      "id": "A16",
+      "source_lines": [
+        702,
+        785
+      ],
+      "archetype": "clifford_classification",
+      "source_claim_summary": "The displayed Clifford table and matrix sizes are all correct.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "Use a fixed sign convention and real dimension 2^(p+q); several positive-square entries and Cl(3,1) size are wrong.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Signature convention",
+        "Classification theorem"
+      ]
+    },
+    {
+      "id": "A17",
+      "source_lines": [
+        786,
+        849
+      ],
+      "archetype": "nonassociative_representation",
+      "source_claim_summary": "Octonions form an associative Clifford subalgebra and the Hopf tower continues at n=16.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "Use an endomorphism representation; octonion multiplication is nonassociative. A claimed S15→S31→S16 Hopf fibration requires a false Hopf-invariant-one extension.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Representation map",
+        "Topological theorem"
+      ]
+    },
+    {
+      "id": "A18",
+      "source_lines": [
+        854,
+        883
+      ],
+      "archetype": "positive_cone_quotient",
+      "source_claim_summary": "Pauli coordinates identify a Lorentz determinant, then t>0 and norm(r)≤1 define normalized positive states.",
+      "status": "conditional",
+      "canonical_claim_or_boundary": "The source states these positivity restrictions. Full-matrix normalization forgets positive scale; pure states describe future null rays rather than the whole null cone.",
+      "owner_declarations": [
+        "InfoGeometry.Canonical.PolarFrameTraceDensity.normalizedDensity_scale",
+        "InfoGeometry.Krein.traceNormalizedGram_scale_invariant"
+      ],
+      "additional_data": [
+        "Hermitian representation",
+        "Positivity",
+        "Positive trace"
+      ],
+      "owner_scope_note": "Existing full complex matrix density normalization owner inspected; this owner is not part of the new real-carrier verification closure.",
+      "normalization_boundary": "This concerns homogeneous normalization. An identity-anchored encoding is a different map and may be injective."
+    },
+    {
+      "id": "A19",
+      "source_lines": [
+        885,
+        908
+      ],
+      "archetype": "signature_representation",
+      "source_claim_summary": "A triple word uniquely forces a spacetime signature.",
+      "status": "conditional",
+      "canonical_claim_or_boundary": "Six Euclidean CAR generators can represent a negative triple-product square; uniqueness, dynamics and time orientation do not follow.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Signed CAR representation"
+      ]
+    },
+    {
+      "id": "A20",
+      "source_lines": [
+        911,
+        937
+      ],
+      "archetype": "metric_choice",
+      "source_claim_summary": "The printed tensor is the standard qubit Bures/Fisher metric.",
+      "status": "verified_exact_claim",
+      "canonical_claim_or_boundary": "It is half the Klein coordinate form and equals 2/(1−norm(r)^2) times the Bures coordinate form.",
+      "owner_declarations": [
+        "InfoGeometry.Geometry.BlochBallMetricComparison.proseForm_apply_eq_conformal_bures",
+        "InfoGeometry.Geometry.BlochBallMetricComparison.no_constant_rescaling_on_real_ball"
+      ],
+      "additional_data": [
+        "Real inner product",
+        "Open unit ball"
+      ],
+      "verified_declarations": [
+        "InfoGeometry.Geometry.BlochBallMetricComparison.proseForm_apply_eq_conformal_bures",
+        "InfoGeometry.Geometry.BlochBallMetricComparison.no_constant_rescaling_on_real_ball"
+      ],
+      "verification_note": "Exact declaration checked in the native source-closure audit. See VALIDATION.md for independent acceptance and complete scope."
+    },
+    {
+      "id": "A21",
+      "source_lines": [
+        928,
+        953
+      ],
+      "archetype": "clock_from_curve",
+      "source_claim_summary": "Clock time is identified with information arc length along fixed-spatial-coordinate curves, and inverse Laplace inversion is said to recover it.",
+      "status": "rejected_overstrong",
+      "canonical_claim_or_boundary": "For zero spatial coordinate the normalized state is constant and information speed vanishes despite varying t. Inverse Laplace reconstructs a function of its supplied time parameter, not a clock from one state.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Curve",
+        "Metric",
+        "Clock calibration"
+      ]
+    },
+    {
+      "id": "A22",
+      "source_lines": [
+        961,
+        1001
+      ],
+      "archetype": "representation_extension",
+      "source_claim_summary": "The spinor definition uses a linear square-preserving assignment; a separate supersymmetry axiom supplies brackets.",
+      "status": "conditional",
+      "canonical_claim_or_boundary": "The universal Clifford lift starts from a linear map on the generating module. A linear map on the whole algebra with the generator square condition alone need not be multiplicative; the separate SUSY construction needs grading and odd-bracket compatibility.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Universal property",
+        "Spinor module",
+        "Odd bracket"
+      ]
+    },
+    {
+      "id": "A23",
+      "source_lines": [
+        1003,
+        1016
+      ],
+      "archetype": "mass_and_purity",
+      "source_claim_summary": "After mass-shell identification, massless momentum is associated with purity and massive momentum with mixedness.",
+      "status": "conditional",
+      "canonical_claim_or_boundary": "A separately identified positive momentum vector and mass-shell constraint give a purity relation involving m²/E². These hypotheses do not determine particle mass from arbitrary mixedness.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Momentum identification",
+        "Mass shell"
+      ]
+    },
+    {
+      "id": "A24",
+      "source_lines": [
+        1018,
+        1061
+      ],
+      "archetype": "equivariance_and_fields",
+      "source_claim_summary": "Conjugation supplies all Lorentz/CPT/Standard Model content.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Pin needs the twisted adjoint on odd elements; CPT and field content require their own hypotheses and constructions.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Grading",
+        "Group action",
+        "Field theory"
+      ]
+    },
+    {
+      "id": "A25",
+      "source_lines": [
+        1069,
+        1109
+      ],
+      "archetype": "grading_and_monodromy",
+      "source_claim_summary": "Coverings and a Mobius-type axiom are proposed alongside poles and odd-even pairing.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "The source explicitly posits covering/topological data. Their existence, monodromy and relation to poles require constructions; a pole alone is not a branch point, and grading alone does not establish physical statistics.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Cover",
+        "Monodromy representation",
+        "Grading"
+      ]
+    },
+    {
+      "id": "A26",
+      "source_lines": [
+        1111,
+        1162
+      ],
+      "archetype": "thermal_and_topological_boundary",
+      "source_claim_summary": "Thermality, a state-space boundary and a symmetry class force gravity and protected modes.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Specify Hamiltonian family, gap, invariant, physical boundary, and dynamical correspondence.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Restricted state",
+        "Gapped family",
+        "Topological invariant"
+      ]
+    },
+    {
+      "id": "A27",
+      "source_lines": [
+        1170,
+        1195
+      ],
+      "archetype": "state_evolution",
+      "source_claim_summary": "A maximally mixed invariant vacuum is followed by a proposed effective-potential symmetry-breaking and mass mechanism.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "The source correctly states unitary invariance of I/d. It does not construct an effective potential, vacuum selection, or mass-generating dynamics. If one tried to use unitary state evolution alone, fixedness of I/d would obstruct that strengthening.",
+      "owner_declarations": [],
+      "additional_data": [
+        "State dynamics"
+      ],
+      "tested_strengthening": "Unitary evolution alone moves I/d to a nonzero Bloch state."
+    },
+    {
+      "id": "A28",
+      "source_lines": [
+        1197,
+        1247
+      ],
+      "archetype": "global_unification",
+      "source_claim_summary": "Casimirs and topology determine universal constants and perfect universes.",
+      "status": "open_debt",
+      "canonical_claim_or_boundary": "Representation invariants, quantized charges, physical constants and philosophical interpretation are different levels.",
+      "owner_declarations": [],
+      "additional_data": [
+        "Representation",
+        "Dynamics",
+        "Operational model"
+      ]
+    }
+  ],
+  "duplicates": [
+    {
+      "original": [
+        702,
+        1000
+      ],
+      "repeat": [
+        1248,
+        1546
+      ],
+      "exact": true
+    },
+    {
+      "original": [
+        1002,
+        1202
+      ],
+      "repeat": [
+        1548,
+        1748
+      ],
+      "exact": true
+    }
+  ],
+  "proof_dependency_note": "Only dependencies extracted from Lean proof terms are proof edges. Additional_data lists required model inputs, not verified implications.",
+  "verification": {
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "targets": [
+      "InfoGeometry.Algebra.CliffordBivectorAction",
+      "InfoGeometry.Algebra.MajoranaSignatureObstruction",
+      "InfoGeometry.Geometry.BlochBallMetricComparison",
+      "InfoGeometry.Modular.KMSOrientationCounterexample",
+      "InfoGeometry.Epistemology.MajoranaProseArchetypes"
+    ],
+    "source_sha256": {
+      "InfoGeometry.Algebra.CliffordBivectorAction": "94cd47c8835eaf50a1a248b222a58e27b29378ae98e210b75adec2a37f142b3c",
+      "InfoGeometry.Algebra.MajoranaSignatureObstruction": "740164df93b011bf7922eb6f83ab5c6610a563e91420365da9e9049c92c01497",
+      "InfoGeometry.Geometry.BlochBallMetricComparison": "e02c15edce38949d6d837ad5f242ffd0e7fa4da3c69a5e380e412272e8f2c63d",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "InfoGeometry.NCG.NoncommutativeKMSModularState": "015e360d1c6de7da70280c30b66468a3138edd3c9408c3bb00122d34cd810c03",
+      "InfoGeometry.Modular.KMSOrientationCounterexample": "6b914ad16f4480bcae055a47b65b67268d4c9d28becf70b8097c85c7aeadbeac",
+      "InfoGeometry.Meta.ArchetypePipeline": "efa831fc9e59c239b3ecb0fde2c0792d69b38c517752e1b3e9f45fd6fd0e0a0a",
+      "InfoGeometry.Epistemology.MajoranaProseArchetypes": "04dfd8cfacf83978be4fa2eab270c37bbdb0ba03ee8e392459dc1430eb32e8ea"
+    },
+    "declaration_counts": {
+      "InfoGeometry.Algebra.CliffordBivectorAction": 17,
+      "InfoGeometry.Algebra.MajoranaSignatureObstruction": 3,
+      "InfoGeometry.Geometry.BlochBallMetricComparison": 45,
+      "InfoGeometry.Modular.KMSOrientationCounterexample": 20,
+      "InfoGeometry.Epistemology.MajoranaProseArchetypes": 19
+    },
+    "axioms": [
+      "[propext, Classical.choice, Quot.sound]"
+    ],
+    "scope": "Five new owners and their exact eight-module repository import closure; no repository-wide build claim.",
+    "report": "VALIDATION.md"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "acquired_lock_at": "2026-12-14T15:36:41.341367+00:00",
+  "build_log_sha256": "81aff4842b7548958f8dd0f7a4b5cffb0c5d9837e820d319f77a5005eba4b395",
+  "child_mutex": "/tmp/info-geometry-lake-native-child.lock",
+  "command": [
+    "/workspace/scratch/7d6d5ebabccf/native-validation/lean-4.34.1-linux/bin/lake",
+    "--packages",
+    "/workspace/scratch/7d6d5ebabccf/native-validation/compact-lake-package-overrides.json",
+    "--wfail",
+    "build",
+    "InfoGeometry"
+  ],
+  "compiler_children": {
+    "by_kind": {
+      "lean": 9
+    },
+    "completed_invocations": 9,
+    "recorded_invocations_serial": true,
+    "sha256": "8d3cfcebf745de8d0cf1202b807e0796e3cd3f66b9796fa9f06498d208e81507"
+  },
+  "completed_at": "2026-12-14T15:37:58.052058+00:00",
+  "driver_sha256": "d25759108ae961b6f454615ca32150a895030d0a2f4136bb2c703bedd218fd4e",
+  "global_lock": "/tmp/info-geometry-build.lock",
+  "guard_adapter_sha256": "132535b3fa667728607eba514c02b848b637e0512c1393d6bedd53c03096d515",
+  "lake_pid": 45,
+  "lake_returncode": 0,
+  "lake_termination_requested": false,
+  "lifecycle_helpers_sha256": "54ceb548447472761d98425ddcf387d9155ab2396017d969ae9e3a7cf7ab4ca1",
+  "maintained_build_lock_sha256": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0",
+  "monitor": "Owned Popen handle and reviewed child log; no process environment inspection",
+  "output": "/workspace/scratch/bff785b7f243/verification/lake-output-2",
+  "package_overrides_sha256": "d55e418d7a8705d39ea1f2f08990c4de4f412576223bdd4e9dcb7c18050fe299",
+  "packages": {
+    "Cli": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/Cli",
+      "revision": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+      "tracked_clean": true
+    },
+    "LeanSearchClient": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/LeanSearchClient",
+      "revision": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+      "tracked_clean": true
+    },
+    "Qq": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/Qq",
+      "revision": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+      "tracked_clean": true
+    },
+    "aesop": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/aesop",
+      "revision": "355695d523e41d0554926416cba2a2b3544fbbc9",
+      "tracked_clean": true
+    },
+    "batteries": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/batteries",
+      "revision": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+      "tracked_clean": true
+    },
+    "importGraph": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/importGraph",
+      "revision": "e928b72544873815af278d38681b31c0293588e3",
+      "tracked_clean": true
+    },
+    "mathlib": {
+      "config_file": "lakefile.lean",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib",
+      "revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "tracked_clean": true
+    },
+    "plausible": {
+      "config_file": "lakefile.toml",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/plausible",
+      "revision": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+      "tracked_clean": true
+    },
+    "proofwidgets": {
+      "config_file": "lakefile.lean",
+      "path": "/workspace/scratch/7d6d5ebabccf/native-validation/mathlib/.lake/packages/proofwidgets",
+      "revision": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+      "tracked_clean": true
+    }
+  },
+  "runtime": {
+    "native_lake_sha256": "6f53827dab18010d6c690d14c8401cacabc1db958edb3552a877ed4cf1dd995d",
+    "native_lean_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "native_leanir_sha256": "ccfab978605f2b346cc8b82374917468aa6bc02498337b0013737dec2cb194e9",
+    "wrapper_lean_sha256": "67e26deecc9b7f18a790d0c430942fd7120506f66ad4376a988830d1ed1fc9ce",
+    "wrapper_leanir_sha256": "67e26deecc9b7f18a790d0c430942fd7120506f66ad4376a988830d1ed1fc9ce"
+  },
+  "scope": "Standard Lake build of the exact eight-module standalone source closure",
+  "source": {
+    "checksum_manifest_sha256": "f2e11bcef7e93951eafb9e9765d1406ca04a1fb6ab5b1cd3692c6cabdee6ea2d",
+    "export_revision": "4c9cc616fcec787b3918e3612ec47ddecc7d0a3d",
+    "owner_count": 8,
+    "source_baseline_revision": "73513a3e99bd421f234506da4eb17d75121ac39b",
+    "source_file_count": 12,
+    "source_map_sha256": "754ef1306ee02027096d27aaaa79b5bd0872bb247652652b067ba63897e293fb"
+  },
+  "source_and_pins_unchanged": true,
+  "source_root": "/workspace/scratch/bff785b7f243/verification/lake-package-2",
+  "started_at": "2026-12-14T15:31:55.743534+00:00",
+  "status": "passed",
+  "warnings_are_errors": true
+}

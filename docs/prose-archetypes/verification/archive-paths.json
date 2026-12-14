@@ -1,0 +1,26 @@
+{
+  "schema": "info_geometry.prose_archetype_archive_paths.v1",
+  "purpose": "Byte-identical historical generated audit inputs, retained as evidence rather than active source modules. Original receipts and their source-path keys remain unchanged.",
+  "generated_audits": [
+    {
+      "original_relative_to_verification": "dev/src/CliffordDiracAudit.lean",
+      "archive_relative_to_verification": "dev/src/CliffordDiracAudit.lean.txt",
+      "sha256": "34249817ec71b707bab3cd49062dfd371b96393993b25c2b9fb4df268743be07"
+    },
+    {
+      "original_relative_to_verification": "qa-core/src/CliffordDiracAudit.lean",
+      "archive_relative_to_verification": "qa-core/src/CliffordDiracAudit.lean.txt",
+      "sha256": "e119383e1bc9d07846448a5cca92e45d39cb4da079d866a71ce727d256386455"
+    },
+    {
+      "original_relative_to_verification": "qa-metric/src/CliffordDiracAudit.lean",
+      "archive_relative_to_verification": "qa-metric/src/CliffordDiracAudit.lean.txt",
+      "sha256": "0339a6c194a844d5b588cb0670991668a1c53a7f90c902a040f39be44280392f"
+    }
+  ],
+  "live_exporter": {
+    "original_repository_path": "docs/prose-archetypes/DependencyAudit.lean",
+    "current_repository_path": "lean/InfoGeometry/Epistemology/MajoranaProseDependencyAudit.lean",
+    "sha256": "c11b1fc07b7609590996c7f31aeb36dd002242ec1642ec9b5e6041cc1ba76279"
+  }
+}

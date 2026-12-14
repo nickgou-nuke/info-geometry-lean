@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "command": [
+    "/workspace/scratch/7d6d5ebabccf/native-validation/lean_serial.py",
+    "/workspace/scratch/bff785b7f243/info-geometry-lean/docs/prose-archetypes/DependencyAudit.lean"
+  ],
+  "warnings": 0,
+  "nodes": 79,
+  "edges": 8702,
+  "auditor_sha256": "c11b1fc07b7609590996c7f31aeb36dd002242ec1642ec9b5e6041cc1ba76279",
+  "graph_sha256": "b194d3cba59d655f40b00b966146755f0d6879cea26d07499ec382bfbaec362b",
+  "registry_audit_lines": [
+    "=== QMS Archetype Audit: InfoGeometry.Epistemology.MajoranaProseArchetypes.quadraticPresentationToVectorAction ===",
+    "=== QMS Archetype Audit: InfoGeometry.Epistemology.MajoranaProseArchetypes.bivectorSpanToLieClosure ===",
+    "=== QMS Archetype Audit: InfoGeometry.Epistemology.MajoranaProseArchetypes.quantumHyperbolicMetricComparison ===",
+    "=== QMS Archetype Audit: InfoGeometry.Epistemology.MajoranaProseArchetypes.signatureAdjointBoundary ===",
+    "=== QMS Archetype Audit: InfoGeometry.Epistemology.MajoranaProseArchetypes.densityToCyclicBoundary ==="
+  ]
+}

@@ -1,0 +1,9 @@
+✔ [3155/3163] Built InfoGeometry.Meta.ArchetypePipeline (10s)
+✔ [3156/3163] Built InfoGeometry.Geometry.BlochBallMetricComparison (22s)
+✔ [3157/3163] Built InfoGeometry.Algebra.FiniteSpinAlgebra (35s)
+✔ [3158/3163] Built InfoGeometry.Algebra.MajoranaSignatureObstruction (41s)
+✔ [3159/3163] Built InfoGeometry.NCG.NoncommutativeKMSModularState (12s)
+✔ [3160/3163] Built InfoGeometry.Algebra.CliffordBivectorAction (55s)
+✔ [3161/3163] Built InfoGeometry.Modular.KMSOrientationCounterexample (12s)
+✔ [3162/3163] Built InfoGeometry.Epistemology.MajoranaProseArchetypes (7.9s)
+Build completed successfully (3163 jobs).

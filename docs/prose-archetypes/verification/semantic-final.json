@@ -1,0 +1,101 @@
+{
+  "coverage": {
+    "authority": "lexical findings and approximate attribution; no semantic or kernel verification",
+    "coverage_complete": true,
+    "files_read": 5,
+    "files_selected": 5,
+    "read_failures": [],
+    "selected_paths": [
+      "lean/InfoGeometry/Algebra/CliffordBivectorAction.lean",
+      "lean/InfoGeometry/Algebra/MajoranaSignatureObstruction.lean",
+      "lean/InfoGeometry/Epistemology/MajoranaProseArchetypes.lean",
+      "lean/InfoGeometry/Geometry/BlochBallMetricComparison.lean",
+      "lean/InfoGeometry/Modular/KMSOrientationCounterexample.lean"
+    ],
+    "successfully_read_paths": [
+      "lean/InfoGeometry/Algebra/CliffordBivectorAction.lean",
+      "lean/InfoGeometry/Algebra/MajoranaSignatureObstruction.lean",
+      "lean/InfoGeometry/Epistemology/MajoranaProseArchetypes.lean",
+      "lean/InfoGeometry/Geometry/BlochBallMetricComparison.lean",
+      "lean/InfoGeometry/Modular/KMSOrientationCounterexample.lean"
+    ]
+  },
+  "inputs": {
+    "constructivity_scanner": "tools/quality/audit_constructivity.py::scan_file",
+    "exclude_prefixes": [],
+    "file_prefixes": [
+      "lean/InfoGeometry/Algebra/CliffordBivectorAction.lean",
+      "lean/InfoGeometry/Algebra/MajoranaSignatureObstruction.lean",
+      "lean/InfoGeometry/Geometry/BlochBallMetricComparison.lean",
+      "lean/InfoGeometry/Modular/KMSOrientationCounterexample.lean",
+      "lean/InfoGeometry/Epistemology/MajoranaProseArchetypes.lean"
+    ],
+    "impact_scope": "maintained Lean corpus direct importers; lexical import parsing",
+    "include_manifest_consistency": true,
+    "include_review_patterns": false,
+    "manifest_error": null,
+    "manifest_present": true,
+    "module_prefixes": [],
+    "mutates_quarantine_manifest": false,
+    "scope": "all",
+    "selected_file_count": 5,
+    "source": "current checkout Lean source",
+    "transitive_impact_available": false,
+    "uses_folder_as_truth_label": false
+  },
+  "modules": [],
+  "policy": {
+    "blocking_categories": [
+      "axiom",
+      "proof-hole",
+      "prop-constant",
+      "quarantine-manifest",
+      "trivial-theorem"
+    ],
+    "canonical_definition": "Canonical is a semantic status, not a folder name. A surface is a canonical candidate only when its exported mathematical claims are Lean-kernel checked, trust-clean, non-vacuous, rooted in mathlib or local owner theorems or checked constructive certificates, and free of dependency on unpromoted quarantine/prognosis material as theorem authority.",
+    "default_fail_statuses": [
+      "explicit_axiom_blocker",
+      "proof_hole_blocker",
+      "quarantine_manifest_inconsistency",
+      "vacuous_or_surrogate_surface"
+    ],
+    "graph_boundary": "DAG, InfoTree, Arango, retrieval, Hodge, Drazin, and spectral evidence are navigation/provenance diagnostics only. They never promote a claim without raw Lean descent and a proof/certificate owner.",
+    "prognosis_definition": "Prognosis/prima-materia is research guidance or literature material that may become mathematics later. It is allowed to guide search, but it is not proof authority until rewritten as a Lean theorem, checked certificate, or explicit hypothesis-bearing context.",
+    "quarantine_definition": "Quarantine is a controlled non-promotable holding status, not a claim that a file is worthless or permanently noncanonical. It is appropriate for proof holes, unapproved axioms, True-only/trivial theorem surfaces, stored-witness or graph-only bridges, diagnostic-only overlays, or external claims that still lack Lean owner proofs.",
+    "review_categories": [
+      "review-constant-function",
+      "review-identity-function",
+      "review-identity-linear-map",
+      "review-projection-theorem",
+      "scaled-zero-quadratic-form",
+      "universal-true-field",
+      "zero-quadratic-form"
+    ],
+    "schema": "info_geometry.semantic_content_audit.policy.v1",
+    "status_precedence": [
+      "proof_hole_blocker",
+      "explicit_axiom_blocker",
+      "vacuous_or_surrogate_surface",
+      "quarantine_manifest_inconsistency",
+      "review_scaffold_surface",
+      "manifested_quarantine_no_current_findings",
+      "constructivity_review_surface",
+      "content_clean_by_this_audit"
+    ],
+    "to_be_quarantined_definition": "A surface is to be quarantined only when current source evidence shows a proof hole, unapproved axiom, vacuous/surrogate theorem claim, graph-only or diagnostic-only support used as proof, or dependency on unpromoted material, and the surface cannot be immediately rewritten or split into a proved owner statement plus an explicitly non-authority hypothesis/prognosis lane."
+  },
+  "schema": "info_geometry.semantic_content_audit.v1",
+  "summary": {
+    "blocking_finding_count": 0,
+    "category_counts": {},
+    "finding_count": 0,
+    "manifest_only_module_count": 0,
+    "manifested_without_current_findings": 0,
+    "modules_reported": 0,
+    "modules_with_current_findings": 0,
+    "modules_with_findings": 0,
+    "review_finding_count": 0,
+    "selected_file_count": 5,
+    "semantic_status_counts": {}
+  }
+}

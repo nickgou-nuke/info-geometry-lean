@@ -1,0 +1,17 @@
+{
+  "report.json": "15f24828035b2406ad7e3c2b748c2e2ee32fc7e82ff74ffec803b7d90e9f668c",
+  "InfoGeometry.Algebra.CliffordBivectorAction.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Algebra.FiniteSpinAlgebra.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Algebra.MajoranaSignatureObstruction.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Epistemology.MajoranaProseArchetypes.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Geometry.BlochBallMetricComparison.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Meta.ArchetypePipeline.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.Modular.KMSOrientationCounterexample.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "InfoGeometry.NCG.NoncommutativeKMSModularState.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axioms.log": "3836ad862fcac1e072ec24789d1ac0320e9987d6e41dec3386792d538f2ff217",
+  "src/CliffordDiracAudit.lean": "34249817ec71b707bab3cd49062dfd371b96393993b25c2b9fb4df268743be07",
+  "repository/tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+  "repository/tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+  "repository/tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+  "repository/tools/build_lock.py": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0"
+}

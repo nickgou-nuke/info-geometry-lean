@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "scope": "Exact repository source closure and native axiom audit",
+  "targets": [
+    "InfoGeometry.Algebra.CliffordBivectorAction",
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction",
+    "InfoGeometry.Geometry.BlochBallMetricComparison",
+    "InfoGeometry.Modular.KMSOrientationCounterexample",
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes"
+  ],
+  "modules": [
+    {
+      "module": "InfoGeometry.Algebra.CliffordBivectorAction",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Algebra/CliffordBivectorAction.olean": "90ba3c3fb360fea44f3c8a06a7ade19a9dc65ce37830322bfd23e40d62d7c88b"
+      },
+      "reused": false
+    },
+    {
+      "module": "InfoGeometry.Algebra.MajoranaSignatureObstruction",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Algebra/MajoranaSignatureObstruction.olean": "a0c4a842d2fd76b96282fa6c9cff232f2f93bda3bf1b2e40ac80d7ee0a6434f1"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Geometry.BlochBallMetricComparison",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Geometry/BlochBallMetricComparison.olean": "4fe015c19d826e70a437458d912a2b6f07e2a4d883a8801526952b107c363607"
+      },
+      "reused": false
+    },
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Algebra/FiniteSpinAlgebra.olean": "c18bc42124db4e1e4c246415fe2c6b9bd0f108651781797c418ab7fcbde3de07"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.NCG.NoncommutativeKMSModularState",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/NCG/NoncommutativeKMSModularState.olean": "de5dae3aec0f9738bdb4bf4bb24f1f5ea12d8b594b6df8ea447d75b1b4485eef"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Modular.KMSOrientationCounterexample",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Modular/KMSOrientationCounterexample.olean": "a218fb47e8b4264631c0fe7c477698af8d200e42705b544a10804a4e5473b76c"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Meta.ArchetypePipeline",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Meta/ArchetypePipeline.olean": "47df4ba29f039210b15d6c2cea957c5443ff6c280620339775cfcfc4b5bffa18"
+      },
+      "reused": true
+    },
+    {
+      "module": "InfoGeometry.Epistemology.MajoranaProseArchetypes",
+      "returncode": 0,
+      "warnings": 0,
+      "artifacts": {
+        "lib/InfoGeometry/Epistemology/MajoranaProseArchetypes.olean": "ddc622ed79563e9c2f48f4dc57563f85d44ea0531031bae4426f68d6f3916966"
+      },
+      "reused": false
+    }
+  ],
+  "audit_required": true,
+  "verification_source_sha256": {
+    "tools/quality/check_clifford_dirac.py": "b9228ee1a0727455cf4e79546a39dee5319ea3c2f1f52c2042a7a0a01d3dccb1",
+    "tools/quality/check_reviewed_prs.py": "080ddce0d5f1e0c9ecaa4bb62741113f6fcdc8adad027d85181b148b8959a1c7",
+    "tools/quality/reviewed_audit_source.py": "a976c910f5efb4611b1626d714e3197310d92648ffae56513e94a49ae5f0f206",
+    "tools/build_lock.py": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0"
+  },
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "source_sha256": {
+    "InfoGeometry.Algebra.CliffordBivectorAction": "94cd47c8835eaf50a1a248b222a58e27b29378ae98e210b75adec2a37f142b3c",
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction": "740164df93b011bf7922eb6f83ab5c6610a563e91420365da9e9049c92c01497",
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "e02c15edce38949d6d837ad5f242ffd0e7fa4da3c69a5e380e412272e8f2c63d",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.NCG.NoncommutativeKMSModularState": "015e360d1c6de7da70280c30b66468a3138edd3c9408c3bb00122d34cd810c03",
+    "InfoGeometry.Modular.KMSOrientationCounterexample": "6b914ad16f4480bcae055a47b65b67268d4c9d28becf70b8097c85c7aeadbeac",
+    "InfoGeometry.Meta.ArchetypePipeline": "efa831fc9e59c239b3ecb0fde2c0792d69b38c517752e1b3e9f45fd6fd0e0a0a",
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes": "04dfd8cfacf83978be4fa2eab270c37bbdb0ba03ee8e392459dc1430eb32e8ea"
+  },
+  "fingerprints": {
+    "InfoGeometry.Algebra.CliffordBivectorAction": "6fb180a56cd70e2a42aa163b52f665bb234a29e51137fc4e6dc67282715ac511",
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction": "b53e8e10843fdad6938f9bde0c93b689145462256536f4fe80cdeff0042b9557",
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "34045b13572dfb8b03e530e919b9e90c063f1630330a932dce6f58bca31a3285",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "de3e32659d79945e0d8f7e0300c7435b80d457e0366103f05bfffb7c0c5f0a11",
+    "InfoGeometry.NCG.NoncommutativeKMSModularState": "982b9e6a074ef62b3f7c2c4252fbfedada5177f1a0764a530487a7c02f7d1d9f",
+    "InfoGeometry.Modular.KMSOrientationCounterexample": "c6a1d45097af1cb5c1965e0ef30827a6ca06290b8334b93d538cafeb6547d4ee",
+    "InfoGeometry.Meta.ArchetypePipeline": "c40a592a81816e060e2d8c3844fcea034f9daf8478f4c74d7fcf707e1c3460c1",
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes": "6e83a389292a9c20a900968a29cc71cd7f5e313209dcda674353a47e0b02d259"
+  },
+  "source_paths": {
+    "InfoGeometry.Algebra.CliffordBivectorAction": "lean/InfoGeometry/Algebra/CliffordBivectorAction.lean",
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction": "lean/InfoGeometry/Algebra/MajoranaSignatureObstruction.lean",
+    "InfoGeometry.Geometry.BlochBallMetricComparison": "lean/InfoGeometry/Geometry/BlochBallMetricComparison.lean",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+    "InfoGeometry.NCG.NoncommutativeKMSModularState": "lean/InfoGeometry/NCG/NoncommutativeKMSModularState.lean",
+    "InfoGeometry.Modular.KMSOrientationCounterexample": "lean/InfoGeometry/Modular/KMSOrientationCounterexample.lean",
+    "InfoGeometry.Meta.ArchetypePipeline": "lean/InfoGeometry/Meta/ArchetypePipeline.lean",
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes": "lean/InfoGeometry/Epistemology/MajoranaProseArchetypes.lean"
+  },
+  "fingerprint_version": 2,
+  "repository_import_dependencies": {
+    "InfoGeometry.Algebra.CliffordBivectorAction": [],
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction": [],
+    "InfoGeometry.Geometry.BlochBallMetricComparison": [],
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": [],
+    "InfoGeometry.NCG.NoncommutativeKMSModularState": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Modular.KMSOrientationCounterexample": [
+      "InfoGeometry.NCG.NoncommutativeKMSModularState"
+    ],
+    "InfoGeometry.Meta.ArchetypePipeline": [],
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes": [
+      "InfoGeometry.Meta.ArchetypePipeline",
+      "InfoGeometry.Algebra.CliffordBivectorAction",
+      "InfoGeometry.Algebra.MajoranaSignatureObstruction",
+      "InfoGeometry.Geometry.BlochBallMetricComparison",
+      "InfoGeometry.Modular.KMSOrientationCounterexample"
+    ]
+  },
+  "local_revision": "73513a3e99bd421f234506da4eb17d75121ac39b",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "declaration_counts": {
+    "InfoGeometry.Algebra.CliffordBivectorAction": 17,
+    "InfoGeometry.Algebra.MajoranaSignatureObstruction": 3,
+    "InfoGeometry.Geometry.BlochBallMetricComparison": 45,
+    "InfoGeometry.Modular.KMSOrientationCounterexample": 20,
+    "InfoGeometry.Epistemology.MajoranaProseArchetypes": 19
+  },
+  "axioms": [
+    "[propext, Classical.choice, Quot.sound]"
+  ]
+}

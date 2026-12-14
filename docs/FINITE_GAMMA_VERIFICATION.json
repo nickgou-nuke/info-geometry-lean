@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "base_revision": "200f40ae1e53d171092d12ccfdbe5fcbb2433777",
+  "lean_version": "4.34.1",
+  "mathlib_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "scope": "six new mathematical owners and the separate declaration-audit command module; not a whole-repository certificate",
+  "source_sha256": {
+    "lean/InfoGeometry/Categorical/FinitePointedGamma.lean": "e6e8e886f2a792d391d2a995e7d4ab88f0b350edc2cf2231587efb5d9cd079d8",
+    "lean/InfoGeometry/Categorical/FinitePointedGammaProduct.lean": "c4b0e26bbfc764e842efc72d8986ed3c30aedff63ca4d02101dfd79847f82bd5",
+    "lean/InfoGeometry/Categorical/FinitePointedGammaProbability.lean": "7ebd9db422cc4086e9c77ebc737b1ff18640524bdb4fd13f7f6632865f1a5f1b",
+    "lean/InfoGeometry/Categorical/SeminormGammaBudget.lean": "f94cb00c6846277d1b1c7f34eee2572e0dad356059c9746831f05250afa1c680",
+    "lean/InfoGeometry/Categorical/FiniteGammaAdditiveRecovery.lean": "ccf8dbd068c997569efcb18294f6368ccac897c3c03c1beeed1f45cb1c5208c8",
+    "lean/InfoGeometry/Canonical/FiniteGammaCoarseGraining.lean": "a8356dbff8f6a8c14cfa3fa3f0f9a2fcc1b4ea8d892bec8880c25310a89b41d0",
+    "lean/InfoGeometry/Categorical/FiniteGammaAcceptanceAudit.lean": "d8a86f2757d18297dfc13d915e58548e6045510c6ea82c35bbb2c696af393d04",
+    "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59",
+    "lakefile.lean": "04d53077f4ff6ab91b7530a9ffb99b3434c5b80d6acc2f2392b04ca5dc949962"
+  },
+  "source_declaration_inventory": {
+    "lean/InfoGeometry/Categorical/FinitePointedGamma.lean": {
+      "theorem": 14,
+      "lemma": 0,
+      "def": 8,
+      "abbrev": 1,
+      "instance": 1
+    },
+    "lean/InfoGeometry/Categorical/FinitePointedGammaProduct.lean": {
+      "theorem": 6,
+      "lemma": 0,
+      "def": 2,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Categorical/FinitePointedGammaProbability.lean": {
+      "theorem": 12,
+      "lemma": 0,
+      "def": 2,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Categorical/SeminormGammaBudget.lean": {
+      "theorem": 8,
+      "lemma": 0,
+      "def": 6,
+      "abbrev": 1,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Categorical/FiniteGammaAdditiveRecovery.lean": {
+      "theorem": 5,
+      "lemma": 0,
+      "def": 3,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Canonical/FiniteGammaCoarseGraining.lean": {
+      "theorem": 3,
+      "lemma": 0,
+      "def": 0,
+      "abbrev": 0,
+      "instance": 0
+    }
+  },
+  "public_named_theorems": 48,
+  "declaration_audit": {
+    "axiom_scope": "Lean.collectAxioms transitive closure, using imported summaries and available checked bodies",
+    "axiom_whitelist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "coverage": "all constants owned by the six listed mathematical modules",
+    "declarations": 111,
+    "modules": [
+      "InfoGeometry.Categorical.FinitePointedGamma",
+      "InfoGeometry.Categorical.FinitePointedGammaProduct",
+      "InfoGeometry.Categorical.FinitePointedGammaProbability",
+      "InfoGeometry.Categorical.SeminormGammaBudget",
+      "InfoGeometry.Categorical.FiniteGammaAdditiveRecovery",
+      "InfoGeometry.Canonical.FiniteGammaCoarseGraining"
+    ],
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "owner_counts": {
+      "InfoGeometry.Canonical.FiniteGammaCoarseGraining": 4,
+      "InfoGeometry.Categorical.FiniteGammaAdditiveRecovery": 11,
+      "InfoGeometry.Categorical.FinitePointedGamma": 37,
+      "InfoGeometry.Categorical.FinitePointedGammaProbability": 21,
+      "InfoGeometry.Categorical.FinitePointedGammaProduct": 11,
+      "InfoGeometry.Categorical.SeminormGammaBudget": 27
+    },
+    "record": "summary",
+    "required_declarations": [
+      "InfoGeometry.Categorical.FinitePointedGamma.push_comp",
+      "InfoGeometry.Categorical.FinitePointedGamma.H",
+      "InfoGeometry.Categorical.FinitePointedGamma.coefficientMap",
+      "InfoGeometry.Categorical.FinitePointedGammaProduct.push_external",
+      "InfoGeometry.Categorical.FinitePointedGammaProduct.external_assoc",
+      "InfoGeometry.Categorical.FinitePointedGammaProduct.external_nonsymmetric_matrix_witness",
+      "InfoGeometry.Categorical.FinitePointedGammaProbability.mass_split",
+      "InfoGeometry.Categorical.FinitePointedGammaProbability.sum_push_eq_iff",
+      "InfoGeometry.Categorical.FinitePointedGammaProbability.normalized_face_not_preserved",
+      "InfoGeometry.Categorical.FinitePointedGammaProbability.complete_natural",
+      "InfoGeometry.Categorical.SeminormGammaBudget.mass_push_le",
+      "InfoGeometry.Categorical.SeminormGammaBudget.mass_external_le",
+      "InfoGeometry.Categorical.SeminormGammaBudget.budgetH",
+      "InfoGeometry.Categorical.SeminormGammaBudget.budgetInclusion",
+      "InfoGeometry.Categorical.FiniteGammaAdditiveRecovery.naturalEquivAddHom",
+      "InfoGeometry.Canonical.FiniteGammaCoarseGraining.totalWeight_eq_lost_add_push",
+      "InfoGeometry.Canonical.FiniteGammaCoarseGraining.totalWeight_push_of_no_deletion"
+    ],
+    "status": "PASS",
+    "theorems_including_generated": 85
+  },
+  "audit_jsonl_sha256": "988e99ffa09ff049a03c8fa9bcab50e5ba0060b7f7a23c9c192b2de6f127f8f8",
+  "canonical_build": {
+    "command": "python3 tools/infra/run_locked_lake_build.py --wait-for-build-lock InfoGeometry.Categorical.FiniteGammaAcceptanceAudit",
+    "exit_code": 0,
+    "lake_jobs": 3655,
+    "new_owner_warnings": 0
+  },
+  "kernel_replays": [
+    {
+      "module": "InfoGeometry.Categorical.FinitePointedGamma",
+      "exit_code": 0,
+      "seconds": 5.253,
+      "log_sha256": "40c28b5fa9d3d55188486b5649af4d497718305502e7fda3527ec8ee53ec1b0e"
+    },
+    {
+      "module": "InfoGeometry.Categorical.FinitePointedGammaProduct",
+      "exit_code": 0,
+      "seconds": 4.165,
+      "log_sha256": "d69e3f3cf1a8ba67234fa9ed7094774270a5f2f0902e6232cd480347cbef37c0"
+    },
+    {
+      "module": "InfoGeometry.Categorical.FinitePointedGammaProbability",
+      "exit_code": 0,
+      "seconds": 3.385,
+      "log_sha256": "750d423b37a061c709d5e58d879460848a4d29765f202f38c78aafeb1ba35e94"
+    },
+    {
+      "module": "InfoGeometry.Categorical.SeminormGammaBudget",
+      "exit_code": 0,
+      "seconds": 5.472,
+      "log_sha256": "85af856da44251dbbd70aa1b866d91d93c685c078574d3764addbea47d0e2c7a"
+    },
+    {
+      "module": "InfoGeometry.Categorical.FiniteGammaAdditiveRecovery",
+      "exit_code": 0,
+      "seconds": 3.164,
+      "log_sha256": "9bbd10d57315f403f41357eca042efccf6fa01fcec8425e36bf7ff5375595180"
+    },
+    {
+      "module": "InfoGeometry.Canonical.FiniteGammaCoarseGraining",
+      "exit_code": 0,
+      "seconds": 13.64,
+      "log_sha256": "9df16dfee2c5f3327027786c940a6aeebc44a1a299d7691cb5e3c1fb139c5914"
+    }
+  ],
+  "strict_staged_proof_gate": {
+    "exit_code": 0,
+    "scope": "seven new Lean files"
+  },
+  "semantic_vacuity": {
+    "fail_on_warning_exit_code": 1,
+    "fail_on_error_exit_code": 0,
+    "errors": 0,
+    "warnings": 5,
+    "review": "Five definitional or zero-family simplification lemmas; retained as useful API laws. No checker configuration or theorem statement was changed to suppress these findings.",
+    "declarations": [
+      "FinitePointedGamma.toPartial_homOfPartial",
+      "FinitePointedGamma.toPartial_id",
+      "FinitePointedGammaProbability.complete_none",
+      "FinitePointedGammaProbability.complete_some",
+      "SeminormGammaBudget.mass_zero"
+    ]
+  },
+  "independent_source_review": "Finite carriers, noncommutative order, additive reconstruction, seminorm kernels, deletion and empty-index cases reviewed before acceptance.",
+  "publication_gate": "The installed pre-commit and pre-push hooks run after this receipt is committed; their observed outcomes are reported in the PR."
+}

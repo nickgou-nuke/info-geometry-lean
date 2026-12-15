@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Algebra.Star.StarProjection
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.NoncommRing
 import InfoGeometry.Algebraic.SouriauCharacterPeirceCentralizer
 
@@ -438,5 +441,143 @@ theorem cayleyTransform_involutive (K : A) (u : Aˣ) (hu : (u : A) = 1 + K) :
 end RealAlgebra
 
 end RealCayleyTransform
+
+/-! ### 4. Concrete `Matrix (Fin 2) (Fin 2) ℝ` Hyperbolic Boost → Gudermannian Rotation Witness -/
+
+section ConcreteBoostGudermannian
+
+/-- Explicit noncommutativity witness for `Matrix (Fin 2) (Fin 2) ℝ`. -/
+theorem pg_matrix_noncomm :
+    ∃ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B ≠ B * A := by
+  refine ⟨!![1, 1; 0, 0], !![0, 0; 1, 0], ?_⟩
+  intro h
+  have h00 := congr_arg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+  norm_num [Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+/-- Diagonal rank-1 projection `E₀₀ = diag(1, 0)` on `Matrix (Fin 2) (Fin 2) ℝ`. -/
+def pgE00 : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1, 0; 0, 0]
+
+theorem pgE00_idem : pgE00 * pgE00 = pgE00 := by
+  ext i j
+  match i, j with
+  | 0, 0 | 0, 1 | 1, 0 | 1, 1 =>
+    simp [pgE00, Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem pgE00_star : star pgE00 = pgE00 := by
+  ext i j
+  match i, j with
+  | 0, 0 | 0, 1 | 1, 0 | 1, 1 =>
+    simp [pgE00]
+
+theorem pgE00_isStarProjection : IsStarProjection pgE00 :=
+  ⟨pgE00_idem, pgE00_star⟩
+
+/-- Hyperbolic boost matrix `[[cosh φ, sinh φ], [sinh φ, cosh φ]] ∈ SO⁺(1, 1)`. -/
+noncomputable def boostMatrix (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cosh φ, Real.sinh φ; Real.sinh φ, Real.cosh φ]
+
+/-- Compactified Gudermannian rotation matrix `[[sech φ, tanh φ], [-tanh φ, sech φ]] ∈ SO(2)`. -/
+noncomputable def rotGudermann (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(Real.cosh φ)⁻¹, Real.tanh φ; -Real.tanh φ, (Real.cosh φ)⁻¹]
+
+theorem boost_j_isometry (φ : ℝ) :
+    star (boostMatrix φ) * cartanInvolution pgE00 * boostMatrix φ =
+      cartanInvolution pgE00 := by
+  have hId : Real.cosh φ ^ 2 - Real.sinh φ ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq φ
+  ext i j
+  match i, j with
+  | 0, 0 =>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, boostMatrix, cartanInvolution,
+      complementIdempotent, pgE00]
+    linarith [hId]
+  | 0, 1 =>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, boostMatrix, cartanInvolution,
+      complementIdempotent, pgE00]
+    ring
+  | 1, 0 =>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, boostMatrix, cartanInvolution,
+      complementIdempotent, pgE00]
+    ring
+  | 1, 1 =>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, boostMatrix, cartanInvolution,
+      complementIdempotent, pgE00]
+    linarith [hId]
+
+/-- Invertible denominator certificate for `(1 - pgE00) * boostMatrix φ + pgE00`, equal to
+`[[1, 0], [sinh φ, cosh φ]]` with explicit inverse `[[1, 0], [-tanh φ, (cosh φ)⁻¹]]`. -/
+noncomputable def pgDenom_boost_unit (φ : ℝ) : (Matrix (Fin 2) (Fin 2) ℝ)ˣ where
+  val := complementIdempotent pgE00 * boostMatrix φ + pgE00
+  inv := !![1, 0; -Real.tanh φ, (Real.cosh φ)⁻¹]
+  val_inv := by
+    have hCosh : Real.cosh φ ≠ 0 := (Real.cosh_pos φ).ne'
+    ext i j
+    match i, j with
+    | 0, 0 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+    | 0, 1 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+    | 1, 0 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+        Real.tanh_eq_sinh_div_cosh]
+      field_simp [hCosh]
+      ring
+    | 1, 1 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two, hCosh]
+  inv_val := by
+    have hCosh : Real.cosh φ ≠ 0 := (Real.cosh_pos φ).ne'
+    ext i j
+    match i, j with
+    | 0, 0 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+    | 0, 1 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+    | 1, 0 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+        Real.tanh_eq_sinh_div_cosh]
+      field_simp [hCosh]
+      ring
+    | 1, 1 =>
+      simp [complementIdempotent, pgE00, boostMatrix, Matrix.mul_apply, Fin.sum_univ_two, hCosh]
+
+theorem pgDenom_boost_unit_val (φ : ℝ) :
+    (pgDenom_boost_unit φ : Matrix (Fin 2) (Fin 2) ℝ) =
+      complementIdempotent pgE00 * boostMatrix φ + pgE00 :=
+  rfl
+
+/-- Concrete Potapov–Ginzburg compactification maps the hyperbolic boost `boostMatrix φ ∈ SO⁺(1,1)`
+to the Gudermannian rotation `rotGudermann φ ∈ SO(2)`. -/
+theorem pgTransform_boost_eq_rotGudermann (φ : ℝ) :
+    pgTransform pgE00 (boostMatrix φ) (pgDenom_boost_unit φ) = rotGudermann φ := by
+  have hCosh : Real.cosh φ ≠ 0 := (Real.cosh_pos φ).ne'
+  have hId : Real.cosh φ ^ 2 - Real.sinh φ ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq φ
+  unfold pgTransform rotGudermann
+  change (pgE00 * boostMatrix φ + complementIdempotent pgE00) *
+      !![1, 0; -Real.tanh φ, (Real.cosh φ)⁻¹] =
+    !![(Real.cosh φ)⁻¹, Real.tanh φ; -Real.tanh φ, (Real.cosh φ)⁻¹]
+  ext i j
+  match i, j with
+  | 0, 0 =>
+    simp [pgE00, boostMatrix, complementIdempotent, Matrix.mul_apply, Fin.sum_univ_two,
+      Real.tanh_eq_sinh_div_cosh]
+    field_simp [hCosh]
+    linarith [hId]
+  | 0, 1 =>
+    simp [pgE00, boostMatrix, complementIdempotent, Matrix.mul_apply, Fin.sum_univ_two,
+      Real.tanh_eq_sinh_div_cosh, div_eq_mul_inv]
+  | 1, 0 =>
+    simp [pgE00, boostMatrix, complementIdempotent, Matrix.mul_apply, Fin.sum_univ_two]
+  | 1, 1 =>
+    simp [pgE00, boostMatrix, complementIdempotent, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- Derived directly via `pgTransform_isometry_iff` + `boost_j_isometry`: the compactified
+Gudermannian rotation satisfies `rotGudermann φᴴ * rotGudermann φ = 1`. -/
+theorem rotGudermann_orthogonal (φ : ℝ) :
+    star (rotGudermann φ) * rotGudermann φ = 1 := by
+  rw [← pgTransform_boost_eq_rotGudermann φ]
+  exact (pgTransform_isometry_iff pgE00 (boostMatrix φ) pgE00_isStarProjection
+    (pgDenom_boost_unit φ) (pgDenom_boost_unit_val φ)).mpr (boost_j_isometry φ)
+
+end ConcreteBoostGudermannian
 
 end InfoGeometry.Algebraic.PeircePotapovGinzburg

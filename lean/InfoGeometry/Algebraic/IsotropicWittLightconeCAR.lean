@@ -888,6 +888,147 @@ theorem fockPinching_eq_z2_4_avg (C : SignedLightconeCAR (Fin 4) A) (X : A) :
   rw [hZLin 2, hZLin 1, hZLin 0, smul_smul, hZLin 1, hZLin 0, smul_smul, hZLin 0, smul_smul]
   norm_num
 
+/-- Positive Weyl chirality projection `½ (1 + Γ)` onto the `8_{s+}` spinor sector. -/
+noncomputable def weylProjPlus (C : SignedLightconeCAR (Fin 4) A) : A :=
+  (2⁻¹ : ℝ) • (1 + spinChirality C)
+
+/-- Negative Weyl chirality projection `½ (1 - Γ)` onto the `8_{s-}` spinor sector. -/
+noncomputable def weylProjMinus (C : SignedLightconeCAR (Fin 4) A) : A :=
+  (2⁻¹ : ℝ) • (1 - spinChirality C)
+
+theorem weylProjPlus_idem (C : SignedLightconeCAR (Fin 4) A) :
+    weylProjPlus C * weylProjPlus C = weylProjPlus C := by
+  unfold weylProjPlus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul]
+  have hSq : (1 + spinChirality C) * (1 + spinChirality C) =
+      (2 : ℝ) • (1 + spinChirality C) := by
+    calc
+      (1 + spinChirality C) * (1 + spinChirality C)
+          = 1 + 2 * spinChirality C + spinChirality C * spinChirality C := by noncomm_ring
+      _ = 1 + 2 * spinChirality C + 1 := by rw [spinChirality_sq C]
+      _ = (2 : ℝ) • (1 + spinChirality C) := by
+            rw [Algebra.smul_def, map_ofNat]
+            noncomm_ring
+  rw [hSq, smul_smul]
+  norm_num
+
+theorem weylProjMinus_idem (C : SignedLightconeCAR (Fin 4) A) :
+    weylProjMinus C * weylProjMinus C = weylProjMinus C := by
+  unfold weylProjMinus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul]
+  have hSq : (1 - spinChirality C) * (1 - spinChirality C) =
+      (2 : ℝ) • (1 - spinChirality C) := by
+    calc
+      (1 - spinChirality C) * (1 - spinChirality C)
+          = 1 - 2 * spinChirality C + spinChirality C * spinChirality C := by noncomm_ring
+      _ = 1 - 2 * spinChirality C + 1 := by rw [spinChirality_sq C]
+      _ = (2 : ℝ) • (1 - spinChirality C) := by
+            rw [Algebra.smul_def, map_ofNat]
+            noncomm_ring
+  rw [hSq, smul_smul]
+  norm_num
+
+theorem weylProjPlus_mul_minus (C : SignedLightconeCAR (Fin 4) A) :
+    weylProjPlus C * weylProjMinus C = 0 := by
+  unfold weylProjPlus weylProjMinus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul]
+  have hZero : (1 + spinChirality C) * (1 - spinChirality C) = 0 := by
+    calc
+      (1 + spinChirality C) * (1 - spinChirality C)
+          = 1 - spinChirality C * spinChirality C := by noncomm_ring
+      _ = 1 - 1 := by rw [spinChirality_sq C]
+      _ = 0 := sub_self 1
+  rw [hZero, smul_zero]
+
+theorem weylProjMinus_mul_plus (C : SignedLightconeCAR (Fin 4) A) :
+    weylProjMinus C * weylProjPlus C = 0 := by
+  unfold weylProjPlus weylProjMinus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul]
+  have hZero : (1 - spinChirality C) * (1 + spinChirality C) = 0 := by
+    calc
+      (1 - spinChirality C) * (1 + spinChirality C)
+          = 1 - spinChirality C * spinChirality C := by noncomm_ring
+      _ = 1 - 1 := by rw [spinChirality_sq C]
+      _ = 0 := sub_self 1
+  rw [hZero, smul_zero]
+
+theorem weylProjPlus_add_minus (C : SignedLightconeCAR (Fin 4) A) :
+    weylProjPlus C + weylProjMinus C = 1 := by
+  unfold weylProjPlus weylProjMinus
+  rw [← smul_add]
+  have hAdd : (1 + spinChirality C) + (1 - spinChirality C) = (2 : ℝ) • (1 : A) := by
+    rw [two_smul]
+    noncomm_ring
+  rw [hAdd, smul_smul]
+  norm_num
+
+theorem weylProjPlus_intertwine_aDag (C : SignedLightconeCAR (Fin 4) A) (i : Fin 4) :
+    weylProjPlus C * C.aDag i = C.aDag i * weylProjMinus C := by
+  unfold weylProjPlus weylProjMinus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
+  congr 1
+  calc
+    (1 + spinChirality C) * C.aDag i
+        = C.aDag i + spinChirality C * C.aDag i := by noncomm_ring
+    _ = C.aDag i + -(C.aDag i * spinChirality C) := by
+          rw [spinChirality_anticomm_aDag C i]
+    _ = C.aDag i * (1 - spinChirality C) := by noncomm_ring
+
+theorem weylProjPlus_intertwine_a (C : SignedLightconeCAR (Fin 4) A) (i : Fin 4) :
+    weylProjPlus C * C.a i = C.a i * weylProjMinus C := by
+  unfold weylProjPlus weylProjMinus
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
+  congr 1
+  calc
+    (1 + spinChirality C) * C.a i
+        = C.a i + spinChirality C * C.a i := by noncomm_ring
+    _ = C.a i + -(C.a i * spinChirality C) := by
+          rw [spinChirality_anticomm_a C i]
+    _ = C.a i * (1 - spinChirality C) := by noncomm_ring
+
+section WeylStar
+
+variable [StarRing A] [StarModule ℝ A]
+
+omit [Algebra ℝ A] [StarModule ℝ A] in
+private theorem spinChirality_star (C : SignedLightconeCAR (Fin 4) A)
+    (hStar : ∀ i : Fin 4, IsStarProjection (C.numOp i)) :
+    star (spinChirality C) = spinChirality C := by
+  have hZ : ∀ i : Fin 4, star (C.modeInv i) = C.modeInv i := fun i => by
+    unfold SignedLightconeCAR.modeInv cartanInvolution complementIdempotent
+    rw [star_sub, star_sub, star_one, (hStar i).isSelfAdjoint.star_eq]
+  have hC := C.modeInv_comm
+  unfold spinChirality
+  simp only [star_mul, hZ 0, hZ 1, hZ 2, hZ 3]
+  calc
+    C.modeInv 3 * (C.modeInv 2 * (C.modeInv 1 * C.modeInv 0))
+        = C.modeInv 3 * (C.modeInv 2 * (C.modeInv 0 * C.modeInv 1)) := by rw [hC 1 0]
+    _ = C.modeInv 3 * ((C.modeInv 0 * C.modeInv 2) * C.modeInv 1) := by
+          rw [← mul_assoc (C.modeInv 2), hC 2 0]
+    _ = (C.modeInv 0 * C.modeInv 3) * (C.modeInv 2 * C.modeInv 1) := by
+          simp only [← mul_assoc, hC 3 0]
+    _ = C.modeInv 0 * (C.modeInv 3 * C.modeInv 1 * C.modeInv 2) := by
+          rw [hC 2 1]; simp only [mul_assoc]
+    _ = C.modeInv 0 * ((C.modeInv 1 * C.modeInv 3) * C.modeInv 2) := by rw [hC 3 1]
+    _ = C.modeInv 0 * C.modeInv 1 * (C.modeInv 3 * C.modeInv 2) := by
+          simp only [mul_assoc]
+    _ = C.modeInv 0 * C.modeInv 1 * C.modeInv 2 * C.modeInv 3 := by
+          rw [hC 3 2]; simp only [mul_assoc]
+
+theorem weylProjPlus_star (C : SignedLightconeCAR (Fin 4) A)
+    (hStar : ∀ i : Fin 4, IsStarProjection (C.numOp i)) :
+    star (weylProjPlus C) = weylProjPlus C := by
+  unfold weylProjPlus
+  rw [star_smul, star_trivial, star_add, star_one, spinChirality_star C hStar]
+
+theorem weylProjMinus_star (C : SignedLightconeCAR (Fin 4) A)
+    (hStar : ∀ i : Fin 4, IsStarProjection (C.numOp i)) :
+    star (weylProjMinus C) = weylProjMinus C := by
+  unfold weylProjMinus
+  rw [star_smul, star_trivial, star_sub, star_one, spinChirality_star C hStar]
+
+end WeylStar
+
 end RealPinchingBridge
 
 end FockPartitionBridge

@@ -1,0 +1,1030 @@
+{
+  "schema": "independent-pg-qa/v1",
+  "record_id": "pg-qa-run-02",
+  "recorded_at_utc": "2026-12-15T14:06:40.300194+00:00",
+  "reviewer": "/root/pg_verification_qa",
+  "role": "QA-A",
+  "verdict": "ACCEPTED",
+  "release_classification": "Exact six-owner theorem extension; 37-module native project closure",
+  "base_commit": "127b17b2f9279d9e0156470d5c33ff7bdb10b529",
+  "git_head": "127b17b2f9279d9e0156470d5c33ff7bdb10b529",
+  "branch": "feat/pg-livsic-20261215",
+  "handoff": {
+    "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/qa-handoff.json",
+    "bytes": 79007,
+    "sha256": "7dc10a321d35f29f5026fef19bf05da5ffa4603c4a4dd1b44dea29a6ce3217ae"
+  },
+  "owner_sources": [
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "bytes": 18947,
+      "sha256": "56a7bf056094c007a5214c91b45460ca5ab1c06e560bd512c4afceae9f43931d",
+      "relative": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "index_blob": "a3ac9f73a362b6ec8179d405b7c571662e12f27f",
+      "index_matches_worktree": true
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "bytes": 11689,
+      "sha256": "aeddbb572b5034a48ac6434d662649586b50c4649401eee32e818196b839a796",
+      "relative": "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "index_blob": "daf575035a93c7559a17903be028371e4668cf2f",
+      "index_matches_worktree": true
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "bytes": 11183,
+      "sha256": "fe9a7837c9cb86aed68af91983103b2f4621b37f615dcf0228ecd89244836d6f",
+      "relative": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "index_blob": "eb2424179623738b7e84e1ad04b0e65010cc2ed6",
+      "index_matches_worktree": true
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "bytes": 16541,
+      "sha256": "2be268e944a9557c5a30283016c6ffe85fb8878174af6513996cdd4a2c73d117",
+      "relative": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "index_blob": "faec90b2490047a2f882f84b47e7abed7b0c1d37",
+      "index_matches_worktree": true
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "bytes": 6287,
+      "sha256": "1ebbd93990b62eac7e4c2d4904d2b8b57d899b1e6bf288f78dabd29155531c7a",
+      "relative": "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "index_blob": "355e206bc6cd69309f6168880a71cd06332a7646",
+      "index_matches_worktree": true
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "bytes": 11660,
+      "sha256": "83f2cf41ec7a8a3e012813c943954d2ad6e3cd0c6d713449247301bec793c66f",
+      "relative": "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "index_blob": "ca23d958dec9a33294730bac0bb6838d1d39a6f7",
+      "index_matches_worktree": true
+    }
+  ],
+  "reviewer_independence": {
+    "authored_theorem_code": false,
+    "edited_theorem_owners": false,
+    "edited_probe": false,
+    "staged_files": false,
+    "publication_attempted": false,
+    "mathematical_auditor": "/root/pg_mathematical_audit"
+  },
+  "validation_lane": {
+    "authorization": "Use isolated validation",
+    "root_handoff": {
+      "root_released": true,
+      "qa_agent": "/root/pg_verification_qa",
+      "lock": "/tmp/metriplectic-native-build-516c14fac7b1/compiler.lock",
+      "root_will_not_compile_during_qa": true
+    },
+    "driver": {
+      "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/isolated_compile.py",
+      "bytes": 3320,
+      "sha256": "12fe71284614dc55a828c345bcca761564b259390fe3db70b0ddb9a2a446a49a"
+    },
+    "config": {
+      "repository": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+      "native_root": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux",
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean",
+      "dependency_roots": [
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/plausible/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/proofwidgets/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/Qq/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/importGraph/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/aesop/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/batteries/.lake/build/lib/lean"
+      ],
+      "lock": "/tmp/metriplectic-native-build-516c14fac7b1/compiler.lock",
+      "authorization": "Use isolated validation",
+      "lean_flags": [
+        "-j1",
+        "-M4096"
+      ],
+      "authorization_scope": "Continued PG/Livsic task after the completed metriplectic task; user authorized isolated native validation in this conversation."
+    },
+    "fresh_scope": "Installed aggregate native module import, complete owned-declaration axiom/unsafe/partial audit and 14 type probes",
+    "owner_reelaboration": "Not redundantly repeated; exact-source successful root records and active artifacts independently checked."
+  },
+  "native_validation": {
+    "invocation": {
+      "command": [
+        "python3",
+        "/workspace/scratch/516c14fac7b1/native-validation/pg/isolated_compile.py",
+        "--log",
+        "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-check.log",
+        "--check",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/verification/pg-livsic/QAAudit.lean"
+      ],
+      "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+      "started_at_utc": "2026-12-15T13:57:43.500983+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-15T13:59:21.220661+00:00"
+    },
+    "result_record": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-check.results.json",
+      "bytes": 708,
+      "sha256": "5c2177fcf3132a44a5b4b32855a7f643b813221527fda871f81ca0ad4e2eac75"
+    },
+    "log": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-check.log",
+      "bytes": 42232,
+      "sha256": "adde924236a16e4678dd496e071d50cc10fa2d5b11e7d52095c9e7791d2b8ac8"
+    },
+    "project_module_count": 37,
+    "project_modules": [
+      "InfoGeometry.Algebra.DirectLimitSuperClosureLemmas",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Algebra.InductiveSuperClosureLemmas",
+      "InfoGeometry.Algebra.PotapovGinzburg",
+      "InfoGeometry.Algebra.PotapovGinzburgCounterexamples",
+      "InfoGeometry.Analysis.PotapovGinzburgAnalytic",
+      "InfoGeometry.Canonical.CStarAlgebraStateColimit",
+      "InfoGeometry.Canonical.ClosedTomitaAdjointSquare",
+      "InfoGeometry.Canonical.FilteredDirectInverseColimit",
+      "InfoGeometry.Canonical.FilteredGNSColimitRepresentation",
+      "InfoGeometry.Canonical.FilteredGNSRepresentation",
+      "InfoGeometry.Canonical.FilteredGNSTomitaClosability",
+      "InfoGeometry.Canonical.FilteredGNSTomitaClosedOperator",
+      "InfoGeometry.Canonical.FilteredGNSTomitaClosedTransport",
+      "InfoGeometry.Canonical.FilteredGNSTomitaComplexColimit",
+      "InfoGeometry.Canonical.FilteredGNSTomitaCore",
+      "InfoGeometry.Canonical.FilteredGNSTomitaDomainColimit",
+      "InfoGeometry.Canonical.FilteredGNSTomitaFriedrichsResolvent",
+      "InfoGeometry.Canonical.FilteredGNSTomitaGraphClosure",
+      "InfoGeometry.Canonical.FilteredGNSTomitaModularForm",
+      "InfoGeometry.Canonical.FilteredGNSTomitaModularFormColimit",
+      "InfoGeometry.Canonical.FilteredGNSTomitaModularHilbertCompletion",
+      "InfoGeometry.Canonical.FilteredGNSTomitaModularQuotient",
+      "InfoGeometry.Canonical.FilteredGNSTomitaRealColimit",
+      "InfoGeometry.Canonical.TomitaResolventImpedance",
+      "InfoGeometry.Canonical.UHFInductiveColimitBoundary",
+      "InfoGeometry.Categorical.FilteredDirectLimitOwner",
+      "InfoGeometry.Categorical.Holonomy",
+      "InfoGeometry.Categorical.StateSpaceColimitCommutativity",
+      "InfoGeometry.Core.IdempotencyDefect",
+      "InfoGeometry.Core.PeirceDecomposition",
+      "InfoGeometry.OperatorAlgebra.GNSMathlibBridge",
+      "InfoGeometry.OperatorAlgebra.PeirceMoebiusCocycle",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner",
+      "InfoGeometry.OperatorAlgebra.RealAdjointSquare",
+      "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic"
+    ],
+    "type_probe_count": 14,
+    "type_probes": [
+      "InfoGeometry.Algebra.PotapovGinzburg.chartEquiv",
+      "InfoGeometry.Algebra.PotapovGinzburg.transform_inv_eq_complement",
+      "InfoGeometry.Algebra.PotapovGinzburg.transform_complement_eq_inverse",
+      "InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_mul_W_ne_W_mul_P",
+      "InfoGeometry.Algebra.PotapovGinzburgCounterexamples.bi_expansive_units_do_not_force_denominator_unit",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_denominator_of_biContractive",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.norm_transform_le_one",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.biContractive_denominator_inverse_eq",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_left_defect_of_biContractive",
+      "InfoGeometry.Analysis.PotapovGinzburgAnalytic.analytic_contraction_of_biExpansive",
+      "CStarStateColimit.Native.TomitaResolventImpedance.modularOperator_tomitaFormResolvent",
+      "CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_range_eq_modularOperator_domain",
+      "CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_energy",
+      "CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_opNorm_le"
+    ]
+  },
+  "declaration_coverage": {
+    "method": "Lean getModuleIdxFor? actual owner, not namespace prefix",
+    "native_owned_declarations": 230,
+    "module_counts": {
+      "InfoGeometry.Algebra.PotapovGinzburg": 59,
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner": 37,
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar": 29,
+      "InfoGeometry.Analysis.PotapovGinzburgAnalytic": 8,
+      "InfoGeometry.Algebra.PotapovGinzburgCounterexamples": 59,
+      "InfoGeometry.Canonical.TomitaResolventImpedance": 38
+    },
+    "authored_theorems": 118,
+    "authored_defs": 24,
+    "authored_abbreviations": 2,
+    "named_local_instances": 1,
+    "all_145_authored_named_declarations_uniquely_matched": true,
+    "additional_generated_native_declarations": 85,
+    "record": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/authored-source-reconciliation.json",
+      "bytes": 78843,
+      "sha256": "c9d21c613729ebdd49f6b2be6a6089f6b5544ad898cd1e801873a58c088a40b9"
+    }
+  },
+  "foundational_audit": {
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "disallowed_axioms": [],
+    "unsafe_or_partial_owned_declarations": []
+  },
+  "source_gates": {
+    "scope": [
+      "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "verification/pg-livsic/QAAudit.lean"
+    ],
+    "strict_staged_scope": [
+      "python3",
+      "tools/quality/proof_proxy_staged_gate.py",
+      "--strict",
+      "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "verification/pg-livsic/QAAudit.lean",
+      "lean/InfoGeometry/All.lean"
+    ],
+    "headers_pass": true,
+    "masked_forbidden_code_findings": [],
+    "theorem_owner_style_findings": [],
+    "probe_style_exceptions": [
+      {
+        "path": "verification/pg-livsic/QAAudit.lean",
+        "line": 77,
+        "length": 107,
+        "text": "#check InfoGeometry.Algebra.PotapovGinzburgCounterexamples.bi_expansive_units_do_not_force_denominator_unit",
+        "disposition": "Nonblocking command-only readability exception, independently reviewed and accepted by root."
+      },
+      {
+        "path": "verification/pg-livsic/QAAudit.lean",
+        "line": 84,
+        "length": 108,
+        "text": "#check CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_range_eq_modularOperator_domain",
+        "disposition": "Nonblocking command-only readability exception, independently reviewed and accepted by root."
+      }
+    ],
+    "lexical_vacuity": [
+      {
+        "path": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 1.0,
+        "vacuity_score": 0.0,
+        "findings": []
+      },
+      {
+        "path": "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 0.65,
+        "vacuity_score": 0.35,
+        "findings": [
+          {
+            "severity": 0.3,
+            "name": "empty_where",
+            "match": "theorem numerator_W_isUnit : IsUnit (numerator P W) :=",
+            "reason": "Theorem with empty body \u2014 undefined"
+          }
+        ]
+      },
+      {
+        "path": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 1.0,
+        "vacuity_score": 0.0,
+        "findings": []
+      },
+      {
+        "path": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 1.0,
+        "vacuity_score": 0.0,
+        "findings": []
+      },
+      {
+        "path": "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 1.0,
+        "vacuity_score": 0.0,
+        "findings": []
+      },
+      {
+        "path": "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 0.65,
+        "vacuity_score": 0.35,
+        "findings": [
+          {
+            "severity": 0.3,
+            "name": "empty_where",
+            "match": "theorem tomitaImpedance_opNorm_le : \u2016tomitaImpedanceCLM \u03c9 hclos\u2016 \u2264 1 :=",
+            "reason": "Theorem with empty body \u2014 undefined"
+          }
+        ]
+      },
+      {
+        "path": "verification/pg-livsic/QAAudit.lean",
+        "raw_exit_code": 0,
+        "honesty_score": 1.0,
+        "vacuity_score": 0.0,
+        "findings": []
+      }
+    ],
+    "semantic_vacuity": {
+      "raw_exit_code": 1,
+      "findings": [
+        {
+          "category": "trivial_surface",
+          "detail": "by",
+          "file": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "line": 46,
+          "severity": "warning",
+          "subject": "numerator_complement"
+        },
+        {
+          "category": "trivial_surface",
+          "detail": "by",
+          "file": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "line": 50,
+          "severity": "warning",
+          "subject": "denominator_complement"
+        },
+        {
+          "category": "trivial_surface",
+          "detail": "by",
+          "file": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "line": 168,
+          "severity": "warning",
+          "subject": "coe_transformUnit"
+        }
+      ],
+      "coverage_complete": true,
+      "gate_pass_claimed": false,
+      "disposition": "All three independently source-reviewed as valid concrete compatibility lemmas; nonblocking."
+    },
+    "strict_staged_gate": {
+      "raw_exit_code": 0,
+      "raw_output": "proof_proxy_staged_gate: ok",
+      "status": "PASS",
+      "log": {
+        "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/staged-proof-gate.log",
+        "bytes": 28,
+        "sha256": "15636963213bd1e0893ddeb031ca330861b34fbde83171eaf5ccca90b606f2e2"
+      }
+    },
+    "staged_diff_check": {
+      "raw_exit_code": 0,
+      "status": "PASS"
+    },
+    "exact_commands": [
+      {
+        "label": "lexical-vacuity-01",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.430517+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-01.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.495149+00:00"
+      },
+      {
+        "label": "lexical-vacuity-02",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.495494+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-02.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.553931+00:00"
+      },
+      {
+        "label": "lexical-vacuity-03",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.554589+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-03.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.595602+00:00"
+      },
+      {
+        "label": "lexical-vacuity-04",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.596042+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-04.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.636114+00:00"
+      },
+      {
+        "label": "lexical-vacuity-05",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.637594+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-05.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.687158+00:00"
+      },
+      {
+        "label": "lexical-vacuity-06",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.687578+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-06.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.736930+00:00"
+      },
+      {
+        "label": "lexical-vacuity-07",
+        "argv": [
+          "python3",
+          "scripts/vacuity-linter.py",
+          "verification/pg-livsic/QAAudit.lean",
+          "--json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.737422+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-07.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T13:59:35.775963+00:00"
+      },
+      {
+        "label": "semantic-vacuity",
+        "argv": [
+          "python3",
+          "tools/quality/semantic_vacuity_gate.py",
+          "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+          "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+          "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+          "verification/pg-livsic/QAAudit.lean",
+          "--fail-on",
+          "warning",
+          "--json-out",
+          "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/semantic-vacuity.json"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.776410+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/semantic-vacuity.log",
+        "exit_code": 1,
+        "finished_at_utc": "2026-12-15T13:59:35.905186+00:00"
+      },
+      {
+        "label": "staged-proof-gate",
+        "argv": [
+          "python3",
+          "tools/quality/proof_proxy_staged_gate.py",
+          "--strict",
+          "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+          "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+          "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+          "verification/pg-livsic/QAAudit.lean",
+          "lean/InfoGeometry/All.lean"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T13:59:35.905645+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/staged-proof-gate.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T14:01:50.302058+00:00"
+      },
+      {
+        "label": "staged-diff-check",
+        "argv": [
+          "git",
+          "diff",
+          "--cached",
+          "--check",
+          "--",
+          "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+          "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+          "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+          "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+          "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+          "lean/InfoGeometry/All.lean",
+          "verification/pg-livsic/QAAudit.lean",
+          "verification/pg-livsic/intake.md",
+          "verification/pg-livsic/README.md",
+          "verification/pg-livsic/mathematical-audit.md",
+          "verification/pg-livsic/source-map.md",
+          "lean-toolchain",
+          "lake-manifest.json",
+          "lakefile.lean"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "started_at_utc": "2026-12-15T14:01:50.303060+00:00",
+        "stdout_stderr_path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/staged-diff-check.log",
+        "exit_code": 0,
+        "finished_at_utc": "2026-12-15T14:01:50.366782+00:00"
+      }
+    ]
+  },
+  "independent_mathematical_review": {
+    "frozen_report": {
+      "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/verification/pg-livsic/mathematical-audit.md",
+      "bytes": 11087,
+      "sha256": "b8828afaf9ed339a4e18764e63dcfe140fd668fd0ab182c48f79d813c61c2af1"
+    },
+    "source_verdict": "PASS",
+    "qa_source_review": "Full six-owner review plus exact final finite witness/probe/documentation delta review.",
+    "prior_warning_disposition": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-01/mathematical-warning-dispositions.md",
+      "bytes": 8528,
+      "sha256": "d621df23f12bd7376fddc62f7e2c1c4cd5ed82218114254b95fbd7e7e143a086"
+    },
+    "current_warning_revalidation": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/warning-disposition-revalidation.md",
+      "bytes": 6123,
+      "sha256": "9b74be6d8688a09fc37706a4f2c1c41c46e1425a5a25de67de84d340973a9306"
+    },
+    "raw_warning_comparison": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/warning-comparison.json",
+      "bytes": 4271,
+      "sha256": "b4562e40bb2420ca7ba5b51d6da0142201002f3241e0b16fdf00bd8dbe7b316d"
+    }
+  },
+  "integrity": {
+    "status": "PASS",
+    "pre_post_records_identical_except_capture_time_and_label": true,
+    "before": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/integrity-before-source-gates.json",
+      "bytes": 100538,
+      "sha256": "63251dd226ebf2843e95fc273e5bc855668445f45fff5d4330c679072b643585"
+    },
+    "after": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/integrity-final.json",
+      "bytes": 100524,
+      "sha256": "ed8ec9249ee175aa6e67f7afa523ca0ab6672e3fbc0734d0099bffac1be9cb7e"
+    },
+    "frozen_files_checked": 15,
+    "staged_task_files": 12,
+    "project_module_artifact_records": 37,
+    "runtime_source_pin_and_record_checks": true,
+    "all_added_registry_imports": [
+      "InfoGeometry.Algebra.PotapovGinzburg",
+      "InfoGeometry.Algebra.PotapovGinzburgCounterexamples",
+      "InfoGeometry.Analysis.PotapovGinzburgAnalytic",
+      "InfoGeometry.Canonical.TomitaResolventImpedance",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar",
+      "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner"
+    ],
+    "all_umbrella_compiled": false
+  },
+  "compilation_provenance": {
+    "fresh_root_module_compilations": 36,
+    "explicit_prior_dependency_reuse_count": 1,
+    "reused_dependency": {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "prior_record": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.results.json",
+      "prior_native_exit": 0,
+      "artifact_sha256": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6",
+      "copied_to": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean",
+      "original_and_copy_match": true
+    },
+    "frozen_closure": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/root-closure.frozen.json",
+      "bytes": 64321,
+      "sha256": "4ec2047baa5dc921a2b786fe8a35d9dda8c5e40f7fe3c0dda876bae7c12bfab5"
+    },
+    "raw_root_record_evidence": [
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.log",
+        "bytes": 12454,
+        "sha256": "3992f05f84040c527e081031b65e55b28b6a95a75f3257c1421e81fb03e5ad99"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.results.json",
+        "bytes": 18728,
+        "sha256": "dd82a0ae8d81cbbf8140078ac5da0363b69910a91f20ba65370215cd5c09a290"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/counterexamples-noncomm.log",
+        "bytes": 458,
+        "sha256": "c53fe79a79ea56dbd16ceb4e270438f1eb76933e4b74aaf73790a4ca999fb9c8"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/counterexamples-noncomm.results.json",
+        "bytes": 1012,
+        "sha256": "d7ec115a8d9c1753d8f38d59e68cdc3fb7cf45ac66628899f585c0591301b078"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.log",
+        "bytes": 1543,
+        "sha256": "e85c1a05cda3e7bc1126c00afa0f4182325c559341dbd02ac1513e55a3be5f2c"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.results.json",
+        "bytes": 2713,
+        "sha256": "d1dcaf52b4bcf5e45711b2ca1ebd8c8a56d7905a0f2defce86baad43bcc32ecc"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-third.log",
+        "bytes": 452,
+        "sha256": "adb18211b86f36ccaffb73372bd636227c8f9ad46710f521c2476922587a0ebf"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-third.results.json",
+        "bytes": 911,
+        "sha256": "1d1a0d3a42441c1e1cb3b1ef06ec48c78406890ccd3d300a4d8f4e9d445b69cd"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/fourth-elaboration.log",
+        "bytes": 5528,
+        "sha256": "03adcb966ce73721bc31e405980d1e03eea4bec63a0fb925c83a175ddf1b4b40"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/fourth-elaboration.results.json",
+        "bytes": 2612,
+        "sha256": "d60be9c10b4305030804fea51da7acaded028fffbe624fc3451bf6cc6b8f98a6"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-first.log",
+        "bytes": 3704,
+        "sha256": "822802cea1b4802765fa8c0e2d07f74f443f43e92d56510f842176265068deb8"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-first.results.json",
+        "bytes": 2888,
+        "sha256": "7ff3489013d06eea416972f7362cb2f368d2ac5cb490daebda1d2b30104183be"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.log",
+        "bytes": 895,
+        "sha256": "e7b19ad354cbde995974a0d960b2b18cd7e288ee244b75bba4a59e7d5ae02a8b"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.results.json",
+        "bytes": 1986,
+        "sha256": "5587ad549c82c869b6c902f1bd2c20f259aa80389cb390b76321ebba78986f4f"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/reused-project-artifact.json",
+        "bytes": 468,
+        "sha256": "78fd07ce5bac3d548ee05a7e1dc36c56e5b5e5ea1db9ff1895d6de8ecf787c40"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/root-closure.json",
+        "bytes": 64321,
+        "sha256": "4ec2047baa5dc921a2b786fe8a35d9dda8c5e40f7fe3c0dda876bae7c12bfab5"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/second-elaboration.log",
+        "bytes": 1025,
+        "sha256": "c19e1b26a3e81df2810f41184fb7048fa00a98e16bb88ffe0fcb9e1e6ae1fe9a"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/second-elaboration.results.json",
+        "bytes": 1695,
+        "sha256": "7cb432c58f34e16e8def82851f56363d45d3c9ee92062e40ef60e976c5088354"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+        "bytes": 17087,
+        "sha256": "b5db33c369854c12ef538653ac1ae1ee1f947e3fb01c336468d9401a846b329c"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+        "bytes": 27164,
+        "sha256": "ef0be57e62d9d24f485a279b33aec4f711e2c85227804a46b8811ac0d6d7fff7"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-second.log",
+        "bytes": 446,
+        "sha256": "ed9654cd77a6731ad54681141a9989d280a935c71ee628267a92512b69dda561"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-second.results.json",
+        "bytes": 992,
+        "sha256": "11f9390567d969d157796c6cab320114c45fcf2447cd4aec776d53e08ec5ecf6"
+      }
+    ],
+    "historical_attempts": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/root-attempt-history.json",
+      "bytes": 5455,
+      "sha256": "02c84fa2966a8f8b19f9539292a683f8b582f3bed741a5afd98a41de0e31f7aa"
+    }
+  },
+  "environment": {
+    "recorded_at_utc": "2026-12-15T14:02:05.004629+00:00",
+    "versions": [
+      {
+        "command": [
+          "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+          "--version"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "exit_code": 0,
+        "stdout": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lake",
+          "--version"
+        ],
+        "cwd": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+        "exit_code": 0,
+        "stdout": "Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)\n",
+        "stderr": ""
+      }
+    ],
+    "native_effective_environment": {
+      "LEAN_SYSROOT": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux",
+      "LEAN_NUM_THREADS": "1",
+      "LEAN_SRC_PATH": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+      "LEAN_PATH": "/tmp/pg-native-build-516c14fac7b1/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/plausible/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/proofwidgets/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/Qq/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/importGraph/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/aesop/.lake/build/lib/lean:/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/batteries/.lake/build/lib/lean:/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean"
+    },
+    "native_path_prefix": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin",
+    "config": {
+      "repository": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+      "native_root": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux",
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean",
+      "dependency_roots": [
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/plausible/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/proofwidgets/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/Qq/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/importGraph/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/aesop/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/batteries/.lake/build/lib/lean"
+      ],
+      "lock": "/tmp/metriplectic-native-build-516c14fac7b1/compiler.lock",
+      "authorization": "Use isolated validation",
+      "lean_flags": [
+        "-j1",
+        "-M4096"
+      ],
+      "authorization_scope": "Continued PG/Livsic task after the completed metriplectic task; user authorized isolated native validation in this conversation."
+    },
+    "publication": "No upstream publication was authorized or attempted."
+  },
+  "preserved_history": {
+    "run01_verdict": "REJECTED",
+    "run01_blocker": "Strict staged OpenGauss T16: missing explicit matrix noncommutativity witness.",
+    "run01_acceptance": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-01/qa-acceptance.json",
+      "bytes": 16183,
+      "sha256": "d89d405366241a00fe81f660a701d1de96ecf5e40205958fe15d84ff40f89011"
+    },
+    "run01_report": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-01/qa-report.md",
+      "bytes": 2072,
+      "sha256": "e6577a5706351ad63e93baa408869bd71680bf8539a2a670005f087946eb25c4"
+    },
+    "run01_gate_log": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-01/staged-proof-gate.log",
+      "bytes": 471,
+      "sha256": "235b86747ef35874a3616e109e6d3f7b857051fe7910b92733af92355ffbe6a5"
+    },
+    "resolved_by": "P_mul_W_ne_W_mul_P at current finite source SHA, independently reviewed and natively compiled; fresh run02 native and staged checks PASS.",
+    "revision_delta": {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/frozen-revision-delta.patch",
+      "bytes": 5994,
+      "sha256": "e131551ff91698c77f4be817e228131794ccd94d3315fc32cc905a0f84c42a66"
+    }
+  },
+  "remaining_acceptance_blockers": [],
+  "scope_limits": [
+    "No whole-repository or All-umbrella compilation",
+    "No general Livsic realization or characteristic-function realization",
+    "No spectral-zero classification, Tomita polar decomposition, new graph projections or four-quadrant grading",
+    "Existing Tomita-core closability hypothesis remains explicit",
+    "No upstream publication"
+  ],
+  "post_qa_documentation": "Final validation results and receipts may be added after QA; mathematical sources, probe, pins and artifacts must remain byte-identical.",
+  "compiler_lane": {
+    "checks_complete": true,
+    "active_qa_compiler_test_or_gate": false,
+    "handoff": "Explicit release to root accompanies final QA acceptance."
+  },
+  "report": {
+    "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/qa-report.md",
+    "bytes": 12986,
+    "sha256": "9cc60d487f2eee9ff621a4b5bef2ebe2a05b67249f443eb09e7b7a72b339dfbe"
+  },
+  "capture_scripts": [
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/capture_integrity_run02.py",
+      "bytes": 13995,
+      "sha256": "868bdad30494f0495973c673d8ecb011d3fadd3dad93ec4270ae485934136fd4"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/capture_source_checks_run02.py",
+      "bytes": 4664,
+      "sha256": "9dd65ff009cef577cdeec438c605dc153395b171ad31ac8e85d599bc5949c509"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/capture_environment_run02.py",
+      "bytes": 1857,
+      "sha256": "d3e0089104cd701fe4284706ef476afda78c1d03c2e77e86e5129ccd173578fd"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/reconcile_authored_sources_run02.py",
+      "bytes": 3508,
+      "sha256": "e6d00ce3cc1449a2da785721c5cd894d772f6e6fa49751eba532eb7077287b25"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/authored-source-reconciliation.json",
+      "bytes": 78843,
+      "sha256": "c9d21c613729ebdd49f6b2be6a6089f6b5544ad898cd1e801873a58c088a40b9"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/environment.json",
+      "bytes": 3402,
+      "sha256": "673b5e63af0b1f9b313f053bc123f922b859fc8f9be45f92080d9b9ab7993a16"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/frozen-revision-delta.patch",
+      "bytes": 5994,
+      "sha256": "e131551ff91698c77f4be817e228131794ccd94d3315fc32cc905a0f84c42a66"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/integrity-before-source-gates.json",
+      "bytes": 100538,
+      "sha256": "63251dd226ebf2843e95fc273e5bc855668445f45fff5d4330c679072b643585"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/integrity-final.json",
+      "bytes": 100524,
+      "sha256": "ed8ec9249ee175aa6e67f7afa523ca0ab6672e3fbc0734d0099bffac1be9cb7e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-01.log",
+      "bytes": 69,
+      "sha256": "988d82142fe990d9cd6539610ae6b0ede03c3a1ef741be1468cb65732b358d1e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-02.log",
+      "bytes": 270,
+      "sha256": "0d9dfe8736033017776813d93728177d759b4dbc03f3fd8e0f2a2ea747f850dc"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-03.log",
+      "bytes": 69,
+      "sha256": "988d82142fe990d9cd6539610ae6b0ede03c3a1ef741be1468cb65732b358d1e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-04.log",
+      "bytes": 69,
+      "sha256": "988d82142fe990d9cd6539610ae6b0ede03c3a1ef741be1468cb65732b358d1e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-05.log",
+      "bytes": 69,
+      "sha256": "988d82142fe990d9cd6539610ae6b0ede03c3a1ef741be1468cb65732b358d1e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-06.log",
+      "bytes": 307,
+      "sha256": "d6d2c1f3941f10d591e26f8f34416aa6ecc5b15d101bc75ce2c2af7dc9e4277a"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/lexical-vacuity-07.log",
+      "bytes": 69,
+      "sha256": "988d82142fe990d9cd6539610ae6b0ede03c3a1ef741be1468cb65732b358d1e"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-check.log",
+      "bytes": 42232,
+      "sha256": "adde924236a16e4678dd496e071d50cc10fa2d5b11e7d52095c9e7791d2b8ac8"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-check.results.json",
+      "bytes": 708,
+      "sha256": "5c2177fcf3132a44a5b4b32855a7f643b813221527fda871f81ca0ad4e2eac75"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-driver.log",
+      "bytes": 122,
+      "sha256": "b92770f0fcb02f14fb6f3b6343d554962b69856010910a649abff2bc69c83ed6"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/native-invocation.json",
+      "bytes": 519,
+      "sha256": "002f6727eefbd5c5ac88bb159fa4e8172dfdf49d433461b325ced99e095f5d44"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/preflight.json",
+      "bytes": 3963,
+      "sha256": "b89a7ee04bb31e04804103cdef49161bddb5c855be830ad59df5e59ca43dfd92"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/processes-before.txt",
+      "bytes": 8260,
+      "sha256": "b13fd3e2a2ed171c6898f041ab41952ba60960f36fb429670834ab0bf7feedf9"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/qa-handoff.json",
+      "bytes": 79007,
+      "sha256": "7dc10a321d35f29f5026fef19bf05da5ffa4603c4a4dd1b44dea29a6ce3217ae"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/qa-report.md",
+      "bytes": 12986,
+      "sha256": "9cc60d487f2eee9ff621a4b5bef2ebe2a05b67249f443eb09e7b7a72b339dfbe"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/receipt-generation-note.json",
+      "bytes": 444,
+      "sha256": "e605f905cb435bf1bc183f3e1c271f6874b2a89e46c25f040258e56c0150e668"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/revision-delta.json",
+      "bytes": 1224,
+      "sha256": "37fa9d064f6febc1c7e804b93e24a802b75c025b2ce79a3a60d9aa4191dcd991"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/root-attempt-history.json",
+      "bytes": 5455,
+      "sha256": "02c84fa2966a8f8b19f9539292a683f8b582f3bed741a5afd98a41de0e31f7aa"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/root-closure.frozen.json",
+      "bytes": 64321,
+      "sha256": "4ec2047baa5dc921a2b786fe8a35d9dda8c5e40f7fe3c0dda876bae7c12bfab5"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/semantic-vacuity.json",
+      "bytes": 2461,
+      "sha256": "2140faa9651dd3632ce5465524a7a9b6c94eee32ee11d6e250d88aee3ad28394"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/semantic-vacuity.log",
+      "bytes": 910,
+      "sha256": "15c426f2a570029096da2c1f2ed01b83269e76863d0a2612bf6c0eaa18b8faca"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/source-checks.json",
+      "bytes": 16526,
+      "sha256": "63773e950fe045d8a3a6e1434c87bf2ffec373ceba2474447d33e40a512f4a1a"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/source-commands.json",
+      "bytes": 6737,
+      "sha256": "3d65eeab07f1d2a27f65b7e3973ef2059c7395356fb211701cbfb0e238bbe824"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/staged-diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/staged-proof-gate.log",
+      "bytes": 28,
+      "sha256": "15636963213bd1e0893ddeb031ca330861b34fbde83171eaf5ccca90b606f2e2"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/warning-comparison.json",
+      "bytes": 4271,
+      "sha256": "b4562e40bb2420ca7ba5b51d6da0142201002f3241e0b16fdf00bd8dbe7b316d"
+    },
+    {
+      "path": "/workspace/scratch/516c14fac7b1/candidates/pg-qa-final/run-02/warning-disposition-revalidation.md",
+      "bytes": 6123,
+      "sha256": "9b74be6d8688a09fc37706a4f2c1c41c46e1425a5a25de67de84d340973a9306"
+    }
+  ]
+}

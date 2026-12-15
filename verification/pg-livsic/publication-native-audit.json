@@ -1,0 +1,20 @@
+[
+  {
+    "module": "InfoGeometry.OperatorAlgebra.PotapovGinzburgAudit",
+    "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.lean",
+    "source_sha256": "74f93afe1ff266b43f969fdce2b95c05ed303337c1d7192c5fbda6a91fb773b3",
+    "source_unchanged": true,
+    "command": [
+      "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+      "-j1",
+      "-M4096",
+      "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+      "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.lean",
+      "-o",
+      "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.olean"
+    ],
+    "exit_code": 0,
+    "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.olean",
+    "artifact_sha256": "8102d0411794e5f8487f3d0d1debad2ec9e6fe91b0c2d0731bc03647e66cbb42"
+  }
+]

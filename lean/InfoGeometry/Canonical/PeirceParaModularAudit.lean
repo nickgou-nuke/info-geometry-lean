@@ -6,14 +6,17 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.ParityTraceFormExchange
 import InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm
 import InfoGeometry.Canonical.PeirceTangentParaHermitian
+import InfoGeometry.Canonical.ApolloniusAitchisonBridge
+import InfoGeometry.Canonical.PeirceAitchisonAction
+import InfoGeometry.Canonical.ApolloniusPeirceFrame
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 import Lean.PrivateName
 
 /-!
-# Live declaration audit for the Peirce and parity trace bridge
+# Live declaration audit for Peirce, parity, Apollonius, and Aitchison bridges
 
-The audit enumerates every kernel constant owned by the three selected import
+The audit enumerates every kernel constant owned by the six selected import
 modules, including definitions, private helpers, and generated constants.
 Selection uses native module indices, not declaration-name prefixes.
 
@@ -53,7 +56,10 @@ run_cmd do
   let owners : Array Name := #[
     `InfoGeometry.Canonical.ParityTraceFormExchange,
     `InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm,
-    `InfoGeometry.Canonical.PeirceTangentParaHermitian]
+    `InfoGeometry.Canonical.PeirceTangentParaHermitian,
+    `InfoGeometry.Canonical.ApolloniusAitchisonBridge,
+    `InfoGeometry.Canonical.PeirceAitchisonAction,
+    `InfoGeometry.Canonical.ApolloniusPeirceFrame]
   let allowed : Array Name := #[`propext, `Classical.choice, `Quot.sound]
   let mut seenOwners : NameSet := {}
   let mut declarationOwners : NameMap Name := {}

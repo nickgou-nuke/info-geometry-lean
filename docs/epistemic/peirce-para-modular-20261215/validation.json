@@ -1,4 +1,6 @@
 {
+  "validated_source_commit": "4e881dff830f1da0474b39912a6777f3e1122063",
+  "historical_snapshot_note": "This receipt and strict-check.log certify the original three-owner development at the stated commit. The audit is extended in the Apollonius/Aitchison follow-up; its current receipt is stored separately.",
   "source_baseline": "73513a3e99bd421f234506da4eb17d75121ac39b",
   "toolchain": "leanprover/lean4:v4.34.1",
   "native_lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",

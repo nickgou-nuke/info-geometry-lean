@@ -1,0 +1,281 @@
+[locked-lean] executing: /workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean lean/InfoGeometry/Canonical/ParityTraceFormExchange.lean -DwarningAsError=true
+[locked-lean] executing: /workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean lean/InfoGeometry/OperatorAlgebra/PeirceTangentTraceForm.lean -DwarningAsError=true
+[locked-lean] executing: /workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean lean/InfoGeometry/Canonical/PeirceTangentParaHermitian.lean -DwarningAsError=true
+[locked-lean] executing: /workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean lean/InfoGeometry/Canonical/PeirceParaModularAudit.lean -DwarningAsError=true
+PEIRCE_PARA_MODULE_DATA: InfoGeometry.Canonical.ParityTraceFormExchange; kernel_constants=12; extra_codegen_names=0
+PEIRCE_PARA_MODULE_DATA: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; kernel_constants=9; extra_codegen_names=0
+PEIRCE_PARA_MODULE_DATA: InfoGeometry.Canonical.PeirceTangentParaHermitian; kernel_constants=72; extra_codegen_names=18
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.exists_odd_pairing_opposite_values; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.exists_positive_projector_negative_supertrace; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.parity_supertrace_nonneg_iff_all_positive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.supertrace_inserted_pairing; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.supertrace_nonneg_on_posSemidef_iff; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.supertrace_parity_mul; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.supertrace_single_diagonal; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.two_by_two_odd_pairing_not_symmetric; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.Canonical.ParityTraceFormExchange.two_by_two_positive_projector_negative_supertrace; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_eq_curvature_trace; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_commutator; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_mul_eq; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_self_eq_zero; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_skew; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_tangent_form_kks; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; _private.InfoGeometry.Canonical.ParityTraceFormExchange.0.InfoGeometry.Canonical.ParityTraceFormExchange.coordinateProjector_posSemidef; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; _private.InfoGeometry.Canonical.ParityTraceFormExchange.0.InfoGeometry.Canonical.ParityTraceFormExchange.isOdd_single_of_opposite_signs; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.mem_negativeTangent_iff_paraMap_eq_neg; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.mem_positiveTangent_iff_paraMap_eq; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.negativeTangent; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraEquiv; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraEquiv_apply; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_involutive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_negative; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_positive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_val; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_val_eq_grading_mul; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.positiveTangent; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.positiveTangent_negativeTangent_isCompl; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_alternating; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_apply; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_eq_weighted_trace; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_nondegenerate; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_orthogonal_negative; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realSymplecticForm_orthogonal_positive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realTraceForm; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realTraceForm_apply; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realTraceForm_nondegenerate; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realTraceForm_para_anti_isometry; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realTraceForm_symmetric; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_alternating; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_apply; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_eq_weighted_trace; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_nondegenerate; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_orthogonal_negative; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_orthogonal_positive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_skew; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm; kind=definition; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_apply; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_nondegenerate; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_orthogonal_negative; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_orthogonal_positive; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_para_anti_isometry; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_para_skew; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.traceForm_symmetric; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.ParityTraceFormExchange; InfoGeometry.OperatorAlgebra.FiniteParitySupertrace.supertrace.congr_simp; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_mul_eq._abel_1_1; kind=theorem; private=false; axioms=[propext]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_reflection_tangent_skew._abel_1_1; kind=theorem; private=false; axioms=[propext]
+PEIRCE_PARA_DECL: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm.cyclicFunctional_tangent_form_kks._abel_1_1; kind=theorem; private=false; axioms=[propext]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.component01_tangent; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.component10_tangent; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.range01_tangent; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.range10_tangent; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin; kind=definition; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin_nondegenerate; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin_orthogonal; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.tangent_decomposition; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.mem_negativeTangent_iff_paraMap_eq_neg._abel_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.mem_positiveTangent_iff_paraMap_eq._abel_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._abel_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._proof_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._proof_2; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._proof_3; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._proof_4; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap._proof_5; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap.congr_simp; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_involutive._abel_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.paraMap_val_eq_grading_mul._abel_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.positiveTangent._proof_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm._proof_1; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm.congr_simp; kind=theorem; private=false; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_orthogonal_negative._simp_1; kind=theorem; private=false; axioms=[propext]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.symplecticForm_orthogonal_positive._simp_1; kind=theorem; private=false; axioms=[propext,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.component10_tangent._simp_1; kind=theorem; private=true; axioms=[]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_1; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_2; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_3; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_4; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_5; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_DECL: InfoGeometry.Canonical.PeirceTangentParaHermitian; _private.InfoGeometry.Canonical.PeirceTangentParaHermitian.0.InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian.realPartBilin._proof_6; kind=theorem; private=true; axioms=[propext,
+ Classical.choice,
+ Quot.sound]
+PEIRCE_PARA_OWNER_COUNT: InfoGeometry.Canonical.ParityTraceFormExchange; 12
+PEIRCE_PARA_OWNER_COUNT: InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm; 9
+PEIRCE_PARA_OWNER_COUNT: InfoGeometry.Canonical.PeirceTangentParaHermitian; 72
+PEIRCE_PARA_AXIOMS: [propext, Classical.choice, Quot.sound]
+PEIRCE_PARA_COUNTS: declarations=93; theorems_including_generated=84; definitions_including_generated=9; private_constants=17; other_constants=0
+PEIRCE_PARA_AUDIT_SUCCESS: 3 modules; 93 kernel constants

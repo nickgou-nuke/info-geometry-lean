@@ -1,0 +1,82 @@
+{
+  "source_baseline": "73513a3e99bd421f234506da4eb17d75121ac39b",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "native_lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
+  "official_toolchain_archive_sha256": "47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4",
+  "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "shared_compiler_lock": "/tmp/info-geometry-build.lock",
+  "dependency_and_toolchain_pins_changed": false,
+  "native_selected_lake_build": {
+    "target": "InfoGeometry.Canonical.PeirceParaModularAudit",
+    "exit_code": 0,
+    "reported_jobs": 3132,
+    "scope": "selected owner and dependency closure; not all default targets"
+  },
+  "fresh_file_elaboration": {
+    "files": [
+      "lean/InfoGeometry/Canonical/ParityTraceFormExchange.lean",
+      "lean/InfoGeometry/OperatorAlgebra/PeirceTangentTraceForm.lean",
+      "lean/InfoGeometry/Canonical/PeirceTangentParaHermitian.lean",
+      "lean/InfoGeometry/Canonical/PeirceParaModularAudit.lean"
+    ],
+    "exclusive_shared_lock": true,
+    "warningAsError": true,
+    "exit_code": 0
+  },
+  "source_counts": {
+    "explicit_public_theorems": 48,
+    "explicit_private_theorems": 9,
+    "public_definitions": 8,
+    "private_definitions": 1,
+    "math_modules": 3,
+    "audit_module": 1
+  },
+  "live_axiom_audit": {
+    "kernel_constants": 93,
+    "theorem_constants_including_generated": 84,
+    "definition_constants": 9,
+    "private_constants_including_generated": 17,
+    "owner_counts": {
+      "InfoGeometry.Canonical.ParityTraceFormExchange": 12,
+      "InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm": 9,
+      "InfoGeometry.Canonical.PeirceTangentParaHermitian": 72
+    },
+    "transitive_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "coverage": "all owned kernel constants, including private and generated, checked against live environment in both directions",
+    "result": "passed"
+  },
+  "staged_proof_gate": {
+    "command": "python3 tools/quality/proof_proxy_staged_gate.py",
+    "exit_code": 0,
+    "output": "proof_proxy_staged_gate: ok"
+  },
+  "source_scan": {
+    "comments_removed": true,
+    "forbidden_proof_tokens_found": []
+  },
+  "semantic_review": {
+    "independent_roles": [
+      "algebra",
+      "geometry",
+      "current-owner and acceptance review"
+    ],
+    "result": "accepted with explicit algebraic/finite-matrix scope"
+  },
+  "publication_gate": "Exact published-commit result is recorded in the upstream PR after this source tree is committed.",
+  "sha256": {
+    "lean/InfoGeometry/Canonical/ParityTraceFormExchange.lean": "6758a125be51b98d9c3ef96ab23a31b2e4e011f02d6d38bd4b65aa3fe60ad8c4",
+    "lean/InfoGeometry/OperatorAlgebra/PeirceTangentTraceForm.lean": "014f36608bba7fb4fd0526b173c6e354d3322ca95697ca25680772202ed98107",
+    "lean/InfoGeometry/Canonical/PeirceTangentParaHermitian.lean": "81321ab2c948acf28de89dc9d2e8102f2a66ef310d13628f23c1ec120898e1de",
+    "lean/InfoGeometry/Canonical/PeirceParaModularAudit.lean": "25f9ad6b0f8ebf56085766bc1aab2b8e03bea5d31bf9a3aad3e926f78e872c71"
+  },
+  "pin_sha256": {
+    "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59",
+    "lakefile.lean": "04d53077f4ff6ab91b7530a9ffb99b3434c5b80d6acc2f2392b04ca5dc949962"
+  },
+  "strict_log_sha256": "eac0885b2aca646652959b080539c3df64824d45f5f70f70250035df5ae622c7"
+}

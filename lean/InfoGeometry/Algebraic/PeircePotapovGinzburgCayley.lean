@@ -3,6 +3,7 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import Mathlib.Algebra.Order.Star.Basic
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Matrix.Basic
@@ -249,6 +250,70 @@ theorem pgTransform_isometry_iff (P g : A) (hP : IsStarProjection P) (u : Aˣ)
     unfold cartanInvolution complementIdempotent
     noncomm_ring
   rw [hDiff]
+
+section KreinContraction
+
+variable [PartialOrder A] [StarOrderedRing A]
+
+/-- Exact Krein `J`-contraction equivalence under Potapov–Ginzburg Möbius compactification
+over any `[StarOrderedRing A]`:
+`(PG_P(g))⋆ (PG_P(g)) ≤ 1 ↔ g⋆ Z_P g ≤ Z_P`. -/
+theorem pgTransform_contraction_iff (P g : A) (hP : IsStarProjection P) (u : Aˣ)
+    (hu : (u : A) = complementIdempotent P * g + P) :
+    star (pgTransform P g u) * pgTransform P g u ≤ 1 ↔
+      star g * cartanInvolution P * g ≤ cartanInvolution P := by
+  let N : A := P * g + complementIdempotent P
+  let B : A := complementIdempotent P * g + P
+  have hNB : star (pgTransform P g u) * pgTransform P g u ≤ 1 ↔ star N * N ≤ star B * B := by
+    constructor
+    · intro hLe
+      have hConj := star_left_conjugate_le_conjugate hLe (u : A)
+      have hMul : pgTransform P g u * (u : A) = N := by
+        change (N * ((u⁻¹ : Aˣ) : A)) * (u : A) = N
+        rw [mul_assoc, Units.inv_mul, mul_one]
+      have hL :
+          star (u : A) * (star (pgTransform P g u) * pgTransform P g u) * (u : A) =
+            star N * N := by
+        rw [← hMul, star_mul]
+        simp only [mul_assoc]
+      have hR : star (u : A) * 1 * (u : A) = star B * B := by
+        rw [mul_one, hu]
+      rw [hL, hR] at hConj
+      exact hConj
+    · intro hLe
+      have hConj := star_left_conjugate_le_conjugate hLe ((u⁻¹ : Aˣ) : A)
+      have hU : pgTransform P g u = N * ((u⁻¹ : Aˣ) : A) := rfl
+      have hL :
+          star ((u⁻¹ : Aˣ) : A) * (star N * N) * ((u⁻¹ : Aˣ) : A) =
+            star (pgTransform P g u) * pgTransform P g u := by
+        rw [hU, star_mul]
+        simp only [mul_assoc]
+      have hBuInv : (u : A) * ((u⁻¹ : Aˣ) : A) = 1 := Units.mul_inv u
+      have hStarBuInv : star ((u⁻¹ : Aˣ) : A) * star (u : A) = 1 := by
+        rw [← star_mul, hBuInv, star_one]
+      have hR : star ((u⁻¹ : Aˣ) : A) * (star B * B) * ((u⁻¹ : Aˣ) : A) = 1 := by
+        have hBu : B = (u : A) := hu.symm
+        rw [hBu]
+        calc
+          star ((u⁻¹ : Aˣ) : A) * (star (u : A) * (u : A)) * ((u⁻¹ : Aˣ) : A)
+              = (star ((u⁻¹ : Aˣ) : A) * star (u : A)) * ((u : A) * ((u⁻¹ : Aˣ) : A)) := by
+                simp only [mul_assoc]
+          _ = 1 := by rw [hStarBuInv, hBuInv, mul_one]
+      rw [hL, hR] at hConj
+      exact hConj
+  rw [hNB]
+  change star N * N ≤ star B * B ↔ _
+  rw [show star N * N = star g * P * g + complementIdempotent P from pg_num_star_mul_self P g hP,
+    show star B * B = star g * complementIdempotent P * g + P from pg_denom_star_mul_self P g hP,
+    ← sub_nonneg, ← sub_nonneg (a := cartanInvolution P)]
+  have hDiff :
+      (star g * complementIdempotent P * g + P) - (star g * P * g + complementIdempotent P) =
+        cartanInvolution P - star g * cartanInvolution P * g := by
+    unfold cartanInvolution complementIdempotent
+    noncomm_ring
+  rw [hDiff]
+
+end KreinContraction
 
 end PotapovGinzburgStar
 

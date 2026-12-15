@@ -362,6 +362,12 @@ theorem closedSAOrbit_commutant_le_ortho_mulI (M : VonNeumannAlgebra H) (Ω : H)
       hz
   exact hK v hv y hy
 
+/-- Dual Rieffel–van Daele orthogonality: `K_M ≤ (i K_{M'})ᗮ` in `(H, ⟪·,·⟫_ℝ)`. -/
+theorem closedSAOrbit_le_ortho_mulI_commutant (M : VonNeumannAlgebra H) (Ω : H) :
+    closedSAOrbit M Ω ≤ (mulISubmodule (closedSAOrbit M.commutant Ω))ᗮ := by
+  simpa [VonNeumannAlgebra.commutant_commutant] using
+    closedSAOrbit_commutant_le_ortho_mulI M.commutant Ω
+
 end RealSubspaceProjections
 
 /-! ### 2. Bridge from Graph Resolvent `R = (1 + Δ)⁻¹` to Unitary Modular Flow `Δ^{-it}` -/
@@ -760,6 +766,158 @@ theorem modularConjugation_comm_boundedModularUnitary (S : ClosedDenselyDefinedA
     (S.modularConjugation (S.modularConjugation x))) = _ at h
   rw [S.modularConjugation_involutive hInv x] at h
   exact h
+
+theorem modularConjHom_involutive (S : ClosedDenselyDefinedAntilinearOp H) (hInv : S.IsInvolutive)
+    (X : H →L[ℂ] H) :
+    modularConjHom S hInv (modularConjHom S hInv X) = X := by
+  ext x
+  change S.modularConjugation (S.modularConjugation (X (S.modularConjugation (S.modularConjugation x)))) = X x
+  rw [S.modularConjugation_involutive hInv, S.modularConjugation_involutive hInv]
+
+theorem modularConjHom_commute_iff (S : ClosedDenselyDefinedAntilinearOp H) (hInv : S.IsInvolutive)
+    (X Y : H →L[ℂ] H) :
+    X * Y = Y * X ↔
+      modularConjHom S hInv X * modularConjHom S hInv Y =
+        modularConjHom S hInv Y * modularConjHom S hInv X := by
+  constructor
+  · intro h
+    rw [← map_mul, ← map_mul, h]
+  · intro h
+    have h2 := congrArg (modularConjHom S hInv) h
+    simpa only [map_mul, modularConjHom_involutive S hInv] using h2
+
+/-- `J Δ J = Δ⁻¹` expressed directly via continuous functional calculus on `Δ`. -/
+theorem modularConjHom_modularDelta_eq_cfc_inv (S : ClosedDenselyDefinedAntilinearOp H)
+    (hInv : S.IsInvolutive) (hSpec : spectrum ℝ S.modularResolvent ⊆ Set.Ioo 0 1) :
+    modularConjHom S hInv (modularDelta S) = cfc (fun x : ℝ => x⁻¹) (modularDelta S) := by
+  have hSAR : IsSelfAdjoint S.modularResolvent := S.modularResolvent_isSelfAdjoint
+  have hCont := continuousOn_one_sub_div S hSpec
+  have hPhiCont := continuous_modularConjHom S hInv
+  have hMap :
+      modularConjHom S hInv (modularDelta S) =
+        cfc (fun r : ℝ => (1 - r) / r) (modularConjHom S hInv S.modularResolvent) := by
+    unfold modularDelta
+    exact (modularConjHom S hInv).map_cfc (fun r : ℝ => (1 - r) / r) S.modularResolvent
+      hCont hPhiCont hSAR (isSelfAdjoint_modularConjHom S hInv hSAR)
+  rw [hMap, modularConjHom_resolvent S hInv]
+  have hId : 1 - S.modularResolvent = cfc (fun r : ℝ => 1 - r) S.modularResolvent := by
+    rw [cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun r : ℝ => r) S.modularResolvent
+        continuousOn_const continuous_id.continuousOn,
+      cfc_const_one ℝ S.modularResolvent, cfc_id' ℝ S.modularResolvent]
+  have hC1 :
+      ContinuousOn (fun r : ℝ => (1 - r) / r) ((fun r : ℝ => 1 - r) '' spectrum ℝ S.modularResolvent) := by
+    rintro u ⟨r, hr, rfl⟩
+    exact ((continuousAt_const.sub continuousAt_id).div continuousAt_id
+      (sub_ne_zero.mpr (hSpec hr).2.ne')).continuousWithinAt
+  have hOneSub :
+      cfc (fun r : ℝ => (1 - r) / r) (1 - S.modularResolvent) =
+        cfc (fun r : ℝ => r / (1 - r)) S.modularResolvent := by
+    rw [hId, ← cfc_comp' (fun r : ℝ => (1 - r) / r) (fun r : ℝ => 1 - r) S.modularResolvent hC1]
+    refine cfc_congr fun r _ => ?_
+    simp [sub_sub_cancel]
+  have hStrict : IsStrictlyPositive (modularDelta S) := modularDelta_isStrictlyPositive S hSpec
+  have hCInvDelta : ContinuousOn (fun x : ℝ => x⁻¹) (spectrum ℝ (modularDelta S)) := by
+    refine continuousOn_inv₀.mono fun x hx => ?_
+    exact (hStrict.spectrum_pos hx).ne'
+  have hSpecDelta :
+      (fun r : ℝ => (1 - r) / r) '' spectrum ℝ S.modularResolvent = spectrum ℝ (modularDelta S) :=
+    (cfc_map_spectrum (fun r : ℝ => (1 - r) / r) S.modularResolvent hSAR hCont).symm
+  have hInvEq :
+      cfc (fun x : ℝ => x⁻¹) (modularDelta S) =
+        cfc (fun r : ℝ => r / (1 - r)) S.modularResolvent := by
+    unfold modularDelta
+    rw [← cfc_comp' (fun x : ℝ => x⁻¹) (fun r : ℝ => (1 - r) / r) S.modularResolvent
+      (hSpecDelta ▸ hCInvDelta)]
+    refine cfc_congr fun r _ => ?_
+    simp [inv_div]
+  rw [hOneSub, hInvEq]
+
+/-- **Log-Modular Conjugation Law:** `J (CFC.log Δ) J = -CFC.log Δ`. -/
+theorem modularConjHom_cfc_log (S : ClosedDenselyDefinedAntilinearOp H)
+    (hInv : S.IsInvolutive) (hSpec : spectrum ℝ S.modularResolvent ⊆ Set.Ioo 0 1) :
+    modularConjHom S hInv (CFC.log (modularDelta S)) = -CFC.log (modularDelta S) := by
+  have hSA : IsSelfAdjoint (modularDelta S) := modularDelta_isSelfAdjoint S
+  have hStrict : IsStrictlyPositive (modularDelta S) := modularDelta_isStrictlyPositive S hSpec
+  have hPhiCont := continuous_modularConjHom S hInv
+  have hCLog : ContinuousOn Real.log (spectrum ℝ (modularDelta S)) :=
+    Real.continuousOn_log.mono fun x hx => (hStrict.spectrum_pos hx).ne'
+  have hInvSA : IsSelfAdjoint (modularConjHom S hInv (modularDelta S)) :=
+    isSelfAdjoint_modularConjHom S hInv hSA
+  have hCInv : ContinuousOn (fun x : ℝ => x⁻¹) (spectrum ℝ (modularDelta S)) :=
+    continuousOn_inv₀.mono fun x hx => (hStrict.spectrum_pos hx).ne'
+  have hCLogInv : ContinuousOn Real.log ((fun x : ℝ => x⁻¹) '' spectrum ℝ (modularDelta S)) := by
+    refine Real.continuousOn_log.mono ?_
+    rintro _ ⟨x, hx, rfl⟩
+    exact (inv_pos.mpr (hStrict.spectrum_pos hx)).ne'
+  unfold CFC.log
+  rw [(modularConjHom S hInv).map_cfc Real.log (modularDelta S) hCLog hPhiCont hSA hInvSA,
+    modularConjHom_modularDelta_eq_cfc_inv S hInv hSpec,
+    ← cfc_comp' Real.log (fun x : ℝ => x⁻¹) (modularDelta S) hCLogInv]
+  have hNeg :
+      cfc (fun x : ℝ => Real.log (x⁻¹)) (modularDelta S) =
+        cfc (fun x : ℝ => -Real.log x) (modularDelta S) :=
+    cfc_congr fun x _ => Real.log_inv x
+  rw [hNeg, cfc_neg Real.log (modularDelta S)]
+
+/-- Pointwise log-modular conjugation law: `J (CFC.log Δ x) = -CFC.log Δ (J x)`. -/
+theorem modularConjugation_comm_cfc_log (S : ClosedDenselyDefinedAntilinearOp H)
+    (hInv : S.IsInvolutive) (hSpec : spectrum ℝ S.modularResolvent ⊆ Set.Ioo 0 1) (x : H) :
+    S.modularConjugation (CFC.log (modularDelta S) x) =
+      -(CFC.log (modularDelta S) (S.modularConjugation x)) := by
+  have h := congrArg (fun F => F (S.modularConjugation x))
+    (modularConjHom_cfc_log S hInv hSpec)
+  change S.modularConjugation (CFC.log (modularDelta S)
+    (S.modularConjugation (S.modularConjugation x))) = _ at h
+  rw [S.modularConjugation_involutive hInv x] at h
+  exact h
+
+/-- Finite-stage modular root inversion law: `J Δ^{1/n} J · Δ^{1/n} = 1`. -/
+theorem modularConjHom_opNthRoot_mul (S : ClosedDenselyDefinedAntilinearOp H)
+    (hInv : S.IsInvolutive) (hSpec : spectrum ℝ S.modularResolvent ⊆ Set.Ioo 0 1)
+    (n : PNatDiv) :
+    modularConjHom S hInv (opNthRoot n (modularDelta S)) * opNthRoot n (modularDelta S) = 1 := by
+  have hSA : IsSelfAdjoint (modularDelta S) := modularDelta_isSelfAdjoint S
+  have hStrict : IsStrictlyPositive (modularDelta S) := modularDelta_isStrictlyPositive S hSpec
+  have hPhiCont := continuous_modularConjHom S hInv
+  have hInvSA : IsSelfAdjoint (modularConjHom S hInv (modularDelta S)) :=
+    isSelfAdjoint_modularConjHom S hInv hSA
+  have hCRpow :
+      ContinuousOn (fun x : ℝ => x ^ ((n.val : ℝ)⁻¹)) (spectrum ℝ (modularDelta S)) :=
+    ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl (hStrict.spectrum_pos hx).ne'
+  have hCInv : ContinuousOn (fun x : ℝ => x⁻¹) (spectrum ℝ (modularDelta S)) :=
+    continuousOn_inv₀.mono fun x hx => (hStrict.spectrum_pos hx).ne'
+  have hSpecInv :
+      (fun x : ℝ => x⁻¹) '' spectrum ℝ (modularDelta S) =
+        spectrum ℝ (modularConjHom S hInv (modularDelta S)) := by
+    rw [modularConjHom_modularDelta_eq_cfc_inv S hInv hSpec]
+    exact (cfc_map_spectrum (fun x : ℝ => x⁻¹) (modularDelta S) hSA hCInv).symm
+  have hCRpowInv :
+      ContinuousOn (fun x : ℝ => x ^ ((n.val : ℝ)⁻¹))
+        ((fun x : ℝ => x⁻¹) '' spectrum ℝ (modularDelta S)) := by
+    rintro u ⟨x, hx, rfl⟩
+    exact (ContinuousAt.rpow continuousAt_id continuousAt_const
+      (Or.inl (inv_pos.mpr (hStrict.spectrum_pos hx)).ne')).continuousWithinAt
+  have hCRpowComp :
+      ContinuousOn (fun x : ℝ => (x⁻¹) ^ ((n.val : ℝ)⁻¹)) (spectrum ℝ (modularDelta S)) :=
+    ContinuousOn.rpow_const hCInv fun x hx =>
+      Or.inl (inv_pos.mpr (hStrict.spectrum_pos hx)).ne'
+  unfold opNthRoot
+  rw [CFC.rpow_eq_cfc_real hStrict.nonneg,
+    (modularConjHom S hInv).map_cfc (fun x : ℝ => x ^ ((n.val : ℝ)⁻¹)) (modularDelta S)
+      hCRpow hPhiCont hSA hInvSA,
+    modularConjHom_modularDelta_eq_cfc_inv S hInv hSpec,
+    ← cfc_comp' (fun x : ℝ => x ^ ((n.val : ℝ)⁻¹)) (fun x : ℝ => x⁻¹) (modularDelta S)
+      hCRpowInv,
+    ← cfc_mul (fun x : ℝ => (x⁻¹) ^ ((n.val : ℝ)⁻¹)) (fun x : ℝ => x ^ ((n.val : ℝ)⁻¹))
+      (modularDelta S) hCRpowComp hCRpow]
+  have hOne :
+      cfc (fun x : ℝ => (x⁻¹) ^ ((n.val : ℝ)⁻¹) * x ^ ((n.val : ℝ)⁻¹)) (modularDelta S) =
+        cfc (fun _ : ℝ => (1 : ℝ)) (modularDelta S) := by
+    refine cfc_congr fun x hx => ?_
+    have hxPos : 0 < x := hStrict.spectrum_pos hx
+    rw [← Real.mul_rpow (inv_pos.mpr hxPos).le hxPos.le, inv_mul_cancel₀ hxPos.ne',
+      Real.one_rpow]
+  rw [hOne, cfc_const_one ℝ (modularDelta S)]
 
 end ModularDeltaBridge
 

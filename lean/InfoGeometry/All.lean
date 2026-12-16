@@ -1684,3 +1684,4 @@ import InfoGeometry.Physics.NuclearVMICoriolisOctupole
 import InfoGeometry.Algebraic.NoncommVonNeumannRegular
 import InfoGeometry.Topology.NoncommKleineckeShirokov
 import InfoGeometry.Topology.NoncommBanachExpComponent
+import InfoGeometry.Lie.NoncompactZornSl2Companion

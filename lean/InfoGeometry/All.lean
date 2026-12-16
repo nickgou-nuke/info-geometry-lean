@@ -1681,3 +1681,6 @@ import InfoGeometry.Algebraic.NoncommJacobsonRadical
 import InfoGeometry.Topology.NoncommBanachIdealTopology
 import InfoGeometry.Topology.NoncommBanachStarProjectionTopology
 import InfoGeometry.Physics.NuclearVMICoriolisOctupole
+import InfoGeometry.Algebraic.NoncommVonNeumannRegular
+import InfoGeometry.Topology.NoncommKleineckeShirokov
+import InfoGeometry.Topology.NoncommBanachExpComponent

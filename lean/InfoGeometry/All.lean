@@ -1680,3 +1680,4 @@ import InfoGeometry.Topology.NoncommBanachIdempotentTopology
 import InfoGeometry.Algebraic.NoncommJacobsonRadical
 import InfoGeometry.Topology.NoncommBanachIdealTopology
 import InfoGeometry.Topology.NoncommBanachStarProjectionTopology
+import InfoGeometry.Physics.NuclearVMICoriolisOctupole

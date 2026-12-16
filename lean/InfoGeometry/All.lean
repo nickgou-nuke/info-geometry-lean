@@ -1685,3 +1685,8 @@ import InfoGeometry.Algebraic.NoncommVonNeumannRegular
 import InfoGeometry.Topology.NoncommKleineckeShirokov
 import InfoGeometry.Topology.NoncommBanachExpComponent
 import InfoGeometry.Lie.NoncompactZornSl2Companion
+import InfoGeometry.Algebraic.PeirceCornerCurvatureCocycle
+import InfoGeometry.Modular.RieffelVanDaeleLongoCuttingGraph
+import InfoGeometry.Modular.ProjectionModularLogitHessian
+import InfoGeometry.Analysis.FiniteModularZetaSpectral
+import InfoGeometry.Analysis.RelativeFredholmDeterminant

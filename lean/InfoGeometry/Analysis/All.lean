@@ -93,3 +93,5 @@ import InfoGeometry.Analysis.DikinWeylBoundedness
 import InfoGeometry.Analysis.CraikCriminaleDynamics
 import InfoGeometry.Analysis.CraikCriminaleShear
 import InfoGeometry.Analysis.DyadicRefinement
+import InfoGeometry.Analysis.FiniteModularZetaSpectral
+import InfoGeometry.Analysis.RelativeFredholmDeterminant

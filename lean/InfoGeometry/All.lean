@@ -1674,3 +1674,6 @@ import InfoGeometry.ModularForms.OperatorSiegelModularForms
 import InfoGeometry.Algebraic.AtiyahDedekindSignatureCocycle
 import InfoGeometry.Canonical.AlgebraicSchattenSchwingerCocycle
 import InfoGeometry.OperatorAlgebra.LongoModularCuttingBridge
+import InfoGeometry.Algebraic.NoncommMoritaPeirceEquivalence
+import InfoGeometry.Topology.NoncommHullKernelTopology
+import InfoGeometry.Topology.NoncommBanachIdempotentTopology

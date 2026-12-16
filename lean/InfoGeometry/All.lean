@@ -1670,3 +1670,7 @@ import InfoGeometry.LLM.WordGNS
 import InfoGeometry.Restored436.Digit436
 import InfoGeometry.Restored436.Operator436
 import InfoGeometry.Restored436.GKP436
+import InfoGeometry.ModularForms.OperatorSiegelModularForms
+import InfoGeometry.Algebraic.AtiyahDedekindSignatureCocycle
+import InfoGeometry.Canonical.AlgebraicSchattenSchwingerCocycle
+import InfoGeometry.OperatorAlgebra.LongoModularCuttingBridge

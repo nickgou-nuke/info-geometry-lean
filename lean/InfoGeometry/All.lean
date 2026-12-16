@@ -1580,3 +1580,5 @@ import InfoGeometry.LLM.EngramOverlap
 import InfoGeometry.LLM.EngramResidueCode
 import InfoGeometry.LLM.EngramV41Audit
 import InfoGeometry.Twistor.PenroseTwistorSynthesisBridge
+import InfoGeometry.Algebraic.HomogeneousQuasiPeirceMetriplectic
+import InfoGeometry.Algebraic.MixedPeirceProjectorsExamples

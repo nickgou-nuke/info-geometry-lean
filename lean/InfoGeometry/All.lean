@@ -1677,3 +1677,6 @@ import InfoGeometry.OperatorAlgebra.LongoModularCuttingBridge
 import InfoGeometry.Algebraic.NoncommMoritaPeirceEquivalence
 import InfoGeometry.Topology.NoncommHullKernelTopology
 import InfoGeometry.Topology.NoncommBanachIdempotentTopology
+import InfoGeometry.Algebraic.NoncommJacobsonRadical
+import InfoGeometry.Topology.NoncommBanachIdealTopology
+import InfoGeometry.Topology.NoncommBanachStarProjectionTopology

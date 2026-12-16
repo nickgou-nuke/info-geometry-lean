@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.Order.IntermediateValue
@@ -16,9 +20,9 @@ This module formalizes the exact variational, spectral, and angular-momentum mat
 VMI + Coriolis-coupled inverting octupole rotor model (e.g. for `⁶⁴Ge` α–`⁵⁶Ni`–α bands):
 
 1. **Variable Moment of Inertia (VMI) Variational Principle & Equilibrium Cubic**:
-   - Variational energy `vmiEnergy J0 C s I = s / (2 * I) + (C / 2) * (I - J0)^2` and cubic
-     stationarity condition `vmiCubic J0 C s I = 2 * C * I^3 - 2 * C * J0 * I^2 - s = 0`
-     (`s = J(J+1)`).
+   - Variational energy `vmiEnergy J0 C s I = s / (2 * I) + (C / 2) * (I - J0)^2`, scalar
+     derivative `hasDerivAt_vmiEnergy`, equivalence to Mariscotti's cubic
+     `vmiEnergy_deriv_eq_zero_iff`, and dimensionless softness law `vmiCubic_softness_ratio`.
    - Existence and uniqueness of a positive root (`existsUnique_vmiCubic_root`) lying in `[J0, ∞)`,
      strict global minimality via exact sum-of-squares decomposition (`vmiEnergy_sub_eq_of_root`,
      `vmiEnergy_gt_of_ne_root`), and strict monotonicity in spin `s` (`vmiCubic_root_strictMono`).
@@ -26,21 +30,30 @@ VMI + Coriolis-coupled inverting octupole rotor model (e.g. for `⁶⁴Ge` α–
      `existsUnique_octVmiCubic_root`) with cluster increment `dJ > 0`, proving that cluster
      inertia strictly reduces core stretching (`octVmiCubic_root_lt_core`).
 
-2. **Exact 2x2 Coriolis Doublet Diagonalization, Level Repulsion, and Mixing-Angle Bounds**:
+2. **Symmetric Bent `A - B - A` Cluster Inertia Tensor (`α - ⁵⁶Ni - α`)**:
+   - Center-of-mass shift `clusterYCM`, closed-form reduced-mass in-plane moment
+     `clusterI2_raw_eq`, `mB = 14 mA` specializations (`clusterYCM_alpha_Ni56`,
+     `clusterI2_alpha_Ni56`), and planar perpendicular-axis ordering `clusterI3_ge_clusterI1`.
+
+3. **Exact 2x2 Coriolis Doublet Diagonalization, Level Repulsion, and Mixing-Angle Bounds**:
    - Real symmetric 2x2 Coriolis matrix `coriolisMatrix E0 E1 V = !![E0, -V; -V, E1]`,
      eigenvalues `eigLow`, `eigHigh`, trace/determinant identities, and exact level splitting
      `coriolis_level_splitting : eigHigh - eigLow = Real.sqrt ((E0 - E1)^2 + 4 * V^2)`.
-   - **Level repulsion**: `|E0 - E1| ≤ eigHigh - eigLow` (`<` when `V ≠ 0`) and
-     `2 * |V| ≤ eigHigh - eigLow`.
-   - **Exact eigenvector & mixing-weight theorem** (`coriolisMatrix_mulVec_eigLow`,
-     `four_mul_mixWeight0_mul_mixWeight1`) plus **asymptotic maximal-mixing deviation bound** as a
-     function of spin `J` (`abs_mixWeight0_sub_half_le`, `abs_mixWeight0_sub_half_spin_le`).
+   - **Level repulsion**: `eigLow ≤ min E0 E1`, `max E0 E1 ≤ eigHigh`,
+     `|E0 - E1| ≤ eigHigh - eigLow` (`<` when `V ≠ 0`), and `2 * |V| ≤ eigHigh - eigLow`.
+   - **Exact eigenvectors, orthogonality & mixing-angle decay** (`coriolisMatrix_mulVec_eigLow`,
+     `coriolis_eigenvector_low_unnorm`, `coriolis_eigenvector_high`,
+     `coriolis_eigenvectors_orthogonal`, `four_mul_mixWeight0_mul_mixWeight1`) plus
+     **asymptotic maximal-mixing deviation bound** (`abs_mixWeight0_sub_half_le`,
+     `abs_mixWeight0_sub_half_spin_le`).
 
-3. **Exact Alaga-Rule B(E1) and B(M2) Branching Ratios from `J_i = 3⁻`**:
+4. **Exact Alaga-Rule B(E1) and B(M2) Branching Ratios & `K`-Selection (`J_i = 3⁻`)**:
    - Exact squared Clebsch–Gordan Alaga factors (`3/7`, `4/7`, `2/7`, `3/14`, `1/21` for `E1`;
      `0`, `0`, `1/14`, `1/7`, `5/14`, `3/14` for `M2`), proving K-forbiddenness of `3⁻(K=0) → 2⁺(K=2)`
      for `E1`, exact `K`-pure `4⁺₁/2⁺₁` `B(E1)` ratios `4/3` (`K=0`) and `3/4` (`K=1`), and exact
      vanishing of `K=0 → 0` `M2` leaving a universal mixing-independent ratio `B(M2; 4⁺₁/2⁺₁) = 5/2`.
+   - Multipole phase-space scaling (`multipoleRate`, `e1_branching_ratio`, `m2_branching_ratio`) and
+     axial `K`-selection admissibility (`kAllowed`, `e1_k0_to_k2_forbidden`, `e1_k1_to_k2_allowed`).
 -/
 
 namespace InfoGeometry.Physics.NuclearVMICoriolisOctupole
@@ -316,7 +329,104 @@ theorem octVmiCubic_root_lt_core {J0 C dJ s I_oct I_core : ℝ}
 
 end SelfConsistentOctupoleVMI
 
+/-- VMI softness parameter `σ = 1 / (2 C J₀³)`. -/
+def vmiSoftness (J0 C : ℝ) : ℝ :=
+  1 / (2 * C * J0 ^ 3)
+
+/-- Exact Fréchet/scalar derivative of `vmiEnergy J0 C s` with respect to effective inertia `I`. -/
+theorem hasDerivAt_vmiEnergy (J0 C s I : ℝ) (hI : I ≠ 0) :
+    HasDerivAt (fun x => vmiEnergy J0 C s x)
+      (-s / (2 * I ^ 2) + C * (I - J0)) I := by
+  have h1 : HasDerivAt (fun x : ℝ => (s / 2) * x⁻¹) ((s / 2) * (-(I ^ 2)⁻¹)) I :=
+    (hasDerivAt_inv hI).const_mul (s / 2)
+  have h2 : HasDerivAt (fun x : ℝ => (C / 2) * (x - J0) ^ 2)
+      ((C / 2) * (((2 : ℕ) : ℝ) * (I - J0) ^ (2 - 1) * 1)) I :=
+    (((hasDerivAt_id I).sub_const J0).pow 2).const_mul (C / 2)
+  have hfun : (fun x : ℝ => vmiEnergy J0 C s x) =
+      fun x : ℝ => (s / 2) * x⁻¹ + (C / 2) * (x - J0) ^ 2 := by
+    ext x
+    unfold vmiEnergy
+    ring
+  have hsum : HasDerivAt (fun x : ℝ => (s / 2) * x⁻¹ + (C / 2) * (x - J0) ^ 2)
+      (-s / (2 * I ^ 2) + C * (I - J0)) I := by
+    convert h1.add h2 using 1
+    field_simp [hI]
+    ring
+  simpa only [hfun] using hsum
+
+/-- Derivative vanishing of `vmiEnergy` is equivalent to Mariscotti's equilibrium cubic `vmiCubic = 0`. -/
+theorem vmiEnergy_deriv_eq_zero_iff (J0 C s I : ℝ) (hI : I ≠ 0) :
+    -s / (2 * I ^ 2) + C * (I - J0) = 0 ↔ vmiCubic J0 C s I = 0 := by
+  unfold vmiCubic
+  have hI2 : 2 * I ^ 2 ≠ 0 := by positivity
+  rw [← mul_left_inj' hI2, zero_mul]
+  have hid : (-s / (2 * I ^ 2) + C * (I - J0)) * (2 * I ^ 2) =
+      2 * C * I ^ 3 - 2 * C * J0 * I ^ 2 - s := by
+    field_simp
+    ring
+  rw [hid]
+
+/-- Dimensionless softness scaling law `(I / J₀)² (I / J₀ - 1) = σ · s` at the VMI root. -/
+theorem vmiCubic_softness_ratio (J0 C s I : ℝ)
+    (hC : C ≠ 0) (hJ0 : J0 ≠ 0) (hroot : vmiCubic J0 C s I = 0) :
+    (I / J0) ^ 2 * (I / J0 - 1) = vmiSoftness J0 C * s := by
+  unfold vmiSoftness
+  unfold vmiCubic at hroot
+  field_simp
+  linear_combination hroot
+
 end VMIModel
+
+section BentClusterInertiaTensor
+
+/-- Center-of-mass coordinate `y_cm` along the symmetry axis for a symmetric bent `A - B - A`
+molecule (`m_A`, `m_B`, bond length `R₀`, bending angle `θ`). -/
+def clusterYCM (mA mB R0 θ : ℝ) : ℝ :=
+  (2 * mA * R0 * Real.cos (θ / 2)) / (mB + 2 * mA)
+
+/-- Principal moment of inertia `I₁` around the symmetry `z`-axis. -/
+def clusterI1 (mA R0 θ : ℝ) : ℝ :=
+  2 * mA * R0 ^ 2 * (Real.sin (θ / 2)) ^ 2
+
+/-- Unsimplified in-plane moment of inertia `I₂` about the center of mass. -/
+def clusterI2_raw (mA mB R0 θ : ℝ) : ℝ :=
+  mB * (clusterYCM mA mB R0 θ) ^ 2 +
+    2 * mA * (R0 * Real.cos (θ / 2) - clusterYCM mA mB R0 θ) ^ 2
+
+/-- Reduced-mass closed form of the in-plane principal moment of inertia `I₂`. -/
+def clusterI2 (mA mB R0 θ : ℝ) : ℝ :=
+  (2 * mA * mB / (mB + 2 * mA)) * R0 ^ 2 * (Real.cos (θ / 2)) ^ 2
+
+/-- Out-of-plane principal moment of inertia `I₃ = I₁ + I₂` (planar perpendicular-axis law). -/
+def clusterI3 (mA mB R0 θ : ℝ) : ℝ :=
+  clusterI1 mA R0 θ + clusterI2 mA mB R0 θ
+
+theorem clusterI2_raw_eq (mA mB R0 θ : ℝ) (hM : mB + 2 * mA ≠ 0) :
+    clusterI2_raw mA mB R0 θ = clusterI2 mA mB R0 θ := by
+  unfold clusterI2_raw clusterI2 clusterYCM
+  field_simp
+  ring
+
+theorem clusterYCM_alpha_Ni56 (mA R0 θ : ℝ) (hmA : mA ≠ 0) :
+    clusterYCM mA (14 * mA) R0 θ = (1 / 8) * R0 * Real.cos (θ / 2) := by
+  unfold clusterYCM
+  field_simp
+  ring
+
+theorem clusterI2_alpha_Ni56 (mA R0 θ : ℝ) (hmA : mA ≠ 0) :
+    clusterI2 mA (14 * mA) R0 θ = (7 / 4) * mA * R0 ^ 2 * (Real.cos (θ / 2)) ^ 2 := by
+  unfold clusterI2
+  field_simp
+  ring
+
+theorem clusterI3_ge_clusterI1 (mA mB R0 θ : ℝ) (hmA : 0 ≤ mA) (hmB : 0 ≤ mB) :
+    clusterI1 mA R0 θ ≤ clusterI3 mA mB R0 θ := by
+  unfold clusterI3 clusterI2
+  have hnonneg : 0 ≤ (2 * mA * mB / (mB + 2 * mA)) * R0 ^ 2 * (Real.cos (θ / 2)) ^ 2 := by
+    positivity
+  linarith
+
+end BentClusterInertiaTensor
 
 section CoriolisDiagonalization
 
@@ -379,6 +489,69 @@ theorem coriolis_level_repulsion_ge_coupling (E0 E1 V : ℝ) :
           rw [← Real.sqrt_mul (by norm_num)]; ring_nf
   rw [h2V]
   exact Real.sqrt_le_sqrt (by linarith [sq_nonneg (E0 - E1)])
+
+lemma eigLow_charpoly (E0 E1 V : ℝ) :
+    (E0 - eigLow E0 E1 V) * (E1 - eigLow E0 E1 V) = V ^ 2 := by
+  have hsq : Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) ^ 2 = (E0 - E1) ^ 2 + 4 * V ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  calc (E0 - eigLow E0 E1 V) * (E1 - eigLow E0 E1 V)
+      = (Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) ^ 2 - (E0 - E1) ^ 2) / 4 := by
+          unfold eigLow; ring
+    _ = (((E0 - E1) ^ 2 + 4 * V ^ 2) - (E0 - E1) ^ 2) / 4 := by rw [hsq]
+    _ = V ^ 2 := by ring
+
+lemma eigHigh_charpoly (E0 E1 V : ℝ) :
+    (E0 - eigHigh E0 E1 V) * (E1 - eigHigh E0 E1 V) = V ^ 2 := by
+  have hsq : Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) ^ 2 = (E0 - E1) ^ 2 + 4 * V ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  calc (E0 - eigHigh E0 E1 V) * (E1 - eigHigh E0 E1 V)
+      = (Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) ^ 2 - (E0 - E1) ^ 2) / 4 := by
+          unfold eigHigh; ring
+    _ = (((E0 - E1) ^ 2 + 4 * V ^ 2) - (E0 - E1) ^ 2) / 4 := by rw [hsq]
+    _ = V ^ 2 := by ring
+
+theorem coriolis_eigenvector_low_unnorm (E0 E1 V : ℝ) :
+    coriolisMatrix E0 E1 V *ᵥ ![V, E0 - eigLow E0 E1 V] =
+      eigLow E0 E1 V • ![V, E0 - eigLow E0 E1 V] := by
+  ext i
+  fin_cases i
+  · simp [coriolisMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  · simp [coriolisMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    linear_combination eigLow_charpoly E0 E1 V
+
+theorem coriolis_eigenvector_high (E0 E1 V : ℝ) :
+    coriolisMatrix E0 E1 V *ᵥ ![V, E0 - eigHigh E0 E1 V] =
+      eigHigh E0 E1 V • ![V, E0 - eigHigh E0 E1 V] := by
+  ext i
+  fin_cases i
+  · simp [coriolisMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  · simp [coriolisMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    linear_combination eigHigh_charpoly E0 E1 V
+
+theorem coriolis_eigenvectors_orthogonal (E0 E1 V : ℝ) :
+    dotProduct ![V, E0 - eigLow E0 E1 V] ![V, E0 - eigHigh E0 E1 V] = 0 := by
+  simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have htr := eigLow_add_eigHigh E0 E1 V
+  have hdt := eigLow_mul_eigHigh E0 E1 V
+  linear_combination hdt - E0 * htr
+
+theorem eigLow_le_min (E0 E1 V : ℝ) : eigLow E0 E1 V ≤ min E0 E1 := by
+  unfold eigLow
+  have h1 : |E0 - E1| ≤ Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg V])
+  rw [le_min_iff]
+  rcases abs_cases (E0 - E1) with ⟨habs, _⟩ | ⟨habs, _⟩ <;> constructor <;> linarith
+
+theorem max_le_eigHigh (E0 E1 V : ℝ) : max E0 E1 ≤ eigHigh E0 E1 V := by
+  unfold eigHigh
+  have h1 : |E0 - E1| ≤ Real.sqrt ((E0 - E1) ^ 2 + 4 * V ^ 2) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg V])
+  rw [max_le_iff]
+  rcases abs_cases (E0 - E1) with ⟨habs, _⟩ | ⟨habs, _⟩ <;> constructor <;> linarith
 
 /-- Lower-eigenstate probability weight `|c₀|² = (1/2) (1 - δ / √(δ² + 4 V²))` in `K = 0⁻`,
 where `δ = E₀ - E₁`. -/
@@ -646,6 +819,38 @@ theorem alagaBM2_ratio_4_to_2_universal {w0 w1 Q1 : ℝ} (hw1 : w1 ≠ 0) (hQ1 :
     alagaBM2_3_to_4_0 w0 w1 Q1 / alagaBM2_3_to_2_0 w0 w1 Q1 = (5 / 2 : ℝ) := by
   unfold alagaBM2_3_to_4_0 alagaBM2_3_to_2_0
   field_simp [hw1, hQ1]
+
+/-- Electromagnetic partial decay width `T(λ) = c_λ E_γ^(2λ + 1) B(λ)`. -/
+def multipoleRate (c_lam : ℝ) (lam : ℕ) (E_gamma B_lam : ℝ) : ℝ :=
+  c_lam * E_gamma ^ (2 * lam + 1) * B_lam
+
+theorem e1_branching_ratio (c1 E1 E2 B1 B2 : ℝ)
+    (hc1 : c1 ≠ 0) (hE2 : E2 ≠ 0) (hB2 : B2 ≠ 0) :
+    multipoleRate c1 1 E1 B1 / multipoleRate c1 1 E2 B2 =
+      (E1 / E2) ^ 3 * (B1 / B2) := by
+  unfold multipoleRate
+  norm_num
+  field_simp
+
+theorem m2_branching_ratio (c2 E1 E2 B1 B2 : ℝ)
+    (hc2 : c2 ≠ 0) (hE2 : E2 ≠ 0) (hB2 : B2 ≠ 0) :
+    multipoleRate c2 2 E1 B1 / multipoleRate c2 2 E2 B2 =
+      (E1 / E2) ^ 5 * (B1 / B2) := by
+  unfold multipoleRate
+  norm_num
+  field_simp
+
+/-- Axial `K`-selection admissibility `|K_i - K_f| ≤ λ` for multipolarity `λ`. -/
+def kAllowed (lam : ℕ) (Ki Kf : ℤ) : Prop :=
+  |Ki - Kf| ≤ (lam : ℤ)
+
+theorem e1_k0_to_k2_forbidden : ¬ kAllowed 1 0 2 := by
+  unfold kAllowed
+  norm_num
+
+theorem e1_k1_to_k2_allowed : kAllowed 1 1 2 := by
+  unfold kAllowed
+  norm_num
 
 end AlagaBranchingRatios
 

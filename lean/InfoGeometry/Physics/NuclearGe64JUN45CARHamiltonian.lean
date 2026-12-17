@@ -12,6 +12,7 @@ import InfoGeometry.LinearAlgebra.PositiveRadicalQuotient
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.Abel
 
 /-!
 # ⁶⁴Ge JUN45 Valence CAR Hamiltonian, Overlap Eigenproblem, and Collective Pair Algebra
@@ -926,6 +927,40 @@ theorem generalized_eigenproblem_of_whitened
       _ = E * ⟪z, y⟫ℝ := by rw [hid]
       _ = ⟪z, E • y⟫ℝ := (inner_smul_right _ _ _).symm
   rw [heff, hwhite, hnorm]
+
+/-- Exact Hill–Wheeler whitening-residual contract (without assuming exact whitening):
+pulling the full coordinate residual `r(y) = H_c (X y) - E G (X y)` back along `X†` equals
+the whitened residual `H̃ y - E y` minus `E` times the whitening defect `X† G X y - y`. -/
+theorem projected_residual_eq_whitened_residual_sub_defect
+    (B : M →L[ℝ] H) (H_op : H →L[ℝ] H) (X : R →L[ℝ] M) (E : ℝ) (y : R) :
+    X.adjoint (effectiveOperator B B H_op (X y) - E • normMetric B (X y)) =
+      (effectiveOperator (B.comp X) (B.comp X) H_op y - E • y) -
+        E • (X.adjoint (normMetric B (X y)) - y) := by
+  have heff : effectiveOperator (B.comp X) (B.comp X) H_op y =
+      X.adjoint (effectiveOperator B B H_op (X y)) := by
+    simp only [effectiveOperator, ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.comp_apply]
+  rw [heff, map_sub, map_smul, smul_sub]
+  abel
+
+/-- Under exact whitening `X† G X = I`, the pulled-back full coordinate residual equals the
+whitened residual identically. -/
+theorem projected_residual_eq_whitened_residual
+    (B : M →L[ℝ] H) (H_op : H →L[ℝ] H) (X : R →L[ℝ] M) (E : ℝ) (y : R)
+    (hX : X.adjoint.comp ((normMetric B).comp X) = ContinuousLinearMap.id ℝ R) :
+    X.adjoint (effectiveOperator B B H_op (X y) - E • normMetric B (X y)) =
+      effectiveOperator (B.comp X) (B.comp X) H_op y - E • y := by
+  have hid : X.adjoint (normMetric B (X y)) = y := by
+    simpa [ContinuousLinearMap.comp_apply] using congrArg (fun T : R →L[ℝ] R => T y) hX
+  rw [projected_residual_eq_whitened_residual_sub_defect, hid, sub_self, smul_zero, sub_zero]
+
+/-- Under exact whitening `X† G X = I`, `(E, y)` solves the whitened eigenproblem iff the full
+coordinate residual pulled back to retained coordinates vanishes. -/
+theorem whitened_eigenproblem_iff_projected_residual_zero
+    (B : M →L[ℝ] H) (H_op : H →L[ℝ] H) (X : R →L[ℝ] M) (E : ℝ) (y : R)
+    (hX : X.adjoint.comp ((normMetric B).comp X) = ContinuousLinearMap.id ℝ R) :
+    effectiveOperator (B.comp X) (B.comp X) H_op y = E • y ↔
+      X.adjoint (effectiveOperator B B H_op (X y) - E • normMetric B (X y)) = 0 := by
+  rw [projected_residual_eq_whitened_residual B H_op X E y hX, sub_eq_zero]
 
 omit [CompleteSpace M] [CompleteSpace H] in
 /-- Linearity of effective transition operators under proton/neutron effective charges

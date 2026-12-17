@@ -218,6 +218,7 @@ import InfoGeometry.Geometry.AssociativeGaugeConnection
 import InfoGeometry.Krein.TransitionWeakValue
 import InfoGeometry.Krein.TransitionWeakValueExamples
 import InfoGeometry.Krein.FundamentalSymmetrySpectralProjectors
+import InfoGeometry.Krein.KleinGordonPropagatorAlgebra
 import InfoGeometry.Meta.FiniteTemperleyLiebTrace
 import InfoGeometry.Probability.AdditiveGluing
 import InfoGeometry.GrandUnification.LatticeCantorPercolationApollonianDictionary
@@ -833,6 +834,7 @@ import InfoGeometry.Analysis.PositiveMatrixDikinCongruence
 import InfoGeometry.Analysis.RelativeOperatorNeumann
 import InfoGeometry.Analysis.SchwartzPeriodizationMellinConvergence
 import InfoGeometry.Analysis.SimplePoleReflectionAudit
+import InfoGeometry.Analysis.DarbouxCrumDeSitterAndSpectralGap
 import InfoGeometry.Analysis.WeierstrassFractalAndFractionalDeriv
 import InfoGeometry.Analytic.FiniteNegativeLogPartition
 import InfoGeometry.Arithmetic.AlpogeDeligneCoreAudit
@@ -1505,6 +1507,9 @@ import InfoGeometry.Geometry.SpinBoostWeightedConnection
 import InfoGeometry.Geometry.SpinBoostWeightedConnectionConsumer
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiLogarithmicDerivative
 import InfoGeometry.OperatorAlgebra.OperatorRiccatiMatrixConsumer
+import InfoGeometry.OperatorAlgebra.FeshbachSchurRiccatiBridge
+import InfoGeometry.OperatorAlgebra.FeshbachFiniteAbsorption
+import InfoGeometry.OperatorAlgebra.KreinBoostJuliaColligation
 import InfoGeometry.GrandUnification.SiegelModularAndAddition
 import InfoGeometry.Canonical.LeechModularThetaForm
 import InfoGeometry.Clifford.Cl44SpinTriality
@@ -1545,6 +1550,7 @@ import InfoGeometry.Nuclear.PairContactAudit
 import InfoGeometry.Physics.NuclearFeshbachDerivative
 import InfoGeometry.Quantum.FockProjectiveSupertrace
 import InfoGeometry.Quantum.FockKMSModularBridge
+import InfoGeometry.Quantum.BosonicSqueezeHilbertSchmidtCutoff
 import InfoGeometry.Quantum.GolayLogical
 import InfoGeometry.Quantum.GolayPauli
 import InfoGeometry.Quantum.GolayCartan
@@ -1620,6 +1626,7 @@ import InfoGeometry.LLM.EdgeMask
 import InfoGeometry.LLM.ReadoutWitness
 import InfoGeometry.LLM.ParseMarginals
 import InfoGeometry.LLM.AlignmentLogPartitionFisher
+import InfoGeometry.LLM.AttentionSquareRootFisherBridge
 import InfoGeometry.LLM.CyclicAlignment
 import InfoGeometry.LLM.MaskedBirkhoff
 import InfoGeometry.LLM.JointParseAlignment
@@ -1660,7 +1667,10 @@ import InfoGeometry.Canonical.ZornCompactCartanHopf
 import InfoGeometry.Canonical.ZornCompactSkeleton
 import InfoGeometry.Canonical.ZornHopfPullbackBridge
 import InfoGeometry.Canonical.ZornQuaternionHopfGeometry
+import InfoGeometry.Topology.QuaternionicHopfFiberExactness
+import InfoGeometry.Topology.QuaternionicHopfCartanBridge
 import InfoGeometry.LLM.BalancedParseGNS
+import InfoGeometry.LLM.CausalNGramMemory
 import InfoGeometry.LLM.ContextReduction
 import InfoGeometry.LLM.FiniteParse
 import InfoGeometry.LLM.GrammarAttention
@@ -1816,3 +1826,15 @@ import InfoGeometry.OperatorAlgebra.ChiralKreinIsotropyObstruction
 import InfoGeometry.OperatorAlgebra.IwasawaKANPositiveConeDeWitt
 import InfoGeometry.Inference.MaskedUnbalancedSinkhornGNMTF
 import InfoGeometry.OperatorAlgebra.PeirceTowerBKMPetzContraction
+import InfoGeometry.Physics.FMDWeylHeisenbergSymplectic
+import InfoGeometry.OperatorAlgebra.Cl55Pin55GeneratorRelations
+import InfoGeometry.Physics.FMDJacobiSp2SiegelAction
+import InfoGeometry.OperatorAlgebra.TwinWavesLoxodromicBridge
+import InfoGeometry.Nuclear.DiracNuclearMatterOperatorZornLightcone
+import InfoGeometry.Nuclear.RelativisticNambuRHBPeirceHvH
+import InfoGeometry.Physics.MadelungArnoldGrassmannMetriplecticBridge
+import InfoGeometry.Physics.DiracCliffordDiffusionTakabayasi
+import InfoGeometry.OperatorAlgebra.EulerArnoldGrassmannCurvatureBridge
+import InfoGeometry.Physics.DiracWaleckaChiralFMD
+import InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB
+import InfoGeometry.Physics.DiracTakabayasiOddViscosityBridge

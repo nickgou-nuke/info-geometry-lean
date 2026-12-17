@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Clifford.RealDiracMassExtensions
 import InfoGeometry.Physics.HestenesKreinOperatorCalculus
@@ -63,6 +68,17 @@ theorem exp_two_pi_massJ :
   rw [exp_of_sq_eq_neg_one massJ massJ_sq (2 * Real.pi)]
   simp [Real.cos_two_pi, Real.sin_two_pi]
 
+theorem phase_half_turn : NormedSpace.exp (Real.pi • massJ) = -(1 : Mat2R) :=
+  exp_pi_massJ
+
+theorem phase_recovered :
+    (∀ n : ℕ, n ≠ 0 →
+      (NormedSpace.exp (((2 * Real.pi) / (n : ℝ)) • massJ)) ^ n = 1) ∧
+    Tendsto (fun n : ℕ => (n : ℝ) •
+      (NormedSpace.exp ((2 * Real.pi / (n : ℝ)) • massJ) - 1))
+      atTop (𝓝 ((2 * Real.pi) • massJ)) := by
+  exact InfoGeometry.Analysis.OperatorRootLimits.phase_recovered massJ massJ_sq
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Infinitesimal noncommutativity of two orthogonal real boosts generates `2ab • massJ`. -/
 theorem two_boost_order_limit (a b : ℝ) :
@@ -95,6 +111,10 @@ theorem exp_boost_matrix (t : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [sigmaZ, Real.cosh_eq, Real.sinh_eq] <;> ring
 
+theorem boost_diagonal (t : ℝ) :
+    NormedSpace.exp (t • sigmaZ) = !![Real.exp t, 0; 0, Real.exp (-t)] :=
+  exp_boost_matrix t
+
 theorem trace_exp_boost (t : ℝ) :
     Matrix.trace (NormedSpace.exp (t • sigmaZ)) = Real.exp t + Real.exp (-t) := by
   rw [exp_boost_matrix, Matrix.trace, Fin.sum_univ_two]
@@ -114,12 +134,47 @@ theorem boostState_00 (t : ℝ) : boostState t 0 0 = logistic (2 * t) := by
   rw [hsq]
   ring
 
+/-- The normalized diagonal boost entry, written as the raw matrix entry over
+its trace, is the logistic coordinate. -/
+theorem normalized_boost (t : ℝ) :
+    NormedSpace.exp (t • sigmaZ) 0 0 /
+      Matrix.trace (NormedSpace.exp (t • sigmaZ)) = logistic (2 * t) := by
+  rw [← boostState_00]
+  unfold boostState
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  rw [div_eq_mul_inv]
+  ring
+
 /-- Arithmetic-boost correspondence: odd prime-valuation probability in Bost--Connes
 equilibrium equals the top-left occupation of `boostState (-(β * log r) / 2)`. -/
 theorem prime_mass_as_boost {r : ℕ} {β : ℝ} (hr : r.Prime) (hβ : 1 < β) :
     primeOddMass r β = boostState (-(β * Real.log r) / 2) 0 0 := by
   rw [boostState_00, primeOddMass_eq_logistic hr hβ]
   congr 1
-  ring
+  rw [neg_div, mul_neg, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), neg_mul]
+
+/-- The factorization-indexed parity mass has the same normalized-boost
+realization as the p-adic valuation mass. -/
+theorem factorization_mass_as_boost (p : ℕ+) (hp : Nat.Prime p) {β : ℝ}
+    (hβ : 1 < β) :
+    (∑' n, oddWeight p β n) =
+      boostState (-(β * Real.log (p : ℝ)) / 2) 0 0 := by
+  rw [boostState_00, odd_mass p hp hβ]
+  congr 1
+  rw [neg_div, mul_neg, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), neg_mul]
+
+/-- Centered factorization-indexed prime mass is the hyperbolic boost
+coordinate. -/
+theorem centered_factorization_mass (p : ℕ+) (hp : Nat.Prime p) {β : ℝ}
+    (hβ : 1 < β) :
+    2 * (∑' n, oddWeight p β n) - 1 =
+      Real.tanh (-β * Real.log (p : ℝ) / 2) := by
+  rw [odd_mass p hp hβ, two_mul_logistic_sub_one]
+
+theorem centered_prime_mass (p : ℕ+) (hp : Nat.Prime p) {β : ℝ}
+    (hβ : 1 < β) :
+    2 * (∑' n, oddWeight p β n) - 1 =
+      Real.tanh (-β * Real.log (p : ℝ) / 2) :=
+  centered_factorization_mass p hp hβ
 
 end InfoGeometry.Clifford.PhaseBoostPrimeParity

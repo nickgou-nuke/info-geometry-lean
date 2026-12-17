@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Canonical.BostConnesKMS
+import InfoGeometry.Analysis.BipolarCrossRatioLog
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
@@ -23,6 +29,7 @@ noncomputable section
 namespace InfoGeometry.Arithmetic.PrimeParityLogit
 
 open InfoGeometry.Canonical.BostConnesKMS
+open InfoGeometry.Analysis.BipolarCrossRatioLog
 
 section LogisticLogit
 
@@ -197,6 +204,89 @@ theorem two_mul_primeOddMass_sub_one {r : ℕ} (hr : r.Prime) {β : ℝ} (hβ : 
   rw [primeOddMass_eq_logistic hr hβ, two_mul_logistic_sub_one]
   congr 1
   ring
+
+section FactorizationParity
+
+/-- The Gibbs weight restricted to integers with odd prime-factorization
+valuation. This is the factorization-indexed counterpart of `primeOddMass`. -/
+def oddWeight (p : ℕ+) (β : ℝ) (n : ℕ+) : ℝ :=
+  if (n : ℕ).factorization p % 2 = 1 then normalizedBostConnesWeight β n else 0
+
+/-- Multiplication by the prime sends even valuation to odd valuation and
+scales the normalized Gibbs weight by `p ^ (-β)`. -/
+theorem prime_shift (p : ℕ+) (hp : Nat.Prime p) (β : ℝ) (n : ℕ+) :
+    oddWeight p β (p*n) =
+      (p : ℝ) ^ (-β) * (normalizedBostConnesWeight β n - oddWeight p β n) := by
+  have hf : ((p*n : ℕ+) : ℕ).factorization p = 1 + (n : ℕ).factorization p := by
+    change ((p : ℕ) * (n : ℕ)).factorization p = _
+    rw [Nat.factorization_mul p.ne_zero n.ne_zero, Finsupp.add_apply,
+      hp.factorization_self]
+  have hw : normalizedBostConnesWeight β (p*n) =
+      (p : ℝ) ^ (-β) * normalizedBostConnesWeight β n := by
+    unfold normalizedBostConnesWeight
+    change (((p : ℕ) * (n : ℕ) : ℕ) : ℝ) ^ (-β) / _ = _
+    rw [Nat.cast_mul, Real.mul_rpow (by positivity) (by positivity), mul_div_assoc]
+  unfold oddWeight
+  rw [hf, hw]
+  by_cases h : (n : ℕ).factorization p % 2 = 1
+  · have h' : (1 + (n : ℕ).factorization p) % 2 ≠ 1 := by omega
+    simp [h, h']
+  · have h' : (1 + (n : ℕ).factorization p) % 2 = 1 := by omega
+    simp [h, h']
+
+/-- The odd and even factorization-valuation masses obey the exact prime-shift
+balance equation. -/
+theorem parity_balance (p : ℕ+) (hp : Nat.Prime p) {β : ℝ} (hβ : 1 < β) :
+    (∑' n, oddWeight p β n) =
+      (p : ℝ) ^ (-β) * (1 - ∑' n, oddWeight p β n) := by
+  have hinj : Function.Injective (fun m : ℕ+ => p * m) :=
+    fun _ _ h => mul_left_cancel h
+  have supp : Function.support (oddWeight p β) ⊆ Set.range (fun m : ℕ+ => p*m) := by
+    intro n hn
+    have hv : (n : ℕ).factorization p ≠ 0 := by
+      intro hz
+      apply hn
+      simp [oddWeight, hz]
+    obtain ⟨m, hm⟩ := PNat.dvd_iff.mpr (Nat.dvd_of_factorization_pos hv)
+    exact ⟨m, hm.symm⟩
+  have hw : Summable (normalizedBostConnesWeight β) :=
+    (summable_bostConnesWeight β hβ).div_const _
+  have ho : Summable (oddWeight p β) := by
+    have hnonneg (n : ℕ+) : 0 ≤ oddWeight p β n := by
+      unfold oddWeight
+      split_ifs
+      · exact (normalizedBostConnesWeight_pos β hβ n).le
+      · exact le_rfl
+    have hle (n : ℕ+) : oddWeight p β n ≤ normalizedBostConnesWeight β n := by
+      unfold oddWeight
+      split_ifs
+      · exact le_rfl
+      · exact (normalizedBostConnesWeight_pos β hβ n).le
+    exact Summable.of_nonneg_of_le hnonneg hle hw
+  calc
+    _ = ∑' m : ℕ+, oddWeight p β (p*m) := (hinj.tsum_eq supp).symm
+    _ = _ := by
+      simp_rw [prime_shift p hp]
+      rw [tsum_mul_left, hw.tsum_sub ho, tsum_normalizedBostConnesWeight β hβ]
+
+/-- The factorization-valuation Bernoulli parameter is logistic at the prime
+energy, independently recovering the p-adic valuation formula above. -/
+theorem odd_mass (p : ℕ+) (hp : Nat.Prime p) {β : ℝ} (hβ : 1 < β) :
+    (∑' n, oddWeight p β n) = logistic (-β * Real.log (p : ℝ)) := by
+  have h := parity_balance p hp hβ
+  rw [Real.rpow_def_of_pos (by positivity), mul_comm _ (-β)] at h
+  unfold logistic
+  apply (eq_div_iff (by positivity)).mpr
+  linarith
+
+/-- The same logarithmic coordinate as the punctures zero and one is obtained
+from the factorization-indexed mass. -/
+theorem eta_odd_mass (p : ℕ+) (hp : Nat.Prime p) {β : ℝ} (hβ : 1 < β) :
+    eta ((∑' n, oddWeight p β n : ℝ) : ℂ) = -β * Real.log (p : ℝ) := by
+  rw [odd_mass p hp hβ]
+  exact eta_logistic (-β * Real.log (p : ℝ))
+
+end FactorizationParity
 
 end PrimeParity
 

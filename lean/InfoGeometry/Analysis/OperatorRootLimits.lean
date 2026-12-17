@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Physics.HestenesKreinOperatorCalculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -284,6 +289,34 @@ theorem phase_recovered (I : A) (hI : I ^ 2 = -1) :
   · refine (tendsto_nat_mul_exp_div_sub_one ((2 * Real.pi) • I)).congr' ?_
     filter_upwards with n
     rw [smul_smul, div_eq_mul_inv, mul_comm (2 * Real.pi) (n : ℝ)⁻¹]
+
+/-- Exponential roots recombine exactly for every nonzero natural index. -/
+theorem coherent_root_pow (x : A) {n : ℕ} (hn : n ≠ 0) :
+    NormedSpace.exp ((n : ℝ)⁻¹ • x) ^ n = NormedSpace.exp x := by
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℝ A
+  rw [← NormedSpace.exp_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
+    mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hn), one_smul]
+
+/-- Compatibility name for the scaled infinitesimal root limit. -/
+theorem tendsto_scaled_root (x : A) :
+    Tendsto (fun n : ℕ =>
+      (n : ℝ) • (NormedSpace.exp ((n : ℝ)⁻¹ • x) - 1))
+      atTop (𝓝 x) :=
+  tendsto_nat_mul_exp_div_sub_one x
+
+/-- Compatibility name for the ordered exponential commutator limit. -/
+theorem tendsto_order_difference (x y : A) :
+    Tendsto (fun n : ℕ => (n : ℝ)^2 •
+      (NormedSpace.exp ((n : ℝ)⁻¹ • x) * NormedSpace.exp ((n : ℝ)⁻¹ • y) -
+       NormedSpace.exp ((n : ℝ)⁻¹ • y) * NormedSpace.exp ((n : ℝ)⁻¹ • x)))
+      atTop (𝓝 (x*y - y*x)) :=
+  tendsto_sq_mul_exp_commutator x y
+
+/-- Compatibility name for the real logarithm recovered from positive roots. -/
+theorem tendsto_log_from_roots {x : ℝ} (hx : 0 < x) :
+    Tendsto (fun n : ℕ => (n : ℝ) * (x ^ ((n : ℝ)⁻¹) - 1))
+      atTop (𝓝 (Real.log x)) :=
+  tendsto_nat_mul_rpow_inv_sub_one hx
 
 end BanachExpLimits
 

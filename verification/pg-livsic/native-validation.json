@@ -1,0 +1,1314 @@
+{
+  "scope": "Six owners, exact 37-module project closure; All is import registry only",
+  "lean": "4.34.1",
+  "lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
+  "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "qa_verdict": "ACCEPTED",
+  "qa_receipt_sha256": "2d6040074d82caea7e505cf56da5403059e79deecc60b8684a8cc694c1b8198e",
+  "source_counts": [
+    {
+      "module": "InfoGeometry.Algebra.PotapovGinzburg",
+      "theorems": 30,
+      "definitions": 6,
+      "lines": 402
+    },
+    {
+      "module": "InfoGeometry.Algebra.PotapovGinzburgCounterexamples",
+      "theorems": 32,
+      "definitions": 10,
+      "lines": 308
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar",
+      "theorems": 18,
+      "definitions": 3,
+      "lines": 238
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner",
+      "theorems": 17,
+      "definitions": 5,
+      "lines": 329
+    },
+    {
+      "module": "InfoGeometry.Analysis.PotapovGinzburgAnalytic",
+      "theorems": 7,
+      "definitions": 1,
+      "lines": 144
+    },
+    {
+      "module": "InfoGeometry.Canonical.TomitaResolventImpedance",
+      "theorems": 14,
+      "definitions": 1,
+      "lines": 237
+    }
+  ],
+  "native_declaration_count": 230,
+  "native_type_probe_count": 14,
+  "module_declaration_counts": {
+    "InfoGeometry.Algebra.PotapovGinzburg": 59,
+    "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner": 37,
+    "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar": 29,
+    "InfoGeometry.Analysis.PotapovGinzburgAnalytic": 8,
+    "InfoGeometry.Algebra.PotapovGinzburgCounterexamples": 59,
+    "InfoGeometry.Canonical.TomitaResolventImpedance": 38
+  },
+  "native_foundational_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "reused_artifacts": [
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "prior_record": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.results.json",
+      "prior_native_exit": 0,
+      "artifact_sha256": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6",
+      "copied_to": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean"
+    }
+  ],
+  "compiled_closure": [
+    {
+      "module": "InfoGeometry.Core.IdempotencyDefect",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Core/IdempotencyDefect.lean",
+      "source_sha256": "2d7b8fa580abe148fc70a39f8e1831b5505fb7f6a3920f3a79a0ba35bfee5590",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M1536",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Core/IdempotencyDefect.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/second-elaboration.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/second-elaboration.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Core/IdempotencyDefect.lean",
+      "source_bytes": 2597,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean",
+          "bytes": 170048,
+          "sha256": "3881365ade9b79cfa9ebda7650d28a3ac9e50f99d63be97c7cc55a770795363c"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+      "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j2",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+        "-o",
+        "/tmp/metriplectic-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/metriplectic-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/isolated-closure-1.log",
+      "provenance": "exact-source previously compiled artifact, copied independently",
+      "source_relative": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+      "source_bytes": 6441,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean",
+          "bytes": 677888,
+          "sha256": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Core.PeirceDecomposition",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Core/PeirceDecomposition.lean",
+      "source_sha256": "8b2da4d0cab8aba4b1787dd5c064116cbff0b23d7f3c3c5aa8ca5c88c2fa18ce",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M3072",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Core/PeirceDecomposition.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/fourth-elaboration.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/fourth-elaboration.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Core/PeirceDecomposition.lean",
+      "source_bytes": 24165,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean",
+          "bytes": 726800,
+          "sha256": "40d502a6ab8f51a7dc9135e8e407ca8ed60366cbaaef331017a63a5661dadeb5"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Algebra.PotapovGinzburg",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "source_sha256": "56a7bf056094c007a5214c91b45460ca5ab1c06e560bd512c4afceae9f43931d",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburg.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburg.olean",
+      "artifact_sha256": "e4508ad2d63eed1845ca8d05c7266002ec0a37b0385f00db4b08fddce49977d7",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Algebra/PotapovGinzburg.lean",
+      "source_bytes": 18947,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburg.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburg.olean",
+          "bytes": 420488,
+          "sha256": "e4508ad2d63eed1845ca8d05c7266002ec0a37b0385f00db4b08fddce49977d7"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Algebra.PotapovGinzburgCounterexamples",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "source_sha256": "aeddbb572b5034a48ac6434d662649586b50c4649401eee32e818196b839a796",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.olean",
+      "artifact_sha256": "f5f66ee9658a423f6ae3aded48704e16146481f1548b87a9c972407150fcfebd",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/counterexamples-noncomm.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/counterexamples-noncomm.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.lean",
+      "source_bytes": 11689,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/PotapovGinzburgCounterexamples.olean",
+          "bytes": 1206712,
+          "sha256": "f5f66ee9658a423f6ae3aded48704e16146481f1548b87a9c972407150fcfebd"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+      "source_sha256": "8d107232e7054f33ced2487089b5bf4aea32bf1bdc9a0780322437b69a4bf350",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M3072",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+      "source_bytes": 14975,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.olean",
+          "bytes": 1302072,
+          "sha256": "46ad0f9e96c74764e753511759754bade1c95f9c797c46abd9d7be3de3111edb"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PeirceMoebiusCocycle",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.lean",
+      "source_sha256": "d65d252e1fbe94d010bb24eb787a6164d0f571a3a53675f7753da99f86593169",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M3072",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.lean",
+      "source_bytes": 14425,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PeirceMoebiusCocycle.olean",
+          "bytes": 491576,
+          "sha256": "116eff17cf99fc03b17a0e7c4d3b725168869f62effee04ab8660b3b03a4d35d"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "source_sha256": "fe9a7837c9cb86aed68af91983103b2f4621b37f615dcf0228ecd89244836d6f",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.olean",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-third.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cstar-third.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.lean",
+      "source_bytes": 11183,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCStar.olean",
+          "bytes": 505112,
+          "sha256": "24a2975b6665b43d8ee7f601f63267924394968d8652c7b16dc41b3ce02f9801"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "source_sha256": "2be268e944a9557c5a30283016c6ffe85fb8878174af6513996cdd4a2c73d117",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.olean",
+      "artifact_sha256": "a27a2017bc5ab4b81a8205879b838f5b6d35265ae51347e6408779035ecc31dd",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.lean",
+      "source_bytes": 16541,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgCorner.olean",
+          "bytes": 595936,
+          "sha256": "a27a2017bc5ab4b81a8205879b838f5b6d35265ae51347e6408779035ecc31dd"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Analysis.PotapovGinzburgAnalytic",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "source_sha256": "1ebbd93990b62eac7e4c2d4904d2b8b57d899b1e6bf288f78dabd29155531c7a",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.olean",
+      "artifact_sha256": "d980a362711d1a19fb7ae85de374dc8a88d0a31476a28aa922676149ba235aca",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/pg-extensions-second.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.lean",
+      "source_bytes": 6287,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Analysis/PotapovGinzburgAnalytic.olean",
+          "bytes": 82072,
+          "sha256": "d980a362711d1a19fb7ae85de374dc8a88d0a31476a28aa922676149ba235aca"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Algebra.InductiveSuperClosureLemmas",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.lean",
+      "source_sha256": "98d0dd86179e785391421a5dec571700606bf2d6ef10f8d2f04145bd33982333",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.olean",
+      "artifact_sha256": "c46ca2732ca5dd85acf27a99a0478849b71fa01560d00a9d9128b50341ed679a",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.lean",
+      "source_bytes": 10893,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/InductiveSuperClosureLemmas.olean",
+          "bytes": 174480,
+          "sha256": "c46ca2732ca5dd85acf27a99a0478849b71fa01560d00a9d9128b50341ed679a"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Algebra.DirectLimitSuperClosureLemmas",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.lean",
+      "source_sha256": "5d90bc9509ccd5c640db31f541f3f58eca4ac91f277b0f8b41ba17e47bc8a457",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.olean",
+      "artifact_sha256": "e088c280fe402df43c86d54838b6b6989e13ec120a07a135acf36892126fde8a",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.lean",
+      "source_bytes": 48473,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Algebra/DirectLimitSuperClosureLemmas.olean",
+          "bytes": 711600,
+          "sha256": "e088c280fe402df43c86d54838b6b6989e13ec120a07a135acf36892126fde8a"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.UHFInductiveColimitBoundary",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.lean",
+      "source_sha256": "60a4e9e87c45c607e68e0f38febd0c407c2a62896fc11e4c8e00eb881de70add",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.olean",
+      "artifact_sha256": "271553d11e061cf1277bd09ce054a641bec1cd41e759b19dbbfb51ebe3aa0dbc",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.lean",
+      "source_bytes": 8965,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/UHFInductiveColimitBoundary.olean",
+          "bytes": 141744,
+          "sha256": "271553d11e061cf1277bd09ce054a641bec1cd41e759b19dbbfb51ebe3aa0dbc"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Categorical.FilteredDirectLimitOwner",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.lean",
+      "source_sha256": "06345ae3895a465733249a9d0f9070121c806b2ffeb5de58f9b7ae19c7433c1f",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.olean",
+      "artifact_sha256": "bf2039156bae8f948818a6f0ae16b90653d974f74fa4bf103ae42fcdca9270f7",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.lean",
+      "source_bytes": 4900,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/FilteredDirectLimitOwner.olean",
+          "bytes": 85584,
+          "sha256": "bf2039156bae8f948818a6f0ae16b90653d974f74fa4bf103ae42fcdca9270f7"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Categorical.Holonomy",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/Holonomy.lean",
+      "source_sha256": "6f3502555ad217f7e68628b910ce1c7d6c4621ccad21266ff8e710d355095f57",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/Holonomy.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/Holonomy.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/Holonomy.olean",
+      "artifact_sha256": "ff6934f1c293439f5bb97d8796a1e400ab1919867844360f77e5b20b50dc5cc1",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Categorical/Holonomy.lean",
+      "source_bytes": 7493,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/Holonomy.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/Holonomy.olean",
+          "bytes": 171432,
+          "sha256": "ff6934f1c293439f5bb97d8796a1e400ab1919867844360f77e5b20b50dc5cc1"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Categorical.StateSpaceColimitCommutativity",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.lean",
+      "source_sha256": "c87a73e6dfd66cfe985f89ec9c569fac4b472aaac49845760d1af489e015c38e",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.olean",
+      "artifact_sha256": "aa65078614a084874fd71fac497093c9fe2e9d937b42989167aaaba13422d06c",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.lean",
+      "source_bytes": 394,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Categorical/StateSpaceColimitCommutativity.olean",
+          "bytes": 2568,
+          "sha256": "aa65078614a084874fd71fac497093c9fe2e9d937b42989167aaaba13422d06c"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredDirectInverseColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.lean",
+      "source_sha256": "ce310b2eee125d4dfbf707366f397f07aeffd70049405dc5131e9fcb0777fd9b",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.olean",
+      "artifact_sha256": "f897cf5482632e9e38a06cd2f903a72b6d82e8dd36bd232f4ef31945130532ee",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.lean",
+      "source_bytes": 7483,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredDirectInverseColimit.olean",
+          "bytes": 556888,
+          "sha256": "f897cf5482632e9e38a06cd2f903a72b6d82e8dd36bd232f4ef31945130532ee"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.CStarAlgebraStateColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.lean",
+      "source_sha256": "118429cd1e29d8babab657f43c903da8dc491e6baa11f93f694bf700fb95f7b6",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.olean",
+      "artifact_sha256": "93950a7bcfa7a14f244539ff0eafab7ce97249f8c6222663b4c801cb3911463b",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.lean",
+      "source_bytes": 13466,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/CStarAlgebraStateColimit.olean",
+          "bytes": 944608,
+          "sha256": "93950a7bcfa7a14f244539ff0eafab7ce97249f8c6222663b4c801cb3911463b"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.GNSMathlibBridge",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.lean",
+      "source_sha256": "9e788bf88a3604f7a0316cf039dda32d8bbf55a75cc993875eb1499f932dbef8",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.olean",
+      "artifact_sha256": "bcde91f00c2f208bd32997d0c12955dd291d86a11f8a39472c92487989e3ae00",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.lean",
+      "source_bytes": 2107,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/GNSMathlibBridge.olean",
+          "bytes": 201720,
+          "sha256": "bcde91f00c2f208bd32997d0c12955dd291d86a11f8a39472c92487989e3ae00"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSRepresentation",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.lean",
+      "source_sha256": "f03031102f02a50406b36a7fee3a36335eeb280f9873382a05039d6e0dc9c73d",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.olean",
+      "artifact_sha256": "16d0e1fdc0890577908e033343712176d5247ee71394b4caff9758f18016f23e",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSRepresentation.lean",
+      "source_bytes": 20141,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSRepresentation.olean",
+          "bytes": 1342336,
+          "sha256": "16d0e1fdc0890577908e033343712176d5247ee71394b4caff9758f18016f23e"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSColimitRepresentation",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.lean",
+      "source_sha256": "86c2c80cd27b4170812fd2ae5b1859a66fb9ffc18db25b89f7185caba6e167ab",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.olean",
+      "artifact_sha256": "c2adb6de205ddacec7f34e5c3b284a3758ec3c533957fecac8a8c0db8ae57710",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.lean",
+      "source_bytes": 9101,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSColimitRepresentation.olean",
+          "bytes": 616912,
+          "sha256": "c2adb6de205ddacec7f34e5c3b284a3758ec3c533957fecac8a8c0db8ae57710"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaCore",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.lean",
+      "source_sha256": "bb8becc4c3433f539f31a2d2c6d9635e61b4a87b8340865d9a5ebe0a1b397971",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.olean",
+      "artifact_sha256": "19e4d67a523d31ddcae0ad0abdbbaabce7543bcd664d6deb50d9c0e956922342",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.lean",
+      "source_bytes": 6243,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaCore.olean",
+          "bytes": 212064,
+          "sha256": "19e4d67a523d31ddcae0ad0abdbbaabce7543bcd664d6deb50d9c0e956922342"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaGraphClosure",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.lean",
+      "source_sha256": "6a36e626ee7f1bf30eb0c00502b252b72c261c77f4f64df94be9de4c73adab8b",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.olean",
+      "artifact_sha256": "62e4cea2cc738ed3b87961ce6dd95baf9f4f4b06e689643e701059e13192984a",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.lean",
+      "source_bytes": 6481,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaGraphClosure.olean",
+          "bytes": 230232,
+          "sha256": "62e4cea2cc738ed3b87961ce6dd95baf9f4f4b06e689643e701059e13192984a"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaClosability",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.lean",
+      "source_sha256": "aae795fcf73ea198bfd7d13ab9935ed4d6cf2c283d1b150428330b41256b9df6",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.olean",
+      "artifact_sha256": "884087784c4f93de7288a0908ff557039a832c6a92d4b4c0764db21ecba662d8",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.lean",
+      "source_bytes": 5213,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosability.olean",
+          "bytes": 276968,
+          "sha256": "884087784c4f93de7288a0908ff557039a832c6a92d4b4c0764db21ecba662d8"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaClosedOperator",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.lean",
+      "source_sha256": "fb146fe23b846df71020b41ec8df50ada36a4864c6465de710710bbd8c6705c5",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.olean",
+      "artifact_sha256": "b90bf99f01a3b4e5c0f97dadfdcf841b683705b240f2c187ec4e6e7a33f4a408",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.lean",
+      "source_bytes": 7498,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedOperator.olean",
+          "bytes": 360248,
+          "sha256": "b90bf99f01a3b4e5c0f97dadfdcf841b683705b240f2c187ec4e6e7a33f4a408"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaClosedTransport",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.lean",
+      "source_sha256": "f9fe3f831a54db159f30edc6a976e6d96f36a98119c25b8aa4712f484c502b68",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.olean",
+      "artifact_sha256": "b8b96ac4718486e1a417d8f4558ab6ca4d4750a9ae023a13e0cfd4b0f175cd54",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.lean",
+      "source_bytes": 5646,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaClosedTransport.olean",
+          "bytes": 399064,
+          "sha256": "b8b96ac4718486e1a417d8f4558ab6ca4d4750a9ae023a13e0cfd4b0f175cd54"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaDomainColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.lean",
+      "source_sha256": "e267a74bf32be779a9c8543fac7133bbdfc2fa8c47496e5ebe62c65913e9fb9d",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.olean",
+      "artifact_sha256": "4d5b82177b826e55e76aa817e1186ee986ceece1cbc96d8cbbaac05a708da739",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.lean",
+      "source_bytes": 6412,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaDomainColimit.olean",
+          "bytes": 1115024,
+          "sha256": "4d5b82177b826e55e76aa817e1186ee986ceece1cbc96d8cbbaac05a708da739"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaRealColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.lean",
+      "source_sha256": "550d8b8037c185d238818ce4dd460490071508897eb695254a7159739f5b1140",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.olean",
+      "artifact_sha256": "3b4d5cb77cb7ef014ed306cef0580f72c9c08bb5328dcda9b90089b61e08deaf",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.lean",
+      "source_bytes": 9950,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaRealColimit.olean",
+          "bytes": 784336,
+          "sha256": "3b4d5cb77cb7ef014ed306cef0580f72c9c08bb5328dcda9b90089b61e08deaf"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaModularForm",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.lean",
+      "source_sha256": "0d8cd8a203e1a03c5771f230f63b8924f45dcf2704a9cca0db2bbba0e8cc03c1",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.olean",
+      "artifact_sha256": "3cdb6400cc8e562b32c75ed7a2bff9f9322ccaef5ffa0e969ce8be7b9dfe8ad0",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.lean",
+      "source_bytes": 6378,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularForm.olean",
+          "bytes": 455624,
+          "sha256": "3cdb6400cc8e562b32c75ed7a2bff9f9322ccaef5ffa0e969ce8be7b9dfe8ad0"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaModularFormColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.lean",
+      "source_sha256": "6fda245586466e328c57280f24dd8cb3b08b813b0834337b7dd5afbe3b76cb5c",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.olean",
+      "artifact_sha256": "b596d000c59d2cab74aea6af7a228515f5b9559a9a7992ba6993f90bac78703e",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.lean",
+      "source_bytes": 17500,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularFormColimit.olean",
+          "bytes": 2198912,
+          "sha256": "b596d000c59d2cab74aea6af7a228515f5b9559a9a7992ba6993f90bac78703e"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaComplexColimit",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.lean",
+      "source_sha256": "e8a49aee17781799dc1897d7abca89b9e7963eb387ce114fd10638bdcae85f9d",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.olean",
+      "artifact_sha256": "6615a0010aabef51bb26553943d97691337e2392733962d725d4462be6be85ae",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.lean",
+      "source_bytes": 12974,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaComplexColimit.olean",
+          "bytes": 1580056,
+          "sha256": "6615a0010aabef51bb26553943d97691337e2392733962d725d4462be6be85ae"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaModularQuotient",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.lean",
+      "source_sha256": "32e5f8cdbbf6f6437851ef71580ba95f84a5a54bf857da58d6ea7bfce7b4b763",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.olean",
+      "artifact_sha256": "317a041719c2ee074a981f3fae9e847e56998badf4de533979ffa15361c80091",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.lean",
+      "source_bytes": 8846,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularQuotient.olean",
+          "bytes": 1170688,
+          "sha256": "317a041719c2ee074a981f3fae9e847e56998badf4de533979ffa15361c80091"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaModularHilbertCompletion",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.lean",
+      "source_sha256": "6cec03a37f0fe0880297c6a0f904442d2703c4210c2d3d5e032cefffb97be800",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.olean",
+      "artifact_sha256": "b031bbd9f6eaa85f2b5d76811df4be36d6828c575c26661834b9fd1a7ee4e3b4",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.lean",
+      "source_bytes": 6087,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaModularHilbertCompletion.olean",
+          "bytes": 662080,
+          "sha256": "b031bbd9f6eaa85f2b5d76811df4be36d6828c575c26661834b9fd1a7ee4e3b4"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.FilteredGNSTomitaFriedrichsResolvent",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.lean",
+      "source_sha256": "cea8dad053f0bc665d8c305127d4a351e082309473a051966d879c8d30cd8dd1",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.olean",
+      "artifact_sha256": "608b031386632719d10ab8f2a3c6ae1e37a5a40a7ef62f7c80e92970d750f095",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.lean",
+      "source_bytes": 52359,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/FilteredGNSTomitaFriedrichsResolvent.olean",
+          "bytes": 3262128,
+          "sha256": "608b031386632719d10ab8f2a3c6ae1e37a5a40a7ef62f7c80e92970d750f095"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.OperatorAlgebra.RealAdjointSquare",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.lean",
+      "source_sha256": "1756b4a9e0b46aaffec6e81854e5110838ca3a7c15acf80f4ae34e120e290aa7",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.olean",
+      "artifact_sha256": "3c2b0e14a8e737bedc1e7399ac6df88ff2ca7debdbcea7221f48c0ec0370b2bf",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.lean",
+      "source_bytes": 11309,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/RealAdjointSquare.olean",
+          "bytes": 521608,
+          "sha256": "3c2b0e14a8e737bedc1e7399ac6df88ff2ca7debdbcea7221f48c0ec0370b2bf"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.ClosedTomitaAdjointSquare",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.lean",
+      "source_sha256": "fb484a4b0cd361a06c90c3de2960f27d0ca8f66488735b29f067dd55cec18e61",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.olean",
+      "artifact_sha256": "76038fd49a8601353990757827656e616b73ae52ec648b8013cc6cc4f2384ac5",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-closure-first.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.lean",
+      "source_bytes": 7069,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/ClosedTomitaAdjointSquare.olean",
+          "bytes": 337944,
+          "sha256": "76038fd49a8601353990757827656e616b73ae52ec648b8013cc6cc4f2384ac5"
+        }
+      ]
+    },
+    {
+      "module": "InfoGeometry.Canonical.TomitaResolventImpedance",
+      "source": "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "source_sha256": "83f2cf41ec7a8a3e012813c943954d2ad6e3cd0c6d713449247301bec793c66f",
+      "source_unchanged": true,
+      "command": [
+        "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-M4096",
+        "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean",
+        "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+        "-o",
+        "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/TomitaResolventImpedance.olean"
+      ],
+      "exit_code": 0,
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/TomitaResolventImpedance.olean",
+      "artifact_sha256": "ba44b6c74e78e3b5f56d35908e9d6a6a9b980bbb21f225e2206ed29e48bd55ff",
+      "record_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-second.results.json",
+      "log_path": "/workspace/scratch/516c14fac7b1/native-validation/pg/tomita-second.log",
+      "provenance": "fresh task compilation",
+      "source_relative": "lean/InfoGeometry/Canonical/TomitaResolventImpedance.lean",
+      "source_bytes": 11660,
+      "active_output": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/TomitaResolventImpedance.olean",
+      "artifacts": [
+        {
+          "path": "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/Canonical/TomitaResolventImpedance.olean",
+          "bytes": 645392,
+          "sha256": "ba44b6c74e78e3b5f56d35908e9d6a6a9b980bbb21f225e2206ed29e48bd55ff"
+        }
+      ]
+    }
+  ],
+  "handoff_sha256": "7dc10a321d35f29f5026fef19bf05da5ffa4603c4a4dd1b44dea29a6ce3217ae",
+  "runtime": {
+    "files": [
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/isolated_compile.py",
+        "bytes": 3320,
+        "sha256": "12fe71284614dc55a828c345bcca761564b259390fe3db70b0ddb9a2a446a49a"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/isolated-config.json",
+        "bytes": 1312,
+        "sha256": "f093f7737eca9d72ada29654c703f04daaff4e823405bebfe00387d2881a3cbd"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/info-geometry-lean/tools/build_lock.py",
+        "bytes": 7469,
+        "sha256": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean",
+        "bytes": 9024,
+        "sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lake",
+        "bytes": 13840,
+        "sha256": "6f53827dab18010d6c690d14c8401cacabc1db958edb3552a877ed4cf1dd995d"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean/libInit_shared.so",
+        "bytes": 6264,
+        "sha256": "07f8c1156271ab6ec36c14c3031b5572329325d5f73dde3e89a1615d88f4e5cb"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean/libLake_shared.so",
+        "bytes": 12545496,
+        "sha256": "ef0eb8942cd68ffb61ae573850a7181f70860580959e296c6e1a0e31ec50a38a"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean/libleanshared.so",
+        "bytes": 233708536,
+        "sha256": "6b30cc963d065fc9d2f87f7e9cbe0682b23000ae5425bccd769c5d477fa74f13"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean/libleanshared_1.so",
+        "bytes": 6264,
+        "sha256": "69e900c025f40bf05c14f5b9ec48071b3130e34c96a7c45ee2eb5b6f307e19e6"
+      },
+      {
+        "path": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/lib/lean/libleanshared_2.so",
+        "bytes": 6264,
+        "sha256": "38d0a03750b2e8d51161885ad597a8b4f6d3b85215c5a52aecd2b3753273cf3f"
+      }
+    ],
+    "lean": "4.34.1",
+    "lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
+    "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "config": {
+      "repository": "/workspace/scratch/516c14fac7b1/info-geometry-lean",
+      "native_root": "/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux",
+      "output": "/tmp/pg-native-build-516c14fac7b1/lib/lean",
+      "dependency_roots": [
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/plausible/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/proofwidgets/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/Qq/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/importGraph/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/aesop/.lake/build/lib/lean",
+        "/tmp/metriplectic-pinned-deps-516c14fac7b1/.lake/packages/batteries/.lake/build/lib/lean"
+      ],
+      "lock": "/tmp/metriplectic-native-build-516c14fac7b1/compiler.lock",
+      "authorization": "Use isolated validation",
+      "lean_flags": [
+        "-j1",
+        "-M4096"
+      ],
+      "authorization_scope": "Continued PG/Livsic task after the completed metriplectic task; user authorized isolated native validation in this conversation."
+    },
+    "private_dependency_module_count": 3678,
+    "dependency_provenance": "Version-matched official cache, independent task snapshot",
+    "dependency_evidence": [
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/cache-fetch-result.json",
+        "bytes": 79,
+        "sha256": "9d97f234525b416c48931a26b39fbe544ccbcb479559eeba786a7558a3d211a3"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/snapshot-extract.json",
+        "bytes": 95,
+        "sha256": "92f390f7b3a1034231b76804d4a49c7f25141308d9a171a6ef9fae6cb719a60e"
+      },
+      {
+        "path": "/workspace/scratch/516c14fac7b1/native-validation/pg/snapshot-merge.json",
+        "bytes": 273,
+        "sha256": "e77c1bf900882af026169318d11f0c9e23b5efe6e3e9c8286cfe49f67a0126e6"
+      }
+    ]
+  },
+  "scope_note": "All six owners compile; one unchanged dependency was reused with exact source/artifact provenance. All is an import registry update, not a whole-repository build."
+}

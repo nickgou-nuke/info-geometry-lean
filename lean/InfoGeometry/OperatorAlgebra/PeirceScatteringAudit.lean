@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley
+import InfoGeometry.OperatorAlgebra.RedhefferFeedback
+import InfoGeometry.OperatorAlgebra.PassiveColligationKernel
+import InfoGeometry.OperatorAlgebra.PeirceScatteringCascade
+
+/-! Axiom audit for the certified scattering development. -/
+
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgNumerator
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgDenominator
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgTransform
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgTransform_mul_unit
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_exchange
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgNumerator_transform
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgDenominator_transform
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgTransform_involutive
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_graph_iff
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgTransform_map
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pgDenominator_map
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.transferDefect
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_polynomial_kernel
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_kernel_congruence
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_defect_congruence
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_lossless_iff
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.transferDefect_mul
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.transfer_lossless_mul
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_contractive_iff
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.transfer_contractive_mul
+#print axioms InfoGeometry.OperatorAlgebra.PeircePotapovGinzburgCayley.pg_cascade_contractive
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.forwardWave
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.backwardWave
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.redheffer
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.redheffer_coefficients
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.internal_solution
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.internal_unique
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.internal_existsUnique
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.external_outputs
+#print axioms InfoGeometry.OperatorAlgebra.RedhefferFeedback.connected_iff
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.colligationScattering
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.resolvent_balance_kernel
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.colligation_kernel
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.colligation_lossless
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.colligation_contractive
+#print axioms InfoGeometry.OperatorAlgebra.PassiveColligationKernel.colligation_expansive
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.portProjection
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.waveColumn
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.portProjection_idempotent
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.exists_noncommuting_twoPort
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.upper_shear_denominator
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.mixed_waveColumn
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.mul_waveColumn_iff
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.pg_twoPort_iff
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.pg_cascade_outputs
+#print axioms InfoGeometry.OperatorAlgebra.PeirceScatteringCascade.pg_mul_eq_redheffer

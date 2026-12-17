@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Clifford.RealDiracMassExtensions
+import InfoGeometry.Canonical.DrinfeldAssociatorShuffleBridge
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.Algebra.MvPolynomial.Basic
 
@@ -23,6 +29,7 @@ noncomputable section
 namespace InfoGeometry.Clifford.OrderedPauliIndependence
 
 open InfoGeometry.Clifford.RealDiracMassExtensions
+open InfoGeometry.Canonical.DrinfeldAssociatorShuffleBridge
 
 /-- Scaled real Pauli matrices satisfy the `q = -1` quantum-plane relation `V U + U V = 0`. -/
 theorem scaled_pauli_anticomm (u v : ℝ) :
@@ -124,5 +131,43 @@ theorem ordered_independent_exp_pi
       (fun d : Fin 2 →₀ ℕ =>
         (Real.exp 1 • sigmaZ) ^ d 0 * (Real.pi • sigmaX) ^ d 1) :=
   ordered_independent h
+
+/-- Compatibility name for the ordered Pauli product identity. -/
+theorem scaled_product (u v : ℝ) :
+    (u • sigmaZ) * (v • sigmaX) = (u * v) • massJ :=
+  scaled_pauli_mul_eq_massJ u v
+
+/-- Compatibility name for the scaled Pauli anticommutation identity. -/
+theorem scaled_anticommute (u v : ℝ) :
+    (v • sigmaX) * (u • sigmaZ) = -((u • sigmaZ) * (v • sigmaX)) :=
+  scaled_pauli_anticomm u v
+
+/-- The antisymmetric degree-two tensor coefficient is the real complex
+structure, with its orientation and scale stated explicitly. -/
+theorem degree_two_phase (u v c : ℝ) :
+    degreeTwoTensor (u • sigmaZ) (v • sigmaX) c (-c) =
+      (2 * c * u * v) • massJ := by
+  rw [degreeTwoTensor_eq_commutator _ _ _ _ (add_neg_cancel _)]
+  unfold lieBracket InfoGeometry.Canonical.KZLogarithmicConnection.bracket
+  rw [scaled_pauli_anticomm, scaled_pauli_mul_eq_massJ, sub_neg_eq_add,
+    smul_add, smul_smul, ← add_smul]
+  congr 1
+  ring
+
+/-- Historical functional name for the current first-row coordinate sum. -/
+abbrev firstRow : Mat2R →ₗ[ℚ] ℝ := row0Sum
+
+/-- The first-row functional evaluates an ordered scaled Pauli monomial as a
+scalar monomial. -/
+theorem eval_ordered (u v : ℝ) (m n : ℕ) :
+    firstRow ((u • sigmaZ) ^ m * (v • sigmaX) ^ n) = u ^ m * v ^ n :=
+  row0Sum_ordered_monomial u v m n
+
+/-- Conditional specialization of the independence result to `exp 1` and `π`.
+The algebraic-independence premise remains explicit. -/
+theorem e_pi_ordered (h : AlgebraicIndependent ℚ ![Real.exp 1, Real.pi]) :
+    LinearIndependent ℚ (fun d : Fin 2 →₀ ℕ =>
+      (Real.exp 1 • sigmaZ) ^ d 0 * (Real.pi • sigmaX) ^ d 1) :=
+  ordered_independent_exp_pi h
 
 end InfoGeometry.Clifford.OrderedPauliIndependence

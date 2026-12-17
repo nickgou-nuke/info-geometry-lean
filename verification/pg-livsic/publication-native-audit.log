@@ -1,0 +1,379 @@
+
+MODULE InfoGeometry.OperatorAlgebra.PotapovGinzburgAudit
+COMMAND ["/workspace/scratch/bff785b7f243/native-validation/lean-4.34.1-linux/bin/lean", "-j1", "-M4096", "--root=/workspace/scratch/516c14fac7b1/info-geometry-lean/lean", "/workspace/scratch/516c14fac7b1/info-geometry-lean/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.lean", "-o", "/tmp/pg-native-build-516c14fac7b1/lib/lean/InfoGeometry/OperatorAlgebra/PotapovGinzburgAudit.olean"]
+AUDIT_PROJECT_MODULES: [InfoGeometry.Algebra.DirectLimitSuperClosureLemmas,
+ InfoGeometry.Algebra.FiniteSpinAlgebra,
+ InfoGeometry.Algebra.InductiveSuperClosureLemmas,
+ InfoGeometry.Algebra.PotapovGinzburg,
+ InfoGeometry.Algebra.PotapovGinzburgCounterexamples,
+ InfoGeometry.Analysis.PotapovGinzburgAnalytic,
+ InfoGeometry.Canonical.CStarAlgebraStateColimit,
+ InfoGeometry.Canonical.ClosedTomitaAdjointSquare,
+ InfoGeometry.Canonical.FilteredDirectInverseColimit,
+ InfoGeometry.Canonical.FilteredGNSColimitRepresentation,
+ InfoGeometry.Canonical.FilteredGNSRepresentation,
+ InfoGeometry.Canonical.FilteredGNSTomitaClosability,
+ InfoGeometry.Canonical.FilteredGNSTomitaClosedOperator,
+ InfoGeometry.Canonical.FilteredGNSTomitaClosedTransport,
+ InfoGeometry.Canonical.FilteredGNSTomitaComplexColimit,
+ InfoGeometry.Canonical.FilteredGNSTomitaCore,
+ InfoGeometry.Canonical.FilteredGNSTomitaDomainColimit,
+ InfoGeometry.Canonical.FilteredGNSTomitaFriedrichsResolvent,
+ InfoGeometry.Canonical.FilteredGNSTomitaGraphClosure,
+ InfoGeometry.Canonical.FilteredGNSTomitaModularForm,
+ InfoGeometry.Canonical.FilteredGNSTomitaModularFormColimit,
+ InfoGeometry.Canonical.FilteredGNSTomitaModularHilbertCompletion,
+ InfoGeometry.Canonical.FilteredGNSTomitaModularQuotient,
+ InfoGeometry.Canonical.FilteredGNSTomitaRealColimit,
+ InfoGeometry.Canonical.TomitaResolventImpedance,
+ InfoGeometry.Canonical.UHFInductiveColimitBoundary,
+ InfoGeometry.Categorical.FilteredDirectLimitOwner,
+ InfoGeometry.Categorical.Holonomy,
+ InfoGeometry.Categorical.StateSpaceColimitCommutativity,
+ InfoGeometry.Core.IdempotencyDefect,
+ InfoGeometry.Core.PeirceDecomposition,
+ InfoGeometry.OperatorAlgebra.GNSMathlibBridge,
+ InfoGeometry.OperatorAlgebra.PeirceMoebiusCocycle,
+ InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar,
+ InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner,
+ InfoGeometry.OperatorAlgebra.RealAdjointSquare,
+ InfoGeometry.OperatorAlgebra.PeirceSpine.Basic]
+AUDIT_PROJECT_MODULE_COUNT: 37
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.denominator_inverse_eq_of_corner_inverse._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_inv_eq_inverse
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.corner_inverse_mul_leftDenominator._abel_1_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numeratorUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_P
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM_apply
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.nilpotentChart_ne_zero
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInputUnit
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_star_mul_le_one
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_inv_eq_complement
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_one_add_component01._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_eq_shear_mul_padded._abel_1_3
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.padded_star_mul
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_corner_inverse._simp_1_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.projection_right_defect._abel_1_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_padded_of_biContractive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_eq_fundamental_mul_padded_mul_shear._abel_1_2
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.nilpotentChart
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transformUnit.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_inv
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.realGNSInnerProduct
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_5
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_denominator_of_biContractive
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.complement_P_posSemidef
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominatorUnitOfCornerInverse
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_denominator_transform
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.add_modularOperator_injective
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiExpansive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_left_defect_congruence
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_norm_le
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.WUnit
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.analyticOnNhd_complementFamily_of_isUnit
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_left_defect
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_of_gram_lower_bounds
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator.eq_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive_spec
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.bi_expansive_units_do_not_force_denominator_unit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_expansiveInput
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_inv
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.singular_projection_bi_expansive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.compressed_left_defect
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveGramFactor
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_gram_sub_leftNumerator_gram._abel_1_3
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_transform
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_add_modularOperator._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_mul_corner_inverse
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.denominator_gram_sub_numerator_gram._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.complement_chart_W
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.norm_transform_le_one
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.denominator_expansiveInput
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_corner_inverse._abel_1_5
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput_left_defect_gram
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_3
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.norm_complementFamily_le_one
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_one_add_component01._abel_1_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.corner_inverse_mul_denominator._abel_1_4
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.analyticOnNhd_complementFamily
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.corner_mul_star_lower_bound
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator.eq_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental_complement
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P.eq_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_corner_inverse
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_mul_star_le_one
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.W.eq_1
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_15
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_eq_signed_corner_mul_shear
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv._proof_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_mul_W_ne_W_mul_P
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_W
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.projection_right_defect
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_not_isUnit
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_gram_sub_leftNumerator_gram
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental_complement._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_eq_peirce_schur._abel_1_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput._proof_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.padded_star_mul._simp_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.denominator_expansiveInput_not_isUnit
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.differentiableOn_complementFamily_of_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform.eq_1
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.complementFamily_eq_transform
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftNumerator.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv._proof_4
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_mul_inverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_eq_shear_mul_padded
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput_right_defect_gram
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_denominator_of_padded
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_11
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.input_numerator_units_do_not_force_denominator_unit
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_7
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.W_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numeratorUnit.eq_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_right_defect._simp_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.nilpotentChart_not_isUnit
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftNumerator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.padded_mul_star
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.projection_left_defect
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_eq_signed_corner_mul_shear._abel_1_2
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_corner_inverse._simp_1_4
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_12
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.realGNSInnerProduct._proof_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_mul_corner_inverse._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.denominator_W_not_isUnit
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.compressed_right_defect._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominatorUnitOfCornerInverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_transform_mul_denominator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveNumeratorUnit.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_transform_mul_denominator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfPaddedUnit.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveNumeratorUnit._proof_2
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfPaddedUnit_spec
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_opNorm_le
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.differentiableOn_complementFamily
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.inverse_mul_denominator
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv._proof_5
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_mul_self
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.complement_chart_W_not_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_complement
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive.congr_simp
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.denominator_gram_sub_numerator_gram
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveNumeratorUnit._proof_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.Mat
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.complement_chart_P
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_14
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInputUnit._proof_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_complement_eq_inverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_complement
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormComplementaryResolvent_apply_eq_modularOperator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.corner_star_mul_lower_bound
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_range_eq_modularOperator_domain
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_real_adjoint_pairing
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.complementFamily
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_numerator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.norm_complement_transform_le_one
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_energy
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_corner_inverse._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_mul_denominator
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_one_add_component01
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiExpansive.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.corner_inverse_mul_denominator
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_10
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_leftDenominator_of_biContractive
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.coe_transformUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_P_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numeratorUnit._proof_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveNumeratorUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.modularOperator_tomitaFormResolvent
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.FilteredGNSTomitaFriedrichsResolvent.tomitaSCompResolventRLM.congr_simp
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numeratorUnit._proof_2
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiContractive.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform.congr_simp
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.padded_gram_lower_bounds
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_expansiveInput_isUnit
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_isSelfAdjoint
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.denominator_P
+AUDIT_DECL: InfoGeometry.Analysis.PotapovGinzburgAnalytic: InfoGeometry.Analysis.PotapovGinzburgAnalytic.analytic_contraction_of_biExpansive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_eq_fundamental_mul_padded_mul_shear
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_denominator_inv
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_routing._simp_1_3
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.corner_inverse_mul_leftDenominator
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_transform
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_routing._simp_1_3
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.add_modularOperator_injective._abel_1_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.compressed_right_defect
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_9
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.biExpansive_iff_complement_biContractive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiContractive
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_routing
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveGramFactor.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.WUnit._proof_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_denominator_complement
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_13
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_mul_corner_inverse._abel_1_4
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_tomita_mem_adjoint_domain
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.isUnit_transform_iff
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_4
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_eq_shear_mul_padded._simp_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.inverse_input_chart_W
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.numerator_W_isUnit
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.WUnit._proof_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.biExpansive_iff_complement_biContractive._simp_1_3
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_mul_numerator._abel_1_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.nilpotentChart_mul_self
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_right_defect
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_mul_corner_inverse._simp_1_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_apply_eq_resolvent_sub_modularOperator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator_inverse_eq_of_corner_inverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transformUnit
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_8
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator_routing
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.realGNSInnerProduct._proof_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.denominator
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.corner_inverse_mul_denominator._abel_1_1
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_add_modularOperator
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_numerator_of_biExpansive
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInputUnit._proof_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.leftDenominator.eq_1
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_mem_modularOperator_domain
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv._proof_2
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.nilpotentChart.eq_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_eq_peirce_schur
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfPaddedUnit
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_left_defect_of_biContractive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.biContractive_denominator_inverse_eq
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.chartEquiv._proof_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_involutive
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM._proof_6
+AUDIT_DECL: InfoGeometry.Canonical.TomitaResolventImpedance: CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_apply_eq_resolvent_sub_modularOperator._abel_1_1
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.corner_inverse_mul_leftDenominator._abel_1_1
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.W
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_eq_iff
+AUDIT_DECL: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.denominator_inverse_eq_of_corner_inverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_star
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.transform_eq_of_corner_inverse
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.corner_inverse_mul_denominator._simp_1_3
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburg: InfoGeometry.Algebra.PotapovGinzburg.numerator_transform
+AUDIT_DECL: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: InfoGeometry.Algebra.PotapovGinzburgCounterexamples.denominator_W
+AUDIT_MODULE_COUNT: InfoGeometry.Algebra.PotapovGinzburg: 59
+AUDIT_MODULE: InfoGeometry.Algebra.PotapovGinzburg
+AUDIT_MODULE_COUNT: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner: 37
+AUDIT_MODULE: InfoGeometry.OperatorAlgebra.PotapovGinzburgCorner
+AUDIT_MODULE_COUNT: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar: 29
+AUDIT_MODULE: InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar
+AUDIT_MODULE_COUNT: InfoGeometry.Analysis.PotapovGinzburgAnalytic: 8
+AUDIT_MODULE: InfoGeometry.Analysis.PotapovGinzburgAnalytic
+AUDIT_MODULE_COUNT: InfoGeometry.Algebra.PotapovGinzburgCounterexamples: 59
+AUDIT_MODULE: InfoGeometry.Algebra.PotapovGinzburgCounterexamples
+AUDIT_MODULE_COUNT: InfoGeometry.Canonical.TomitaResolventImpedance: 38
+AUDIT_MODULE: InfoGeometry.Canonical.TomitaResolventImpedance
+AUDIT_AXIOMS: [propext, Classical.choice, Quot.sound]
+AUDIT_COUNT: 230
+InfoGeometry.Algebra.PotapovGinzburg.chartEquiv.{u_1} {A : Type u_1} [Ring A] (p : A) (hp : p * p = p) :
+  { w // IsUnit (InfoGeometry.Algebra.PotapovGinzburg.denominator p w) } ≃
+    { w // IsUnit (InfoGeometry.Algebra.PotapovGinzburg.denominator p w) }
+InfoGeometry.Algebra.PotapovGinzburg.transform_inv_eq_complement.{u_1} {A : Type u_1} [Ring A] (p : A) (u : Aˣ)
+  (hN : IsUnit (InfoGeometry.Algebra.PotapovGinzburg.numerator p ↑u)) :
+  InfoGeometry.Algebra.PotapovGinzburg.transform p ↑u⁻¹ ⋯ =
+    InfoGeometry.Algebra.PotapovGinzburg.transform (InfoGeometry.Core.PeirceDecomposition.complementIdempotent p) ↑u ⋯
+InfoGeometry.Algebra.PotapovGinzburg.transform_complement_eq_inverse.{u_1} {A : Type u_1} [Ring A] (p w : A)
+  (hN : IsUnit (InfoGeometry.Algebra.PotapovGinzburg.numerator p w))
+  (hD : IsUnit (InfoGeometry.Algebra.PotapovGinzburg.denominator p w)) :
+  InfoGeometry.Algebra.PotapovGinzburg.transform (InfoGeometry.Core.PeirceDecomposition.complementIdempotent p) w ⋯ =
+    ↑(InfoGeometry.Algebra.PotapovGinzburg.transformUnit p w hN hD)⁻¹
+InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P_mul_W_ne_W_mul_P :
+  InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P * InfoGeometry.Algebra.PotapovGinzburgCounterexamples.W ≠
+    InfoGeometry.Algebra.PotapovGinzburgCounterexamples.W * InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P
+InfoGeometry.Algebra.PotapovGinzburgCounterexamples.bi_expansive_units_do_not_force_denominator_unit :
+  (star InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput *
+            (InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P -
+              InfoGeometry.Core.PeirceDecomposition.complementIdempotent
+                InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P) *
+          InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput -
+        (InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P -
+          InfoGeometry.Core.PeirceDecomposition.complementIdempotent
+            InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P)).PosSemidef ∧
+    (InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput *
+              (InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P -
+                InfoGeometry.Core.PeirceDecomposition.complementIdempotent
+                  InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P) *
+            star InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput -
+          (InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P -
+            InfoGeometry.Core.PeirceDecomposition.complementIdempotent
+              InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P)).PosSemidef ∧
+      IsUnit InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput ∧
+        IsUnit
+            (InfoGeometry.Algebra.PotapovGinzburg.numerator InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P
+              InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput) ∧
+          ¬IsUnit
+              (InfoGeometry.Algebra.PotapovGinzburg.denominator InfoGeometry.Algebra.PotapovGinzburgCounterexamples.P
+                InfoGeometry.Algebra.PotapovGinzburgCounterexamples.expansiveInput)
+InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.isUnit_denominator_of_biContractive.{u_1} {A : Type u_1}
+  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] (p w : A) (hp : IsStarProjection p)
+  (h : InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiContractive p w) :
+  IsUnit (InfoGeometry.Algebra.PotapovGinzburg.denominator p w)
+InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.norm_transform_le_one.{u_1} {A : Type u_1} [CStarAlgebra A]
+  [PartialOrder A] [StarOrderedRing A] (p w : A) (hp : IsStarProjection p)
+  (hD : IsUnit (InfoGeometry.Algebra.PotapovGinzburg.denominator p w))
+  (h :
+    star w * InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental p * w ≤
+      InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental p) :
+  ‖InfoGeometry.Algebra.PotapovGinzburg.transform p w hD‖ ≤ 1
+InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.biContractive_denominator_inverse_eq.{u_1} {A : Type u_1}
+  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] (p w : A) (hp : IsStarProjection p)
+  (h : InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiContractive p w) :
+  ↑⋯.unit⁻¹ =
+    p -
+        InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive p w hp h *
+          InfoGeometry.Core.PeirceDecomposition.component01 p w +
+      InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive p w hp h
+InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.transform_left_defect_of_biContractive.{u_1} {A : Type u_1}
+  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] (p w : A) (hp : IsStarProjection p)
+  (h : InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiContractive p w) :
+  have e := InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.cornerInverseOfBiContractive p w hp h;
+  have s := InfoGeometry.Algebra.PotapovGinzburg.transform p w ⋯;
+  1 - s * star s =
+    (p - InfoGeometry.Core.PeirceDecomposition.component10 p w * e - e) *
+        (InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental p -
+          w * InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.fundamental p * star w) *
+      star (p - InfoGeometry.Core.PeirceDecomposition.component10 p w * e - e)
+InfoGeometry.Analysis.PotapovGinzburgAnalytic.analytic_contraction_of_biExpansive.{u_1} {A : Type u_1} [CStarAlgebra A]
+  [PartialOrder A] [StarOrderedRing A] (p : A) (Θ : ℂ → A) (U : Set ℂ) (hp : IsStarProjection p)
+  (hΘ : AnalyticOnNhd ℂ Θ U) (h : ∀ z ∈ U, InfoGeometry.OperatorAlgebra.PotapovGinzburgCStar.BiExpansive p (Θ z)) :
+  AnalyticOnNhd ℂ (InfoGeometry.Analysis.PotapovGinzburgAnalytic.complementFamily p Θ) U ∧
+    ∀ z ∈ U, ‖InfoGeometry.Analysis.PotapovGinzburgAnalytic.complementFamily p Θ z‖ ≤ 1
+CStarStateColimit.Native.TomitaResolventImpedance.modularOperator_tomitaFormResolvent.{u} {A : Type u} [CStarAlgebra A]
+  [PartialOrder A] [StarOrderedRing A] (ω : CStarStateColimit.Native.State A)
+  (hclos : CStarStateColimit.Native.FilteredGNSTomitaClosability.IsClosableTomitaCore ω) (z : ω.functional.GNS) :
+  ↑(CStarStateColimit.Native.ClosedTomitaAdjointSquare.modularOperator ω hclos)
+      ⟨(CStarStateColimit.Native.FilteredGNSTomitaFriedrichsResolvent.tomitaFormResolventCLM ω hclos) z, ⋯⟩ =
+    z - (CStarStateColimit.Native.FilteredGNSTomitaFriedrichsResolvent.tomitaFormResolventCLM ω hclos) z
+CStarStateColimit.Native.TomitaResolventImpedance.tomitaFormResolvent_range_eq_modularOperator_domain.{u} {A : Type u}
+  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] (ω : CStarStateColimit.Native.State A)
+  (hclos : CStarStateColimit.Native.FilteredGNSTomitaClosability.IsClosableTomitaCore ω) :
+  Set.range ⇑(CStarStateColimit.Native.FilteredGNSTomitaFriedrichsResolvent.tomitaFormResolventCLM ω hclos) =
+    ↑(CStarStateColimit.Native.ClosedTomitaAdjointSquare.modularOperator ω hclos).domain
+CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_energy.{u} {A : Type u} [CStarAlgebra A]
+  [PartialOrder A] [StarOrderedRing A] (ω : CStarStateColimit.Native.State A)
+  (hclos : CStarStateColimit.Native.FilteredGNSTomitaClosability.IsClosableTomitaCore ω) (z : ω.functional.GNS) :
+  ‖(CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM ω hclos) z‖ ^ 2 +
+      4 * ‖(CStarStateColimit.Native.FilteredGNSTomitaFriedrichsResolvent.tomitaSCompResolventRLM ω hclos) z‖ ^ 2 =
+    ‖z‖ ^ 2
+CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedance_opNorm_le.{u} {A : Type u} [CStarAlgebra A]
+  [PartialOrder A] [StarOrderedRing A] (ω : CStarStateColimit.Native.State A)
+  (hclos : CStarStateColimit.Native.FilteredGNSTomitaClosability.IsClosableTomitaCore ω) :
+  ‖CStarStateColimit.Native.TomitaResolventImpedance.tomitaImpedanceCLM ω hclos‖ ≤ 1

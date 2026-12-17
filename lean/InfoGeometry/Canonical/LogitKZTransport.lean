@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Analysis.BipolarLogDifferential
 import InfoGeometry.Clifford.RealDiracMassExtensions
@@ -211,6 +216,60 @@ theorem shear_time {R : Type*} [AddCommGroup R] [Module ℝ R] (X Y : R) :
       linarith [InfoGeometry.Algebra.ShearMonodromy.lambdaPlus_add_lambdaMinus]
     rw [hden, one_div_div]
   rw [hlog, mixture, hpm1]
+
+section PulledBackConnection
+
+variable {R : Type*} [Ring R] [Algebra ℝ R]
+
+/-- The two-letter connection coefficient before the logistic pullback. -/
+def coefficient (X Y : R) (p : ℝ) : R := p⁻¹ • X + (1 - p)⁻¹ • Y
+
+/-- Pulling `X dp/p + Y dp/(1-p)` back by the logistic coordinate gives the
+probability-weighted mixture already used in this file. -/
+theorem pullback (X Y : R) (s : ℝ) :
+    deriv logistic s • coefficient X Y (logistic s) = mixture X Y (logistic s) := by
+  have hp : logistic s ≠ 0 := (logistic_pos s).ne'
+  have hq : 1 - logistic s ≠ 0 := (sub_pos.mpr (logistic_lt_one s)).ne'
+  rw [(hasDerivAt_logistic s).deriv, coefficient, smul_add, smul_smul,
+    smul_smul, mixture, mul_inv_cancel_right₀ hq,
+    mul_comm (logistic s), mul_inv_cancel_right₀ hp]
+
+/-- At distinct logistic times, the mixtures commute exactly when their two
+underlying letters commute. -/
+theorem distinct_times_commute_iff (X Y : R) {s t : ℝ} (hst : s ≠ t) :
+    Commute (mixture X Y (logistic s)) (mixture X Y (logistic t)) ↔ Commute X Y := by
+  have hpq : logistic s ≠ logistic t := by
+    intro h
+    apply hst
+    calc
+      s = logit (logistic s) := (logit_logistic s).symm
+      _ = logit (logistic t) := congrArg logit h
+      _ = t := logit_logistic t
+  have hcomm (a b : R) : Commute a b ↔ bracket a b = 0 := by
+    unfold bracket
+    rw [sub_eq_zero]
+    rfl
+  constructor
+  · intro h
+    apply (hcomm X Y).mpr
+    apply (mixture_commute_iff X Y hpq).mp
+    exact (hcomm _ _).mp h
+  · intro h
+    apply (hcomm _ _).mpr
+    apply (mixture_commute_iff X Y hpq).mpr
+    exact (hcomm X Y).mp h
+
+/-- A mixture of one letter with itself is unchanged. -/
+theorem equal_generators (X : R) (p : ℝ) : mixture X X p = X := by
+  rw [mixture, ← add_smul, sub_add_cancel, one_smul]
+
+/-- Pauli specialization of the two-time commutator law. -/
+theorem pauli_bracket (p q : ℝ) :
+    bracket (mixture sigmaZ sigmaX p) (mixture sigmaZ sigmaX q) =
+      (2 * (q - p)) • massJ := by
+  exact mixture_pauli_bracket p q
+
+end PulledBackConnection
 
 end NoncommutativeMixture
 

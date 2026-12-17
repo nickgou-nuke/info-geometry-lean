@@ -1,0 +1,1617 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "date_timezone": "Europe/Sofia",
+  "base_revision": "a4311417681c625497c91074a630d80429827138",
+  "lean_version": "4.34.1",
+  "lean_compiler_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
+  "mathlib_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "scope": "Six reconstructed mathematical owners, one import-only integration entry, and one declaration-audit command module; not a whole-repository certificate.",
+  "proof_and_source_checks": "PASS",
+  "reconstruction_provenance": "New reconstruction from surviving theorem contracts; original local source bytes were not recovered.",
+  "source_sha256": {
+    "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean": "d78d145e4c38b587d7b56369481bcff1c668bb21c975f9bc6635211f88a9efef",
+    "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean": "a890435a1c25255f84314bb4a3c9d5a269b24f1a9089eae9bbe8686a4274bab4",
+    "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean": "ccbb55c8f06f1c25c6a7dd7449deac75afd1b8ac4d3e59bd14399e3de260c517",
+    "lean/InfoGeometry/Canonical/BoostLogitTransport.lean": "219e6b55146e67157e45d0bd6140e4d47f219855bd82299f281733f559c52d8d",
+    "lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.lean": "8ad426c5271b2be0866522162f7a58a2758f6642fcf3fe99c428a0ecfe3dd99a",
+    "lean/InfoGeometry/Canonical/PrimeCelestialRecovery.lean": "72c504a495100d7c8e5f43b100992ad2535c7a8a1d755fc7144b13fc2279e138",
+    "lean/InfoGeometry/Canonical/TwistorThermalFramework.lean": "912aacb47013272bda988b4aa4eeb7288c11d74502eda4cbfde01833a56fe6f2",
+    "lean/InfoGeometry/Canonical/TwistorThermalAudit.lean": "3a8dad2bd374a450e4d4a00b9a7c6d5354bc14f17b45c6a9a363ddde617baa7e",
+    "docs/TWISTOR_THERMAL_FRAMEWORK.md": "ef210020b6d2eccc771480ad87bb01bbe548d1c894c1060b208b55516e4650dc",
+    "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59",
+    "lakefile.lean": "04d53077f4ff6ab91b7530a9ffb99b3434c5b80d6acc2f2392b04ca5dc949962",
+    "lakefile.toml": "4b493ada108e662af1b2d213a2ff93746010e034e069a37b4c31041fd758213c"
+  },
+  "source_declaration_inventory": {
+    "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean": {
+      "theorem": 18,
+      "lemma": 0,
+      "def": 8,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean": {
+      "theorem": 13,
+      "lemma": 0,
+      "def": 5,
+      "abbrev": 5,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean": {
+      "theorem": 21,
+      "lemma": 0,
+      "def": 7,
+      "abbrev": 3,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Canonical/BoostLogitTransport.lean": {
+      "theorem": 25,
+      "lemma": 0,
+      "def": 8,
+      "abbrev": 1,
+      "instance": 1
+    },
+    "lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.lean": {
+      "theorem": 13,
+      "lemma": 0,
+      "def": 3,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Canonical/PrimeCelestialRecovery.lean": {
+      "theorem": 18,
+      "lemma": 0,
+      "def": 8,
+      "abbrev": 0,
+      "instance": 0
+    }
+  },
+  "support_source_declaration_inventory": {
+    "lean/InfoGeometry/Canonical/TwistorThermalFramework.lean": {
+      "theorem": 0,
+      "lemma": 0,
+      "def": 0,
+      "abbrev": 0,
+      "instance": 0
+    },
+    "lean/InfoGeometry/Canonical/TwistorThermalAudit.lean": {
+      "theorem": 0,
+      "lemma": 0,
+      "def": 4,
+      "abbrev": 0,
+      "instance": 0
+    }
+  },
+  "public_named_theorems": 108,
+  "public_named_theorem_names": [
+    "InfoGeometry.Geometry.MetricPencilSpectral.transposeUnit_coe",
+    "InfoGeometry.Geometry.MetricPencilSpectral.transposeUnit_inv_coe",
+    "InfoGeometry.Geometry.MetricPencilSpectral.congruenceMetric_coe",
+    "InfoGeometry.Geometry.MetricPencilSpectral.relativeOperator_eq_nonsing_inv",
+    "InfoGeometry.Geometry.MetricPencilSpectral.metric_mul_relativeOperator",
+    "InfoGeometry.Geometry.MetricPencilSpectral.relativeOperator_congruence",
+    "InfoGeometry.Geometry.MetricPencilSpectral.inverse_congruence_relative",
+    "InfoGeometry.Geometry.MetricPencilSpectral.relativeCharpoly_congruence",
+    "InfoGeometry.Geometry.MetricPencilSpectral.relativeSpectrum_congruence",
+    "InfoGeometry.Geometry.MetricPencilSpectral.metricPencil_factor",
+    "InfoGeometry.Geometry.MetricPencilSpectral.det_metricPencil",
+    "InfoGeometry.Geometry.MetricPencilSpectral.metricPencil_congruence",
+    "InfoGeometry.Geometry.MetricPencilSpectral.det_metricPencil_congruence",
+    "InfoGeometry.Geometry.MetricPencilSpectral.spectralPencil_factor",
+    "InfoGeometry.Geometry.MetricPencilSpectral.det_spectralPencil",
+    "InfoGeometry.Geometry.MetricPencilSpectral.det_spectralPencil_eq_zero_iff",
+    "InfoGeometry.Geometry.MetricPencilSpectral.relative_eigenvector_iff",
+    "InfoGeometry.Geometry.MetricPencilSpectral.mem_relativeSpectrum_iff_det_spectralPencil_eq_zero",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.incidenceLinearMap_apply",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.incidenceLinearMap_injective",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.incidenceLinearMap_ne_zero",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.mem_incidencePlane_iff",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.incidencePlane_finrank",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveIncidenceMap_mk",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveIncidenceMap_injective",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.mem_projectiveLine_iff_submodule_le",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.mk_mem_projectiveLine_iff",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveIncidenceMap_mem",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveLine_eq_range",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.det_zero_iff_exists_nonzero_kernel",
+    "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveLine_intersection_nonempty_iff",
+    "InfoGeometry.Twistor.IncidenceFrameAction.matrixUnitLinearEquiv_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.matrixUnitLinearEquiv_symm_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.dualSpinorLinearEquiv_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.frameLinearEquiv_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.transpose_mul_inverseTranspose",
+    "InfoGeometry.Twistor.IncidenceFrameAction.inverseTranspose_mul_transpose",
+    "InfoGeometry.Twistor.IncidenceFrameAction.frameLinearEquiv_incidence",
+    "InfoGeometry.Twistor.IncidenceFrameAction.framePoint_one",
+    "InfoGeometry.Twistor.IncidenceFrameAction.framePoint_mul",
+    "InfoGeometry.Twistor.IncidenceFrameAction.framePoint_sub",
+    "InfoGeometry.Twistor.IncidenceFrameAction.framePoint_det",
+    "InfoGeometry.Twistor.IncidenceFrameAction.frame_det_ne_zero",
+    "InfoGeometry.Twistor.IncidenceFrameAction.framePoint_separation_det_zero_iff",
+    "InfoGeometry.Twistor.IncidenceFrameAction.frameLinearEquiv_one_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.frameLinearEquiv_mul_apply",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectivizeLinearEquiv_mk",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_incidenceMap",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_image_line",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_mem_line_iff",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_one",
+    "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_mul",
+    "InfoGeometry.Canonical.BoostLogitTransport.boost_zero",
+    "InfoGeometry.Canonical.BoostLogitTransport.boost_add",
+    "InfoGeometry.Canonical.BoostLogitTransport.boost_neg",
+    "InfoGeometry.Canonical.BoostLogitTransport.lorentzBoost_apply",
+    "InfoGeometry.Canonical.BoostLogitTransport.minkowskiQuadratic_coordinates",
+    "InfoGeometry.Canonical.BoostLogitTransport.lorentzBoost_preserves_quadratic",
+    "InfoGeometry.Canonical.BoostLogitTransport.coordinates_boost",
+    "InfoGeometry.Canonical.BoostLogitTransport.coordinates_future_timelike",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_mem_Ioo",
+    "InfoGeometry.Canonical.BoostLogitTransport.one_sub_normalize",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_odds",
+    "InfoGeometry.Canonical.BoostLogitTransport.logit_normalize",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_eq_iff_positive_scale",
+    "InfoGeometry.Canonical.BoostLogitTransport.logit_normalize_boost",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_boost_eq_logistic",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_binaryWeights",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_eq_normalize",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_mem_Ioo",
+    "InfoGeometry.Canonical.BoostLogitTransport.logit_transport",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_eq_logistic",
+    "InfoGeometry.Canonical.BoostLogitTransport.normalize_boost",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_zero",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_add",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_neg",
+    "InfoGeometry.Canonical.BoostLogitTransport.transport_eq_iff",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.mem_realShearMatrix_relativeSpectrum_iff",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.shear_probability_spectral_normalization",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.primeMass_mem_Ioo",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.logit_primeMass",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.primeMass_eq_one_div",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.primeMass_eq_iff",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.temperatureRapidity_add",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_iff",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transported_primeMass_as_boost",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_to_shear_iff",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_to_shear",
+    "InfoGeometry.Arithmetic.PrimeBoostCompatibility.shearRapidity_pos",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.affineLift_ne_zero",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.affinePoint_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.affinePoint_eq_iff",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.unitLeadingPoint_normalize",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.unitLeadingPoint_scaled",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.unitLeadingPoint_eq_iff",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.probabilitySpinor_ne_zero",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.probabilityDirection_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.celestialPoint_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.celestialPoint_mem_line",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.positiveWeights_projective_normalize",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.projectiveBoost_probabilityDirection",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.incidence_projectiveBoost",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.projectiveObservation_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.projectiveSamples_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.primeCelestialSamples_injective",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.prime_shear_celestialPoints_ne",
+    "InfoGeometry.Canonical.PrimeCelestialRecovery.prime_to_shear_incidence"
+  ],
+  "declaration_audit": {
+    "axiom_scope": "Lean.collectAxioms transitive closure, using imported summaries and available checked bodies",
+    "axiom_whitelist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "coverage": "all constants owned by the six listed mathematical modules",
+    "declarations": 223,
+    "modules": [
+      "InfoGeometry.Geometry.MetricPencilSpectral",
+      "InfoGeometry.Twistor.ProjectiveTwistorIncidence",
+      "InfoGeometry.Twistor.IncidenceFrameAction",
+      "InfoGeometry.Canonical.BoostLogitTransport",
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility",
+      "InfoGeometry.Canonical.PrimeCelestialRecovery"
+    ],
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "owner_counts": {
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility": 20,
+      "InfoGeometry.Canonical.BoostLogitTransport": 65,
+      "InfoGeometry.Canonical.PrimeCelestialRecovery": 36,
+      "InfoGeometry.Geometry.MetricPencilSpectral": 36,
+      "InfoGeometry.Twistor.IncidenceFrameAction": 39,
+      "InfoGeometry.Twistor.ProjectiveTwistorIncidence": 27
+    },
+    "record": "summary",
+    "required_declarations": [
+      "InfoGeometry.Geometry.MetricPencilSpectral.relativeOperator_congruence",
+      "InfoGeometry.Geometry.MetricPencilSpectral.relativeCharpoly_congruence",
+      "InfoGeometry.Geometry.MetricPencilSpectral.det_metricPencil",
+      "InfoGeometry.Twistor.ProjectiveTwistorIncidence.projectiveLine_intersection_nonempty_iff",
+      "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_incidenceMap",
+      "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrame_image_line",
+      "InfoGeometry.Twistor.IncidenceFrameAction.projectiveFrameAction",
+      "InfoGeometry.Canonical.BoostLogitTransport.lorentzBoost_preserves_quadratic",
+      "InfoGeometry.Canonical.BoostLogitTransport.normalize_eq_iff_positive_scale",
+      "InfoGeometry.Canonical.BoostLogitTransport.logit_transport",
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility.mem_realShearMatrix_relativeSpectrum_iff",
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_iff",
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_to_shear",
+      "InfoGeometry.Canonical.PrimeCelestialRecovery.unitLeadingPoint_normalize",
+      "InfoGeometry.Canonical.PrimeCelestialRecovery.projectiveBoost_probabilityDirection",
+      "InfoGeometry.Canonical.PrimeCelestialRecovery.primeCelestialSamples_injective",
+      "InfoGeometry.Canonical.PrimeCelestialRecovery.prime_to_shear_incidence"
+    ],
+    "status": "PASS",
+    "theorems_including_generated": 174
+  },
+  "audit_jsonl_sha256": "a4f4a15d30a4657eefb7a03ced40ee243fbc411c7b1898c1b96a16a9989b1fe4",
+  "audit_build_log_sha256": "a4ff4ec0378a043a835403144c883bf37bc62e5fe83b2f171fa7368b6af825e2",
+  "native_build": {
+    "command": [
+      "python3",
+      "/workspace/scratch/11f0593a90d5/verify_twistor_isolated.py"
+    ],
+    "maintained_api": "tools.infra.build.run_locked_lake_build([module], wait_for_lock=True, existing_lock=task_lock)",
+    "root_target": "InfoGeometry.Canonical.TwistorThermalAudit",
+    "exit_code": 0,
+    "repository_owners_in_dependency_closure": 51,
+    "mathlib_import_roots": [
+      "Mathlib.Algebra.Algebra.Basic",
+      "Mathlib.Algebra.Group.Action.Defs",
+      "Mathlib.Algebra.Group.Subgroup.Lattice",
+      "Mathlib.Algebra.Group.Units.Basic",
+      "Mathlib.Algebra.Group.Units.Defs",
+      "Mathlib.Algebra.Group.Units.Equiv",
+      "Mathlib.Algebra.Lie.Cochain",
+      "Mathlib.Algebra.Lie.OfAssociative",
+      "Mathlib.Algebra.Module.LinearMap.Basic",
+      "Mathlib.Algebra.Ring.Basic",
+      "Mathlib.Algebra.Ring.Defs",
+      "Mathlib.Algebra.Ring.Hom.Defs",
+      "Mathlib.Algebra.Ring.Idempotent",
+      "Mathlib.Algebra.Star.StarProjection",
+      "Mathlib.Analysis.Calculus.Deriv.Slope",
+      "Mathlib.Analysis.Complex.Basic",
+      "Mathlib.Analysis.Complex.Order",
+      "Mathlib.Analysis.Complex.Trigonometric",
+      "Mathlib.Analysis.Normed.Algebra.Exponential",
+      "Mathlib.Analysis.Normed.Algebra.MatrixExponential",
+      "Mathlib.Analysis.Real.Sqrt",
+      "Mathlib.Analysis.SpecialFunctions.Complex.Arg",
+      "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+      "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
+      "Mathlib.Analysis.SpecialFunctions.Exponential",
+      "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+      "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+      "Mathlib.Analysis.SpecialFunctions.Trigonometric.Series",
+      "Mathlib.Basic.Complex.Basic",
+      "Mathlib.Basic.Real.Basic",
+      "Mathlib.Data.List.Basic",
+      "Mathlib.Data.List.Perm.Basic",
+      "Mathlib.Data.Matrix.Basic",
+      "Mathlib.Data.Matrix.Basis",
+      "Mathlib.Data.Matrix.Block",
+      "Mathlib.Data.Nat.Factorization.Basic",
+      "Mathlib.Data.PNat.Basic",
+      "Mathlib.Data.Set.Basic",
+      "Mathlib.LinearAlgebra.Alternating.Basic",
+      "Mathlib.LinearAlgebra.Eigenspace.Basic",
+      "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff",
+      "Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs",
+      "Mathlib.LinearAlgebra.Matrix.Kronecker",
+      "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+      "Mathlib.LinearAlgebra.Matrix.Notation",
+      "Mathlib.LinearAlgebra.Matrix.PosDef",
+      "Mathlib.LinearAlgebra.Matrix.Rank",
+      "Mathlib.LinearAlgebra.Matrix.Reindex",
+      "Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup",
+      "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+      "Mathlib.LinearAlgebra.Matrix.Trace",
+      "Mathlib.LinearAlgebra.Projection",
+      "Mathlib.LinearAlgebra.Projectivization.Subspace",
+      "Mathlib.MeasureTheory.Function.JacobianOneDim",
+      "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+      "Mathlib.NumberTheory.ArithmeticFunction.Misc",
+      "Mathlib.NumberTheory.LSeries.RiemannZeta",
+      "Mathlib.Probability.Distributions.Beta",
+      "Mathlib.RingTheory.AlgebraicIndependent.Basic",
+      "Mathlib.RingTheory.MvPolynomial.Basic",
+      "Mathlib.Tactic",
+      "Mathlib.Tactic.Abel",
+      "Mathlib.Tactic.FinCases",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.LinearCombination",
+      "Mathlib.Tactic.Module",
+      "Mathlib.Tactic.NoncommRing",
+      "Mathlib.Tactic.NormNum",
+      "Mathlib.Tactic.Ring"
+    ],
+    "report_sha256": "7a44ed1fa5c765d63c0e568500e5ad2f0dd257717ce4287b81f41fd87f2cb2e2",
+    "compilation_index_sha256": "aea4f9f8a88651709af97f5174406d58f8525987ad2c17b2b3942db4ab915a59",
+    "records": [
+      {
+        "module": "InfoGeometry.Geometry.MetricPencilSpectral",
+        "exit_code": 0,
+        "seconds": 15.363,
+        "source_sha256": "d78d145e4c38b587d7b56369481bcff1c668bb21c975f9bc6635211f88a9efef",
+        "log_file": "build-InfoGeometry.Geometry.MetricPencilSpectral.log",
+        "log_sha256": "eac68c09936aafe5c0e26f544f3928f30dae7543f767c4573318b01597509cca"
+      },
+      {
+        "module": "InfoGeometry.Twistor.ProjectiveTwistorIncidence",
+        "exit_code": 0,
+        "seconds": 14.425,
+        "source_sha256": "a890435a1c25255f84314bb4a3c9d5a269b24f1a9089eae9bbe8686a4274bab4",
+        "log_file": "build-InfoGeometry.Twistor.ProjectiveTwistorIncidence.log",
+        "log_sha256": "f8bf3d81974820db2ef1721515582da17d1e326a75e4392fd776504a36a4a702"
+      },
+      {
+        "module": "InfoGeometry.Twistor.IncidenceFrameAction",
+        "exit_code": 0,
+        "seconds": 10.789,
+        "source_sha256": "ccbb55c8f06f1c25c6a7dd7449deac75afd1b8ac4d3e59bd14399e3de260c517",
+        "log_file": "build-InfoGeometry.Twistor.IncidenceFrameAction.log",
+        "log_sha256": "bc21b903e0413a0fd3ecd84d053903f12c3d39f3622bdae65323a4db080b0fb8"
+      },
+      {
+        "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+        "exit_code": 0,
+        "seconds": 364.3,
+        "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+        "log_file": "build-InfoGeometry.Algebra.FiniteSpinAlgebra.log",
+        "log_sha256": "2244ac4b7b72b3a73288ecdc72516ded7714ccc7fb5628bc778fec8843175def"
+      },
+      {
+        "module": "InfoGeometry.Meta.BridgeTarget",
+        "exit_code": 0,
+        "seconds": 336.651,
+        "source_sha256": "55e6d20b80261ab3c021245677046c43ebb55f3c8dab30b2ca9c54132eaaf90f",
+        "log_file": "build-InfoGeometry.Meta.BridgeTarget.log",
+        "log_sha256": "ff7e7d5f3ebf326d6b93d33a672ea57b8c3c1a5213076c092f30cbdd15ef3892"
+      },
+      {
+        "module": "InfoGeometry.Meta.SocketTarget",
+        "exit_code": 0,
+        "seconds": 607.3,
+        "source_sha256": "8933d3f11716f6f8170d1662510cbcdbd7847ba9446db05f859c1eae2d10dc1b",
+        "log_file": "build-InfoGeometry.Meta.SocketTarget.log",
+        "log_sha256": "708f14c81eddd58116554964552d5799b019322d1dc7b83d57822b77a01e8f23"
+      },
+      {
+        "module": "InfoGeometry.Canonical.CayleyCriticalLineCircleBridge",
+        "exit_code": 0,
+        "seconds": 81.12,
+        "source_sha256": "adff85b7f284ba05cc8c0d15a7486c3b91a4e80283036b86f53ec7821761d59a",
+        "log_file": "build-InfoGeometry.Canonical.CayleyCriticalLineCircleBridge.log",
+        "log_sha256": "089201734399d1036b8eb927dee615004824173f04c592a16af6ff80fe1dbfa8"
+      },
+      {
+        "module": "InfoGeometry.Coordinate.ApolloniusLogCoordinates",
+        "exit_code": 0,
+        "seconds": 73.283,
+        "source_sha256": "556a1501de8a6903a4fb4ffe987d272681575c3978354ee39d83a23cbdcf246c",
+        "log_file": "build-InfoGeometry.Coordinate.ApolloniusLogCoordinates.log",
+        "log_sha256": "2f9e9ce3477b02492039b0bd7370a51bb7cb8b4712f6aee8239248331b649f0a"
+      },
+      {
+        "module": "InfoGeometry.Analysis.BipolarCrossRatioLog",
+        "exit_code": 0,
+        "seconds": 167.003,
+        "source_sha256": "5c7385576de210257594bb628385c01193f3be888f3b4a9327fb266f22f29152",
+        "log_file": "build-InfoGeometry.Analysis.BipolarCrossRatioLog.log",
+        "log_sha256": "526ca905b4694b314a5c0b5c4e177914d51fd3b8e83fdf090c577bda0210d1ca"
+      },
+      {
+        "module": "InfoGeometry.Analysis.BipolarCayleyOccupation",
+        "exit_code": 0,
+        "seconds": 56.47,
+        "source_sha256": "9c5aeb92fa57a7edadd59de1c31f49aa6003e4239fe87f5a6907732820def7d9",
+        "log_file": "build-InfoGeometry.Analysis.BipolarCayleyOccupation.log",
+        "log_sha256": "11b7a9e6bf7f53580f86e676c9ff27a599ad73df98575500109e357b48a2a957"
+      },
+      {
+        "module": "InfoGeometry.Algebra.HypercomplexTriad",
+        "exit_code": 0,
+        "seconds": 29.398,
+        "source_sha256": "25a7792f3ba6ef1e179f0a0da3f196c3c093d50ba085df5a6da2d15b9ff239ad",
+        "log_file": "build-InfoGeometry.Algebra.HypercomplexTriad.log",
+        "log_sha256": "77a47e49d8f214f5ca3da3035976367c137da60801454e60458f8283d10820f4"
+      },
+      {
+        "module": "InfoGeometry.Canonical.ModularLorentzBoost",
+        "exit_code": 0,
+        "seconds": 441.606,
+        "source_sha256": "bc02af41827e89b11ef8ed749d62392e816af0a7ccb264f30b9f1325b06a2320",
+        "log_file": "build-InfoGeometry.Canonical.ModularLorentzBoost.log",
+        "log_sha256": "949e1fb10163dd91b99e967fa96c6b9f149c0e32309b65169d3f1d07aaa5fdcb"
+      },
+      {
+        "module": "InfoGeometry.Canonical.SplitQuaternionConcrete",
+        "exit_code": 0,
+        "seconds": 372.408,
+        "source_sha256": "ce992d5328c568b1f7ef78881d28f6489d033da61d626f0e42e239b7e989eb01",
+        "log_file": "build-InfoGeometry.Canonical.SplitQuaternionConcrete.log",
+        "log_sha256": "5ec62e5a0acb546c0b46b86e6609457df8e44beccf055f7eab4ed394535521aa"
+      },
+      {
+        "module": "InfoGeometry.Canonical.ParaHyperkahlerPresymplecticBridge",
+        "exit_code": 0,
+        "seconds": 143.105,
+        "source_sha256": "244dc21f5aa5a515b50612dc32b10e44b60ee35b03555a269aa316969a793126",
+        "log_file": "build-InfoGeometry.Canonical.ParaHyperkahlerPresymplecticBridge.log",
+        "log_sha256": "b5cb0c3a16846a8dc776e6cd674232409a81b09a3f002d176de93175f3464f51"
+      },
+      {
+        "module": "InfoGeometry.Canonical.ModularParaHyperkahlerBridge",
+        "exit_code": 0,
+        "seconds": 226.827,
+        "source_sha256": "58f59fd608891eb15c72f4ae4937bce486fdcc9e6ff3d5bccc41103d83719499",
+        "log_file": "build-InfoGeometry.Canonical.ModularParaHyperkahlerBridge.log",
+        "log_sha256": "e4babdaab272875fa8b770175cacd74ff93c679dd2dceb14cfd761f822c378b5"
+      },
+      {
+        "module": "InfoGeometry.Canonical.BoostLogitTransport",
+        "exit_code": 0,
+        "seconds": 31.383,
+        "source_sha256": "219e6b55146e67157e45d0bd6140e4d47f219855bd82299f281733f559c52d8d",
+        "log_file": "build-InfoGeometry.Canonical.BoostLogitTransport.log",
+        "log_sha256": "93af8363ae0e3d725c95462b3d88fe4240c1bf13ecef67091fcacf6c6afc1119"
+      },
+      {
+        "module": "InfoGeometry.Clifford.RealDiracMassExtensions",
+        "exit_code": 0,
+        "seconds": 57.273,
+        "source_sha256": "9a87d100b984a03aae50c79ffd93ff1069797928ece77240359d11575d7b67ee",
+        "log_file": "build-InfoGeometry.Clifford.RealDiracMassExtensions.log",
+        "log_sha256": "19f59dd5878913ed648ea3f348f4423b84843166925e2a207b2a269fc8d48939"
+      },
+      {
+        "module": "InfoGeometry.Canonical.KZResidueBracket",
+        "exit_code": 0,
+        "seconds": 11.628,
+        "source_sha256": "f99f80487bc29fe13b652621dc92df7998f7c8ad3f35eda8d3b80a2dd73bd32b",
+        "log_file": "build-InfoGeometry.Canonical.KZResidueBracket.log",
+        "log_sha256": "adc7543f4365a84ef59a7cd445e85b7ad08798794628d1f22c3549bbc7def21a"
+      },
+      {
+        "module": "InfoGeometry.Canonical.DrinfeldAssociatorShuffleBridge",
+        "exit_code": 0,
+        "seconds": 13.688,
+        "source_sha256": "3b70df9a0d3056378e0d0ba3f8431e994b7b11b60f10b31d740a71e47a8f6b60",
+        "log_file": "build-InfoGeometry.Canonical.DrinfeldAssociatorShuffleBridge.log",
+        "log_sha256": "9c7842313d978983ed237e213972dde1e44d063de1feaa7d8635f772852dd6ab"
+      },
+      {
+        "module": "InfoGeometry.Clifford.OrderedPauliIndependence",
+        "exit_code": 0,
+        "seconds": 18.358,
+        "source_sha256": "cd1c27515268c1c98b8b0ab79010dd869976dbac21776e12cb4a3b9b48461408",
+        "log_file": "build-InfoGeometry.Clifford.OrderedPauliIndependence.log",
+        "log_sha256": "c38b74896cf48d62ebb66aaeb43e0b2f2556c6449b3256feb30a9ac1c324e573"
+      },
+      {
+        "module": "InfoGeometry.Analysis.OperatorRootLimits",
+        "exit_code": 0,
+        "seconds": 10.859,
+        "source_sha256": "14f3adda4e4fdd115580c30a42587d70042a3f69ed3cf39444b9b3914443aa7c",
+        "log_file": "build-InfoGeometry.Analysis.OperatorRootLimits.log",
+        "log_sha256": "2bf5601e1d712b9cdec7f9cb461db56ed3f3ec5d33c68d1a171dc05573b95f91"
+      },
+      {
+        "module": "InfoGeometry.Arithmetic.BostConnesSystem",
+        "exit_code": 0,
+        "seconds": 11.142,
+        "source_sha256": "7211cc1b45a53976b3bc514d2da4b241f194bd1fcdd5d603afc5070e72446cc9",
+        "log_file": "build-InfoGeometry.Arithmetic.BostConnesSystem.log",
+        "log_sha256": "8581f739b1c8c8d4cbf15f88a8f82c9bc40c67e6d3f21f691b7265eee31d96ca"
+      },
+      {
+        "module": "InfoGeometry.Canonical.BostConnesKMS",
+        "exit_code": 0,
+        "seconds": 30.028,
+        "source_sha256": "1e6fafe1a210dfba7e19a1dace5ad8adeb97e3139890e5b4c9b567f10a81be34",
+        "log_file": "build-InfoGeometry.Canonical.BostConnesKMS.log",
+        "log_sha256": "09a1556271cae564f398011ab884f1932c2027c3ffbf2043827ad589d43d1697"
+      },
+      {
+        "module": "InfoGeometry.Arithmetic.PrimeParityLogit",
+        "exit_code": 0,
+        "seconds": 108.268,
+        "source_sha256": "5f285e49dd0b53244dd460a0a9f95157d6fa9ac27c7a7380da260776890c642a",
+        "log_file": "build-InfoGeometry.Arithmetic.PrimeParityLogit.log",
+        "log_sha256": "f08e8ac51e3a181aaec22044088529b8ee9b25f46b24675ec072f02530f14b08"
+      },
+      {
+        "module": "InfoGeometry.Physics.HestenesKreinOperatorCalculus",
+        "exit_code": 0,
+        "seconds": 32.508,
+        "source_sha256": "48fa63d1360c5b3fc09a53e81accae988c4334fe7dfbf057db08b9b46afeba5d",
+        "log_file": "build-InfoGeometry.Physics.HestenesKreinOperatorCalculus.log",
+        "log_sha256": "fd75910243eef4c06a01c78c137fef3789d71bf2e6edfe622e7cbdea79e2123f"
+      },
+      {
+        "module": "InfoGeometry.OperatorAlgebra.TomitaModularMobiusCayleySquashingBridge",
+        "exit_code": 0,
+        "seconds": 17.534,
+        "source_sha256": "829cbdafaed9f40abc1a2b903fa247a4741a48aad84fb2152fd29ad90718e592",
+        "log_file": "build-InfoGeometry.OperatorAlgebra.TomitaModularMobiusCayleySquashingBridge.log",
+        "log_sha256": "12483c1794ed5443ca869b7b2e249e6e9922828f993e0e3f911377a89828578c"
+      },
+      {
+        "module": "InfoGeometry.Clifford.PhaseBoostPrimeParity",
+        "exit_code": 0,
+        "seconds": 78.342,
+        "source_sha256": "04867966f2b11af034d5727e5d2142230e2c2037d8c6fc3f2692536cc2998fc8",
+        "log_file": "build-InfoGeometry.Clifford.PhaseBoostPrimeParity.log",
+        "log_sha256": "bbb3214c222680f197cdaa92db98482d559336ed5d52d9531afe5a3d857152d1"
+      },
+      {
+        "module": "InfoGeometry.Algebra.ElementaryMatrixOperators",
+        "exit_code": 0,
+        "seconds": 21.957,
+        "source_sha256": "71c041a3bcc3ef6be614ada7e31f9f8e67deee1e5bd4229e675bb145d83abdca",
+        "log_file": "build-InfoGeometry.Algebra.ElementaryMatrixOperators.log",
+        "log_sha256": "7f36d7db3b4a62431083f664cb26590b6c23fcaf791c7a027ce56550c7095d4c"
+      },
+      {
+        "module": "InfoGeometry.Core.IdempotencyDefect",
+        "exit_code": 0,
+        "seconds": 14.445,
+        "source_sha256": "2d7b8fa580abe148fc70a39f8e1831b5505fb7f6a3920f3a79a0ba35bfee5590",
+        "log_file": "build-InfoGeometry.Core.IdempotencyDefect.log",
+        "log_sha256": "cd35d1ed4c30a84e05ede4cf37185953e0a33af44135b6915b7bfedcede77e16"
+      },
+      {
+        "module": "InfoGeometry.Core.ParabolicShearRelations",
+        "exit_code": 0,
+        "seconds": 7.788,
+        "source_sha256": "afb052f1b8f7c191353580dcee6dfa6ddc5f7adaec7dc9fbd8771e7e3f8b46d5",
+        "log_file": "build-InfoGeometry.Core.ParabolicShearRelations.log",
+        "log_sha256": "0c2a01633694e89013b71242b59f55d9a1251f45f4e7e764009a84b0ed7b2ced"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceDecomposition",
+        "exit_code": 0,
+        "seconds": 19.948,
+        "source_sha256": "8b2da4d0cab8aba4b1787dd5c064116cbff0b23d7f3c3c5aa8ca5c88c2fa18ce",
+        "log_file": "build-InfoGeometry.Core.PeirceDecomposition.log",
+        "log_sha256": "85bbd880a8cfad8a2c2cb6bb6d8ff4dd07b0df2f37ea82e0e00148cbefa014ed"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceGrading",
+        "exit_code": 0,
+        "seconds": 17.171,
+        "source_sha256": "f6fe99208f8d0947ff9f99b62625ad7a21a99b9a4f62908824ddb5c4c3a1b11c",
+        "log_file": "build-InfoGeometry.Core.PeirceGrading.log",
+        "log_sha256": "1fba9377732d90cbaa169afd7ff2b1de63128447f49cc06a3933a05bb198de24"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceStarCharges",
+        "exit_code": 0,
+        "seconds": 13.0,
+        "source_sha256": "dd628e051dc312c70fb503e534e0681c8669ad2ad447313fb40bccb84f2a53ea",
+        "log_file": "build-InfoGeometry.Core.PeirceStarCharges.log",
+        "log_sha256": "453813ad5b5050c57fc848bd8cced647f293ee992c11c55cc79b8540aa7cd019"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceCoupledCorners",
+        "exit_code": 0,
+        "seconds": 12.906,
+        "source_sha256": "56e909a47b6543d616ddb2558d64c696d22b1f2f825c4d71047e5f2e1985be86",
+        "log_file": "build-InfoGeometry.Core.PeirceCoupledCorners.log",
+        "log_sha256": "0094a0141c481e851903117c9bfdcd2359e5a48664cb588b77d4aa2507bde970"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceQuadraticFrame",
+        "exit_code": 0,
+        "seconds": 14.602,
+        "source_sha256": "04fb30c3b1f3e29c0e78365e73815c90b42be46423d74d969cefe31bb9174bed",
+        "log_file": "build-InfoGeometry.Core.PeirceQuadraticFrame.log",
+        "log_sha256": "9e56a20792e7ace880ac5b3eadff1ef50cbe2f629a73279c5863c8a3a78ba081"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceDefect",
+        "exit_code": 0,
+        "seconds": 12.221,
+        "source_sha256": "6bc45649031d66133af16da4bae9df84f5de74394474bfc2402515517200e9fc",
+        "log_file": "build-InfoGeometry.Core.PeirceDefect.log",
+        "log_sha256": "2741147fedcbc890c5872e5b067475f9a4a4d52344e803cd64801ed7125e56b3"
+      },
+      {
+        "module": "InfoGeometry.Algebra.ElementaryShearRoundtrip",
+        "exit_code": 0,
+        "seconds": 13.918,
+        "source_sha256": "102971501a82544678688cbcb0eb5c22984b1fbf29cc3bbcf30fd3d7735c511e",
+        "log_file": "build-InfoGeometry.Algebra.ElementaryShearRoundtrip.log",
+        "log_sha256": "7314b0ae22fca0082f99e6ae7e45ad4198a718c5ab11b11ded08d732587f1d62"
+      },
+      {
+        "module": "InfoGeometry.Algebra.ShearMonodromy",
+        "exit_code": 0,
+        "seconds": 11.551,
+        "source_sha256": "3d41a0f2ff27f460fcc8eebd7a1889281fc1a6fcdafb8e0d64850a7b5793ef29",
+        "log_file": "build-InfoGeometry.Algebra.ShearMonodromy.log",
+        "log_sha256": "b875301e6f43907dd5f7eb8dee22658046957f29b0852b879fdb4932819336dd"
+      },
+      {
+        "module": "InfoGeometry.Arithmetic.PrimeBoostCompatibility",
+        "exit_code": 0,
+        "seconds": 60.795,
+        "source_sha256": "8ad426c5271b2be0866522162f7a58a2758f6642fcf3fe99c428a0ecfe3dd99a",
+        "log_file": "build-InfoGeometry.Arithmetic.PrimeBoostCompatibility.log",
+        "log_sha256": "9dad38bc51b2c39ce03171ecf761fe36f21d2f682bcfab615f4ac1a781ebc019"
+      },
+      {
+        "module": "InfoGeometry.Analysis.LogisticBetaTransport",
+        "exit_code": 0,
+        "seconds": 53.692,
+        "source_sha256": "c63cba55faa39d139e63790124ff84851e88f9619f1592910b37097fbd188902",
+        "log_file": "build-InfoGeometry.Analysis.LogisticBetaTransport.log",
+        "log_sha256": "866e5d00270166f8b5c5c85f876c3450e1ff281afd266cb2129ef5ab53fa237d"
+      },
+      {
+        "module": "InfoGeometry.Canonical.LogitKZTransport",
+        "exit_code": 0,
+        "seconds": 88.332,
+        "source_sha256": "e2b23d82c7122f8133fcce211fd29786fa23744d9d06f85a893ec8c794b59469",
+        "log_file": "build-InfoGeometry.Canonical.LogitKZTransport.log",
+        "log_sha256": "ab8903825262c6a93cfd9cb71ddd6975991e75d8c6ef7f92a6a00eb8b188b26f"
+      },
+      {
+        "module": "InfoGeometry.Canonical.LogitTransportIdentifiability",
+        "exit_code": 0,
+        "seconds": 81.66,
+        "source_sha256": "b19238d3d740a3dc22640eb88be1b35509ff5953eefa95e5c794065e8207b95e",
+        "log_file": "build-InfoGeometry.Canonical.LogitTransportIdentifiability.log",
+        "log_sha256": "f4cbc563423ff5ccc77b251d2cd815d10053b18781b8bc4b1397342439e80823"
+      },
+      {
+        "module": "InfoGeometry.Core.PeirceObservation",
+        "exit_code": 0,
+        "seconds": 31.803,
+        "source_sha256": "083dab8b080097344d9d2b58ed34416fcdd17a272bf3bc5ab03131dfe0f5ae77",
+        "log_file": "build-InfoGeometry.Core.PeirceObservation.log",
+        "log_sha256": "fcc11f01bedaaf9798d1995d839d3473b174b58ae55887e4b289527b93000489"
+      },
+      {
+        "module": "InfoGeometry.NCG.NoncommutativeDifferentialCalculus",
+        "exit_code": 0,
+        "seconds": 20.825,
+        "source_sha256": "964bb95d193ce71e1afe9e51fdd93f389862622985ac13c2b156e332212e74b3",
+        "log_file": "build-InfoGeometry.NCG.NoncommutativeDifferentialCalculus.log",
+        "log_sha256": "0147c843a58681e17e0641f89f96615e191c7ec916104901a8acf9cb129568c2"
+      },
+      {
+        "module": "InfoGeometry.NCG.NoncommutativeNoetherPoisson",
+        "exit_code": 0,
+        "seconds": 11.235,
+        "source_sha256": "ff1563ce74e3fc3ab5eda695ff19b6cbe6fa885d630578c93c43665f2dd4a1a7",
+        "log_file": "build-InfoGeometry.NCG.NoncommutativeNoetherPoisson.log",
+        "log_sha256": "97708304819824636f71d698cdaea6eca4c7efb4fc70d3f095dd8502db7e2566"
+      },
+      {
+        "module": "InfoGeometry.NCG.DerivationDifferential",
+        "exit_code": 0,
+        "seconds": 10.709,
+        "source_sha256": "da430f9172ea44bd69619722ef2a863552800dd6a0012ce679a8ba96354cc270",
+        "log_file": "build-InfoGeometry.NCG.DerivationDifferential.log",
+        "log_sha256": "6db652aa9c3e26a3a09ed131b3cb7863e54b77b414822029998bc73e0a54a21f"
+      },
+      {
+        "module": "InfoGeometry.OperatorAlgebra.PeirceLogDiscrepancy",
+        "exit_code": 0,
+        "seconds": 7.324,
+        "source_sha256": "b7983a24a4b27664ae6a8dc84735eb087eb332fee4f3148c2811e756da471641",
+        "log_file": "build-InfoGeometry.OperatorAlgebra.PeirceLogDiscrepancy.log",
+        "log_sha256": "567350ed457a85ffef09e40664d7546bc4c4bfd0b34e54d3440fcb5301b85a6d"
+      },
+      {
+        "module": "InfoGeometry.Canonical.PrimeShearRecovery",
+        "exit_code": 0,
+        "seconds": 47.266,
+        "source_sha256": "a05262261556c812d54a2467eea149613e04004d291ef196642c2baf371fcd4e",
+        "log_file": "build-InfoGeometry.Canonical.PrimeShearRecovery.log",
+        "log_sha256": "7d50039d2b46f5c4b5007268ec1e3ac82b5f3485ae6587014b77099c6b877125"
+      },
+      {
+        "module": "InfoGeometry.Canonical.PrimeCelestialRecovery",
+        "exit_code": 0,
+        "seconds": 55.505,
+        "source_sha256": "72c504a495100d7c8e5f43b100992ad2535c7a8a1d755fc7144b13fc2279e138",
+        "log_file": "build-InfoGeometry.Canonical.PrimeCelestialRecovery.log",
+        "log_sha256": "a9a14f0bac448d47a666d79187b28ad5907452ae756817d52fe248ea8a4c27b2"
+      },
+      {
+        "module": "InfoGeometry.Canonical.TwistorThermalFramework",
+        "exit_code": 0,
+        "seconds": 52.567,
+        "source_sha256": "912aacb47013272bda988b4aa4eeb7288c11d74502eda4cbfde01833a56fe6f2",
+        "log_file": "build-InfoGeometry.Canonical.TwistorThermalFramework.log",
+        "log_sha256": "5be1e5589acf78858a7d2258003d5b2a16954373a6d3e4a13559f62519d7ddd4"
+      },
+      {
+        "module": "InfoGeometry.Canonical.TwistorThermalAudit",
+        "exit_code": 0,
+        "seconds": 222.886,
+        "source_sha256": "3a8dad2bd374a450e4d4a00b9a7c6d5354bc14f17b45c6a9a363ddde617baa7e",
+        "log_file": "build-InfoGeometry.Canonical.TwistorThermalAudit.log",
+        "log_sha256": "a4ff4ec0378a043a835403144c883bf37bc62e5fe83b2f171fa7368b6af825e2"
+      }
+    ],
+    "checked_compiled_artifact_sha256": {
+      "InfoGeometry.Geometry.MetricPencilSpectral": {
+        ".lake/build/lib/lean/InfoGeometry/Geometry/MetricPencilSpectral.ilean": "3894365eab3ef1456d5f862856d0e21c07a2b3328e3086e47ba01cc251d031ee",
+        ".lake/build/lib/lean/InfoGeometry/Geometry/MetricPencilSpectral.ilean.hash": "df188d5fc776cd3c57a09c8dab37a2703241c68ea16fa3412190a0194d18ae18",
+        ".lake/build/lib/lean/InfoGeometry/Geometry/MetricPencilSpectral.olean": "91b538cac79da123f7209936c4aec67575177bcb8cc0825ac7639fb238c49598",
+        ".lake/build/lib/lean/InfoGeometry/Geometry/MetricPencilSpectral.olean.hash": "3118d139cd1ecf4356dee17899550ad222e79ddc87d266aca6fd5740db4129b7",
+        ".lake/build/lib/lean/InfoGeometry/Geometry/MetricPencilSpectral.trace": "10ff575d37a0d81207dde92f8162422906cb113d580e95d5ff56f04eced09ec0"
+      },
+      "InfoGeometry.Twistor.ProjectiveTwistorIncidence": {
+        ".lake/build/lib/lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.ilean": "4537d44d4f0bffef9dd0653842b8f02d6faf533f043369851e8622c225cd50cd",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.ilean.hash": "963fc9c21d0b784158957391bbb65adff50c96712da7748669236cd1faabee2c",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.olean": "1c1024edd04ef2736cd13fa183607f406e3937c85cede4d8009fcfdc5369cbe4",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.olean.hash": "20b93f2830276fe6bc7c932eb5524e1b1aaba65bc3e8703bb33fd7900ff4c6f1",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.trace": "a3b9cf000b2f446c6d010f02314cd42fe3dcbd4c14fe3fbf0132149d76821c35"
+      },
+      "InfoGeometry.Twistor.IncidenceFrameAction": {
+        ".lake/build/lib/lean/InfoGeometry/Twistor/IncidenceFrameAction.ilean": "985aaef4c5bf8a2e204d1ba71c30f38d67d1df865175fae9397c1b114ee55a02",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/IncidenceFrameAction.ilean.hash": "eac27bd21da538f7a21fc923598aa81868948dddd887a3d613287200b88547dc",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/IncidenceFrameAction.olean": "aa9399fc654bf555247eaa268a8203110f0dae43c53b0430a0b05278492555a7",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/IncidenceFrameAction.olean.hash": "30feb9e2571f7622be90fbdd6dcc5dcb4e8f5e6d3bc069ea57347b710e37236f",
+        ".lake/build/lib/lean/InfoGeometry/Twistor/IncidenceFrameAction.trace": "777c5787cfe87d9dd6bc8b628cf6c0ed2612fc457359f010aa965159ee109511"
+      },
+      "InfoGeometry.Algebra.FiniteSpinAlgebra": {
+        ".lake/build/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.ilean": "52cf886a1acb813453f3446718d1fea77decf499515605d329b09586fd62e8bd",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.ilean.hash": "8fa862614a714dc932a52c54ffce5524121aadf771c0cb6ca13a95e48a8e78a3",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean": "210ad929d704b0cc82a42dfd24d73b26482661ddc132678d757e721b1696ea5f",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.olean.hash": "6364c9fd9f60d75c36fa3073c55aceea2ce500f75282f78cb15070156f182c1d",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/FiniteSpinAlgebra.trace": "45d135de0baa8382d99d37a7a354ba82f91efb3d01add2730ceee8c289066027"
+      },
+      "InfoGeometry.Meta.BridgeTarget": {
+        ".lake/build/lib/lean/InfoGeometry/Meta/BridgeTarget.ilean": "5aad21285e8e0de82e4999acaf6ecf66178357a9ac86d556bc6ae34d8f7a6439",
+        ".lake/build/lib/lean/InfoGeometry/Meta/BridgeTarget.ilean.hash": "be8bf6650f9298c26db2a05de9c17186cd6a35eaf32c6c15e6ba932f97d1639d",
+        ".lake/build/lib/lean/InfoGeometry/Meta/BridgeTarget.olean": "a56d924dd6d365265bb37d6c800321a6b6145df2f12257c294ff31b8c62cf2e7",
+        ".lake/build/lib/lean/InfoGeometry/Meta/BridgeTarget.olean.hash": "a21da7a7122612b7d28012ad13ade0e91a208ffd36272f259184080e476c36df",
+        ".lake/build/lib/lean/InfoGeometry/Meta/BridgeTarget.trace": "cff3410ac554b2c064cbc812a3daea5c85529d19b3eeec6065f025b6b8b110d4"
+      },
+      "InfoGeometry.Meta.SocketTarget": {
+        ".lake/build/lib/lean/InfoGeometry/Meta/SocketTarget.ilean": "f728d6a001e11e58d4417238ecb0b9910fe432ebd8a0dd4c8acb17ae1f1bf838",
+        ".lake/build/lib/lean/InfoGeometry/Meta/SocketTarget.ilean.hash": "3dc16c1c6a0eac7f7c0f92efe4b37fb3772670c417eee93317f27206d77aa938",
+        ".lake/build/lib/lean/InfoGeometry/Meta/SocketTarget.olean": "85dd235e60376e6251245b5738beaa00f7b2cebafe065b85b7451a6e5082d385",
+        ".lake/build/lib/lean/InfoGeometry/Meta/SocketTarget.olean.hash": "4d285d5b405c8b6a4f6fac8b354853650f7b6c819ba15c5bacfeea91dba61ea2",
+        ".lake/build/lib/lean/InfoGeometry/Meta/SocketTarget.trace": "47533fc85bbb03697529d4fcc00b02d15e7937f23a5dc63cacc84648fe44bff8"
+      },
+      "InfoGeometry.Canonical.CayleyCriticalLineCircleBridge": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.ilean": "86a7f1df0d3ae297c6e1b71a8e0e904ffbedba28443c56abc9a89c4da56abd8f",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.ilean.hash": "ee7dcdd0d85a048f838864304972cc3111d212fbc67dae65c467f9260f3110ce",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.olean": "6cb79d6052aa3a3e6c377a3a451c2fae98a8543d90b51f308a90f097212f64c5",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.olean.hash": "42c3fe3697bd8342d6612258e7e08c7b5733d3a970182ca4f87ee4063e5b6c0a",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.trace": "4be9ff68c212407ced21988cbce554897c89c7580a999f09e553fb8069027436"
+      },
+      "InfoGeometry.Coordinate.ApolloniusLogCoordinates": {
+        ".lake/build/lib/lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.ilean": "81a49c0c11514f498108878b92feb00d1183c0945ea15c71ffec5cde748805c7",
+        ".lake/build/lib/lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.ilean.hash": "90d4d346b695f273d033c21a165cd4e13c815efaf1f362c7dbbca38f28d7d455",
+        ".lake/build/lib/lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.olean": "bd9abbfb849bdb814c092529ef6c0ffe8541a8152d2878da7479376425642e55",
+        ".lake/build/lib/lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.olean.hash": "c72b4b9d94bedc0994ba9d3b65d42d46a1520b1e1060208da27d998f66be21a2",
+        ".lake/build/lib/lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.trace": "5ba844e11134d99e168258673a8d25ce3e5bd3614f9001532c606dadd31a81ed"
+      },
+      "InfoGeometry.Analysis.BipolarCrossRatioLog": {
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCrossRatioLog.ilean": "e2f35632f307cf86ef640d6514d1a0edaa2e4b9879adf10a311623c7eb867976",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCrossRatioLog.ilean.hash": "57a400c3a1bb3759a61eff0052dd2754e99591e5c9108ed1f273e9bc6278a939",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCrossRatioLog.olean": "ac089b5ef56c2896102f480c324a362c766f0a0f85344f86572fd7ddd51f0dd5",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCrossRatioLog.olean.hash": "80b6fbf122503ef6ebe2c05e98825b68dfb9a59ea7d0c3aeb930fec31095d2ed",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCrossRatioLog.trace": "8b0d020105e5995831ed2c57750ad24d55745023a562890bea4941381111c5ef"
+      },
+      "InfoGeometry.Analysis.BipolarCayleyOccupation": {
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCayleyOccupation.ilean": "9df3d2cd6e60b04116f1cf6f1c324b7dbca05e54c7282bee17d74084f097d75f",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCayleyOccupation.ilean.hash": "914049ff21519d6ddde359e6896bee4a98176958a0b8d63ff78b4a7399ebe3b1",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCayleyOccupation.olean": "eae35d2790472b3136f2552e73421ebec6637e92e5657c93a1440ab7524b2338",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCayleyOccupation.olean.hash": "e09f2ab751bf161c52ce965020a838deb9956fadcfd3d4642eb2c33ea7f9f756",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/BipolarCayleyOccupation.trace": "c63f2854273502fdf700263df7475b8efdce92ecb2f80b0fe118ea0dd457a653"
+      },
+      "InfoGeometry.Algebra.HypercomplexTriad": {
+        ".lake/build/lib/lean/InfoGeometry/Algebra/HypercomplexTriad.ilean": "31de0bd09eb4f16f3f40c16843d2757c06e9386767b69639d44b5bbce6e525b2",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/HypercomplexTriad.ilean.hash": "293a85daef93b8b1f30340c1ffb265307068fab071f509034fc0cba0bd36bd7b",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/HypercomplexTriad.olean": "412f48416027650399db3574afc92510e7067d7b3042a136cebdc11aacb61c7e",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/HypercomplexTriad.olean.hash": "ab6ef40d14530e71a9b939692ce3807e7a3f87949b4087713bb8da9caf04d456",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/HypercomplexTriad.trace": "b45a859e7e50f9a8a404f81abb82af725f2e66fd757b3e2b191a89c4cf852b09"
+      },
+      "InfoGeometry.Canonical.ModularLorentzBoost": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularLorentzBoost.ilean": "59a49f952052b0e35469e7215b147a8b08cfe0427fda1a5cb680bb71d37ef574",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularLorentzBoost.ilean.hash": "ef60a87f1def2946a67dcb51e0608a76f613c2acf7d4d71384171b8cd1fb9d35",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularLorentzBoost.olean": "715858c73b5fdd230243c7a66f8944bc5ae9dd1819099a1eb1abe91e0c8fefbf",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularLorentzBoost.olean.hash": "5e29e2fece12a8fe87d3fa2adb628554ec42d6b4cc032e7ab0ebb88d315a2d9c",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularLorentzBoost.trace": "239e327193bfeac4a42aefd8f7a501fea5d87bb8e9e66ba45e0d0f98ffdcb8da"
+      },
+      "InfoGeometry.Canonical.SplitQuaternionConcrete": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/SplitQuaternionConcrete.ilean": "4a25bdd32ffba24613e4640911931a24dfd93191af21c4c8a02b464cfa4da4eb",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/SplitQuaternionConcrete.ilean.hash": "07e6dc1dd548904426b54290061fa41ce43539beed94687d5a07ed1765446409",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/SplitQuaternionConcrete.olean": "b451d67b610b00e804a3cee3459dbee408451fd4eb9af4abf6ab7f34158f8beb",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/SplitQuaternionConcrete.olean.hash": "99f77f55edb293303eb5c7197314aeceb434b3406f28dc7c1d380f741722a497",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/SplitQuaternionConcrete.trace": "669a2a66cbc05a455c8fef4767fba0a3e8ce949d6cd93bdeb77ca43c3030eae4"
+      },
+      "InfoGeometry.Canonical.ParaHyperkahlerPresymplecticBridge": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.ilean": "3bde1f296d459a28fa39c14c91fd653b91b94db701ad69492001f4cff1036a7e",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.ilean.hash": "2a7c307d3605e0e402992df0611f4d4bd0595fefd324332d8ee566afcbacc097",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.olean": "2736c404babb9395703a3996ddc74c67237941eed54be2fe07023478daac6f4e",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.olean.hash": "d2797d8669b094413cbd8763d27b176417eadec8d7968cb5a409ce8243390427",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.trace": "1e0e783b100bd0e74f403f3981032bfecc99b983fa6a356ec9dcaa6a85f0f4e5"
+      },
+      "InfoGeometry.Canonical.ModularParaHyperkahlerBridge": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.ilean": "edc780fc77734b2227203bcb046370f0d9c5e255f623e0c75f9bbd75d4fd3c8b",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.ilean.hash": "41bf503e43aca78a09db3c21a7269aa4e64d39240dd6ff47fea11888037445a0",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.olean": "58fa0880c51e6518950c3e5403d26a692370eb79799bb959cc98d4f10cae74f7",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.olean.hash": "4acb1dbb75ada7c1ca6eb23a860d425511a8d655ecc6c0268167f4af2ddc41d3",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.trace": "271df4ae3ee2e33d9483f1527804236283b3dff16d3855ee4ded01581bd8305a"
+      },
+      "InfoGeometry.Canonical.BoostLogitTransport": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BoostLogitTransport.ilean": "45c7a24f8ad6e95fb94d0dafc59b1a787fc923a8287df0e016137f3c30087920",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BoostLogitTransport.ilean.hash": "220759a813652ceb8bfb010b61c9ee0f31a08a4a872375e438c673e6d0aa98b6",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BoostLogitTransport.olean": "9bb3b56f7d09cb4086bb525112e4e19f20a96f3ae82a71af83d3638990ba727f",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BoostLogitTransport.olean.hash": "4c1bc484261e1dd54320010b12ced36709a3de2753a9c3456e9a1d2f0be0c203",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BoostLogitTransport.trace": "af856a84968e42b2e4e841caba21912a2893e761cd5caa1476e8cacf2703ad89"
+      },
+      "InfoGeometry.Clifford.RealDiracMassExtensions": {
+        ".lake/build/lib/lean/InfoGeometry/Clifford/RealDiracMassExtensions.ilean": "98f1d9b8e0cb92f6372f2bb039d8bf3a51eefe66fa405e9c49a602f04a1ad12b",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/RealDiracMassExtensions.ilean.hash": "1d3c9b626055131c270dfc152f67e576cf8a29334df344673d8dd526522f5153",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/RealDiracMassExtensions.olean": "d0e7fafb0792a596b241c3f2345848459f6fb1b8847b074f850ffaf11ac82478",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/RealDiracMassExtensions.olean.hash": "8a5c6f8e31d07bc2019d109e8672e8aad7bd881d6647240d2b1c34fa26305589",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/RealDiracMassExtensions.trace": "2dcdf0661c1a6584865236ca6536d06e15212e23174eee783420427e7b20493f"
+      },
+      "InfoGeometry.Canonical.KZResidueBracket": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/KZResidueBracket.ilean": "8a2f5a9885a7f75f812d430278a3f3ad6aa04fc32c4de9738f6e6b068f894627",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/KZResidueBracket.ilean.hash": "00f83ec451fb8f3b84fd1d916b0212313a2b0c79c14f30705f45782012fea7f5",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/KZResidueBracket.olean": "53b266d92c09cc3d1c5f7023e5eb384081f221c2491dfa99a53d9160eb8bf12b",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/KZResidueBracket.olean.hash": "e49ba77e185390b3178aa729c8bedfdc35042273c6211f87085fb66f5fe01719",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/KZResidueBracket.trace": "9d9b6e1ec56fc75e0ac421d4b7bb496ba0dee49e403946ced5135e5a062f9b38"
+      },
+      "InfoGeometry.Canonical.DrinfeldAssociatorShuffleBridge": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.ilean": "f82e37a28d07cf13692f0f79f509914fd0b15739038ccac7ad6fcb4737c55fcc",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.ilean.hash": "57c382d2f13507c86d7a6c2c9ec74e63d24bb48106a7a3917d18a526b4dc4d37",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.olean": "809158a5c9c135577622a6e607a566ae7857c3d4b9608f3c53004196b2fd1829",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.olean.hash": "1089039bc5531d92427e08865707496909767bcdba4332aea0d9d35818ebe74d",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.trace": "2d4779b5ab092247a6116ef2c8b597be345980f237ec822adebacc8ea21987bd"
+      },
+      "InfoGeometry.Clifford.OrderedPauliIndependence": {
+        ".lake/build/lib/lean/InfoGeometry/Clifford/OrderedPauliIndependence.ilean": "8da33ac1d62962caa2bf9229ad0ab9def732df9d9047f749d4007bfedaf28683",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/OrderedPauliIndependence.ilean.hash": "0476c37161c5d02818d48a26543b1efc8e2eef20299c970c59ef1e3e6f05156d",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/OrderedPauliIndependence.olean": "40df98f2dd3faf32b87eaa5666030546a2143c8734234af39d0f4d7f48daaf3f",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/OrderedPauliIndependence.olean.hash": "a80b87f25cbbf4492e4af77eaa1516da89a3460fa5e186900480a2b03092b11e",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/OrderedPauliIndependence.trace": "e791016390d73c27d40d497f85d64020a4f69f94768b7095cf9a086b5f875cf3"
+      },
+      "InfoGeometry.Analysis.OperatorRootLimits": {
+        ".lake/build/lib/lean/InfoGeometry/Analysis/OperatorRootLimits.ilean": "23f983bd525db52fa448ef51e9e33bb81be6181b78530c4ad230cfded474a4cd",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/OperatorRootLimits.ilean.hash": "c51616505b0ae39759d61958d723c43ed58f029fef9e0e47584898f1853a72ef",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/OperatorRootLimits.olean": "6d4fd5ae8c5a4f1590fb87fa20cd350df703fe9f4045990d85b2f08ad10baa3e",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/OperatorRootLimits.olean.hash": "14d2b9fef0b73ec637d973a7fd997ddf28c6d5d12e41acd60e661dfa964860fb",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/OperatorRootLimits.trace": "31b4e9c6b17c9cc092340027d29c872a2f6fbc181660e2047f7a0eb85dcfc52b"
+      },
+      "InfoGeometry.Arithmetic.BostConnesSystem": {
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/BostConnesSystem.ilean": "a3b63357eaa82b06427e5eb3dbdb189d2c145e70b1a740c97e4880b742918387",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/BostConnesSystem.ilean.hash": "0753276ebc73cd5afa7030965c0ba7ac6fc098a23181f7f9f1c19a4046b70783",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/BostConnesSystem.olean": "578182d687c9c322a1b31ebd5da5f339940a8caf97db362861030b67db40ac2f",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/BostConnesSystem.olean.hash": "ceef31c9452969fff80ca3e01c0b96c601557976dabef8a43e493f98d7ddf1d3",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/BostConnesSystem.trace": "344029873dfb5bf4fd0eb3226afda273b0507886999f57176a278e900c6b1f6b"
+      },
+      "InfoGeometry.Canonical.BostConnesKMS": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BostConnesKMS.ilean": "026b9ba4f85425ffc4ec48506f8adc0bd7692fc220b0213c879ea14fbc47e4fc",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BostConnesKMS.ilean.hash": "e1435c80315fb545101fba1264a1a434b1fc704f78f3d745c91f294b12c96d02",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BostConnesKMS.olean": "9e471e2725f74f4c87c8d517f655168455fe816d10a4ef90d1fe16df4a03ea12",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BostConnesKMS.olean.hash": "182893ad2003ba1966a138802da2faa939d0fe109fc0d170722e250c7cb769ba",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/BostConnesKMS.trace": "45e79558dbc2e9b718507df9fae4c560e90ebfec19f31c608656e1ef1289bec3"
+      },
+      "InfoGeometry.Arithmetic.PrimeParityLogit": {
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeParityLogit.ilean": "af12868d3676f2c121523c42ef2edf3eec696d5885708f315f9a45ee0300207d",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeParityLogit.ilean.hash": "7d41edf864b81205a28cd4d1d2ee752af4b1c16f872e33ff47f8b1070c81e232",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeParityLogit.olean": "c5396541a5ccea5e96190c303a2f808d4258b275ba16047f8612e7fd55cad22b",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeParityLogit.olean.hash": "4ee5fc14049d922464907dd6f6b5da30b0faa7b85481e8d43b3c68fdc8d5506f",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeParityLogit.trace": "7266567720372bea8105a48c5fc040495a6c1771db6ae8bfd24066504a6641db"
+      },
+      "InfoGeometry.Physics.HestenesKreinOperatorCalculus": {
+        ".lake/build/lib/lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.ilean": "aba54f992cecb1bba3ccc13d7cc9e49180019281bd2f75a7a702d10f79fc806a",
+        ".lake/build/lib/lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.ilean.hash": "539a24ec580ca386a6994d224c9ff31a8dbf4b39ce96ec21c5c3d7c96b48cfce",
+        ".lake/build/lib/lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.olean": "1204132640055268398b4f79087e5ef20d0b8ce9d1412f43ad0586806954de07",
+        ".lake/build/lib/lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.olean.hash": "8a6ae89e575c33930324727f7743f324b60837a3d5b1eb3e94576fc04d4efb3b",
+        ".lake/build/lib/lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.trace": "b1395c5d825305d7775dff0aff40bb7ca852337190d7fcd16148296635bb6304"
+      },
+      "InfoGeometry.OperatorAlgebra.TomitaModularMobiusCayleySquashingBridge": {
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.ilean": "4b47f2169234addd45737387aa1e57d309af415596fa8e8ded099b1c923921ed",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.ilean.hash": "99d198de8df9e2236de851777eaef35069b325466c19a270a2fe571d1360708b",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.olean": "0bee04facfc01030d6650946a0ea7b17d0b8167e58846831ae506fafbd8aa3b8",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.olean.hash": "4f877feab965bb2eec20a57c95999a6156ae54a7d0d3c2db64c25f21c29f1a63",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.trace": "4b1ffb87e8a649b47dae93a60c05b31b8b96c1974348455fbf1d8809b1d1fb2b"
+      },
+      "InfoGeometry.Clifford.PhaseBoostPrimeParity": {
+        ".lake/build/lib/lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.ilean": "76bafeba63e223113a39e6761e350afdbea514d56439c7816756c15ff38c4752",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.ilean.hash": "87d04b381acc763766edcfc1d64687fa3aeabab42e3e23f58f4d4b3bc0edd250",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.olean": "15c43bf3666ad4cb86fc3d23e40a33a5a8a285ee7a942fcc84ec52603ab21ee3",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.olean.hash": "2cb28285b9104a01ab2b98bc73f4f3ac37c73e3792dcb8b5263e7f2bc8954307",
+        ".lake/build/lib/lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.trace": "a7587e6e46fc0a4fa4e1e2080263e1a330faec572493cb9a58776b04c4fced16"
+      },
+      "InfoGeometry.Algebra.ElementaryMatrixOperators": {
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryMatrixOperators.ilean": "ca8faffc1d748b57f7253f8975e1d66dda2a69bfba8c4096fbd1f07a8e86aadd",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryMatrixOperators.ilean.hash": "5368e2e44f18d3360a75dd4a6c5fd1d00e3ae7861ba36b161f60089d46904cb7",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryMatrixOperators.olean": "93d415a2556f2a0875f783e08b24fd65d2f02963c71b72af448d3de205d02067",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryMatrixOperators.olean.hash": "00ac1733f6b4442c411db0a727fc2cce8f39b426afbe24ba8b2acb6ad87ec45a",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryMatrixOperators.trace": "b22548f8e9e47c9824a95cb62bd23bfc3715e1e15eb1778592589e153463f841"
+      },
+      "InfoGeometry.Core.IdempotencyDefect": {
+        ".lake/build/lib/lean/InfoGeometry/Core/IdempotencyDefect.ilean": "71247a39fd08117cb18407654c9cba1604bacdcf730a9a20c382450d3ba550fa",
+        ".lake/build/lib/lean/InfoGeometry/Core/IdempotencyDefect.ilean.hash": "36c4257e377280daf3f789845c9672dbd56c48f3292727069a7613ca0f26dfac",
+        ".lake/build/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean": "aaea4bb2eaa6e6f4ac281b29e91eca5566349d148b0fe49f540df03d27040a04",
+        ".lake/build/lib/lean/InfoGeometry/Core/IdempotencyDefect.olean.hash": "61eca3d19e84a86a08c8f98fb461b644791ea5c3ba85f72bcb6b51a4d113bdbd",
+        ".lake/build/lib/lean/InfoGeometry/Core/IdempotencyDefect.trace": "816615fb556197427be59561d472c3123ecbdef3e3e5816eabb3305510983c51"
+      },
+      "InfoGeometry.Core.ParabolicShearRelations": {
+        ".lake/build/lib/lean/InfoGeometry/Core/ParabolicShearRelations.ilean": "6e4c39af9b66e83ba70c904d1903b2bc658bb20cca446ec7aa383c83501fb0f1",
+        ".lake/build/lib/lean/InfoGeometry/Core/ParabolicShearRelations.ilean.hash": "985c7047d74b067a914359b935b5a8b74b4c6e0d65eac6c8493d3491d4dfbb48",
+        ".lake/build/lib/lean/InfoGeometry/Core/ParabolicShearRelations.olean": "5e618ce0758c8569db5af7ed8b52faad195fd7a078b21207bde67212e0ac67ef",
+        ".lake/build/lib/lean/InfoGeometry/Core/ParabolicShearRelations.olean.hash": "2b97f3d14dcb306229bd9a4d6e9e7c0ca19b070e1416f2996f7d8329cee2e64e",
+        ".lake/build/lib/lean/InfoGeometry/Core/ParabolicShearRelations.trace": "0b0ef2070b1f8be699919a6ccf074b342665eabbafb0289c7c8bfaf9d4080cea"
+      },
+      "InfoGeometry.Core.PeirceDecomposition": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDecomposition.ilean": "4ca0b9f2bab021bc9ef3c0f7b3f7f499eefdd0f2574f9d34ea8a4cc967eeebe1",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDecomposition.ilean.hash": "4716403aa159c9f78a751db1bc5e196e2208ed56085f74e24981331220062261",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean": "e3d433181a5de12805a2b4cc1a196249ee6ed08d2ab4de746cf4529194f6544e",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDecomposition.olean.hash": "a4eb1c3ff96887570d5cb9462f0bbeabc019262224003cf5d6259b2f960c401b",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDecomposition.trace": "6bac8db14a0f6f45d3ddddb0472ec86fbbe9a4ca4b8543a42b0ae8cb476335a1"
+      },
+      "InfoGeometry.Core.PeirceGrading": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceGrading.ilean": "02ce7577e186494a59511c4586c503843d4cdaeb07605d6db78fcd417b92ab9c",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceGrading.ilean.hash": "2d94f892cba124a997602022f004af7d171306cadd90723c9d1c78f9ba958e68",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceGrading.olean": "5329694d4f4eef2762c0221e8e837a95e6a1aadae05e6a00433e3f75c9484d53",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceGrading.olean.hash": "9f58cc800e2d75f62eea8be326b7f4337e4f091efc3c0d03d7db3b224b1c8fd5",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceGrading.trace": "96de42c609e86122561ac04eb5de85088afc0ede936d421f0a56c1803bb570ad"
+      },
+      "InfoGeometry.Core.PeirceStarCharges": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceStarCharges.ilean": "b78cf7bcc0df7f7e7677e401a8e35d98e7adc244466c3661e2c527a6c9462e34",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceStarCharges.ilean.hash": "69a21c441c99702dba1f6646db0e74c5359bff720245c1dcf7ac9f8bd02ca7b2",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceStarCharges.olean": "bd65f2153bd21e441f2afba9b92ed63d46bdf0f27b0b94f1b879ec363b53bb61",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceStarCharges.olean.hash": "4ef7756744bd3cf2fb47e715938eb7792524399f4bb5f9e86346ed091422bfdb",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceStarCharges.trace": "4a1bb1729cfb548f0360472f097f6415581af5d7228b2df73139fe7607725b12"
+      },
+      "InfoGeometry.Core.PeirceCoupledCorners": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceCoupledCorners.ilean": "aa1580b8502eb8b61c1c8694a720b8aad61c82fc0e1bbb7bf32b681cb2e2ac07",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceCoupledCorners.ilean.hash": "22b105a2dd6b8dfa03b2c0bbc1f5c85abd67560eab852f8dbc0b73039d0c645b",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceCoupledCorners.olean": "7b95eef9b08159cf44b6871082234ab229c16ba9828bc62d6e09c7581d09fe41",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceCoupledCorners.olean.hash": "b893f59fddcc75e6b2d62b9c9342b507913282f0315f25b03de72dba649d88a5",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceCoupledCorners.trace": "61b4a43d6710e821fe2961d9224c52560a7c97476a5c8465eeafea8a18ee7749"
+      },
+      "InfoGeometry.Core.PeirceQuadraticFrame": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceQuadraticFrame.ilean": "3891e39f6dde8e637f19e5f5ea7a3710bb2bc1cd1600c6cdc8c1c053488bb26f",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceQuadraticFrame.ilean.hash": "641100929fc49c762e7275857e49bd163c7fcf361108bd4d57a4964923521aff",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceQuadraticFrame.olean": "3906d30bd75041779c07052ae8ed05a1bf72ae66523fd0e46abc9c787dd4bba8",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceQuadraticFrame.olean.hash": "19b4c01304bd63524c9edabd6f40e3130e471f50b0002acd0a87fb26cf620ac6",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceQuadraticFrame.trace": "1585c6314517d0454203d229e837848015c43000c1501f884268b8f072861768"
+      },
+      "InfoGeometry.Core.PeirceDefect": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDefect.ilean": "e599c691fa434c43e3ee681b35dee44494b3a4ec1229fa10510f7f24a22b2507",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDefect.ilean.hash": "9aba1030c49f30b0a9b1390cf0eaffbc46682bff9fc3efced9ac004382c88d81",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDefect.olean": "93e4fa98a8ebbc0a5e562bded8c4ace03c8e67fb9e83b1e9b7b45f3bb2e6e648",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDefect.olean.hash": "7faa89a2b161eb5eedf9ec410c6eeee1051a0ec1416db0cb212b5915a7260b56",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceDefect.trace": "3c7e3437c06d9670ee77ad56490c7a6b0ffa6060e91ef076c702738ff6ce6492"
+      },
+      "InfoGeometry.Algebra.ElementaryShearRoundtrip": {
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.ilean": "96e038a14daed9cec3e8f0985e416eee7842d144a0180084c04ddb0cceac8e45",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.ilean.hash": "51d79646a0d0ac65f9b78f279a6cfad1b14544371f094cf7d0b9ddca4bfeb3df",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.olean": "95294067c202729241a1aae9f569f57e3118291df5ae8a778f6f3632f4446340",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.olean.hash": "a264ab5808f4fbd6730b69304a4cfc6b5dfc1b9ab61c588a51f496387bfb95ad",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.trace": "a9354574e7b9c27961b39e62bcbe61af98aa8ec9c210179463ff6f1cd8aa5697"
+      },
+      "InfoGeometry.Algebra.ShearMonodromy": {
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ShearMonodromy.ilean": "38f4ebdfb663164ae9147e5a2223ddbd540c6119c8965706a8ddecec4ffdf8a9",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ShearMonodromy.ilean.hash": "9ab2b9affe39d80f2761364864cb4b03a4929a1be0b9216f3472710190947dc8",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ShearMonodromy.olean": "bc69539640e7ac2139b8d6035185723693808e0adcd157c9e6b139bb1ac47dc0",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ShearMonodromy.olean.hash": "c912ac5a3f812c9e2226a31566e73fa69abbc99a4d42f96404823219c26a91c5",
+        ".lake/build/lib/lean/InfoGeometry/Algebra/ShearMonodromy.trace": "667cf27bd72b5969248dea22534afe1ec8fb5ad8bbcd6bc15957607b87c28251"
+      },
+      "InfoGeometry.Arithmetic.PrimeBoostCompatibility": {
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.ilean": "71e79369c7f60676cd0fe74570d1676550b09236a520c7c7f1014d5505d748e0",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.ilean.hash": "59b3512c5786afd0de30a50bfce2685d806dcebc6b729101599fd2059d5fb1a7",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.olean": "1ce375b8807508d88610b30a7d8ce61933a3abcf68547b0c5a8b23a102a249a4",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.olean.hash": "3c71d3d240a02b59ffe53620fc1bf5aa2bbc78508a964be664f8fcf660f588c0",
+        ".lake/build/lib/lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.trace": "c63fd47cd5bbd6da976b0dd03eaaba25d025d8e8ce529538fa4c973040dbb503"
+      },
+      "InfoGeometry.Analysis.LogisticBetaTransport": {
+        ".lake/build/lib/lean/InfoGeometry/Analysis/LogisticBetaTransport.ilean": "7cf90954e235aa2108ee78fb49e215299b33ec60bb9e139f0e101ac73cfa699f",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/LogisticBetaTransport.ilean.hash": "3bbdae5335c4654ee2413e14526634be66370539a3b9b8533ee5a761a32234f4",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/LogisticBetaTransport.olean": "ab51ac8e4ec3e3c7b0000205e40ddc307c18a7221153ae30d84b8457da051134",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/LogisticBetaTransport.olean.hash": "bf2c0b36ff0557ab5496e6de97cffd0b082a813a9d18596718ad838b1f5ef92a",
+        ".lake/build/lib/lean/InfoGeometry/Analysis/LogisticBetaTransport.trace": "67c7a7f0a8422ff3946a532f660d33d6367a64d62a64fc49310107a15c8cdaad"
+      },
+      "InfoGeometry.Canonical.LogitKZTransport": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitKZTransport.ilean": "359241e3a3f0da01adc571ddbd3dfb0b6d63351055d08a73bb9a8db59521ebf0",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitKZTransport.ilean.hash": "835e64c9cbd9f2cdaf5165bb904f9332c3219a558dc806abce074b79cb34e8af",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitKZTransport.olean": "a55f30809545625ebae70006bd7634ace34d0633408fea42d9c9065d622bb44d",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitKZTransport.olean.hash": "f93cb70256422fe475877426f8541df5be645692ef3788a2f6a78c59b45c9b57",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitKZTransport.trace": "8056d16e2f281bf9ea1a8e297487c4d03b1ead9524a71d36fcbcdee3f092bcf0"
+      },
+      "InfoGeometry.Canonical.LogitTransportIdentifiability": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitTransportIdentifiability.ilean": "a92c16433475018bfae527dfad7f959fbba879a4da745a1a94410a1dcc0e106e",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitTransportIdentifiability.ilean.hash": "86333ee9fba93c1d62c19acb2e60986b091332344bd13d8444764c699387b8df",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitTransportIdentifiability.olean": "a353f5ce930d2038a7fa9ac10bc2a67112ceeeb2ef1a8cf8276f050c872a9837",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitTransportIdentifiability.olean.hash": "b83d01497f0bc2309af0b4f2b5ec2b0e35a5fc0f9cbda045f180647b20e26a6e",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/LogitTransportIdentifiability.trace": "9a28fe1ac942acbe8fcfa524d6d93a489fb11c2e9922b4509fdb75c01b3d97ae"
+      },
+      "InfoGeometry.Core.PeirceObservation": {
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceObservation.ilean": "b4d38f4e210d920a2cd6cf1ce23b799da56dda50e8c3fcc3165be01b13a27259",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceObservation.ilean.hash": "c20e10e686df67fbd0889648b6e3ad1c98ca6a4cedaefe97cf7dfff8ac73c49e",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceObservation.olean": "440bf3b3fac9b82a52f3856ed974e7ac3ff46cd4c23f685f0f4e13d6caa1cd56",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceObservation.olean.hash": "9b7a4b2faa2a04a7b64c48f7f736856ddba9165700e2dcd0514446033c5992b6",
+        ".lake/build/lib/lean/InfoGeometry/Core/PeirceObservation.trace": "453615898e6841bbe74dc906febb3ff51017055bbbe99b4133c14c783ab67124"
+      },
+      "InfoGeometry.NCG.NoncommutativeDifferentialCalculus": {
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.ilean": "5fce3e975d46c12c9c9e2d02b7a4df56e8506b31f03b3921edfbd93b44357c26",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.ilean.hash": "5e5d3e86b10affdee612b64b0a4cb33b0561f9e3c6a90127a3e30aa4acc2cf11",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.olean": "29e31c062b406203847f82bcb2a9c54ca58e0af7c7931f35814d98efef5968f2",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.olean.hash": "32d217f0793046883d0fb36cff82af43e1195d9a31f6571f7081f7594d5ce019",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.trace": "fde5d77ef7fab7d742c4c2d114803d36d5be48dac19f33edd488b0519443668d"
+      },
+      "InfoGeometry.NCG.NoncommutativeNoetherPoisson": {
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.ilean": "2f32d6ee7cac3a1aef27925e19a7077b7ae4f6a9b041fd55361a1b413b158986",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.ilean.hash": "c0af71a1d8019ccee7a05808223f8075e0cc0dea606448604f315a9aba746b33",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.olean": "559d59c4db0211f1911aa71e4657ff03d7b20cd87abd5c3f9fd43518d50258de",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.olean.hash": "fb50c3a08c7a2cdec3338283ec0ca12bd23ef017beb3657da2998c61860975a3",
+        ".lake/build/lib/lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.trace": "03652535d3235caa21073c7e87a0e3f6de3abcb0a058ee38b93ed75894a1dde3"
+      },
+      "InfoGeometry.NCG.DerivationDifferential": {
+        ".lake/build/lib/lean/InfoGeometry/NCG/DerivationDifferential.ilean": "c51dd5c999e560705f53f7a14b4bcf72a283422ac86d7a427c4e44b862ec03e0",
+        ".lake/build/lib/lean/InfoGeometry/NCG/DerivationDifferential.ilean.hash": "6bba35ba2427a7d9f86a19bae24a4908a0a030fcd448116673b4313fcf3ac8e9",
+        ".lake/build/lib/lean/InfoGeometry/NCG/DerivationDifferential.olean": "68b60f65ba69529176ddf712af0ea67a5e41e3274c00932068fba352fa65bfc6",
+        ".lake/build/lib/lean/InfoGeometry/NCG/DerivationDifferential.olean.hash": "2f85351b4ce162c3d459ec1336dd655eb96a369058b8394e19234a75275ab690",
+        ".lake/build/lib/lean/InfoGeometry/NCG/DerivationDifferential.trace": "4bf4a7a5a861e92b65aeb8d4d9766acc260a535cb327bf42dd32f1c4abc89f0e"
+      },
+      "InfoGeometry.OperatorAlgebra.PeirceLogDiscrepancy": {
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.ilean": "eb4444d6b48357a367b130180a62ac37ff11d4b132afdd104aacc306ed18589f",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.ilean.hash": "9bcf23b3ea14546a95e6610529a10d7d23bfcc157dc8dbca69c5364144313e15",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.olean": "df80dee78067599ea87741dfce3ace9d5e1e55c6bc77efc1a3be8877ed2b2de3",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.olean.hash": "846398bee33a5b784d15791a4044587301c948d4df40b75400bbe67ebdfc922c",
+        ".lake/build/lib/lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.trace": "a9c0d43078d3904f049deb2a77082dad70fb6dfae37b6a4ebeaa2c418cfd8a25"
+      },
+      "InfoGeometry.Canonical.PrimeShearRecovery": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeShearRecovery.ilean": "fe7e02712176383735eeb5efa1e5357e3933dedb217c36200ede5338019f1fd7",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeShearRecovery.ilean.hash": "4487ec7df4b0168adf7e47ed4a0cb6381fa54c9ef864056d26f754415c1f74c4",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeShearRecovery.olean": "31fe3785c5c68c3c5795bb826014c8461b7fc98cb8b5ef36ac6ed8a920c96f2d",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeShearRecovery.olean.hash": "1115cb80fbfaa14c8a78f2d6d275f0fe00419c56a1ac1520f6c9a84ea5dcd34c",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeShearRecovery.trace": "5fc7f9d8f979aa1067aa9626337a6d039cebd421bdd657a5b5ba73ade9d49990"
+      },
+      "InfoGeometry.Canonical.PrimeCelestialRecovery": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeCelestialRecovery.ilean": "3c5fd82e67e50131452c243c74f7ed779c3cabfaa0e06861d3cca344841027dc",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeCelestialRecovery.ilean.hash": "66207897d92fb1f7d169c9274512cbc033e20fe26e7ea23c578d0057dfb292e8",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeCelestialRecovery.olean": "bee9d71ad9899ebb8c7da09c1520c11feeed4e85eccffce23e70cc405d23daaf",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeCelestialRecovery.olean.hash": "b36e989d0da50ac98bacabcf9d479637af4062d2fbd22548fae698d782ab21e8",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/PrimeCelestialRecovery.trace": "69dedc54f5085fa1b5d6c4e4a6dc23f35313ce8967dcf28320ec6e2c1d1a28f8"
+      },
+      "InfoGeometry.Canonical.TwistorThermalFramework": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalFramework.ilean": "c5aeabbff3bd5e03b81e92378482fe4691e3abe424b8854fe0259a82acb8fd6e",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalFramework.ilean.hash": "bb8333eb4e30d26bef0958a35409805b0b6c01435a14642e06aa38e169a87a3d",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalFramework.olean": "98f1d824efe2a2ba0f5f740d9e3884a8a358fb7d56161e09d117cb7b69b7bb05",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalFramework.olean.hash": "fa99b3a2aadab4f4f29d595fd564fb0e0e9fb445c082a7f4e239b8433cd22f51",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalFramework.trace": "d6e70dca339f5a544a833f53a56bf757ebe594cfbb1117cd1a64c1023e346b63"
+      },
+      "InfoGeometry.Canonical.TwistorThermalAudit": {
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalAudit.ilean": "875a5c67e7f961bcf78c4dc8d95f9fdab4cfd19f33a12b8ecb0efb55fc718208",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalAudit.ilean.hash": "e39d64091d9965aa49460a1293205a82da3100927ef873723a0f483e895ed6dd",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalAudit.olean": "e6e0892686bf6b2f919539b70280b7125df310bc13c4e1679b6cd024d1aa698d",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalAudit.olean.hash": "0d699ee4d26e6b02d68c41329e35a8495f7cc1d69eff7814ee437d80ced10c37",
+        ".lake/build/lib/lean/InfoGeometry/Canonical/TwistorThermalAudit.trace": "53f3f225630bbef94dcc01198fd58e602907c1cbfc7f380c624b69cc1526b833"
+      }
+    },
+    "cache_scope": "Unchanged successful per-owner records may be reused only when source/dependency fingerprints and every recorded artifact hash still match."
+  },
+  "kernel_replays": [
+    {
+      "module": "InfoGeometry.Geometry.MetricPencilSpectral",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Geometry.MetricPencilSpectral"
+      ],
+      "exit_code": 0,
+      "seconds": 10.52,
+      "log_file": "replay-InfoGeometry.Geometry.MetricPencilSpectral.log",
+      "log_sha256": "03f640dc628cb3a886414c7b6836845e6418222efbf928b30e7b3035096627c2",
+      "source_sha256": "d78d145e4c38b587d7b56369481bcff1c668bb21c975f9bc6635211f88a9efef"
+    },
+    {
+      "module": "InfoGeometry.Twistor.ProjectiveTwistorIncidence",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Twistor.ProjectiveTwistorIncidence"
+      ],
+      "exit_code": 0,
+      "seconds": 5.138,
+      "log_file": "replay-InfoGeometry.Twistor.ProjectiveTwistorIncidence.log",
+      "log_sha256": "9e1604b0dfdda0faa7b3d646351878d3437c9b48b211a38ff9caa70881ae8293",
+      "source_sha256": "a890435a1c25255f84314bb4a3c9d5a269b24f1a9089eae9bbe8686a4274bab4"
+    },
+    {
+      "module": "InfoGeometry.Twistor.IncidenceFrameAction",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Twistor.IncidenceFrameAction"
+      ],
+      "exit_code": 0,
+      "seconds": 5.386,
+      "log_file": "replay-InfoGeometry.Twistor.IncidenceFrameAction.log",
+      "log_sha256": "a3e8edf918841c70b7100b4fd32efa425f50baf707f5e6450843d0ee5f34f394",
+      "source_sha256": "ccbb55c8f06f1c25c6a7dd7449deac75afd1b8ac4d3e59bd14399e3de260c517"
+    },
+    {
+      "module": "InfoGeometry.Canonical.BoostLogitTransport",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Canonical.BoostLogitTransport"
+      ],
+      "exit_code": 0,
+      "seconds": 18.676,
+      "log_file": "replay-InfoGeometry.Canonical.BoostLogitTransport.log",
+      "log_sha256": "1e8b16f23ad4def7ff59307ee8d5f887a792cabb944da1aedd894f08fb39ec1e",
+      "source_sha256": "219e6b55146e67157e45d0bd6140e4d47f219855bd82299f281733f559c52d8d"
+    },
+    {
+      "module": "InfoGeometry.Arithmetic.PrimeBoostCompatibility",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Arithmetic.PrimeBoostCompatibility"
+      ],
+      "exit_code": 0,
+      "seconds": 24.989,
+      "log_file": "replay-InfoGeometry.Arithmetic.PrimeBoostCompatibility.log",
+      "log_sha256": "fa5cb4cd605b7b9ffd96019628edbe4283ca6b4dfefa14762f3fe8d9003bd7af",
+      "source_sha256": "8ad426c5271b2be0866522162f7a58a2758f6642fcf3fe99c428a0ecfe3dd99a"
+    },
+    {
+      "module": "InfoGeometry.Canonical.PrimeCelestialRecovery",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "InfoGeometry.Canonical.PrimeCelestialRecovery"
+      ],
+      "exit_code": 0,
+      "seconds": 21.038,
+      "log_file": "replay-InfoGeometry.Canonical.PrimeCelestialRecovery.log",
+      "log_sha256": "a15f769e2cfc1bab517b11c26a0e35a34b9250dd0faaff2a812e5264a286dbe1",
+      "source_sha256": "72c504a495100d7c8e5f43b100992ad2535c7a8a1d755fc7144b13fc2279e138"
+    }
+  ],
+  "kernel_replay_scope": "Six separate native leanchecker module replays. Imported dependencies are reused, not independently replayed; entry/audit are compiled but not counted as mathematical replay targets.",
+  "kernel_replay_report_sha256": "5c9422837e07a36804ddea12b74037648037d805e125a718bda62dbfc4eccbdf",
+  "strict_staged_proof_gate": {
+    "name": "strict-staged",
+    "command": [
+      "python3",
+      "tools/quality/proof_proxy_staged_gate.py",
+      "--strict",
+      "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+      "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+      "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+      "lean/InfoGeometry/Canonical/BoostLogitTransport.lean",
+      "lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.lean",
+      "lean/InfoGeometry/Canonical/PrimeCelestialRecovery.lean",
+      "lean/InfoGeometry/Canonical/TwistorThermalFramework.lean",
+      "lean/InfoGeometry/Canonical/TwistorThermalAudit.lean"
+    ],
+    "exit_code": 0,
+    "log_file": "strict-staged.log",
+    "log_sha256": "15636963213bd1e0893ddeb031ca330861b34fbde83171eaf5ccca90b606f2e2"
+  },
+  "source_gate_report_sha256": "e100bae4afa337d6fc8e1599103b49a01c291e37df415eba0e08ac501c3a91ce",
+  "semantic_vacuity": {
+    "gate": {
+      "name": "semantic-vacuity",
+      "command": [
+        "python3",
+        "tools/quality/semantic_vacuity_gate.py",
+        "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+        "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "lean/InfoGeometry/Canonical/BoostLogitTransport.lean",
+        "lean/InfoGeometry/Arithmetic/PrimeBoostCompatibility.lean",
+        "lean/InfoGeometry/Canonical/PrimeCelestialRecovery.lean",
+        "lean/InfoGeometry/Canonical/TwistorThermalFramework.lean",
+        "lean/InfoGeometry/Canonical/TwistorThermalAudit.lean",
+        "--fail-on",
+        "error",
+        "--json-out",
+        "/workspace/scratch/11f0593a90d5/twistor-verification/semantic-vacuity.json"
+      ],
+      "exit_code": 0,
+      "log_file": "semantic-vacuity.log",
+      "log_sha256": "af1643bf3a100ca01c9a5eb5e11c7922c28f4aefe734279ff5aba6faa0232cdf"
+    },
+    "errors": 0,
+    "warnings": 17,
+    "report_sha256": "ae3197a7e964ffb31f3810d0e28d7e2ebaae021b35b6cd048afb985293c5b220",
+    "authority": "lexical heuristics; not a semantic or kernel proof",
+    "retained_findings": [
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Canonical/BoostLogitTransport.lean",
+        "line": 228,
+        "severity": "warning",
+        "subject": "transport_eq_normalize"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "line": 48,
+        "severity": "warning",
+        "subject": "transposeUnit_coe"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "line": 51,
+        "severity": "warning",
+        "subject": "transposeUnit_inv_coe"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "line": 63,
+        "severity": "warning",
+        "subject": "congruenceMetric_coe"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "by",
+        "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "line": 90,
+        "severity": "warning",
+        "subject": "relativeOperator_eq_nonsing_inv"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "by",
+        "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+        "line": 96,
+        "severity": "warning",
+        "subject": "metric_mul_relativeOperator"
+      },
+      {
+        "category": "direct_alias_abbrev",
+        "detail": "abbrev aliases Pointˣ",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 32,
+        "severity": "warning",
+        "subject": "Frame"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 46,
+        "severity": "warning",
+        "subject": "matrixUnitLinearEquiv_apply"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 49,
+        "severity": "warning",
+        "subject": "matrixUnitLinearEquiv_symm_apply"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 56,
+        "severity": "warning",
+        "subject": "dualSpinorLinearEquiv_apply"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 63,
+        "severity": "warning",
+        "subject": "frameLinearEquiv_apply"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "by",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 93,
+        "severity": "warning",
+        "subject": "framePoint_one"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "by",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 96,
+        "severity": "warning",
+        "subject": "framePoint_mul"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "by",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 100,
+        "severity": "warning",
+        "subject": "framePoint_sub"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+        "line": 150,
+        "severity": "warning",
+        "subject": "projectivizeLinearEquiv_mk"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+        "line": 39,
+        "severity": "warning",
+        "subject": "incidenceLinearMap_apply"
+      },
+      {
+        "category": "trivial_surface",
+        "detail": "rfl",
+        "file": "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+        "line": 79,
+        "severity": "warning",
+        "subject": "projectiveIncidenceMap_mk"
+      }
+    ],
+    "review": {
+      "status": "reviewed",
+      "semantic_report_sha256": "ae3197a7e964ffb31f3810d0e28d7e2ebaae021b35b6cd048afb985293c5b220",
+      "reviewed_warning_count": 17,
+      "review": "Reviewed all 17 findings against their current declarations. The 11 rfl lemmas expose the computation rules of constructed units, native linear maps/equivalences and quotient maps, or identify the explicitly defined boost transport with normalization. They do not assume their conclusions. The remaining five short simplification lemmas use native inverse cancellation, inverse compatibility, and the identity/composition/additivity of full matrix congruence. Frame is a transparent alias of the actual native matrix unit type Pointˣ, not an assumption-only substitute. These are reusable API lemmas supporting the substantive similarity, incidence, boost and recovery proofs. No pattern files or gate severities were changed.",
+      "reviewed_findings": [
+        {
+          "file": "lean/InfoGeometry/Canonical/BoostLogitTransport.lean",
+          "subject": "transport_eq_normalize",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+          "subject": "transposeUnit_coe",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+          "subject": "transposeUnit_inv_coe",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+          "subject": "congruenceMetric_coe",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+          "subject": "relativeOperator_eq_nonsing_inv",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Geometry/MetricPencilSpectral.lean",
+          "subject": "metric_mul_relativeOperator",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "Frame",
+          "category": "direct_alias_abbrev"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "matrixUnitLinearEquiv_apply",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "matrixUnitLinearEquiv_symm_apply",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "dualSpinorLinearEquiv_apply",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "frameLinearEquiv_apply",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "framePoint_one",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "framePoint_mul",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "framePoint_sub",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/IncidenceFrameAction.lean",
+          "subject": "projectivizeLinearEquiv_mk",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+          "subject": "incidenceLinearMap_apply",
+          "category": "trivial_surface"
+        },
+        {
+          "file": "lean/InfoGeometry/Twistor/ProjectiveTwistorIncidence.lean",
+          "subject": "projectiveIncidenceMap_mk",
+          "category": "trivial_surface"
+        }
+      ]
+    },
+    "review_sha256": "50ec10165cb5429b6ad688678cd61e4b0cbea32c0a758664432b182c23e4313d",
+    "interpretation": "Lexical findings are retained with a source-bound operator review; this heuristic is separate from theorem-statement review and kernel verification."
+  },
+  "isolation": {
+    "authorization": "User explicitly answered 'Allow isolated verification' for this extension in its independent checkout, using one compiler invocation at a time and only its own outputs.",
+    "lock": "/workspace/scratch/11f0593a90d5/twistor-compiler.lock",
+    "serialization": "One targeted owner build or native module replay at a time; no other task's process was stopped.",
+    "runtime_threads": "Initial invocations used LEAN_NUM_THREADS=1. The task-owned Lake wrapper sets two runtime threads for subsequent child invocations; owner invocations remain serialized.",
+    "retained_dependencies_unchanged_from_base": {
+      "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "lean/InfoGeometry/Meta/BridgeTarget.lean": "55e6d20b80261ab3c021245677046c43ebb55f3c8dab30b2ca9c54132eaaf90f",
+      "lean/InfoGeometry/Meta/SocketTarget.lean": "8933d3f11716f6f8170d1662510cbcdbd7847ba9446db05f859c1eae2d10dc1b",
+      "lean/InfoGeometry/Canonical/CayleyCriticalLineCircleBridge.lean": "adff85b7f284ba05cc8c0d15a7486c3b91a4e80283036b86f53ec7821761d59a",
+      "lean/InfoGeometry/Coordinate/ApolloniusLogCoordinates.lean": "556a1501de8a6903a4fb4ffe987d272681575c3978354ee39d83a23cbdcf246c",
+      "lean/InfoGeometry/Analysis/BipolarCrossRatioLog.lean": "5c7385576de210257594bb628385c01193f3be888f3b4a9327fb266f22f29152",
+      "lean/InfoGeometry/Analysis/BipolarCayleyOccupation.lean": "9c5aeb92fa57a7edadd59de1c31f49aa6003e4239fe87f5a6907732820def7d9",
+      "lean/InfoGeometry/Algebra/HypercomplexTriad.lean": "25a7792f3ba6ef1e179f0a0da3f196c3c093d50ba085df5a6da2d15b9ff239ad",
+      "lean/InfoGeometry/Canonical/ModularLorentzBoost.lean": "bc02af41827e89b11ef8ed749d62392e816af0a7ccb264f30b9f1325b06a2320",
+      "lean/InfoGeometry/Canonical/SplitQuaternionConcrete.lean": "ce992d5328c568b1f7ef78881d28f6489d033da61d626f0e42e239b7e989eb01",
+      "lean/InfoGeometry/Canonical/ParaHyperkahlerPresymplecticBridge.lean": "244dc21f5aa5a515b50612dc32b10e44b60ee35b03555a269aa316969a793126",
+      "lean/InfoGeometry/Canonical/ModularParaHyperkahlerBridge.lean": "58f59fd608891eb15c72f4ae4937bce486fdcc9e6ff3d5bccc41103d83719499",
+      "lean/InfoGeometry/Clifford/RealDiracMassExtensions.lean": "9a87d100b984a03aae50c79ffd93ff1069797928ece77240359d11575d7b67ee",
+      "lean/InfoGeometry/Canonical/KZResidueBracket.lean": "f99f80487bc29fe13b652621dc92df7998f7c8ad3f35eda8d3b80a2dd73bd32b",
+      "lean/InfoGeometry/Canonical/DrinfeldAssociatorShuffleBridge.lean": "3b70df9a0d3056378e0d0ba3f8431e994b7b11b60f10b31d740a71e47a8f6b60",
+      "lean/InfoGeometry/Clifford/OrderedPauliIndependence.lean": "cd1c27515268c1c98b8b0ab79010dd869976dbac21776e12cb4a3b9b48461408",
+      "lean/InfoGeometry/Analysis/OperatorRootLimits.lean": "14f3adda4e4fdd115580c30a42587d70042a3f69ed3cf39444b9b3914443aa7c",
+      "lean/InfoGeometry/Arithmetic/BostConnesSystem.lean": "7211cc1b45a53976b3bc514d2da4b241f194bd1fcdd5d603afc5070e72446cc9",
+      "lean/InfoGeometry/Canonical/BostConnesKMS.lean": "1e6fafe1a210dfba7e19a1dace5ad8adeb97e3139890e5b4c9b567f10a81be34",
+      "lean/InfoGeometry/Arithmetic/PrimeParityLogit.lean": "5f285e49dd0b53244dd460a0a9f95157d6fa9ac27c7a7380da260776890c642a",
+      "lean/InfoGeometry/Physics/HestenesKreinOperatorCalculus.lean": "48fa63d1360c5b3fc09a53e81accae988c4334fe7dfbf057db08b9b46afeba5d",
+      "lean/InfoGeometry/OperatorAlgebra/TomitaModularMobiusCayleySquashingBridge.lean": "829cbdafaed9f40abc1a2b903fa247a4741a48aad84fb2152fd29ad90718e592",
+      "lean/InfoGeometry/Clifford/PhaseBoostPrimeParity.lean": "04867966f2b11af034d5727e5d2142230e2c2037d8c6fc3f2692536cc2998fc8",
+      "lean/InfoGeometry/Algebra/ElementaryMatrixOperators.lean": "71c041a3bcc3ef6be614ada7e31f9f8e67deee1e5bd4229e675bb145d83abdca",
+      "lean/InfoGeometry/Core/IdempotencyDefect.lean": "2d7b8fa580abe148fc70a39f8e1831b5505fb7f6a3920f3a79a0ba35bfee5590",
+      "lean/InfoGeometry/Core/ParabolicShearRelations.lean": "afb052f1b8f7c191353580dcee6dfa6ddc5f7adaec7dc9fbd8771e7e3f8b46d5",
+      "lean/InfoGeometry/Core/PeirceDecomposition.lean": "8b2da4d0cab8aba4b1787dd5c064116cbff0b23d7f3c3c5aa8ca5c88c2fa18ce",
+      "lean/InfoGeometry/Core/PeirceGrading.lean": "f6fe99208f8d0947ff9f99b62625ad7a21a99b9a4f62908824ddb5c4c3a1b11c",
+      "lean/InfoGeometry/Core/PeirceStarCharges.lean": "dd628e051dc312c70fb503e534e0681c8669ad2ad447313fb40bccb84f2a53ea",
+      "lean/InfoGeometry/Core/PeirceCoupledCorners.lean": "56e909a47b6543d616ddb2558d64c696d22b1f2f825c4d71047e5f2e1985be86",
+      "lean/InfoGeometry/Core/PeirceQuadraticFrame.lean": "04fb30c3b1f3e29c0e78365e73815c90b42be46423d74d969cefe31bb9174bed",
+      "lean/InfoGeometry/Core/PeirceDefect.lean": "6bc45649031d66133af16da4bae9df84f5de74394474bfc2402515517200e9fc",
+      "lean/InfoGeometry/Algebra/ElementaryShearRoundtrip.lean": "102971501a82544678688cbcb0eb5c22984b1fbf29cc3bbcf30fd3d7735c511e",
+      "lean/InfoGeometry/Algebra/ShearMonodromy.lean": "3d41a0f2ff27f460fcc8eebd7a1889281fc1a6fcdafb8e0d64850a7b5793ef29",
+      "lean/InfoGeometry/Analysis/LogisticBetaTransport.lean": "c63cba55faa39d139e63790124ff84851e88f9619f1592910b37097fbd188902",
+      "lean/InfoGeometry/Canonical/LogitKZTransport.lean": "e2b23d82c7122f8133fcce211fd29786fa23744d9d06f85a893ec8c794b59469",
+      "lean/InfoGeometry/Canonical/LogitTransportIdentifiability.lean": "b19238d3d740a3dc22640eb88be1b35509ff5953eefa95e5c794065e8207b95e",
+      "lean/InfoGeometry/Core/PeirceObservation.lean": "083dab8b080097344d9d2b58ed34416fcdd17a272bf3bc5ab03131dfe0f5ae77",
+      "lean/InfoGeometry/NCG/NoncommutativeDifferentialCalculus.lean": "964bb95d193ce71e1afe9e51fdd93f389862622985ac13c2b156e332212e74b3",
+      "lean/InfoGeometry/NCG/NoncommutativeNoetherPoisson.lean": "ff1563ce74e3fc3ab5eda695ff19b6cbe6fa885d630578c93c43665f2dd4a1a7",
+      "lean/InfoGeometry/NCG/DerivationDifferential.lean": "da430f9172ea44bd69619722ef2a863552800dd6a0012ce679a8ba96354cc270",
+      "lean/InfoGeometry/OperatorAlgebra/PeirceLogDiscrepancy.lean": "b7983a24a4b27664ae6a8dc84735eb087eb332fee4f3148c2811e756da471641",
+      "lean/InfoGeometry/Canonical/PrimeShearRecovery.lean": "a05262261556c812d54a2467eea149613e04004d291ef196642c2baf371fcd4e"
+    },
+    "pins_and_maintained_configuration_changed": false,
+    "maintained_gates_or_lock_implementation_changed": false,
+    "unchanged_maintained_workflow_sha256": {
+      "tools/build_lock.py": "77168c9e097ca9e613d652aa76f04783279528e18b0944dc2d95858387c540a0",
+      "tools/infra/build.py": "76575073b6fbf1054511ede20792e549ac216238f2519b2a2c2215d0aa646dc0",
+      ".githooks/pre-commit": "1d686a385aaa998a9777ed77ca8214a2b418e076d30e9abd089c383d69f993be",
+      ".githooks/pre-push": "0c09dc3c9a2f873225d0c5c3ceab87ecdb83510e90698a3b65e947e252512fad",
+      "tools/quality/proof_proxy_staged_gate.py": "6ee9b5462da63919ddfbff0e3afd557e5e28d4709ef2af88a7fed3c485173147",
+      "tools/quality/semantic_vacuity_gate.py": "cfd9a8e4108610a8221a74a28330849b02c064536f245fb411bc989eba2ac27f",
+      "tools/quality/semantic_vacuity_patterns.json": "01cd14be0fdb966fbe93e93d2729d6822dc375c85f6338a7d67b70758fd87082"
+    }
+  },
+  "environment_record": {
+    "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+    "lake_version": "Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)",
+    "lean_toolchain": "leanprover/lean4:v4.34.1",
+    "mathlib_head": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "mathlib_manifest_rev": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "source_baseline": "a4311417681c625497c91074a630d80429827138"
+  },
+  "environment_record_sha256": "581260ab95910f9b3033ce6e9bbc543f0ef1f65f0a336aaa88f8a29dda954a7d",
+  "runtime_provenance": {
+    "relocation_manifest_sha256": "63ea89988e9c8eb4dbf2598e783c5a396fad5e29bd2209471f52fd88e439dfec",
+    "relocation_method": "Complete copy verified by SHA-256 before atomically replacing each original regular file with a link to its identical disk copy; original paths and existing symlinks retained. Running processes were not stopped.",
+    "relocated_regular_files": 17738,
+    "relocated_regular_file_bytes": 3068313425,
+    "native_executables_rechecked_sha256": {
+      "bin/lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "bin/lake": "6f53827dab18010d6c690d14c8401cacabc1db958edb3552a877ed4cf1dd995d",
+      "bin/leanchecker": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe"
+    },
+    "runtime_thread_wrapper_record_sha256": "aa4ea770db095f433a2054ffaac651dfa705e71848c18f1473a0c2bd2f5f53cd",
+    "runtime_thread_wrapper": {
+      "purpose": "Set two runtime threads for future child invocations without stopping the currently running compiler; the maintained gate, lock, package configuration and pinned Lake binary are unchanged.",
+      "entrypoint_alias": "/tmp/twistor-toolchain/lean-4.34.1-linux/bin/lake",
+      "wrapper": "/workspace/scratch/11f0593a90d5/lake-two-runtime-threads.sh",
+      "native_binary": "/workspace/scratch/11f0593a90d5/toolchain-disk/lean-4.34.1-linux/bin/lake",
+      "wrapper_sha256": "1f2c23f45f19badf188615116986d29ba507d57cbf7ce409b28b4aed69d87882",
+      "native_lake_sha256": "6f53827dab18010d6c690d14c8401cacabc1db958edb3552a877ed4cf1dd995d",
+      "runtime_threads": 2,
+      "serialization": "The existing parent verifier still invokes only one owner build at a time.",
+      "read_only_process_monitor": "/workspace/scratch/11f0593a90d5/monitor_twistor_lake.py",
+      "optional_import_preload": "Before native build invocations, sequentially read the existing bounded SocketTarget setup import inventory to warm the continuing session cache; no source or artifact writes."
+    },
+    "scope": "Full relocation byte comparison is recorded in the relocation manifest; this finalizer rechecks the native Lean, Lake, and leanchecker executable hashes. No runtime binaries are included as evidence."
+  },
+  "verification_scripts": [
+    {
+      "file": "scripts/verify_twistor_isolated.py",
+      "sha256": "e7e1c63e3a4a6af495427b1f11fe3f9e13c5292b4cf00f40343256a73b5ecfaf"
+    },
+    {
+      "file": "scripts/replay_twistor_isolated.py",
+      "sha256": "fe1871ab5719377f8d26a6a06da41f4388cdfd83aed2221ab2b1606b2156bb68"
+    },
+    {
+      "file": "scripts/run_twistor_source_gates.py",
+      "sha256": "61b4c5d18c2993ce32adce41bcb10995496e78026bf2989df284e564fe21a68c"
+    },
+    {
+      "file": "scripts/twistor-env.sh",
+      "sha256": "e252a396a3f671d90e994ff2382ca364188693f6fa2976f0f44449960ecc81e1"
+    },
+    {
+      "file": "scripts/monitor_twistor_lake.py",
+      "sha256": "dd9493cbeedb4eb320eb4d40ceb9485c24b0b7f325e1320c2796a31565243299"
+    },
+    {
+      "file": "scripts/warm_import_artifacts.py",
+      "sha256": "dfc0a24680d6501a57ac25c5fc684a7e07bee425b6ac831ac91bbfa7867d60ff"
+    },
+    {
+      "file": "scripts/build_reconstructed_archive.py",
+      "sha256": "f55a6bbcda5e93b711021776fd9cb52fad56b2d31f4e1c463975233ba39ce529"
+    },
+    {
+      "file": "scripts/finalize_twistor_receipt.py",
+      "sha256": "53b8e08154aac3e4565c45ef1a86e9135d9c23a10138a894cfaed4ec7f5f7e5e"
+    }
+  ],
+  "publication_hook_status": "pending at receipt creation",
+  "publication_gate": "The installed pre-commit and pre-push hooks run after this receipt is committed; their observed outcomes are reported in the PR and external publication evidence. This receipt does not certify a hook that has not yet run.",
+  "receipt_generation": "Validates supplied completed checks and current source/artifact hashes; does not run Lean, Lake, source gates, publication hooks, or hosted CI."
+}

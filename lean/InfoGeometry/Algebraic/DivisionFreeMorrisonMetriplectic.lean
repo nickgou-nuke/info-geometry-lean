@@ -316,6 +316,25 @@ theorem metriplecticFlow_hasDerivAt_energy
     metriplecticFlow_energy_rate G h.toLinearMap s.toLinearMap vRev
   exact (hH.comp_hasDerivAt t hW).congr_deriv hrate
 
+/-- The exact entropy rate transports through the Fréchet chain rule along a
+curve whose derivative is the specified metriplectic flow. -/
+theorem metriplecticFlow_hasDerivAt_entropy
+    (G : Module.Dual ℝ V →ₗ[ℝ] V) (h s : V →L[ℝ] ℝ) (vRev : V)
+    (S : V → ℝ) (W : ℝ → V) (t : ℝ)
+    (hG : G.dualMap.IsSymm)
+    (hS : HasFDerivAt S s (W t))
+    (hW : HasDerivAt W
+      (metriplecticFlow G h.toLinearMap s.toLinearMap vRev) t) :
+    HasDerivAt (S ∘ W)
+      (s vRev + (h (G h) * s (G s.toLinearMap) -
+        (h (G s.toLinearMap)) ^ 2)) t := by
+  have hchain := hS.comp_hasDerivAt t hW
+  have hrate : s (metriplecticFlow G h.toLinearMap s.toLinearMap vRev) =
+      s vRev + (h (G h) * s (G s.toLinearMap) -
+        (h (G s.toLinearMap)) ^ 2) :=
+    metriplecticFlow_entropy_rate G h.toLinearMap s.toLinearMap vRev hG
+  simpa only [hrate] using hchain
+
 /-- A supplied curve has zero energy derivative under reversible compatibility. -/
 theorem metriplecticFlow_deriv_energy_zero
     (G : Module.Dual ℝ V →ₗ[ℝ] V) (h s : V →L[ℝ] ℝ) (vRev : V)

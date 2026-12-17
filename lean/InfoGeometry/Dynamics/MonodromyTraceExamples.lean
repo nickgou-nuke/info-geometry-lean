@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Clifford.LogCftMonodromy
 import InfoGeometry.Algebra.ShearMonodromy
@@ -24,6 +29,7 @@ namespace InfoGeometry.Dynamics.MonodromyTraceExamples
 
 open InfoGeometry.Clifford.LogCftMonodromy
 open InfoGeometry.Algebra.ShearMonodromy
+open InfoGeometry.Algebra.ElementaryShearRoundtrip
 open InfoGeometry.Dynamics.MatrixZetaSpectralDisk
 
 /-- Reversed characteristic determinant `det (1 - z • shearM) = 1 - 3z + z^2`
@@ -39,6 +45,31 @@ theorem det_one_sub_smul_shearM (z : ℂ) :
     norm_num [shearM]
   rw [htr, hdet]
   ring
+
+/-- The integral homology matrix has reverse characteristic polynomial
+`1 - 3 z + z^2`, the same denominator as the shear roundtrip. -/
+theorem shear_reverse (z : ℤ) :
+    InfoGeometry.Algebra.ShearMonodromy.A.charpoly.reverse.eval z =
+      1 - 3*z + z^2 := by
+  rw [InfoGeometry.Algebra.ShearMonodromy.charpoly_A,
+    eval_reverse_charpoly, det_one_sub_smul_fin2,
+    trace_roundtrip (1 : ℤ) 1, det_roundtrip (1 : ℤ) 1]
+  ring
+
+/-- The complex shear roundtrip has the convergent trace-zeta formula on its
+characteristic-root spectral disk. -/
+theorem shear_trace_zeta (z : ℂ)
+    (hz : ∀ a ∈ (roundtrip (1 : ℂ) 1 : Matrix (Fin 2) (Fin 2) ℂ).charpoly.roots,
+      ‖z*a‖ < 1) :
+    Complex.exp (∑' k : ℕ, (z^(k+1) / (k+1 : ℂ)) *
+      ((roundtrip (1 : ℂ) 1 : Matrix (Fin 2) (Fin 2) ℂ)^(k+1)).trace) =
+      (1 - 3*z + z^2)⁻¹ := by
+  have he := (matrix_zeta_spectral_disk _ z hz).2
+  rw [det_one_sub_smul_fin2, trace_roundtrip (1 : ℂ) 1,
+    det_roundtrip (1 : ℂ) 1, Complex.exp_neg] at he
+  norm_num at he
+  rw [mul_comm z 3] at he
+  exact inv_eq_iff_eq_inv.mp he.symm
 
 /-- At `h = i / 2`, the logarithmic CFT phase equals `exp π`. -/
 theorem phase_at_I_half :
@@ -88,5 +119,29 @@ theorem hadjiivanovMonodromy_winding_readout (h : ℂ) (k : ℕ) :
   have hphase : lcftPhase h ^ k ≠ 0 := pow_ne_zero k (Complex.exp_ne_zero _)
   have hden : logShearBase * lcftPhase h ^ k ≠ 0 := mul_ne_zero hbase hphase
   simp [mul_assoc, hden]
+
+/-- The nilpotent upper-right entry is invisible to the characteristic
+polynomial when the diagonal entries agree. -/
+theorem equal_diagonal_charpoly (a b : ℂ) :
+    (upperJordan a b).charpoly = (Polynomial.X - Polynomial.C a) ^ 2 := by
+  rw [Matrix.charpoly_fin_two]
+  simp [upperJordan, Matrix.trace, Fin.sum_univ_two, Matrix.det_fin_two]
+  ring
+
+theorem jordan_denominator (h z : ℂ) :
+    (hadjiivanovMonodromy h).charpoly.reverse.eval z =
+      (1 - z * lcftPhase h) ^ 2 := by
+  rw [eval_reverse_charpoly, hadjiivanovMonodromy_det_one_sub]
+
+theorem jordan_trace (h : ℂ) (k : ℕ) :
+    ((hadjiivanovMonodromy h)^k).trace = 2 * lcftPhase h ^ k :=
+  hadjiivanovMonodromy_pow_trace h k
+
+/-- The winding readout is unchanged when the two complex scalar factors in
+its denominator are exchanged. -/
+theorem read_winding (h : ℂ) (k : ℕ) :
+    ((hadjiivanovMonodromy h)^k) 0 1 /
+      (lcftPhase h ^ k * logShearBase) = (k : ℂ) := by
+  simpa [mul_comm] using hadjiivanovMonodromy_winding_readout h k
 
 end InfoGeometry.Dynamics.MonodromyTraceExamples

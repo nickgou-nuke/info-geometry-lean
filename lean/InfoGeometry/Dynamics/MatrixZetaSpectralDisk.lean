@@ -1,7 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Dynamics.DynamicalZetaFunction
+import InfoGeometry.OperatorAlgebra.FiniteMatrixNoncommutativeWitness
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Spectral-Disk Matrix Zeta Identity and Counterexample to Trace-Bound Premise
@@ -60,6 +68,18 @@ theorem eval_reverse_charpoly {n : Type*} [Fintype n] [DecidableEq n]
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply, Matrix.one_apply,
     Matrix.smul_apply, smul_eq_mul, Polynomial.coe_evalRingHom, map_sub]
   split_ifs <;> (simp; ring)
+
+/-- Noncommuting products can have the same determinant denominator at every
+parameter: the two opposite matrix units provide a uniform witness over every
+nontrivial commutative coefficient ring. -/
+theorem noncommuting_same_denominator {R : Type*} [CommRing R] [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A ∧
+      ∀ z : R, (1 - z • (A * B)).det = (1 - z • (B * A)).det := by
+  refine ⟨InfoGeometry.OperatorAlgebra.FiniteMatrixNoncommutativeWitness.matrixUnit01Over,
+    InfoGeometry.OperatorAlgebra.FiniteMatrixNoncommutativeWitness.matrixUnit10Over,
+    InfoGeometry.OperatorAlgebra.FiniteMatrixNoncommutativeWitness.matrix_units_noncommute_of_nontrivial,
+    fun z => ?_⟩
+  rw [← eval_reverse_charpoly, ← eval_reverse_charpoly, Matrix.charpoly_mul_comm]
 
 /-- Exact reversed-characteristic-polynomial determinant for any 2×2 matrix over a `CommRing`. -/
 theorem det_one_sub_smul_fin2 {R : Type*} [CommRing R]
@@ -130,6 +150,45 @@ theorem det_one_sub_smul_eq_exp_neg_tsum_trace (M : Matrix (Fin 2) (Fin 2) ℂ)
     rw [heq, norm_one] at h₂
     exact lt_irrefl _ h₂
   rw [Complex.exp_log hne₁, Complex.exp_log hne₂, det_one_sub_smul_fin2, ← hsum, ← hprod]
+  ring
+
+/-- Spectral-disk matrix zeta identity stated directly using the characteristic
+roots of `M`; roots are counted with multiplicity by Mathlib's multiset API. -/
+theorem matrix_zeta_spectral_disk (M : Matrix (Fin 2) (Fin 2) ℂ) (z : ℂ)
+    (hz : ∀ a ∈ M.charpoly.roots, ‖z * a‖ < 1) :
+    Summable (fun k : ℕ =>
+      (z ^ (k + 1) / (k + 1 : ℂ)) * (M ^ (k + 1)).trace) ∧
+    (1 - z • M).det = Complex.exp
+      (- ∑' k : ℕ, (z ^ (k + 1) / (k + 1 : ℂ)) * (M ^ (k + 1)).trace) := by
+  have hc : M.charpoly.roots.card = 2 := by
+    rw [(IsAlgClosed.splits M.charpoly).natDegree_eq_card_roots.symm,
+      Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+  obtain ⟨a, b, hab⟩ := Multiset.card_eq_two.mp hc
+  have hsum : M.trace = a + b := by
+    rw [M.trace_eq_sum_roots_charpoly, hab]
+    simp
+  have hprod : M.det = a * b := by
+    rw [M.det_eq_prod_roots_charpoly, hab]
+    simp
+  have ha := hz a (by simp [hab])
+  have hb := hz b (by simp [hab])
+  have hseries : HasSum
+      (fun k : ℕ => (z ^ (k + 1) / (k + 1 : ℂ)) * (M ^ (k + 1)).trace)
+      (-Complex.log (1 - z * a) + -Complex.log (1 - z * b)) := by
+    refine ((Complex.hasSum_taylorSeries_neg_log' ha).add
+      (Complex.hasSum_taylorSeries_neg_log' hb)).congr_fun ?_
+    intro k
+    rw [trace_pow_eq_sum_roots M hsum.symm hprod.symm (k + 1)]
+    simp only [mul_pow]
+    ring
+  have hne (x : ℂ) (hx : ‖x‖ < 1) : 1 - x ≠ 0 := by
+    intro h
+    rw [← sub_eq_zero.mp h, norm_one] at hx
+    exact (lt_irrefl 1) hx
+  refine ⟨hseries.summable, ?_⟩
+  rw [hseries.tsum_eq, neg_add, neg_neg, neg_neg, Complex.exp_add,
+    Complex.exp_log (hne _ ha), Complex.exp_log (hne _ hb),
+    det_one_sub_smul_fin2, hsum, hprod]
   ring
 
 end SpectralDiskDetZeta

@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley
+
+/-! Axiom inventory: execute this file only after candidate source compiles. -/
+
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.adOp
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.homogeneous_peirce_quadratics
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.adOp_square
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.adOp_cubic
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.compatibility
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.upsilon
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative_compatibility_laws
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.compatibility_relative_eq_commutator
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative_cayley_polynomial
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative_cayley_certified
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative_angular_eq_commutator
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.relative_angular_square
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.rankOne
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.rankOne_quasi_idempotent
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.constrainedMobility
+#print axioms InfoGeometry.OperatorAlgebra.HomogeneousPeirceMorrisonCayley.constrainedMobility_conserved

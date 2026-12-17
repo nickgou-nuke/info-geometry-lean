@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Tactic
 import InfoGeometry.Analysis.OperatorRootLimits
 
@@ -203,6 +208,26 @@ theorem tendsto_lie_trotter (a b : A) :
   refine hcomb.congr' (Eventually.of_forall fun n => ?_)
   simp only [smul_sub, mul_sub, mul_one, mul_smul_comm]
   abel
+
+/-- Compatibility name for the near-identity product criterion. -/
+theorem tendsto_pow_of_increment {u : ℕ → A} {x : A}
+    (hu : Tendsto (fun n : ℕ => (n : ℝ) • (u n - 1)) atTop (𝓝 x)) :
+    Tendsto (fun n : ℕ => u n ^ n) atTop (𝓝 (NormedSpace.exp x)) :=
+  tendsto_pow_of_tendsto_nat_mul_sub_one hu
+
+/-- Compatibility name for the Euler exponential limit. -/
+theorem euler_limit (x : A) :
+    Tendsto (fun n : ℕ => (1 + (n : ℝ)⁻¹ • x)^n)
+      atTop (𝓝 (NormedSpace.exp x)) :=
+  tendsto_euler_exp x
+
+/-- Compatibility name for the Lie--Trotter product limit. -/
+theorem lie_trotter (x y : A) :
+    Tendsto (fun n : ℕ =>
+      (NormedSpace.exp ((n : ℝ)⁻¹ • x) *
+        NormedSpace.exp ((n : ℝ)⁻¹ • y)) ^ n)
+      atTop (𝓝 (NormedSpace.exp (x + y))) :=
+  tendsto_lie_trotter x y
 
 end ProductLimit
 

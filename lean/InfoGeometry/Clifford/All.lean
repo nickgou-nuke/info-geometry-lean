@@ -178,6 +178,9 @@ import InfoGeometry.Clifford.RealConformalIncidence
 import InfoGeometry.Clifford.RealConformalWitt
 import InfoGeometry.Clifford.Cl44SpinTriality
 
+import InfoGeometry.Clifford.ActiveWedgeCliffordFactorization
+import InfoGeometry.Clifford.ChiralSheetInseparability
+
 namespace InfoGeometry
 
 /-!

@@ -242,6 +242,10 @@ import InfoGeometry.Physics.NuclearFeshbachResponseDeriv
 import InfoGeometry.Physics.NuclearFeshbachMetric
 import InfoGeometry.Physics.NuclearFeshbachDerivative
 
+import InfoGeometry.Physics.GeodesicVsLinearMixingHfb
+import InfoGeometry.Physics.QuadrupolePrincipalAxisInvariants
+import InfoGeometry.Physics.QuadrupoleTensorInvariants
+
 /-!
 # Physics Umbrella
 

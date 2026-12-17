@@ -329,6 +329,14 @@ import InfoGeometry.OperatorAlgebra.OperatorMobiusChart
 import InfoGeometry.OperatorAlgebra.PeirceMoebiusCocycle
 import InfoGeometry.OperatorAlgebra.PeirceSpine.ChartSignCounterexample
 
+import InfoGeometry.OperatorAlgebra.CayleyGeodesicParityProtection
+import InfoGeometry.OperatorAlgebra.PeirceCoreDecouplingFlow
+import InfoGeometry.OperatorAlgebra.RecursivePeirceTowerFiveGrading
+import InfoGeometry.OperatorAlgebra.AmbitwistorZornAndParityBridge
+import InfoGeometry.OperatorAlgebra.DuallyFlatMidpointCurvatureAndUhlmannGauge
+import InfoGeometry.OperatorAlgebra.UncenteredConeWeylGaugeKANBridge
+import InfoGeometry.OperatorAlgebra.KatoBruhatHorizonExactness
+
 namespace InfoGeometry.OperatorAlgebra
 
 /-!

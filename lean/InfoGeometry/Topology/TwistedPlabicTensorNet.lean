@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 module
 
 public import Mathlib.Algebra.Field.Basic
@@ -126,11 +131,11 @@ theorem twisted_plucker_exchange (v₁ v₂ v₃ v₄ : Fin 2 → R) (ε : R) (h
   rw [hε, one_mul]
   exact plucker_exchange_relation v₁ v₂ v₃ v₄
 
-/-- Cyclic boundary twist `v ↦ (-1)^{k - 1} v` for a `k`-strand twisted plabic strip. -/
-def cyclicTwist (k : ℕ) (v : Fin 2 → R) : Fin 2 → R :=
+/-- Cyclic boundary twist `v ↦ (-1)^{k - 1} v` for a `k`-strand twisted plabic strip on `Fin m`. -/
+def cyclicTwist {m : ℕ} (k : ℕ) (v : Fin m → R) : Fin m → R :=
   fun i => (-1 : R) ^ (k - 1) * v i
 
-theorem cyclicTwist_involution (k : ℕ) (v : Fin 2 → R) :
+theorem cyclicTwist_involution {m : ℕ} (k : ℕ) (v : Fin m → R) :
     cyclicTwist k (cyclicTwist k v) = v := by
   ext i
   dsimp [cyclicTwist]
@@ -168,27 +173,18 @@ theorem clusterMutate_pos {x y₁ y₂ y₃ y₄ : ℝ}
     (hx : 0 < x) (hy₁ : 0 < y₁) (hy₂ : 0 < y₂) (hy₃ : 0 < y₃) (hy₄ : 0 < y₄) :
     0 < clusterMutate x y₁ y₂ y₃ y₄ := by
   dsimp [clusterMutate]
-  positivity
-
-/-- Boundary minors around an alternating 4-cycle plabic square with nonzero diagonal minor. -/
-structure PlabicSquare (F : Type*) [Field F] where
-  x₁₂ : F
-  x₂₃ : F
-  x₃₄ : F
-  x₁₄ : F
-  x_diag : F
-  h_diag : x_diag ≠ 0
+  exact div_pos (add_pos (mul_pos hy₁ hy₃) (mul_pos hy₂ hy₄)) hx
 
 /-- Dual diagonal minor reconstructed across a plabic square via the 3-term exchange relation. -/
-def dualDiagonalMinor {F : Type*} [Field F] (sq : PlabicSquare F) : F :=
-  (sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃) / sq.x_diag
+def dualDiagonalMinor {F : Type*} [Field F] (x₁₂ x₂₃ x₃₄ x₁₄ x_diag : F) : F :=
+  (x₁₂ * x₃₄ + x₁₄ * x₂₃) / x_diag
 
-theorem dual_diagonal_reconstruction {F : Type*} [Field F] (sq : PlabicSquare F)
-    (h_pos : sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃ ≠ 0) :
-    (sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃) / dualDiagonalMinor sq = sq.x_diag := by
+theorem dual_diagonal_reconstruction {F : Type*} [Field F]
+    (x₁₂ x₂₃ x₃₄ x₁₄ x_diag : F) (h_diag : x_diag ≠ 0)
+    (h_pos : x₁₂ * x₃₄ + x₁₄ * x₂₃ ≠ 0) :
+    (x₁₂ * x₃₄ + x₁₄ * x₂₃) / dualDiagonalMinor x₁₂ x₂₃ x₃₄ x₁₄ x_diag = x_diag := by
   dsimp [dualDiagonalMinor]
-  have hdiag : sq.x_diag ≠ 0 := sq.h_diag
-  field_simp [hdiag, h_pos]
+  field_simp [h_diag, h_pos]
 
 end ClusterAMutation
 
@@ -196,71 +192,59 @@ end ClusterAMutation
 
 section PostnikovFaceMutation
 
-/-- Local `X`-cluster face weights around a plabic square: central face `x₀` and four
-cyclically ordered boundary faces `x₁, x₂, x₃, x₄`. -/
-@[ext]
-structure FiveFaceWeights (F : Type*) where
-  x₀ : F
-  x₁ : F
-  x₂ : F
-  x₃ : F
-  x₄ : F
-
 private lemma one_add_inv_eq {F : Type*} [Field F] {x : F} (hx : x ≠ 0) :
     1 + x⁻¹ = (1 + x) / x := by
   field_simp [hx]
   ring
 
-/-- Postnikov urban renewal / square move on `X`-coordinates (central face `x₀`, incoming
-faces `x₁, x₃`, outgoing faces `x₂, x₄`). -/
-def faceSquareMoveFwd {F : Type*} [Field F] (w : FiveFaceWeights F) : FiveFaceWeights F where
-  x₀ := w.x₀⁻¹
-  x₁ := w.x₁ * (1 + w.x₀)
-  x₂ := w.x₂ * (1 + w.x₀⁻¹)⁻¹
-  x₃ := w.x₃ * (1 + w.x₀)
-  x₄ := w.x₄ * (1 + w.x₀⁻¹)⁻¹
+/-- Postnikov urban renewal / square move on 5 face `X`-coordinates `(x₀, x₁, x₂, x₃, x₄)`
+(central face `x₀`, incoming faces `x₁, x₃`, outgoing faces `x₂, x₄`). -/
+def faceSquareMoveFwd {F : Type*} [Field F] (w : F × F × F × F × F) : F × F × F × F × F :=
+  let (x₀, x₁, x₂, x₃, x₄) := w
+  (x₀⁻¹, x₁ * (1 + x₀), x₂ * (1 + x₀⁻¹)⁻¹, x₃ * (1 + x₀), x₄ * (1 + x₀⁻¹)⁻¹)
 
 /-- Quiver-reversed urban renewal square move at `x₀` (after arrow reversal at `x₀`). -/
-def faceSquareMoveRev {F : Type*} [Field F] (w : FiveFaceWeights F) : FiveFaceWeights F where
-  x₀ := w.x₀⁻¹
-  x₁ := w.x₁ * (1 + w.x₀⁻¹)⁻¹
-  x₂ := w.x₂ * (1 + w.x₀)
-  x₃ := w.x₃ * (1 + w.x₀⁻¹)⁻¹
-  x₄ := w.x₄ * (1 + w.x₀)
+def faceSquareMoveRev {F : Type*} [Field F] (w : F × F × F × F × F) : F × F × F × F × F :=
+  let (x₀, x₁, x₂, x₃, x₄) := w
+  (x₀⁻¹, x₁ * (1 + x₀⁻¹)⁻¹, x₂ * (1 + x₀), x₃ * (1 + x₀⁻¹)⁻¹, x₄ * (1 + x₀))
 
-theorem faceSquareMoveRev_comp_fwd {F : Type*} [Field F] (w : FiveFaceWeights F)
-    (hx₀ : w.x₀ ≠ 0) (h1px₀ : 1 + w.x₀ ≠ 0) :
-    faceSquareMoveRev (faceSquareMoveFwd w) = w := by
-  have hinv : 1 + w.x₀⁻¹ = (1 + w.x₀) / w.x₀ := one_add_inv_eq hx₀
-  ext <;> dsimp [faceSquareMoveRev, faceSquareMoveFwd] <;>
-    simp only [inv_inv, hinv] <;> field_simp [hx₀, h1px₀]
+theorem faceSquareMoveRev_comp_fwd {F : Type*} [Field F] (x₀ x₁ x₂ x₃ x₄ : F)
+    (hx₀ : x₀ ≠ 0) (h1px₀ : 1 + x₀ ≠ 0) :
+    faceSquareMoveRev (faceSquareMoveFwd (x₀, x₁, x₂, x₃, x₄)) = (x₀, x₁, x₂, x₃, x₄) := by
+  have hinv : 1 + x₀⁻¹ = (1 + x₀) / x₀ := one_add_inv_eq hx₀
+  dsimp [faceSquareMoveRev, faceSquareMoveFwd]
+  simp only [inv_inv, hinv, Prod.mk.injEq]
+  refine ⟨trivial, ?_, ?_, ?_, ?_⟩ <;> field_simp [hx₀, h1px₀]
 
-theorem faceSquareMoveFwd_comp_rev {F : Type*} [Field F] (w : FiveFaceWeights F)
-    (hx₀ : w.x₀ ≠ 0) (h1px₀ : 1 + w.x₀ ≠ 0) :
-    faceSquareMoveFwd (faceSquareMoveRev w) = w := by
-  have hinv : 1 + w.x₀⁻¹ = (1 + w.x₀) / w.x₀ := one_add_inv_eq hx₀
-  ext <;> dsimp [faceSquareMoveFwd, faceSquareMoveRev] <;>
-    simp only [inv_inv, hinv] <;> field_simp [hx₀, h1px₀]
+theorem faceSquareMoveFwd_comp_rev {F : Type*} [Field F] (x₀ x₁ x₂ x₃ x₄ : F)
+    (hx₀ : x₀ ≠ 0) (h1px₀ : 1 + x₀ ≠ 0) :
+    faceSquareMoveFwd (faceSquareMoveRev (x₀, x₁, x₂, x₃, x₄)) = (x₀, x₁, x₂, x₃, x₄) := by
+  have hinv : 1 + x₀⁻¹ = (1 + x₀) / x₀ := one_add_inv_eq hx₀
+  dsimp [faceSquareMoveFwd, faceSquareMoveRev]
+  simp only [inv_inv, hinv, Prod.mk.injEq]
+  refine ⟨trivial, ?_, ?_, ?_, ?_⟩ <;> field_simp [hx₀, h1px₀]
 
 /-- **Total-Face Product Conservation (Rapidity Flux Invariance)**: The product of the five
 face weights around a plabic square is strictly invariant under urban renewal. -/
-theorem faceSquareMoveFwd_prod_invariant {F : Type*} [Field F] (w : FiveFaceWeights F)
-    (hx₀ : w.x₀ ≠ 0) (h1px₀ : 1 + w.x₀ ≠ 0) :
-    let w' := faceSquareMoveFwd w
-    w'.x₀ * w'.x₁ * w'.x₂ * w'.x₃ * w'.x₄ = w.x₀ * w.x₁ * w.x₂ * w.x₃ * w.x₄ := by
-  have hinv : 1 + w.x₀⁻¹ = (1 + w.x₀) / w.x₀ := one_add_inv_eq hx₀
+theorem faceSquareMoveFwd_prod_invariant {F : Type*} [Field F] (x₀ x₁ x₂ x₃ x₄ : F)
+    (hx₀ : x₀ ≠ 0) (h1px₀ : 1 + x₀ ≠ 0) :
+    let w' := faceSquareMoveFwd (x₀, x₁, x₂, x₃, x₄)
+    w'.1 * w'.2.1 * w'.2.2.1 * w'.2.2.2.1 * w'.2.2.2.2 = x₀ * x₁ * x₂ * x₃ * x₄ := by
+  have hinv : 1 + x₀⁻¹ = (1 + x₀) / x₀ := one_add_inv_eq hx₀
   dsimp [faceSquareMoveFwd]
   rw [hinv]
   field_simp [hx₀, h1px₀]
 
 /-- **Total Positivity Preservation**: On `ℝ_{> 0}`, Postnikov urban renewal maps strictly
 positive face weights to strictly positive face weights. -/
-theorem faceSquareMoveFwd_pos (w : FiveFaceWeights ℝ)
-    (h₀ : 0 < w.x₀) (h₁ : 0 < w.x₁) (h₂ : 0 < w.x₂) (h₃ : 0 < w.x₃) (h₄ : 0 < w.x₄) :
-    let w' := faceSquareMoveFwd w
-    0 < w'.x₀ ∧ 0 < w'.x₁ ∧ 0 < w'.x₂ ∧ 0 < w'.x₃ ∧ 0 < w'.x₄ := by
+theorem faceSquareMoveFwd_pos (x₀ x₁ x₂ x₃ x₄ : ℝ)
+    (h₀ : 0 < x₀) (h₁ : 0 < x₁) (h₂ : 0 < x₂) (h₃ : 0 < x₃) (h₄ : 0 < x₄) :
+    let w' := faceSquareMoveFwd (x₀, x₁, x₂, x₃, x₄)
+    0 < w'.1 ∧ 0 < w'.2.1 ∧ 0 < w'.2.2.1 ∧ 0 < w'.2.2.2.1 ∧ 0 < w'.2.2.2.2 := by
   dsimp [faceSquareMoveFwd]
-  refine ⟨by positivity, by positivity, by positivity, by positivity, by positivity⟩
+  have h1p : 0 < 1 + x₀ := add_pos zero_lt_one h₀
+  have h1pi : 0 < (1 + x₀⁻¹)⁻¹ := inv_pos.mpr (add_pos zero_lt_one (inv_pos.mpr h₀))
+  exact ⟨inv_pos.mpr h₀, mul_pos h₁ h1p, mul_pos h₂ h1pi, mul_pos h₃ h1p, mul_pos h₄ h1pi⟩
 
 end PostnikovFaceMutation
 
@@ -285,33 +269,28 @@ theorem dlog_product_additive {R : Type*} [CommRing R] (u v du dv : R) :
     (u * v) * (du * v + u * dv) = u ^ 2 * (v * dv) + v ^ 2 * (u * du) := by
   ring
 
-/-- Krein fundamental symmetry involution `Z² = 1` inserted along twisted tensor legs. -/
-structure KreinTwist (A : Type*) [Ring A] where
-  Z : A
-  sq : Z * Z = 1
-
-/-- Auxiliary Yang–Baxter intertwining identity with mutually commuting Krein twists. -/
+/-- Auxiliary Yang–Baxter intertwining identity with mutually commuting Krein twists `(Za, Zb)`. -/
 theorem krein_twisted_intertwiner {A : Type*} [Ring A]
-    (R_ab R_aq R_bq : A) (K_a K_b : KreinTwist A)
+    (R_ab R_aq R_bq Za Zb : A)
     (hYB : R_ab * R_aq * R_bq = R_bq * R_aq * R_ab)
-    (hZa_comm_Zb : K_a.Z * K_b.Z = K_b.Z * K_a.Z)
-    (hZa_comm_Rbq : K_a.Z * R_bq = R_bq * K_a.Z)
-    (hZb_comm_Raq : K_b.Z * R_aq = R_aq * K_b.Z)
-    (hRab_comm_ZZ : R_ab * (K_a.Z * K_b.Z) = (K_a.Z * K_b.Z) * R_ab) :
-    R_ab * (K_a.Z * R_aq) * (K_b.Z * R_bq) =
-      (K_b.Z * R_bq) * (K_a.Z * R_aq) * R_ab := by
+    (hZa_comm_Zb : Za * Zb = Zb * Za)
+    (hZa_comm_Rbq : Za * R_bq = R_bq * Za)
+    (hZb_comm_Raq : Zb * R_aq = R_aq * Zb)
+    (hRab_comm_ZZ : R_ab * (Za * Zb) = (Za * Zb) * R_ab) :
+    R_ab * (Za * R_aq) * (Zb * R_bq) =
+      (Zb * R_bq) * (Za * R_aq) * R_ab := by
   calc
-    R_ab * (K_a.Z * R_aq) * (K_b.Z * R_bq)
-        = R_ab * K_a.Z * (R_aq * K_b.Z) * R_bq := by noncomm_ring
-    _ = R_ab * K_a.Z * (K_b.Z * R_aq) * R_bq := by rw [hZb_comm_Raq]
-    _ = R_ab * (K_a.Z * K_b.Z) * (R_aq * R_bq) := by noncomm_ring
-    _ = (K_a.Z * K_b.Z) * R_ab * (R_aq * R_bq) := by rw [hRab_comm_ZZ]
-    _ = (K_a.Z * K_b.Z) * (R_ab * R_aq * R_bq) := by noncomm_ring
-    _ = (K_a.Z * K_b.Z) * (R_bq * R_aq * R_ab) := by rw [hYB]
-    _ = (K_b.Z * K_a.Z * R_bq * R_aq) * R_ab := by rw [hZa_comm_Zb]; noncomm_ring
-    _ = (K_b.Z * (K_a.Z * R_bq) * R_aq) * R_ab := by noncomm_ring
-    _ = (K_b.Z * (R_bq * K_a.Z) * R_aq) * R_ab := by rw [hZa_comm_Rbq]
-    _ = (K_b.Z * R_bq) * (K_a.Z * R_aq) * R_ab := by noncomm_ring
+    R_ab * (Za * R_aq) * (Zb * R_bq)
+        = R_ab * Za * (R_aq * Zb) * R_bq := by noncomm_ring
+    _ = R_ab * Za * (Zb * R_aq) * R_bq := by rw [hZb_comm_Raq]
+    _ = R_ab * (Za * Zb) * (R_aq * R_bq) := by noncomm_ring
+    _ = (Za * Zb) * R_ab * (R_aq * R_bq) := by rw [hRab_comm_ZZ]
+    _ = (Za * Zb) * (R_ab * R_aq * R_bq) := by noncomm_ring
+    _ = (Za * Zb) * (R_bq * R_aq * R_ab) := by rw [hYB]
+    _ = (Zb * Za * R_bq * R_aq) * R_ab := by rw [hZa_comm_Zb]; noncomm_ring
+    _ = (Zb * (Za * R_bq) * R_aq) * R_ab := by noncomm_ring
+    _ = (Zb * (R_bq * Za) * R_aq) * R_ab := by rw [hZa_comm_Rbq]
+    _ = (Zb * R_bq) * (Za * R_aq) * R_ab := by noncomm_ring
 
 /-- Similarity intertwining identity `R_ab (T_a T_b) R_ab⁻¹ = T_b T_a` under `R_ab * R_ab_inv = 1`. -/
 theorem twisted_transfer_intertwine_conj {A : Type*} [Ring A]

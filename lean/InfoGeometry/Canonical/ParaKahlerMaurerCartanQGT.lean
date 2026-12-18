@@ -365,4 +365,119 @@ theorem maurer_cartan_bcfw_factorization
   rw [add_assoc] at h
   exact eq_neg_of_add_eq_zero_left h
 
+section QGTRobertsonSchrodingerBound
+
+/-- Exact QGT Robertson–Schrödinger determinant lower bound:
+if the `2 × 2` Hermitian quantum geometric tensor
+`Q = [[g₁₁, g₁₂ + i Ω₁₂ / 2], [g₁₂ - i Ω₁₂ / 2, g₂₂]]` is positive-semidefinite on all
+complex vectors `(a + i b, c + i d)`, i.e.
+`0 ≤ g₁₁ (a² + b²) + g₂₂ (c² + d²) + 2 g₁₂ (a c + b d) + Ω₁₂ (a d - b c)`,
+then `g₁₁ * g₂₂ - g₁₂² ≥ (1 / 4) * Ω₁₂²`. -/
+theorem qgt_robertson_schrodinger_det_bound (g₁₁ g₁₂ g₂₂ Ω₁₂ : ℝ)
+    (h_psd : ∀ a b c d : ℝ,
+      0 ≤ g₁₁ * (a ^ 2 + b ^ 2) + g₂₂ * (c ^ 2 + d ^ 2) +
+        2 * g₁₂ * (a * c + b * d) + Ω₁₂ * (a * d - b * c)) :
+    g₁₁ * g₂₂ - g₁₂ ^ 2 ≥ (1 / 4 : ℝ) * Ω₁₂ ^ 2 := by
+  have hg₁₁ : 0 ≤ g₁₁ := by simpa using h_psd 1 0 0 0
+  have hg₂₂ : 0 ≤ g₂₂ := by simpa using h_psd 0 0 1 0
+  rcases hg₁₁.eq_or_lt with h0 | hpos
+  · have hsum : 4 * g₁₂ ^ 2 + Ω₁₂ ^ 2 = 0 := by
+      by_contra hne
+      have hpos_sum : 0 < 4 * g₁₂ ^ 2 + Ω₁₂ ^ 2 := by
+        have : 0 ≤ 4 * g₁₂ ^ 2 + Ω₁₂ ^ 2 := by positivity
+        exact lt_of_le_of_ne this (Ne.symm hne)
+      set t : ℝ := (g₂₂ + 1) / (4 * g₁₂ ^ 2 + Ω₁₂ ^ 2)
+      have h_eval := h_psd (-(t * (2 * g₁₂))) (t * Ω₁₂) 1 0
+      have h_zero : g₁₁ * ((-(t * (2 * g₁₂))) ^ 2 + (t * Ω₁₂) ^ 2) = 0 := by
+        rw [← h0]; ring
+      have h_cancel : t * (4 * g₁₂ ^ 2 + Ω₁₂ ^ 2) = g₂₂ + 1 := by
+        dsimp [t]
+        field_simp [hpos_sum.ne']
+      have h_simp :
+          g₁₁ * ((-(t * (2 * g₁₂))) ^ 2 + (t * Ω₁₂) ^ 2) + g₂₂ * (1 ^ 2 + 0 ^ 2) +
+            2 * g₁₂ * (-(t * (2 * g₁₂)) * 1 + t * Ω₁₂ * 0) +
+            Ω₁₂ * (-(t * (2 * g₁₂)) * 0 - t * Ω₁₂ * 1) =
+          g₂₂ - t * (4 * g₁₂ ^ 2 + Ω₁₂ ^ 2) := by
+        rw [h_zero]; ring
+      linarith
+    have hg₁₂ : g₁₂ = 0 := by nlinarith
+    have hΩ : Ω₁₂ = 0 := by nlinarith
+    rw [← h0, hg₁₂, hΩ]
+    norm_num
+  · have h_eval := h_psd (-g₁₂) ((1 / 2 : ℝ) * Ω₁₂) g₁₁ 0
+    have h_alg :
+        g₁₁ * ((-g₁₂) ^ 2 + ((1 / 2 : ℝ) * Ω₁₂) ^ 2) + g₂₂ * (g₁₁ ^ 2 + 0 ^ 2) +
+          2 * g₁₂ * (-g₁₂ * g₁₁ + ((1 / 2 : ℝ) * Ω₁₂) * 0) +
+          Ω₁₂ * (-g₁₂ * 0 - ((1 / 2 : ℝ) * Ω₁₂) * g₁₁) =
+        g₁₁ * (g₁₁ * g₂₂ - g₁₂ ^ 2 - (1 / 4 : ℝ) * Ω₁₂ ^ 2) := by
+      ring
+    nlinarith
+
+/-- Matrix-determinant form of the QGT Robertson–Schrödinger inequality:
+`det !![g₁₁, g₁₂; g₁₂, g₂₂] ≥ (1 / 4) * Ω₁₂²`. -/
+theorem qgt_matrix_det_ge_quarter_berry_sq (g₁₁ g₁₂ g₂₂ Ω₁₂ : ℝ)
+    (h_psd : ∀ a b c d : ℝ,
+      0 ≤ g₁₁ * (a ^ 2 + b ^ 2) + g₂₂ * (c ^ 2 + d ^ 2) +
+        2 * g₁₂ * (a * c + b * d) + Ω₁₂ * (a * d - b * c)) :
+    Matrix.det !![g₁₁, g₁₂; g₁₂, g₂₂] ≥ (1 / 4 : ℝ) * Ω₁₂ ^ 2 := by
+  have h := qgt_robertson_schrodinger_det_bound g₁₁ g₁₂ g₂₂ Ω₁₂ h_psd
+  simpa [Matrix.det_fin_two, sq] using h
+
+/-- Berry-curvature uncertainty corollary: `g₁₁ * g₂₂ ≥ (1 / 4) * Ω₁₂²`. -/
+theorem qgt_berry_curvature_uncertainty_bound (g₁₁ g₁₂ g₂₂ Ω₁₂ : ℝ)
+    (h_psd : ∀ a b c d : ℝ,
+      0 ≤ g₁₁ * (a ^ 2 + b ^ 2) + g₂₂ * (c ^ 2 + d ^ 2) +
+        2 * g₁₂ * (a * c + b * d) + Ω₁₂ * (a * d - b * c)) :
+    g₁₁ * g₂₂ ≥ (1 / 4 : ℝ) * Ω₁₂ ^ 2 := by
+  have h := qgt_robertson_schrodinger_det_bound g₁₁ g₁₂ g₂₂ Ω₁₂ h_psd
+  have hsq : 0 ≤ g₁₂ ^ 2 := sq_nonneg g₁₂
+  linarith
+
+/-- Exact split-signature saturation contrast in Para-Kähler geometry:
+for any tangent vector `u` and its para-complex partner `K u`,
+`g(u, u) g(K u, K u) - g(u, K u)² + Ω(u, K u)² = 0`. -/
+theorem paraKahler_neutral_det_identity
+    {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (D : ParaKahlerDatum ℝ V) (u : V) :
+    D.metric u u * D.metric (D.para.K u) (D.para.K u) -
+        (D.metric u (D.para.K u)) ^ 2 +
+        (D.paraBerryTwoForm u (D.para.K u)) ^ 2 = 0 := by
+  have hK2 : D.para.K (D.para.K u) = u := LinearMap.congr_fun D.para.K_sq u
+  have h_cross : D.metric u (D.para.K u) = 0 := by
+    have h1 : D.metric (D.para.K u) (D.para.K (D.para.K u)) = -D.metric u (D.para.K u) :=
+      D.metric_anti_compat u (D.para.K u)
+    rw [hK2, D.metric_symm (D.para.K u) u] at h1
+    linarith
+  have h_diag : D.metric (D.para.K u) (D.para.K u) = -D.metric u u :=
+    D.metric_anti_compat u u
+  have h_berry : D.paraBerryTwoForm u (D.para.K u) = -D.metric u u := by
+    unfold ParaKahlerDatum.paraBerryTwoForm
+    exact h_diag
+  rw [h_diag, h_cross, h_berry]
+  ring
+
+end QGTRobertsonSchrodingerBound
+
+end InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT
+
+namespace InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT
+
+/-- Constructive real inhabitant of `ParaComplexStructure`. -/
+def witnessParaComplexStructure : ParaComplexStructure ℝ ℝ where
+  K := LinearMap.id
+  K_sq := LinearMap.id_comp LinearMap.id
+
+/-- Constructive real inhabitant of `ParaKahlerDatum`. -/
+def witnessParaKahlerDatum : ParaKahlerDatum ℝ ℝ where
+  metric := 0
+  para := witnessParaComplexStructure
+  metric_symm := fun _ _ => rfl
+  metric_anti_compat := fun _ _ => neg_zero.symm
+
+/-- Constructive real inhabitant of `MaurerCartanFlatConnection`. -/
+def witnessMaurerCartanFlatConnection : MaurerCartanFlatConnection (R := ℝ) ℝ ℝ where
+  conn := 0
+  curvature := fun _ _ => 0
+  curvature_eq := fun _ _ => by simp
+
 end InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT

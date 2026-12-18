@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Algebra.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Star.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.Abel
@@ -121,6 +122,15 @@ theorem peirce4_complete :
   fin_cases i <;> fin_cases j <;>
     simp [pPP, pMP, pPM, pMM]
 
+/-- Explicit `4 × 4` matrix noncommutativity witness confirming noncommutative carrier semantics. -/
+theorem nambu4_matrix_noncomm_witness {A : Type*} [Ring A] [Nontrivial A] :
+    ∃ X Y : Matrix (Fin 4) (Fin 4) A, X * Y ≠ Y * X := by
+  refine ⟨!![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0],
+          !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0], ?_⟩
+  intro h
+  have h01 := congrArg (fun M : Matrix (Fin 4) (Fin 4) A => M 0 1) h
+  simp [Matrix.mul_apply, Fin.sum_univ_four] at h01
+
 end NambuDiracPeirce
 
 /-! ## Section 2: `C`-Parity RHB Operator & `π = ±1` Pairing Selection Rules -/
@@ -135,7 +145,9 @@ def pairingBlock {A : Type*} [Ring A] (dpp dpm dmp dmm : A) : Matrix (Fin 2) (Fi
 
 private lemma eq_zero_of_two_smul_eq_zero {A : Type*} [Ring A] [Algebra ℝ A] {x : A}
     (h : x + x = 0) : x = 0 := by
-  have h2 : (2 : ℝ) • x = 0 := by rwa [two_smul]
+  have h2 : (2 : ℝ) • x = 0 := by
+    rw [two_smul]
+    exact h
   have h1 := congrArg (fun z : A => (1 / 2 : ℝ) • z) h2
   rw [smul_smul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul, smul_zero] at h1
   exact h1
@@ -265,6 +277,71 @@ theorem doubledReal_krein_diag_trace (η a b : A) :
   simp [eta_doubled, doubledReal, Matrix.mul_apply, Fin.sum_univ_two]
   noncomm_ring
 
+/-- Explicit `2 × 2` matrix noncommutativity witness confirming noncommutative carrier semantics. -/
+theorem doubledReal_matrix_noncomm_witness {A : Type*} [Ring A] [Nontrivial A] :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) A, X * Y ≠ Y * X := by
+  refine ⟨!![0, 1; 0, 0], !![1, 0; 0, 0], ?_⟩
+  intro h
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) A => M 0 1) h
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+
 end DoubledRealKreinRHB
+
+section HugenholtzVanHoveSaturation
+
+/-- Exact thermodynamic pressure identity `ρ² d/dρ (ε(ρ) / ρ) = ρ dε/dρ - ε(ρ)`
+for any differentiable energy density `ε(ρ)` at nonzero baryon density `ρ ≠ 0`. -/
+theorem hvh_pressure_eq_euler {ε : ℝ → ℝ} {ρ : ℝ}
+    (hdiff : DifferentiableAt ℝ ε ρ) (hρ : ρ ≠ 0) :
+    ρ ^ 2 * deriv (fun r => ε r / r) ρ = ρ * deriv ε ρ - ε ρ := by
+  have hd : HasDerivAt (fun r => ε r / r) ((deriv ε ρ * ρ - ε ρ * 1) / ρ ^ 2) ρ :=
+    hdiff.hasDerivAt.div (hasDerivAt_id ρ) hρ
+  rw [hd.deriv]
+  field_simp [hρ]
+
+/-- **Hugenholtz–Van Hove Zero-Pressure Saturation Identity**:
+at nonzero density `ρ ≠ 0` where `ε` is differentiable, nuclear matter pressure vanishes
+(`d/dρ (ε(ρ)/ρ) = 0`) if and only if the Fermi energy equals the energy per nucleon
+(`dε/dρ = ε(ρ)/ρ`). -/
+theorem hvh_zero_pressure_saturation_iff {ε : ℝ → ℝ} {ρ : ℝ}
+    (hdiff : DifferentiableAt ℝ ε ρ) (hρ : ρ ≠ 0) :
+    deriv (fun r => ε r / r) ρ = 0 ↔ deriv ε ρ = ε ρ / ρ := by
+  have hp := hvh_pressure_eq_euler hdiff hρ
+  have hρ2 : ρ ^ 2 ≠ 0 := pow_ne_zero 2 hρ
+  constructor
+  · intro hsat
+    rw [hsat, mul_zero] at hp
+    have hmul : ρ * deriv ε ρ = ε ρ := by linarith
+    calc deriv ε ρ = (ρ * deriv ε ρ) / ρ := by field_simp [hρ]
+      _ = ε ρ / ρ := by rw [hmul]
+  · intro hfermi
+    have hmul : ρ * deriv ε ρ - ε ρ = 0 := by
+      rw [hfermi, mul_div_cancel₀ _ hρ, sub_self]
+    rw [hmul] at hp
+    exact (mul_eq_zero.mp hp).resolve_left hρ2
+
+/-- At Dirac–Walecka saturation (`d/dρ (ε(ρ)/ρ) = 0`), the binding energy per nucleon
+identically equals the relativistic Fermi energy `eFermi = dε/dρ`. -/
+theorem hvh_dirac_walecka_fermi_saturation {ε : ℝ → ℝ} {ρ eFermi : ℝ}
+    (hdiff : DifferentiableAt ℝ ε ρ) (hρ : ρ ≠ 0)
+    (hsat : deriv (fun r => ε r / r) ρ = 0) (hfermi : deriv ε ρ = eFermi) :
+    ε ρ / ρ = eFermi := by
+  rw [← hfermi]
+  exact ((hvh_zero_pressure_saturation_iff hdiff hρ).mp hsat).symm
+
+/-- **Walecka Scalar-Meson Rearrangement Cancellation:**
+when the scalar field satisfies the stationary Klein–Gordon equation `dε_dσ = 0`,
+the chain-rule derivative of the total RMF energy density collapses directly to the
+Dirac Fermi energy `E_F_kin + Σ₀`. -/
+theorem walecka_scalar_rearrangement_hvh
+    (ε : ℝ → ℝ) (E_F_kin dε_dσ σ_prime Sigma0 ρ₀ : ℝ)
+    (h_chain : HasDerivAt ε (E_F_kin + dε_dσ * σ_prime + Sigma0) ρ₀)
+    (h_meson_eom : dε_dσ = 0) :
+    HasDerivAt ε (E_F_kin + Sigma0) ρ₀ := by
+  refine h_chain.congr_deriv ?_
+  rw [h_meson_eom]
+  ring
+
+end HugenholtzVanHoveSaturation
 
 end InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB

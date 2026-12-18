@@ -8,6 +8,7 @@ import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -51,6 +52,16 @@ Formalizes the finite-dimensional algebraic structure uniting:
    - Rank-1 continuum width matrix `W_{ij} = γ v_i v_j` traps 100% of the decay width
      `γ ∑ v_j²` in the superradiant doorway vector `v` while decoupling orthogonal states
      (`w ⟂ v`) at zero escape width and conserving the total width trace.
+
+7. **Krein-Symplectic QRPA & Araki–Tomita Modular Drazin Conjugation (`KreinSymplecticQRPAPhysicalSubspace`, `TomitaArakiModularDrazin`)**:
+   - Formalizes `η`-pseudo-Hermiticity of `ℳ = η H`, `η`-symmetry of `Π_phys = ℳ ℳᴰ`,
+     Hermiticity of the projected stability form `Π_phys⋆ H Π_phys = H Π_phys`, and
+     Araki–Tomita modular folding `J ℳ J = -ℳ → [Π_phys, J] = 0`.
+
+8. **KMS Finite-Temperature Fermi–Dirac Blocking (`KMSThermalFermiDiracQRPA`)**:
+   - Formalizes the KMS occupation weight `fermiDirac x = (1 + exp x)⁻¹`, particle–hole
+     complementarity `f(x) + f(-x) = 1`, thermal pairing blocking `1 - 2 f(x) = tanh(x/2)`
+     in `[0, 1)` for `x ≥ 0`, and positivity of the thermal `2qp` Pauli factor `1 - f(x) - f(y) > 0`.
 
 ## Honest Scope Boundary
 Continuum escape-width Green's functions, full self-consistent 2qp QRPA matrices, and analytic
@@ -478,5 +489,111 @@ theorem qrpa_projected_stability_hermitian (η H M_D : A)
       _ = star P * H * P := by noncomm_ring
 
 end KreinSymplecticQRPAPhysicalSubspace
+
+section TomitaArakiModularDrazin
+
+variable {A : Type*} [Ring A]
+
+/-- **Araki–Tomita Modular Folding & Zero Particle–Hole Leakage of the Drazin Projector:**
+if the Tomita/particle–hole involution `J` (`J² = 1`) anti-intertwines the QRPA generator
+(`J M J = -M`) and commutes with the squared Cline–Drazin core `(M²)ᴰ` (`J MD2 J = MD2`),
+then `M²` folds evenly (`J M² J = M²`), `Mᴰ = M * MD2` transforms oddly (`J Mᴰ J = -Mᴰ`),
+and the physical Drazin projector `Π_phys = M * Mᴰ` commutes identically with `J`. -/
+theorem tomita_modular_drazin_projector_comm (J M MD2 : A)
+    (hJ : J * J = 1)
+    (hM_odd : J * M * J = -M)
+    (hMD2_even : J * MD2 * J = MD2) :
+    let MD := M * MD2
+    let Pi_phys := M * MD
+    (J * (M * M) * J = M * M) ∧
+    (J * MD * J = -MD) ∧
+    (Pi_phys * J = J * Pi_phys) := by
+  intro MD Pi_phys
+  have hM2 : J * (M * M) * J = M * M := by
+    calc
+      J * (M * M) * J = J * M * (1 * M) * J := by noncomm_ring
+      _ = (J * M * J) * (J * M * J) := by rw [← hJ]; noncomm_ring
+      _ = (-M) * (-M) := by rw [hM_odd]
+      _ = M * M := by noncomm_ring
+  have hMD : J * MD * J = -MD := by
+    dsimp [MD]
+    calc
+      J * (M * MD2) * J = J * M * (1 * MD2) * J := by noncomm_ring
+      _ = (J * M * J) * (J * MD2 * J) := by rw [← hJ]; noncomm_ring
+      _ = (-M) * MD2 := by rw [hM_odd, hMD2_even]
+      _ = -(M * MD2) := by noncomm_ring
+  refine ⟨hM2, hMD, ?_⟩
+  have hPi : J * Pi_phys * J = Pi_phys := by
+    dsimp [Pi_phys]
+    calc
+      J * (M * MD) * J = J * M * (1 * MD) * J := by noncomm_ring
+      _ = (J * M * J) * (J * MD * J) := by rw [← hJ]; noncomm_ring
+      _ = (-M) * (-MD) := by rw [hM_odd, hMD]
+      _ = M * MD := by noncomm_ring
+  calc
+    Pi_phys * J = 1 * Pi_phys * J := by noncomm_ring
+    _ = (J * J) * Pi_phys * J := by rw [hJ]
+    _ = J * (J * Pi_phys * J) := by noncomm_ring
+    _ = J * Pi_phys := by rw [hPi]
+
+end TomitaArakiModularDrazin
+
+section KMSThermalFermiDiracQRPA
+
+/-- Finite-temperature KMS Fermi–Dirac occupation weight `f(x) = (1 + exp x)⁻¹` (`x = E / T`). -/
+noncomputable def fermiDirac (x : ℝ) : ℝ :=
+  (1 + Real.exp x)⁻¹
+
+/-- **KMS Particle–Hole Complementarity:** `f(x) + f(-x) = 1`. -/
+theorem kms_fermi_complement (x : ℝ) :
+    fermiDirac x + fermiDirac (-x) = 1 := by
+  unfold fermiDirac
+  have hp : 0 < Real.exp x := Real.exp_pos x
+  have h1 : 1 + Real.exp x ≠ 0 := by positivity
+  have h2 : 1 + Real.exp (-x) ≠ 0 := by positivity
+  rw [Real.exp_neg]
+  field_simp [hp.ne', h1, h2]
+  ring
+
+/-- **Thermal BCS Gap-Equation Kernel (`tanh(x/2)`):** `1 - 2 f(x) = (exp x - 1) / (exp x + 1)`. -/
+theorem kms_fermi_blocking_factor (x : ℝ) :
+    1 - 2 * fermiDirac x = (Real.exp x - 1) / (Real.exp x + 1) := by
+  unfold fermiDirac
+  have hp : 0 < Real.exp x := Real.exp_pos x
+  have h1 : 1 + Real.exp x ≠ 0 := by positivity
+  have h2 : Real.exp x + 1 ≠ 0 := by positivity
+  field_simp [h1, h2]
+  ring
+
+/-- For `E ≥ 0`, thermal gap blocking is nonnegative (`0 ≤ 1 - 2 f(E/T)`). -/
+theorem kms_fermi_blocking_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    0 ≤ 1 - 2 * fermiDirac x := by
+  rw [kms_fermi_blocking_factor]
+  have h1 : 1 ≤ Real.exp x := by linarith [Real.add_one_le_exp x, hx]
+  have h2 : 0 < Real.exp x + 1 := by positivity
+  exact div_nonneg (sub_nonneg.mpr h1) h2.le
+
+/-- Thermal Fermi blocking is strictly below `1` at every finite temperature. -/
+theorem kms_fermi_blocking_lt_one (x : ℝ) :
+    1 - 2 * fermiDirac x < 1 := by
+  unfold fermiDirac
+  have hp : 0 < Real.exp x := Real.exp_pos x
+  have hf : 0 < (1 + Real.exp x)⁻¹ := inv_pos.mpr (by positivity)
+  linarith
+
+/-- **Thermal `2qp` QRPA Pauli Blocking Positivity:**
+for positive quasiparticle ratios `x, y > 0`, `1 - f(x) - f(y) > 0`. -/
+theorem kms_thermal_pauli_factor_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    0 < 1 - fermiDirac x - fermiDirac y := by
+  unfold fermiDirac
+  have hxe : 2 < 1 + Real.exp x := by linarith [Real.add_one_le_exp x, hx]
+  have hye : 2 < 1 + Real.exp y := by linarith [Real.add_one_le_exp y, hy]
+  have hfx : (1 + Real.exp x)⁻¹ < (2 : ℝ)⁻¹ := by
+    nlinarith [inv_mul_cancel₀ (show 1 + Real.exp x ≠ 0 by positivity)]
+  have hfy : (1 + Real.exp y)⁻¹ < (2 : ℝ)⁻¹ := by
+    nlinarith [inv_mul_cancel₀ (show 1 + Real.exp y ≠ 0 by positivity)]
+  linarith
+
+end KMSThermalFermiDiracQRPA
 
 end InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge

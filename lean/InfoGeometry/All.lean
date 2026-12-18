@@ -1885,3 +1885,5 @@ import InfoGeometry.Nuclear.SuperGrassmannianKreinCayleyBridge
 import InfoGeometry.Nuclear.KleinPluckerTriaxialCartesianTMR
 import InfoGeometry.Canonical.OperatorSiegelLoxodromicParaKahler
 import InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge
+import InfoGeometry.Canonical.MajoranaStellarMultipoleBridge
+import InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge

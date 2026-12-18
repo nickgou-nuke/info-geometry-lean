@@ -1887,3 +1887,4 @@ import InfoGeometry.Canonical.OperatorSiegelLoxodromicParaKahler
 import InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge
 import InfoGeometry.Canonical.MajoranaStellarMultipoleBridge
 import InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge
+import InfoGeometry.Nuclear.DualFAMContourCayleyBridge

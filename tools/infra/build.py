@@ -7,6 +7,7 @@ from functools import lru_cache
 import os
 import signal
 import shlex
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -319,11 +320,148 @@ def _path_identity(path: Path, root: Path) -> str:
     return Path(os.path.relpath(path.resolve(), root.resolve())).as_posix()
 
 
+_DEFAULT_MAX_LAKE_JOBS = 4
+
+
+def _read_proc_meminfo_gb(field: str) -> int | None:
+    """Return a `/proc/meminfo` entry (e.g. `MemAvailable:` or `MemTotal:`) in whole GiB."""
+    meminfo = Path("/proc/meminfo")
+    if not meminfo.is_file():
+        return None
+    try:
+        for line in meminfo.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith(field):
+                parts = line.split()
+                if len(parts) >= 2:
+                    kb = int(parts[1])
+                    return kb // (1024 * 1024)
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _available_ram_gb() -> int | None:
+    """Return MemAvailable in whole GiB from /proc/meminfo on Linux, else None."""
+    return _read_proc_meminfo_gb("MemAvailable:")
+
+
+def _total_ram_gb() -> int | None:
+    """Return MemTotal in whole GiB from /proc/meminfo on Linux, else None."""
+    return _read_proc_meminfo_gb("MemTotal:")
+
+
+@lru_cache(maxsize=1)
+def _systemd_user_scope_available() -> bool:
+    """Return True if `systemd-run --user --scope` works on this host."""
+    if os.name != "posix" or shutil.which("systemd-run") is None:
+        return False
+    try:
+        res = subprocess.run(
+            ["systemd-run", "--user", "--scope", "-q", "true"],
+            capture_output=True,
+            timeout=3,
+            check=False,
+        )
+        return res.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def resolve_lake_jobs(requested_jobs: int | None = None) -> int:
+    """Resolve CPU-affinity core cap passed to `taskset` around `lake build`.
+
+    Note: `taskset` restricts CPU cores (`0-(jobs-1)`), whereas cgroup
+    `MemoryHigh` via `systemd-run --user --scope` enforces the RAM ceiling even
+    when Lake spawns multiple concurrent `lean` processes.
+
+    Precedence: explicit `requested_jobs`, else `LAKE_MAX_JOBS` env var, else
+    `_DEFAULT_MAX_LAKE_JOBS` (4) clamped dynamically by `MemAvailable // 16`.
+    """
+    cpu_total = max(1, os.cpu_count() or 1)
+    env_raw = os.environ.get("LAKE_MAX_JOBS")
+    if requested_jobs is not None:
+        if requested_jobs < 1:
+            raise ValueError(f"requested_jobs must be >= 1, got {requested_jobs!r}")
+        jobs = requested_jobs
+    elif env_raw is not None and env_raw.strip():
+        try:
+            jobs = int(env_raw.strip())
+        except ValueError as exc:
+            raise ValueError(f"Invalid LAKE_MAX_JOBS value: {env_raw!r}") from exc
+        if jobs < 1:
+            raise ValueError(f"LAKE_MAX_JOBS must be >= 1, got {env_raw!r}")
+    else:
+        jobs = _DEFAULT_MAX_LAKE_JOBS
+        avail_gb = _available_ram_gb()
+        if avail_gb is not None:
+            # A Lean compiler process can have a substantial working set.
+            # Leave more headroom per concurrent job, especially on hosts
+            # where the optional systemd MemoryHigh scope is unavailable.
+            jobs = min(jobs, max(1, avail_gb // 16))
+    return max(1, min(jobs, cpu_total))
+
+
+def resolve_lake_memory_high_gb(requested_gb: int | None = None) -> int | None:
+    """Resolve cgroup `MemoryHigh` limit in GiB (or `None` if disabled).
+
+    Precedence: explicit `requested_gb` (`0` disables), else `LAKE_MEMORY_HIGH_GB`
+    (`0` / `off` / `false` disables), else 65% of currently available RAM,
+    capped at 65% of total RAM when that value is available. The default has a
+    one-GiB floor so a low-memory host still gets a usable soft limit.
+    """
+    if requested_gb is not None:
+        if requested_gb < 0:
+            raise ValueError(f"requested_gb must be >= 0, got {requested_gb!r}")
+        return None if requested_gb == 0 else requested_gb
+    env_raw = os.environ.get("LAKE_MEMORY_HIGH_GB")
+    if env_raw is not None and env_raw.strip():
+        norm = env_raw.strip().lower()
+        if norm in ("0", "off", "false"):
+            return None
+        try:
+            val = int(norm)
+        except ValueError as exc:
+            raise ValueError(f"Invalid LAKE_MEMORY_HIGH_GB value: {env_raw!r}") from exc
+        if val < 1:
+            raise ValueError(f"LAKE_MEMORY_HIGH_GB must be >= 1 or 0/off, got {env_raw!r}")
+        return val
+    avail_gb = _available_ram_gb()
+    total_gb = _total_ram_gb()
+    if avail_gb is None and total_gb is None:
+        return None
+    # MemTotal can describe the host rather than the memory currently available
+    # to this build. Basing the default on it alone allowed a 78-GiB soft limit
+    # while only 20 GiB were available. Prefer the tighter available-RAM bound.
+    bounds = [int(gb * 0.65) for gb in (avail_gb, total_gb) if gb is not None]
+    return max(1, min(bounds))
+
+
 def lake_build_command(
-    targets: Sequence[str], *, wfail: bool = False, lakefile: str | None = None
+    targets: Sequence[str], *, wfail: bool = False, lakefile: str | None = None,
+    jobs: int | None = None, memory_high_gb: int | None = None,
+    use_systemd_scope: bool | None = None,
 ) -> list[str]:
     """Compile the exact Lake argv after wrapper-owned options are resolved."""
-    command = ["lake"]
+    effective_jobs = resolve_lake_jobs(jobs)
+    mem_high = resolve_lake_memory_high_gb(memory_high_gb)
+    scope_enabled = (
+        _systemd_user_scope_available()
+        if use_systemd_scope is None
+        else bool(use_systemd_scope)
+    )
+    cpu_total = max(1, os.cpu_count() or effective_jobs)
+    command: list[str] = []
+    if mem_high is not None and scope_enabled:
+        command.extend((
+            "systemd-run", "--user", "--scope", "-q", "-p", f"MemoryHigh={mem_high}G",
+        ))
+    if (
+        os.name == "posix"
+        and effective_jobs < cpu_total
+        and shutil.which("taskset") is not None
+    ):
+        command.extend(("taskset", "-c", f"0-{effective_jobs - 1}"))
+    command.append("lake")
     if lakefile is not None:
         command.extend(("--file", lakefile))
     command.append("build")
@@ -401,7 +539,8 @@ def _ensure_mathlib_cache_hydrated(root: Path) -> None:
 def run_locked_lake_build(
     targets: Sequence[str], *, wait_for_lock: bool = False, wfail: bool = False,
     existing_lock: BuildLock | None = None, lakefile: str | None = None,
-    include_src_default: bool = False,
+    include_src_default: bool = False, jobs: int | None = None,
+    memory_high_gb: int | None = None,
 ) -> int:
     """Run the causal build transaction: validate -> lock -> execute -> release.
 
@@ -462,10 +601,53 @@ def run_locked_lake_build(
     interrupted = False
     try:
         _ensure_mathlib_cache_hydrated(root)
-        commands = [lake_build_command(targets, wfail=wfail, lakefile=lakefile)]
+        effective_jobs = resolve_lake_jobs(jobs)
+        mem_high = resolve_lake_memory_high_gb(memory_high_gb)
+        memory_scope_enabled = (
+            mem_high is not None and _systemd_user_scope_available()
+        )
+        avail_gb = _available_ram_gb()
+        avail_note = f", avail_ram_gb={avail_gb}" if avail_gb is not None else ""
+        mem_note = f", memory_high_gb={mem_high}" if mem_high is not None else ""
+        enforcement_note = (
+            ", memory_enforcement=systemd_scope"
+            if memory_scope_enabled
+            else ", memory_enforcement=unavailable"
+            if mem_high is not None
+            else ", memory_enforcement=disabled"
+        )
+        print(
+            f"[locked-lake-build] jobs={effective_jobs}{mem_note}"
+            f"{enforcement_note}{avail_note}",
+            flush=True,
+        )
+        if mem_high is not None and not memory_scope_enabled:
+            print(
+                "[locked-lake-build] WARNING: systemd user scope is unavailable; "
+                f"MemoryHigh={mem_high}G will not be enforced",
+                file=sys.stderr,
+                flush=True,
+            )
+        commands = [
+            lake_build_command(
+                targets,
+                wfail=wfail,
+                lakefile=lakefile,
+                jobs=effective_jobs,
+                memory_high_gb=memory_high_gb,
+                use_systemd_scope=memory_scope_enabled,
+            )
+        ]
         if include_src_default:
             commands.append(
-                lake_build_command(targets, wfail=wfail, lakefile="lakefile.src.lean")
+                lake_build_command(
+                    targets,
+                    wfail=wfail,
+                    lakefile="lakefile.src.lean",
+                    jobs=effective_jobs,
+                    memory_high_gb=memory_high_gb,
+                    use_systemd_scope=memory_scope_enabled,
+                )
             )
         for cmd in commands:
             print(f"[locked-lake-build] executing: {shlex.join(cmd)}", flush=True)
@@ -478,6 +660,10 @@ def run_locked_lake_build(
             print(f"[locked-lake-build] lake build exited with code {status}", flush=True)
             if status != 0:
                 break
+    except ValueError as exc:
+        print(f"[locked-lake-build] invalid configuration: {exc}",
+              file=sys.stderr, flush=True)
+        status = 2
     except FileNotFoundError as exc:
         print(f"[locked-lake-build] could not start build command: {exc}",
               file=sys.stderr, flush=True)

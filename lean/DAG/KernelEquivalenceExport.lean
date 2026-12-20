@@ -119,7 +119,7 @@ private def checkPair (mode : String) (source target : Name) : MetaM Certificate
         leanVerified := false, safeForAutoRewrite := false
         certificateKind := "lean_kernel_equivalence"
         verificationTier := tierByMode mode
-        proofAuthority := "lean-kernel-isDefEq"
+        proofAuthority := "Lean.Meta.isDefEq"
         checker := "Lean.Meta.isDefEq"
         certificateHash := h
         error := "source and target declarations not found"
@@ -136,7 +136,7 @@ private def checkPair (mode : String) (source target : Name) : MetaM Certificate
         leanVerified := false, safeForAutoRewrite := false
         certificateKind := "lean_kernel_equivalence"
         verificationTier := tierByMode mode
-        proofAuthority := "lean-kernel-isDefEq"
+        proofAuthority := "Lean.Meta.isDefEq"
         checker := "Lean.Meta.isDefEq"
         certificateHash := h
         error := "source declaration not found"
@@ -153,7 +153,7 @@ private def checkPair (mode : String) (source target : Name) : MetaM Certificate
         leanVerified := false, safeForAutoRewrite := false
         certificateKind := "lean_kernel_equivalence"
         verificationTier := tierByMode mode
-        proofAuthority := "lean-kernel-isDefEq"
+        proofAuthority := "Lean.Meta.isDefEq"
         checker := "Lean.Meta.isDefEq"
         certificateHash := h
         error := "target declaration not found"
@@ -186,40 +186,27 @@ private def checkPair (mode : String) (source target : Name) : MetaM Certificate
         safeForAutoRewrite := safeForAutoRewrite
         certificateKind := "lean_kernel_equivalence"
         verificationTier := tierByMode mode
-        proofAuthority := "lean-kernel-isDefEq"
+        proofAuthority := "Lean.Meta.isDefEq"
         checker := "Lean.Meta.isDefEq"
         certificateHash := h
         error := ""
       }
 
-private def readPairs (path : System.FilePath) : IO (Array PairRow) := do
-  let content ← IO.FS.readFile path
-  let mut rows : Array PairRow := #[]
-  for raw in content.splitOn "\n" do
-    let line := raw.trimAscii.toString
-    if line.isEmpty then
-      continue
-    match Json.parse line with
-    | Except.error err =>
-        throw <| IO.userError s!"could not parse JSONL row in {path}: {err}"
-    | Except.ok json =>
-        let source ←
-          match json.getObjValAs? String "sourceDecl" with
-          | Except.ok value => pure value
-          | Except.error err => throw <| IO.userError s!"missing sourceDecl in {path}: {err}"
-        let target ←
-          match json.getObjValAs? String "targetDecl" with
-          | Except.ok value => pure value
-          | Except.error err => throw <| IO.userError s!"missing targetDecl in {path}: {err}"
-        rows := rows.push { sourceDecl := source, targetDecl := target }
-  pure rows
+private def parsePairLine (path : System.FilePath) (line : String) : IO PairRow := do
+  match Json.parse line with
+  | Except.error err =>
+      throw <| IO.userError s!"could not parse JSONL row in {path}: {err}"
+  | Except.ok json => do
+      let source ←
+        match json.getObjValAs? String "sourceDecl" with
+        | Except.ok value => pure value
+        | Except.error err => throw <| IO.userError s!"missing sourceDecl in {path}: {err}"
+      let target ←
+        match json.getObjValAs? String "targetDecl" with
+        | Except.ok value => pure value
+        | Except.error err => throw <| IO.userError s!"missing targetDecl in {path}: {err}"
+      pure { sourceDecl := source, targetDecl := target }
 
-private def writeJsonl {α} [ToJson α] (path : System.FilePath) (rows : Array α) : IO Unit := do
-  match path.parent with
-  | some parent => IO.FS.createDirAll parent
-  | none => pure ()
-  let lines := String.intercalate "\n" <| rows.toList.map (fun row => (toJson row).compress)
-  IO.FS.writeFile path (lines ++ if rows.isEmpty then "" else "\n")
 
 private def runMetaWithEnv (env : Environment) (x : MetaM α) : IO α := do
   let (result, _) ← (MetaM.run' (ctx := {}) (s := {}) x).toIO
@@ -237,15 +224,37 @@ private def runExport
     return 1
   let pairsPath := System.FilePath.mk pairsPathStr
   let outPath := System.FilePath.mk outPathStr
-  let pairs ← readPairs pairsPath
+  let tmpPath := outPath.addExtension "partial"
+  match outPath.parent with
+  | some parent => IO.FS.createDirAll parent
+  | none => pure ()
   let env ← importModules (parseImports importModsStr) {} 0
-  let rows ← runMetaWithEnv env do
-    let mut out : Array CertificateRow := #[]
-    for row in pairs do
-      out := out.push (← checkPair mode (dottedName row.sourceDecl) (dottedName row.targetDecl))
-    pure out
-  writeJsonl outPath rows
-  IO.println s!"[KernelEquivalenceExport] checked pairs={pairs.size}"
+  let checked ← try
+    let count ← runMetaWithEnv env do
+      let input ← liftM <| IO.FS.Handle.mk pairsPath .read
+      let output ← liftM <| IO.FS.Handle.mk tmpPath .write
+      let mut count : Nat := 0
+      repeat do
+        let line ← liftM input.getLine
+        if line.isEmpty then
+          break
+        let trimmed := line.trimAscii.toString
+        if trimmed.isEmpty then
+          continue
+        let row ← liftM <| parsePairLine pairsPath trimmed
+        let certificate ← checkPair mode (dottedName row.sourceDecl) (dottedName row.targetDecl)
+        liftM <| output.putStrLn (toJson certificate).compress
+        count := count + 1
+        if count % 200 == 0 then
+          set ({} : Meta.State)
+      liftM output.flush
+      pure count
+    pure count
+  catch err =>
+    try IO.FS.removeFile tmpPath catch _ => pure ()
+    throw err
+  IO.FS.rename tmpPath outPath
+  IO.println s!"[KernelEquivalenceExport] checked pairs={checked}"
   IO.println s!"[KernelEquivalenceExport] wrote {outPathStr}"
   pure 0
 

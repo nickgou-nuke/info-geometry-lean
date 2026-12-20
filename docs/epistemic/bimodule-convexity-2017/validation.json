@@ -1,0 +1,116 @@
+{
+  "status": "source_candidates_native_verification_incomplete",
+  "paper_sha256": "c2f2055e017984f37fe8471a1dabe8a5c65dc5ab1481a477f652c91bb5ed8903",
+  "source_baseline": "4e881dff830f1da0474b39912a6777f3e1122063",
+  "published_overlay_base": "83528433f2fb12c4317bdadd79f26e20c0e3bfeb",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "source_inventory": [
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/BimoduleConvexity.lean",
+      "module": "InfoGeometry.OperatorAlgebra.BimoduleConvexity",
+      "group": "C*-bimodule",
+      "status": "reconstructed_candidate_native_verification_pending",
+      "source_counts": {
+        "public_theorems": 16,
+        "private_theorems": 0,
+        "public_definitions": 2,
+        "private_definitions": 0
+      },
+      "sha256": "b354fe0629b1014b08b9c30ed2f7a0f28fed08226289b75c3c5888ec2801a550",
+      "bytes": 10317
+    },
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/BimoduleConvexityAudit.lean",
+      "module": "InfoGeometry.OperatorAlgebra.BimoduleConvexityAudit",
+      "group": "C*-bimodule audit",
+      "status": "complete_record_restored_audit_native_execution_pending",
+      "source_counts": {
+        "public_theorems": 0,
+        "private_theorems": 0,
+        "public_definitions": 0,
+        "private_definitions": 1
+      },
+      "sha256": "79d9bd20d4eee8367c9fee56ae647100210c3f21fa67ba45c2a4a3dfb7f77a2c",
+      "bytes": 7061
+    },
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/CStarBimoduleConvexityNorm.lean",
+      "module": "InfoGeometry.OperatorAlgebra.CStarBimoduleConvexityNorm",
+      "group": "C*-bimodule",
+      "status": "complete_record_restored_candidate_native_verification_pending",
+      "source_counts": {
+        "public_theorems": 5,
+        "private_theorems": 1,
+        "public_definitions": 0,
+        "private_definitions": 0
+      },
+      "sha256": "f3d3973a176df736a0843888b3ece7463b7cec1617699deec8465398a1187d5d",
+      "bytes": 7654
+    },
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/CStarBimoduleNorm.lean",
+      "module": "InfoGeometry.OperatorAlgebra.CStarBimoduleNorm",
+      "group": "C*-bimodule",
+      "status": "complete_record_restored_candidate_native_verification_pending",
+      "source_counts": {
+        "public_theorems": 6,
+        "private_theorems": 0,
+        "public_definitions": 0,
+        "private_definitions": 0
+      },
+      "sha256": "e41ec6ca3874c4f3da3f022f004a451da6e24a1f84525513f45df48cb54cd750",
+      "bytes": 9226
+    },
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/CStarBimoduleNormRepresentation.lean",
+      "module": "InfoGeometry.OperatorAlgebra.CStarBimoduleNormRepresentation",
+      "group": "C*-bimodule",
+      "status": "complete_record_restored_candidate_native_verification_pending",
+      "source_counts": {
+        "public_theorems": 1,
+        "private_theorems": 0,
+        "public_definitions": 0,
+        "private_definitions": 0
+      },
+      "sha256": "1e044910793eaadd309993afaa4e89f892df0e583f5b78740d0727767737175b",
+      "bytes": 2465
+    },
+    {
+      "path": "overlay/lean/InfoGeometry/OperatorAlgebra/PeirceBimoduleConvexity.lean",
+      "module": "InfoGeometry.OperatorAlgebra.PeirceBimoduleConvexity",
+      "group": "C*-bimodule",
+      "status": "complete_record_restored_candidate_native_verification_pending",
+      "source_counts": {
+        "public_theorems": 4,
+        "private_theorems": 0,
+        "public_definitions": 0,
+        "private_definitions": 0
+      },
+      "sha256": "4472b55b34602ec309670076663d447abe4139f186f567d0aa8072a7f3549b24",
+      "bytes": 4301
+    }
+  ],
+  "public_theorem_statements": 32,
+  "paper_numbered_items_reviewed": 17,
+  "all_paper_items_formalized": false,
+  "prior_independent_mathematical_review": "passed for original source scope",
+  "prior_strict_staged_source_gate": {
+    "result": "exit zero recorded before environment loss",
+    "stdout": "proof_proxy_staged_gate: ok",
+    "applies_to": "original working-tree source; not a new check of reconstructed bytes"
+  },
+  "native_first_build": "last observed running dependency rebuilds after foundational closure error",
+  "native_combined_audit": "last observed queued; no successful exit result recorded",
+  "current_kernel_acceptance_claimed": false,
+  "recovery_compilation_performed": false,
+  "foundational_reconstruction_review": "passed independent source review; native acceptance pending",
+  "current_source_hashes": {
+    "BimoduleConvexity.lean": "b354fe0629b1014b08b9c30ed2f7a0f28fed08226289b75c3c5888ec2801a550",
+    "BimoduleConvexityAudit.lean": "79d9bd20d4eee8367c9fee56ae647100210c3f21fa67ba45c2a4a3dfb7f77a2c",
+    "CStarBimoduleConvexityNorm.lean": "f3d3973a176df736a0843888b3ece7463b7cec1617699deec8465398a1187d5d",
+    "CStarBimoduleNorm.lean": "e41ec6ca3874c4f3da3f022f004a451da6e24a1f84525513f45df48cb54cd750",
+    "CStarBimoduleNormRepresentation.lean": "1e044910793eaadd309993afaa4e89f892df0e583f5b78740d0727767737175b",
+    "PeirceBimoduleConvexity.lean": "4472b55b34602ec309670076663d447abe4139f186f567d0aa8072a7f3549b24"
+  }
+}

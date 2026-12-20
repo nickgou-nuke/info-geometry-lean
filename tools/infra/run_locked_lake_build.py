@@ -84,6 +84,26 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Allow building all changed modules even in a large multi-agent dirty worktree.",
     )
     parser.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=None,
+        help=(
+            "CPU-affinity core cap via taskset (default: 4, or LAKE_MAX_JOBS, "
+            "clamped dynamically by MemAvailable // 16)."
+        ),
+    )
+    parser.add_argument(
+        "--memory-high-gb",
+        type=int,
+        default=None,
+        help=(
+            "Cgroup MemoryHigh ceiling in GiB via systemd-run --user --scope "
+            "(default: 65%% of MemAvailable, capped by MemTotal, or "
+            "LAKE_MEMORY_HIGH_GB; 0 disables)."
+        ),
+    )
+    parser.add_argument(
         "targets", nargs="*",
         help=(
             "Lake build targets (or .lean file paths under lean/, tests/, proofs/, src/). "
@@ -150,6 +170,12 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
+    if args.jobs is not None and args.jobs < 1:
+        print("--jobs must be >= 1", file=sys.stderr)
+        return 2
+    if args.memory_high_gb is not None and args.memory_high_gb < 0:
+        print("--memory-high-gb must be >= 0", file=sys.stderr)
+        return 2
     targets = [] if args.all_default_targets else [
         normalize_lake_target(t, source_lane=args.source_lane) for t in args.targets
     ]
@@ -182,6 +208,8 @@ def main() -> int:
         wfail=args.wfail,
         include_src_default=args.all_default_targets,
         lakefile="lakefile.src.lean" if args.source_lane else None,
+        jobs=args.jobs,
+        memory_high_gb=args.memory_high_gb,
     )
 
 

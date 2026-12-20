@@ -21,7 +21,7 @@ TOP_ANY_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\n]+\]\s*)?(axiom|theorem|lemma|def|abbrev|structure|class)\s+([A-Za-z_][A-Za-z0-9_'.]*)\b"
 )
 PROP_STRUCTURE_RE = re.compile(
-    r"(?m)^\s*(?:@\[[^\n]+\]\s*)*(?:private\s+|protected\s+)?structure\s+"
+    r"(?m)^[ \t]*(?:@\[[^\n]+\](?:[ \t]*\n[ \t]*|[ \t]+))*(?:(?:private|protected)[ \t]+)?structure[ \t]+"
     r"([A-Za-z_][A-Za-z0-9_'.]*)\b([^\n]*)\n((?:[ \t]*\n|[ \t]+[^\s\n][^\n]*\n)*)"
 )
 PROP_RESULT_RE = re.compile(
@@ -33,6 +33,147 @@ DEBT_BURIAL_COMMENT_RE = re.compile(
     r"\b(DEBT|OPEN CLOSURE DEBT|missing proof|not a proof|removed|no Lean declaration|owner-side proof|not needed here|previous [^\n]*\binterface|contradictory [^\n]*\binterface)\b",
     re.IGNORECASE,
 )
+MAX_HEARTBEATS_RE = re.compile(r"\bset_option\s+maxHeartbeats\s+([0-9][0-9_]*)\b")
+BANNED_BRUTE_TACTIC_RE = re.compile(r"\b(simp_all|grind|aesop|native_decide)(?![A-Za-z0-9_'])")
+EXP_FIN_CASES_DECIDE_RE = re.compile(r"\bfin_cases\b[^\n]*<;>[^\n]*\bdecide\b")
+EXP_MULTI_REVERT_DECIDE_RE = re.compile(r"\brevert\s+(?:\w+\s+){3,}\w+[^\n]*\bdecide\b")
+MULTILINE_FIN_CASES_DECIDE_RE = re.compile(
+    r"\bfin_cases\b[^\n]*(?:\n[ \t]*[^\s\n][^\n]*){0,5}?<;>[^\n]*(?:\n[ \t]*[^\s\n][^\n]*){0,3}?(?:[ \t]*|\n[ \t]*)\bdecide\b"
+)
+IMPORT_LINE_RE = re.compile(
+    r"^\s*(?:public\s+|meta\s+)*import(?:\s+all)?\s+([A-Za-z0-9_. ]+)\s*$",
+    re.MULTILINE,
+)
+MULTILINE_REVERT_DECIDE_RE = re.compile(
+    r"\brevert\s+(?:[A-Za-z_][A-Za-z0-9_']*[ \t]+){3,}[A-Za-z_][A-Za-z0-9_']*(?:[ \t]*;[ \t]*|[ \t]*\n[ \t]*)\bdecide\b"
+)
+MONOLITH_IMPORT_RE = re.compile(r"^\s*import\s+(?:Mathlib|InfoGeometry\.All)\s*$")
+MONOLITH_IMPORT_ALLOWLIST = frozenset({
+    "lean/InfoGeometry.lean",
+    "lean/InfoGeometry/All.lean",
+    "lean/DAG/Indexer.lean",
+})
+
+
+def strip_lean_comments_and_strings(source: str) -> str:
+    """Strip Lean nested `/- ... -/` comments, `--` line comments, strings, and
+    backtick-quoted names while preserving newlines for exact line numbers."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    block_depth = 0
+    in_string = False
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if block_depth > 0:
+            if ch == "/" and nxt == "-":
+                block_depth += 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "-" and nxt == "/":
+                block_depth -= 1
+                out.extend((" ", " "))
+                i += 2
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        elif in_string:
+            if ch == "\\" and i + 1 < n:
+                out.append("\n" if nxt == "\n" else " ")
+                i += 2
+            elif ch == '"':
+                in_string = False
+                out.append('"')
+                i += 1
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        else:
+            if ch == "/" and nxt == "-":
+                block_depth = 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "-" and nxt == "-":
+                while i < n and source[i] != "\n":
+                    out.append(" ")
+                    i += 1
+            elif ch == '"':
+                in_string = True
+                out.append('"')
+                i += 1
+            elif ch == "`":
+                out.append(" ")
+                i += 1
+                while i < n and (source[i] == "`" or source[i].isalnum() or source[i] in "_'."):
+                    out.append(" ")
+                    i += 1
+            else:
+                out.append(ch)
+                i += 1
+    return "".join(out)
+
+
+def check_exponential_tactics_line(
+    path: str, line_no: int | None, code_only: str, raw_stripped: str
+) -> list[str]:
+    """Flag brute-force/exponential tactics, high maxHeartbeats, and monolith imports."""
+    loc = f"{path}:{line_no}" if line_no is not None else path
+    hits: list[str] = []
+    for m in MAX_HEARTBEATS_RE.finditer(code_only):
+        val = int(m.group(1).replace("_", ""))
+        if val == 0 or val > 400000:
+            hits.append(
+                f"{loc}: staged unbounded/high maxHeartbeats ({val}; max allowed is 400000): `{raw_stripped}`"
+            )
+    for m in BANNED_BRUTE_TACTIC_RE.finditer(code_only):
+        hits.append(
+            f"{loc}: staged banned brute-force/non-kernel tactic `{m.group(1)}` in `{raw_stripped}`"
+        )
+    if EXP_FIN_CASES_DECIDE_RE.search(code_only) or EXP_MULTI_REVERT_DECIDE_RE.search(code_only):
+        hits.append(
+            f"{loc}: staged exponential brute-force decide pattern (`fin_cases ... <;> decide` or 4+ variable `revert ... decide`): `{raw_stripped}`"
+        )
+    if path not in MONOLITH_IMPORT_ALLOWLIST and MONOLITH_IMPORT_RE.match(code_only):
+        hits.append(
+            f"{loc}: staged monolith barrel import (`{code_only}`); import explicit narrow modules instead"
+        )
+    return hits
+
+
+def check_exponential_tactics_hunk(
+    path: str, hunk_lines: Sequence[tuple[int | None, str]]
+) -> list[str]:
+    """Run line + multi-line exponential-tactic checks over a contiguous added hunk."""
+    if not hunk_lines:
+        return []
+    raw_block = "\n".join(raw for _, raw in hunk_lines)
+    stripped_block = strip_lean_comments_and_strings(raw_block)
+    stripped_lines = stripped_block.split("\n")
+    hits: list[str] = []
+    seen_exp_locs: set[int] = set()
+    for idx, (line_no, raw_line) in enumerate(hunk_lines):
+        code_line = re.sub(r"\btrace\[[^\]]*\]", "", stripped_lines[idx]).strip()
+        if not code_line:
+            continue
+        line_hits = check_exponential_tactics_line(path, line_no, code_line, raw_line.strip())
+        for h in line_hits:
+            if "exponential brute-force decide pattern" in h:
+                seen_exp_locs.add(idx)
+            hits.append(h)
+    clean_block = re.sub(r"\btrace\[[^\]]*\]", "", stripped_block)
+    for pat in (MULTILINE_FIN_CASES_DECIDE_RE, MULTILINE_REVERT_DECIDE_RE):
+        for m in pat.finditer(clean_block):
+            start_idx = clean_block[:m.start()].count("\n")
+            if start_idx in seen_exp_locs:
+                continue
+            seen_exp_locs.add(start_idx)
+            line_no, raw_line = hunk_lines[start_idx]
+            loc = f"{path}:{line_no}" if line_no is not None else path
+            hits.append(
+                f"{loc}: staged multi-line exponential brute-force decide pattern near `{raw_line.strip()}`"
+            )
+    return hits
 
 
 def _strip_strings_backticks_and_line_comment(line: str) -> str:
@@ -148,7 +289,7 @@ class ActiveIndexCache:
                 tracked_set.add(raw_path.decode("utf-8", errors="replace"))
             self._tracked_all = tracked_set
             diff_res = subprocess.run(
-                ["git", "diff", "--name-only", "-z"],
+                ["git", "diff", "--ignore-submodules=all", "--name-only", "-z"],
                 cwd=self.repo_root,
                 capture_output=True,
                 check=False,
@@ -213,7 +354,7 @@ class ActiveIndexCache:
             for start in range(0, len(tracked_now), 256):
                 batch = tracked_now[start:start + 256]
                 diff_res = subprocess.run(
-                    ["git", "diff", "--name-only", "-z", "--", *batch],
+                    ["git", "diff", "--ignore-submodules=all", "--name-only", "-z", "--", *batch],
                     cwd=self.repo_root,
                     capture_output=True,
                     check=False,
@@ -316,10 +457,9 @@ class ActiveIndexCache:
                 from tools.infra.opengauss_screener import _strip_lean_comments_and_strings
             except ImportError:
                 return []
-            import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_. ]+)\s*$", re.MULTILINE)
             clean = _strip_lean_comments_and_strings(source)
             self._imports[source] = [
-                module for line in import_pattern.findall(clean) for module in line.split()
+                module for line in IMPORT_LINE_RE.findall(clean) for module in line.split()
             ]
         # Callers consume their pending worklists with ``pop``. Return a copy
         # so one traversal cannot empty the memoized imports for another.
@@ -405,8 +545,7 @@ def imported_source_index_mismatches(
         if index_cache is not None:
             return index_cache.imports(text)
         clean = _strip_lean_comments_and_strings(text)
-        import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_. ]+)\s*$", re.MULTILINE)
-        return [module for line in import_pattern.findall(clean) for module in line.split()]
+        return [module for line in IMPORT_LINE_RE.findall(clean) for module in line.split()]
 
     wave = imports_of(source)
     seen: set[Path] = set()
@@ -497,8 +636,7 @@ def materialize_indexed_imports(
         if index_cache is not None:
             return index_cache.imports(text)
         clean = _strip_lean_comments_and_strings(text)
-        import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_. ]+)\s*$", re.MULTILINE)
-        return [module for line in import_pattern.findall(clean) for module in line.split()]
+        return [module for line in IMPORT_LINE_RE.findall(clean) for module in line.split()]
 
     pending = imports_of(source)
     seen: set[str] = (
@@ -729,24 +867,37 @@ def main(argv: list[str] | None = None) -> int:
     block_comment_depth = 0
     removed_decl_files: set[str] = set()
     debt_comment_files: set[str] = set()
+    hunk_lines: list[tuple[int | None, str]] = []
+
+    def flush_hunk() -> None:
+        nonlocal hunk_lines
+        if hunk_lines:
+            failures.extend(check_exponential_tactics_hunk(path, hunk_lines))
+            hunk_lines = []
+
     for line in out.splitlines():
         if line.startswith("+++ b/"):
+            flush_hunk()
             path = line[6:]
             block_comment_depth = 0
             continue
         if line.startswith("@@"):
+            flush_hunk()
             m = re.search(r"\+(\d+)(?:,(\d+))?", line)
             line_no = int(m.group(1)) if m else None
             continue
         if line.startswith("-") and not line.startswith("---"):
+            flush_hunk()
             if TOP_ANY_DECL_RE.match(line[1:].strip()):
                 removed_decl_files.add(path)
             continue
         if not line.startswith("+") or line.startswith("+++"):
+            flush_hunk()
             if line_no is not None:
                 line_no += 1
             continue
         added = line[1:]
+        hunk_lines.append((line_no, added))
         loc = f"{path}:{line_no}" if line_no is not None else path
         stripped = added.strip()
         opens = stripped.count("/-")
@@ -779,6 +930,7 @@ def main(argv: list[str] | None = None) -> int:
             failures.append(f"{loc}: staged forbidden placeholder `{stripped}`")
         if line_no is not None:
             line_no += 1
+    flush_hunk()
     staged_lean_paths = set(
         path
         for path in subprocess.check_output(

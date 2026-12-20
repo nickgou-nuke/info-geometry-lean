@@ -730,33 +730,31 @@ def runStreamingIndexer (nsPrefix : String) (importRoot : String) (env : Environ
   let srcSearchPath ← liftM Lean.getSrcSearchPath
   let root := (← IO.currentDir).toString
   let nsFilters := parseNamespaceFilters nsPrefix
-  let consts : Array PendingConstant := env.constants.fold (init := #[]) fun acc name ci =>
-    if inNamespaceFilters nsFilters name then
+  -- Fold constants directly: do not materialize or sort a declaration-sized array.
+  -- Stream consumers write bounded batches to ArangoDB and do not depend on order.
+  let (seen, emitted, dropped, _) ← env.constants.foldM
+    (init := (0, 0, 0, ({} : Std.HashMap Name String)))
+    fun (seen, emitted, dropped, moduleFiles) name ci => do
+      let seen := seen + 1
+      if seen % 200 == 0 then
+        modify fun st => { st with cache := {} }
+        modifyThe Core.State fun st => { st with cache := {} }
       let nameStr := name.toString
-      if shouldIndexDeclString nameStr then
-        acc.push { name := name, nameStr := nameStr, ci := ci }
-      else acc
-    else acc
-  let consts := consts.qsort (fun a b => a.nameStr < b.nameStr)
-
-  -- Process each constant and stream output immediately
-  let mut moduleFiles : Std.HashMap Name String := {}
-  let mut dropped := 0
-  for entry in consts do
-    let modName := getModuleName env entry.name
-    let fileStr ← match moduleFiles.get? modName with
-      | some f => pure f
-      | none =>
-          let f ← moduleToLeanFile srcSearchPath modName
-          moduleFiles := moduleFiles.insert modName f
-          pure f
-    let declNode ← processConstantStreaming env fileStr root entry.name entry.nameStr entry.ci
-    streamWriteJsonl declNode
-    -- Also stream edges for this constant
-    dropped := dropped + (← streamConstantEdges env nsFilters entry.nameStr entry.ci)
+      if !(inNamespaceFilters nsFilters name && shouldIndexDeclString nameStr) then
+        return (seen, emitted, dropped, moduleFiles)
+      let modName := getModuleName env name
+      let (fileStr, moduleFiles) ← match moduleFiles.get? modName with
+        | some f => pure (f, moduleFiles)
+        | none => do
+            let f ← moduleToLeanFile srcSearchPath modName
+            pure (f, moduleFiles.insert modName f)
+      let declNode ← processConstantStreaming env fileStr root name nameStr ci
+      streamWriteJsonl declNode
+      let dropped := dropped + (← streamConstantEdges env nsFilters nameStr ci)
+      return (seen, emitted + 1, dropped, moduleFiles)
 
   IO.println "" -- flush
-  IO.eprintln s!"[Indexer stream] emitted {consts.size} decls; dropped {dropped} edge(s) whose target is outside the indexed declaration set ({importRoot})"
+  IO.eprintln s!"[Indexer stream] inspected {seen} constants; emitted {emitted} decls; dropped {dropped} edge(s) whose target is outside the indexed declaration set ({importRoot})"
 
 def indexerMain (args : List String) : IO UInt32 := do
   let importStart ← IO.monoMsNow

@@ -52,6 +52,73 @@ private lemma scalar_star_mul_self_eq_norm_sq (z : ℂ) :
     star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   simpa [Complex.star_def] using (Complex.conj_mul' z)
 
+private lemma scalar_sub_two_I_mul (η : ℝ) :
+    (Complex.I * (η : ℂ)) - (2 * Complex.I * (η : ℂ)) = Complex.I * ((-η : ℝ) : ℂ) := by
+  push_cast
+  ring
+
+private lemma scalar_star_mul_re (z : ℂ) :
+    (star z * z).re = z.re ^ 2 + z.im ^ 2 := by
+  simp only [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+  ring
+
+private lemma scalar_star_mul_im (z : ℂ) :
+    (star z * z).im = 0 := by
+  simp only [Complex.star_def, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+  ring
+
+private lemma scalar_quad_reassoc (a b c d : ℂ) :
+    a * (b * c * d) = (a * b) * (c * d) := by
+  ring
+
+private lemma scalar_im_eq_zero_of_star_eq {z : ℂ} (h : star z = z) : z.im = 0 := by
+  have him := congrArg Complex.im h
+  simp only [Complex.star_def, Complex.conj_im] at him
+  linarith
+
+private lemma scalar_eq_zero_of_sq_add_sq_eq_zero {z : ℂ} (h : z.re ^ 2 + z.im ^ 2 = 0) :
+    z = 0 := by
+  have hre : z.re = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
+  have him : z.im = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
+  exact Complex.ext hre him
+
+private lemma scalar_sq_add_sq_pos_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
+    0 < z.re ^ 2 + z.im ^ 2 := by
+  by_contra hle
+  push Not at hle
+  have h0 : z.re ^ 2 + z.im ^ 2 = 0 := le_antisymm hle (add_nonneg (sq_nonneg _) (sq_nonneg _))
+  exact hz (scalar_eq_zero_of_sq_add_sq_eq_zero h0)
+
+private lemma complex_re_finset_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℂ) :
+    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih => rw [Finset.sum_insert ha, Complex.add_re, ih, Finset.sum_insert ha]
+
+private lemma complex_im_finset_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℂ) :
+    (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih => rw [Finset.sum_insert ha, Complex.add_im, ih, Finset.sum_insert ha]
+
+private lemma scalar_two_mul_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ 2 * x := by
+  linarith
+
+private lemma scalar_nonpos_of_neg_mul_eq {η wr zim ur : ℝ}
+    (hη : 0 ≤ η) (hwr : 0 ≤ wr) (hur : 0 < ur) (hrel : -η * wr = zim * ur) : zim ≤ 0 := by
+  have hprod : zim * ur ≤ 0 := by
+    rw [← hrel]
+    nlinarith
+  nlinarith
+
+private lemma scalar_eq_zero_of_neg_mul_eq_zero {η wr : ℝ}
+    (hη : 0 < η) (hrel : -η * wr = 0) : wr = 0 := by
+  nlinarith
+
+private lemma scalar_eq_zero_of_mul_eq_zero {zim ur : ℝ}
+    (hur : 0 < ur) (hrel : 0 = zim * ur) : zim = 0 := by
+  nlinarith
+
 /-- Concrete 2×2 complex matrix witness confirming non-commutativity of the carrier. -/
 def birmanKreinWitnessA : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
@@ -493,6 +560,175 @@ theorem wignerSmith_trace_re_nonneg {D : Matrix ιQ ιQ ℂ} (hD : D.IsHermitian
   exact Finset.sum_nonneg fun q _ => Finset.sum_nonneg fun p _ => sq_nonneg _
 
 end WignerSmithTimeDelay
+
+/-! ## 4. Livšic–Birman–Krein Determinant, Matrix Passivity & Causal Pole Confinement -/
+
+section LivsicDeterminantPassivityAndPoleConfinement
+
+variable {ιP ιQ : Type*} [Fintype ιP] [Fintype ιQ] [DecidableEq ιP] [DecidableEq ιQ]
+
+private lemma gram_quadratic_eq {α β : Type*} [Fintype α] [Fintype β]
+    (M : Matrix β α ℂ) (v : α → ℂ) :
+    (∑ a : α, star (v a) * ((Mᴴ * M).mulVec v) a) =
+      ∑ q : β, star ((M.mulVec v) q) * (M.mulVec v) q := by
+  simp only [Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Finset.mul_sum, Finset.sum_mul, star_sum, star_mul]
+  calc
+    ∑ a : α, ∑ b : α, ∑ q : β, star (v a) * (star (M q a) * M q b * v b)
+        = ∑ a : α, ∑ q : β, ∑ b : α, star (v a) * (star (M q a) * M q b * v b) :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ q : β, ∑ a : α, ∑ b : α, star (v a) * (star (M q a) * M q b * v b) :=
+            Finset.sum_comm
+    _ = ∑ q : β, ∑ a : α, ∑ b : α, star (v a) * star (M q a) * (M q b * v b) :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+              Finset.sum_congr rfl fun _ _ => scalar_quad_reassoc _ _ _ _
+    _ = ∑ q : β, ∑ b : α, ∑ a : α, star (v a) * star (M q a) * (M q b * v b) :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+
+/-- Livšic–Birman–Krein Determinant Theorem:
+    `det_P(S(E, η)) = det_Q(L(E, -η)) / det_Q(L(E, η))`. -/
+theorem det_livsicSMatrix_eq_birmanKrein_ratio
+    (D : Matrix ιQ ιQ ℂ) (W : Matrix ιP ιQ ℂ) (E η : ℝ)
+    (CL : InverseCertificate (livsicPencil D W E η)) :
+    Matrix.det (livsicSMatrix W CL) =
+      Matrix.det (livsicPencil D W E (-η)) / Matrix.det (livsicPencil D W E η) := by
+  let X : Matrix ιP ιQ ℂ := W
+  let Y : Matrix ιQ ιP ℂ := (2 * Complex.I * (η : ℂ)) • (CL.inverse * Wᴴ)
+  have hS : livsicSMatrix W CL = 1 - X * Y := by
+    unfold livsicSMatrix
+    dsimp only [X, Y]
+    rw [Matrix.mul_smul, Matrix.mul_assoc]
+  have hfac : livsicPencil D W E η * (1 - Y * X) = livsicPencil D W E (-η) := by
+    dsimp only [X, Y]
+    rw [Matrix.mul_sub, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul,
+        Matrix.mul_assoc CL.inverse Wᴴ W,
+        ← Matrix.mul_assoc (livsicPencil D W E η) CL.inverse (Wᴴ * W), CL.right, Matrix.one_mul]
+    unfold livsicPencil
+    rw [add_sub_assoc, ← sub_smul, scalar_sub_two_I_mul]
+  rw [hS, Matrix.det_one_sub_mul_comm X Y]
+  apply eq_div_of_mul_eq CL.det_ne_zero
+  rw [mul_comm, ← Matrix.det_mul, hfac]
+
+/-- Unconditional Matrix Wigner–Smith Passivity: for any Hermitian cavity `D`, coupling `η ≥ 0`,
+    and external channel vector `v`, `⟨v, Q_WS(E, η) v⟩` is real and nonnegative. -/
+theorem wignerSmithMatrix_quadratic_nonneg
+    {D : Matrix ιQ ιQ ℂ} (hD : D.IsHermitian)
+    (W : Matrix ιP ιQ ℂ) (E : ℝ) {η : ℝ} (hη : 0 ≤ η)
+    (CL : InverseCertificate (livsicPencil D W E η))
+    (v : ιP → ℂ) :
+    let qv := ∑ a : ιP, star (v a) * ((wignerSmithMatrix W CL).mulVec v) a
+    0 ≤ qv.re ∧ qv.im = 0 := by
+  dsimp only
+  rw [wignerSmithMatrix_eq_dwell hD W E η CL]
+  have hfact : W * CL.inverseᴴ * CL.inverse * Wᴴ = (CL.inverse * Wᴴ)ᴴ * (CL.inverse * Wᴴ) := by
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  rw [hfact]
+  let u : ιQ → ℂ := (CL.inverse * Wᴴ).mulVec v
+  have hgram :
+      (∑ a : ιP,
+          star (v a) *
+            ((((2 * η : ℝ) : ℂ) • ((CL.inverse * Wᴴ)ᴴ * (CL.inverse * Wᴴ))).mulVec v) a) =
+        ((2 * η : ℝ) : ℂ) * ∑ q : ιQ, star (u q) * u q := by
+    simp only [Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, mul_left_comm,
+      ← Finset.mul_sum]
+    exact congrArg (((2 * η : ℝ) : ℂ) * ·) (gram_quadratic_eq (CL.inverse * Wᴴ) v)
+  rw [hgram]
+  have hsum_re : (∑ q : ιQ, star (u q) * u q).re = ∑ q : ιQ, ((u q).re ^ 2 + (u q).im ^ 2) := by
+    rw [complex_re_finset_sum]
+    exact Finset.sum_congr rfl fun q _ => scalar_star_mul_re (u q)
+  have hsum_im : (∑ q : ιQ, star (u q) * u q).im = 0 := by
+    rw [complex_im_finset_sum]
+    exact Finset.sum_eq_zero fun q _ => scalar_star_mul_im (u q)
+  refine ⟨?_, ?_⟩
+  · simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hsum_re]
+    exact mul_nonneg (scalar_two_mul_nonneg hη)
+      (Finset.sum_nonneg fun _ _ => add_nonneg (sq_nonneg _) (sq_nonneg _))
+  · simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hsum_im, mul_zero, zero_mul,
+      add_zero]
+
+/-- Lax–Phillips dissipative half-plane confinement & dark-mode decoupling:
+    every eigenvalue `z` of `D - iη Wᴴ W` (`η ≥ 0`) satisfies `Im(z) ≤ 0`,
+    and when `η > 0`, `Im(z) = 0 ↔ W u = 0`. -/
+theorem dissipative_cavity_eigenvalue_im_nonpos
+    {D : Matrix ιQ ιQ ℂ} (hD : D.IsHermitian)
+    (W : Matrix ιP ιQ ℂ) {η : ℝ} (hη : 0 ≤ η)
+    {z : ℂ} {u : ιQ → ℂ} (hu : u ≠ 0)
+    (heig : (D - (Complex.I * (η : ℂ)) • (Wᴴ * W)).mulVec u = z • u) :
+    z.im ≤ 0 ∧ (0 < η → (z.im = 0 ↔ W.mulVec u = 0)) := by
+  let w : ιP → ℂ := W.mulVec u
+  have hquad_eq :
+      (∑ i : ιQ, star (u i) * (D.mulVec u) i) -
+          (Complex.I * (η : ℂ)) * (∑ p : ιP, star (w p) * w p) =
+        z * (∑ i : ιQ, star (u i) * u i) := by
+    have hlhs :
+        (∑ i : ιQ,
+            star (u i) * ((D - (Complex.I * (η : ℂ)) • (Wᴴ * W)).mulVec u) i) =
+          z * (∑ i : ιQ, star (u i) * u i) := by
+      rw [heig]
+      simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm, ← Finset.mul_sum]
+    rw [← hlhs]
+    simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
+    congr 1
+    calc
+      (Complex.I * (η : ℂ)) * ∑ p : ιP, star (w p) * w p
+          = (Complex.I * (η : ℂ)) * ∑ i : ιQ, star (u i) * ((Wᴴ * W).mulVec u) i :=
+              congrArg ((Complex.I * (η : ℂ)) * ·) (gram_quadratic_eq W u).symm
+      _ = ∑ i : ιQ, star (u i) * ((Complex.I * (η : ℂ)) * ((Wᴴ * W).mulVec u) i) := by
+              rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+  have hD_im : (∑ i : ιQ, star (u i) * (D.mulVec u) i).im = 0 := by
+    apply scalar_im_eq_zero_of_star_eq
+    simp only [Matrix.mulVec, dotProduct, star_sum, star_mul, star_star, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+    have hij : star (D i j) = D j i := by
+      simpa [Matrix.conjTranspose_apply] using congrFun (congrFun hD.eq j) i
+    rw [hij, mul_assoc]
+  have hw_re : (∑ p : ιP, star (w p) * w p).re = ∑ p : ιP, ((w p).re ^ 2 + (w p).im ^ 2) := by
+    rw [complex_re_finset_sum]
+    exact Finset.sum_congr rfl fun p _ => scalar_star_mul_re (w p)
+  have hw_im : (∑ p : ιP, star (w p) * w p).im = 0 := by
+    rw [complex_im_finset_sum]
+    exact Finset.sum_eq_zero fun p _ => scalar_star_mul_im (w p)
+  have hu_re : (∑ i : ιQ, star (u i) * u i).re = ∑ i : ιQ, ((u i).re ^ 2 + (u i).im ^ 2) := by
+    rw [complex_re_finset_sum]
+    exact Finset.sum_congr rfl fun i _ => scalar_star_mul_re (u i)
+  have hu_im : (∑ i : ιQ, star (u i) * u i).im = 0 := by
+    rw [complex_im_finset_sum]
+    exact Finset.sum_eq_zero fun i _ => scalar_star_mul_im (u i)
+  have hu_pos : 0 < ∑ i : ιQ, ((u i).re ^ 2 + (u i).im ^ 2) := by
+    obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hu
+    exact lt_of_lt_of_le (scalar_sq_add_sq_pos_of_ne_zero hi₀)
+      (Finset.single_le_sum (f := fun i : ιQ => (u i).re ^ 2 + (u i).im ^ 2)
+        (fun _ _ => add_nonneg (sq_nonneg _) (sq_nonneg _)) (Finset.mem_univ i₀))
+  have him_rel :
+      -η * (∑ p : ιP, ((w p).re ^ 2 + (w p).im ^ 2)) =
+        z.im * (∑ i : ιQ, ((u i).re ^ 2 + (u i).im ^ 2)) := by
+    have him := congrArg Complex.im hquad_eq
+    simp only [Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      Complex.ofReal_im, hD_im, hw_re, hw_im, hu_re, hu_im, one_mul, zero_mul, mul_zero,
+      zero_add, zero_sub, ← neg_mul] at him
+    exact him
+  have hw_nn : 0 ≤ ∑ p : ιP, ((w p).re ^ 2 + (w p).im ^ 2) :=
+    Finset.sum_nonneg fun _ _ => add_nonneg (sq_nonneg _) (sq_nonneg _)
+  refine ⟨?_, fun hη_pos => ⟨fun hz0 => ?_, fun hw0 => ?_⟩⟩
+  · exact scalar_nonpos_of_neg_mul_eq hη hw_nn hu_pos him_rel
+  · rw [hz0, zero_mul] at him_rel
+    have hw_sum0 : ∑ p : ιP, ((w p).re ^ 2 + (w p).im ^ 2) = 0 :=
+      scalar_eq_zero_of_neg_mul_eq_zero hη_pos him_rel
+    have hall0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun p _ =>
+        add_nonneg (sq_nonneg (w p).re) (sq_nonneg (w p).im)).mp hw_sum0
+    funext p
+    exact scalar_eq_zero_of_sq_add_sq_eq_zero (hall0 p (Finset.mem_univ p))
+  · have hsum0 : ∑ p : ιP, ((w p).re ^ 2 + (w p).im ^ 2) = 0 := by
+      simp only [show w = 0 from hw0, Pi.zero_apply, Complex.zero_re, Complex.zero_im,
+        ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, Finset.sum_const_zero]
+    rw [hsum0, mul_zero] at him_rel
+    exact scalar_eq_zero_of_mul_eq_zero hu_pos him_rel
+
+end LivsicDeterminantPassivityAndPoleConfinement
 
 end
 

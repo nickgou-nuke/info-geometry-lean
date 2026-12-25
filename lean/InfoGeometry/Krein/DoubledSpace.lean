@@ -262,12 +262,9 @@ omit [CompleteSpace E] in
 omit [CompleteSpace E] in
 lemma complex_i_norm (u : DoubledSpace E) :
     ‖complex_i (E := E) u‖ = ‖u‖ := by
-  have hnn : ‖complex_i (E := E) u‖₊ = ‖u‖₊ := by
-    have htop : (2 : ENNReal) ≠ ⊤ := by norm_num
-    rw [WithLp.prod_nnNorm_eq_add (p := (2 : ENNReal)) htop]
-    rw [WithLp.prod_nnNorm_eq_add (p := (2 : ENNReal)) htop]
-    simp [complex_i_apply, add_comm]
-  exact congrArg (fun x : NNReal => (x : ℝ)) hnn
+  have hp : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  rw [WithLp.prod_norm_eq_add hp, WithLp.prod_norm_eq_add hp]
+  simp [complex_i_apply, add_comm]
 
 omit [CompleteSpace E] in
 lemma clockAxis_norm (u : DoubledSpace E) :

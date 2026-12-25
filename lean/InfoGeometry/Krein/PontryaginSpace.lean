@@ -3035,8 +3035,18 @@ theorem exists_eta_invariant_nonpositive_subspace_of_finiteDim :
           (∀ x ∈ M, (⟪η x, x⟫_ℂ).re ≤ 0) ∧
           Module.finrank ℂ M = etaNegIndex η := by
   intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  exact @Nat.strong_induction_on (fun n =>
+    ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+      [CompleteSpace V] [FiniteDimensional ℂ V],
+      Module.finrank ℂ V = n →
+      ∀ (η A : V →L[ℂ] V),
+        ContinuousLinearMap.adjoint η = η →
+        Function.Bijective η →
+        IsEtaPseudoHermitian η A →
+        ∃ M : Submodule ℂ V,
+          (∀ x ∈ M, A x ∈ M) ∧
+          (∀ x ∈ M, (⟪η x, x⟫_ℂ).re ≤ 0) ∧
+          Module.finrank ℂ M = etaNegIndex η) n fun n ih => by
     intro V _ _ _ _ hfin η A hη_sa hη_bij hA
     by_cases hκ : etaNegIndex η = 0
     · refine ⟨⊥, fun x hx => ?_, fun x hx => ?_, ?_⟩

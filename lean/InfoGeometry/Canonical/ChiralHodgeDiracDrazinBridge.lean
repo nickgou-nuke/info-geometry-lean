@@ -8,6 +8,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.NumberTheory.Bernoulli
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NormNum
 
@@ -918,6 +919,198 @@ theorem susy_block_berezinian_scaling_div
       z ^ Fintype.card ιPlus / z ^ Fintype.card ιMinus := by
   have hpow : z ^ Fintype.card ιMinus ≠ 0 := pow_ne_zero _ hz
   exact (div_eq_div_iff hden hpow).mpr ((susy_block_berezinian_scaling d δ hz).trans (mul_comm _ _))
+
+/-! ## 6. Radical Pole Cancellation, Todd–Bernoulli Coincidence & `3 × 3` Index-3 Witness -/
+
+/-- Every positive power of the Hodge Laplacian has vanishing chiral supertrace:
+    `Tr(Γ Δ^(m+1)) = 0` for all `m : ℕ` (no self-adjointness or semisimplicity assumed). -/
+theorem chiral_hodge_laplacian_pow_supertrace_zero {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (m : ℕ) :
+    Matrix.trace (C.Γ * C.laplacian ^ (m + 1)) = 0 := by
+  have hfac : C.laplacian ^ (m + 1) = C.dirac * (C.dirac * C.laplacian ^ m) := by
+    rw [← mul_assoc, C.dirac_sq_eq_laplacian, ← pow_succ']
+  have htr :
+      Matrix.trace (C.Γ * C.laplacian ^ (m + 1)) =
+        -Matrix.trace (C.Γ * C.laplacian ^ (m + 1)) := by
+    calc
+      Matrix.trace (C.Γ * C.laplacian ^ (m + 1))
+          = Matrix.trace (C.Γ * (C.dirac * (C.dirac * C.laplacian ^ m))) := by rw [hfac]
+      _ = Matrix.trace ((C.Γ * C.dirac) * (C.dirac * C.laplacian ^ m)) := by rw [← mul_assoc]
+      _ = Matrix.trace ((-(C.dirac * C.Γ)) * (C.dirac * C.laplacian ^ m)) := by
+            rw [C.gamma_anticomm_dirac]
+      _ = -Matrix.trace (C.dirac * (C.Γ * (C.dirac * C.laplacian ^ m))) := by
+            rw [neg_mul, Matrix.trace_neg, mul_assoc]
+      _ = -Matrix.trace ((C.Γ * (C.dirac * C.laplacian ^ m)) * C.dirac) := by
+            rw [Matrix.trace_mul_comm C.dirac _]
+      _ = -Matrix.trace (C.Γ * (C.dirac * (C.laplacian ^ m * C.dirac))) := by
+            simp only [mul_assoc]
+      _ = -Matrix.trace (C.Γ * (C.dirac * (C.dirac * C.laplacian ^ m))) := by
+            rw [← C.dirac_comm_laplacian_pow m]
+      _ = -Matrix.trace (C.Γ * C.laplacian ^ (m + 1)) := by rw [← hfac]
+  exact add_self_eq_zero.mp (eq_neg_iff_add_eq_zero.mp htr)
+
+/-- Every higher radical Hodge–Laplacian moment has vanishing chiral supertrace:
+    `Tr(Γ N^(m+1) Q) = 0`. -/
+theorem chiral_hodge_radical_pow_supertrace_zero {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (m : ℕ) :
+    Matrix.trace (C.Γ * (C.laplacianRad ^ (m + 1) * C.harmonicProj)) = 0 := by
+  rw [← (chiral_hodge_laplacian_pow_localization C m).2]
+  exact chiral_hodge_laplacian_pow_supertrace_zero C m
+
+/-- Global higher-pole cancellation in the chiral radical resolvent supertrace:
+    for any Drazin index `k ≥ 1`, all poles `z⁻², …, z⁻ᵏ` cancel, leaving `Tr(Γ) / z`. -/
+theorem chiral_radical_resolvent_supertrace_eq_simple_pole {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (hk : 1 ≤ C.k) (z : ℝ) :
+    Matrix.trace (C.Γ * harmonicRadResolvent C.laplacianRad C.harmonicProj C.k z) =
+      Matrix.trace C.Γ / z := by
+  obtain ⟨k', hk'⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : C.k ≠ 0)
+  rw [hk', harmonicRadResolvent, Finset.mul_sum, Matrix.trace_sum, Finset.sum_range_succ']
+  have hrest :
+      ∑ m ∈ Finset.range k',
+          Matrix.trace
+            (C.Γ * ((z ^ (m + 1 + 1))⁻¹ • (C.laplacianRad ^ (m + 1) * C.harmonicProj))) = 0 := by
+    refine Finset.sum_eq_zero fun m _ => ?_
+    rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
+        chiral_hodge_radical_pow_supertrace_zero C m, mul_zero]
+  rw [hrest, zero_add, pow_zero, one_mul, pow_one, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
+      ← (chiral_hodge_mckean_singer_localization C).2, div_eq_mul_inv, mul_comm]
+
+/-- Exact coincidence of truncated Todd (`bernoulli'`) and Bernoulli (`bernoulli`)
+    chiral Peirce curvature jets for chirally even transport directions `A, B`. -/
+theorem chiral_todd_eq_bernoulli_curvature_jet {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (A B : Matrix n n ℝ)
+    (hA : C.Γ * A = A * C.Γ) (hB : C.Γ * B = B * C.Γ) (K : ℕ) :
+    ∑ j ∈ Finset.range K,
+        ((bernoulli' j : ℝ) / (j.factorial : ℝ)) *
+          Matrix.trace (C.Γ * peirceHarmonicCurvature C.harmonicProj A B *
+            ((C.dirac * C.harmonicProj) ^ j * C.harmonicProj)) =
+      ∑ j ∈ Finset.range K,
+        ((bernoulli j : ℝ) / (j.factorial : ℝ)) *
+          Matrix.trace (C.Γ * peirceHarmonicCurvature C.harmonicProj A B *
+            ((C.dirac * C.harmonicProj) ^ j * C.harmonicProj)) := by
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases hj : j = 1
+  · subst hj
+    have h0 := chiral_peirceCurvature_odd_jet_zero C A B hA hB 0
+    have h0' :
+        Matrix.trace (C.Γ * peirceHarmonicCurvature C.harmonicProj A B *
+          ((C.dirac * C.harmonicProj) ^ 1 * C.harmonicProj)) = 0 := by
+      simpa using h0
+    rw [h0', mul_zero, mul_zero]
+  · rw [bernoulli_eq_bernoulli'_of_ne_one hj]
+
+private lemma one_fin3_eq_singleMat :
+    (1 : Matrix (Fin 3) (Fin 3) ℝ) = singleMat 0 0 + singleMat 1 1 + singleMat 2 2 := by
+  ext i j
+  match i, j with
+  | 0, 0 | 0, 1 | 0, 2
+  | 1, 0 | 1, 1 | 1, 2
+  | 2, 0 | 2, 1 | 2, 2 => simp [singleMat]
+
+/-- Concrete `3 × 3` nonsemisimple chiral Hodge–Dirac datum (`d = E₁₀`, `δ = E₂₁`,
+    `Γ = diag(1, -1, 1)`, `ΔD = 0`, `k = 2`), giving `D = E₁₀ + E₂₁` (`D³ = 0`)
+    and `Δ = E₂₀ ≠ 0` (`Δ² = 0`). -/
+def nonsemisimpleDirac3 : ChiralHodgeDrazin (Matrix (Fin 3) (Fin 3) ℝ) where
+  d := singleMat 1 0
+  δ := singleMat 2 1
+  Γ := singleMat 0 0 - singleMat 1 1 + singleMat 2 2
+  d_sq := by simp [singleMat_mul_singleMat]
+  delta_sq := by simp [singleMat_mul_singleMat]
+  gamma_sq := by
+    rw [one_fin3_eq_singleMat]
+    simp only [mul_add, add_mul, mul_sub, sub_mul, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero, zero_sub, sub_neg_eq_add]
+  gamma_anticomm_d := by
+    simp only [mul_add, add_mul, mul_sub, sub_mul, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, sub_zero, zero_sub]
+  gamma_anticomm_delta := by
+    simp only [mul_add, add_mul, mul_sub, sub_mul, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero, zero_sub]
+    abel
+  ΔD := 0
+  k := 2
+  comm_ΔD := by simp
+  drazin_ΔD := by simp
+  nilpotent_rad := by
+    have hlap :
+        (singleMat (1 : Fin 3) 0 * singleMat 2 1 + singleMat 2 1 * singleMat 1 0) =
+          singleMat 2 0 := by
+      simp only [singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq, zero_add]
+    change ((singleMat 1 0 * singleMat 2 1 + singleMat 2 1 * singleMat 1 0) *
+      (1 - (singleMat 1 0 * singleMat 2 1 + singleMat 2 1 * singleMat 1 0) * 0)) ^ 2 = 0
+    rw [mul_zero, sub_zero, mul_one, hlap, sq, singleMat_mul_singleMat]
+    simp
+  comm_gamma_ΔD := by simp
+  comm_dirac_ΔD := by simp
+
+/-- Non-vacuity certification of `nonsemisimpleDirac3`:
+    `Δ = E₂₀ ≠ 0`, `D³ = 0`, radical resolvent supertrace collapses to `1 / z`,
+    while chirally even `Ω = E₀₂` kills the odd `D` jet (`0`) and detects the even `Δ` jet (`1`). -/
+theorem nonsemisimpleDirac3_witness (z : ℝ) :
+    let Ω : Matrix (Fin 3) (Fin 3) ℝ := singleMat 0 2
+    nonsemisimpleDirac3.laplacian = singleMat 2 0 ∧
+      nonsemisimpleDirac3.laplacian ≠ 0 ∧
+      nonsemisimpleDirac3.dirac ^ 3 = 0 ∧
+      Matrix.trace
+        (nonsemisimpleDirac3.Γ *
+          harmonicRadResolvent nonsemisimpleDirac3.laplacianRad
+            nonsemisimpleDirac3.harmonicProj 2 z) = 1 / z ∧
+      nonsemisimpleDirac3.Γ * Ω = Ω * nonsemisimpleDirac3.Γ ∧
+      Matrix.trace (nonsemisimpleDirac3.Γ * Ω * nonsemisimpleDirac3.dirac) = 0 ∧
+      Matrix.trace (nonsemisimpleDirac3.Γ * Ω * nonsemisimpleDirac3.laplacian) = 1 := by
+  intro Ω
+  have hlap : nonsemisimpleDirac3.laplacian = singleMat 2 0 := by
+    change singleMat (1 : Fin 3) 0 * singleMat 2 1 + singleMat 2 1 * singleMat 1 0 = singleMat 2 0
+    simp only [singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq, zero_add]
+  have hD3 : nonsemisimpleDirac3.dirac ^ 3 = 0 := by
+    have hD2 : nonsemisimpleDirac3.dirac * nonsemisimpleDirac3.dirac = singleMat 2 0 := by
+      rw [nonsemisimpleDirac3.dirac_sq_eq_laplacian, hlap]
+    rw [pow_succ, sq, hD2]
+    change singleMat (2 : Fin 3) 0 * (singleMat 1 0 + singleMat 2 1) = 0
+    simp only [mul_add, singleMat_mul_singleMat, Fin.reduceEq, ↓reduceIte, add_zero]
+  have htrG : Matrix.trace nonsemisimpleDirac3.Γ = 1 := by
+    change Matrix.trace (singleMat (0 : Fin 3) 0 - singleMat 1 1 + singleMat 2 2) = 1
+    simp only [Matrix.trace_add, Matrix.trace_sub, trace_singleMat, ↓reduceIte]
+    norm_num
+  have hres :
+      Matrix.trace
+        (nonsemisimpleDirac3.Γ *
+          harmonicRadResolvent nonsemisimpleDirac3.laplacianRad
+            nonsemisimpleDirac3.harmonicProj 2 z) = 1 / z := by
+    have h := chiral_radical_resolvent_supertrace_eq_simple_pole nonsemisimpleDirac3
+      (by decide : 1 ≤ nonsemisimpleDirac3.k) z
+    change Matrix.trace
+      (nonsemisimpleDirac3.Γ *
+        harmonicRadResolvent nonsemisimpleDirac3.laplacianRad
+          nonsemisimpleDirac3.harmonicProj 2 z) = Matrix.trace nonsemisimpleDirac3.Γ / z at h
+    rw [h, htrG]
+  have hΩ_comm : nonsemisimpleDirac3.Γ * Ω = Ω * nonsemisimpleDirac3.Γ := by
+    change (singleMat (0 : Fin 3) 0 - singleMat 1 1 + singleMat 2 2) * singleMat 0 2 =
+      singleMat 0 2 * (singleMat 0 0 - singleMat 1 1 + singleMat 2 2)
+    simp only [add_mul, sub_mul, mul_add, mul_sub, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero]
+  have hΓΩ : nonsemisimpleDirac3.Γ * Ω = singleMat 0 2 := by
+    change (singleMat (0 : Fin 3) 0 - singleMat 1 1 + singleMat 2 2) * singleMat 0 2 = singleMat 0 2
+    simp only [add_mul, sub_mul, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, sub_zero]
+  have hodd : Matrix.trace (nonsemisimpleDirac3.Γ * Ω * nonsemisimpleDirac3.dirac) = 0 := by
+    rw [hΓΩ]
+    change Matrix.trace (singleMat (0 : Fin 3) 2 * (singleMat 1 0 + singleMat 2 1)) = 0
+    simp only [mul_add, singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq, zero_add,
+      trace_singleMat]
+  have heven : Matrix.trace (nonsemisimpleDirac3.Γ * Ω * nonsemisimpleDirac3.laplacian) = 1 := by
+    rw [hΓΩ, hlap]
+    simp only [singleMat_mul_singleMat, ↓reduceIte, trace_singleMat]
+  exact ⟨hlap, hlap ▸ singleMat_ne_zero 2 0, hD3, hres, hΩ_comm, hodd, heven⟩
+
+/-- Non-commutativity witness on the `3 × 3` nilpotent chiral Dirac triple (`d δ = 0 ≠ E₂₀ = δ d`). -/
+theorem nonsemisimpleDirac3_noncomm :
+    ∃ A B : Matrix (Fin 3) (Fin 3) ℝ, A * B ≠ B * A := by
+  refine ⟨nonsemisimpleDirac3.d, nonsemisimpleDirac3.δ, ?_⟩
+  intro h
+  have hh := congrFun (congrFun h 2) 0
+  simp only [nonsemisimpleDirac3, singleMat_mul_singleMat, Fin.reduceEq, ↓reduceIte] at hh
+  simp [singleMat] at hh
 
 end
 

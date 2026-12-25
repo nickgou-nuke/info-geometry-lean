@@ -177,10 +177,52 @@ def check_package(package_rel: str) -> int:
     raise RuntimeError(f"unsupported nested package: {package_rel}")
 
 
+def validate_pin_only(package_rel: str) -> int:
+    project = ROOT / package_rel
+    root_tc = ROOT / "lean-toolchain"
+    proj_tc = project / "lean-toolchain"
+    if not proj_tc.is_file():
+        raise RuntimeError(f"missing toolchain file: {proj_tc}")
+    if proj_tc.read_bytes() != root_tc.read_bytes():
+        raise RuntimeError(
+            f"toolchain differs from root for {package_rel}: "
+            f"{proj_tc.read_text().strip()!r} != {root_tc.read_text().strip()!r}"
+        )
+    root_manifest = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+    root_mathlib_rev = next(
+        p["rev"]
+        for p in root_manifest.get("packages", [])
+        if p.get("name") == "mathlib" and p.get("type") == "git"
+    )
+    proj_manifest_path = project / "lake-manifest.json"
+    if proj_manifest_path.is_file():
+        proj_manifest = json.loads(proj_manifest_path.read_text(encoding="utf-8"))
+        for entry in proj_manifest.get("packages", []):
+            if (
+                entry.get("name") == "mathlib"
+                and entry.get("type") == "git"
+                and entry.get("rev") != root_mathlib_rev
+            ):
+                raise RuntimeError(
+                    f"mathlib pin differs from root for {package_rel}: "
+                    f"{entry.get('rev')} != {root_mathlib_rev}"
+                )
+    print(f"[nested-lake] pin-only validated: {package_rel}", flush=True)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", required=True, choices=SUPPORTED_PACKAGES)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--package", choices=SUPPORTED_PACKAGES)
+    group.add_argument("--pin-only", metavar="DIR")
     args = parser.parse_args()
+    if args.pin_only is not None:
+        try:
+            return validate_pin_only(args.pin_only)
+        except Exception as exc:
+            print(f"[nested-lake] ERROR ({args.pin_only}): {exc}", file=sys.stderr)
+            return 1
     package_rel: str = args.package
     project = ROOT / package_rel
 

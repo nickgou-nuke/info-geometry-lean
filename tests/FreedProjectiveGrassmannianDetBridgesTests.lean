@@ -326,11 +326,11 @@ theorem r2_2_categorical_descent_and_double_cover_natIso
     isDoubleCoverTrivial_iff_natIso DC,
     functorToDoubleCover_toFunctor DC⟩
 
-/-- Concrete nontriviality check: `diabolicalDoubleCover` is NOT trivial (so no `NatIso`
-    exists between `diabolicalDoubleCover.toFunctor` and the constant functor). -/
+/-- Concrete nontriviality check: `diabolicalDoubleCover` is NOT trivial (so `IsEmpty` holds
+    on natural isomorphisms between `diabolicalDoubleCover.toFunctor` and the constant functor). -/
 theorem r2_2_diabolical_double_cover_nontrivial :
     ¬ IsDoubleCoverTrivial diabolicalDoubleCover ∧
-    ¬ Nonempty (diabolicalDoubleCover.toFunctor ≅
+    IsEmpty (diabolicalDoubleCover.toFunctor ≅
       (Functor.const (CatObj (classifyingGroupoid (Multiplicative ℤ)))).obj
         (SingleObj.star (Multiplicative (ZMod 2)))) := by
   have hnot : ¬ IsDoubleCoverTrivial diabolicalDoubleCover := by
@@ -339,9 +339,8 @@ theorem r2_2_diabolical_double_cover_nontrivial :
       (classifyingGroupoid (Multiplicative ℤ)).Hom () ())
     have h01 : (1 : ZMod 2) ≠ 0 := by decide
     simp [diabolicalDoubleCover] at h1
-  refine ⟨hnot, ?_⟩
-  rw [← isDoubleCoverTrivial_iff_natIso]
-  exact hnot
+  refine ⟨hnot, ⟨fun η => ?_⟩⟩
+  exact hnot ((isDoubleCoverTrivial_iff_natIso diabolicalDoubleCover).mpr ⟨η⟩)
 
 /-- `U(p, q) / (U(p) × U(q))` homogeneous space, right `H`-invariant Fierz base projector,
     rectangular Quillen overlap `H`-multiplier, and `upqDetLineFunctor` recovery. -/
@@ -381,12 +380,65 @@ theorem r2_2_osp_homogeneous_fierz_berezinian
     ospComplexFierzProjector g * ospComplexFierzProjector g = ospComplexFierzProjector g ∧
     ((ospBerezinianLineFunctor N B).map
         (X := SingleObj.star _) (Y := SingleObj.star _) h : ℝˣ).val =
-      h.1.1.toBlocks₁₁.det / h.1.1.toBlocks₂₂.det :=
+      h.1.1.toBlocks₁₁.det / h.1.1.toBlocks₂₂.det ∧
+    ((singleObjUnit ((ospHolomorphicBerezinianLineFunctor N B).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h) : ℂˣ) : ℂ) =
+      (ospComplexifyBlock h.1.1.toBlocks₁₁).det /
+        (ospComplexifyBlock h.1.1.toBlocks₂₂).det :=
   ⟨osp_quotient_isHomogeneousSpace N B,
     ospBaseComplexStruct_right_H_invariant g h,
     ospComplexFierzProjector_right_H_invariant g h,
     ospComplexFierzProjector_idem g,
+    rfl,
     rfl⟩
+
+/-- Concrete `N = 1, B = 1` nontriviality regression test for `ospHolomorphicBerezinianLineFunctor`
+    and `ospHolomorphicBerezinianLineFunctor_nontrivial`: `(Ω₁, 1) ∈ U(1) × U(1)` evaluates to
+    `Complex.I ≠ 1` in `ℂˣ`. -/
+theorem r2_2_osp_holomorphic_berezinian_nontrivial :
+    (∃ h : ospUnitarySubgroup 1 1,
+      (ospHolomorphicBerezinianLineFunctor 1 1).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h ≠ (1 : ℂˣ)) ∧
+    (let A : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := ospSympForm 1 ℝ
+     have hA_orth : Aᵀ * A = 1 := by
+       dsimp [A]
+       rw [ospSympForm_transpose, Matrix.neg_mul, ospSympForm_sq, neg_neg]
+     let g : OSpEvenGroup 1 1 := OSpEvenGroup.mkBlocks A 1 hA_orth (by simp)
+     have hg_comm : g.1 * ospJComplex 1 1 = ospJComplex 1 1 * g.1 := by
+       dsimp [g, OSpEvenGroup.mkBlocks, ospJComplex, A]
+       rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+       simp only [Matrix.mul_zero, Matrix.zero_mul, Matrix.one_mul, Matrix.mul_one,
+         add_zero, zero_add]
+     let h : ospUnitarySubgroup 1 1 := ⟨g, hg_comm⟩
+     ((singleObjUnit ((ospHolomorphicBerezinianLineFunctor 1 1).map
+         (X := SingleObj.star _) (Y := SingleObj.star _) h) : ℂˣ) : ℂ) = Complex.I ∧
+       (ospHolomorphicBerezinianLineFunctor 1 1).map
+         (X := SingleObj.star _) (Y := SingleObj.star _) h ≠ (1 : ℂˣ)) := by
+  refine ⟨ospHolomorphicBerezinianLineFunctor_nontrivial, ?_⟩
+  intro A hA_orth g hg_comm h
+  have h11 : h.1.1.toBlocks₁₁ = ospSympForm 1 ℝ := by
+    dsimp [h, g, OSpEvenGroup.mkBlocks, A]
+  have h22 : h.1.1.toBlocks₂₂ = 1 := by
+    dsimp [h, g, OSpEvenGroup.mkBlocks]
+  have hcA : ospComplexifyBlock (ospSympForm 1 ℝ) = Complex.I • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+    unfold ospComplexifyBlock ospSympForm
+    rw [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂]
+    ext i j
+    simp [Matrix.one_apply]
+  have hval : ((singleObjUnit ((ospHolomorphicBerezinianLineFunctor 1 1).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h) : ℂˣ) : ℂ) = Complex.I := by
+    change (ospComplexifyBlock h.1.1.toBlocks₁₁).det /
+        (ospComplexifyBlock h.1.1.toBlocks₂₂).det = Complex.I
+    rw [h11, h22, hcA, ospComplexifyBlock_one, Matrix.det_one, div_one, Matrix.det_smul,
+      Matrix.det_one, mul_one, Fintype.card_fin, pow_one]
+  refine ⟨hval, ?_⟩
+  intro heq
+  have h1 : ((singleObjUnit ((ospHolomorphicBerezinianLineFunctor 1 1).map
+      (X := SingleObj.star _) (Y := SingleObj.star _) h) : ℂˣ) : ℂ) = 1 :=
+    congrArg (fun u : ℂˣ => (u : ℂ)) heq
+  rw [hval] at h1
+  have him := congrArg Complex.im h1
+  simp at him
 
 end R2_2_Acceptance
 
@@ -433,6 +485,46 @@ theorem r2_3_krein_det_cocycle_and_central_ext
     kreinUnitaryNormTwoCocycle_eq_det_one_add g₁ g₂,
     fun _ => rfl,
     kreinUnitaryH2Class_eq_zero_iff_splits p q⟩
+
+/-- Concrete nontrivial `KreinUnitaryGroup 1 1` witness: for the rational hyperbolic boost
+    `g = [[5/3, 4/3], [4/3, 5/3]] ∈ U(1, 1)`, `(kreinUnitaryNormTwoCocycle 1 1).c g g = 41/25 ≠ 1`. -/
+theorem r2_3_krein_unitary_1_1_cocycle_nontrivial :
+    let M : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ :=
+      Matrix.fromBlocks ((5 / 3 : ℂ) • 1) ((4 / 3 : ℂ) • 1)
+        ((4 / 3 : ℂ) • 1) ((5 / 3 : ℂ) • 1)
+    have hM : Mᴴ * kreinJ 1 1 * M = kreinJ 1 1 := by
+      dsimp [M, kreinJ]
+      rw [Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+      ext i j
+      rcases i with i | i <;> rcases j with j | j <;>
+        by_cases hij : i = j <;>
+        simp [hij, Matrix.smul_apply] <;> norm_num
+    let g : KreinUnitaryGroup 1 1 := ⟨M, hM⟩
+    ((kreinUnitaryNormTwoCocycle 1 1).c g g : ℂ) = (41 / 25 : ℂ) ∧
+      (kreinUnitaryNormTwoCocycle 1 1).c g g ≠ (1 : ℂˣ) := by
+  intro M hM g
+  have hval : ((kreinUnitaryNormTwoCocycle 1 1).c g g : ℂ) = (41 / 25 : ℂ) := by
+    rw [kreinUnitaryNormTwoCocycle_eq_det_one_add]
+    have hA : topLeft g.1 = (5 / 3 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      dsimp [g, M]; rw [topLeft_fromBlocks]
+    have hB : topRight g.1 = (4 / 3 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      dsimp [g, M]; rw [topRight_fromBlocks]
+    have hC : bottomLeft g.1 = (4 / 3 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      dsimp [g, M]; rw [bottomLeft_fromBlocks]
+    have hAinv : (topLeft g.1)⁻¹ = (3 / 5 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      rw [hA]
+      apply Matrix.inv_eq_right_inv
+      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
+      norm_num
+    rw [hAinv, hB, hC]
+    simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
+    norm_num [Matrix.det_fin_one]
+  refine ⟨hval, ?_⟩
+  intro heq
+  have h1 : ((kreinUnitaryNormTwoCocycle 1 1).c g g : ℂ) = 1 :=
+    congrArg (fun u : ℂˣ => (u : ℂ)) heq
+  rw [hval] at h1
+  norm_num at h1
 
 /-- Chiral determinant stacking ratio invariance vs. orthogonal nonnegative `det(Dᵀ D) ≥ 0`. -/
 theorem r2_3_chiral_vs_even_det
@@ -540,6 +632,9 @@ theorem r2_3_holonomy_and_unified_categorical_bridge
       singleObjUnit (diabolicalDoubleCover.toSignFunctor.map
         (X := ⟨()⟩) (Y := ⟨()⟩) ⟨Multiplicative.ofAdd (1 : ℤ), rfl⟩)) ∧
     (flatBundleHolonomyPhase s t ((p_hol : ℝ) / 2) ((q_hol : ℝ) / 2) ^ 4 = 1) ∧
+    (∃ h₁ : ospUnitarySubgroup 1 1,
+      (ospHolomorphicBerezinianLineFunctor 1 1).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h₁ ≠ (1 : ℂˣ)) ∧
     (freedCocycleH2Class α_coh = 0 ↔
       ∃ sec : G_coh →* InfoGeometry.Canonical.FreedProjectiveAnomalyBridge.CentralExt G_coh K_coh α_coh,
         ∀ g : G_coh, InfoGeometry.Canonical.FreedProjectiveAnomalyBridge.CentralExt.proj (sec g) = g) := by
@@ -549,8 +644,9 @@ theorem r2_3_holonomy_and_unified_categorical_bridge
     pfaffHolonomyFunctor_sq_eq_detHolonomyFunctor ξ,
     (pfaffHolonomyFunctor_witten_shift ξ).1,
     ?_,
+    hunif.2.2.2.2.2.2.2.1,
     hunif.2.2.2.2.2.1,
-    hunif.2.2.2.2.2.2.2.1⟩
+    hunif.2.2.2.2.2.2.2.2.2.1⟩
   simpa using pfaffHolonomyFunctor_int_eq_diabolicalSign 1
 
 end R2_3_Acceptance
@@ -579,6 +675,7 @@ section AxiomPrints
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.osp_quotient_isHomogeneousSpace
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.ospBaseComplexStruct_right_H_invariant
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.ospComplexFierzProjector_right_H_invariant
+#print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.ospHolomorphicBerezinianLineFunctor_nontrivial
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.berezinianDiagFiber_reflection_doubleCover_sign
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.osp_supertrace_eq_twisted_superTrace
 #print axioms InfoGeometry.Canonical.FierzQuillenBerezinianBundleBridge.berezinianRatio_body_eq_berezinianDiagFiber
@@ -592,10 +689,13 @@ section AxiomPrints
 #print axioms r2_1_rayTransitionProb_nonunit_scaling
 #print axioms r2_1_rayTransitionProb_concrete_nonunit
 #print axioms r2_2_categorical_descent_and_double_cover_natIso
+#print axioms r2_2_diabolical_double_cover_nontrivial
 #print axioms r2_2_upq_homogeneous_fierz_quillen
 #print axioms r2_2_osp_homogeneous_fierz_berezinian
+#print axioms r2_2_osp_holomorphic_berezinian_nontrivial
 #print axioms r2_3_tauSection_horizon_and_witness
 #print axioms r2_3_krein_det_cocycle_and_central_ext
+#print axioms r2_3_krein_unitary_1_1_cocycle_nontrivial
 #print axioms r2_3_berezinian_reflection_and_supertrace
 #print axioms r2_3_concrete_2x2_reflection_sign
 #print axioms r2_3_holonomy_and_unified_categorical_bridge

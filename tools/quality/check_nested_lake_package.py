@@ -76,6 +76,29 @@ def validate_pins(package_rel: str) -> None:
         raise RuntimeError(f"missing manifest file: {proj_manifest_path}")
     proj_manifest = json.loads(proj_manifest_path.read_text(encoding="utf-8"))
 
+    if package_rel == "proofs":
+        toml_data = tomllib.loads((project / "lakefile.toml").read_text(encoding="utf-8"))
+        toml_revs = {
+            r["name"]: r["rev"]
+            for r in toml_data.get("require", [])
+            if "name" in r and "rev" in r
+        }
+        for entry in proj_manifest.get("packages", []):
+            name = entry.get("name", "")
+            entry_type = entry.get("type", "")
+            if entry_type == "git" and name in toml_revs:
+                if entry.get("rev") != toml_revs[name]:
+                    raise RuntimeError(
+                        f"proofs manifest rev differs from proofs/lakefile.toml for {name}: "
+                        f"{entry.get('rev')} != {toml_revs[name]}"
+                    )
+            if name == "mathlib" and entry.get("rev") != expected_revs.get("mathlib"):
+                raise RuntimeError(
+                    f"proofs mathlib pin differs from root: "
+                    f"{entry.get('rev')} != {expected_revs.get('mathlib')}"
+                )
+        return
+
     for entry in proj_manifest.get("packages", []):
         name = entry.get("name", "")
         entry_type = entry.get("type", "")
@@ -107,9 +130,23 @@ def validate_pins(package_rel: str) -> None:
 def check_package(package_rel: str) -> int:
     project = ROOT / package_rel
     if package_rel == "lean":
-        if not (project / "lakefile.lean").is_file():
+        lakefile = project / "lakefile.lean"
+        if not lakefile.is_file():
             raise RuntimeError("missing lean/lakefile.lean")
-        return _run_locked_command(["lake", "env", "lean", "lean/InfoGeometry.lean"], ROOT)
+        root_mathlib_rev = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+        mathlib_rev = next(
+            p["rev"]
+            for p in root_mathlib_rev.get("packages", [])
+            if p.get("name") == "mathlib"
+        )
+        if mathlib_rev not in lakefile.read_text(encoding="utf-8"):
+            raise RuntimeError(
+                f"lean/lakefile.lean does not reference root mathlib rev {mathlib_rev}"
+            )
+        return _run_locked_command(
+            ["lake", "env", "lean", "lean/InfoGeometry/Canonical/SpinorialCore/Algebra.lean"],
+            ROOT,
+        )
     if package_rel == "lean_sandbox":
         if not (project / "lakefile.lean").is_file():
             raise RuntimeError("missing lean_sandbox/lakefile.lean")

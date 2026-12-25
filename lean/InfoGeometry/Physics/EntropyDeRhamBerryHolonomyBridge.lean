@@ -10,23 +10,26 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# de Rham Cohomology of Entropy, Kähler Log Potentials & Berry Holonomy
+# Finite Exponential-Family, Log-Potential, and Determinant-Line Identities
 
-Synthesizes the six geometric channels alongside `MannheimPseudoHermitianLogDetBridge`:
+Collects finite-sum probability calculations, one-variable integral identities, scalar
+log-potential formulas, and finite-matrix determinant-line relations. These statements do not
+construct de Rham or Chern cohomology groups, surface integrals, or a general Berry bundle:
 
 1. **Exponential Family Cumulant Potential, Fisher Metric & Legendre Duality**:
    - `Φ(θ) = log Z(θ)`, `η(θ) = ∂Φ/∂θ = E_θ[F]`, `g(θ) = ∂²Φ/∂θ² = Var_θ(F) ≥ 0`,
    - Legendre-dual entropy `S(θ) = Φ(θ) - θ * η(θ)`.
 
-2. **de Rham Exactness vs. Nontrivial Closed-Form Period**:
-   - Any globally exact 1-form `ω = df` on a periodic cycle `f(0) = f(L)` has zero period `∫₀^L ω = 0`.
-   - Any constant closed 1-form `ω(t) = c ≠ 0` has nonzero period `c * L ≠ 0`, obstructing a global
-     real-valued potential.
+2. **One-variable exact-derivative and constant-integrand identities**:
+   - A differentiable scalar function with matching endpoints has zero integral of its derivative.
+   - A nonzero constant integrates to `c * L` on a positive-length interval and cannot be the
+     derivative of a scalar function with matching endpoints there.
 
-3. **Local Kähler Log-Norm Potential & Frame-Change Curvature Invariance**:
-   - `K(s) = log ‖s‖²` transforms under `s ↦ f • s` (`f ≠ 0`) as `K ↦ K + log (|f|²)`.
-   - Harmonicity (`∂∂̄ log |f|² = 0`) leaves the curvature `Δ K` strictly invariant while allowing
-     quantized first Chern periods `(1 / (2 π)) * ∫ F ∈ ℤ`.
+3. **Scalar log-potential and Hessian identities**:
+   - A scalar log-norm expression shifts by the logarithm of the positive scale factor.
+   - If the supplied second-derivative increments sum to zero, the displayed scalar Laplacian is
+     unchanged; the accompanying `2π` formula is an algebraic normalization identity, not a
+     surface-integral or Chern-number theorem.
 -/
 
 set_option autoImplicit false
@@ -98,15 +101,13 @@ theorem expFam_cumulant_fisher_and_legendre {m : ℕ} {h F : Fin m → ℝ}
       simpa [mul_assoc] using hmul
     exact HasDerivAt.fun_sum fun x _ => hterm x
   have hPhi : HasDerivAt (expFamPhi h F) (expFamEta h F θ) θ := by
-    have hlog := (Real.hasDerivAt_log hZ.ne').comp θ (hZ_deriv θ)
-    have hphi_eq : expFamPhi h F = fun s => Real.log (expFamZ h F s) := rfl
-    rw [hphi_eq]
-    convert hlog using 1
+    have hlog : HasDerivAt (expFamPhi h F)
+        ((expFamZ h F θ)⁻¹ * ∑ x : Fin m, h x * Real.exp (θ * F x) * F x) θ :=
+      (Real.hasDerivAt_log hZ.ne').comp θ (hZ_deriv θ)
+    refine hlog.congr_deriv ?_
     unfold expFamEta expFamProb
-    simp only [div_eq_mul_inv, Finset.sum_mul]
-    rw [mul_comm (expFamZ h F θ)⁻¹]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    ring
+    simp only [div_eq_mul_inv, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun x _ => by ring
   have hEta : HasDerivAt (expFamEta h F) (expFamFisher h F θ) θ := by
     have hnum_fun : (fun s => ∑ x : Fin m, h x * Real.exp (s * F x) * F x) =
         fun s => ∑ x : Fin m, (h x * F x) * Real.exp (s * F x) := by
@@ -208,9 +209,10 @@ theorem kahler_log_potential_frame_shift {normSq : ℝ} (hn : 0 < normSq) {f : �
   have hfn : 0 < Complex.normSq f := Complex.normSq_pos.mpr hf
   rw [Real.log_mul hfn.ne' hn.ne', add_comm]
 
-/-- If the frame-shift log-modulus `φ` is harmonic (`∂ₓ² φ + ∂ᵧ² φ = 0`), the Kähler / Berry
-curvature `Δ K` is strictly invariant under `K ↦ K + φ`, and `quantized_chern` records the
-integer Chern period `∫ Σ F = 2 π k`. -/
+/-- If the supplied scalar increments satisfy `dxxPhi + dyyPhi = 0`, the sum of the two
+displayed second-derivative coordinates is unchanged. The second conjunct is only the scalar
+normalization identity `(2π)⁻¹ (2π k) = k`; it does not assert an integral over a surface or a
+Chern-class quantization theorem. -/
 theorem kahler_curvature_gauge_invariant_and_chern_quantization
     (dxxK dyyK dxxPhi dyyPhi : ℝ) (hharm : dxxPhi + dyyPhi = 0) :
     (dxxK + dxxPhi) + (dyyK + dyyPhi) = dxxK + dyyK ∧
@@ -249,8 +251,9 @@ theorem detLine_overlap_cocycle
   InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.det_logDeriv_overlap_cocycle
     hij hjk hik uij ujk uik hcocycle
 
-/-- **Determinant-line connection shift `a_j = a_i + d log det g_{ij}`**
-and **Curvature `F_{det E} = tr F_E`**. -/
+/-- Under the given matrix gauge formula, the connection traces differ by
+`tr(g⁻¹ dg)`; the second conjunct is the finite-matrix trace-commutator identity for the
+displayed curvature expression. -/
 theorem detLine_connection_and_curvature_bridge
     {n : Type*} [Fintype n] [DecidableEq n]
     (g Γ_i Γ_j dg dΓ ω₁ ω₂ : Matrix n n ℂ) (hg : IsUnit g)
@@ -262,9 +265,9 @@ theorem detLine_connection_and_curvature_bridge
    InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.detBundle_curvature_trace_eq_abelian
       dΓ ω₁ ω₂⟩
 
-/-- **Berry holonomy as determinant-line holonomy**:
-Unitary connection `a_i = -i A_i` yields `exp(-∮ a_i) = exp(i ∮ A_i)`, invariant under
-integer-winding overlap shifts `a_j = a_i + 2π i k`. -/
+/-- For the supplied scalar connection integrals, `a_i = -i A_int` gives the displayed
+exponential identity, and an integer-winding shift leaves that exponential unchanged. The
+theorem does not construct or integrate a connection along a path. -/
 theorem detLine_berry_holonomy_and_winding
     (a_i a_j A_int : ℂ) (k : ℤ)
     (hunitary : a_i = -Complex.I * A_int)

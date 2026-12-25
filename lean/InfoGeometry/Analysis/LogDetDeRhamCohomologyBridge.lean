@@ -10,20 +10,20 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
-# de Rham Cohomology of the Complex Logarithmic Determinant, Winding Periods, and Entropy
+# Finite-Matrix Log-Determinant Identities and Scalar Period Examples
 
-Formalizes the cohomological hierarchy connecting complex logarithmic determinants,
-Berry/Chern curvature, and global scalar entropy potentials:
-1. Maurer–Cartan flatness of `α = tr(A⁻¹ dA)`: `tr([ω₁, ω₂]) = 0`, so `dα = 0`.
-2. Concrete `H¹_dR(GL(2, ℂ); ℂ)` winding-period witness `A(t) = diag(e^{it}, 1)`:
-   - closed loop `A(t + 2π) = A(t)` inside `GL(2, ℂ)`;
-   - `tr(A(t)⁻¹ A'(t)) = i` identically;
-   - complex period `∫₀^{2π} tr(A(t)⁻¹ A'(t)) dt = 2π i ≠ 0` (globally non-exact phase);
-   - real magnitude period `∫₀^{2π} Re tr(A(t)⁻¹ A'(t)) dt = 0` (globally exact magnitude).
-3. `H²_dR` determinant-bundle curvature trace: `tr(dA + [A₁, A₂]) = tr(dA)`, plus
-   local Kähler log-potential frame shift `log ‖f s‖² = log ‖s‖² + 2 log ‖f‖`.
-4. Exactness of global scalar entropy potentials `S`: `∫_a^b (S ∘ γ)'(t) dt = 0` on
-   any closed loop `γ(a) = γ(b)`.
+This file proves matrix trace/determinant identities and explicit one-variable calculus
+examples related to determinant connections and periods. It does not construct de Rham
+cohomology groups or differential forms on `GL(2, ℂ)`:
+1. The trace of a matrix commutator is zero, and the explicit periodic invertible curve
+   `A(t) = diag(exp(i t), 1)` has log-form value `i`, complex period `2π i`, and real-part
+   period zero. These are calculations for this curve; no global exactness claim for a
+   determinant phase or magnitude is included.
+2. The determinant-line curvature calculation is the finite-matrix identity
+   `tr(dA + [A₁, A₂]) = tr(dA)`, together with a scalar logarithmic frame-shift identity.
+3. A separate interval-integral theorem shows that a differentiable scalar potential with
+   equal endpoint values has zero integral of its derivative under the stated regularity
+   hypotheses.
 -/
 
 noncomputable section

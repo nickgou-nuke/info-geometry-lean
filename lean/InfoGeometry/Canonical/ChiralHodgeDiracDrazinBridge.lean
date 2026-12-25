@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NormNum
@@ -727,6 +728,196 @@ theorem nonsemisimpleChiralHodge5_peirce_double_pole (z : ℝ) :
         Finset.sum_range_one]
     simp only [pow_zero, one_mul, pow_one, hm0, zero_div, hm1, zero_add]
   exact ⟨hcurv, hm0, hm1, hjet⟩
+
+/-! ## 5. Chiral Perturbations, Curvature Parity Selection & SUSY Berezinian Scaling -/
+
+/-- An odd chiral perturbation `(d', δ')` of a `ChiralHodgeDiracDatum R`,
+    preserving `Γ`-anticommutation `Γ V = -V Γ`. -/
+structure ChiralHodgePerturbation {R : Type*} [Ring R] (H : ChiralHodgeDiracDatum R) where
+  d' : R
+  δ' : R
+  gamma_anticomm_d' : H.Γ * d' = -(d' * H.Γ)
+  gamma_anticomm_delta' : H.Γ * δ' = -(δ' * H.Γ)
+
+namespace ChiralHodgePerturbation
+
+variable {R : Type*} [Ring R] {H : ChiralHodgeDiracDatum R} (pert : ChiralHodgePerturbation H)
+
+/-- Total odd perturbation `V = d' + δ'`. -/
+def V : R := pert.d' + pert.δ'
+
+/-- Perturbed Dirac–Hodge operator `D_V = D + V`. -/
+def diracPert : R := H.dirac + pert.V
+
+/-- Perturbed Hodge Laplacian `Δ_V = (D + V)²`. -/
+def laplacianPert : R := pert.diracPert * pert.diracPert
+
+theorem gamma_anticomm_V : H.Γ * pert.V = -(pert.V * H.Γ) := by
+  unfold V
+  rw [mul_add, add_mul, pert.gamma_anticomm_d', pert.gamma_anticomm_delta', neg_add]
+
+theorem gamma_anticomm_diracPert : H.Γ * pert.diracPert = -(pert.diracPert * H.Γ) := by
+  unfold diracPert
+  rw [mul_add, add_mul, H.gamma_anticomm_dirac, pert.gamma_anticomm_V, neg_add]
+
+/-- The perturbed Hodge Laplacian `Δ_V = (D + V)²` remains chirally even. -/
+theorem gamma_comm_laplacianPert : H.Γ * pert.laplacianPert = pert.laplacianPert * H.Γ := by
+  unfold laplacianPert
+  calc
+    H.Γ * (pert.diracPert * pert.diracPert)
+        = (H.Γ * pert.diracPert) * pert.diracPert := by rw [mul_assoc]
+    _ = (-(pert.diracPert * H.Γ)) * pert.diracPert := by rw [pert.gamma_anticomm_diracPert]
+    _ = -(pert.diracPert * (H.Γ * pert.diracPert)) := by rw [neg_mul, mul_assoc]
+    _ = -(pert.diracPert * (-(pert.diracPert * H.Γ))) := by rw [pert.gamma_anticomm_diracPert]
+    _ = (pert.diracPert * pert.diracPert) * H.Γ := by rw [mul_neg, neg_neg, mul_assoc]
+
+end ChiralHodgePerturbation
+
+/-- All four Drazin Peirce blocks of the perturbed Hodge Laplacian `Δ_V` commute with `Γ`. -/
+theorem gamma_comm_peirce_blocks {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+    (pert : ChiralHodgePerturbation C.toChiralHodgeDiracDatum) :
+    C.Γ * (C.activeProj * pert.laplacianPert * C.activeProj) =
+        (C.activeProj * pert.laplacianPert * C.activeProj) * C.Γ ∧
+      C.Γ * (C.activeProj * pert.laplacianPert * C.harmonicProj) =
+        (C.activeProj * pert.laplacianPert * C.harmonicProj) * C.Γ ∧
+      C.Γ * (C.harmonicProj * pert.laplacianPert * C.activeProj) =
+        (C.harmonicProj * pert.laplacianPert * C.activeProj) * C.Γ ∧
+      C.Γ * (C.harmonicProj * pert.laplacianPert * C.harmonicProj) =
+        (C.harmonicProj * pert.laplacianPert * C.harmonicProj) * C.Γ := by
+  have hblk : ∀ X Y : R, C.Γ * X = X * C.Γ → C.Γ * Y = Y * C.Γ →
+      C.Γ * (X * pert.laplacianPert * Y) = (X * pert.laplacianPert * Y) * C.Γ := by
+    intro X Y hX hY
+    calc
+      C.Γ * (X * pert.laplacianPert * Y)
+          = (C.Γ * X) * pert.laplacianPert * Y := by simp only [mul_assoc]
+      _ = X * (C.Γ * pert.laplacianPert) * Y := by rw [hX]; simp only [mul_assoc]
+      _ = X * pert.laplacianPert * (C.Γ * Y) := by
+            rw [pert.gamma_comm_laplacianPert]; simp only [mul_assoc]
+      _ = (X * pert.laplacianPert * Y) * C.Γ := by rw [hY]; simp only [mul_assoc]
+  exact ⟨hblk _ _ C.gamma_comm_activeProj C.gamma_comm_activeProj,
+    hblk _ _ C.gamma_comm_activeProj C.gamma_comm_harmonicProj,
+    hblk _ _ C.gamma_comm_harmonicProj C.gamma_comm_activeProj,
+    hblk _ _ C.gamma_comm_harmonicProj C.gamma_comm_harmonicProj⟩
+
+/-- McKean–Singer vanishing persists for arbitrary odd chiral perturbations: `Tr(Γ Δ_V) = 0`. -/
+theorem supertrace_laplacianPert_zero {n : Type*} [Fintype n] [DecidableEq n]
+    (H : ChiralHodgeDiracDatum (Matrix n n ℝ)) (pert : ChiralHodgePerturbation H) :
+    Matrix.trace (H.Γ * pert.laplacianPert) = 0 := by
+  have htr : Matrix.trace (H.Γ * pert.laplacianPert) = -Matrix.trace (H.Γ * pert.laplacianPert) := by
+    unfold ChiralHodgePerturbation.laplacianPert
+    calc
+      Matrix.trace (H.Γ * (pert.diracPert * pert.diracPert))
+          = Matrix.trace ((H.Γ * pert.diracPert) * pert.diracPert) := by rw [← mul_assoc]
+      _ = Matrix.trace ((-(pert.diracPert * H.Γ)) * pert.diracPert) := by
+            rw [pert.gamma_anticomm_diracPert]
+      _ = -Matrix.trace (pert.diracPert * (H.Γ * pert.diracPert)) := by
+            rw [neg_mul, Matrix.trace_neg, mul_assoc]
+      _ = -Matrix.trace ((H.Γ * pert.diracPert) * pert.diracPert) := by
+            rw [Matrix.trace_mul_comm pert.diracPert _]
+      _ = -Matrix.trace (H.Γ * (pert.diracPert * pert.diracPert)) := by rw [mul_assoc]
+  exact add_self_eq_zero.mp (eq_neg_iff_add_eq_zero.mp htr)
+
+/-- If `Γ` commutes with `Q`, `A`, and `B`, then `Γ` commutes with the Peirce curvature `Ω_Q(A, B)`. -/
+theorem gamma_comm_peirceHarmonicCurvature {R : Type*} [Ring R] (Γ Q A B : R)
+    (hQ : Γ * Q = Q * Γ) (hA : Γ * A = A * Γ) (hB : Γ * B = B * Γ) :
+    Γ * peirceHarmonicCurvature Q A B = peirceHarmonicCurvature Q A B * Γ := by
+  have h1Q : Γ * (1 - Q) = (1 - Q) * Γ := by
+    rw [mul_sub, sub_mul, mul_one, one_mul, hQ]
+  have hterm : ∀ X Y : R, Γ * X = X * Γ → Γ * Y = Y * Γ →
+      Γ * (Q * X * (1 - Q) * Y * Q) = (Q * X * (1 - Q) * Y * Q) * Γ := by
+    intro X Y hX hY
+    calc
+      Γ * (Q * X * (1 - Q) * Y * Q)
+          = (Γ * Q) * X * (1 - Q) * Y * Q := by simp only [mul_assoc]
+      _ = Q * (Γ * X) * (1 - Q) * Y * Q := by rw [hQ]; simp only [mul_assoc]
+      _ = Q * X * (Γ * (1 - Q)) * Y * Q := by rw [hX]; simp only [mul_assoc]
+      _ = Q * X * (1 - Q) * (Γ * Y) * Q := by rw [h1Q]; simp only [mul_assoc]
+      _ = Q * X * (1 - Q) * Y * (Γ * Q) := by rw [hY]; simp only [mul_assoc]
+      _ = (Q * X * (1 - Q) * Y * Q) * Γ := by rw [hQ]; simp only [mul_assoc]
+  unfold peirceHarmonicCurvature
+  rw [mul_sub, sub_mul, hterm B A hB hA, hterm A B hA hB]
+
+private lemma anticomm_pow_odd {R : Type*} [Ring R] {Γ X : R} (h : Γ * X = -(X * Γ)) (m : ℕ) :
+    Γ * X ^ (2 * m + 1) = -(X ^ (2 * m + 1) * Γ) := by
+  induction m with
+  | zero => simpa using h
+  | succ m ih =>
+    have hexp : 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 := by omega
+    rw [hexp, pow_succ, pow_succ]
+    calc
+      Γ * (X ^ (2 * m + 1) * X * X)
+          = (Γ * X ^ (2 * m + 1)) * X * X := by simp only [mul_assoc]
+      _ = (-(X ^ (2 * m + 1) * Γ)) * X * X := by rw [ih]
+      _ = -(X ^ (2 * m + 1) * (Γ * X) * X) := by simp only [neg_mul, mul_assoc]
+      _ = -(X ^ (2 * m + 1) * (-(X * Γ)) * X) := by rw [h]
+      _ = X ^ (2 * m + 1) * X * (Γ * X) := by simp only [mul_neg, neg_mul, neg_neg, mul_assoc]
+      _ = X ^ (2 * m + 1) * X * (-(X * Γ)) := by rw [h]
+      _ = -(X ^ (2 * m + 1) * X * X * Γ) := by simp only [mul_neg, mul_assoc]
+
+/-- Chiral parity selection rule: for chirally even transport directions `A, B`,
+    every odd nilpotent jet moment `Tr(Γ Ω_Q(A, B) (D Q)^(2m+1) Q)` vanishes identically. -/
+theorem chiral_peirceCurvature_odd_jet_zero {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (A B : Matrix n n ℝ)
+    (hA : C.Γ * A = A * C.Γ) (hB : C.Γ * B = B * C.Γ) (m : ℕ) :
+    Matrix.trace
+      (C.Γ * peirceHarmonicCurvature C.harmonicProj A B *
+        ((C.dirac * C.harmonicProj) ^ (2 * m + 1) * C.harmonicProj)) = 0 := by
+  have hΩ : C.Γ * peirceHarmonicCurvature C.harmonicProj A B =
+      peirceHarmonicCurvature C.harmonicProj A B * C.Γ :=
+    gamma_comm_peirceHarmonicCurvature C.Γ C.harmonicProj A B C.gamma_comm_harmonicProj hA hB
+  have hDQ : C.Γ * (C.dirac * C.harmonicProj) = -((C.dirac * C.harmonicProj) * C.Γ) := by
+    rw [← mul_assoc, C.gamma_anticomm_dirac, neg_mul, mul_assoc, C.gamma_comm_harmonicProj,
+        ← mul_assoc]
+  have hodd :
+      C.Γ * ((C.dirac * C.harmonicProj) ^ (2 * m + 1) * C.harmonicProj) =
+        -(((C.dirac * C.harmonicProj) ^ (2 * m + 1) * C.harmonicProj) * C.Γ) := by
+    rw [← mul_assoc, anticomm_pow_odd hDQ m, neg_mul, mul_assoc, C.gamma_comm_harmonicProj,
+        ← mul_assoc]
+  let Ω := peirceHarmonicCurvature C.harmonicProj A B
+  let M := (C.dirac * C.harmonicProj) ^ (2 * m + 1) * C.harmonicProj
+  have htr : Matrix.trace (C.Γ * Ω * M) = -Matrix.trace (C.Γ * Ω * M) := by
+    calc
+      Matrix.trace (C.Γ * Ω * M)
+          = Matrix.trace (Ω * (C.Γ * M)) := by rw [hΩ, mul_assoc]
+      _ = Matrix.trace (Ω * (-(M * C.Γ))) := by rw [hodd]
+      _ = -Matrix.trace ((Ω * M) * C.Γ) := by rw [mul_neg, Matrix.trace_neg, ← mul_assoc]
+      _ = -Matrix.trace (C.Γ * (Ω * M)) := by rw [Matrix.trace_mul_comm (Ω * M) C.Γ]
+      _ = -Matrix.trace (C.Γ * Ω * M) := by rw [← mul_assoc]
+  exact add_self_eq_zero.mp (eq_neg_iff_add_eq_zero.mp htr)
+
+private lemma scalar_det_scale_comm (c p m : ℝ) (a b : ℕ) (h : p = m) :
+    (c ^ a * p) * c ^ b = (c ^ b * m) * c ^ a := by
+  rw [h]
+  ring
+
+/-- Supersymmetric Block Berezinian Scaling Law (division-free form):
+    `det(z I_+ - δ d) * z^{|ι_-|} = det(z I_- - d δ) * z^{|ι_+|}` for every `z ≠ 0`. -/
+theorem susy_block_berezinian_scaling
+    {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus]
+    [DecidableEq ιPlus] [DecidableEq ιMinus]
+    (d : Matrix ιMinus ιPlus ℝ) (δ : Matrix ιPlus ιMinus ℝ) {z : ℝ} (hz : z ≠ 0) :
+    Matrix.det (z • (1 : Matrix ιPlus ιPlus ℝ) - δ * d) * z ^ Fintype.card ιMinus =
+      Matrix.det (z • (1 : Matrix ιMinus ιMinus ℝ) - d * δ) * z ^ Fintype.card ιPlus := by
+  have h1 : z • (1 : Matrix ιPlus ιPlus ℝ) - δ * d = z • (1 - (z⁻¹ • δ) * d) := by
+    rw [smul_sub, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hz, one_smul]
+  have h2 : z • (1 : Matrix ιMinus ιMinus ℝ) - d * δ = z • (1 - d * (z⁻¹ • δ)) := by
+    rw [smul_sub, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hz, one_smul]
+  rw [h1, h2, Matrix.det_smul, Matrix.det_smul]
+  exact scalar_det_scale_comm z _ _ (Fintype.card ιPlus) (Fintype.card ιMinus)
+    (Matrix.det_one_sub_mul_comm (z⁻¹ • δ) d)
+
+/-- Division form of the supersymmetric block Berezinian scaling law:
+    `det(z I_+ - δ d) / det(z I_- - d δ) = z^{|ι_+|} / z^{|ι_-|}`. -/
+theorem susy_block_berezinian_scaling_div
+    {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus]
+    [DecidableEq ιPlus] [DecidableEq ιMinus]
+    (d : Matrix ιMinus ιPlus ℝ) (δ : Matrix ιPlus ιMinus ℝ) {z : ℝ} (hz : z ≠ 0)
+    (hden : Matrix.det (z • (1 : Matrix ιMinus ιMinus ℝ) - d * δ) ≠ 0) :
+    Matrix.det (z • (1 : Matrix ιPlus ιPlus ℝ) - δ * d) /
+        Matrix.det (z • (1 : Matrix ιMinus ιMinus ℝ) - d * δ) =
+      z ^ Fintype.card ιPlus / z ^ Fintype.card ιMinus := by
+  have hpow : z ^ Fintype.card ιMinus ≠ 0 := pow_ne_zero _ hz
+  exact (div_eq_div_iff hden hpow).mpr ((susy_block_berezinian_scaling d δ hz).trans (mul_comm _ _))
 
 end
 

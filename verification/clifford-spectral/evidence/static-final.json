@@ -1,0 +1,134 @@
+{
+  "status": "PASS",
+  "scope": "changed consumer, staged audit and global staged preflight; unchanged owner checks retained from baseline",
+  "native_result_sha256": "b7f0a1e0cf81ae5f8a63435daa36ec393876a152e1d804b49ed7cc8d5df34697",
+  "controls_sha256": {
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/semantic_vacuity_gate.py": "cfd9a8e4108610a8221a74a28330849b02c064536f245fb411bc989eba2ac27f",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/infra/opengauss_cli.py": "cb0e4045a33051a700939ef1761cf6cdea9bb8d33fdf19b3ca4745319a9095d6",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/result.json": "594a48616ad77516160514698520af7d98e0af9a8f25bd72985a4bcaf1019603",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/proof_proxy_staged_gate.py": "6ee9b5462da63919ddfbff0e3afd557e5e28d4709ef2af88a7fed3c485173147",
+    "/workspace/scratch/02ef46b52a97/candidates/clifford-spectral/run_focused_static_qa.py": "81d7d396f31089d35ff625238a75ec47766e99ccac1f6aba60034090ee2ab081",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/placeholder_audit.py": "bf59f9a9098116da9af20c358c5daa471ef9acc17d3e90e5f8c9e647d847692b",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/native-reuse-result.json": "b7f0a1e0cf81ae5f8a63435daa36ec393876a152e1d804b49ed7cc8d5df34697",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/infra/opengauss_screener.py": "1596c160f1d9fac1e3c09ac0f6d003add1cd49137d07dc8fd0c0b2fd7b836867",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/semantic_vacuity_patterns.json": "01cd14be0fdb966fbe93e93d2729d6822dc375c85f6338a7d67b70758fd87082"
+  },
+  "commands": [
+    {
+      "name": "placeholder",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/placeholder_audit.py",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json-out",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/placeholder.json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/placeholder.log",
+      "log_sha256": "3c7dd3536bf4b4206873e117b9244aa9c1ad6415f5d19441236ba49b6ae684b4"
+    },
+    {
+      "name": "screener",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_screener.py",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/screener.log",
+      "log_sha256": "747443d22b8ccffb07c44835fa4a015e33c702c22548bbc3cecde756a8b81eb7"
+    },
+    {
+      "name": "refutation",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_cli.py",
+        "refute",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/refutation.log",
+      "log_sha256": "6abb81356fa897ba781c0eea536b6ca4d2bcb31f008caacfdac9cf6bd6c8f167"
+    },
+    {
+      "name": "source-review",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_cli.py",
+        "review",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--gate",
+        "GATE_4",
+        "--json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/source-review.log",
+      "log_sha256": "7337cf631cc525a02a73093a1e93c05dde245765e9b4c3f122270e776e581f21"
+    },
+    {
+      "name": "semantic-vacuity",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/semantic_vacuity_gate.py",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--fail-on",
+        "error",
+        "--json-out",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/semantic-vacuity.json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/semantic-vacuity.log",
+      "log_sha256": "e858bb39ee177e8dadcc6b0468923e9fc17db6584008d0e6aa1e9e7f62743d52"
+    },
+    {
+      "name": "staged-proof-proxy",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/proof_proxy_staged_gate.py",
+        "--strict",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "verification/clifford-spectral/DeclarationAudit.lean"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/staged-proof-proxy.log",
+      "log_sha256": "15636963213bd1e0893ddeb031ca330861b34fbde83171eaf5ccca90b606f2e2"
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "staged-diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/static-gates/staged-diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "kernel_verification_in_opengauss_review": false,
+  "baseline_static_receipt_sha256": "594a48616ad77516160514698520af7d98e0af9a8f25bd72985a4bcaf1019603",
+  "unchanged_dependency_sources": 93,
+  "lexical_scan": {
+    "module_count": 1,
+    "findings": [],
+    "scope": "changed consumer source tokens only; 93 unchanged sources retain the baseline clean lexical result; distinct from native axiom audit"
+  }
+}

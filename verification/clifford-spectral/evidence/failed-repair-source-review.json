@@ -1,0 +1,92 @@
+{
+  "record": "independent_source_review",
+  "review_stage": "A-A",
+  "reviewer": "/root/conformal_owner_reuse",
+  "review_date": "2026-12-08",
+  "status": "PASS",
+  "acceptance_scope": "Mathematical and source-level review of the exact snapshots below; not kernel, whole-repository, or publication acceptance.",
+  "repository": "/workspace/scratch/02ef46b52a97/info-geometry-lean",
+  "implementation_base": "8efca318a52af81630d62a9ec28fca414d0eb223",
+  "upstream_pin": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "lean_toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib_pin": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "blocking_findings": [],
+  "review_conclusions": [
+    "The actual point action on the 32-real-dimensional regular carrier Cl14 x Cl14 is square zero, and its image equals its kernel. A kernel vector z has explicit preimage (-z.2, 0). No nullity or invertibility hypothesis on the spacetime event is needed.",
+    "The full matrix of the point action has rank 16 in every finite real basis. The constructed Fin 32 basis retains the entire operator; the matrix is square zero and nonzero.",
+    "The added closed theorem actionMatrix_noncommuting_witness uses the actual Matrix (Fin 32) (Fin 32) real carrier. Its witnesses are actionMatrix 0 and actionMatrix (basisVec 0). Evaluating the corresponding operator compositions on (0, 1) gives second components -1 and 0, using Q14(basisVec 0)=1 and the native nontrivial Clifford algebra. No noncommutation assumption or scalar surrogate is introduced.",
+    "MatrixCutPrice retains every matrix coefficient, constructs the actual OAI two-site cut spectral point, and proves its evaluation equals matrix rank. Restriction monotonicity uses the actual upstream local-map relation, with nonnegative scale; logarithmic tensor-product additivity retains both nonzero hypotheses.",
+    "The final matrix-spectrum proof normalizes ranks through Matrix.rank_eq_finrank_span_cols to remove irrelevant Fintype instance differences. Its mathematical statement and the constructed spectral point are unchanged.",
+    "The conformal tensor has spectral value 16 and logarithmic price 4*c. Two copies have value 256 and price 8*c. Natural semiring powers have value 16^N and cost N*(4*c), including N=0; normalized cost correctly assumes N>0.",
+    "The ordinary-metric positivity theorem correctly assumes distinct sites. The pointTensor_price docstring now correctly states price 4*c without claiming positivity for arbitrary real c.",
+    "The Plucker adapter uses an explicit Equiv and inverse, preserves the existing quadratic polynomial, maps into the existing Lorentzian real slice, identifies normalized conformal points with actual Pauli graph minors, and recovers the normalized interval with the reviewed signs.",
+    "The Chirality and Witt repairs preserve the original statements, signs, noncommutative products, translation unit, and incidence transport.",
+    "An independent read-only traversal of the three selected OAI owners found an actual OAI closure of 28 modules. Every module now has an exact registered glob in lakefile.lean.",
+    "DeclarationAudit.lean preserves the maintained native audit mechanism. Source-module ownership selects the seven repository and three upstream owners, including generated/private declarations. Axioms are collected transitively; unsafe declarations, partial definitions, and local axioms are rejected.",
+    "The audit caches env.header.moduleNames once and passes that immutable array to ownerOf. This preserves the original bang indexing and none-to-mainModule fallback, all selected-owner inventory and ordering, dependency and axiom checks, rejection conditions, and JSON fields. This is a source-level equivalence review; output equivalence and timing are verified separately.",
+    "The launcher delegates to the reviewed maintained checker, supplies the exact ordered ten-owner inventory and actual OAI source lane, uses one Lean thread, requests owner warnings as errors, and records launcher/audit/checker hashes. The launcher, Lean audit, and owners.json inventories agree in the reviewed snapshot.",
+    "The root gate change adds only the exact new audit source to the existing audit-tool route and the corresponding routed-path pattern. Existing locked audit compilation, owner checks, umbrella requirements, and publication requirements remain in place.",
+    "The README and contract accurately distinguish selected-source verification from InfoGeometry.All and publication-gate success, and preserve the full/even/regular-carrier distinctions and the distinction between Clifford composition and tensor-semiring multiplication."
+  ],
+  "bounded_followup_scope": "The noncommutation theorem is appended immediately before the consumer namespace end; every preceding consumer declaration and its imports are unchanged. The mathematical owner inventory remains seven repository owners and three upstream owners. The audit change only caches module-name lookup. Documentation adds the concrete witness and receipt links without asserting a new validation outcome. All other reviewed file hashes remain unchanged.",
+  "closed_findings": [
+    {
+      "finding": "The baseline static T16 screen required an explicit noncommutation witness for the concrete Fin 32 real matrix carrier.",
+      "resolution": "The reviewed consumer candidate adds a closed typed existential witness with the two actual origin/unit-timelike point-action matrices. This closes the source-level mathematical obligation; successful rescreening and native validation are not asserted by this source review."
+    },
+    {
+      "finding": "Three leaf OAI roots/globs did not register their imported sibling modules.",
+      "resolution": "The complete actual 28-module OAI import closure is now explicitly registered."
+    },
+    {
+      "finding": "The pointTensor_price docstring claimed positive price although c is arbitrary.",
+      "resolution": "The docstring now states the exact price 4*c."
+    },
+    {
+      "finding": "Earlier external-source checker review identified source-blob provenance, final gitlink mode/stage, and incremental-policy reuse gaps.",
+      "resolution": "The reviewed checker requires tracked ordinary HEAD blobs with matching bytes, checks gitlink mode 160000 and stage zero again at completion, and binds reuse to the compiler, pins, source lane, external options, warning policy, and owners."
+    }
+  ],
+  "permitted_foundational_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "validation_performed_by_reviewer": [
+    "Read-only mathematical review of owner statements, actual carriers, operations, hypotheses, dependencies, and proof repairs.",
+    "Read-only comparison with pinned Mathlib, OAI, and Lake API source.",
+    "Read-only import traversal and exact OAI glob-coverage comparison.",
+    "Read-only review of the maintained checker, new declaration audit, launcher, owner inventories, gate diff, contract, and README.",
+    "SHA-256 inventory of reviewed file snapshots."
+  ],
+  "not_performed_by_reviewer": [
+    "Lean compilation",
+    "Runtime or test-suite execution",
+    "Root quality-gate execution",
+    "Publication or repository mutation other than this requested review artifact"
+  ],
+  "publication_scope": "This source acceptance does not determine that the root or publication gate passed and does not decide any waiver. Observed gate and publication outcomes are recorded separately by the parent.",
+  "owner_sha256": {
+    "lean/InfoGeometry/Clifford/RealConformalGeometry.lean": "29aa4fcb5f288bbc5c9c9a69d124b54578cc1f9331a03d370f42a17796b52bbc",
+    "lean/InfoGeometry/Clifford/RealConformalIncidence.lean": "2ae6c560ba6667808c9af51a8f118f9a4e5fe3ff66c23b768a691bd1908385cf",
+    "lean/InfoGeometry/Clifford/RealConformalChirality.lean": "66d9d09325cbb336cee4b9e9984cdb9414b889996e6960c22a2736b16fa77fe1",
+    "lean/InfoGeometry/Clifford/RealConformalWitt.lean": "68791e51f9170ed206b2f850f85ae2fe207eac5ac399f42160cdeecb53da5850",
+    "lean/InfoGeometry/Twistor/RealConformalPlucker.lean": "7774601bf6339de6853669d0ffce297c4674b2cc57d75f3f1f1d25a69373a7a7",
+    "external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/CutSpectrum.lean": "99c0e93e3034cea6681eac99a312ff11365c2ba3d3f73d444d26ba5693b4a40a",
+    "external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean": "ae165cfd26faa7dd1e63986d5a1ec5df006383589a41b153a38e70d458004f3e",
+    "external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean": "d0204f91bbc307ae77cf132dfc77af82be493578a5891c9bfcc37c0dff146590",
+    "lean/InfoGeometry/Spectral/MatrixCutPrice.lean": "c7e3ac7f17a91acc28d6891da93e05062ff25d1ef7f7ab65a0934cc5061e3c5f",
+    "lean/InfoGeometry/Spectral/ConformalCutPrice.lean": "94ec50052679707695e24bcd91333d95877a9ea2f499c9a1b0b8447d401cac76"
+  },
+  "verification_and_integration_sha256": {
+    "tools/quality/check_operator_geometry.py": "77299b9a34178290130f4cf41ffa7a2309216aba3ef6b50c5dff1ae0d785181b",
+    "verification/clifford-spectral/DeclarationAudit.lean": "8a641186c6711bf63e086797ebe54f64373612d1dd23e50d122a657aad8f1d80",
+    "verification/clifford-spectral/check.py": "f21f07c1cddd19e22e3ccc20947a5476a2c4b0dafb231a46b9988f85f2bbe667",
+    "verification/clifford-spectral/owners.json": "9f7f139886c34fe5b6747bf22e982dc4c6517133453bef435d0a326ec7479bfd",
+    "verification/clifford-spectral/README.md": "b53b1da6df950c9131d1ce25c9e4676641fabd763bdde09e30ecc5fa9c65263d",
+    "lakefile.lean": "73870f70fb7495df4b5fe166f53fd3cef02acc81ebf359f0d02906dd76688811",
+    "scripts/quality/post_build_gate.sh": "66706bb359f6c19552620b944ce109173e496cadb4ea90dafc885cd614ca1202",
+    "lean/InfoGeometry/All.lean": "3948c6c2a2fb8fc5d79c34724e1aecbb9a13fe25fb710515119b055472e657df",
+    "docs/CLIFFORD_SPECTRAL_PLUCKER_CONTRACT.md": "c0ac281d5c97bc76b6a527d47ba6f5414ecaf9e73b15d88ebc43350e2cff8a96"
+  }
+}

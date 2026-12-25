@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "declarations": 257,
+  "kinds": {
+    "theorem": 209,
+    "definition": 48
+  },
+  "per_module": {
+    "InfoGeometry.Spectral.MatrixCutPrice": 32,
+    "InfoGeometry.Clifford.RealConformalChirality": 44,
+    "InfoGeometry.Clifford.RealConformalGeometry": 30,
+    "InfoGeometry.Clifford.RealConformalIncidence": 40,
+    "InfoGeometry.Clifford.RealConformalWitt": 34,
+    "InfoGeometry.Spectral.ConformalCutPrice": 32,
+    "InfoGeometry.Twistor.RealConformalPlucker": 22,
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": 7,
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": 8,
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": 8
+  },
+  "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "unsafe_count": 0,
+  "partial_count": 0,
+  "baseline_records_unchanged": 256,
+  "new_declarations": [
+    "InfoGeometry.Spectral.ConformalCutPrice.actionMatrix_noncommuting_witness"
+  ],
+  "native_source_review_sha256": "2fe1ffefcbccf5ef9780d2c4916d90c326e1fece6296194a8488ec13c5016bb4"
+}

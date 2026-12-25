@@ -112,6 +112,7 @@
 [submodule "external_refs/lean-coxeter"]
 	path = external_refs/lean-coxeter
 	url = https://github.com/mlyean/lean-coxeter.git
+	ignore = dirty
 [submodule "external_refs/CFSG"]
 	path = external_refs/CFSG
 	url = https://github.com/AxiomMath/CFSG.git
@@ -127,6 +128,14 @@
 [submodule "external_refs/homotopy-hypothesis-lean4"]
 	path = external_refs/homotopy-hypothesis-lean4
 	url = https://github.com/cadamcat/homotopy-hypothesis-lean4.git
+	ignore = dirty
 [submodule "external_refs/riemann-masullo"]
 	path = external_refs/riemann-masullo
 	url = https://github.com/mccorvie/riemann-masullo
+[submodule "external_refs/Stacks"]
+	path = external_refs/Stacks
+	url = https://github.com/nickgou-nuke/Stacks.git
+	ignore = dirty
+[submodule "external_refs/openai-math"]
+	path = external_refs/openai-math
+	url = https://github.com/openai/math.git

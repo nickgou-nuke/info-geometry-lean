@@ -1,0 +1,13 @@
+{
+  "blocking_finding_count": 0,
+  "category_counts": {},
+  "finding_count": 0,
+  "manifest_only_module_count": 0,
+  "manifested_without_current_findings": 0,
+  "modules_reported": 0,
+  "modules_with_current_findings": 0,
+  "modules_with_findings": 0,
+  "review_finding_count": 0,
+  "selected_file_count": 1,
+  "semantic_status_counts": {}
+}

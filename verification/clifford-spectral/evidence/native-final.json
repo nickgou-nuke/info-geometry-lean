@@ -1,0 +1,1246 @@
+{
+  "record": "independent_native_qa_repair",
+  "status": "PASS",
+  "mode": "fresh_changed_consumer_reusing_hash_bound_native_pass_artifacts",
+  "unified_check_py_executed": false,
+  "qa_agent": "/root/spectral_source_audit",
+  "owners": [
+    "InfoGeometry.Clifford.RealConformalGeometry",
+    "InfoGeometry.Clifford.RealConformalIncidence",
+    "InfoGeometry.Clifford.RealConformalChirality",
+    "InfoGeometry.Clifford.RealConformalWitt",
+    "InfoGeometry.Twistor.RealConformalPlucker",
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum",
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice",
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth",
+    "InfoGeometry.Spectral.MatrixCutPrice",
+    "InfoGeometry.Spectral.ConformalCutPrice"
+  ],
+  "fresh_owner_order": [
+    "InfoGeometry.Spectral.ConformalCutPrice"
+  ],
+  "controls_sha256": {
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Clifford/RealConformalGeometry.lean": "29aa4fcb5f288bbc5c9c9a69d124b54578cc1f9331a03d370f42a17796b52bbc",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Clifford/RealConformalIncidence.lean": "2ae6c560ba6667808c9af51a8f118f9a4e5fe3ff66c23b768a691bd1908385cf",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Clifford/RealConformalChirality.lean": "66d9d09325cbb336cee4b9e9984cdb9414b889996e6960c22a2736b16fa77fe1",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Clifford/RealConformalWitt.lean": "68791e51f9170ed206b2f850f85ae2fe207eac5ac399f42160cdeecb53da5850",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Twistor/RealConformalPlucker.lean": "7774601bf6339de6853669d0ffce297c4674b2cc57d75f3f1f1d25a69373a7a7",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/CutSpectrum.lean": "99c0e93e3034cea6681eac99a312ff11365c2ba3d3f73d444d26ba5693b4a40a",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean": "ae165cfd26faa7dd1e63986d5a1ec5df006383589a41b153a38e70d458004f3e",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/external_refs/openai-math/lean/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean": "d0204f91bbc307ae77cf132dfc77af82be493578a5891c9bfcc37c0dff146590",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Spectral/MatrixCutPrice.lean": "c7e3ac7f17a91acc28d6891da93e05062ff25d1ef7f7ab65a0934cc5061e3c5f",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/Spectral/ConformalCutPrice.lean": "bb729f7b823c68ed1f9f8a6ced916ba9610f15a81e04f11ddd762694f05c8d8a",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/check_operator_geometry.py": "77299b9a34178290130f4cf41ffa7a2309216aba3ef6b50c5dff1ae0d785181b",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/verification/clifford-spectral/DeclarationAudit.lean": "8a641186c6711bf63e086797ebe54f64373612d1dd23e50d122a657aad8f1d80",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/verification/clifford-spectral/check.py": "f21f07c1cddd19e22e3ccc20947a5476a2c4b0dafb231a46b9988f85f2bbe667",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/verification/clifford-spectral/owners.json": "9f7f139886c34fe5b6747bf22e982dc4c6517133453bef435d0a326ec7479bfd",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/verification/clifford-spectral/README.md": "b53b1da6df950c9131d1ce25c9e4676641fabd763bdde09e30ecc5fa9c65263d",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lakefile.lean": "73870f70fb7495df4b5fe166f53fd3cef02acc81ebf359f0d02906dd76688811",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/scripts/quality/post_build_gate.sh": "66706bb359f6c19552620b944ce109173e496cadb4ea90dafc885cd614ca1202",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean/InfoGeometry/All.lean": "3948c6c2a2fb8fc5d79c34724e1aecbb9a13fe25fb710515119b055472e657df",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/docs/CLIFFORD_SPECTRAL_PLUCKER_CONTRACT.md": "c0ac281d5c97bc76b6a527d47ba6f5414ecaf9e73b15d88ebc43350e2cff8a96",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/.gitmodules": "f3828da51e678012f78e529699cbc46efc9bdbe513d94945009653e793cbc7f9",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "/workspace/scratch/02ef46b52a97/candidates/clifford-spectral/run_focused_repair_qa.py": "fd0bce7abfc909eeda75f7a9bb47e2e25d9d08a36609c1483ea570235940c9e7",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/verification/clifford-spectral/source-review.json": "2fe1ffefcbccf5ef9780d2c4916d90c326e1fece6296194a8488ec13c5016bb4",
+    "/workspace/scratch/25004e91611b/lean-runtime/lean-4.34.1-linux/bin/lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/native-reuse-result.json": "278e69222fdbe9dc3c9fd7a667f89c0aa7d6cf487a1619dcdfcb98cdfbdc4426",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/declaration-audit.jsonl": "56289937e426bee037ab675fdbc43652beca53eca4f8f96367553ce148c30ed6",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/baseline-controls/manifest.json": "88c4b123c6d88b7bca7d5d07a889040fea21971ea8e7c1913c518915ec7b300c"
+  },
+  "repository_head": "8efca318a52af81630d62a9ec28fca414d0eb223",
+  "baseline_result_sha256": "278e69222fdbe9dc3c9fd7a667f89c0aa7d6cf487a1619dcdfcb98cdfbdc4426",
+  "baseline_path": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa",
+  "baseline_audit_sha256": "56289937e426bee037ab675fdbc43652beca53eca4f8f96367553ce148c30ed6",
+  "scope": "one fresh consumer and complete native audit; retained evidence for nine unchanged owners; not root gate",
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/25004e91611b/lean-runtime/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "--root=/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/lean",
+        "-o",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/oleans/InfoGeometry/Spectral/ConformalCutPrice.olean",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/lean/InfoGeometry/Spectral/ConformalCutPrice.lean"
+      ],
+      "exit_code": 0,
+      "log": "InfoGeometry.Spectral.ConformalCutPrice.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/25004e91611b/lean-runtime/lean-4.34.1-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "--root=/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/lean",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa-repair-2/lean/CliffordSpectralDeclarationAudit.lean"
+      ],
+      "exit_code": 0,
+      "log": "declaration-audit.jsonl",
+      "log_sha256": "14dc9f4262cdd4c5042dd4bb1f6490df5995dd691ccfad833d59c97ad3c8d84d"
+    }
+  ],
+  "compiler": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "compiler_executable_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "package_pins": {
+    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+    "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+    "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
+    "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+    "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+    "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204"
+  },
+  "upstream_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "sources": {
+    "InfoGeometry.Clifford.RealConformalGeometry": "29aa4fcb5f288bbc5c9c9a69d124b54578cc1f9331a03d370f42a17796b52bbc",
+    "InfoGeometry.Clifford.Cl11GradedTensorUntwist": "5c314299d0ec6749b67b4d8983c6d81d92b1e77ae44629fd96ed30f2afd5bc74",
+    "InfoGeometry.Clifford.Cl11Matrix": "c95d89d20b10271d66e9cbe1632f04d57b817f118d92867b5121c55d7c4f7f85",
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+    "InfoGeometry.Clifford.SplitQ11": "a071dd78892818d197a0c187f901bf0cc7da3b3f13e201a14af1442affadacb0",
+    "InfoGeometry.Clifford.SplitAtomDoubling.Basic": "d6ca30c2f417f824d5804ca75aa096f2ab9dbf018aa9de9ca032e2082ae68cb8",
+    "InfoGeometry.Clifford.RealSpacetimeQuaternion": "d3557ce1f6512af323d11114d4f145f5a49d08951e5943c28751f9660e60f5ea",
+    "InfoGeometry.Canonical.HestenesCliffordDimension": "bffc9eed0f897fcd35879ce159ab73a8287d051ab721d066c720b0c1b8e72e20",
+    "InfoGeometry.Canonical.HestenesClPlus14": "93d6aecf29d685ff6bc51c07b4a9c84976f3c1794e8f2dc2bbd8944333b47019",
+    "InfoGeometry.Clifford.RealConformalIncidence": "2ae6c560ba6667808c9af51a8f118f9a4e5fe3ff66c23b768a691bd1908385cf",
+    "InfoGeometry.Twistor.RealTwistorIncidence": "75c14a0a2c6ea2c10c958390fb66d5249ea4a7e4ae0f11d218f91b38eb9037e2",
+    "InfoGeometry.Quantum.MatrixTensorRank": "c0c962ae0e3f47a5374d91c76a842d46b7a51963c821efa13ff2966fb9d54a74",
+    "InfoGeometry.Clifford.RealConformalChirality": "66d9d09325cbb336cee4b9e9984cdb9414b889996e6960c22a2736b16fa77fe1",
+    "InfoGeometry.Clifford.RealSpacetimeMassSigns": "2faa6f7c06e4b7fd8791cc2218b35e529a726bacc85cd40a28bc141945c5fa9c",
+    "InfoGeometry.Clifford.RealSpacetimeObserver": "f9b8af280d7ce2f27327cb7cc7ea0836e90eaef6aaacf7632f5e32e3988a8a1c",
+    "InfoGeometry.Clifford.RealSpacetimeSpinor": "6599b29e7c2439e9b865b87ddd561694d0dc564631c807491aea042b96727ffd",
+    "InfoGeometry.Canonical.HestenesHermitianAdjoint": "484172321ad8a7b91c5bd1ba0e47c148fc07d215298c7fa72699ef8308962636",
+    "InfoGeometry.Canonical.HestenesEvenReversion": "0bebc205f1a035ac11f87cfb99098bd09b5671988e01b614a625681b356ec079",
+    "InfoGeometry.Clifford.RightPhaseDynamics": "e439eb07f9f1e763c798bbc2fd7972c35bb016145eb7ee5e19e6070b1b6d06cc",
+    "InfoGeometry.Algebra.LinearInvolutionProjectors": "c2c42005bb1f7cdd5eb4b6045ac0357363741459daa982a10f5af82ec958c4c6",
+    "InfoGeometry.Algebra.AntilinearSquare": "6681463e110723e83bb5dbac632285bd3ed27e65dc10c3de1246d31b3e1510cd",
+    "InfoGeometry.Clifford.RealConformalWitt": "68791e51f9170ed206b2f850f85ae2fe207eac5ac399f42160cdeecb53da5850",
+    "InfoGeometry.Twistor.RealConformalPlucker": "7774601bf6339de6853669d0ffce297c4674b2cc57d75f3f1f1d25a69373a7a7",
+    "InfoGeometry.Twistor.PluckerLorentzRealForm": "eee8d5d5cf893cf3e15c91cf410caf117cc35eeaf3b2f722e1d6f3795415f356",
+    "InfoGeometry.Twistor.PluckerInfinityChart": "00f03b52f7d9bea784b260f777c85eca995e61667e92b3226ecb35adbe249a96",
+    "InfoGeometry.Projective.KleinQuadricPlucker": "bc5b5017340240566c12a7910065b5d9769b9f64b927a963576536146f542e5f",
+    "InfoGeometry.Bridge.ZornConformalSixConeBridge": "4354e4b14dc792338fe88e628e7e781a8b75d3b5898da7e3b2c58d056aefb033",
+    "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55": "91a2b794f3d4215915b9fa7906026ef8a99f09912e13a0ff7fdbd6371cacab2b",
+    "InfoGeometry.Projective.Cl55NullBoundaryBridge": "3a918f8207ac77113e7598b60b3d3d9a07207f29e9afb09b7bd04b338cddd4a3",
+    "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction": "49e5f4db9811fd238a47a75426117ae0ca5ff9796e9c54497ca7dde666656581",
+    "InfoGeometry.Clifford.Cl55WittPinAction": "89a818dfab92a3ad6d800a193f377a9d41b842a7088f167df4ca2770d25aaf96",
+    "InfoGeometry.Clifford.Cl55WittPinReflections": "f2ef150de75ec95e707947a16c23b7448fe4a08f7450d69e0339cc73314d0c12",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalReflections": "479f967be466d21d77a047754d801fccc20f3546f5dc7776aaac4bfc51d8ccae",
+    "InfoGeometry.Clifford.Clifford55": "5b48356bb6ec82699c15865b40fdb4a00b36e43bcd8dcc941cf966c202444aa2",
+    "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas": "08ab257814808da4c2b62dec25a8288ceec53e6a1a5b1335b535ff639fb937b9",
+    "InfoGeometry.Clifford.Cl55WittReflectionSubgroup": "2ed25c6c28d2fa2def79207c41cc496a74c938d02811f52d8a3558a83eec33bd",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalNative": "76e5050b3ba1d4488d7691a6388445dcd8a655ce9b8932803e7423f4f41a904a",
+    "InfoGeometry.Clifford.RealQuadraticReflection": "18cb879f8cd421fc1578e702926505bfe41866c2c06f7550e9150a898ab65b46",
+    "InfoGeometry.Projective.NullBoundary": "39b76879725f1c9a1340b130d053b53f5dc3cb808c31e4876bcbd64440c58746",
+    "InfoGeometry.Projective.Twistor.Basic": "672390a2740ebca378a8f8d57342b48641b2a5a51d35c6ce4294f09a432f63fe",
+    "InfoGeometry.Projective.Twistor.Basic.Density": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+    "InfoGeometry.Information.Basic": "d3433f8228c9fa80bea787029b1e1fe71699491d5127ddcc81a818bbfd456f64",
+    "InfoGeometry.Basic": "ff3b9028d6bba5bd0d78f8ea7519ed14551b83fe5df9467dbf654d82581ca3f0",
+    "InfoGeometry.KL.Measure": "a1c47ce75272f326ebc759ac21cd7a6eb81b6e2986c517a6c0d33aeeed004372",
+    "InfoGeometry.Projective.Twistor.Basic.ParameterDomain": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+    "InfoGeometry.Projective.Twistor.Basic.Reparametrization": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+    "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+    "InfoGeometry.Twistor.PenroseTwistor": "7d6a607aabbe56030ebce662f4bd3d96444c130f59e3f62d7bfab1ae6ac586c2",
+    "InfoGeometry.Twistor.NullProjective": "2f706ac6e568051885eae7da812f6acebcf09b3c0971363f92821cde6583670b",
+    "InfoGeometry.Convex.ProjectiveRays": "954c88a31177f673221773066efb2224ed68e6bf2a456d7d0d25931d6fef17fd",
+    "InfoGeometry.Krein.DoubledSpace": "538cf13cbf7d6de1146821a8feae4f4b5c53bd594feb4fc17dcc6199f82dcab8",
+    "InfoGeometry.Krein.KreinSpace": "07642db17ce86fdd1bc67d226dd0c7c75fc07033c8610a3da200bfdbda06cdab",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "56e89f5d9d2eeab72457d1870cd65fb50284e79a7e88f700256bd6866f9d5b67",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "71a2dcad64a19921e86d5297a7039ad64af7aa1b7cf762f950861a26fa1fecd6",
+    "InfoGeometry.Cartan.Involution": "d407100337b0684f5dac751bc5372155fb1a86315395a05347419f26d855729c",
+    "InfoGeometry.Projective.SplitOctonions": "a374ad06c95fa7201c53c6a53530477de3bda1a675fda237be53afa219278c50",
+    "InfoGeometry.Canonical.PauliHestenesSpinMomentum": "5ea56655f9f9c4d76a4e659f6a8051082248604aec4089fd39bd2b9e8a1c0202",
+    "InfoGeometry.Canonical.HestenesKreinModularGeometry": "c6a045e2db0d9fd9247c362b6a7a6d87dfd85a1a70f46c54b1a5bbd52cb30765",
+    "InfoGeometry.Meta.Architecture": "8c18eb9b19c0f34cc7aa072ed742e0c02583a46d6f7ec3126a86b82907a617a0",
+    "InfoGeometry.Projective.FiveGradedCentralizer": "abd47673fa91476267695b32b37a8c7bd850d1ab09380dadb5c1658a1211863a",
+    "InfoGeometry.Canonical.ConformalFiveGradeInversion": "712765d81a34b55a6a8e3e1d09d8a56bdd93f190fe5eb563f42439f55f578ea3",
+    "InfoGeometry.Canonical.ConformalInversionCore": "61514c2023611f293bcc1c8705935a5ff8497c869a72d5501440097e4a635820",
+    "InfoGeometryCore.Basic": "96865436436318b4b4ff5489454357353c899272b93aa2d077704d672e189c7d",
+    "InfoGeometry.Projective.KleinQuadric": "e1754b27170f3e1b8da01b43a03b22188daf1be88495906cbf2658b4b9869f3e",
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": "99c0e93e3034cea6681eac99a312ff11365c2ba3d3f73d444d26ba5693b4a40a",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations": "1176531d1a82945179ed121534508e50d1d60541e183d4448a96faec897bcd68",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening": "18a5504658a39b7bbd1ca469b11e2693d3c57dafe6622453e331d1d22f22841a",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw": "1e90d70ab1c78ddbc99a4636f8697428cd03530af1e92ceed85c6cbed1f49ee0",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction": "60a8bbcd2cb4b6489427c0262671d4178c04f0edc815b3a15624cc55f799051a",
+    "OAI.LinearAlgebra.SpectralBooks.Crossing": "febeb4dc12473d0d5a4da81002b2ce4c4960f503a1f79ad5d9de786418cafedc",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef": "a8fd4274b2e0cd435e414eb1a7708670756e8bc90419ca17e7d43a43bf8e84fd",
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank": "81fab98dcb0d109fc8e79add9c54f10a21a2bb56f5b1d5a22a2d9510da34e51d",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct": "940d9747a8aadec9ebc6b0e1aad7947e76ff5d069b0b91a4a49a4c5d74eecbf8",
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank": "d3a2398ea3aea23c5fb2cb120fd12552ed7db2ae71c107d1b9f7903a279f84a7",
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring": "458757713923c14c5fd3593edc9e9a3efe68bfd06cef2934f0d6bfb0b351ec8f",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops": "f980b0fdb2366787d78a97a5ca627ca50470f3f80a5264da4dac0a80168333cf",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product": "dafb1fac7e478a0f83c402f6ae692b162cf75b7e442126be000d89516443e8ca",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient": "1a03dc96ebde755e908df2595c3d3e6f1869ab86af2830959e582fe7b7280148",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum": "0df74e3b52aa5eda416280af0602ee2440348eb1b7d70d457227f436b2f5fbaa",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws": "1b859b0c57546085b0d65ff43f79472cbffedf68f03a1eb7d1037ca083142299",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws": "9572dee1a49b5456ed107a879752c343116fd816606784cfa89dd84052374a91",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib": "af3ebcb2bdd2a732d45b350230c152098dcbc51083b5094cd23476bf16b83e9c",
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum": "887e3a28a2eb9ccac720ccb63d285c1e6c5ec476021e3d269df1e68debfa91f6",
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": "ae165cfd26faa7dd1e63986d5a1ec5df006383589a41b153a38e70d458004f3e",
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection": "502c7bdc5d93ac877db4dad0b2594df7f82703f7caf041481036c3091b1c34eb",
+    "OAI.LinearAlgebra.SpectralBooks.Doubling": "f8e66eddd611d7690d4d529e457159ec51fb5146fdbd9f705bf9b76b263052ec",
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison": "d846c40f21c6a834d12b399d7f30a62c2d576c85851c96f7a0b66ebdd8da03e5",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero": "5e1e169c363480065433266e52b486d4887f71a1baf14a2744e6a546a14dce58",
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum": "1bb379e04df62b7d105131682dfb5fcd40072f1b3611cfd02ac1d8a91ab15a48",
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": "d0204f91bbc307ae77cf132dfc77af82be493578a5891c9bfcc37c0dff146590",
+    "OAI.LinearAlgebra.SpectralBooks.Width": "18dc8c4f0be0c4cdfdaa812d755031dd7a69156ca971d00fe5a4b8f4d92393db",
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute": "ffadcb34d230c04268a4720ca0ab3b09a57e802706316b094ea5ec7c431872b8",
+    "InfoGeometry.Spectral.MatrixCutPrice": "c7e3ac7f17a91acc28d6891da93e05062ff25d1ef7f7ab65a0934cc5061e3c5f",
+    "InfoGeometry.Spectral.ConformalCutPrice": "bb729f7b823c68ed1f9f8a6ced916ba9610f15a81e04f11ddd762694f05c8d8a"
+  },
+  "imports": {
+    "InfoGeometry.Clifford.RealConformalGeometry": [
+      "InfoGeometry.Clifford.Cl11GradedTensorUntwist",
+      "InfoGeometry.Clifford.RealSpacetimeQuaternion"
+    ],
+    "InfoGeometry.Clifford.Cl11GradedTensorUntwist": [
+      "InfoGeometry.Clifford.Cl11Matrix",
+      "InfoGeometry.Clifford.SplitAtomDoubling.Basic"
+    ],
+    "InfoGeometry.Clifford.Cl11Matrix": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Clifford.SplitQ11"
+    ],
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": [],
+    "InfoGeometry.Clifford.SplitQ11": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.SplitAtomDoubling.Basic": [],
+    "InfoGeometry.Clifford.RealSpacetimeQuaternion": [
+      "InfoGeometry.Canonical.HestenesCliffordDimension"
+    ],
+    "InfoGeometry.Canonical.HestenesCliffordDimension": [
+      "InfoGeometry.Canonical.HestenesClPlus14"
+    ],
+    "InfoGeometry.Canonical.HestenesClPlus14": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.RealConformalIncidence": [
+      "InfoGeometry.Clifford.RealConformalGeometry",
+      "InfoGeometry.Twistor.RealTwistorIncidence",
+      "InfoGeometry.Quantum.MatrixTensorRank"
+    ],
+    "InfoGeometry.Twistor.RealTwistorIncidence": [],
+    "InfoGeometry.Quantum.MatrixTensorRank": [],
+    "InfoGeometry.Clifford.RealConformalChirality": [
+      "InfoGeometry.Clifford.RealConformalGeometry",
+      "InfoGeometry.Clifford.RealSpacetimeMassSigns",
+      "InfoGeometry.Algebra.LinearInvolutionProjectors",
+      "InfoGeometry.Algebra.AntilinearSquare"
+    ],
+    "InfoGeometry.Clifford.RealSpacetimeMassSigns": [
+      "InfoGeometry.Clifford.RealSpacetimeObserver",
+      "InfoGeometry.Clifford.RightPhaseDynamics"
+    ],
+    "InfoGeometry.Clifford.RealSpacetimeObserver": [
+      "InfoGeometry.Clifford.RealSpacetimeSpinor"
+    ],
+    "InfoGeometry.Clifford.RealSpacetimeSpinor": [
+      "InfoGeometry.Clifford.RealSpacetimeQuaternion",
+      "InfoGeometry.Canonical.HestenesHermitianAdjoint"
+    ],
+    "InfoGeometry.Canonical.HestenesHermitianAdjoint": [
+      "InfoGeometry.Canonical.HestenesEvenReversion",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Canonical.HestenesEvenReversion": [
+      "InfoGeometry.Canonical.HestenesClPlus14"
+    ],
+    "InfoGeometry.Clifford.RightPhaseDynamics": [],
+    "InfoGeometry.Algebra.LinearInvolutionProjectors": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Algebra.AntilinearSquare": [],
+    "InfoGeometry.Clifford.RealConformalWitt": [
+      "InfoGeometry.Clifford.RealConformalChirality"
+    ],
+    "InfoGeometry.Twistor.RealConformalPlucker": [
+      "InfoGeometry.Clifford.RealConformalGeometry",
+      "InfoGeometry.Twistor.PluckerLorentzRealForm"
+    ],
+    "InfoGeometry.Twistor.PluckerLorentzRealForm": [
+      "InfoGeometry.Twistor.PluckerInfinityChart",
+      "InfoGeometry.Bridge.ZornConformalSixConeBridge"
+    ],
+    "InfoGeometry.Twistor.PluckerInfinityChart": [
+      "InfoGeometry.Projective.KleinQuadricPlucker"
+    ],
+    "InfoGeometry.Projective.KleinQuadricPlucker": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Bridge.ZornConformalSixConeBridge": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55",
+      "InfoGeometry.Canonical.PauliHestenesSpinMomentum",
+      "InfoGeometry.Projective.KleinQuadric"
+    ],
+    "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55": [
+      "InfoGeometry.Projective.Cl55NullBoundaryBridge",
+      "InfoGeometry.Projective.NullBoundary"
+    ],
+    "InfoGeometry.Projective.Cl55NullBoundaryBridge": [
+      "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Projective.NullBoundary"
+    ],
+    "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction": [
+      "InfoGeometry.Clifford.Cl55WittPinAction",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Clifford.Cl55WittReflectionSubgroup",
+      "InfoGeometry.Clifford.Cl55WittOrthogonalNative"
+    ],
+    "InfoGeometry.Clifford.Cl55WittPinAction": [
+      "InfoGeometry.Clifford.Cl55WittPinReflections",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.Cl55WittPinReflections": [
+      "InfoGeometry.Clifford.Cl55WittOrthogonalReflections",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas"
+    ],
+    "InfoGeometry.Clifford.Cl55WittOrthogonalReflections": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Clifford.Clifford55"
+    ],
+    "InfoGeometry.Clifford.Clifford55": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.Cl55WittReflectionSubgroup": [
+      "InfoGeometry.Clifford.Cl55WittOrthogonalReflections",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Clifford.Cl55WittOrthogonalNative": [
+      "InfoGeometry.Clifford.Cl55WittReflectionSubgroup",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Clifford.RealQuadraticReflection"
+    ],
+    "InfoGeometry.Clifford.RealQuadraticReflection": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Projective.NullBoundary": [
+      "InfoGeometry.Projective.Twistor.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Twistor.PenroseTwistor",
+      "InfoGeometry.Projective.SplitOctonions"
+    ],
+    "InfoGeometry.Projective.Twistor.Basic": [
+      "InfoGeometry.Projective.Twistor.Basic.Density",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Projective.Twistor.Basic.ParameterDomain",
+      "InfoGeometry.Projective.Twistor.Basic.Reparametrization",
+      "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily"
+    ],
+    "InfoGeometry.Projective.Twistor.Basic.Density": [
+      "InfoGeometry.Information.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Information.Basic": [
+      "InfoGeometry.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Basic": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.KL.Measure"
+    ],
+    "InfoGeometry.KL.Measure": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Projective.Twistor.Basic.ParameterDomain": [
+      "InfoGeometry.Information.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Projective.Twistor.Basic.Reparametrization": [
+      "InfoGeometry.Information.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily": [
+      "InfoGeometry.Information.Basic",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Twistor.PenroseTwistor": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Twistor.NullProjective"
+    ],
+    "InfoGeometry.Twistor.NullProjective": [
+      "InfoGeometry.Convex.ProjectiveRays",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Krein.DoubledSpace"
+    ],
+    "InfoGeometry.Convex.ProjectiveRays": [
+      "InfoGeometry.Krein.DoubledSpace",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Krein.DoubledSpace": [
+      "InfoGeometry.Krein.KreinSpace",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Krein.InvolutiveSelfDualCarrier",
+      "InfoGeometry.Cartan.Involution"
+    ],
+    "InfoGeometry.Krein.KreinSpace": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.GrandUnification.ArchetypeDictionary"
+    ],
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": [],
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Cartan.Involution"
+    ],
+    "InfoGeometry.Cartan.Involution": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Projective.SplitOctonions": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Canonical.PauliHestenesSpinMomentum": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Canonical.HestenesKreinModularGeometry",
+      "InfoGeometry.Meta.Architecture",
+      "InfoGeometryCore.Basic"
+    ],
+    "InfoGeometry.Canonical.HestenesKreinModularGeometry": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Meta.Architecture",
+      "InfoGeometry.Projective.FiveGradedCentralizer"
+    ],
+    "InfoGeometry.Meta.Architecture": [],
+    "InfoGeometry.Projective.FiveGradedCentralizer": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra",
+      "InfoGeometry.Canonical.ConformalFiveGradeInversion"
+    ],
+    "InfoGeometry.Canonical.ConformalFiveGradeInversion": [
+      "InfoGeometry.Canonical.ConformalInversionCore",
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometry.Canonical.ConformalInversionCore": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "InfoGeometryCore.Basic": [],
+    "InfoGeometry.Projective.KleinQuadric": [
+      "InfoGeometry.Algebra.FiniteSpinAlgebra"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations",
+      "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct",
+      "OAI.LinearAlgebra.SpectralBooks.TensorSemiring",
+      "OAI.LinearAlgebra.SpectralBooks.Spectrum"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteFlattening",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef",
+      "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction": [
+      "OAI.LinearAlgebra.SpectralBooks.Crossing"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.Crossing": [],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef": [
+      "OAI.LinearAlgebra.SpectralBooks.Crossing"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank": [],
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteFlattening",
+      "OAI.LinearAlgebra.SpectralBooks.KroneckerRank"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank": [],
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product": [
+      "OAI.LinearAlgebra.SpectralBooks.Crossing"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum": [],
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": [
+      "OAI.LinearAlgebra.SpectralBooks.PriceSelection",
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection": [
+      "OAI.LinearAlgebra.SpectralBooks.Doubling",
+      "OAI.LinearAlgebra.SpectralBooks.Spectrum",
+      "OAI.LinearAlgebra.SpectralBooks.StrictComparison"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.Doubling": [],
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison": [],
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero": [
+      "OAI.LinearAlgebra.SpectralBooks.TensorSemiring",
+      "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum": [
+      "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw",
+      "OAI.LinearAlgebra.SpectralBooks.Spectrum"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": [
+      "OAI.LinearAlgebra.SpectralBooks.Width",
+      "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute"
+    ],
+    "OAI.LinearAlgebra.SpectralBooks.Width": [],
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute": [],
+    "InfoGeometry.Spectral.MatrixCutPrice": [
+      "OAI.LinearAlgebra.SpectralBooks.CutSpectrum",
+      "OAI.LinearAlgebra.SpectralBooks.RawLogPrice",
+      "OAI.LinearAlgebra.SpectralBooks.TriangleWidth"
+    ],
+    "InfoGeometry.Spectral.ConformalCutPrice": [
+      "InfoGeometry.Spectral.MatrixCutPrice",
+      "InfoGeometry.Clifford.RealConformalIncidence"
+    ]
+  },
+  "compile_order": [
+    "InfoGeometry.Algebra.FiniteSpinAlgebra",
+    "InfoGeometry.Clifford.SplitQ11",
+    "InfoGeometry.Clifford.Cl11Matrix",
+    "InfoGeometry.Clifford.SplitAtomDoubling.Basic",
+    "InfoGeometry.Clifford.Cl11GradedTensorUntwist",
+    "InfoGeometry.Canonical.HestenesClPlus14",
+    "InfoGeometry.Canonical.HestenesCliffordDimension",
+    "InfoGeometry.Clifford.RealSpacetimeQuaternion",
+    "InfoGeometry.Clifford.RealConformalGeometry",
+    "InfoGeometry.Twistor.RealTwistorIncidence",
+    "InfoGeometry.Quantum.MatrixTensorRank",
+    "InfoGeometry.Clifford.RealConformalIncidence",
+    "InfoGeometry.Canonical.HestenesEvenReversion",
+    "InfoGeometry.Canonical.HestenesHermitianAdjoint",
+    "InfoGeometry.Clifford.RealSpacetimeSpinor",
+    "InfoGeometry.Clifford.RealSpacetimeObserver",
+    "InfoGeometry.Clifford.RightPhaseDynamics",
+    "InfoGeometry.Clifford.RealSpacetimeMassSigns",
+    "InfoGeometry.Algebra.LinearInvolutionProjectors",
+    "InfoGeometry.Algebra.AntilinearSquare",
+    "InfoGeometry.Clifford.RealConformalChirality",
+    "InfoGeometry.Clifford.RealConformalWitt",
+    "InfoGeometry.Projective.KleinQuadricPlucker",
+    "InfoGeometry.Twistor.PluckerInfinityChart",
+    "InfoGeometry.Clifford.Clifford55",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalReflections",
+    "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas",
+    "InfoGeometry.Clifford.Cl55WittPinReflections",
+    "InfoGeometry.Clifford.Cl55WittPinAction",
+    "InfoGeometry.Clifford.Cl55WittReflectionSubgroup",
+    "InfoGeometry.Clifford.RealQuadraticReflection",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalNative",
+    "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction",
+    "InfoGeometry.KL.Measure",
+    "InfoGeometry.Basic",
+    "InfoGeometry.Information.Basic",
+    "InfoGeometry.Projective.Twistor.Basic.Density",
+    "InfoGeometry.Projective.Twistor.Basic.ParameterDomain",
+    "InfoGeometry.Projective.Twistor.Basic.Reparametrization",
+    "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily",
+    "InfoGeometry.Projective.Twistor.Basic",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary",
+    "InfoGeometry.Krein.KreinSpace",
+    "InfoGeometry.Cartan.Involution",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier",
+    "InfoGeometry.Krein.DoubledSpace",
+    "InfoGeometry.Convex.ProjectiveRays",
+    "InfoGeometry.Twistor.NullProjective",
+    "InfoGeometry.Twistor.PenroseTwistor",
+    "InfoGeometry.Projective.SplitOctonions",
+    "InfoGeometry.Projective.NullBoundary",
+    "InfoGeometry.Projective.Cl55NullBoundaryBridge",
+    "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55",
+    "InfoGeometry.Meta.Architecture",
+    "InfoGeometry.Canonical.ConformalInversionCore",
+    "InfoGeometry.Canonical.ConformalFiveGradeInversion",
+    "InfoGeometry.Projective.FiveGradedCentralizer",
+    "InfoGeometry.Canonical.HestenesKreinModularGeometry",
+    "InfoGeometryCore.Basic",
+    "InfoGeometry.Canonical.PauliHestenesSpinMomentum",
+    "InfoGeometry.Projective.KleinQuadric",
+    "InfoGeometry.Bridge.ZornConformalSixConeBridge",
+    "InfoGeometry.Twistor.PluckerLorentzRealForm",
+    "InfoGeometry.Twistor.RealConformalPlucker",
+    "OAI.LinearAlgebra.SpectralBooks.Crossing",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef",
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations",
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib",
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring",
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum",
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum",
+    "OAI.LinearAlgebra.SpectralBooks.Doubling",
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison",
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection",
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero",
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice",
+    "OAI.LinearAlgebra.SpectralBooks.Width",
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute",
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth",
+    "InfoGeometry.Spectral.MatrixCutPrice",
+    "InfoGeometry.Spectral.ConformalCutPrice"
+  ],
+  "external_source_blobs": {
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": "354187f112a9e0749392d20f8c80d77552c8882b",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations": "51558bd2d1e3217cb57572548abf36deabc0b0f4",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening": "b03fe0160dccc64c0867020ef439812a804b73a2",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw": "e9c1fc784174424c7380e5a61beaa226ff7c0538",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction": "dfffe6b4545fd17284f2ea90eae432e9a550aa76",
+    "OAI.LinearAlgebra.SpectralBooks.Crossing": "5f27061b1fd1e82fd6405d290f164a5a3a189335",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef": "648af67b60df94ee9bcf8fa24cec433668ff4139",
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank": "88eb106a275c77fd3f230405f6df162a1a8136f3",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct": "912e7fb9f8a9e443e275c9315969d04127e55b9f",
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank": "ccbc4ef3d1f5685888b9bd3d5649ad3358e8b594",
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring": "051e71cc32b9b67176c203dc5af9f55eeb7e1c47",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops": "9ef533d5a26e538b9b141b1a4a385fcd5ee71873",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product": "0c6f8882d336f80450c20ea8a0a82d7b5614cb88",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient": "0c1915024f2fa994177b6322c440981b28ccaacf",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum": "560da8ec1195d0c40d75f97250a8513fe5650c06",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws": "16fec9bd651c03d7eaedadb7c13f54cdb5dea584",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws": "0c3516aec924f5a80a03488901395532afe82763",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib": "96b62f04f1c8a8b75a31eb361c5aacd761dd53d6",
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum": "a9a8d01b4347c43e75724b69bb289e4eedc93918",
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": "b2fd8fdb8e430dcab216d5c4d52251ff25aed985",
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection": "772dd406b381fec4a394824f29e875a9ee8b32b1",
+    "OAI.LinearAlgebra.SpectralBooks.Doubling": "0a9ff7fd1d4c1dd68577c0d50f04b5572c39a482",
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison": "0c3572446475bfa1c77332ac20dded8e677942b4",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero": "72a0acfb8f3a06b832c5e6ab63d0ce11d6ddd611",
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum": "a29402eddcf314867713e20cc65819914573d89a",
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": "d3b106218f74e4b6f9edfeb4fda839f7b8bbb7da",
+    "OAI.LinearAlgebra.SpectralBooks.Width": "196373c6ab73bbe613c6ba9dcffee303cfb5b59f",
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute": "b94669b7ded1d3e194f51cc03a1c7f491a76c337"
+  },
+  "reused_artifacts": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": {
+      "source_sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+      "artifact_sha256": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.SplitQ11": {
+      "source_sha256": "a071dd78892818d197a0c187f901bf0cc7da3b3f13e201a14af1442affadacb0",
+      "artifact_sha256": "9e710b0254523f005893fc1692ab4a3e7a205adee1642ee4fa7dfb302f661e2a",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl11Matrix": {
+      "source_sha256": "c95d89d20b10271d66e9cbe1632f04d57b817f118d92867b5121c55d7c4f7f85",
+      "artifact_sha256": "3cfd75e841a3f4a3306fdf47aafbea9c042ea0cd48836df47459a6abd8768c79",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.SplitAtomDoubling.Basic": {
+      "source_sha256": "d6ca30c2f417f824d5804ca75aa096f2ab9dbf018aa9de9ca032e2082ae68cb8",
+      "artifact_sha256": "87e7c8f431070ce93e95d73d1ad3e0c5e691f9c7dd871f3f94383352408ce188",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl11GradedTensorUntwist": {
+      "source_sha256": "5c314299d0ec6749b67b4d8983c6d81d92b1e77ae44629fd96ed30f2afd5bc74",
+      "artifact_sha256": "238f27e611f3f06f314d0b6161b48dd6fa820957d6a8e7fb318d1ecef9441014",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.HestenesClPlus14": {
+      "source_sha256": "93d6aecf29d685ff6bc51c07b4a9c84976f3c1794e8f2dc2bbd8944333b47019",
+      "artifact_sha256": "fbf8875d0653aa95c193d1d41b0eccd847f7c24baa04078f4cb43dae6fe9f6c7",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.HestenesCliffordDimension": {
+      "source_sha256": "bffc9eed0f897fcd35879ce159ab73a8287d051ab721d066c720b0c1b8e72e20",
+      "artifact_sha256": "7668b58cee627d5d9907e9655a7d0351eb4611ecbf9a5b736a24e425d289eff3",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealSpacetimeQuaternion": {
+      "source_sha256": "d3557ce1f6512af323d11114d4f145f5a49d08951e5943c28751f9660e60f5ea",
+      "artifact_sha256": "8c2f93c35429df461a2d4348e2899754624ad411e6237ad6e9fc95b12c5f93a6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealConformalGeometry": {
+      "source_sha256": "29aa4fcb5f288bbc5c9c9a69d124b54578cc1f9331a03d370f42a17796b52bbc",
+      "artifact_sha256": "734753a8f3ea28b713626b608f95930ddd8d1ceeec34a7ff1bd9a073762e01db",
+      "role": "unchanged_selected_owner"
+    },
+    "InfoGeometry.Twistor.RealTwistorIncidence": {
+      "source_sha256": "75c14a0a2c6ea2c10c958390fb66d5249ea4a7e4ae0f11d218f91b38eb9037e2",
+      "artifact_sha256": "d563ae068638c0638f2fa3ac31a7cc27087b0ac935238e828fe9143afd646310",
+      "role": "dependency"
+    },
+    "InfoGeometry.Quantum.MatrixTensorRank": {
+      "source_sha256": "c0c962ae0e3f47a5374d91c76a842d46b7a51963c821efa13ff2966fb9d54a74",
+      "artifact_sha256": "8901aaf36196c3bdd525dc2384a9d4e18ec669795d4c790f81bae242934a0db6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealConformalIncidence": {
+      "source_sha256": "2ae6c560ba6667808c9af51a8f118f9a4e5fe3ff66c23b768a691bd1908385cf",
+      "artifact_sha256": "ac8a5a3a5294cfbd55426d7e6f5a2f5e982bd51d72f40a0ef8ca5d2928e99c27",
+      "role": "unchanged_selected_owner"
+    },
+    "InfoGeometry.Canonical.HestenesEvenReversion": {
+      "source_sha256": "0bebc205f1a035ac11f87cfb99098bd09b5671988e01b614a625681b356ec079",
+      "artifact_sha256": "1590dd1b93391c445dd939fad5fd5676c1c48e526166f129bf79a0cf5f2c2fbc",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.HestenesHermitianAdjoint": {
+      "source_sha256": "484172321ad8a7b91c5bd1ba0e47c148fc07d215298c7fa72699ef8308962636",
+      "artifact_sha256": "2ead1a72dd74165b856b6248a9726c294149a955985675c6de390315fcb674b4",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealSpacetimeSpinor": {
+      "source_sha256": "6599b29e7c2439e9b865b87ddd561694d0dc564631c807491aea042b96727ffd",
+      "artifact_sha256": "1767de8e1f9d7563d05e8fc2a70c0aeda2014f40b50eac835a25348c4723e845",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealSpacetimeObserver": {
+      "source_sha256": "f9b8af280d7ce2f27327cb7cc7ea0836e90eaef6aaacf7632f5e32e3988a8a1c",
+      "artifact_sha256": "35208e1d07fbb4e36fe1949b0a56ce70b72ee0ebc3a03c5b156e2a6c88dcca54",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RightPhaseDynamics": {
+      "source_sha256": "e439eb07f9f1e763c798bbc2fd7972c35bb016145eb7ee5e19e6070b1b6d06cc",
+      "artifact_sha256": "48443ccc5929f161f7a60803997728efb486f7eb4ee355b51fa986e0168c3b43",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealSpacetimeMassSigns": {
+      "source_sha256": "2faa6f7c06e4b7fd8791cc2218b35e529a726bacc85cd40a28bc141945c5fa9c",
+      "artifact_sha256": "20c1e12bd0eff83db4d576be146233be94f5843c2febb6f0d564ce98689bc30d",
+      "role": "dependency"
+    },
+    "InfoGeometry.Algebra.LinearInvolutionProjectors": {
+      "source_sha256": "c2c42005bb1f7cdd5eb4b6045ac0357363741459daa982a10f5af82ec958c4c6",
+      "artifact_sha256": "a019cba64e37db0a2135b5f1a52c82398fe4cb238d0473d1775a43db533bffee",
+      "role": "dependency"
+    },
+    "InfoGeometry.Algebra.AntilinearSquare": {
+      "source_sha256": "6681463e110723e83bb5dbac632285bd3ed27e65dc10c3de1246d31b3e1510cd",
+      "artifact_sha256": "e8398ebaaa850e91b70ea428b0d7f08ca49395c8f8b26c98205b139852f30d5b",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealConformalChirality": {
+      "source_sha256": "66d9d09325cbb336cee4b9e9984cdb9414b889996e6960c22a2736b16fa77fe1",
+      "artifact_sha256": "513416eb35894ef111118a5f1f1dffd9e54eb62b12f4f7ff053cd7aea266e077",
+      "role": "unchanged_selected_owner"
+    },
+    "InfoGeometry.Clifford.RealConformalWitt": {
+      "source_sha256": "68791e51f9170ed206b2f850f85ae2fe207eac5ac399f42160cdeecb53da5850",
+      "artifact_sha256": "f1b4bf6fe24fdae1186b9469ed281bdf65b6323dc5edb82dcb1f5bb942940b3a",
+      "role": "unchanged_selected_owner"
+    },
+    "InfoGeometry.Projective.KleinQuadricPlucker": {
+      "source_sha256": "bc5b5017340240566c12a7910065b5d9769b9f64b927a963576536146f542e5f",
+      "artifact_sha256": "77fb097f10ed300985e73e62a24d9eff4b34a1c93703fde030d6a54a4080507b",
+      "role": "dependency"
+    },
+    "InfoGeometry.Twistor.PluckerInfinityChart": {
+      "source_sha256": "00f03b52f7d9bea784b260f777c85eca995e61667e92b3226ecb35adbe249a96",
+      "artifact_sha256": "ab0f6f8590451f1663b46dd1e30a140d2e37f5caae9de5e62084424405655857",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Clifford55": {
+      "source_sha256": "5b48356bb6ec82699c15865b40fdb4a00b36e43bcd8dcc941cf966c202444aa2",
+      "artifact_sha256": "f632ef1ec45e537198d57d6a0a3c7f8964cd6b2ffbb2d25940f5ffcba18e1434",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittOrthogonalReflections": {
+      "source_sha256": "479f967be466d21d77a047754d801fccc20f3546f5dc7776aaac4bfc51d8ccae",
+      "artifact_sha256": "abc65a35f9093a512a0381c6e1f8a6d56d606ae49304ee2c2813b5b512ae2fe7",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas": {
+      "source_sha256": "08ab257814808da4c2b62dec25a8288ceec53e6a1a5b1335b535ff639fb937b9",
+      "artifact_sha256": "2f6ebcf0d47b903118f97e28ab697c6a22cdedc98f1037f598fffc31b2401f51",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittPinReflections": {
+      "source_sha256": "f2ef150de75ec95e707947a16c23b7448fe4a08f7450d69e0339cc73314d0c12",
+      "artifact_sha256": "aad50142e4b552a895b9f35df106e8cb1a5d45c0abf3121c45ecfc927fb551bb",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittPinAction": {
+      "source_sha256": "89a818dfab92a3ad6d800a193f377a9d41b842a7088f167df4ca2770d25aaf96",
+      "artifact_sha256": "3db1c0a60056518d90679f94d0d3282e8b667ede1cfb9de4dbd2440fa10894f9",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittReflectionSubgroup": {
+      "source_sha256": "2ed25c6c28d2fa2def79207c41cc496a74c938d02811f52d8a3558a83eec33bd",
+      "artifact_sha256": "a3fad814d9ee6ffdcd6e2bf7c3036fc009aed423e76e9fcf430e02e4dd068172",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.RealQuadraticReflection": {
+      "source_sha256": "18cb879f8cd421fc1578e702926505bfe41866c2c06f7550e9150a898ab65b46",
+      "artifact_sha256": "83d8c89445717607699ce3df0fd7de03e09d77b52dff056274360cb5488207ca",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittOrthogonalNative": {
+      "source_sha256": "76e5050b3ba1d4488d7691a6388445dcd8a655ce9b8932803e7423f4f41a904a",
+      "artifact_sha256": "356e0337e060a98188997e31266a12b5b4ceb50a683aa02a9f4fcecb2770f04f",
+      "role": "dependency"
+    },
+    "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction": {
+      "source_sha256": "49e5f4db9811fd238a47a75426117ae0ca5ff9796e9c54497ca7dde666656581",
+      "artifact_sha256": "a1dba66c9380668f428513f20b086d6d538e620067471cdcbaf0908fc2b97098",
+      "role": "dependency"
+    },
+    "InfoGeometry.KL.Measure": {
+      "source_sha256": "a1c47ce75272f326ebc759ac21cd7a6eb81b6e2986c517a6c0d33aeeed004372",
+      "artifact_sha256": "51a8d0e8cc6b6bf04931884b6751cb74f00cb99bf1c4b9a1c3ef2a7abb1fb030",
+      "role": "dependency"
+    },
+    "InfoGeometry.Basic": {
+      "source_sha256": "ff3b9028d6bba5bd0d78f8ea7519ed14551b83fe5df9467dbf654d82581ca3f0",
+      "artifact_sha256": "643b03ff9fa5555995d0e55b34c559bcd19150a356ed8b3d8ddc2971c264ca93",
+      "role": "dependency"
+    },
+    "InfoGeometry.Information.Basic": {
+      "source_sha256": "d3433f8228c9fa80bea787029b1e1fe71699491d5127ddcc81a818bbfd456f64",
+      "artifact_sha256": "dca72a64cb53260eb75d3261b205a20ab25d4cf4e76943a61ac58d8af53780ff",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Twistor.Basic.Density": {
+      "source_sha256": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+      "artifact_sha256": "d601ab0004e15847b0afe94c5a8fcce877aef2a8874ea52da8b4c1df50d5982d",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Twistor.Basic.ParameterDomain": {
+      "source_sha256": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+      "artifact_sha256": "1726f4604f6fe33ed91b57784e11c54b37d9ac80bc3b7e4c5750bd0e5450242f",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Twistor.Basic.Reparametrization": {
+      "source_sha256": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+      "artifact_sha256": "12754ea41f4fd606e407a3452f861ae8e8adf94aaa7c3592e43d33f8e29a96a6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily": {
+      "source_sha256": "9500eb6caecb93ac05a9de77dde5136bf2416c917c96d868c1f6820c1f7ac500",
+      "artifact_sha256": "a1c9e40026fc742a6fe306652a2b022ac13374b076c6e61078c67216afc09ee6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Twistor.Basic": {
+      "source_sha256": "672390a2740ebca378a8f8d57342b48641b2a5a51d35c6ce4294f09a432f63fe",
+      "artifact_sha256": "21ed5b4e9b3cf0cb3b97fc43c46c6b02cf1c6ac608d49ed7ea69cf7ed5343a96",
+      "role": "dependency"
+    },
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": {
+      "source_sha256": "56e89f5d9d2eeab72457d1870cd65fb50284e79a7e88f700256bd6866f9d5b67",
+      "artifact_sha256": "357fba4010181db9ef8241c4a897b195be4c3d0c85b27cdea0901ed548a48b03",
+      "role": "dependency"
+    },
+    "InfoGeometry.Krein.KreinSpace": {
+      "source_sha256": "07642db17ce86fdd1bc67d226dd0c7c75fc07033c8610a3da200bfdbda06cdab",
+      "artifact_sha256": "8c1d39da10c107ae9654d1d9e3f59340efec05ddc45ae68a8dda9d993a6503a6",
+      "role": "dependency"
+    },
+    "InfoGeometry.Cartan.Involution": {
+      "source_sha256": "d407100337b0684f5dac751bc5372155fb1a86315395a05347419f26d855729c",
+      "artifact_sha256": "6902e09ed212a3071d54a0f4dcbf8c7ba52f14b0538ae3eb28364d084c1747ce",
+      "role": "dependency"
+    },
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": {
+      "source_sha256": "71a2dcad64a19921e86d5297a7039ad64af7aa1b7cf762f950861a26fa1fecd6",
+      "artifact_sha256": "32d31fd4daa45776e0dff358ad688d397c5899c573d97bc49b19de0936920642",
+      "role": "dependency"
+    },
+    "InfoGeometry.Krein.DoubledSpace": {
+      "source_sha256": "538cf13cbf7d6de1146821a8feae4f4b5c53bd594feb4fc17dcc6199f82dcab8",
+      "artifact_sha256": "59a5993557c30bd40c65ce5c495ef3bc03392f7dcea0d28a10a08b71112842a1",
+      "role": "dependency"
+    },
+    "InfoGeometry.Convex.ProjectiveRays": {
+      "source_sha256": "954c88a31177f673221773066efb2224ed68e6bf2a456d7d0d25931d6fef17fd",
+      "artifact_sha256": "4c6e0f54465865a5a9c490189fe08c7e96be79cbd5f0f1d40732392a6c0038a1",
+      "role": "dependency"
+    },
+    "InfoGeometry.Twistor.NullProjective": {
+      "source_sha256": "2f706ac6e568051885eae7da812f6acebcf09b3c0971363f92821cde6583670b",
+      "artifact_sha256": "f90c0c278f34b52002a1719e3f5174a8ef5a1bb5b8d1d7b407ea5136e72b7d44",
+      "role": "dependency"
+    },
+    "InfoGeometry.Twistor.PenroseTwistor": {
+      "source_sha256": "7d6a607aabbe56030ebce662f4bd3d96444c130f59e3f62d7bfab1ae6ac586c2",
+      "artifact_sha256": "1c84b24e2bff1b0fb3342cfd5858d845fb4cf4535073b0fb0e3d314becab7848",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.SplitOctonions": {
+      "source_sha256": "a374ad06c95fa7201c53c6a53530477de3bda1a675fda237be53afa219278c50",
+      "artifact_sha256": "31524823e5407004dd49def46a02cf7c081ca729fbdfe14d7ab264beac1e694c",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.NullBoundary": {
+      "source_sha256": "39b76879725f1c9a1340b130d053b53f5dc3cb808c31e4876bcbd64440c58746",
+      "artifact_sha256": "4b23ec03cd4353f3e56af501830184258c7e78c37274ecd8b85db0481f70d9a7",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.Cl55NullBoundaryBridge": {
+      "source_sha256": "3a918f8207ac77113e7598b60b3d3d9a07207f29e9afb09b7bd04b338cddd4a3",
+      "artifact_sha256": "fc0f89dc359e1715d818676c6703831724ddb1fe547c29ee6851fc2df7b7f971",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55": {
+      "source_sha256": "91a2b794f3d4215915b9fa7906026ef8a99f09912e13a0ff7fdbd6371cacab2b",
+      "artifact_sha256": "0b12a48e11910bc6087133312ce6859132fe3701aafc58766a4e325dbe783adc",
+      "role": "dependency"
+    },
+    "InfoGeometry.Meta.Architecture": {
+      "source_sha256": "8c18eb9b19c0f34cc7aa072ed742e0c02583a46d6f7ec3126a86b82907a617a0",
+      "artifact_sha256": "0415b5e36b786c1ed5c45a82ae0f3c9d91c184ef5830a5ab36a47e55977faf89",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.ConformalInversionCore": {
+      "source_sha256": "61514c2023611f293bcc1c8705935a5ff8497c869a72d5501440097e4a635820",
+      "artifact_sha256": "61f93c4379798e53b5825c8920936c4ffbe8c856768b6850400092b719da76d2",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.ConformalFiveGradeInversion": {
+      "source_sha256": "712765d81a34b55a6a8e3e1d09d8a56bdd93f190fe5eb563f42439f55f578ea3",
+      "artifact_sha256": "b7f102b520318c1587ae56ce3b7c7b008d56e4faa35bd5309919acd446a9f87d",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.FiveGradedCentralizer": {
+      "source_sha256": "abd47673fa91476267695b32b37a8c7bd850d1ab09380dadb5c1658a1211863a",
+      "artifact_sha256": "1824b947b550f8dc539c7e51f5d98fec77db76b1fe75ef4a6367d4931787d591",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.HestenesKreinModularGeometry": {
+      "source_sha256": "c6a045e2db0d9fd9247c362b6a7a6d87dfd85a1a70f46c54b1a5bbd52cb30765",
+      "artifact_sha256": "fafe4c05e79d42ed70cf28f4312b98edb180d979d0a67eb8bc7ce92fd135fbca",
+      "role": "dependency"
+    },
+    "InfoGeometryCore.Basic": {
+      "source_sha256": "96865436436318b4b4ff5489454357353c899272b93aa2d077704d672e189c7d",
+      "artifact_sha256": "ffd6ff264ea547bfdac18b337386ce6740aedcd2786c781e17fca486f16a5413",
+      "role": "dependency"
+    },
+    "InfoGeometry.Canonical.PauliHestenesSpinMomentum": {
+      "source_sha256": "5ea56655f9f9c4d76a4e659f6a8051082248604aec4089fd39bd2b9e8a1c0202",
+      "artifact_sha256": "7f51cb2753520530de8bec285c706e040ba2ff7406f701daa74e15c4d5c1d7b2",
+      "role": "dependency"
+    },
+    "InfoGeometry.Projective.KleinQuadric": {
+      "source_sha256": "e1754b27170f3e1b8da01b43a03b22188daf1be88495906cbf2658b4b9869f3e",
+      "artifact_sha256": "25863104ba397d78f4a73ee766eb23d48b122702a8b3488a9616ccc4698f2181",
+      "role": "dependency"
+    },
+    "InfoGeometry.Bridge.ZornConformalSixConeBridge": {
+      "source_sha256": "4354e4b14dc792338fe88e628e7e781a8b75d3b5898da7e3b2c58d056aefb033",
+      "artifact_sha256": "25dd7170299f45539c9731e46d19441739d0f35d0ccba5e1f1cec32287f2b8f7",
+      "role": "dependency"
+    },
+    "InfoGeometry.Twistor.PluckerLorentzRealForm": {
+      "source_sha256": "eee8d5d5cf893cf3e15c91cf410caf117cc35eeaf3b2f722e1d6f3795415f356",
+      "artifact_sha256": "bac67ea194300173440ca9679b42840a0951da7f22dd249d8c40571253ec5dd3",
+      "role": "dependency"
+    },
+    "InfoGeometry.Twistor.RealConformalPlucker": {
+      "source_sha256": "7774601bf6339de6853669d0ffce297c4674b2cc57d75f3f1f1d25a69373a7a7",
+      "artifact_sha256": "137937b3d1476e9fba07bde07d054811b5aa9adfb5b2c944d95422b6208b7c9b",
+      "role": "unchanged_selected_owner"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.Crossing": {
+      "source_sha256": "febeb4dc12473d0d5a4da81002b2ce4c4960f503a1f79ad5d9de786418cafedc",
+      "artifact_sha256": "58b8d5acbf33220f00278e472ae01e9382f4c7eace5b84743164537fd85d5dfb",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction": {
+      "source_sha256": "60a8bbcd2cb4b6489427c0262671d4178c04f0edc815b3a15624cc55f799051a",
+      "artifact_sha256": "d0d045537ed20c8dbcad7ccc181f105b8ba46e2b68aa7745478acda1fde15dab",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw": {
+      "source_sha256": "1e90d70ab1c78ddbc99a4636f8697428cd03530af1e92ceed85c6cbed1f49ee0",
+      "artifact_sha256": "545fc3f3c8d4fee7f79bbbdc43aa1112230deb79280bee357d67e07368256051",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening": {
+      "source_sha256": "18a5504658a39b7bbd1ca469b11e2693d3c57dafe6622453e331d1d22f22841a",
+      "artifact_sha256": "424fda9787db87cd15b62b54eaca4e90fc82668299f85f1774c01557ff261879",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef": {
+      "source_sha256": "a8fd4274b2e0cd435e414eb1a7708670756e8bc90419ca17e7d43a43bf8e84fd",
+      "artifact_sha256": "f9b031813ced6435d53427eb98cb4a82d4c988015c18547576ee875db70d47fb",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank": {
+      "source_sha256": "81fab98dcb0d109fc8e79add9c54f10a21a2bb56f5b1d5a22a2d9510da34e51d",
+      "artifact_sha256": "f6f0ded9ae5feb87e979daec7b05fe14d7ceba8d388c9dface0b252fe05b22c5",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations": {
+      "source_sha256": "1176531d1a82945179ed121534508e50d1d60541e183d4448a96faec897bcd68",
+      "artifact_sha256": "d30e0f08a4da707c46f5e4cb81c6013245d9b043749784378d419a076c31f209",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank": {
+      "source_sha256": "d3a2398ea3aea23c5fb2cb120fd12552ed7db2ae71c107d1b9f7903a279f84a7",
+      "artifact_sha256": "ca642412f8add8af7ed4e6bd5ded8a88d029a2dd9ac14348764e8a7d83dfc99e",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct": {
+      "source_sha256": "940d9747a8aadec9ebc6b0e1aad7947e76ff5d069b0b91a4a49a4c5d74eecbf8",
+      "artifact_sha256": "7fd70b67e7457d47002a2f4f0b82580255cbd6c28273935b9551c13864a1ce58",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product": {
+      "source_sha256": "dafb1fac7e478a0f83c402f6ae692b162cf75b7e442126be000d89516443e8ca",
+      "artifact_sha256": "ca5e2841a6142afdde0f190eb5a39bcd8d416e75f7d20ffff1de6e96a1ef9611",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops": {
+      "source_sha256": "f980b0fdb2366787d78a97a5ca627ca50470f3f80a5264da4dac0a80168333cf",
+      "artifact_sha256": "adf838cf76ff89d4b46d03893c741293d5da1e94d4bec1393e7fb5cff55d5c3b",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient": {
+      "source_sha256": "1a03dc96ebde755e908df2595c3d3e6f1869ab86af2830959e582fe7b7280148",
+      "artifact_sha256": "f1bcfe548db57a68d08dd1abc4930d421eca33fa0b83f368cb5d930d3d24b371",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum": {
+      "source_sha256": "0df74e3b52aa5eda416280af0602ee2440348eb1b7d70d457227f436b2f5fbaa",
+      "artifact_sha256": "f949ade74d864f601624a96446d911d3931e29770b2e45ebf955d1146418cba4",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws": {
+      "source_sha256": "1b859b0c57546085b0d65ff43f79472cbffedf68f03a1eb7d1037ca083142299",
+      "artifact_sha256": "df44103304f7dd4bc6e6ec72ca2c4d9f11b7612bb63a2f62a75d559f904af2fe",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws": {
+      "source_sha256": "9572dee1a49b5456ed107a879752c343116fd816606784cfa89dd84052374a91",
+      "artifact_sha256": "e42636854a95e4c72d635c50a75dc062bd3c16ad9a06d375153334988a3f0775",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib": {
+      "source_sha256": "af3ebcb2bdd2a732d45b350230c152098dcbc51083b5094cd23476bf16b83e9c",
+      "artifact_sha256": "3729ba0056baf94588af440c5a504b113057e9b10470aa028eeb832a70109eb8",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring": {
+      "source_sha256": "458757713923c14c5fd3593edc9e9a3efe68bfd06cef2934f0d6bfb0b351ec8f",
+      "artifact_sha256": "5ae006f3d675a7078f41dbf00ab63e30e9d198ce17d1508f516ffe88970dabbf",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum": {
+      "source_sha256": "887e3a28a2eb9ccac720ccb63d285c1e6c5ec476021e3d269df1e68debfa91f6",
+      "artifact_sha256": "7655ebcc368fa92ba31887d37877ddd802c66a6910e9bb4ba7148f58c1889ae6",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": {
+      "source_sha256": "99c0e93e3034cea6681eac99a312ff11365c2ba3d3f73d444d26ba5693b4a40a",
+      "artifact_sha256": "dcb7c6992cd47360384799418cbf1e724c8f61fb1b8bff2643c5988c9f48b49c",
+      "role": "unchanged_selected_owner"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.Doubling": {
+      "source_sha256": "f8e66eddd611d7690d4d529e457159ec51fb5146fdbd9f705bf9b76b263052ec",
+      "artifact_sha256": "3adf32c29c0ecf22de84f535eec2bc999edff2b811b92838b889fcdd5afe09d6",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison": {
+      "source_sha256": "d846c40f21c6a834d12b399d7f30a62c2d576c85851c96f7a0b66ebdd8da03e5",
+      "artifact_sha256": "6790850571b12611be62e6f6c787e13515d3c83d6526f517d59014badf5b2e9a",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection": {
+      "source_sha256": "502c7bdc5d93ac877db4dad0b2594df7f82703f7caf041481036c3091b1c34eb",
+      "artifact_sha256": "aae3bfc9a46fbf4d7eb0bba7d5e9fcbffccff5c1ed84a8ed6e84d78c0c7f3051",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum": {
+      "source_sha256": "1bb379e04df62b7d105131682dfb5fcd40072f1b3611cfd02ac1d8a91ab15a48",
+      "artifact_sha256": "70ad4d2d73e87a81ece1a400bdd693132347f6af00da9859b4e55645d979b9f2",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero": {
+      "source_sha256": "5e1e169c363480065433266e52b486d4887f71a1baf14a2744e6a546a14dce58",
+      "artifact_sha256": "32b4db203b7d431d555ed7270f0f01ec66c9d34755336c66b6b4e7819b406ba6",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": {
+      "source_sha256": "ae165cfd26faa7dd1e63986d5a1ec5df006383589a41b153a38e70d458004f3e",
+      "artifact_sha256": "8197908f91357ad970c9c4337c67e7dbdeccff4081742dd4e9afebcd92ba0f5e",
+      "role": "unchanged_selected_owner"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.Width": {
+      "source_sha256": "18dc8c4f0be0c4cdfdaa812d755031dd7a69156ca971d00fe5a4b8f4d92393db",
+      "artifact_sha256": "18c8a55cf384f9d51e57cc4b51bb9e51cb6a0052c5dd73988db05d6231b1a207",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute": {
+      "source_sha256": "ffadcb34d230c04268a4720ca0ab3b09a57e802706316b094ea5ec7c431872b8",
+      "artifact_sha256": "58d17ff5a172eaecbe58f38104a1349b192275681a32073441bf8920890e832e",
+      "role": "dependency"
+    },
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": {
+      "source_sha256": "d0204f91bbc307ae77cf132dfc77af82be493578a5891c9bfcc37c0dff146590",
+      "artifact_sha256": "7943ac32325a0679f9e449641255aca1540eccd1e0bc8dbf9af757e5afb78c3f",
+      "role": "unchanged_selected_owner"
+    },
+    "InfoGeometry.Spectral.MatrixCutPrice": {
+      "source_sha256": "c7e3ac7f17a91acc28d6891da93e05062ff25d1ef7f7ab65a0934cc5061e3c5f",
+      "artifact_sha256": "3b63344613b71971429441e5b230e93a1fa44514e33481e71386159ff2369807",
+      "role": "unchanged_selected_owner"
+    }
+  },
+  "artifact_provenance": "Reused bytes match output hashes recorded by the prior native PASS receipt. Its initial dependency-checkpoint trust boundary remains documented in that receipt.",
+  "audit_summary": {
+    "axiom_whitelist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "declarations": 257,
+    "modules": [
+      "InfoGeometry.Clifford.RealConformalGeometry",
+      "InfoGeometry.Clifford.RealConformalIncidence",
+      "InfoGeometry.Clifford.RealConformalChirality",
+      "InfoGeometry.Clifford.RealConformalWitt",
+      "InfoGeometry.Twistor.RealConformalPlucker",
+      "OAI.LinearAlgebra.SpectralBooks.CutSpectrum",
+      "OAI.LinearAlgebra.SpectralBooks.RawLogPrice",
+      "OAI.LinearAlgebra.SpectralBooks.TriangleWidth",
+      "InfoGeometry.Spectral.MatrixCutPrice",
+      "InfoGeometry.Spectral.ConformalCutPrice"
+    ],
+    "record": "summary",
+    "status": "PASS"
+  },
+  "audit_comparison": {
+    "unchanged_baseline_records": 256,
+    "added_consumer_declarations": [
+      "InfoGeometry.Spectral.ConformalCutPrice.actionMatrix_noncommuting_witness"
+    ],
+    "removed_or_changed": []
+  },
+  "output_artifacts_sha256": {
+    "InfoGeometry.Algebra.FiniteSpinAlgebra": "bf417e1fce575f46b123cd5f049595ded4bcc1798392f5ac3fc2cc59b19100c6",
+    "InfoGeometry.Clifford.SplitQ11": "9e710b0254523f005893fc1692ab4a3e7a205adee1642ee4fa7dfb302f661e2a",
+    "InfoGeometry.Clifford.Cl11Matrix": "3cfd75e841a3f4a3306fdf47aafbea9c042ea0cd48836df47459a6abd8768c79",
+    "InfoGeometry.Clifford.SplitAtomDoubling.Basic": "87e7c8f431070ce93e95d73d1ad3e0c5e691f9c7dd871f3f94383352408ce188",
+    "InfoGeometry.Clifford.Cl11GradedTensorUntwist": "238f27e611f3f06f314d0b6161b48dd6fa820957d6a8e7fb318d1ecef9441014",
+    "InfoGeometry.Canonical.HestenesClPlus14": "fbf8875d0653aa95c193d1d41b0eccd847f7c24baa04078f4cb43dae6fe9f6c7",
+    "InfoGeometry.Canonical.HestenesCliffordDimension": "7668b58cee627d5d9907e9655a7d0351eb4611ecbf9a5b736a24e425d289eff3",
+    "InfoGeometry.Clifford.RealSpacetimeQuaternion": "8c2f93c35429df461a2d4348e2899754624ad411e6237ad6e9fc95b12c5f93a6",
+    "InfoGeometry.Clifford.RealConformalGeometry": "734753a8f3ea28b713626b608f95930ddd8d1ceeec34a7ff1bd9a073762e01db",
+    "InfoGeometry.Twistor.RealTwistorIncidence": "d563ae068638c0638f2fa3ac31a7cc27087b0ac935238e828fe9143afd646310",
+    "InfoGeometry.Quantum.MatrixTensorRank": "8901aaf36196c3bdd525dc2384a9d4e18ec669795d4c790f81bae242934a0db6",
+    "InfoGeometry.Clifford.RealConformalIncidence": "ac8a5a3a5294cfbd55426d7e6f5a2f5e982bd51d72f40a0ef8ca5d2928e99c27",
+    "InfoGeometry.Canonical.HestenesEvenReversion": "1590dd1b93391c445dd939fad5fd5676c1c48e526166f129bf79a0cf5f2c2fbc",
+    "InfoGeometry.Canonical.HestenesHermitianAdjoint": "2ead1a72dd74165b856b6248a9726c294149a955985675c6de390315fcb674b4",
+    "InfoGeometry.Clifford.RealSpacetimeSpinor": "1767de8e1f9d7563d05e8fc2a70c0aeda2014f40b50eac835a25348c4723e845",
+    "InfoGeometry.Clifford.RealSpacetimeObserver": "35208e1d07fbb4e36fe1949b0a56ce70b72ee0ebc3a03c5b156e2a6c88dcca54",
+    "InfoGeometry.Clifford.RightPhaseDynamics": "48443ccc5929f161f7a60803997728efb486f7eb4ee355b51fa986e0168c3b43",
+    "InfoGeometry.Clifford.RealSpacetimeMassSigns": "20c1e12bd0eff83db4d576be146233be94f5843c2febb6f0d564ce98689bc30d",
+    "InfoGeometry.Algebra.LinearInvolutionProjectors": "a019cba64e37db0a2135b5f1a52c82398fe4cb238d0473d1775a43db533bffee",
+    "InfoGeometry.Algebra.AntilinearSquare": "e8398ebaaa850e91b70ea428b0d7f08ca49395c8f8b26c98205b139852f30d5b",
+    "InfoGeometry.Clifford.RealConformalChirality": "513416eb35894ef111118a5f1f1dffd9e54eb62b12f4f7ff053cd7aea266e077",
+    "InfoGeometry.Clifford.RealConformalWitt": "f1b4bf6fe24fdae1186b9469ed281bdf65b6323dc5edb82dcb1f5bb942940b3a",
+    "InfoGeometry.Projective.KleinQuadricPlucker": "77fb097f10ed300985e73e62a24d9eff4b34a1c93703fde030d6a54a4080507b",
+    "InfoGeometry.Twistor.PluckerInfinityChart": "ab0f6f8590451f1663b46dd1e30a140d2e37f5caae9de5e62084424405655857",
+    "InfoGeometry.Clifford.Clifford55": "f632ef1ec45e537198d57d6a0a3c7f8964cd6b2ffbb2d25940f5ffcba18e1434",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalReflections": "abc65a35f9093a512a0381c6e1f8a6d56d606ae49304ee2c2813b5b512ae2fe7",
+    "InfoGeometry.Clifford.Cl55WittPinAlgebraLemmas": "2f6ebcf0d47b903118f97e28ab697c6a22cdedc98f1037f598fffc31b2401f51",
+    "InfoGeometry.Clifford.Cl55WittPinReflections": "aad50142e4b552a895b9f35df106e8cb1a5d45c0abf3121c45ecfc927fb551bb",
+    "InfoGeometry.Clifford.Cl55WittPinAction": "3db1c0a60056518d90679f94d0d3282e8b667ede1cfb9de4dbd2440fa10894f9",
+    "InfoGeometry.Clifford.Cl55WittReflectionSubgroup": "a3fad814d9ee6ffdcd6e2bf7c3036fc009aed423e76e9fcf430e02e4dd068172",
+    "InfoGeometry.Clifford.RealQuadraticReflection": "83d8c89445717607699ce3df0fd7de03e09d77b52dff056274360cb5488207ca",
+    "InfoGeometry.Clifford.Cl55WittOrthogonalNative": "356e0337e060a98188997e31266a12b5b4ceb50a683aa02a9f4fcecb2770f04f",
+    "InfoGeometry.Clifford.Cl55WittPinOrthogonalAction": "a1dba66c9380668f428513f20b086d6d538e620067471cdcbaf0908fc2b97098",
+    "InfoGeometry.KL.Measure": "51a8d0e8cc6b6bf04931884b6751cb74f00cb99bf1c4b9a1c3ef2a7abb1fb030",
+    "InfoGeometry.Basic": "643b03ff9fa5555995d0e55b34c559bcd19150a356ed8b3d8ddc2971c264ca93",
+    "InfoGeometry.Information.Basic": "dca72a64cb53260eb75d3261b205a20ab25d4cf4e76943a61ac58d8af53780ff",
+    "InfoGeometry.Projective.Twistor.Basic.Density": "d601ab0004e15847b0afe94c5a8fcce877aef2a8874ea52da8b4c1df50d5982d",
+    "InfoGeometry.Projective.Twistor.Basic.ParameterDomain": "1726f4604f6fe33ed91b57784e11c54b37d9ac80bc3b7e4c5750bd0e5450242f",
+    "InfoGeometry.Projective.Twistor.Basic.Reparametrization": "12754ea41f4fd606e407a3452f861ae8e8adf94aaa7c3592e43d33f8e29a96a6",
+    "InfoGeometry.Projective.Twistor.Basic.StatisticalFamily": "a1c9e40026fc742a6fe306652a2b022ac13374b076c6e61078c67216afc09ee6",
+    "InfoGeometry.Projective.Twistor.Basic": "21ed5b4e9b3cf0cb3b97fc43c46c6b02cf1c6ac608d49ed7ea69cf7ed5343a96",
+    "InfoGeometry.GrandUnification.ArchetypeDictionary": "357fba4010181db9ef8241c4a897b195be4c3d0c85b27cdea0901ed548a48b03",
+    "InfoGeometry.Krein.KreinSpace": "8c1d39da10c107ae9654d1d9e3f59340efec05ddc45ae68a8dda9d993a6503a6",
+    "InfoGeometry.Cartan.Involution": "6902e09ed212a3071d54a0f4dcbf8c7ba52f14b0538ae3eb28364d084c1747ce",
+    "InfoGeometry.Krein.InvolutiveSelfDualCarrier": "32d31fd4daa45776e0dff358ad688d397c5899c573d97bc49b19de0936920642",
+    "InfoGeometry.Krein.DoubledSpace": "59a5993557c30bd40c65ce5c495ef3bc03392f7dcea0d28a10a08b71112842a1",
+    "InfoGeometry.Convex.ProjectiveRays": "4c6e0f54465865a5a9c490189fe08c7e96be79cbd5f0f1d40732392a6c0038a1",
+    "InfoGeometry.Twistor.NullProjective": "f90c0c278f34b52002a1719e3f5174a8ef5a1bb5b8d1d7b407ea5136e72b7d44",
+    "InfoGeometry.Twistor.PenroseTwistor": "1c84b24e2bff1b0fb3342cfd5858d845fb4cf4535073b0fb0e3d314becab7848",
+    "InfoGeometry.Projective.SplitOctonions": "31524823e5407004dd49def46a02cf7c081ca729fbdfe14d7ab264beac1e694c",
+    "InfoGeometry.Projective.NullBoundary": "4b23ec03cd4353f3e56af501830184258c7e78c37274ecd8b85db0481f70d9a7",
+    "InfoGeometry.Projective.Cl55NullBoundaryBridge": "fc0f89dc359e1715d818676c6703831724ddb1fe547c29ee6851fc2df7b7f971",
+    "InfoGeometry.Canonical.ProjectiveAffineConformalClosure55": "0b12a48e11910bc6087133312ce6859132fe3701aafc58766a4e325dbe783adc",
+    "InfoGeometry.Meta.Architecture": "0415b5e36b786c1ed5c45a82ae0f3c9d91c184ef5830a5ab36a47e55977faf89",
+    "InfoGeometry.Canonical.ConformalInversionCore": "61f93c4379798e53b5825c8920936c4ffbe8c856768b6850400092b719da76d2",
+    "InfoGeometry.Canonical.ConformalFiveGradeInversion": "b7f102b520318c1587ae56ce3b7c7b008d56e4faa35bd5309919acd446a9f87d",
+    "InfoGeometry.Projective.FiveGradedCentralizer": "1824b947b550f8dc539c7e51f5d98fec77db76b1fe75ef4a6367d4931787d591",
+    "InfoGeometry.Canonical.HestenesKreinModularGeometry": "fafe4c05e79d42ed70cf28f4312b98edb180d979d0a67eb8bc7ce92fd135fbca",
+    "InfoGeometryCore.Basic": "ffd6ff264ea547bfdac18b337386ce6740aedcd2786c781e17fca486f16a5413",
+    "InfoGeometry.Canonical.PauliHestenesSpinMomentum": "7f51cb2753520530de8bec285c706e040ba2ff7406f701daa74e15c4d5c1d7b2",
+    "InfoGeometry.Projective.KleinQuadric": "25863104ba397d78f4a73ee766eb23d48b122702a8b3488a9616ccc4698f2181",
+    "InfoGeometry.Bridge.ZornConformalSixConeBridge": "25dd7170299f45539c9731e46d19441739d0f35d0ccba5e1f1cec32287f2b8f7",
+    "InfoGeometry.Twistor.PluckerLorentzRealForm": "bac67ea194300173440ca9679b42840a0951da7f22dd249d8c40571253ec5dd3",
+    "InfoGeometry.Twistor.RealConformalPlucker": "137937b3d1476e9fba07bde07d054811b5aa9adfb5b2c944d95422b6208b7c9b",
+    "OAI.LinearAlgebra.SpectralBooks.Crossing": "58b8d5acbf33220f00278e472ae01e9382f4c7eace5b84743164537fd85d5dfb",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction": "d0d045537ed20c8dbcad7ccc181f105b8ba46e2b68aa7745478acda1fde15dab",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw": "545fc3f3c8d4fee7f79bbbdc43aa1112230deb79280bee357d67e07368256051",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlattening": "424fda9787db87cd15b62b54eaca4e90fc82668299f85f1774c01557ff261879",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef": "f9b031813ced6435d53427eb98cb4a82d4c988015c18547576ee875db70d47fb",
+    "OAI.LinearAlgebra.SpectralBooks.BlockDiagRank": "f6f0ded9ae5feb87e979daec7b05fe14d7ceba8d388c9dface0b252fe05b22c5",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningOperations": "d30e0f08a4da707c46f5e4cb81c6013245d9b043749784378d419a076c31f209",
+    "OAI.LinearAlgebra.SpectralBooks.KroneckerRank": "ca642412f8add8af7ed4e6bd5ded8a88d029a2dd9ac14348764e8a7d83dfc99e",
+    "OAI.LinearAlgebra.SpectralBooks.SiteFlatteningProduct": "7fd70b67e7457d47002a2f4f0b82580255cbd6c28273935b9551c13864a1ce58",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product": "ca5e2841a6142afdde0f190eb5a39bcd8d416e75f7d20ffff1de6e96a1ef9611",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops": "adf838cf76ff89d4b46d03893c741293d5da1e94d4bec1393e7fb5cff55d5c3b",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient": "f1bcfe548db57a68d08dd1abc4930d421eca33fa0b83f368cb5d930d3d24b371",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum": "f949ade74d864f601624a96446d911d3931e29770b2e45ebf955d1146418cba4",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws": "df44103304f7dd4bc6e6ec72ca2c4d9f11b7612bb63a2f62a75d559f904af2fe",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws": "e42636854a95e4c72d635c50a75dc062bd3c16ad9a06d375153334988a3f0775",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib": "3729ba0056baf94588af440c5a504b113057e9b10470aa028eeb832a70109eb8",
+    "OAI.LinearAlgebra.SpectralBooks.TensorSemiring": "5ae006f3d675a7078f41dbf00ab63e30e9d198ce17d1508f516ffe88970dabbf",
+    "OAI.LinearAlgebra.SpectralBooks.Spectrum": "7655ebcc368fa92ba31887d37877ddd802c66a6910e9bb4ba7148f58c1889ae6",
+    "OAI.LinearAlgebra.SpectralBooks.CutSpectrum": "dcb7c6992cd47360384799418cbf1e724c8f61fb1b8bff2643c5988c9f48b49c",
+    "OAI.LinearAlgebra.SpectralBooks.Doubling": "3adf32c29c0ecf22de84f535eec2bc999edff2b811b92838b889fcdd5afe09d6",
+    "OAI.LinearAlgebra.SpectralBooks.StrictComparison": "6790850571b12611be62e6f6c787e13515d3c83d6526f517d59014badf5b2e9a",
+    "OAI.LinearAlgebra.SpectralBooks.PriceSelection": "aae3bfc9a46fbf4d7eb0bba7d5e9fcbffccff5c1ed84a8ed6e84d78c0c7f3051",
+    "OAI.LinearAlgebra.SpectralBooks.SiteSpectrum": "70ad4d2d73e87a81ece1a400bdd693132347f6af00da9859b4e55645d979b9f2",
+    "OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero": "32b4db203b7d431d555ed7270f0f01ec66c9d34755336c66b6b4e7819b406ba6",
+    "OAI.LinearAlgebra.SpectralBooks.RawLogPrice": "8197908f91357ad970c9c4337c67e7dbdeccff4081742dd4e9afebcd92ba0f5e",
+    "OAI.LinearAlgebra.SpectralBooks.Width": "18c8a55cf384f9d51e57cc4b51bb9e51cb6a0052c5dd73988db05d6231b1a207",
+    "OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute": "58d17ff5a172eaecbe58f38104a1349b192275681a32073441bf8920890e832e",
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth": "7943ac32325a0679f9e449641255aca1540eccd1e0bc8dbf9af757e5afb78c3f",
+    "InfoGeometry.Spectral.MatrixCutPrice": "3b63344613b71971429441e5b230e93a1fa44514e33481e71386159ff2369807",
+    "InfoGeometry.Spectral.ConformalCutPrice": "b009c859877f2b4ad7991e494a0f8955b1e8ab40bde20672a49e0eb7eab1b588"
+  }
+}

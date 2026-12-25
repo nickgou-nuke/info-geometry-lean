@@ -94,6 +94,34 @@ theorem pointAction_eq_zero_iff (x : V14) (z : Carrier) :
     · change ι14 x * z.2 - z.1 = 0
       rw [h, sub_self]
 
+/-- The null Clifford representative acts by a square-zero endomorphism. -/
+theorem pointAction_comp_self (x : V14) :
+    (pointAction x).comp (pointAction x) = 0 := by
+  change (blockAction (pointVector x)).comp (blockAction (pointVector x)) = 0
+  rw [← blockAction_mul, pointVector_sq]
+  apply LinearMap.ext
+  intro z
+  apply Prod.ext <;> simp [blockAction]
+
+/-- The square-zero point action is exact on the doubled regular module. -/
+theorem pointAction_range_eq_ker (x : V14) :
+    LinearMap.range (pointAction x) = LinearMap.ker (pointAction x) := by
+  apply le_antisymm
+  · intro z hz
+    obtain ⟨w, rfl⟩ := LinearMap.mem_range.mp hz
+    rw [LinearMap.mem_ker]
+    exact LinearMap.congr_fun (pointAction_comp_self x) w
+  · intro z hz
+    have h : z.1 = ι14 x * z.2 :=
+      (pointAction_eq_zero_iff x z).mp (LinearMap.mem_ker.mp hz)
+    refine LinearMap.mem_range.mpr ⟨(-z.2, 0), ?_⟩
+    rw [pointAction_apply]
+    apply Prod.ext
+    · change algebraMap ℝ Cl14 (Q14 x) * 0 - ι14 x * (-z.2) = z.1
+      simpa only [mul_zero, mul_neg, zero_sub, neg_neg] using h.symm
+    · change ι14 x * 0 - -z.2 = z.2
+      simp only [mul_zero, sub_neg_eq_add, zero_add]
+
 /-- The conformal Clifford kernel is the repository's native real incidence submodule. -/
 theorem pointAction_ker_eq_incidenceSpace (x : V14) :
     LinearMap.ker (pointAction x) = incidenceSpace (solder x) := by

@@ -933,7 +933,8 @@ lean_lib OAI where
     `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.PolygonAction,
     `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.TupleChartDomain,
     `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.Supported,
-    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.ShiftedSlots
+    `OAI.GroupTheory.SimpleAmenable.PolygonGeometry.ShiftedSlots,
+    .submodules `OAI.LinearAlgebra.SpectralBooks
   ]
 
 -- The external Coxeter reference is compiled against the same root Mathlib
@@ -1026,9 +1027,20 @@ lean_lib InfoGeometryTestSuite where
     .one `polarized_z2_e2e.Tier3_CrossFeature,
     .one `polarized_z2_e2e.Tier4_Applications,
     .one `E7E8Tier2AxiomAudit,
+    .one `Erlangen2FunctorOntologyAxiomAudit,
     .one `WikiArithmeticBridgesAudit,
-    .one `OperatorAlgebraGroupoidsE2ETests
+    .one `OperatorAlgebraGroupoidsE2ETests,
+    .one `O55Cl55KreinCayleyAcceptanceTests,
+    .one `FourCarrierLayerAlignmentAcceptanceTests,
+    .one `MathArchetypesAcceptanceTests,
+    .one `TwoLevelNuclearSpacetimeAcceptanceTests,
+    .one `GaloisDrazinPicardVessiotAcceptanceTests,
+    .one `SplitG22DerivationsAxiomAudit
   ]
+
+lean_lib MathArchetypes where
+  srcDir := ".."
+  roots := #[`MathArchetypes]
 
 lean_lib AuditNativeScoped where
   srcDir := "../tests"

@@ -1,6 +1,6 @@
 # Clifford, Plücker, and tensor spectral integration
 
-> **Consolidation note (`mathlib-v4.36.0`):** `lean/InfoGeometry/Spectral/MatrixCutPrice.lean`, `lean/InfoGeometry/Spectral/ConformalCutPrice.lean`, and `verification/clifford-spectral/RECEIPT.md` (along with the Lean 4.34.1 `verification/{clifford-spectral,real-conformal}/*` suites) are omitted on `mathlib-v4.36.0` because the external `OAI.LinearAlgebra.SpectralBooks` dependency was removed from `.gitmodules` and `lakefile.lean`. All non-OAI conformal incidence theorems—including `pointAction_comp_self` and `pointAction_range_eq_ker` from `upstream/feat/real-conformal-clifford-contract`—are folded into `lean/InfoGeometry/Clifford/RealConformalIncidence.lean`, alongside `lean/InfoGeometry/Twistor/RealConformalPlucker.lean`.
+> **Consolidation note (`mathlib-v4.36.0`):** The current v4.36 worktree retains `lean/InfoGeometry/Spectral/MatrixCutPrice.lean`, `lean/InfoGeometry/Spectral/ConformalCutPrice.lean`, `lean/InfoGeometry/Twistor/RealConformalPlucker.lean`, and the `verification/{clifford-spectral,real-conformal}` packages. `lean/InfoGeometry/All.lean` imports the spectral modules, and `lakefile.lean` configures `OAI.LinearAlgebra.SpectralBooks` from `external_refs/openai-math`. The focused real-conformal project is pinned to Lean 4.36.0 and Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. This records source and build configuration only: the local submodule state and v4.36 build/axiom gates still require recorded validation.
 
 ## Provenance and state
 

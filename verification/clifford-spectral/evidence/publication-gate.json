@@ -1,0 +1,25 @@
+{
+  "record": "ordinary_pre_push_hook_execution",
+  "status": "FAIL",
+  "repository_commit": "1c8c6af49e63250415d201eee928c793c14423af",
+  "repository_tree": "2eace02046f35ee2444b040562b234271aa2559f",
+  "remote_base": "8efca318a52af81630d62a9ec28fca414d0eb223",
+  "argv": [
+    "bash",
+    ".githooks/pre-push"
+  ],
+  "stdin": "refs/heads/codex/clifford-spectral-bridge-20261208 1c8c6af49e63250415d201eee928c793c14423af refs/heads/feat/real-conformal-clifford-contract 8efca318a52af81630d62a9ec28fca414d0eb223\n",
+  "network_ref_update_performed": false,
+  "hook_sha256": "6591ac2293d504aadebd7f2b78146daa10baf35e0e6868e21d6ab2bdb56309df",
+  "quality_script_sha256": "66706bb359f6c19552620b944ce109173e496cadb4ea90dafc885cd614ca1202",
+  "git_status_before": "",
+  "pin_sha256_before": {
+    "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "lake-manifest.json": "9955692d994419239c1b6582a81c16d41b27b500aa6fc837cad6f847fe550d59"
+  },
+  "exit_code": 1,
+  "log": "/workspace/scratch/02ef46b52a97/verification/publication-gate/pre-push.log",
+  "log_sha256": "be0a543d4c3d2aac205a4ebe3cec2c96a62ffce637ae749d8fc8bc87c5d14c9b",
+  "git_status_after": "",
+  "pins_unchanged": true
+}

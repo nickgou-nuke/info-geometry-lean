@@ -1,0 +1,167 @@
+{
+  "status": "FAIL",
+  "scope": "seven repository owners; staged audit; 94-module lexical scan",
+  "native_result_sha256": "278e69222fdbe9dc3c9fd7a667f89c0aa7d6cf487a1619dcdfcb98cdfbdc4426",
+  "controls_sha256": {
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/infra/opengauss_screener.py": "1596c160f1d9fac1e3c09ac0f6d003add1cd49137d07dc8fd0c0b2fd7b836867",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/build_lock.py": "276bd21076a0300aaff235c6e01731b2a7318ada9094e754ec81f9dc7de04c45",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/infra/opengauss_cli.py": "cb0e4045a33051a700939ef1761cf6cdea9bb8d33fdf19b3ca4745319a9095d6",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/proof_proxy_staged_gate.py": "6ee9b5462da63919ddfbff0e3afd557e5e28d4709ef2af88a7fed3c485173147",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/semantic_vacuity_patterns.json": "01cd14be0fdb966fbe93e93d2729d6822dc375c85f6338a7d67b70758fd87082",
+    "/workspace/scratch/02ef46b52a97/candidates/clifford-spectral/run_static_qa.py": "8e7405601a83d9f265d7682ae77098ade485712753d88af8e5b29748b5ea2253",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/placeholder_audit.py": "bf59f9a9098116da9af20c358c5daa471ef9acc17d3e90e5f8c9e647d847692b",
+    "/workspace/scratch/02ef46b52a97/info-geometry-lean/tools/quality/semantic_vacuity_gate.py": "cfd9a8e4108610a8221a74a28330849b02c064536f245fb411bc989eba2ac27f",
+    "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/native-reuse-result.json": "278e69222fdbe9dc3c9fd7a667f89c0aa7d6cf487a1619dcdfcb98cdfbdc4426"
+  },
+  "commands": [
+    {
+      "name": "placeholder",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/placeholder_audit.py",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json-out",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/placeholder.json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/placeholder.log",
+      "log_sha256": "54574bb2a48557a5d015dfed556a21c56a6413cab57ebae4bd4d25cacaa32e17"
+    },
+    {
+      "name": "screener",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_screener.py",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json"
+      ],
+      "exit_code": 1,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/screener.log",
+      "log_sha256": "d7fb70ff37dd2303412908f93a060febc05780abc3fad313e785eb85a8d8b674"
+    },
+    {
+      "name": "refutation",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_cli.py",
+        "refute",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--strict",
+        "--json"
+      ],
+      "exit_code": 1,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/refutation.log",
+      "log_sha256": "e883d0462ede27e21d269e21c14d3c0f114b06bc9cd48acad8b3d3ade339eaac"
+    },
+    {
+      "name": "source-review",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/infra/opengauss_cli.py",
+        "review",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--gate",
+        "GATE_4",
+        "--json"
+      ],
+      "exit_code": 1,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/source-review.log",
+      "log_sha256": "1ba0e9ccc6e0e0c043ffc09e3fa049973012a0ed89f3921e6d66ae02f88f5bf1"
+    },
+    {
+      "name": "semantic-vacuity",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/semantic_vacuity_gate.py",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "--fail-on",
+        "error",
+        "--json-out",
+        "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/semantic-vacuity.json"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/semantic-vacuity.log",
+      "log_sha256": "1f6e969b93609df5ec22d0d46c4f1809ee0063661f7fcb6f0b359c61875ae55c"
+    },
+    {
+      "name": "staged-proof-proxy",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/quality/proof_proxy_staged_gate.py",
+        "--strict",
+        "lean/InfoGeometry/Clifford/RealConformalGeometry.lean",
+        "lean/InfoGeometry/Clifford/RealConformalIncidence.lean",
+        "lean/InfoGeometry/Clifford/RealConformalChirality.lean",
+        "lean/InfoGeometry/Clifford/RealConformalWitt.lean",
+        "lean/InfoGeometry/Twistor/RealConformalPlucker.lean",
+        "lean/InfoGeometry/Spectral/MatrixCutPrice.lean",
+        "lean/InfoGeometry/Spectral/ConformalCutPrice.lean",
+        "verification/clifford-spectral/DeclarationAudit.lean"
+      ],
+      "exit_code": 1,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/staged-proof-proxy.log",
+      "log_sha256": "f72be496b12582251ac027e3d234fbbff9d40843b16cfbb1158179a4d5e687bc"
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "staged-diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "/workspace/scratch/02ef46b52a97/verification/independent-native-qa/static-gates/staged-diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "kernel_verification_in_opengauss_review": false,
+  "lexical_scan": {
+    "module_count": 94,
+    "findings": [],
+    "scope": "source tokens only; distinct from native axiom audit"
+  }
+}

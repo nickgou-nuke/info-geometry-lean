@@ -19,16 +19,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Four Inequivalent SHO Representations, Exceptional Points & Zero-Norm States (arXiv:2602.17589)
+# SHO Algebraic Identities, a Finite Jordan Example, and a Stokes-Wedge Limit
 
-Formalizes Philip D. Mannheim's *Four inequivalent representations of the simple harmonic
-oscillator, exceptional points and zero norm states* (`arXiv:2602.17589v2`):
+This module proves selected algebraic consequences of the stated `SHOAlgebra` relations and
+finite-dimensional examples. The formal results should be read at their declared types; in
+particular, the sector theorem below does not construct representations or prove their
+inequivalence:
 
-1. **Four Inequivalent Representations of `[a, a†] = 1`**:
-   - Positive-energy standard Fock ladder (`a |Ω₁⟩ = 0`, `Eₙ = n + 1/2`),
-   - Positive-energy unconventional sector (`a† a |Ω₂⟩ = 0` with `a |Ω₂⟩ ≠ 0`),
-   - Negative-energy inverted Fock ladder (`a† |Ω₃⟩ = 0`, `Eₙ = -(n + 1/2)`),
-   - Negative-energy unconventional sector (`a a† |Ω₄⟩ = 0` with `a† |Ω₄⟩ ≠ 0`).
+1. **Conditional ladder-action identities** for vectors satisfying one of four displayed
+   annihilation hypotheses. The theorem proves consequences of the algebra relations; it does
+   not construct those vectors, show the hypotheses are consistent in a nonzero module, or
+   establish inequivalence of representations.
 
 2. **Jordan-Block Exceptional Point, Zero-Norm Overlap & Linear-in-`t` Schrödinger Modes**:
    - Exact `2 × 2` Jordan block `M = !![1, 1; 0, 1]` (`(M - I)² = 0`, `M - I ≠ 0`),
@@ -37,9 +38,10 @@ oscillator, exceptional points and zero norm states* (`arXiv:2602.17589v2`):
    - Exact `HasDerivAt` verification of `i dψ/dt = M ψ(t)` for `ψ(t) = exp(-i t) ![g - i t f, f]`,
    - Time-independent `V`-metric inner product (`V = !![0, 1; 1, 0]`, `V M = Mᴴ V`) and zero `V`-norm.
 
-3. **Pure-Imaginary Stokes Wedge (`q = i y`) Convergence**:
-   - Divergence of `exp(c q²)` on real `q` vs. Gaussian decay `‖exp(c (i y)²)‖ = exp(-c y²) → 0`
-     in the north–south Stokes wedge.
+3. **Scalar exponential limits along two axes**:
+   - For positive real `c`, `exp(c q²)` tends to infinity for real `q → ∞`, while
+     `‖exp(c (i y)²)‖ = exp(-c y²)` tends to zero for real `y → ∞`. This is a one-variable
+     limit statement, not a contour-integral or field-theoretic result.
 -/
 
 set_option autoImplicit false
@@ -102,13 +104,10 @@ theorem sho_comm_a {A : Type*} [Ring A] [Algebra ℝ A] (S : SHOAlgebra ℝ A) :
     _ = S.adag * S.a * S.a - (S.adag * S.a + 1) * S.a := by rw [hccr]
     _ = -S.a := by noncomm_ring
 
-/-- **Four Inequivalent SHO Sectors** (Mannheim `arXiv:2602.17589`, Abstract & §I–II):
-For any representation of `S : SHOAlgebra ℝ A` on an `A`-module `M` (equipped with scalar
-`ℝ`-action compatible with `Algebra ℝ A`):
-1. **Sector 1 (`a v = 0`)**: `H v = (1/2) v`, and `(a†)^n v` has energy `(n + 1/2)`.
-2. **Sector 2 (`(a† a) v = 0` with `a v ≠ 0`)**: `H v = (1/2) v`, while `a v` is annihilated by `a†`.
-3. **Sector 3 (`a† v = 0`)**: `H v = -(1/2) v`, and `a^n v` has energy `-(n + 1/2)`.
-4. **Sector 4 (`(a a†) v = 0` with `a† v ≠ 0`)**: `H v = -(1/2) v`, while `a† v` is annihilated by `a`. -/
+/-- Four conditional action identities following from the `SHOAlgebra` relations. For each
+vector satisfying the corresponding annihilation hypothesis, the theorem gives the displayed
+Hamiltonian action on its ladder vectors. It neither asserts that such vectors exist nor proves
+that the resulting sectors are nonzero or inequivalent. -/
 theorem four_sho_inequivalent_sectors
     {A M : Type*} [Ring A] [Algebra ℝ A] [AddCommGroup M] [Module ℝ M] [Module A M]
     [IsScalarTower ℝ A M] (S : SHOAlgebra ℝ A) :

@@ -14,30 +14,38 @@ import InfoGeometry.Quantum.MannheimCOWAndSpinorPrecession
 import InfoGeometry.Optics.MannheimDoubleSlitSpacetimeCoherence
 
 /-!
-# Complete Constructive Closure of the Mannheim Conformal Gravity & PT Quantum Theory
+# Selected Finite and Algebraic Mannheim-Model Results
 
-Closes the remaining mathematical-physics formalization gaps across Philip Mannheim's
-conformal gravity, PT-symmetric quantum mechanics, and dynamical mass-generation stack:
+This module assembles several formal results about explicitly defined radial, finite-matrix,
+and scalar models associated with conformal gravity, PT-symmetric quantum mechanics, and
+dynamical mass generation. The theorem statements below specify their carriers and hypotheses;
+they do not by themselves establish a continuum field theory or close every formalization gap.
 
 1. **4D Wick-Rotated Loop Integrals (`k³ dk`) & Pauli–Villars Subtraction**:
    - Proves UV divergence of the 4D Einstein propagator `k³ / (k² + m²)` on `(1, ∞)`.
-   - Proves unconditional UV integrability on `(0, ∞)` of the 4D Weyl `1/k⁴`-type
-     propagator `k³ / (k² + m²)³`.
+   - Proves UV integrability on `(0, ∞)` of the defined Weyl-type radial integrand
+     `k³ / (k² + m²)³` under the nonzero-mass hypotheses in the theorem.
    - Proves exact 2-regulator Pauli–Villars algebraic cancellation of quadratic and
-     logarithmic divergences, collapsing the subtracted 4D fermion/scalar loop to an
-     `O(k⁻³)` kernel that is unconditionally `MeasureTheory.IntegrableOn` on `Set.Ioi 0`.
+     logarithmic terms in the defined radial model, with an exact rational formula for the
+     subtracted integrand and an integrability theorem under its stated nonzero and separation
+     hypotheses.
 
-2. **Variational First-Variation Identity for `∫ √(-g) C²` & Seeley–DeWitt `a₂` Induction**:
-   - Computes the exact `HasDerivAt` first variation of the spherically symmetric
-     Weyl-squared Lagrangian density `r² C² / 2` and proves its exact integration-by-parts
-     divergence decomposition into the 4th-order Bach operator `(b4 + 4 / r * b3)`.
-   - Proves the 4D Seeley–DeWitt `a₂` conformal invariance constraint `c_R = 0`,
-     isolating `C_{μνρσ} C^{μνρσ}` (+ Euler density) from fermion path-integral induction.
+2. **Radial First-Variation and Finite-Dimensional Conformal-Model Identities**:
+   - Computes a `HasDerivAt` variation of the explicitly defined radial density
+     `weylActionDensity` and proves pointwise algebraic rearrangements of its jet variables,
+     including the coefficient `b4 + 4 / r * b3`. No integral or boundary-term theorem is
+     asserted here.
+   - Proves a coefficient characterization for the explicitly defined `Fin 4` diagonal
+     pure-conformal Ricci/scalar model. This is an algebraic model theorem, not a derivation
+     of the general heat-kernel coefficient from a path integral.
 
-3. **Master Closure Theorem (`mannheim_part2_complete_closure`)**:
-   Unifies all 9 pillars of the Mannheim conformal/PT/NJL/cosmology/interferometry stack
-   with zero `sorry`, `admit`, or custom axioms.
--/
+3. **Selected-Results Conjunction (`mannheim_part2_complete_closure`)**:
+   Packages the finite list of claims displayed in its type: scale-multiplier norm, spherical
+   Bach identities, a conditional Robertson–Walker inequality, loop-integrability statements,
+   finite-matrix polynomial nilpotency, a phase derivative, spin-rotation identities, a
+   double-slit phase/null-vector identity, and two scalar NJL-model conclusions. The name is
+   historical; the theorem does not assert closure of all `MA₁`–`MA₁₄` claims or of a full
+   continuum theory. -/
 
 set_option autoImplicit false
 
@@ -224,9 +232,10 @@ def weylActionDensity (r b b1 b2 : ℝ) : ℝ :=
 def weylFirstVariation (r b b1 b2 η η1 η2 : ℝ) : ℝ :=
   (r ^ 2 * b2 - 2 * r * b1 + 2 * b - 2) * (r ^ 2 * η2 - 2 * r * η1 + 2 * η) / (3 * r ^ 2)
 
-/-- Exact first variation (`HasDerivAt`) and algebraic integration-by-parts decomposition
-connecting the Weyl-squared action variation directly to the 4th-order Bach operator
-`b4 + 4 / r * b3` (`sphericalBachW00 - sphericalBachWrr`). -/
+/-- `HasDerivAt` formula for the defined radial density, followed by pointwise algebraic
+jet-variable identities and the displayed coefficient simplification. These identities have
+the form used in a radial integration-by-parts calculation, but no integral identity or
+boundary conditions are part of this theorem. -/
 theorem weylAction_first_variation_and_bach_ibp
     (r b b1 b2 b3 b4 η η1 η2 : ℝ) (hr : r ≠ 0) :
     HasDerivAt (fun ε : ℝ => weylActionDensity r (b + ε * η) (b1 + ε * η1) (b2 + ε * η2))
@@ -283,9 +292,9 @@ theorem weylAction_first_variation_and_bach_ibp
   · field_simp [hr]
     ring
 
-/-- 4D Seeley–DeWitt `a₂` curvature combination `c_W * C² + c_R * R²` reduces to pure `C²`
-(`c_R = 0`) under conformal invariance on any 4D diagonal metric, reusing
-`mannheim_conformal_ricci_sq_minus_third_scalar_sq_iff`. -/
+/-- Coefficient characterization for the explicitly defined `Fin 4` pure-conformal model:
+the displayed identity holds for every parameter vector exactly when `c_R = 0`. This does
+not derive a general Seeley–DeWitt coefficient or a path-integral statement. -/
 theorem seeleyDeWitt_a2_conformal_weyl_induction
     (ε : Fin 4 → ℝ) (hε : ∀ i, ε i * ε i = 1) (c_W c_R : ℝ) :
     (∀ k : Fin 4 → ℝ,
@@ -310,9 +319,10 @@ end VariationalBachAndSeeleyDeWitt
 
 section MasterClosure
 
-/-- **Master Complete Closure of the Mannheim Conformal Gravity, PT-Symmetric Quantum Theory,
-Cosmology, Interferometry & Dynamical Mass Stack (`MA₁`–`MA₁₄` + 4D Loops + Variational Bach)**:
-Every pillar is constructively verified with zero `sorry`, `admit`, or custom axioms. -/
+/-- Conjunction of the selected scale, spherical Bach, cosmology, loop, finite-matrix,
+spin-rotation, interferometry, and scalar-model statements shown in the type. The historical
+name does not claim that every result in an external `MA₁`–`MA₁₄` list, or a continuum theory,
+has been formalized. -/
 theorem mannheim_part2_complete_closure :
     -- 1. Conformal scale invariance & angle preservation
     (∀ β α : ℝ, ‖scaleGaugeMultiplier β α‖ = Real.exp β) ∧

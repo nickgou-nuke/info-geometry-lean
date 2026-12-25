@@ -2284,3 +2284,7 @@ import InfoGeometry.Algebra.GlideFiveGrade
 import InfoGeometry.Algebra.TwistedPlabic
 import InfoGeometry.ChiralPlabic.All
 import InfoGeometry.Physics.MannheimPseudoHermitianLogDetBridge
+import InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge
+import InfoGeometry.Physics.EntropyDeRhamBerryHolonomyBridge
+import InfoGeometry.Conformal.MannheimCompleteClosure
+import InfoGeometry.Krein.MannheimSHOExceptionalRepresentations

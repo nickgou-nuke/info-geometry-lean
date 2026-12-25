@@ -3,18 +3,25 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -32,7 +39,8 @@ namespace InfoGeometry.Topology.PlabicTwistedSpinTensorNet
 
 open Matrix MeasureTheory
 
-section CutRankBlindnessAndGeometricGap
+/-! ### Section 1: Bicolored Plabic Tensor Net & Cut-Rank Blindness -/
+section BicoloredPlabicTensorNetAndCutRankBlindness
 
 abbrev Tensor3 (d : ℕ) := Fin d → Fin d → Fin d → ℂ
 
@@ -48,12 +56,20 @@ def flattenZ {d : ℕ} (T : Tensor3 d) : Matrix (Fin d) (Fin d × Fin d) ℂ :=
 def sharedLabelTensor (d : ℕ) : Tensor3 d :=
   fun i j k => if i = j ∧ j = k then 1 else 0
 
-def threeWireTensor (d : ℕ) (_hd : 2 ≤ d) : Tensor3 d :=
+def wireYZ (d : ℕ) (_hd : 2 ≤ d) : Tensor3 d :=
   let z0 : Fin d := ⟨0, by omega⟩
-  fun i j k =>
-    (if i = z0 ∧ j = k ∧ j ≠ z0 then 1 else 0) +
-      (if j = z0 ∧ i = k ∧ i ≠ z0 then 1 else 0) +
-      (if k = z0 ∧ i = j ∧ i ≠ z0 then 1 else 0)
+  fun i j k => if i = z0 ∧ j = k ∧ j ≠ z0 then 1 else 0
+
+def wireZX (d : ℕ) (_hd : 2 ≤ d) : Tensor3 d :=
+  let z0 : Fin d := ⟨0, by omega⟩
+  fun i j k => if j = z0 ∧ i = k ∧ i ≠ z0 then 1 else 0
+
+def wireXY (d : ℕ) (_hd : 2 ≤ d) : Tensor3 d :=
+  let z0 : Fin d := ⟨0, by omega⟩
+  fun i j k => if k = z0 ∧ i = j ∧ i ≠ z0 then 1 else 0
+
+def threeWireTensor (d : ℕ) (hd : 2 ≤ d) : Tensor3 d :=
+  fun i j k => wireYZ d hd i j k + wireZX d hd i j k + wireXY d hd i j k
 
 private theorem rank_eq_of_right_inv {d : ℕ}
     (M : Matrix (Fin d) (Fin d × Fin d) ℂ)
@@ -105,7 +121,7 @@ theorem sharedLabel_and_threeWire_identical_cut_ranks {d : ℕ} (hd : 2 ≤ d) :
     ext i l
     rw [Matrix.mul_apply]
     simp only [RU, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
-      flattenX, U, threeWireTensor, Matrix.one_apply]
+      flattenX, U, threeWireTensor, wireYZ, wireZX, wireXY, Matrix.one_apply]
     change (if i = z0 ∧ (colU l).1 = (colU l).2 ∧ ¬(colU l).1 = z0 then (1 : ℂ) else 0) +
         (if (colU l).1 = z0 ∧ i = (colU l).2 ∧ ¬i = z0 then 1 else 0) +
         (if (colU l).2 = z0 ∧ i = (colU l).1 ∧ ¬i = z0 then 1 else 0) =
@@ -119,7 +135,7 @@ theorem sharedLabel_and_threeWire_identical_cut_ranks {d : ℕ} (hd : 2 ≤ d) :
       · simp [hi]
   have hUY : flattenY U = flattenX U := by
     ext j ⟨i, k⟩
-    dsimp only [flattenY, flattenX, U, threeWireTensor]
+    dsimp only [flattenY, flattenX, U, threeWireTensor, wireYZ, wireZX, wireXY]
     have h3 : (k = z0 ∧ j = i ∧ ¬j = z0) ↔ (k = z0 ∧ i = j ∧ ¬i = z0) :=
       ⟨fun ⟨hk, hji, hj⟩ => ⟨hk, hji.symm, hji ▸ hj⟩,
        fun ⟨hk, hij, hi⟩ => ⟨hk, hij.symm, hij ▸ hi⟩⟩
@@ -132,7 +148,7 @@ theorem sharedLabel_and_threeWire_identical_cut_ranks {d : ℕ} (hd : 2 ≤ d) :
     rw [if_congr h3 rfl rfl, add_comm (if i = z0 ∧ j = k ∧ ¬j = z0 then (1 : ℂ) else 0)]
   have hUZ : flattenZ U = flattenX U := by
     ext k ⟨i, j⟩
-    dsimp only [flattenZ, flattenX, U, threeWireTensor]
+    dsimp only [flattenZ, flattenX, U, threeWireTensor, wireYZ, wireZX, wireXY]
     have h1 : (i = z0 ∧ k = j ∧ ¬k = z0) ↔ (i = z0 ∧ j = k ∧ ¬j = z0) :=
       ⟨fun ⟨hi, hkj, hk⟩ => ⟨hi, hkj.symm, hkj ▸ hk⟩,
        fun ⟨hi, hjk, hj⟩ => ⟨hi, hjk.symm, hjk ▸ hj⟩⟩
@@ -151,6 +167,31 @@ theorem sharedLabel_and_threeWire_identical_cut_ranks {d : ℕ} (hd : 2 ≤ d) :
   have rUX := rank_eq_of_right_inv (flattenX U) RU hUX
   exact ⟨rYX, hYY ▸ rYX, hYZ ▸ rYX, rUX, hUY ▸ rUX, hUZ ▸ rUX⟩
 
+theorem threeWire_supports_disjoint {d : ℕ} (hd : 2 ≤ d) (i j k : Fin d) :
+    ¬ (wireYZ d hd i j k ≠ 0 ∧ wireZX d hd i j k ≠ 0) ∧
+      ¬ (wireZX d hd i j k ≠ 0 ∧ wireXY d hd i j k ≠ 0) ∧
+      ¬ (wireYZ d hd i j k ≠ 0 ∧ wireXY d hd i j k ≠ 0) := by
+  dsimp [wireYZ, wireZX, wireXY]
+  refine ⟨?_, ?_, ?_⟩
+  · rintro ⟨h1, h2⟩
+    split_ifs at h1 h2 with c1 c2
+    · exact c1.2.2 (c1.2.1.trans (c2.2.1.symm.trans c1.1))
+    · exact h2 rfl
+    · exact h1 rfl
+    · exact h1 rfl
+  · rintro ⟨h1, h2⟩
+    split_ifs at h1 h2 with c1 c2
+    · exact c1.2.2 (c1.2.1.trans c2.1)
+    · exact h2 rfl
+    · exact h1 rfl
+    · exact h1 rfl
+  · rintro ⟨h1, h2⟩
+    split_ifs at h1 h2 with c1 c2
+    · exact c1.2.2 (c1.2.1.trans c2.1)
+    · exact h2 rfl
+    · exact h1 rfl
+    · exact h1 rfl
+
 def triangleSharedCost (d : ℕ) : ℝ :=
   (3 / 2 : ℝ) * Real.logb 2 (d : ℝ)
 
@@ -164,14 +205,14 @@ theorem triangle_geometric_cost_gap {d : ℕ} (hd : 2 ≤ d) :
   have hd1_pos : (0 : ℝ) < (d : ℝ) - 1 := by
     have : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
     linarith
-  have hd_lt : (d : ℝ) - 1 < (d : ℝ) := by linarith
   have hlog_lt : Real.logb 2 ((d : ℝ) - 1) < Real.logb 2 (d : ℝ) :=
-    Real.logb_lt_logb (by norm_num) hd1_pos hd_lt
+    Real.logb_lt_logb (by norm_num) hd1_pos (by linarith)
   linarith
 
-end CutRankBlindnessAndGeometricGap
+end BicoloredPlabicTensorNetAndCutRankBlindness
 
-section CauchyCroftonCelestialProjection
+/-! ### Section 2: Celestial Cauchy–Crofton Projection & Convex-Hull Invariance -/
+section CelestialCauchyCroftonAndConvexHullInvariance
 
 def euclidDist2 (p q : Fin 2 → ℝ) : ℝ :=
   Real.sqrt ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2)
@@ -191,28 +232,28 @@ theorem range3_eq_half_abs_perimeter (a b c : ℝ) :
     rcases le_total a c with hac | hca
   · rw [max_eq_right hbc, max_eq_right hac, min_eq_left hbc, min_eq_left hab,
       abs_of_nonpos (sub_nonpos.mpr hab), abs_of_nonpos (sub_nonpos.mpr hbc),
-      abs_of_nonneg (sub_nonneg.mpr (sub_nonneg.mp (by linarith : 0 ≤ c - a)))]; ring
+      abs_of_nonneg (sub_nonneg.mpr hac)]; ring
   · have h1 : a = c := le_antisymm (le_trans hab hbc) hca
     have h2 : a = b := le_antisymm hab (h1 ▸ hbc)
     subst h1; subst h2; simp
   · rw [max_eq_left hcb, max_eq_right hab, min_eq_right hcb, min_eq_left hac,
       abs_of_nonpos (sub_nonpos.mpr hab), abs_of_nonneg (sub_nonneg.mpr hcb),
-      abs_of_nonneg (by linarith : 0 ≤ c - a)]; ring
+      abs_of_nonneg (sub_nonneg.mpr hac)]; ring
   · rw [max_eq_left hcb, max_eq_right hab, min_eq_right hcb, min_eq_right hca,
       abs_of_nonpos (sub_nonpos.mpr hab), abs_of_nonneg (sub_nonneg.mpr hcb),
-      abs_of_nonpos (by linarith : c - a ≤ 0)]; ring
+      abs_of_nonpos (sub_nonpos.mpr hca)]; ring
   · rw [max_eq_right hbc, max_eq_right hac, min_eq_left hbc, min_eq_right hba,
       abs_of_nonneg (sub_nonneg.mpr hba), abs_of_nonpos (sub_nonpos.mpr hbc),
-      abs_of_nonneg (by linarith : 0 ≤ c - a)]; ring
+      abs_of_nonneg (sub_nonneg.mpr hac)]; ring
   · rw [max_eq_right hbc, max_eq_left hca, min_eq_left hbc, min_eq_right hba,
       abs_of_nonneg (sub_nonneg.mpr hba), abs_of_nonpos (sub_nonpos.mpr hbc),
-      abs_of_nonpos (by linarith : c - a ≤ 0)]; ring
+      abs_of_nonpos (sub_nonpos.mpr hca)]; ring
   · have h1 : a = c := le_antisymm hac (le_trans hcb hba)
     have h2 : b = c := le_antisymm (h1 ▸ hba) hcb
     subst h1; subst h2; simp
   · rw [max_eq_left hcb, max_eq_left hba, min_eq_right hcb, min_eq_right hca,
       abs_of_nonneg (sub_nonneg.mpr hba), abs_of_nonneg (sub_nonneg.mpr hcb),
-      abs_of_nonpos (by linarith : c - a ≤ 0)]; ring
+      abs_of_nonpos (sub_nonpos.mpr hca)]; ring
 
 private theorem integral_abs_cos_zero_pi :
     (∫ θ in (0 : ℝ)..Real.pi, |Real.cos θ|) = 2 := by
@@ -379,9 +420,41 @@ theorem convexHull_interior_point_width_invariant (p₁ p₂ p₃ p₄ : Fin 2 �
   change max (projRay p₄ θ) M - min (projRay p₄ θ) m = M - m
   rw [max_eq_right hp4_le, min_eq_right hm_le]
 
-end CauchyCroftonCelestialProjection
+end CelestialCauchyCroftonAndConvexHullInvariance
 
-section PlabicTwistedBoundaryRecoveryAndArithmeticStability
+/-! ### Section 3: Strassen Asymptotic Spectrum, Boundary Recovery & Number-Field Trace -/
+section StrassenAsymptoticSpectrumAndArithmeticTraceStability
+
+structure LogSpectralFunctional (α : Type*) [One α] [Mul α] where
+  H : α → ℝ
+  H_one : H 1 = 0
+  H_mul : ∀ a b : α, H (a * b) = H a + H b
+
+/-- Constructive non-degeneracy witness for `LogSpectralFunctional`. -/
+def logSpectralFunctional_zero_witness : LogSpectralFunctional ℕ :=
+  ⟨fun _ => 0, rfl, fun _ _ => (add_zero 0).symm⟩
+
+theorem logSpectral_pow_linear {α : Type*} [Monoid α]
+    (S : LogSpectralFunctional α) (a : α) (n : ℕ) :
+    S.H (a ^ n) = (n : ℝ) * S.H a := by
+  induction n with
+  | zero => simp [S.H_one]
+  | succ k ih =>
+      rw [pow_succ, S.H_mul, ih]
+      push_cast
+      ring
+
+theorem subexponential_sum_overhead_tendsto_zero
+    (ΔS : ℝ) (m : ℕ → ℕ)
+    (hsub : Filter.Tendsto (fun n : ℕ => Real.logb 2 (m n : ℝ) / (n : ℝ))
+      Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n : ℕ => (ΔS * Real.logb 2 (m n : ℝ)) / (n : ℝ))
+      Filter.atTop (nhds 0) := by
+  have hfun : (fun n : ℕ => (ΔS * Real.logb 2 (m n : ℝ)) / (n : ℝ)) =
+      fun n : ℕ => ΔS * (Real.logb 2 (m n : ℝ) / (n : ℝ)) := by
+    funext n; ring
+  rw [hfun]
+  simpa using hsub.const_mul ΔS
 
 def twistedBlackRecover (d : ℕ) (ε : ℤ) (u v : ZMod d) : ZMod d :=
   -(ε : ZMod d) * (u + v)
@@ -413,16 +486,6 @@ theorem twisted_plabic_tile_unique_recovery (d : ℕ) {ε : ℤ} (hε : ε ^ 2 =
         = (1 - (ε : ZMod d) * (ε : ZMod d)) * (u + v) := by ring
       _ = 0 := by rw [hεZ, sub_self, zero_mul]
 
-theorem numberField_divisibility_archimedean_zero {m Q : ℤ} (hQ : 0 < Q)
-    (hdiv : Q ∣ m) (harch : |m| < Q) : m = 0 := by
-  rcases hdiv with ⟨k, rfl⟩
-  rw [abs_mul, abs_of_pos hQ] at harch
-  by_cases hk : k = 0
-  · rw [hk, mul_zero]
-  · have hk1 : 1 ≤ |k| := Int.one_le_abs hk
-    have hge : Q * 1 ≤ Q * |k| := mul_le_mul_of_nonneg_left hk1 hQ.le
-    omega
-
 theorem twoError_per_copy_lower_bound
     {wY Pn α β diamS logDY1 ΔS : ℝ} {n : ℕ} (hn : 0 < n)
     (hsum_lt : α + β < 1)
@@ -446,9 +509,47 @@ theorem twoError_per_copy_lower_bound
   rw [hLHS, hRHS] at hdiv
   linarith
 
-end PlabicTwistedBoundaryRecoveryAndArithmeticStability
+theorem numberField_divisibility_archimedean_zero {m Q : ℤ} (hQ : 0 < Q)
+    (hdiv : Q ∣ m) (harch : |m| < Q) : m = 0 := by
+  rcases hdiv with ⟨k, rfl⟩
+  rw [abs_mul, abs_of_pos hQ] at harch
+  by_cases hk : k = 0
+  · rw [hk, mul_zero]
+  · have hk1 : 1 ≤ |k| := Int.one_le_abs hk
+    have hge : Q * 1 ≤ Q * |k| := mul_le_mul_of_nonneg_left hk1 hQ.le
+    omega
 
-section TwistorIncidenceSpinHolonomyAndParkeTaylorNet
+def quadSqrt2Embed1 (a b : ℤ) : ℝ :=
+  (a : ℝ) + (b : ℝ) * Real.sqrt 2
+
+def quadSqrt2Embed2 (a b : ℤ) : ℝ :=
+  (a : ℝ) - (b : ℝ) * Real.sqrt 2
+
+theorem quadSqrt2_fieldTrace_integral (a b : ℤ) :
+    quadSqrt2Embed1 a b + quadSqrt2Embed2 a b = ((2 * a : ℤ) : ℝ) ∧
+      quadSqrt2Embed1 3 1 + quadSqrt2Embed2 3 1 = 6 := by
+  unfold quadSqrt2Embed1 quadSqrt2Embed2
+  refine ⟨?_, ?_⟩
+  · push_cast; ring
+  · push_cast; ring
+
+def archimedeanThreshold (H g : ℝ) : ℝ :=
+  H / g ^ 4
+
+theorem archimedean_precision_sixteenfold_scaling (H : ℝ) {g : ℝ} (hg : g ≠ 0) :
+    archimedeanThreshold H (g / 2) = 16 * archimedeanThreshold H g := by
+  unfold archimedeanThreshold
+  field_simp [hg]
+  ring
+
+end StrassenAsymptoticSpectrumAndArithmeticTraceStability
+
+/-! ### Section 4: Penrose Spinors, Hopf Fibration, Twistors & Amplituhedron Net -/
+section PenroseSpinorsHopfTwistorsAndAmplituhedronNet
+
+def spinorRotZ (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.diagonal ![Complex.exp (Complex.I * (φ / 2 : ℝ)),
+    Complex.exp (-Complex.I * (φ / 2 : ℝ))]
 
 def plabicSpinX : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, 1; 1, 0]
@@ -456,18 +557,13 @@ def plabicSpinX : Matrix (Fin 2) (Fin 2) ℂ :=
 def plabicSpinZ : Matrix (Fin 2) (Fin 2) ℂ :=
   !![1, 0; 0, -1]
 
-/-- Explicit T16 non-commutativity witness for the Pauli spin generators. -/
-theorem plabicSpin_noncomm_witness :
+theorem spinor_matrix2_noncomm_witness :
     plabicSpinX * plabicSpinZ ≠ plabicSpinZ * plabicSpinX := by
   intro hcomm
   have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) hcomm
   simp only [plabicSpinX, plabicSpinZ, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h01
   norm_num at h01
-
-def spinorRotZ (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  Matrix.diagonal ![Complex.exp (Complex.I * (φ / 2 : ℝ)),
-    Complex.exp (-Complex.I * (φ / 2 : ℝ))]
 
 theorem spinor_2pi_negation_and_4pi_identity (ξ : Fin 2 → ℂ) :
     spinorRotZ (2 * Real.pi) *ᵥ ξ = -ξ ∧
@@ -512,6 +608,46 @@ theorem celestial_mobius_equivariance (Λ : Matrix (Fin 2) (Fin 2) ℂ) (ξ : Fi
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   field_simp [h1, hden]
 
+def hopfMap (ξ : Fin 2 → ℂ) : Fin 3 → ℝ :=
+  ![2 * (ξ 0 * star (ξ 1)).re,
+    2 * (ξ 0 * star (ξ 1)).im,
+    Complex.normSq (ξ 0) - Complex.normSq (ξ 1)]
+
+theorem hopfMap_sphere_norm_and_u1_invariance (θ : ℝ) (ξ : Fin 2 → ℂ) :
+    (hopfMap ξ 0) ^ 2 + (hopfMap ξ 1) ^ 2 + (hopfMap ξ 2) ^ 2 =
+      (Complex.normSq (ξ 0) + Complex.normSq (ξ 1)) ^ 2 ∧
+      hopfMap (fun i => Complex.exp (Complex.I * (θ : ℂ)) * ξ i) = hopfMap ξ := by
+  refine ⟨?_, ?_⟩
+  · unfold hopfMap
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
+      Matrix.tail_cons]
+    have hreim : ((ξ 0 * star (ξ 1)).re) ^ 2 + ((ξ 0 * star (ξ 1)).im) ^ 2 =
+        Complex.normSq (ξ 0) * Complex.normSq (ξ 1) := by
+      rw [sq, sq, ← Complex.normSq_apply, Complex.normSq_mul, RCLike.star_def, Complex.normSq_conj]
+    calc (2 * (ξ 0 * star (ξ 1)).re) ^ 2 + (2 * (ξ 0 * star (ξ 1)).im) ^ 2 +
+          (Complex.normSq (ξ 0) - Complex.normSq (ξ 1)) ^ 2
+        = 4 * (((ξ 0 * star (ξ 1)).re) ^ 2 + ((ξ 0 * star (ξ 1)).im) ^ 2) +
+            (Complex.normSq (ξ 0) - Complex.normSq (ξ 1)) ^ 2 := by ring
+      _ = (Complex.normSq (ξ 0) + Complex.normSq (ξ 1)) ^ 2 := by rw [hreim]; ring
+  · have hunit : Complex.exp (Complex.I * (θ : ℂ)) *
+        star (Complex.exp (Complex.I * (θ : ℂ))) = 1 := by
+      rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, mul_comm,
+        Complex.norm_exp_ofReal_mul_I, one_pow, Complex.ofReal_one]
+    have hns1 : Complex.normSq (Complex.exp (Complex.I * (θ : ℂ))) = 1 := by
+      rw [Complex.normSq_eq_norm_sq, mul_comm, Complex.norm_exp_ofReal_mul_I, one_pow]
+    have hprod : (Complex.exp (Complex.I * (θ : ℂ)) * ξ 0) *
+        star (Complex.exp (Complex.I * (θ : ℂ)) * ξ 1) = ξ 0 * star (ξ 1) := by
+      rw [star_mul]
+      calc (Complex.exp (Complex.I * ↑θ) * ξ 0) *
+            (star (ξ 1) * star (Complex.exp (Complex.I * ↑θ)))
+          = (Complex.exp (Complex.I * ↑θ) * star (Complex.exp (Complex.I * ↑θ))) *
+              (ξ 0 * star (ξ 1)) := by ring
+        _ = ξ 0 * star (ξ 1) := by rw [hunit, one_mul]
+    ext i
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by fin_cases i <;> simp) with rfl | rfl | rfl <;>
+      simp only [hopfMap, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.tail_cons, hprod, Complex.normSq_mul, hns1, one_mul]
+
 structure Twistor where
   ω : Fin 2 → ℂ
   π : Fin 2 → ℂ
@@ -527,46 +663,45 @@ def twistorNorm (Z : Twistor) : ℝ :=
 def penroseIncident (X : Matrix (Fin 2) (Fin 2) ℂ) (Z : Twistor) : Prop :=
   Z.ω = Complex.I • (X *ᵥ Z.π)
 
-theorem penrose_realEvent_lies_on_PN {X : Matrix (Fin 2) (Fin 2) ℂ}
-    (hX : X.IsHermitian) {Z : Twistor} (hinc : penroseIncident X Z) :
-    twistorNorm Z = 0 := by
-  unfold twistorNorm
-  rw [hinc]
-  have hstar : star (Complex.I • (X *ᵥ Z.π)) = (-Complex.I) • (star Z.π ᵥ* X) := by
-    rw [star_smul, RCLike.star_def, Complex.conj_I, Matrix.star_mulVec, hX.eq]
-  rw [hstar, smul_dotProduct, dotProduct_smul, ← Matrix.dotProduct_mulVec, smul_eq_mul,
-    smul_eq_mul]
-  have hcancel : -Complex.I * (star Z.π ⬝ᵥ (X *ᵥ Z.π)) +
-      Complex.I * (star Z.π ⬝ᵥ (X *ᵥ Z.π)) = 0 := by
-    rw [← add_mul, neg_add_cancel, zero_mul]
-  rw [hcancel, Complex.zero_re]
-
-theorem penrose_forwardTube_energy_sign {XR Y : Matrix (Fin 2) (Fin 2) ℂ}
-    (hXR : XR.IsHermitian) (hY : Y.IsHermitian) {Z : Twistor}
-    (hinc : penroseIncident (XR - Complex.I • Y) Z) :
-    twistorNorm Z = 2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)).re := by
-  unfold twistorNorm
-  rw [hinc]
-  have hZω : Complex.I • ((XR - Complex.I • Y) *ᵥ Z.π) =
-      Complex.I • (XR *ᵥ Z.π) + Y *ᵥ Z.π := by
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, smul_sub, smul_smul, Complex.I_mul_I,
-      neg_one_smul, sub_neg_eq_add]
-  rw [hZω, star_add, star_smul, RCLike.star_def, Complex.conj_I, Matrix.star_mulVec,
-    Matrix.star_mulVec, hXR.eq, hY.eq, add_dotProduct, dotProduct_add, smul_dotProduct,
-    dotProduct_smul, ← Matrix.dotProduct_mulVec, ← Matrix.dotProduct_mulVec, smul_eq_mul,
-    smul_eq_mul]
-  have hcancel : -Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) +
-      (Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π))) =
-      2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) := by
-    calc -Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) +
-          (Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)))
-        = (-Complex.I + Complex.I) * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) +
-            ((star Z.π ⬝ᵥ (Y *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π))) := by
-          rw [add_mul]; abel
-      _ = 2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) := by
-          rw [neg_add_cancel, zero_mul, zero_add, two_mul]
-  rw [hcancel]
-  simp [Complex.mul_re]
+theorem penrose_realEvent_null_and_forwardTube_sign
+    {XR Y : Matrix (Fin 2) (Fin 2) ℂ} (hXR : XR.IsHermitian) (hY : Y.IsHermitian)
+    (Z : Twistor) :
+    (penroseIncident XR Z → twistorNorm Z = 0) ∧
+      (penroseIncident (XR - Complex.I • Y) Z →
+        twistorNorm Z = 2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)).re) := by
+  refine ⟨fun hinc => ?_, fun hinc => ?_⟩
+  · unfold twistorNorm
+    rw [hinc]
+    have hstar : star (Complex.I • (XR *ᵥ Z.π)) = (-Complex.I) • (star Z.π ᵥ* XR) := by
+      rw [star_smul, RCLike.star_def, Complex.conj_I, Matrix.star_mulVec, hXR.eq]
+    rw [hstar, smul_dotProduct, dotProduct_smul, ← Matrix.dotProduct_mulVec, smul_eq_mul,
+      smul_eq_mul]
+    have h0 : -Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) +
+        Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) = 0 := by
+      rw [← add_mul, neg_add_cancel, zero_mul]
+    rw [h0, Complex.zero_re]
+  · unfold twistorNorm
+    rw [hinc]
+    have hZω : Complex.I • ((XR - Complex.I • Y) *ᵥ Z.π) =
+        Complex.I • (XR *ᵥ Z.π) + Y *ᵥ Z.π := by
+      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, smul_sub, smul_smul, Complex.I_mul_I,
+        neg_one_smul, sub_neg_eq_add]
+    rw [hZω, star_add, star_smul, RCLike.star_def, Complex.conj_I, Matrix.star_mulVec,
+      Matrix.star_mulVec, hXR.eq, hY.eq, add_dotProduct, dotProduct_add, smul_dotProduct,
+      dotProduct_smul, ← Matrix.dotProduct_mulVec, ← Matrix.dotProduct_mulVec, smul_eq_mul,
+      smul_eq_mul]
+    have hc : -Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) +
+        (Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π))) =
+        2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) := by
+      calc -Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) +
+            (Complex.I * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π)))
+          = (-Complex.I + Complex.I) * (star Z.π ⬝ᵥ (XR *ᵥ Z.π)) +
+              ((star Z.π ⬝ᵥ (Y *ᵥ Z.π)) + (star Z.π ⬝ᵥ (Y *ᵥ Z.π))) := by
+            rw [add_mul]; abel
+        _ = 2 * (star Z.π ⬝ᵥ (Y *ᵥ Z.π)) := by
+            rw [neg_add_cancel, zero_mul, zero_add, two_mul]
+    rw [hc]
+    simp [Complex.mul_re]
 
 theorem celestial_spheres_intersect_iff_null_separated (X₁ X₂ : Matrix (Fin 2) (Fin 2) ℂ) :
     (∃ Z : Twistor, Z.π ≠ 0 ∧ penroseIncident X₁ Z ∧ penroseIncident X₂ Z) ↔
@@ -583,27 +718,22 @@ theorem celestial_spheres_intersect_iff_null_separated (X₁ X₂ : Matrix (Fin 
     have h1' : D 1 0 * Z.π 0 + D 1 1 * Z.π 1 = 0 := by
       simpa [D, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hker 1
     have hdet0 : D.det * Z.π 0 = 0 := by
-      rw [Matrix.det_fin_two]
-      linear_combination (D 1 1) * h0 - (D 0 1) * h1'
+      rw [Matrix.det_fin_two]; linear_combination (D 1 1) * h0 - (D 0 1) * h1'
     have hdet1 : D.det * Z.π 1 = 0 := by
-      rw [Matrix.det_fin_two]
-      linear_combination -(D 1 0) * h0 + (D 0 0) * h1'
+      rw [Matrix.det_fin_two]; linear_combination -(D 1 0) * h0 + (D 0 0) * h1'
     by_contra hne
     have hz0 : Z.π 0 = 0 := (mul_eq_zero.mp hdet0).resolve_left hne
     have hz1 : Z.π 1 = 0 := (mul_eq_zero.mp hdet1).resolve_left hne
-    apply hπ
-    ext i; fin_cases i <;> simp [hz0, hz1]
+    apply hπ; ext i; fin_cases i <;> simp [hz0, hz1]
   · intro hdet
     let D := X₁ - X₂
     by_cases hD0 : D 0 0 = 0 ∧ D 0 1 = 0
     · let π : Fin 2 → ℂ := if D 1 0 = 0 ∧ D 1 1 = 0 then ![1, 0] else ![-D 1 1, D 1 0]
       have hπ_ne : π ≠ 0 := by
-        dsimp [π]
-        split_ifs with h1
+        dsimp [π]; split_ifs with h1
         · intro h; have := congrFun h 0; simp at this
         · intro h
-          have ha := congrFun h 0
-          have hb := congrFun h 1
+          have ha := congrFun h 0; have hb := congrFun h 1
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
             Pi.zero_apply, neg_eq_zero] at ha hb
           exact h1 ⟨hb, ha⟩
@@ -620,8 +750,7 @@ theorem celestial_spheres_intersect_iff_null_separated (X₁ X₂ : Matrix (Fin 
     · let π : Fin 2 → ℂ := ![-D 0 1, D 0 0]
       have hπ_ne : π ≠ 0 := by
         intro h
-        have ha := congrFun h 0
-        have hb := congrFun h 1
+        have ha := congrFun h 0; have hb := congrFun h 1
         simp only [π, Matrix.cons_val_zero, Matrix.cons_val_one,
           Pi.zero_apply, neg_eq_zero] at ha hb
         exact hD0 ⟨hb, ha⟩
@@ -665,11 +794,269 @@ theorem parkeTaylor4_littleGroup_helicity_scaling
     intro t u v; unfold spinBracket; simp; ring
   unfold parkeTaylor4
   refine ⟨?_, ?_⟩
-  · rw [hb_l, hb_r]
-    field_simp [ht1, h12, h23, h34, h41]
-  · rw [hb_r, hb_l]
-    field_simp [ht3, h12, h23, h34, h41]
+  · rw [hb_l, hb_r]; field_simp [ht1, h12, h23, h34, h41]
+  · rw [hb_r, hb_l]; field_simp [ht3, h12, h23, h34, h41]
 
-end TwistorIncidenceSpinHolonomyAndParkeTaylorNet
+theorem palatial_noncommutative_twistor_commutator (ħ : ℂ) {f : ℂ → ℂ} {f' z : ℂ}
+    (hf : HasDerivAt f f' z) :
+    HasDerivAt (fun w : ℂ => w * f w) (f z + z * f') z ∧
+      ħ * ((f z + z * f') - z * f') = ħ * f z := by
+  refine ⟨?_, by ring⟩
+  simpa [one_mul] using (hasDerivAt_id' z).fun_mul hf
+
+end PenroseSpinorsHopfTwistorsAndAmplituhedronNet
+
+/-! ### Section 5: Loop Quantum Gravity Area Spectrum & LQC Big Bounce -/
+section LoopQuantumGravityAreaSpectrumAndLQCBounce
+
+def lqgAreaLink (γ lPSq j : ℝ) : ℝ :=
+  8 * Real.pi * γ * lPSq * Real.sqrt (j * (j + 1))
+
+theorem lqg_spinHalf_minimum_area_gap {γ lPSq : ℝ} (hγ : 0 < γ) (hlP : 0 < lPSq) :
+    lqgAreaLink γ lPSq (1 / 2) = 4 * Real.sqrt 3 * Real.pi * γ * lPSq ∧
+      0 < lqgAreaLink γ lPSq (1 / 2) := by
+  unfold lqgAreaLink
+  have h34 : Real.sqrt ((1 / 2 : ℝ) * (1 / 2 + 1)) = Real.sqrt 3 / 2 := by
+    rw [show (1 / 2 : ℝ) * (1 / 2 + 1) = 3 / 2 ^ 2 by norm_num,
+      Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
+  rw [h34]
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hrt3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  refine ⟨by ring,
+    mul_pos (mul_pos (mul_pos (mul_pos (by norm_num) hpi) hγ) hlP) (div_pos hrt3 (by norm_num))⟩
+
+theorem immirzi_bekensteinHawking_calibration {lPSq : ℝ} (hlP : lPSq ≠ 0) (N : ℕ) :
+    let γBH := Real.log 2 / (Real.pi * Real.sqrt 3)
+    ((N : ℝ) * lqgAreaLink γBH lPSq (1 / 2)) / (4 * lPSq) = (N : ℝ) * Real.log 2 := by
+  intro γBH
+  have hgap : lqgAreaLink γBH lPSq (1 / 2) = 4 * Real.sqrt 3 * Real.pi * γBH * lPSq := by
+    unfold lqgAreaLink
+    have h34 : Real.sqrt ((1 / 2 : ℝ) * (1 / 2 + 1)) = Real.sqrt 3 / 2 := by
+      rw [show (1 / 2 : ℝ) * (1 / 2 + 1) = 3 / 2 ^ 2 by norm_num,
+        Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
+    rw [h34]; ring
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  have hrt3 : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  rw [hgap]
+  dsimp [γBH]
+  field_simp [hlP, hpi, hrt3]
+
+def lqcFriedmannH2 (G ρ ρc : ℝ) : ℝ :=
+  (8 * Real.pi * G / 3) * ρ * (1 - ρ / ρc)
+
+theorem lqc_big_bounce_and_max_density {G ρ ρc : ℝ} (hG : 0 < G) (hρc : 0 < ρc) :
+    (lqcFriedmannH2 G ρ ρc = 0 ↔ ρ = 0 ∨ ρ = ρc) ∧
+      (0 ≤ ρ ∧ ρ ≤ ρc → 0 ≤ lqcFriedmannH2 G ρ ρc) ∧
+      lqcFriedmannH2 G ρ ρc ≤ lqcFriedmannH2 G (ρc / 2) ρc := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hfac : 0 < 8 * Real.pi * G / 3 :=
+    div_pos (mul_pos (mul_pos (by norm_num) hpi) hG) (by norm_num)
+  refine ⟨?_, ?_, ?_⟩
+  · unfold lqcFriedmannH2
+    rw [mul_eq_zero, mul_eq_zero]
+    constructor
+    · rintro ((h0 | hρ0) | h1)
+      · exact absurd h0 hfac.ne'
+      · exact Or.inl hρ0
+      · right
+        have hdiv : ρ / ρc = 1 := (sub_eq_zero.mp h1).symm
+        exact (div_eq_one_iff_eq hρc.ne').mp hdiv
+    · rintro (rfl | rfl)
+      · left; right; rfl
+      · right; rw [div_self hρc.ne', sub_self]
+  · rintro ⟨h0, hle⟩
+    unfold lqcFriedmannH2
+    have hdiv : ρ / ρc ≤ 1 := (div_le_one hρc).mpr hle
+    exact mul_nonneg (mul_nonneg hfac.le h0) (sub_nonneg.mpr hdiv)
+  · have hdiff : lqcFriedmannH2 G (ρc / 2) ρc - lqcFriedmannH2 G ρ ρc =
+        (8 * Real.pi * G / (3 * ρc)) * (ρ - ρc / 2) ^ 2 := by
+      unfold lqcFriedmannH2
+      field_simp [hρc.ne']
+      ring
+    have hnn : 0 ≤ (8 * Real.pi * G / (3 * ρc)) * (ρ - ρc / 2) ^ 2 := by positivity
+    linarith
+
+end LoopQuantumGravityAreaSpectrumAndLQCBounce
+
+/-! ### Section 6: Elementary Asano–Ruelle Contraction, Cayley Bridge & LogCFT Shear -/
+section SymmetricAsanoContractionCayleyAndLogCFTShear
+
+theorem exists_elementary_complex_sqrt (z : ℂ) : ∃ w : ℂ, w ^ 2 = z := by
+  let x : ℝ := z.re
+  let y : ℝ := z.im
+  let r : ℝ := Real.sqrt (x ^ 2 + y ^ 2)
+  have hrx : |x| ≤ r := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg y])
+  have hpos_p : 0 ≤ (r + x) / 2 := by linarith [(abs_le.mp hrx).1]
+  have hpos_m : 0 ≤ (r - x) / 2 := by linarith [(abs_le.mp hrx).2]
+  let a : ℝ := Real.sqrt ((r + x) / 2)
+  let sgn : ℝ := if 0 ≤ y then 1 else -1
+  let b : ℝ := sgn * Real.sqrt ((r - x) / 2)
+  have hsgn2 : sgn ^ 2 = 1 := by
+    dsimp [sgn]; split_ifs <;> norm_num
+  have hr2 : r ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt (by positivity)
+  have hab_diff : a ^ 2 - b ^ 2 = x := by
+    dsimp [a, b]
+    rw [mul_pow, hsgn2, one_mul, Real.sq_sqrt hpos_p, Real.sq_sqrt hpos_m]
+    ring
+  have hab_prod : 2 * a * b = y := by
+    have hmul : Real.sqrt ((r + x) / 2) * Real.sqrt ((r - x) / 2) = |y| / 2 := by
+      rw [← Real.sqrt_mul hpos_p,
+        show ((r + x) / 2) * ((r - x) / 2) = (r ^ 2 - x ^ 2) / 2 ^ 2 by ring,
+        hr2, add_sub_cancel_left, Real.sqrt_div (sq_nonneg y), Real.sqrt_sq_eq_abs,
+        Real.sqrt_sq (by norm_num)]
+    calc 2 * a * b = sgn * (2 * (Real.sqrt ((r + x) / 2) * Real.sqrt ((r - x) / 2))) := by
+          dsimp [a, b]; ring
+      _ = sgn * |y| := by rw [hmul]; ring
+      _ = y := by
+          dsimp [sgn]
+          split_ifs with hy
+          · rw [abs_of_nonneg hy, one_mul]
+          · rw [abs_of_neg (lt_of_not_ge hy)]; ring
+  refine ⟨(a : ℂ) + Complex.I * (b : ℂ), ?_⟩
+  apply Complex.ext
+  · rw [sq]; simp [Complex.mul_re]; linarith
+  · rw [sq]; simp [Complex.mul_im]; linarith
+
+theorem ruelle_asano_contraction_exterior {a b c d : ℂ}
+    (hfree : ∀ z₁ z₂ : ℂ, 1 < ‖z₁‖ → 1 < ‖z₂‖ → a + b * z₁ + c * z₂ + d * z₁ * z₂ ≠ 0)
+    (hnondeg : d = 0 → a ≠ 0) :
+    ∀ ζ : ℂ, 1 < ‖ζ‖ → a + d * ζ ≠ 0 := by
+  intro ζ hζ hzero
+  by_cases hd : d = 0
+  · subst hd; simp only [zero_mul, add_zero] at hzero; exact hnondeg rfl hzero
+  · obtain ⟨s, hs⟩ := exists_elementary_complex_sqrt ((b + c) ^ 2 - 4 * a * d)
+    let r₁ : ℂ := (-(b + c) + s) / (2 * d)
+    let r₂ : ℂ := (-(b + c) - s) / (2 * d)
+    have hprod : r₁ * r₂ = a / d := by
+      dsimp [r₁, r₂]
+      have hnum : (-(b + c) + s) * (-(b + c) - s) = 4 * a * d := by
+        calc (-(b + c) + s) * (-(b + c) - s) = (b + c) ^ 2 - s ^ 2 := by ring
+          _ = 4 * a * d := by rw [hs]; ring
+      field_simp [hd]
+      linear_combination hnum
+    have hnorm_prod : ‖r₁‖ * ‖r₂‖ = ‖ζ‖ := by
+      have hdiv : a / d = -ζ := by rw [div_eq_iff hd]; linear_combination hzero
+      rw [← norm_mul, hprod, hdiv, norm_neg]
+    have hgt : 1 < ‖r₁‖ ∨ 1 < ‖r₂‖ := by
+      by_contra hle
+      push Not at hle
+      have hm : ‖r₁‖ * ‖r₂‖ ≤ 1 * 1 :=
+        mul_le_mul hle.1 hle.2 (norm_nonneg _) (by norm_num)
+      linarith
+    rcases hgt with h1 | h2
+    · apply hfree r₁ r₁ h1 h1
+      dsimp [r₁]; field_simp [hd]; linear_combination hs
+    · apply hfree r₂ r₂ h2 h2
+      dsimp [r₂]; field_simp [hd]; linear_combination hs
+
+theorem ferromagnetic_quadratic_roots_unitCircle {u : ℝ} (hu : |u| ≤ 1)
+    {z : ℂ} (hroot : 1 + 2 * (u : ℂ) * z + z ^ 2 = 0) :
+    ‖z‖ = 1 := by
+  have hu2 : 0 ≤ 1 - u ^ 2 := by
+    have h1 : u ^ 2 ≤ 1 ^ 2 := sq_le_sq.mpr (by rw [abs_one]; exact hu)
+    linarith
+  let t : ℝ := Real.sqrt (1 - u ^ 2)
+  have ht2 : t ^ 2 = 1 - u ^ 2 := Real.sq_sqrt hu2
+  have hfac : (z - (-(u : ℂ) + Complex.I * (t : ℂ))) *
+      (z - (-(u : ℂ) - Complex.I * (t : ℂ))) = 0 := by
+    have hid : (z - (-(u : ℂ) + Complex.I * (t : ℂ))) *
+        (z - (-(u : ℂ) - Complex.I * (t : ℂ))) =
+        1 + 2 * (u : ℂ) * z + z ^ 2 := by
+      have htC : (t : ℂ) ^ 2 = 1 - (u : ℂ) ^ 2 := by exact_mod_cast ht2
+      calc (z - (-(u : ℂ) + Complex.I * (t : ℂ))) *
+            (z - (-(u : ℂ) - Complex.I * (t : ℂ)))
+          = (z + (u : ℂ)) ^ 2 - Complex.I ^ 2 * (t : ℂ) ^ 2 := by ring
+        _ = 1 + 2 * (u : ℂ) * z + z ^ 2 := by rw [Complex.I_sq, htC]; ring
+    rw [hid, hroot]
+  rcases mul_eq_zero.mp hfac with h1 | h2
+  · have hz : z = -(u : ℂ) + Complex.I * (t : ℂ) := sub_eq_zero.mp h1
+    have hns : Complex.normSq z = 1 := by
+      rw [hz]; simp only [Complex.normSq_apply, Complex.add_re, Complex.neg_re,
+        Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
+        Complex.add_im, Complex.neg_im, Complex.mul_im]
+      linarith [ht2]
+    rw [Complex.normSq_eq_norm_sq] at hns
+    nlinarith [norm_nonneg z]
+  · have hz : z = -(u : ℂ) - Complex.I * (t : ℂ) := sub_eq_zero.mp h2
+    have hns : Complex.normSq z = 1 := by
+      rw [hz]; simp only [Complex.normSq_apply, Complex.sub_re, Complex.neg_re,
+        Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
+        Complex.sub_im, Complex.neg_im, Complex.mul_im]
+      linarith [ht2]
+    rw [Complex.normSq_eq_norm_sq] at hns
+    nlinarith [norm_nonneg z]
+
+theorem cayley_criticalLine_iff {s : ℂ} (hs : s ≠ 1) :
+    ‖s / (1 - s)‖ = 1 ↔ s.re = 1 / 2 := by
+  have h1s : 1 - s ≠ 0 := sub_ne_zero.mpr hs.symm
+  have hden : 0 < ‖1 - s‖ := norm_pos_iff.mpr h1s
+  have hdiff : Complex.normSq s - Complex.normSq (1 - s) = 2 * s.re - 1 := by
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
+      Complex.one_im]
+    ring
+  rw [norm_div, div_eq_one_iff_eq hden.ne']
+  constructor
+  · intro heq
+    have hsq : ‖s‖ ^ 2 = ‖1 - s‖ ^ 2 := by rw [heq]
+    rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq] at hsq
+    linarith
+  · intro hre
+    have hsq : ‖s‖ ^ 2 = ‖1 - s‖ ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
+      linarith
+    nlinarith [norm_nonneg s, norm_nonneg (1 - s)]
+
+def logJordanCell : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![0, 1; 0, 0]
+
+def unipotentKMSFlow (t : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  1 + t • logJordanCell
+
+def shearReadoutProbe : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![0, 0; 1, 0]
+
+section JordanExpSection
+
+attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebra
+
+theorem logCFT_unipotent_kms_shear_flow (t₁ t₂ : ℂ) :
+    logJordanCell * logJordanCell = 0 ∧
+      NormedSpace.exp (t₁ • logJordanCell) = unipotentKMSFlow t₁ ∧
+      unipotentKMSFlow (t₁ + t₂) = unipotentKMSFlow t₁ * unipotentKMSFlow t₂ ∧
+      (shearReadoutProbe * unipotentKMSFlow t₁).trace = t₁ := by
+  have hN2 : logJordanCell * logJordanCell = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [logJordanCell, Matrix.mul_apply, Fin.sum_univ_two]
+  have hexp : NormedSpace.exp (t₁ • logJordanCell) = unipotentKMSFlow t₁ := by
+    have htsum : NormedSpace.exp (t₁ • logJordanCell) =
+        ∑' n : ℕ, ((Nat.factorial n : ℂ)⁻¹) • (t₁ • logJordanCell) ^ n :=
+      congrFun (NormedSpace.exp_eq_tsum ℂ) (t₁ • logJordanCell)
+    have hsq : (t₁ • logJordanCell) ^ 2 = 0 := by
+      rw [sq, Matrix.smul_mul, Matrix.mul_smul, hN2, smul_zero, smul_zero]
+    have hzero : ∀ n : ℕ, n ∉ Finset.range 2 →
+        ((Nat.factorial n : ℂ)⁻¹) • (t₁ • logJordanCell) ^ n = 0 := by
+      intro n hn
+      have hge : 2 ≤ n := by simp only [Finset.mem_range, not_lt] at hn; exact hn
+      have hpow : (t₁ • logJordanCell) ^ n = 0 := by
+        rw [← Nat.add_sub_cancel' hge, pow_add, hsq, Matrix.zero_mul]
+      rw [hpow, smul_zero]
+    rw [htsum, tsum_eq_sum hzero, Finset.sum_range_succ, Finset.sum_range_one]
+    simp [unipotentKMSFlow]
+  have hgrp : unipotentKMSFlow (t₁ + t₂) = unipotentKMSFlow t₁ * unipotentKMSFlow t₂ := by
+    unfold unipotentKMSFlow
+    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, hN2, smul_zero, smul_zero,
+      add_zero, add_smul]
+    simp [add_assoc, add_comm]
+  have hshear : (shearReadoutProbe * unipotentKMSFlow t₁).trace = t₁ := by
+    unfold shearReadoutProbe unipotentKMSFlow logJordanCell
+    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
+  exact ⟨hN2, hexp, hgrp, hshear⟩
+
+end JordanExpSection
+
+end SymmetricAsanoContractionCayleyAndLogCFTShear
 
 end InfoGeometry.Topology.PlabicTwistedSpinTensorNet

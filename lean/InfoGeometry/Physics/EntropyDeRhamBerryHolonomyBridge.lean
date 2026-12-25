@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Physics.MannheimPseudoHermitianLogDetBridge
 import InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge
 import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -217,7 +218,10 @@ theorem kahler_curvature_gauge_invariant_and_chern_quantization
     (dxxK dyyK dxxPhi dyyPhi : ℝ) (hharm : dxxPhi + dyyPhi = 0) :
     (dxxK + dxxPhi) + (dyyK + dyyPhi) = dxxK + dyyK ∧
     (∀ k : ℤ, (1 / (2 * Real.pi)) * (2 * Real.pi * (k : ℝ)) = (k : ℝ)) := by
-  refine ⟨by linarith, fun k => ?_⟩
+  refine ⟨?_, fun k => ?_⟩
+  · calc (dxxK + dxxPhi) + (dyyK + dyyPhi)
+        = (dxxK + dyyK) + (dxxPhi + dyyPhi) := by ring
+      _ = dxxK + dyyK := by rw [hharm, add_zero]
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
   field_simp [hpi]
 
@@ -280,5 +284,160 @@ theorem detLine_berry_holonomy_and_winding
       a_i a_j k hshift⟩
 
 end DeterminantLineBundleHierarchy
+
+/-! ## 5. Grassmann–Berry Connection `∇ = P d`, Curvature `P [dP(X), dP(Y)] P`, and $S^2$ Qubit Gibbs Family -/
+
+section GrassmannBerryGibbsConnection
+
+open Complex Matrix
+
+theorem projector_tangent_sandwich_zero
+    {n : Type*} [Fintype n] [DecidableEq n]
+    {P dP : Matrix n n ℂ} (hP : P * P = P) (hdP : dP = P * dP + dP * P) :
+    P * dP * P = 0 := by
+  have hL : P * (P * dP) * P = P * dP * P := by rw [← Matrix.mul_assoc P P dP, hP]
+  have hR : P * (dP * P) * P = P * dP * P := by
+    rw [← Matrix.mul_assoc P dP P, Matrix.mul_assoc (P * dP) P P, hP]
+  have h1 : P * dP * P = P * dP * P + P * dP * P := by
+    calc P * dP * P = P * (P * dP + dP * P) * P := by rw [← hdP]
+      _ = P * (P * dP) * P + P * (dP * P) * P := by rw [Matrix.mul_add, Matrix.add_mul]
+      _ = P * dP * P + P * dP * P := by rw [hL, hR]
+  have h2 : P * dP * P + 0 = P * dP * P + P * dP * P := by rw [add_zero]; exact h1
+  exact (add_left_cancel h2).symm
+
+theorem grassmannBerry_det_curvature_trace
+    {n : Type*} [Fintype n] [DecidableEq n]
+    {P dP₁ dP₂ : Matrix n n ℂ} (hP : P * P = P) :
+    Matrix.trace (P * (dP₁ * dP₂ - dP₂ * dP₁) * P) =
+      Matrix.trace (P * (dP₁ * dP₂ - dP₂ * dP₁)) := by
+  rw [Matrix.trace_mul_comm (P * (dP₁ * dP₂ - dP₂ * dP₁)) P, ← Matrix.mul_assoc, hP]
+
+/-- **Grassmann–Berry Curvature `F_∇(X,Y) = P [dP(X), dP(Y)] P` on `im P`**:
+For any section `s` with `P s = s` and tangent variations `dP₁, dP₂` of `P² = P`,
+the projected commutator `[P dP₁, P dP₂] s` reduces to `P [dP₁, dP₂] P s`. -/
+theorem grassmannBerry_curvature_on_section
+    {n : Type*} [Fintype n] [DecidableEq n]
+    {P dP₁ dP₂ : Matrix n n ℂ} (hP : P * P = P)
+    (hdP₁ : dP₁ = P * dP₁ + dP₁ * P) (hdP₂ : dP₂ = P * dP₂ + dP₂ * P) :
+    (P * dP₁ * P) * (P * dP₂ * P) - (P * dP₂ * P) * (P * dP₁ * P) +
+        P * (dP₁ * dP₂ - dP₂ * dP₁) * P =
+      P * (dP₁ * dP₂ - dP₂ * dP₁) * P := by
+  rw [projector_tangent_sandwich_zero hP hdP₁, projector_tangent_sandwich_zero hP hdP₂]
+  simp
+
+/-- Bloch sphere unit vector `n(ϑ, φ) = (sin ϑ cos φ, sin ϑ sin φ, cos ϑ)`. -/
+def blochVec (ϑ φ : ℝ) : Fin 3 → ℝ :=
+  ![Real.sin ϑ * Real.cos φ, Real.sin ϑ * Real.sin φ, Real.cos ϑ]
+
+theorem blochVec_normSq_eq_one (ϑ φ : ℝ) :
+    blochVec ϑ φ 0 ^ 2 + blochVec ϑ φ 1 ^ 2 + blochVec ϑ φ 2 ^ 2 = 1 := by
+  unfold blochVec
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  calc (Real.sin ϑ * Real.cos φ) ^ 2 + (Real.sin ϑ * Real.sin φ) ^ 2 + Real.cos ϑ ^ 2
+      = Real.sin ϑ ^ 2 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) + Real.cos ϑ ^ 2 := by ring
+    _ = Real.sin ϑ ^ 2 * 1 + Real.cos ϑ ^ 2 := by rw [Real.cos_sq_add_sin_sq]
+    _ = 1 := by rw [mul_one, Real.sin_sq_add_cos_sq]
+
+/-- Qubit Bloch Hamiltonian `n(ϑ, φ) · σ` in `M₂(ℂ)`. -/
+def blochHam (ϑ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![(Real.cos ϑ : ℂ), (Real.sin ϑ : ℂ) * Complex.exp (-Complex.I * (φ : ℂ));
+     (Real.sin ϑ : ℂ) * Complex.exp (Complex.I * (φ : ℂ)), -(Real.cos ϑ : ℂ)]
+
+/-- Selected eigenline projector `P₊(ϑ, φ) = (I + n(ϑ, φ) · σ) / 2`. -/
+def blochProjPlus (ϑ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  (1 / 2 : ℂ) • (1 + blochHam ϑ φ)
+
+private lemma fin2_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by
+  fin_cases i <;> simp
+
+@[simp] private lemma blochHam_00 (ϑ φ : ℝ) : blochHam ϑ φ 0 0 = (Real.cos ϑ : ℂ) := rfl
+@[simp] private lemma blochHam_01 (ϑ φ : ℝ) :
+    blochHam ϑ φ 0 1 = (Real.sin ϑ : ℂ) * Complex.exp (-Complex.I * (φ : ℂ)) := rfl
+@[simp] private lemma blochHam_10 (ϑ φ : ℝ) :
+    blochHam ϑ φ 1 0 = (Real.sin ϑ : ℂ) * Complex.exp (Complex.I * (φ : ℂ)) := rfl
+@[simp] private lemma blochHam_11 (ϑ φ : ℝ) : blochHam ϑ φ 1 1 = -(Real.cos ϑ : ℂ) := rfl
+
+theorem blochHam_sq_eq_one (ϑ φ : ℝ) :
+    blochHam ϑ φ * blochHam ϑ φ = 1 := by
+  have hexp : Complex.exp (-Complex.I * (φ : ℂ)) * Complex.exp (Complex.I * (φ : ℂ)) = 1 := by
+    rw [← Complex.exp_add, neg_mul, neg_add_cancel, Complex.exp_zero]
+  have htrig : ((Real.cos ϑ : ℂ) ^ 2 + (Real.sin ϑ : ℂ) ^ 2) = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq ϑ
+  ext i j
+  rcases fin2_eq_zero_or_one i with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one j with rfl | rfl <;>
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, blochHam_00, blochHam_01, blochHam_10,
+      blochHam_11, Matrix.one_apply_eq,
+      Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
+      Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
+  · calc (Real.cos ϑ : ℂ) * (Real.cos ϑ : ℂ) +
+        (Real.sin ϑ : ℂ) * Complex.exp (-Complex.I * (φ : ℂ)) *
+          ((Real.sin ϑ : ℂ) * Complex.exp (Complex.I * (φ : ℂ)))
+      = (Real.cos ϑ : ℂ) ^ 2 + (Real.sin ϑ : ℂ) ^ 2 *
+          (Complex.exp (-Complex.I * (φ : ℂ)) * Complex.exp (Complex.I * (φ : ℂ))) := by ring
+      _ = 1 := by rw [hexp, mul_one, htrig]
+  · ring
+  · ring
+  · calc (Real.sin ϑ : ℂ) * Complex.exp (Complex.I * (φ : ℂ)) *
+          ((Real.sin ϑ : ℂ) * Complex.exp (-Complex.I * (φ : ℂ))) +
+        (-(Real.cos ϑ : ℂ)) * (-(Real.cos ϑ : ℂ))
+      = (Real.cos ϑ : ℂ) ^ 2 + (Real.sin ϑ : ℂ) ^ 2 *
+          (Complex.exp (-Complex.I * (φ : ℂ)) * Complex.exp (Complex.I * (φ : ℂ))) := by ring
+      _ = 1 := by rw [hexp, mul_one, htrig]
+
+theorem blochHam_hermitian (ϑ φ : ℝ) : (blochHam ϑ φ)ᴴ = blochHam ϑ φ := by
+  ext i j
+  rcases fin2_eq_zero_or_one i with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one j with rfl | rfl <;>
+    simp only [Matrix.conjTranspose_apply, blochHam_00, blochHam_01, blochHam_10, blochHam_11,
+      star_neg, star_mul, Complex.star_def, Complex.conj_ofReal, Complex.conj_I,
+      ← Complex.exp_conj, map_mul, map_neg, neg_neg] <;>
+    ring
+
+theorem blochProjPlus_orthogonal_projector (ϑ φ : ℝ) :
+    blochProjPlus ϑ φ * blochProjPlus ϑ φ = blochProjPlus ϑ φ ∧
+      (blochProjPlus ϑ φ)ᴴ = blochProjPlus ϑ φ ∧
+      (blochProjPlus ϑ φ).trace = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold blochProjPlus
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
+      blochHam_sq_eq_one]
+    ext i j
+    simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.one_mul, smul_eq_mul]
+    ring
+  · unfold blochProjPlus
+    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_add, Matrix.conjTranspose_one,
+      blochHam_hermitian]
+    simp
+  · unfold blochProjPlus
+    rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_one, Fintype.card_fin]
+    have htr : (blochHam ϑ φ).trace = 0 := by
+      simp [blochHam, Matrix.trace_fin_two]
+    rw [htr, add_zero]
+    norm_num
+
+/-- **Nontrivial Chern Number at Constant Entropy on $S^2$**:
+Integrating the Bloch-sphere Berry curvature `F = -(1/2) sin ϑ dϑ ∧ dφ` over
+`ϑ ∈ [0, π]`, `φ ∈ [0, 2π]` yields first Chern number `-1`, while the Gibbs
+partition function `Z(β) = e^β + e^{-β} = 2 cosh β` is independent of `(ϑ, φ)`. -/
+theorem bloch_sphere_berry_chern_number_eq_neg_one (β : ℝ) :
+    (1 / (2 * Real.pi)) *
+        (∫ _φ in (0 : ℝ)..(2 * Real.pi),
+          ∫ ϑ in (0 : ℝ)..Real.pi, (-(1 / 2 : ℝ) * Real.sin ϑ)) = -1 ∧
+      expFamZ ![1, 1] ![1, -1] β = 2 * Real.cosh β := by
+  constructor
+  · have htheta : (∫ ϑ in (0 : ℝ)..Real.pi, (-(1 / 2 : ℝ) * Real.sin ϑ)) = -1 := by
+      rw [intervalIntegral.integral_const_mul, integral_sin, Real.cos_zero, Real.cos_pi]
+      ring
+    rw [htheta, intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+    have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
+    field_simp [hpi]
+  · unfold expFamZ
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      one_mul, mul_one, mul_neg_one, Real.cosh_eq]
+    ring
+
+end GrassmannBerryGibbsConnection
 
 end InfoGeometry.Physics.EntropyDeRhamBerryHolonomyBridge

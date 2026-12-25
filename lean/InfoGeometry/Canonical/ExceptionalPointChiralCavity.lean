@@ -224,7 +224,7 @@ theorem hnDiracEP_pow_k_zero (k : ℕ) : hnDiracEP k ^ k = 0 := by
 theorem hnDiracEP_pow_pred_corner (k : ℕ) (hk : 1 ≤ k) :
     (hnDiracEP k ^ (k - 1)) ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩ ⟨0, hk⟩ = 1 := by
   rw [hnDiracEP_pow_apply]
-  exact if_pos (scalar_nat_pred_eq_zero_add k)
+  exact ite_eq_left (scalar_nat_pred_eq_zero_add k)
 
 /-- Realization of the order-`k` Hatano–Nelson exceptional-point chain as a
     `ChiralHodgeDrazin (Matrix (Fin k) (Fin k) ℂ)` datum (`ΔD = 0`, `P = 0`, `Q = I_k`). -/
@@ -379,6 +379,136 @@ theorem epWignerSmithDelay_zero_dichotomy {γ : ℝ} (hγ : γ ≠ 0) :
     unfold epWignerSmithDelay
     have hk1 : k - 1 ≠ 0 := by omega
     simp [zero_pow hk1]
+
+/-! ## 3. Certified Non-Commutative `k × k` Jordan Resolvent & Global Non-Normality -/
+
+section NonCommutativeJordanResolventAndNonNormality
+
+private lemma scalar_mul_pow_succ_inv {z : ℂ} (hz : z ≠ 0) (m : ℕ) :
+    z * (z ^ (m + 1))⁻¹ = (z ^ m)⁻¹ := by
+  rw [pow_succ', mul_inv, ← mul_assoc, mul_inv_cancel₀ hz, one_mul]
+
+/-- Exact finite Neumann resolvent matrix of the `k × k` exceptional-point Jordan block:
+    `R(z) = ∑_{m < k} z^{-(m+1)} D_EP^m`. -/
+def hnDiracEP_resolventMat (k : ℕ) (z : ℂ) : Matrix (Fin k) (Fin k) ℂ :=
+  ∑ m ∈ Finset.range k, (z ^ (m + 1))⁻¹ • hnDiracEP k ^ m
+
+/-- Right two-sided inverse law: `(z I_k - D_EP) R(z) = I_k` for every `k : ℕ` and `z ≠ 0`. -/
+theorem hnDiracEP_resolvent_right (k : ℕ) {z : ℂ} (hz : z ≠ 0) :
+    (z • (1 : Matrix (Fin k) (Fin k) ℂ) - hnDiracEP k) * hnDiracEP_resolventMat k z = 1 := by
+  cases k with
+  | zero => exact Subsingleton.elim _ _
+  | succ r =>
+    unfold hnDiracEP_resolventMat
+    rw [sub_mul, Matrix.smul_mul, one_mul, Finset.smul_sum, Finset.mul_sum]
+    have h1 :
+        (∑ m ∈ Finset.range (r + 1), z • ((z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ m)) =
+          ∑ m ∈ Finset.range (r + 1), (z ^ m)⁻¹ • hnDiracEP (r + 1) ^ m := by
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [smul_smul, scalar_mul_pow_succ_inv hz m]
+    have h2 :
+        (∑ m ∈ Finset.range (r + 1), hnDiracEP (r + 1) * ((z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ m)) =
+          ∑ m ∈ Finset.range (r + 1), (z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ (m + 1) := by
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [Matrix.mul_smul, ← pow_succ']
+    rw [h1, h2]
+    rw [Finset.sum_range_succ' (fun m => (z ^ m)⁻¹ • hnDiracEP (r + 1) ^ m) r]
+    rw [Finset.sum_range_succ (fun m => (z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ (m + 1)) r]
+    rw [hnDiracEP_pow_k_zero (r + 1), smul_zero, add_zero, pow_zero, inv_one, one_smul,
+        pow_zero, add_sub_cancel_left]
+
+/-- Left two-sided inverse law: `R(z) (z I_k - D_EP) = I_k` for every `k : ℕ` and `z ≠ 0`. -/
+theorem hnDiracEP_resolvent_left (k : ℕ) {z : ℂ} (hz : z ≠ 0) :
+    hnDiracEP_resolventMat k z * (z • (1 : Matrix (Fin k) (Fin k) ℂ) - hnDiracEP k) = 1 := by
+  cases k with
+  | zero => exact Subsingleton.elim _ _
+  | succ r =>
+    unfold hnDiracEP_resolventMat
+    rw [mul_sub, Matrix.mul_smul, mul_one, Finset.smul_sum, Finset.sum_mul]
+    have h1 :
+        (∑ m ∈ Finset.range (r + 1), z • ((z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ m)) =
+          ∑ m ∈ Finset.range (r + 1), (z ^ m)⁻¹ • hnDiracEP (r + 1) ^ m := by
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [smul_smul, scalar_mul_pow_succ_inv hz m]
+    have h2 :
+        (∑ m ∈ Finset.range (r + 1), ((z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ m) * hnDiracEP (r + 1)) =
+          ∑ m ∈ Finset.range (r + 1), (z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ (m + 1) := by
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [Matrix.smul_mul, ← pow_succ]
+    rw [h1, h2]
+    rw [Finset.sum_range_succ' (fun m => (z ^ m)⁻¹ • hnDiracEP (r + 1) ^ m) r]
+    rw [Finset.sum_range_succ (fun m => (z ^ (m + 1))⁻¹ • hnDiracEP (r + 1) ^ (m + 1)) r]
+    rw [hnDiracEP_pow_k_zero (r + 1), smul_zero, add_zero, pow_zero, inv_one, one_smul,
+        pow_zero, add_sub_cancel_left]
+
+/-- Certified two-sided matrix resolvent `InverseCertificate (pencil (hnDiracEP k) z)`. -/
+def hnDiracEP_resolventCert (k : ℕ) {z : ℂ} (hz : z ≠ 0) :
+    GradedSpectralResolvent.InverseCertificate
+      (GradedSpectralResolvent.pencil (hnDiracEP k) z) where
+  inverse := hnDiracEP_resolventMat k z
+  left := hnDiracEP_resolvent_left k hz
+  right := hnDiracEP_resolvent_right k hz
+
+/-- Explicit lower-triangular Toeplitz entries of the `k × k` Jordan resolvent matrix:
+    `R(z)_{i, j} = z^{-(i - j + 1)}` for `j ≤ i`, and `0` otherwise. -/
+theorem hnDiracEP_resolventMat_apply (k : ℕ) (z : ℂ) (i j : Fin k) :
+    hnDiracEP_resolventMat k z i j =
+      if (j : ℕ) ≤ (i : ℕ) then (z ^ ((i : ℕ) - (j : ℕ) + 1))⁻¹ else 0 := by
+  unfold hnDiracEP_resolventMat
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hnDiracEP_pow_apply]
+  by_cases hle : (j : ℕ) ≤ (i : ℕ)
+  · simp only [hle, ↓reduceIte]
+    have hmem : (i : ℕ) - (j : ℕ) ∈ Finset.range k := Finset.mem_range.mpr (by omega)
+    rw [Finset.sum_eq_single ((i : ℕ) - (j : ℕ))]
+    · have heq : (i : ℕ) = (j : ℕ) + ((i : ℕ) - (j : ℕ)) := by omega
+      rw [ite_eq_left heq, mul_one]
+    · intro m _ hm
+      have hne : (i : ℕ) ≠ (j : ℕ) + m := by omega
+      simp only [hne, ↓reduceIte, mul_zero]
+    · intro hnot; exact (hnot hmem).elim
+  · simp only [hle, ↓reduceIte]
+    refine Finset.sum_eq_zero fun m _ => ?_
+    have hne : (i : ℕ) ≠ (j : ℕ) + m := by omega
+    simp only [hne, ↓reduceIte, mul_zero]
+
+/-- Exact order-`k` exceptional-point pole derived directly from the certified `k × k`
+    non-commutative matrix resolvent: `(R(z))_{k-1, 0} = z^{-k}`. -/
+theorem hnDiracEP_resolvent_corner (k : ℕ) (hk : 1 ≤ k) {z : ℂ} (hz : z ≠ 0) :
+    (hnDiracEP_resolventCert k hz).inverse ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩ ⟨0, hk⟩ =
+      (z ^ k)⁻¹ := by
+  change hnDiracEP_resolventMat k z ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩ ⟨0, hk⟩ = (z ^ k)⁻¹
+  rw [hnDiracEP_resolventMat_apply]
+  have hle : (0 : ℕ) ≤ k - 1 := Nat.zero_le _
+  have hexp : k - 1 - 0 + 1 = k := by omega
+  simp only [hle, ↓reduceIte, hexp]
+
+/-- Global non-normality of the Hatano–Nelson exceptional-point Dirac operator for ALL `k ≥ 2`:
+    `D_EP * D_EPᴴ ≠ D_EPᴴ * D_EP`. -/
+theorem hnDiracEP_nonnormal {k : ℕ} (hk : 2 ≤ k) :
+    hnDiracEP k * (hnDiracEP k)ᴴ ≠ (hnDiracEP k)ᴴ * hnDiracEP k := by
+  intro h
+  let i0 : Fin k := ⟨0, by omega⟩
+  let i1 : Fin k := ⟨1, by omega⟩
+  have h00 := congrFun (congrFun h i0) i0
+  have hlhs : (hnDiracEP k * (hnDiracEP k)ᴴ) i0 i0 = 0 := by
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, hnDiracEP, Matrix.of_apply]
+    refine Finset.sum_eq_zero fun l _ => ?_
+    have hne : (0 : ℕ) ≠ (l : ℕ) + 1 := by omega
+    simp only [i0, hne, ↓reduceIte, zero_mul]
+  have hrhs : ((hnDiracEP k)ᴴ * hnDiracEP k) i0 i0 = 1 := by
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, hnDiracEP, Matrix.of_apply]
+    rw [Finset.sum_eq_single i1]
+    · simp only [i0, i1, Nat.zero_add, ↓reduceIte, star_one, mul_one]
+    · intro l _ hl
+      have hne : (l : ℕ) ≠ 0 + 1 := by
+        intro heq
+        exact hl (Fin.ext (by simpa [i1] using heq))
+      simp only [i0, hne, ↓reduceIte, mul_zero]
+    · intro hnot; exact (hnot (Finset.mem_univ i1)).elim
+  rw [hlhs, hrhs] at h00
+  exact zero_ne_one h00
+
+end NonCommutativeJordanResolventAndNonNormality
 
 end
 

@@ -129,7 +129,7 @@ class CliffordPeirceWalshRouteTests(unittest.TestCase):
                 self.assertEqual(calls, [])
 
     def test_existing_unsupported_package_config_remains_rejected(self):
-        relative = "verification/spinorial-core/lake-manifest.json"
+        relative = "verification/unrouted-package/lake-manifest.json"
         result, calls = self.run_route([PACKAGE + "/check.py", relative])
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("no package-specific locked build route", result.stderr)

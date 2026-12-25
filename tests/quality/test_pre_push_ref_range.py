@@ -590,7 +590,7 @@ class PrePushRefRangeTests(unittest.TestCase):
             self.git_in(root, "config", "user.name", "OpenGauss Hook Test")
             self.git_in(root, "config", "user.email", "hook-test@example.invalid")
             gate = root / "scripts" / "quality" / "post_build_gate.sh"
-            config = root / "lean_sandbox" / "lakefile.lean"
+            config = root / "unrouted_sandbox" / "lakefile.lean"
             gate.parent.mkdir(parents=True)
             config.parent.mkdir(parents=True)
             self.install_grh_source_scope_helper(root)
@@ -616,7 +616,7 @@ class PrePushRefRangeTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 2)
             self.assertIn("no package-specific locked build route", result.stderr)
-            self.assertIn("lean_sandbox/lakefile.lean", result.stderr)
+            self.assertIn("unrouted_sandbox/lakefile.lean", result.stderr)
 
     def test_nested_project_source_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

@@ -1115,7 +1115,12 @@ noncomputable def ospComplexFierzProjectorBase (N B : ℕ) :
   descendRightInvariant (subgroupRightAction (OSpEvenGroup N B) (ospUnitarySubgroup N B))
     ospComplexFierzProjector ospComplexFierzProjector_right_H_invariant
 
-/-- Berezinian character `U(N) × U(B) →* ℝˣ` sending `(A_U, D_U)` to `det(A_U) / det(D_U)`. -/
+/-- Real Berezinian character `U(N) × U(B) →* ℝˣ` sending `(A_U, D_U)` to `det(A_U) / det(D_U)`.
+
+Note: on the connected unitary subgroup `U(N) × U(B) ≤ SO(2N) × Sp(2B, ℝ)`, this *real*
+determinant ratio is identically `1`; odd `det = -1` reflections live in `GL(p, ℝ) × GL(q, ℝ)` /
+`O(2N) \ SO(2N)` (formalized by `frameReflectionDoubleCover`), while the nontrivial character on
+`U(N) × U(B)` itself is the holomorphic complex Berezinian `ospHolomorphicBerezinianChar`. -/
 noncomputable def ospBerezinianChar (N B : ℕ) : ospUnitarySubgroup N B →* ℝˣ where
   toFun h := Units.mk0 (h.1.1.toBlocks₁₁.det / h.1.1.toBlocks₂₂.det)
     (div_ne_zero (ospEven_toBlocks₁₁_det_ne_zero h.1) (ospEven_toBlocks₂₂_det_ne_zero h.1))
@@ -1144,8 +1149,10 @@ noncomputable def ospBerezinianChar (N B : ℕ) : ospUnitarySubgroup N B →* �
     rw [hmul, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₂₂,
       Matrix.det_mul, Matrix.det_mul, div_mul_div_comm]
 
-/-- Functorial Berezinian line cocycle on `B(U(N) × U(B))`:
-`ospBerezinianLineFunctor N B : SingleObj (ospUnitarySubgroup N B) ⥤ SingleObj ℝˣ`. -/
+/-- Functorial real Berezinian line cocycle on `B(U(N) × U(B))`:
+`ospBerezinianLineFunctor N B : SingleObj (ospUnitarySubgroup N B) ⥤ SingleObj ℝˣ`.
+(Trivial `= 1` on connected `U(N) × U(B)`; see `ospHolomorphicBerezinianLineFunctor` for the
+nontrivial holomorphic `ℂˣ`-valued Berezinian cocycle.) -/
 noncomputable def ospBerezinianLineFunctor (N B : ℕ) :
     FunctorialLineCocycle (CategoryTheory.SingleObj (ospUnitarySubgroup N B)) ℝ where
   obj _ := CategoryTheory.SingleObj.star ℝˣ
@@ -1157,6 +1164,255 @@ noncomputable def ospBerezinianLineFunctor (N B : ℕ) :
     let g' : ospUnitarySubgroup N B := g
     change ospBerezinianChar N B (g' * f') = ospBerezinianChar N B g' * ospBerezinianChar N B f'
     exact (ospBerezinianChar N B).map_mul g' f'
+
+/-- Complexification map `U(n) ↪ GL(n, ℂ)` on real `(2n × 2n)` matrices commuting with `Ω_n`:
+`M = [[A, B], [-B, A]] ↦ A + i B`. -/
+noncomputable def ospComplexifyBlock {n : ℕ} (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℂ :=
+  M.toBlocks₁₁.map Complex.ofRealHom + Complex.I • M.toBlocks₁₂.map Complex.ofRealHom
+
+theorem ospComplexifyBlock_one (n : ℕ) :
+    ospComplexifyBlock (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) = 1 := by
+  unfold ospComplexifyBlock
+  have h11 : (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ).toBlocks₁₁ = 1 := by
+    ext i j; simp [Matrix.toBlocks₁₁, Matrix.one_apply]
+  have h12 : (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ).toBlocks₁₂ = 0 := by
+    ext i j; simp [Matrix.toBlocks₁₂]
+  rw [h11, h12]
+  ext i j
+  simp only [Matrix.add_apply, Matrix.map_apply, Matrix.smul_apply, Matrix.zero_apply,
+    map_zero, smul_zero, add_zero, Matrix.one_apply]
+  split_ifs <;> simp
+
+private lemma comm_ospSympForm_blocks {n : ℕ}
+    {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ}
+    (hM : M * ospSympForm n ℝ = ospSympForm n ℝ * M) :
+    M.toBlocks₂₂ = M.toBlocks₁₁ ∧ M.toBlocks₂₁ = -M.toBlocks₁₂ := by
+  have hL : M * ospSympForm n ℝ =
+      Matrix.fromBlocks (-M.toBlocks₁₂) M.toBlocks₁₁ (-M.toBlocks₂₂) M.toBlocks₂₁ := by
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks M]
+    dsimp [ospSympForm]
+    rw [Matrix.fromBlocks_multiply]
+    simp only [Matrix.mul_zero, Matrix.mul_one, Matrix.mul_neg, add_zero, zero_add]
+  have hR : ospSympForm n ℝ * M =
+      Matrix.fromBlocks M.toBlocks₂₁ M.toBlocks₂₂ (-M.toBlocks₁₁) (-M.toBlocks₁₂) := by
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks M]
+    dsimp [ospSympForm]
+    rw [Matrix.fromBlocks_multiply]
+    simp only [Matrix.zero_mul, Matrix.one_mul, Matrix.neg_mul, add_zero, zero_add]
+  rw [hL, hR] at hM
+  have h11 := congrArg Matrix.toBlocks₁₁ hM
+  have h12 := congrArg Matrix.toBlocks₁₂ hM
+  rw [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₁] at h11
+  rw [toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₁₂] at h12
+  exact ⟨h12.symm, h11.symm⟩
+
+/-- On matrices commuting with `ospSympForm n ℝ`, `ospComplexifyBlock` is multiplicative. -/
+theorem ospComplexifyBlock_mul {n : ℕ}
+    {M₁ M₂ : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ}
+    (h₁ : M₁ * ospSympForm n ℝ = ospSympForm n ℝ * M₁)
+    (h₂ : M₂ * ospSympForm n ℝ = ospSympForm n ℝ * M₂) :
+    ospComplexifyBlock (M₁ * M₂) = ospComplexifyBlock M₁ * ospComplexifyBlock M₂ := by
+  obtain ⟨h₁22, h₁21⟩ := comm_ospSympForm_blocks h₁
+  obtain ⟨h₂22, h₂21⟩ := comm_ospSympForm_blocks h₂
+  have hmul : M₁ * M₂ =
+      Matrix.fromBlocks
+        (M₁.toBlocks₁₁ * M₂.toBlocks₁₁ - M₁.toBlocks₁₂ * M₂.toBlocks₁₂)
+        (M₁.toBlocks₁₁ * M₂.toBlocks₁₂ + M₁.toBlocks₁₂ * M₂.toBlocks₁₁)
+        (-(M₁.toBlocks₁₂ * M₂.toBlocks₁₁ + M₁.toBlocks₁₁ * M₂.toBlocks₁₂))
+        (M₁.toBlocks₁₁ * M₂.toBlocks₁₁ - M₁.toBlocks₁₂ * M₂.toBlocks₁₂) := by
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks M₁, ← Matrix.fromBlocks_toBlocks M₂]
+    rw [h₁22, h₁21, h₂22, h₂21, Matrix.fromBlocks_multiply]
+    simp only [Matrix.mul_neg, Matrix.neg_mul, sub_eq_add_neg, add_comm]
+    congr 1; abel
+  unfold ospComplexifyBlock
+  rw [hmul, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂]
+  have hmap_sub : (M₁.toBlocks₁₁ * M₂.toBlocks₁₁ - M₁.toBlocks₁₂ * M₂.toBlocks₁₂).map
+        Complex.ofRealHom =
+      M₁.toBlocks₁₁.map Complex.ofRealHom * M₂.toBlocks₁₁.map Complex.ofRealHom -
+        M₁.toBlocks₁₂.map Complex.ofRealHom * M₂.toBlocks₁₂.map Complex.ofRealHom := by
+    ext i j
+    simp [Matrix.mul_apply, map_sub, map_sum, map_mul]
+  have hmap_add : (M₁.toBlocks₁₁ * M₂.toBlocks₁₂ + M₁.toBlocks₁₂ * M₂.toBlocks₁₁).map
+        Complex.ofRealHom =
+      M₁.toBlocks₁₁.map Complex.ofRealHom * M₂.toBlocks₁₂.map Complex.ofRealHom +
+        M₁.toBlocks₁₂.map Complex.ofRealHom * M₂.toBlocks₁₁.map Complex.ofRealHom := by
+    ext i j
+    simp [Matrix.mul_apply, map_add, map_sum, map_mul]
+  rw [hmap_sub, hmap_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
+    Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
+    smul_smul, Complex.I_mul_I, neg_one_smul, smul_add]
+  abel
+
+private lemma ospUnitarySubgroup_comm_blocks {N B : ℕ} (h : ospUnitarySubgroup N B) :
+    h.1.1.toBlocks₁₁ * ospSympForm N ℝ = ospSympForm N ℝ * h.1.1.toBlocks₁₁ ∧
+      h.1.1.toBlocks₂₂ * ospSympForm B ℝ = ospSympForm B ℝ * h.1.1.toBlocks₂₂ := by
+  have hcomm : h.1.1 * ospJComplex N B = ospJComplex N B * h.1.1 := h.2
+  have hL : h.1.1 * ospJComplex N B =
+      Matrix.fromBlocks (h.1.1.toBlocks₁₁ * ospSympForm N ℝ) 0 0
+        (h.1.1.toBlocks₂₂ * ospSympForm B ℝ) := by
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks h.1.1, h.1.2.1.1, h.1.2.1.2]
+    dsimp [ospJComplex]
+    rw [Matrix.fromBlocks_multiply]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+  have hR : ospJComplex N B * h.1.1 =
+      Matrix.fromBlocks (ospSympForm N ℝ * h.1.1.toBlocks₁₁) 0 0
+        (ospSympForm B ℝ * h.1.1.toBlocks₂₂) := by
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks h.1.1, h.1.2.1.1, h.1.2.1.2]
+    dsimp [ospJComplex]
+    rw [Matrix.fromBlocks_multiply]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+  rw [hL, hR] at hcomm
+  have h11 := congrArg Matrix.toBlocks₁₁ hcomm
+  have h22 := congrArg Matrix.toBlocks₂₂ hcomm
+  rw [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₁] at h11
+  rw [toBlocks_fromBlocks₂₂, toBlocks_fromBlocks₂₂] at h22
+  exact ⟨h11, h22⟩
+
+theorem ospUnitary_complexifyBlock₁₁_det_ne_zero {N B : ℕ} (h : ospUnitarySubgroup N B) :
+    (ospComplexifyBlock h.1.1.toBlocks₁₁).det ≠ 0 := by
+  have hinv_mem : h.1⁻¹ ∈ ospUnitarySubgroup N B := (ospUnitarySubgroup N B).inv_mem h.2
+  let hinv : ospUnitarySubgroup N B := ⟨h.1⁻¹, hinv_mem⟩
+  have hmul : hinv.1.1 * h.1.1 = 1 := by
+    simpa only [ospEven_mul_val, ospEven_one_val] using congrArg Subtype.val (inv_mul_cancel h.1)
+  have h11 : hinv.1.1.toBlocks₁₁ * h.1.1.toBlocks₁₁ = 1 := by
+    have hmul_blocks : hinv.1.1 * h.1.1 =
+        Matrix.fromBlocks (hinv.1.1.toBlocks₁₁ * h.1.1.toBlocks₁₁) 0 0
+          (hinv.1.1.toBlocks₂₂ * h.1.1.toBlocks₂₂) := by
+      conv_lhs => rw [← Matrix.fromBlocks_toBlocks hinv.1.1, ← Matrix.fromBlocks_toBlocks h.1.1]
+      rw [hinv.1.2.1.1, hinv.1.2.1.2, h.1.2.1.1, h.1.2.1.2, Matrix.fromBlocks_multiply]
+      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+    rw [hmul_blocks] at hmul
+    have h1 : (1 : OSpMat N B ℝ).toBlocks₁₁ = 1 := by
+      ext i j; simp [Matrix.toBlocks₁₁, Matrix.one_apply]
+    have ht := congrArg Matrix.toBlocks₁₁ hmul
+    rw [toBlocks_fromBlocks₁₁, h1] at ht
+    exact ht
+  have hprod : ospComplexifyBlock hinv.1.1.toBlocks₁₁ * ospComplexifyBlock h.1.1.toBlocks₁₁ = 1 := by
+    rw [← ospComplexifyBlock_mul (ospUnitarySubgroup_comm_blocks hinv).1
+      (ospUnitarySubgroup_comm_blocks h).1, h11, ospComplexifyBlock_one]
+  have hdet := congrArg Matrix.det hprod
+  rw [Matrix.det_mul, Matrix.det_one] at hdet
+  intro h0
+  rw [h0, mul_zero] at hdet
+  exact zero_ne_one hdet
+
+theorem ospUnitary_complexifyBlock₂₂_det_ne_zero {N B : ℕ} (h : ospUnitarySubgroup N B) :
+    (ospComplexifyBlock h.1.1.toBlocks₂₂).det ≠ 0 := by
+  have hinv_mem : h.1⁻¹ ∈ ospUnitarySubgroup N B := (ospUnitarySubgroup N B).inv_mem h.2
+  let hinv : ospUnitarySubgroup N B := ⟨h.1⁻¹, hinv_mem⟩
+  have hmul : hinv.1.1 * h.1.1 = 1 := by
+    simpa only [ospEven_mul_val, ospEven_one_val] using congrArg Subtype.val (inv_mul_cancel h.1)
+  have h22 : hinv.1.1.toBlocks₂₂ * h.1.1.toBlocks₂₂ = 1 := by
+    have hmul_blocks : hinv.1.1 * h.1.1 =
+        Matrix.fromBlocks (hinv.1.1.toBlocks₁₁ * h.1.1.toBlocks₁₁) 0 0
+          (hinv.1.1.toBlocks₂₂ * h.1.1.toBlocks₂₂) := by
+      conv_lhs => rw [← Matrix.fromBlocks_toBlocks hinv.1.1, ← Matrix.fromBlocks_toBlocks h.1.1]
+      rw [hinv.1.2.1.1, hinv.1.2.1.2, h.1.2.1.1, h.1.2.1.2, Matrix.fromBlocks_multiply]
+      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+    rw [hmul_blocks] at hmul
+    have h2 : (1 : OSpMat N B ℝ).toBlocks₂₂ = 1 := by
+      ext i j; simp [Matrix.toBlocks₂₂, Matrix.one_apply]
+    have ht := congrArg Matrix.toBlocks₂₂ hmul
+    rw [toBlocks_fromBlocks₂₂, h2] at ht
+    exact ht
+  have hprod : ospComplexifyBlock hinv.1.1.toBlocks₂₂ * ospComplexifyBlock h.1.1.toBlocks₂₂ = 1 := by
+    rw [← ospComplexifyBlock_mul (ospUnitarySubgroup_comm_blocks hinv).2
+      (ospUnitarySubgroup_comm_blocks h).2, h22, ospComplexifyBlock_one]
+  have hdet := congrArg Matrix.det hprod
+  rw [Matrix.det_mul, Matrix.det_one] at hdet
+  intro h0
+  rw [h0, mul_zero] at hdet
+  exact zero_ne_one hdet
+
+/-- Nontrivial holomorphic Berezinian character `U(N) × U(B) →* ℂˣ` sending `(A_U, D_U)` to
+`det_ℂ(ospComplexifyBlock A_U) / det_ℂ(ospComplexifyBlock D_U)`. -/
+noncomputable def ospHolomorphicBerezinianChar (N B : ℕ) : ospUnitarySubgroup N B →* ℂˣ where
+  toFun h := Units.mk0
+    ((ospComplexifyBlock h.1.1.toBlocks₁₁).det / (ospComplexifyBlock h.1.1.toBlocks₂₂).det)
+    (div_ne_zero (ospUnitary_complexifyBlock₁₁_det_ne_zero h)
+      (ospUnitary_complexifyBlock₂₂_det_ne_zero h))
+  map_one' := by
+    ext
+    have h1 : (1 : OSpMat N B ℝ).toBlocks₁₁ = 1 := by
+      ext i j; simp [Matrix.toBlocks₁₁, Matrix.one_apply]
+    have h2 : (1 : OSpMat N B ℝ).toBlocks₂₂ = 1 := by
+      ext i j; simp [Matrix.toBlocks₂₂, Matrix.one_apply]
+    change (ospComplexifyBlock (1 : OSpEvenGroup N B).1.toBlocks₁₁).det /
+        (ospComplexifyBlock (1 : OSpEvenGroup N B).1.toBlocks₂₂).det = 1
+    rw [ospEven_one_val, h1, h2, ospComplexifyBlock_one, ospComplexifyBlock_one,
+      Matrix.det_one, Matrix.det_one, div_one]
+  map_mul' h₁ h₂ := by
+    ext
+    have hmul : (h₁ * h₂ : ospUnitarySubgroup N B).1.1 =
+        Matrix.fromBlocks (h₁.1.1.toBlocks₁₁ * h₂.1.1.toBlocks₁₁) 0 0
+          (h₁.1.1.toBlocks₂₂ * h₂.1.1.toBlocks₂₂) := by
+      have hmul' : (h₁ * h₂ : ospUnitarySubgroup N B).1.1 = h₁.1.1 * h₂.1.1 := rfl
+      rw [hmul']
+      conv_lhs => rw [← Matrix.fromBlocks_toBlocks h₁.1.1, ← Matrix.fromBlocks_toBlocks h₂.1.1]
+      rw [h₁.1.2.1.1, h₁.1.2.1.2, h₂.1.2.1.1, h₂.1.2.1.2, Matrix.fromBlocks_multiply]
+      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+    change (ospComplexifyBlock (h₁ * h₂ : ospUnitarySubgroup N B).1.1.toBlocks₁₁).det /
+        (ospComplexifyBlock (h₁ * h₂ : ospUnitarySubgroup N B).1.1.toBlocks₂₂).det =
+      ((ospComplexifyBlock h₁.1.1.toBlocks₁₁).det / (ospComplexifyBlock h₁.1.1.toBlocks₂₂).det) *
+        ((ospComplexifyBlock h₂.1.1.toBlocks₁₁).det / (ospComplexifyBlock h₂.1.1.toBlocks₂₂).det)
+    rw [hmul, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₂₂,
+      ospComplexifyBlock_mul (ospUnitarySubgroup_comm_blocks h₁).1
+        (ospUnitarySubgroup_comm_blocks h₂).1,
+      ospComplexifyBlock_mul (ospUnitarySubgroup_comm_blocks h₁).2
+        (ospUnitarySubgroup_comm_blocks h₂).2,
+      Matrix.det_mul, Matrix.det_mul, div_mul_div_comm]
+
+/-- Nontrivial holomorphic Berezinian line-bundle functor on `B(U(N) × U(B))`:
+`ospHolomorphicBerezinianLineFunctor N B : SingleObj (ospUnitarySubgroup N B) ⥤ SingleObj ℂˣ`. -/
+noncomputable def ospHolomorphicBerezinianLineFunctor (N B : ℕ) :
+    FunctorialLineCocycle (CategoryTheory.SingleObj (ospUnitarySubgroup N B)) ℂ where
+  obj _ := CategoryTheory.SingleObj.star ℂˣ
+  map h := ospHolomorphicBerezinianChar N B h
+  map_id _ := (ospHolomorphicBerezinianChar N B).map_one
+  map_comp {x y z} f g := by
+    rw [CategoryTheory.SingleObj.comp_as_mul]
+    let f' : ospUnitarySubgroup N B := f
+    let g' : ospUnitarySubgroup N B := g
+    change ospHolomorphicBerezinianChar N B (g' * f') =
+      ospHolomorphicBerezinianChar N B g' * ospHolomorphicBerezinianChar N B f'
+    exact (ospHolomorphicBerezinianChar N B).map_mul g' f'
+
+/-- Witness that `ospHolomorphicBerezinianLineFunctor` is strictly nontrivial:
+for `(Ω₁, 1) ∈ U(1) × U(1)`, the holomorphic Berezinian evaluates to `I / 1 = I ≠ 1`. -/
+theorem ospHolomorphicBerezinianLineFunctor_nontrivial :
+    ∃ h : ospUnitarySubgroup 1 1,
+      (ospHolomorphicBerezinianLineFunctor 1 1).map
+        (X := CategoryTheory.SingleObj.star _)
+        (Y := CategoryTheory.SingleObj.star _) h ≠ (1 : ℂˣ) := by
+  let A : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := ospSympForm 1 ℝ
+  have hA_orth : Aᵀ * A = 1 := by
+    dsimp [A]
+    rw [ospSympForm_transpose, Matrix.neg_mul, ospSympForm_sq, neg_neg]
+  let g : OSpEvenGroup 1 1 := OSpEvenGroup.mkBlocks A 1 hA_orth (by simp)
+  have hg_comm : g.1 * ospJComplex 1 1 = ospJComplex 1 1 * g.1 := by
+    dsimp [g, OSpEvenGroup.mkBlocks, ospJComplex, A]
+    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, Matrix.one_mul, Matrix.mul_one, add_zero, zero_add]
+  let h : ospUnitarySubgroup 1 1 := ⟨g, hg_comm⟩
+  refine ⟨h, ?_⟩
+  intro heq
+  have hval := congrArg (fun u : ℂˣ => (u : ℂ)) heq
+  change (ospComplexifyBlock h.1.1.toBlocks₁₁).det /
+      (ospComplexifyBlock h.1.1.toBlocks₂₂).det = 1 at hval
+  have h11 : h.1.1.toBlocks₁₁ = ospSympForm 1 ℝ := by
+    dsimp [h, g, OSpEvenGroup.mkBlocks, A]
+  have h22 : h.1.1.toBlocks₂₂ = 1 := by
+    dsimp [h, g, OSpEvenGroup.mkBlocks]
+  have hcA : ospComplexifyBlock (ospSympForm 1 ℝ) = Complex.I • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+    unfold ospComplexifyBlock ospSympForm
+    rw [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂]
+    ext i j
+    simp [Matrix.one_apply]
+  rw [h11, h22, hcA, ospComplexifyBlock_one, Matrix.det_one, div_one, Matrix.det_smul,
+    Matrix.det_one, mul_one, Fintype.card_fin, pow_one] at hval
+  have him := congrArg Complex.im hval
+  simp at him
 
 /-- Alignment between `OrthosymplecticSupermatrixBerezinian.berezinianRatio` on even body
 supermatrices and `berezinianDiagFiber` via `Matrix.reindex finSumFinEquiv finSumFinEquiv`. -/

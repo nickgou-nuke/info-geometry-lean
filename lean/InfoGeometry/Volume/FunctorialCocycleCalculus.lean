@@ -826,9 +826,13 @@ local instance unifiedTrivialUnitsAction (G K : Type) [Group G] [Field K] :
        is equivalent to a natural isomorphism between `D.toFunctor` and the constant trivial functor.
     3. **Homogeneous `U(p, q)` Quillen Line Functor:** Restricting `upqActionLineFunctor`
        to the basepoint stabilizer `U(p) × U(q)` recovers `upqDetLineFunctor`.
-    4. **Super-Grassmannian `OSp_even` Berezinian Functor & Reflection Double Cover:**
-       `ospBerezinianLineFunctor` assigns `det A_U / det D_U` on `U(N) × U(B)`, while
-       odd reflections in `GL(p, ℝ) × GL(q, ℝ)` flip sign via `frameReflectionDoubleCover`.
+    4. **Super-Grassmannian `OSp_even` Berezinian Functors & Reflection Double Cover:**
+       `ospBerezinianLineFunctor` assigns the real determinant ratio `det A_U / det D_U`
+       (which equals `+1` on connected `U(N) × U(B) ≤ SO(2N) × Sp(2B, ℝ)`), while
+       `ospHolomorphicBerezinianLineFunctor` gives the genuinely nontrivial holomorphic `ℂˣ`
+       Berezinian character `det_ℂ(ospComplexifyBlock A_U) / det_ℂ(ospComplexifyBlock D_U)`
+       (`ospHolomorphicBerezinianLineFunctor_nontrivial`), and odd `det = -1` reflections
+       in `GL(p, ℝ) × GL(q, ℝ)` / `O(2N) \ SO(2N)` flip sign via `frameReflectionDoubleCover`.
     5. **Determinant & Pfaffian Holonomy Functors + Spin-Structure Order-4 Phase:**
        `pfaffHolonomyFunctor` squares to `detHolonomyFunctor`, flips sign by `-1` at `ξ ↦ ξ + 1`
        (Witten global anomaly), and matches `flatBundleHolonomyPhase` at order 4.
@@ -877,6 +881,13 @@ theorem unified_categorical_freed_grassmannian_det_bridge
     (((ospBerezinianLineFunctor N B).map
         (X := SingleObj.star _) (Y := SingleObj.star _) h_osp : ℝˣ).val =
       h_osp.1.1.toBlocks₁₁.det / h_osp.1.1.toBlocks₂₂.det) ∧
+    (((singleObjUnit ((ospHolomorphicBerezinianLineFunctor N B).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h_osp) : ℂˣ) : ℂ) =
+      (ospComplexifyBlock h_osp.1.1.toBlocks₁₁).det /
+        (ospComplexifyBlock h_osp.1.1.toBlocks₂₂).det) ∧
+    (∃ h₁ : ospUnitarySubgroup 1 1,
+      (ospHolomorphicBerezinianLineFunctor 1 1).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h₁ ≠ (1 : ℂˣ)) ∧
     (((singleObjUnit (pfaffHolonomyFunctor.map
         (X := SingleObj.star _) (Y := SingleObj.star _) (Multiplicative.ofAdd ξ))) ^ 2 =
       singleObjUnit (detHolonomyFunctor.map
@@ -904,6 +915,8 @@ theorem unified_categorical_freed_grassmannian_det_bridge
     isDoubleCoverTrivial_iff_natIso DC,
     upqActionLineFunctor_stabilizer_eq p q h_upq,
     rfl,
+    rfl,
+    ospHolomorphicBerezinianLineFunctor_nontrivial,
     ⟨pfaffHolonomyFunctor_sq_eq_detHolonomyFunctor ξ,
       (pfaffHolonomyFunctor_witten_shift ξ).1⟩,
     spinStructure_holonomy_ratio_order_four s t p_hol q_hol,

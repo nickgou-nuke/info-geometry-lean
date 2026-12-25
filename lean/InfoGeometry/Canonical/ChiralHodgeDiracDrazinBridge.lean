@@ -1112,6 +1112,472 @@ theorem nonsemisimpleDirac3_noncomm :
   simp only [nonsemisimpleDirac3, singleMat_mul_singleMat, Fin.reduceEq, ↓reduceIte] at hh
   simp [singleMat] at hh
 
+/-! ## 7. `exprel` McKean–Singer Chain Homotopy & Kato–Drazin Adiabatic Curvature -/
+
+section ExprelMcKeanSingerHomotopyAndKatoDrazinCurvature
+
+private lemma scalar_half_mul_two : ((1 : ℝ) / 2) * 2 = 1 := by norm_num
+
+private lemma scalar_half_t_mul_two (t : ℝ) : (t / 2) * 2 = t :=
+  div_mul_cancel₀ t (by norm_num : (2 : ℝ) ≠ 0)
+
+private lemma scalar_inv_fact_zero : (1 : ℝ) / ((0 : ℕ).factorial : ℝ) = 1 := by
+  simp [Nat.factorial_zero]
+
+private lemma scalar_inv_fact_one : (1 : ℝ) / ((1 : ℕ).factorial : ℝ) = 1 := by
+  simp [Nat.factorial_one]
+
+private lemma trace_finset_sum_aux {n ι : Type*} [Fintype n]
+    (s : Finset ι) (f : ι → Matrix n n ℝ) :
+    Matrix.trace (∑ i ∈ s, f i) = ∑ i ∈ s, Matrix.trace (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.sum_insert ha, Matrix.trace_add, ih, Finset.sum_insert ha]
+
+private lemma comm_mul_of_comm {R : Type*} [Ring R] {P X Y : R}
+    (hX : P * X = X * P) (hY : P * Y = Y * P) :
+    P * (X * Y) = (X * Y) * P := by
+  calc
+    P * (X * Y) = (P * X) * Y := (mul_assoc P X Y).symm
+    _ = X * (P * Y) := by rw [hX, mul_assoc]
+    _ = (X * Y) * P := by rw [hY, mul_assoc]
+
+private lemma comm_pow_of_comm {R : Type*} [Ring R] {M A : R}
+    (h : M * A = A * M) (j : ℕ) :
+    M * A ^ j = A ^ j * M := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [pow_succ, ← mul_assoc, ih, mul_assoc, h, ← mul_assoc, ← pow_succ]
+
+/-- Universal chiral supertrace vanishing: for any chirally odd `A` (`Γ A = -(A Γ)`)
+    and arbitrary `B`, `Tr(Γ (A B + B A)) = 0`. -/
+theorem supertrace_anticommutator_of_odd {n : Type*} [Fintype n]
+    (Γ A B : Matrix n n ℝ) (hA : Γ * A = -(A * Γ)) :
+    Matrix.trace (Γ * (A * B + B * A)) = 0 := by
+  rw [mul_add, Matrix.trace_add]
+  have h1 : Matrix.trace (Γ * (A * B)) = -Matrix.trace (Γ * (B * A)) := by
+    calc
+      Matrix.trace (Γ * (A * B))
+          = Matrix.trace ((Γ * A) * B) := by rw [← mul_assoc]
+      _ = -Matrix.trace (A * (Γ * B)) := by
+            rw [hA, neg_mul, Matrix.trace_neg, mul_assoc]
+      _ = -Matrix.trace ((Γ * B) * A) := by rw [Matrix.trace_mul_comm A (Γ * B)]
+      _ = -Matrix.trace (Γ * (B * A)) := by rw [mul_assoc]
+  rw [h1, neg_add_cancel]
+
+namespace ChiralHodgeDrazin
+
+variable {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+
+/-- `(Dᴰ)² = Δᴰ` for `Dᴰ = D Δᴰ`. -/
+theorem diracD_sq_eq_ΔD : C.diracD * C.diracD = C.ΔD := by
+  unfold diracD
+  calc
+    (C.dirac * C.ΔD) * (C.dirac * C.ΔD)
+        = C.dirac * (C.ΔD * C.dirac) * C.ΔD := by simp only [mul_assoc]
+    _ = (C.dirac * C.dirac) * (C.ΔD * C.ΔD) := by
+          rw [← C.comm_dirac_ΔD]; simp only [mul_assoc]
+    _ = C.ΔD * C.laplacian * C.ΔD := by
+          rw [C.dirac_sq_eq_laplacian, ← mul_assoc, C.comm_ΔD]
+    _ = C.ΔD := C.drazin_ΔD
+
+/-- Chiral grading anticommutes with `Dᴰ = D Δᴰ`. -/
+theorem gamma_anticomm_diracD : C.Γ * C.diracD = -(C.diracD * C.Γ) := by
+  unfold diracD
+  calc
+    C.Γ * (C.dirac * C.ΔD) = (C.Γ * C.dirac) * C.ΔD := (mul_assoc _ _ _).symm
+    _ = -(C.dirac * (C.Γ * C.ΔD)) := by rw [C.gamma_anticomm_dirac, neg_mul, mul_assoc]
+    _ = -((C.dirac * C.ΔD) * C.Γ) := by rw [C.comm_gamma_ΔD, mul_assoc]
+
+theorem diracD_mul_harmonicProj : C.diracD * C.harmonicProj = 0 := by
+  unfold diracD harmonicProj activeProj
+  rw [mul_sub, mul_one]
+  calc
+    C.dirac * C.ΔD - C.dirac * C.ΔD * (C.laplacian * C.ΔD)
+        = C.dirac * (C.ΔD - C.ΔD * C.laplacian * C.ΔD) := by
+            rw [mul_sub]; simp only [mul_assoc]
+    _ = 0 := by rw [C.drazin_ΔD, sub_self, mul_zero]
+
+theorem harmonicProj_mul_diracD : C.harmonicProj * C.diracD = 0 := by
+  unfold diracD harmonicProj activeProj
+  rw [sub_mul, one_mul]
+  calc
+    C.dirac * C.ΔD - C.laplacian * C.ΔD * (C.dirac * C.ΔD)
+        = C.ΔD * C.dirac - (C.laplacian * C.ΔD * C.ΔD) * C.dirac := by
+            rw [C.comm_dirac_ΔD, mul_assoc (C.laplacian * C.ΔD), ← C.comm_dirac_ΔD,
+                ← mul_assoc]
+    _ = (C.ΔD - C.ΔD * C.laplacian * C.ΔD) * C.dirac := by
+          rw [sub_mul, C.comm_ΔD]
+    _ = 0 := by rw [C.drazin_ΔD, sub_self, zero_mul]
+
+end ChiralHodgeDrazin
+
+/-- Semisimple Hodge–Drazin Green's homotopy:
+    `H_∞ = (1/2) Dᴰ` is chirally odd and satisfies `{D, H_∞} = I - Q`. -/
+theorem semisimple_hodge_drazin_greens_homotopy {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) :
+    let H_inf := ((1 : ℝ) / 2) • C.diracD
+    C.Γ * H_inf = -(H_inf * C.Γ) ∧
+      C.dirac * H_inf + H_inf * C.dirac = 1 - C.harmonicProj := by
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · rw [Matrix.mul_smul, Matrix.smul_mul, C.gamma_anticomm_diracD, smul_neg]
+  · rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_add,
+        C.dirac_mul_diracD_eq_activeProj.1, C.dirac_mul_diracD_eq_activeProj.2,
+        ← two_smul ℝ C.activeProj, smul_smul, scalar_half_mul_two, one_smul]
+    unfold ChiralHodgeDrazin.harmonicProj
+    abel
+
+/-- Truncated nilpotent exponential `∑_{j < m} A^j / j!`. -/
+def nilpExp {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (m : ℕ) : Matrix n n ℝ :=
+  ∑ j ∈ Finset.range m, (1 / (j.factorial : ℝ)) • A ^ j
+
+/-- Truncated nilpotent `exprel` `∑_{j < m} A^j / (j + 1)!`. -/
+def nilpExprel {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (m : ℕ) : Matrix n n ℝ :=
+  ∑ j ∈ Finset.range m, (1 / ((j + 1).factorial : ℝ)) • A ^ j
+
+/-- Exact telescoping identity `A * nilpExprel A m = nilpExp A m - 1` when `A^m = 0`. -/
+theorem mul_nilpExprel {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) {m : ℕ} (hm : 1 ≤ m) (hAm : A ^ m = 0) :
+    A * nilpExprel A m = nilpExp A m - 1 := by
+  unfold nilpExprel nilpExp
+  rw [Finset.mul_sum]
+  have hterm :
+      (∑ j ∈ Finset.range m, A * ((1 / ((j + 1).factorial : ℝ)) • A ^ j)) =
+        ∑ j ∈ Finset.range m, (1 / ((j + 1).factorial : ℝ)) • A ^ (j + 1) := by
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Matrix.mul_smul, ← pow_succ']
+  rw [hterm]
+  cases m with
+  | zero => omega
+  | succ r =>
+    rw [Finset.sum_range_succ, hAm, smul_zero, add_zero]
+    rw [Finset.sum_range_succ' (fun j => (1 / (j.factorial : ℝ)) • A ^ j) r]
+    rw [scalar_inv_fact_zero, pow_zero, one_smul, add_sub_cancel_right]
+
+private lemma comm_nilpExprel {n : Type*} [Fintype n] [DecidableEq n]
+    (M A : Matrix n n ℝ) (m : ℕ) (h : M * A = A * M) :
+    M * nilpExprel A m = nilpExprel A m * M := by
+  unfold nilpExprel
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.mul_smul, Matrix.smul_mul, comm_pow_of_comm h j]
+
+private lemma supertrace_mul_active_eq_zero {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (M : Matrix n n ℝ)
+    (hDM : C.dirac * M = M * C.dirac) :
+    Matrix.trace (C.Γ * (M * C.activeProj)) = 0 := by
+  have hanticomm :
+      M * C.activeProj + M * C.activeProj =
+        C.dirac * (M * C.diracD) + (M * C.diracD) * C.dirac := by
+    have h1 : C.dirac * (M * C.diracD) = M * C.activeProj := by
+      calc
+        C.dirac * (M * C.diracD) = (C.dirac * M) * C.diracD := (mul_assoc _ _ _).symm
+        _ = M * (C.dirac * C.diracD) := by rw [hDM, mul_assoc]
+        _ = M * C.activeProj := by rw [C.dirac_mul_diracD_eq_activeProj.1]
+    have h2 : (M * C.diracD) * C.dirac = M * C.activeProj := by
+      rw [mul_assoc, C.dirac_mul_diracD_eq_activeProj.2]
+    rw [h1, h2]
+  have hzero : Matrix.trace (C.Γ * (M * C.activeProj)) + Matrix.trace (C.Γ * (M * C.activeProj)) = 0 := by
+    rw [← Matrix.trace_add, ← mul_add, hanticomm]
+    exact supertrace_anticommutator_of_odd C.Γ C.dirac (M * C.diracD) C.gamma_anticomm_dirac
+  exact add_self_eq_zero.mp hzero
+
+/-- Arbitrary-index finite-time `exprel` McKean–Singer chain homotopy:
+    `H_t = (t / 2) D E(-t Δ)` is chirally odd and satisfies `{D, H_t} = I - e^{-t Δ}`,
+    so `Tr(Γ e^{-t Δ}) = Tr(Γ)` and `Tr(Γ E(-t Δ)) = Tr(Γ)` across all nilpotent indices `k ≥ 1`. -/
+theorem exprel_mckean_singer_chain_homotopy {n : Type*} [Fintype n] [DecidableEq n]
+    (C : ChiralHodgeDrazin (Matrix n n ℝ)) (hk : 1 ≤ C.k) (t : ℝ)
+    (expAct exprelAct : Matrix n n ℝ)
+    (hD_exprel : C.dirac * exprelAct = exprelAct * C.dirac)
+    (hΓ_exprel : C.Γ * exprelAct = exprelAct * C.Γ)
+    (hact_eq : ((-t) • C.laplacian) * exprelAct * C.activeProj =
+      (expAct - 1) * C.activeProj) :
+    let A := (-t) • C.laplacianRad
+    let heatOp := expAct * C.activeProj + nilpExp A C.k * C.harmonicProj
+    let exprelOp := exprelAct * C.activeProj + nilpExprel A C.k * C.harmonicProj
+    let homotopyH := (t / 2) • (C.dirac * exprelOp)
+    C.Γ * homotopyH = -(homotopyH * C.Γ) ∧
+      C.dirac * homotopyH + homotopyH * C.dirac = 1 - heatOp ∧
+      Matrix.trace (C.Γ * heatOp) = Matrix.trace C.Γ ∧
+      Matrix.trace (C.Γ * exprelOp) = Matrix.trace C.Γ := by
+  intro A heatOp exprelOp homotopyH
+  have hΓ_rad : C.Γ * C.laplacianRad = C.laplacianRad * C.Γ :=
+    comm_mul_of_comm C.gamma_comm_laplacian C.gamma_comm_harmonicProj
+  have hD_rad : C.dirac * C.laplacianRad = C.laplacianRad * C.dirac :=
+    comm_mul_of_comm C.dirac_comm_laplacian C.dirac_comm_harmonicProj
+  have hQ_rad : C.harmonicProj * C.laplacianRad = C.laplacianRad * C.harmonicProj := by
+    unfold ChiralHodgeDrazin.laplacianRad
+    rw [← mul_assoc, ← C.laplacian_comm_harmonicProj, mul_assoc, C.harmonicProj_idempotent]
+  have hΓ_A : C.Γ * A = A * C.Γ := by
+    dsimp only [A]; rw [Matrix.mul_smul, Matrix.smul_mul, hΓ_rad]
+  have hD_A : C.dirac * A = A * C.dirac := by
+    dsimp only [A]; rw [Matrix.mul_smul, Matrix.smul_mul, hD_rad]
+  have hQ_A : C.harmonicProj * A = A * C.harmonicProj := by
+    dsimp only [A]; rw [Matrix.mul_smul, Matrix.smul_mul, hQ_rad]
+  have hΓ_op : C.Γ * exprelOp = exprelOp * C.Γ := by
+    dsimp only [exprelOp]
+    rw [mul_add, add_mul,
+        comm_mul_of_comm hΓ_exprel C.gamma_comm_activeProj,
+        comm_mul_of_comm (comm_nilpExprel C.Γ A C.k hΓ_A) C.gamma_comm_harmonicProj]
+  have hD_op : C.dirac * exprelOp = exprelOp * C.dirac := by
+    dsimp only [exprelOp]
+    rw [mul_add, add_mul,
+        comm_mul_of_comm hD_exprel C.dirac_comm_activeProj,
+        comm_mul_of_comm (comm_nilpExprel C.dirac A C.k hD_A) C.dirac_comm_harmonicProj]
+  have hΓ_H : C.Γ * homotopyH = -(homotopyH * C.Γ) := by
+    dsimp only [homotopyH]
+    rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_neg]
+    congr 1
+    calc
+      C.Γ * (C.dirac * exprelOp) = (C.Γ * C.dirac) * exprelOp := (mul_assoc _ _ _).symm
+      _ = -(C.dirac * (C.Γ * exprelOp)) := by rw [C.gamma_anticomm_dirac, neg_mul, mul_assoc]
+      _ = -((C.dirac * exprelOp) * C.Γ) := by rw [hΓ_op, mul_assoc]
+  have hLapQ : ((-t) • C.laplacian) * C.harmonicProj = A := by
+    dsimp only [A]
+    rw [Matrix.smul_mul]
+    rfl
+  have hAk : A ^ C.k = 0 := by
+    dsimp only [A]
+    rw [smul_pow, show C.laplacianRad ^ C.k = 0 from C.nilpotent_rad, smul_zero]
+  have hQ_nilp : C.harmonicProj * nilpExprel A C.k = nilpExprel A C.k * C.harmonicProj :=
+    comm_nilpExprel C.harmonicProj A C.k hQ_A
+  have hrad_eq :
+      ((-t) • C.laplacian) * (nilpExprel A C.k * C.harmonicProj) =
+        nilpExp A C.k * C.harmonicProj - C.harmonicProj := by
+    have hQ2 :
+        nilpExprel A C.k * C.harmonicProj =
+          C.harmonicProj * (nilpExprel A C.k * C.harmonicProj) := by
+      rw [← mul_assoc, hQ_nilp, mul_assoc, C.harmonicProj_idempotent]
+    calc
+      ((-t) • C.laplacian) * (nilpExprel A C.k * C.harmonicProj)
+          = (((-t) • C.laplacian) * C.harmonicProj) *
+              (nilpExprel A C.k * C.harmonicProj) := by
+                nth_rw 1 [hQ2]
+                rw [← mul_assoc]
+      _ = (A * nilpExprel A C.k) * C.harmonicProj := by rw [hLapQ, ← mul_assoc]
+      _ = (nilpExp A C.k - 1) * C.harmonicProj := by rw [mul_nilpExprel A hk hAk]
+      _ = nilpExp A C.k * C.harmonicProj - C.harmonicProj := by rw [sub_mul, one_mul]
+  have hhomotopy : C.dirac * homotopyH + homotopyH * C.dirac = 1 - heatOp := by
+    have h1 : C.dirac * (C.dirac * exprelOp) = C.laplacian * exprelOp := by
+      rw [← mul_assoc, C.dirac_sq_eq_laplacian]
+    have h2 : (C.dirac * exprelOp) * C.dirac = C.laplacian * exprelOp := by
+      calc
+        (C.dirac * exprelOp) * C.dirac = C.dirac * (exprelOp * C.dirac) := by rw [mul_assoc]
+        _ = C.dirac * (C.dirac * exprelOp) := by rw [← hD_op]
+        _ = C.laplacian * exprelOp := h1
+    calc
+      C.dirac * homotopyH + homotopyH * C.dirac
+          = (t / 2) • (C.dirac * (C.dirac * exprelOp)) +
+              (t / 2) • ((C.dirac * exprelOp) * C.dirac) := by
+                dsimp only [homotopyH]
+                rw [Matrix.mul_smul, Matrix.smul_mul]
+      _ = (t / 2) • (C.laplacian * exprelOp + C.laplacian * exprelOp) := by
+            rw [← smul_add, h1, h2]
+      _ = ((t / 2) * (2 : ℝ)) • (C.laplacian * exprelOp) := by
+            rw [← two_smul ℝ (C.laplacian * exprelOp), smul_smul]
+      _ = t • (C.laplacian * exprelOp) := by rw [scalar_half_t_mul_two t]
+      _ = -(((-t) • C.laplacian) * exprelOp) := by
+            rw [neg_smul, neg_mul, neg_neg, Matrix.smul_mul]
+      _ = -((expAct * C.activeProj - C.activeProj) +
+              (nilpExp A C.k * C.harmonicProj - C.harmonicProj)) := by
+            dsimp only [exprelOp]
+            rw [mul_add, ← mul_assoc, hact_eq, sub_mul, one_mul, hrad_eq]
+      _ = 1 - heatOp := by
+            dsimp only [heatOp]
+            unfold ChiralHodgeDrazin.harmonicProj
+            abel
+  have htr_heat : Matrix.trace (C.Γ * heatOp) = Matrix.trace C.Γ := by
+    have hdiff : Matrix.trace (C.Γ * (1 - heatOp)) = 0 := by
+      rw [← hhomotopy]
+      exact supertrace_anticommutator_of_odd C.Γ C.dirac homotopyH C.gamma_anticomm_dirac
+    rw [mul_sub, mul_one, Matrix.trace_sub] at hdiff
+    exact (sub_eq_zero.mp hdiff).symm
+  have htr_exprel : Matrix.trace (C.Γ * exprelOp) = Matrix.trace C.Γ := by
+    dsimp only [exprelOp]
+    rw [mul_add, Matrix.trace_add,
+        supertrace_mul_active_eq_zero C exprelAct hD_exprel, zero_add]
+    unfold nilpExprel
+    obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : C.k ≠ 0)
+    rw [hr, Finset.sum_range_succ' (fun j => (1 / ((j + 1).factorial : ℝ)) • A ^ j) r,
+        add_mul, mul_add, Matrix.trace_add]
+    have htail :
+        Matrix.trace (C.Γ *
+          ((∑ j ∈ Finset.range r,
+              (1 / ((j + 1 + 1).factorial : ℝ)) • A ^ (j + 1)) * C.harmonicProj)) = 0 := by
+      rw [Finset.sum_mul, Finset.mul_sum, trace_finset_sum_aux]
+      refine Finset.sum_eq_zero fun j _ => ?_
+      have hApow : A ^ (j + 1) = (-t) ^ (j + 1) • C.laplacianRad ^ (j + 1) := by
+        dsimp only [A]; exact smul_pow _ _ _
+      rw [hApow, smul_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
+          chiral_hodge_radical_pow_supertrace_zero C j, mul_zero]
+    rw [htail, zero_add, scalar_inv_fact_one, pow_zero, one_smul, one_mul,
+        ← (chiral_hodge_mckean_singer_localization C).2]
+  exact ⟨hΓ_H, hhomotopy, htr_heat, htr_exprel⟩
+
+/-- Exact Kato–Drazin harmonic projector variation:
+    any variation `(dD, dQ)` of `Q² = Q`, `D Q = 0`, `Q D = 0` satisfies
+    `dQ = -Dᴰ dD Q - Q dD Dᴰ`. -/
+theorem kato_drazin_harmonic_variation {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+    (dD dQ : R)
+    (hdQ_idem : dQ * C.harmonicProj + C.harmonicProj * dQ = dQ)
+    (hDQ_var : dD * C.harmonicProj + C.dirac * dQ = 0)
+    (hQD_var : dQ * C.dirac + C.harmonicProj * dD = 0) :
+    dQ = -(C.diracD * dD * C.harmonicProj) - (C.harmonicProj * dD * C.diracD) := by
+  have hQ_dQ_Q : C.harmonicProj * dQ * C.harmonicProj = 0 := by
+    have h2 :
+        (C.harmonicProj * dQ * C.harmonicProj) + (C.harmonicProj * dQ * C.harmonicProj) =
+          C.harmonicProj * dQ * C.harmonicProj := by
+      calc
+        (C.harmonicProj * dQ * C.harmonicProj) + (C.harmonicProj * dQ * C.harmonicProj)
+            = C.harmonicProj * (dQ * C.harmonicProj) * C.harmonicProj +
+                (C.harmonicProj * C.harmonicProj) * dQ * C.harmonicProj := by
+                  simp only [mul_assoc, C.harmonicProj_idempotent]
+        _ = C.harmonicProj * ((dQ * C.harmonicProj) + (C.harmonicProj * dQ)) *
+              C.harmonicProj := by
+                rw [mul_add, add_mul]; simp only [mul_assoc]
+        _ = C.harmonicProj * dQ * C.harmonicProj := by rw [hdQ_idem]
+    have := congrArg (fun x : R => x - C.harmonicProj * dQ * C.harmonicProj) h2
+    simpa only [add_sub_cancel_right, sub_self] using this
+  have hD_dQ : C.dirac * dQ = -(dD * C.harmonicProj) :=
+    eq_neg_of_add_eq_zero_right hDQ_var
+  have hdQ_D : dQ * C.dirac = -(C.harmonicProj * dD) :=
+    eq_neg_of_add_eq_zero_left hQD_var
+  have hP_dQ_Q : C.activeProj * dQ * C.harmonicProj = -(C.diracD * dD * C.harmonicProj) := by
+    calc
+      C.activeProj * dQ * C.harmonicProj
+          = (C.diracD * C.dirac) * dQ * C.harmonicProj := by
+              rw [C.dirac_mul_diracD_eq_activeProj.2]
+      _ = C.diracD * (C.dirac * dQ) * C.harmonicProj := by simp only [mul_assoc]
+      _ = -(C.diracD * dD * (C.harmonicProj * C.harmonicProj)) := by
+            rw [hD_dQ, mul_neg, neg_mul]; simp only [mul_assoc]
+      _ = -(C.diracD * dD * C.harmonicProj) := by rw [C.harmonicProj_idempotent]
+  have hQ_dQ_P : C.harmonicProj * dQ * C.activeProj = -(C.harmonicProj * dD * C.diracD) := by
+    calc
+      C.harmonicProj * dQ * C.activeProj
+          = C.harmonicProj * (dQ * C.dirac) * C.diracD := by
+              rw [← C.dirac_mul_diracD_eq_activeProj.1]; simp only [mul_assoc]
+      _ = -((C.harmonicProj * C.harmonicProj) * dD * C.diracD) := by
+            rw [hdQ_D, mul_neg, neg_mul]; simp only [mul_assoc]
+      _ = -(C.harmonicProj * dD * C.diracD) := by rw [C.harmonicProj_idempotent]
+  have hPQ : C.activeProj + C.harmonicProj = 1 := by
+    unfold ChiralHodgeDrazin.harmonicProj; abel
+  have hdQ_Q : dQ * C.harmonicProj = -(C.diracD * dD * C.harmonicProj) := by
+    calc
+      dQ * C.harmonicProj
+          = (C.activeProj + C.harmonicProj) * dQ * C.harmonicProj := by rw [hPQ, one_mul]
+      _ = C.activeProj * dQ * C.harmonicProj + C.harmonicProj * dQ * C.harmonicProj := by
+            rw [add_mul, add_mul]
+      _ = -(C.diracD * dD * C.harmonicProj) := by rw [hP_dQ_Q, hQ_dQ_Q, add_zero]
+  have hQ_dQ : C.harmonicProj * dQ = -(C.harmonicProj * dD * C.diracD) := by
+    calc
+      C.harmonicProj * dQ
+          = (C.harmonicProj * dQ) * (C.activeProj + C.harmonicProj) := by rw [hPQ, mul_one]
+      _ = C.harmonicProj * dQ * C.activeProj + C.harmonicProj * dQ * C.harmonicProj := by
+            rw [mul_add]
+      _ = -(C.harmonicProj * dD * C.diracD) := by rw [hQ_dQ_P, hQ_dQ_Q, add_zero]
+  calc
+    dQ = dQ * C.harmonicProj + C.harmonicProj * dQ := hdQ_idem.symm
+    _ = -(C.diracD * dD * C.harmonicProj) - (C.harmonicProj * dD * C.diracD) := by
+          rw [hdQ_Q, hQ_dQ, sub_eq_add_neg]
+
+/-- Any chirally odd Dirac deformation `dD` (`Γ dD = -(dD Γ)`) induces a chirally even
+    harmonic projector variation `dQ` (`Γ dQ = dQ Γ`). -/
+theorem kato_variation_chirally_even {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+    (dD : R) (hdD : C.Γ * dD = -(dD * C.Γ)) :
+    let dQ := -(C.diracD * dD * C.harmonicProj) - (C.harmonicProj * dD * C.diracD)
+    C.Γ * dQ = dQ * C.Γ := by
+  dsimp only
+  have h1 : C.Γ * (C.diracD * dD) = (C.diracD * dD) * C.Γ := by
+    calc
+      C.Γ * (C.diracD * dD) = (C.Γ * C.diracD) * dD := (mul_assoc _ _ _).symm
+      _ = -(C.diracD * (C.Γ * dD)) := by rw [C.gamma_anticomm_diracD, neg_mul, mul_assoc]
+      _ = (C.diracD * dD) * C.Γ := by rw [hdD, mul_neg, neg_neg, mul_assoc]
+  have h2 : C.Γ * (dD * C.diracD) = (dD * C.diracD) * C.Γ := by
+    calc
+      C.Γ * (dD * C.diracD) = (C.Γ * dD) * C.diracD := (mul_assoc _ _ _).symm
+      _ = -(dD * (C.Γ * C.diracD)) := by rw [hdD, neg_mul, mul_assoc]
+      _ = (dD * C.diracD) * C.Γ := by rw [C.gamma_anticomm_diracD, mul_neg, neg_neg, mul_assoc]
+  have ht1 := comm_mul_of_comm h1 C.gamma_comm_harmonicProj
+  have ht2 :
+      C.Γ * (C.harmonicProj * dD * C.diracD) = (C.harmonicProj * dD * C.diracD) * C.Γ := by
+    simpa only [mul_assoc] using comm_mul_of_comm C.gamma_comm_harmonicProj h2
+  rw [mul_sub, sub_mul, mul_neg, neg_mul, ht1, ht2]
+
+/-- Bismut–Peirce adiabatic curvature identity:
+    substituting Kato–Drazin variations `dQ_X, dQ_Y` into `Q [dQ_X, dQ_Y] Q` collapses to
+    `Q (dD_X Δᴰ dD_Y - dD_Y Δᴰ dD_X) Q` and commutes with `Γ`. -/
+theorem bismut_peirce_adiabatic_curvature {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+    (dD_X dD_Y : R)
+    (hX : C.Γ * dD_X = -(dD_X * C.Γ)) (hY : C.Γ * dD_Y = -(dD_Y * C.Γ)) :
+    let dQ_X := -(C.diracD * dD_X * C.harmonicProj) - (C.harmonicProj * dD_X * C.diracD)
+    let dQ_Y := -(C.diracD * dD_Y * C.harmonicProj) - (C.harmonicProj * dD_Y * C.diracD)
+    C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj =
+        C.harmonicProj *
+          (dD_X * C.ΔD * dD_Y - dD_Y * C.ΔD * dD_X) *
+          C.harmonicProj ∧
+      C.Γ * (C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj) =
+        (C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj) * C.Γ := by
+  intro dQ_X dQ_Y
+  have hL : ∀ dD : R,
+      C.harmonicProj * (-(C.diracD * dD * C.harmonicProj) - (C.harmonicProj * dD * C.diracD)) =
+        -(C.harmonicProj * dD * C.diracD) := by
+    intro dD
+    rw [mul_sub, mul_neg, ← mul_assoc, ← mul_assoc, C.harmonicProj_mul_diracD,
+        zero_mul, zero_mul, neg_zero, zero_sub,
+        ← mul_assoc C.harmonicProj (C.harmonicProj * dD) C.diracD,
+        ← mul_assoc C.harmonicProj C.harmonicProj dD, C.harmonicProj_idempotent]
+  have hR : ∀ dD : R,
+      (-(C.diracD * dD * C.harmonicProj) - (C.harmonicProj * dD * C.diracD)) * C.harmonicProj =
+        -(C.diracD * dD * C.harmonicProj) := by
+    intro dD
+    rw [sub_mul, neg_mul, mul_assoc (C.diracD * dD), C.harmonicProj_idempotent,
+        mul_assoc (C.harmonicProj * dD), C.diracD_mul_harmonicProj, mul_zero, sub_zero]
+  have hprod : ∀ A B : R,
+      C.harmonicProj *
+        ((-(C.diracD * A * C.harmonicProj) - (C.harmonicProj * A * C.diracD)) *
+          (-(C.diracD * B * C.harmonicProj) - (C.harmonicProj * B * C.diracD))) *
+        C.harmonicProj =
+        C.harmonicProj * (A * C.ΔD * B) * C.harmonicProj := by
+    intro A B
+    calc
+      C.harmonicProj *
+          ((-(C.diracD * A * C.harmonicProj) - (C.harmonicProj * A * C.diracD)) *
+            (-(C.diracD * B * C.harmonicProj) - (C.harmonicProj * B * C.diracD))) *
+          C.harmonicProj
+          = (C.harmonicProj *
+              (-(C.diracD * A * C.harmonicProj) - (C.harmonicProj * A * C.diracD))) *
+            ((-(C.diracD * B * C.harmonicProj) - (C.harmonicProj * B * C.diracD)) *
+              C.harmonicProj) := by simp only [mul_assoc]
+      _ = (-(C.harmonicProj * A * C.diracD)) * (-(C.diracD * B * C.harmonicProj)) := by
+            rw [hL A, hR B]
+      _ = C.harmonicProj * (A * (C.diracD * C.diracD) * B) * C.harmonicProj := by
+            rw [neg_mul_neg]; simp only [mul_assoc]
+      _ = C.harmonicProj * (A * C.ΔD * B) * C.harmonicProj := by
+            rw [C.diracD_sq_eq_ΔD]
+  have hcurv :
+      C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj =
+        C.harmonicProj * (dD_X * C.ΔD * dD_Y - dD_Y * C.ΔD * dD_X) * C.harmonicProj := by
+    rw [mul_sub, sub_mul, hprod dD_X dD_Y, hprod dD_Y dD_X, ← sub_mul, ← mul_sub]
+  have hcomm_X := kato_variation_chirally_even C dD_X hX
+  have hcomm_Y := kato_variation_chirally_even C dD_Y hY
+  have hcomm_curv :
+      C.Γ * (C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj) =
+        (C.harmonicProj * (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.harmonicProj) * C.Γ := by
+    have hcomm_bracket :
+        C.Γ * (dQ_X * dQ_Y - dQ_Y * dQ_X) = (dQ_X * dQ_Y - dQ_Y * dQ_X) * C.Γ := by
+      have h1 := comm_mul_of_comm hcomm_X hcomm_Y
+      have h2 := comm_mul_of_comm hcomm_Y hcomm_X
+      rw [mul_sub, sub_mul (dQ_X * dQ_Y) (dQ_Y * dQ_X) C.Γ, h1, h2]
+    exact comm_mul_of_comm (comm_mul_of_comm C.gamma_comm_harmonicProj hcomm_bracket)
+      C.gamma_comm_harmonicProj
+  exact ⟨hcurv, hcomm_curv⟩
+
+end ExprelMcKeanSingerHomotopyAndKatoDrazinCurvature
+
 end
 
 end InfoGeometry.Canonical.ChiralHodgeDiracDrazinBridge

@@ -27,6 +27,7 @@ theorem pom_second_moment_recurrence (m : ℕ) :
     pomSecondMomentSequence (m + 3) + 2 * pomSecondMomentSequence m =
       2 * pomSecondMomentSequence (m + 2) +
         2 * pomSecondMomentSequence (m + 1) := by
+  unfold pomSecondMomentSequence
   exact_mod_cast Omega.momentSum_two_recurrence m
 
 end Omega.POM

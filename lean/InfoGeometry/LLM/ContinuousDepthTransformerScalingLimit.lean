@@ -55,7 +55,7 @@ noncomputable section
 namespace InfoGeometry.LLM.ContinuousDepthTransformerScalingLimit
 
 open scoped BigOperators
-open Filter Topology
+open Filter _root_.Topology
 open InfoGeometry.LLM.KreinPositionalThermodynamicAttention
 
 /-! ## 1. Discrete Depth-`L` Residual Flow & Exact Grönwall Neural-ODE Convergence (`L → ∞`) -/

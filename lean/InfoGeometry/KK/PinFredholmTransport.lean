@@ -35,7 +35,7 @@ open InfoGeometry.Clifford.NormalizedVectorPin
 open InfoGeometry.Clifford.FreedPinRepresentation
 open InfoGeometry.KK.PinLinearDiracTransport
 open InfoGeometry.KK.LinearDiracTransport
-open Topology
+open _root_.Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 

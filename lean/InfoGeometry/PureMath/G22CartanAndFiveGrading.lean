@@ -1989,41 +1989,69 @@ private lemma trace_anti_sym_zero {A B : Matrix (Fin 3) (Fin 3) ℝ}
   linarith
 
 private lemma kp_sl3_anti {i : Fin 14} (hi : i.val < 6) : (kpSl3 i).1ᵀ = -(kpSl3 i).1 := by
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;>
-    (ext a b; fin_cases a <;> fin_cases b <;>
-      simp [kpSl3, so3BasisSl3, so3Gen1, so3Gen2, so3Gen3])
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | (ext a b; fin_cases a <;> fin_cases b <;>
+        simp [kpSl3, so3BasisSl3, so3Gen1, so3Gen2, so3Gen3])
 
 private lemma kp_sl3_sym {i : Fin 14} (hi1 : 6 ≤ i.val) (hi2 : i.val ≤ 10) :
     (kpSl3 i).1ᵀ = (kpSl3 i).1 := by
-  fin_cases i <;> (try exact absurd hi1 (by norm_num)) <;> (try exact absurd hi2 (by norm_num)) <;>
-    (ext a b; fin_cases a <;> fin_cases b <;> simp [kpSl3])
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi1 (by decide)
+    | exact absurd hi2 (by decide)
+    | (ext a b; fin_cases a <;> fin_cases b <;> simp [kpSl3])
 
 private lemma kp_sl3_high_zero {i : Fin 14} (hi : 11 ≤ i.val) : kpSl3 i = 0 := by
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;> rfl
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | rfl
 
 private lemma kp_pq_mid_zero {i : Fin 14} (hi1 : 6 ≤ i.val) (hi2 : i.val ≤ 10) :
     kpP i = 0 ∧ kpQ i = 0 := by
-  fin_cases i <;> (try exact absurd hi1 (by norm_num)) <;> (try exact absurd hi2 (by norm_num)) <;>
-    exact ⟨rfl, rfl⟩
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi1 (by decide)
+    | exact absurd hi2 (by decide)
+    | exact ⟨rfl, rfl⟩
 
 private lemma kp_pq_low_opp {i : Fin 14} (hi : i.val < 6) : kpQ i = -kpP i := by
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;>
-    (ext a; simp [kpP, kpQ])
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | (ext a; simp [kpP, kpQ])
 
 private lemma kp_pq_high_eq {i : Fin 14} (hi : 11 ≤ i.val) : kpQ i = kpP i := by
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;> rfl
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | rfl
 
 private lemma killing_matrix14_block_05_05 {i j : Fin 14} (hi : i.val < 6) (hj : j.val < 6) :
     8 * Matrix.trace ((kpSl3 i).1 * (kpSl3 j).1) +
         24 * (ZornVec3.dot (kpP i) (kpQ j) + ZornVec3.dot (kpQ i) (kpP j)) =
       killingMatrix14 i j := by
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;>
-    fin_cases j <;> (try exact absurd hj (by norm_num)) <;>
-    · simp only [kpSl3, kpP, kpQ, killingMatrix14, Matrix.diagonal_apply,
-        SetLike.val_smul, Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      simp only [trace_so3_basis_mul, ZornVec3.dot, Fin.sum_univ_three, Pi.single_apply,
-        Pi.neg_apply, Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_succ]
-      norm_num
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | (fin_cases j
+       all_goals
+         first
+         | exact absurd hj (by decide)
+         | (simp only [kpSl3, kpP, kpQ, killingMatrix14, Matrix.diagonal_apply,
+              SetLike.val_smul, Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+            simp only [trace_so3_basis_mul, ZornVec3.dot, Fin.sum_univ_three, Pi.single_apply,
+              Pi.neg_apply, Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_succ]
+            norm_num))
 
 private lemma killing_matrix14_block_610_610 {i j : Fin 14}
     (hi1 : 6 ≤ i.val) (hi2 : i.val ≤ 10) (hj1 : 6 ≤ j.val) (hj2 : j.val ≤ 10) :
@@ -2035,10 +2063,18 @@ private lemma killing_matrix14_block_610_610 {i j : Fin 14}
   rw [hpi, hqi, hpj, hqj]
   have hdot : ZornVec3.dot (0 : ZornVec3 ℝ) 0 = 0 := by simp [ZornVec3.dot]
   rw [hdot, _root_.add_zero, _root_.MulZeroClass.mul_zero, _root_.add_zero]
-  fin_cases i <;> (try exact absurd hi1 (by norm_num)) <;> (try exact absurd hi2 (by norm_num)) <;>
-    fin_cases j <;> (try exact absurd hj1 (by norm_num)) <;> (try exact absurd hj2 (by norm_num)) <;>
-    · simp [kpSl3, killingMatrix14, Matrix.diagonal_apply, Fin.ext_iff, Matrix.trace,
-        Matrix.diag, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi1 (by decide)
+    | exact absurd hi2 (by decide)
+    | (fin_cases j
+       all_goals
+         first
+         | exact absurd hj1 (by decide)
+         | exact absurd hj2 (by decide)
+         | (simp [kpSl3, killingMatrix14, Matrix.diagonal_apply, Fin.ext_iff, Matrix.trace,
+              Matrix.diag, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num))
 
 private lemma killing_matrix14_block_1113_1113 {i j : Fin 14}
     (hi : 11 ≤ i.val) (hj : 11 ≤ j.val) :
@@ -2048,10 +2084,16 @@ private lemma killing_matrix14_block_1113_1113 {i j : Fin 14}
   rw [kp_sl3_high_zero hi, kp_sl3_high_zero hj]
   have htr : Matrix.trace ((0 : Sl3).1 * (0 : Sl3).1) = 0 := by simp
   rw [htr, _root_.MulZeroClass.mul_zero, _root_.zero_add]
-  fin_cases i <;> (try exact absurd hi (by norm_num)) <;>
-    fin_cases j <;> (try exact absurd hj (by norm_num)) <;>
-    · simp [kpP, kpQ, killingMatrix14, Matrix.diagonal_apply, Fin.ext_iff, ZornVec3.dot,
-        Fin.sum_univ_three] <;> norm_num
+  fin_cases i
+  all_goals
+    first
+    | exact absurd hi (by decide)
+    | (fin_cases j
+       all_goals
+         first
+         | exact absurd hj (by decide)
+         | (simp [kpP, kpQ, killingMatrix14, Matrix.diagonal_apply, Fin.ext_iff, ZornVec3.dot,
+              Fin.sum_univ_three] <;> norm_num))
 
 theorem killing_matrix14_eq (i j : Fin 14) :
     killingForm ℝ Der (kpBasis i) (kpBasis j) = killingMatrix14 i j := by

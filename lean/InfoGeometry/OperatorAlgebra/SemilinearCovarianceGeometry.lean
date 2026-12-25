@@ -28,7 +28,7 @@ noncomputable section
 namespace InfoGeometry.OperatorAlgebra.SemilinearCovarianceGeometry
 
 open Matrix Filter
-open scoped Topology ComplexOrder Matrix.Norms.L2Operator
+open scoped _root_.Topology ComplexOrder Matrix.Norms.L2Operator
 open InfoGeometry.OperatorAlgebra.SemilinearSheetGeometry
 open InfoGeometry.OperatorAlgebra.DerivationAmplitudeGeometry
 open InfoGeometry.OperatorAlgebra.CovarianceTransport

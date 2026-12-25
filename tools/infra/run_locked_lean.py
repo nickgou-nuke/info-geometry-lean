@@ -141,13 +141,34 @@ def _writes_artifacts(lean_args: Sequence[str], *, run_script: bool) -> bool:
     return False
 
 
+def _prioritize_root_lean_path(
+    lean_path: str, root: Path, lakefile: str | None = None
+) -> str:
+    """Place root `.lake/build/lib/lean` ahead of external dependency entries."""
+    if lakefile is not None or not lean_path:
+        return lean_path
+    root_lib = str((root / ".lake" / "build" / "lib" / "lean").resolve())
+    entries = [entry for entry in lean_path.split(os.pathsep) if entry]
+    matched = [entry for entry in entries if str(Path(entry).resolve()) == root_lib]
+    if not matched:
+        return lean_path
+    others = [entry for entry in entries if str(Path(entry).resolve()) != root_lib]
+    return os.pathsep.join([*matched, *others])
+
+
 def _merged_lean_env(
-    cached: dict[str, str], base_env: dict[str, str] | None = None
+    cached: dict[str, str],
+    base_env: dict[str, str] | None = None,
+    *,
+    root: Path | None = None,
+    lakefile: str | None = None,
 ) -> dict[str, str]:
     merged = dict(os.environ if base_env is None else base_env)
     for key in _ENV_CACHE_KEYS:
         value = cached.get(key)
         if value:
+            if key == "LEAN_PATH" and root is not None:
+                value = _prioritize_root_lean_path(value, root, lakefile=lakefile)
             merged[key] = value
     return merged
 
@@ -170,7 +191,7 @@ def _build_invocation(
             if run_script:
                 command.append("--run")
             command.extend([str(source_path), *lean_args])
-            return command, _merged_lean_env(cached, caller_env)
+            return command, _merged_lean_env(cached, caller_env, root=root, lakefile=lakefile)
     command = build_lean_command(
         lake, source_path, lean_args, run_script=run_script, lakefile=lakefile
     )

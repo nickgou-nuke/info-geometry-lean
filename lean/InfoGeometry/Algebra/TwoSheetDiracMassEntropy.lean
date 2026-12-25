@@ -453,6 +453,108 @@ theorem towerOperatorExp_add_of_commute (n : ℕ) (x y : ClTower B n)
   exact transportOperatorExp_add_of_commute n
     (InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix B n) x y h
 
+omit [CompleteSpace B] in
+private lemma clTowerParity_towerScalar_refl (n : ℕ) (x : B) :
+    InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerParity B AlgEquiv.refl n
+      (towerScalar n x) = towerScalar n x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [towerScalar, diagEmbed,
+      InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerParity]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [mat2, ih]
+
+omit [CompleteSpace B] in
+private lemma clSplit_one_tmul_eq_towerScalar (n : ℕ) (x : B) :
+    InfoGeometry.Canonical.SplitCliffordTowerUnification.clSplitGradedTensorEquivClTower
+      B AlgEquiv.refl (fun _ => rfl) n
+      ((1 : InfoGeometry.CliffordTower.Clsplit n) ᵍ⊗ₜ x) = towerScalar n x := by
+  induction n with
+  | zero =>
+    change InfoGeometry.Canonical.SplitCliffordTowerUnification.gradedSplitZeroTensorEquiv
+      (InfoGeometry.Clifford.Cl11GradedTensorMorita.involutionGrading
+        (AlgEquiv.refl : B ≃ₐ[ℝ] B) (fun _ => rfl))
+      ((1 : InfoGeometry.CliffordTower.Clsplit 0) ᵍ⊗ₜ x) = x
+    rw [InfoGeometry.Canonical.SplitCliffordTowerUnification.gradedSplitZeroTensorEquiv_tmul,
+      _root_.map_one, one_smul]
+  | succ n ih =>
+    have heven :
+        InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerParity B AlgEquiv.refl n
+          (InfoGeometry.Canonical.SplitCliffordTowerUnification.clSplitGradedTensorEquivClTower
+            B AlgEquiv.refl (fun _ => rfl) n
+            ((1 : InfoGeometry.CliffordTower.Clsplit n) ᵍ⊗ₜ x)) =
+        InfoGeometry.Canonical.SplitCliffordTowerUnification.clSplitGradedTensorEquivClTower
+          B AlgEquiv.refl (fun _ => rfl) n
+          ((1 : InfoGeometry.CliffordTower.Clsplit n) ᵍ⊗ₜ x) := by
+      rw [ih]
+      exact clTowerParity_towerScalar_refl n x
+    have hstep :=
+      InfoGeometry.Canonical.SplitCliffordTowerUnification.clSplitGradedTensorEquivClTower_diagEmbed_even
+        B AlgEquiv.refl (fun _ => rfl) n 1 x heven
+    rw [_root_.map_one] at hstep
+    rw [hstep, ih]
+    rfl
+
+omit [CompleteSpace B] in
+private lemma clTowerEquivMatrix_towerScalar (n : ℕ) (x : B) :
+    InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix B n
+      (towerScalar n x) = Matrix.diagonal (fun _ : Fin (2 ^ n) => x) := by
+  rw [← clSplit_one_tmul_eq_towerScalar n x]
+  dsimp [InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix,
+    InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivCliffordTensor]
+  rw [AlgEquiv.symm_apply_apply]
+  have htriv :
+      InfoGeometry.Canonical.SplitCliffordTowerUnification.gradedTrivialTensorEquiv B n
+        ((1 : InfoGeometry.CliffordTower.Clsplit n) ᵍ⊗ₜ x) =
+      (1 : InfoGeometry.CliffordTower.Clsplit n) ⊗ₜ[ℝ] x := by
+    simp [InfoGeometry.Canonical.SplitCliffordTowerUnification.gradedTrivialTensorEquiv,
+      GradedTensorProduct.lift_tmul,
+      Algebra.TensorProduct.includeLeft_apply, Algebra.TensorProduct.includeRight_apply,
+      Algebra.TensorProduct.tmul_mul_tmul]
+  rw [htriv,
+    InfoGeometry.Clifford.Cl11SplitTowerMatrixEquiv.matrixEquivCliffordTensor_symm,
+    InfoGeometry.Clifford.Cl11SplitTowerMatrixEquiv.cliffordTensorEquivMatrix_tmul,
+    _root_.map_one, Matrix.map_one (algebraMap ℝ B) (map_zero _) (_root_.map_one _)]
+  ext i j
+  by_cases hij : i = j <;> simp [Matrix.diagonal, hij]
+
+set_option linter.style.haveILetI false in
+/-- The transported operator exponential commutes with the diagonal tower scalar
+embedding `towerScalar`. -/
+theorem towerScalar_exp (n : ℕ) (x : B) :
+    towerOperatorExp n (towerScalar n x) = towerScalar n (NormedSpace.exp x) := by
+  letI : NormedRing (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := Matrix.linftyOpNormedRing
+  letI : NormedAlgebra ℝ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) :=
+    Matrix.linftyOpNormedAlgebra
+  letI : CompleteSpace (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := inferInstance
+  letI : NormedAlgebra ℚ B := NormedAlgebra.restrictScalars ℚ ℝ B
+  letI : NormedAlgebra ℚ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) :=
+    NormedAlgebra.restrictScalars ℚ ℝ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B)
+  let diagHom : B →ₐ[ℝ] Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B :=
+    { toFun := fun a => Matrix.diagonal (fun _ : Fin (2 ^ n) => a)
+      map_one' := Matrix.diagonal_one
+      map_mul' := fun a b => (Matrix.diagonal_mul_diagonal _ _).symm
+      map_zero' := Matrix.diagonal_zero
+      map_add' := fun a b => (Matrix.diagonal_add _ _).symm
+      commutes' := fun r => by
+        ext i j
+        by_cases hij : i = j <;>
+          simp [Matrix.diagonal, Algebra.algebraMap_eq_smul_one, hij] }
+  have hcont : Continuous diagHom := by
+    refine (diagHom.toLinearMap.mkContinuous 1 fun a => ?_).continuous
+    rw [one_mul, Matrix.linfty_opNorm_def]
+    exact_mod_cast (Finset.sup_le fun i _ => by
+      have hsum : ∑ j : Fin (2 ^ n), ‖diagHom a i j‖₊ = ‖a‖₊ := by
+        simp_rw [show ∀ j : Fin (2 ^ n), ‖diagHom a i j‖₊ = if i = j then ‖a‖₊ else 0 from
+          fun j => by by_cases h : i = j <;> simp [diagHom, h]]
+        simp
+      exact hsum.le :
+      Finset.univ.sup (fun i : Fin (2 ^ n) => ∑ j : Fin (2 ^ n), ‖diagHom a i j‖₊) ≤ ‖a‖₊)
+  apply (InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix B n).injective
+  simp only [towerOperatorExp, transportOperatorExp, AlgEquiv.apply_symm_apply]
+  rw [clTowerEquivMatrix_towerScalar n x, clTowerEquivMatrix_towerScalar n (NormedSpace.exp x)]
+  exact (NormedSpace.map_exp diagHom hcont x).symm
+
 /-- The existing finite-stage noncommutative mass-gap operator has an additive
 log-potential law: when the input mass operators commute, exponentiating the
 negative scaled mass-gap operator of their sum factors as the ordered product

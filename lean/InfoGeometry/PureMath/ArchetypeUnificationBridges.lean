@@ -1075,7 +1075,7 @@ private lemma permCube_symm_eq (a b : Fin 3) (p q : Fin 2 × Fin 2 × Fin 2) :
     (permCube a b p = q) ↔ (p = permCube a b q) := by
   rcases p with ⟨p1, p2, p3⟩
   rcases q with ⟨q1, q2, q3⟩
-  fin_cases a <;> fin_cases b <;> simp [permCube, Prod.mk.injEq, and_comm, eq_comm]
+  fin_cases a <;> fin_cases b <;> simp [permCube, Prod.mk.injEq] <;> tauto
 
 private lemma tensor3_comm_swapMat3 (U : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 3) :
     tensor3 U U U * swapMat3 a b = swapMat3 a b * tensor3 U U U := by
@@ -1381,7 +1381,7 @@ private lemma hyperbolic_gram_quad_eq_sum (d : ℕ) (x : Fin (d * 2) → ℝ) :
         x (blockFinEquiv d 2 (0, l))) = 0 := by
       refine Finset.sum_eq_zero fun l _ => ?_
       rw [hblock 0 0 k l]
-      split_ifs <;> simp [*]
+      by_cases hkl : k = l <;> simp [hkl]
     have hl1 : (∑ l : Fin d, x (blockFinEquiv d 2 (0, k)) *
         ((standardHyperbolicGram d (blockFinEquiv d 2 (0, k)) (blockFinEquiv d 2 (1, l)) : ℤ) : ℝ) *
         x (blockFinEquiv d 2 (1, l))) =
@@ -1426,7 +1426,7 @@ private lemma hyperbolic_gram_quad_eq_sum (d : ℕ) (x : Fin (d * 2) → ℝ) :
         x (blockFinEquiv d 2 (1, l))) = 0 := by
       refine Finset.sum_eq_zero fun l _ => ?_
       rw [hblock 1 1 k l]
-      split_ifs <;> simp [*]
+      by_cases hkl : k = l <;> simp [hkl]
     rw [hl0, hl1, add_zero]
   rw [hs0, hs1]
   ring

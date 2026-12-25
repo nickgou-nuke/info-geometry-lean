@@ -601,7 +601,7 @@ theorem so34_index_pairs_surj (r c : Fin 7) (hrc : r < c) :
     ∃ a : Fin 21, so34IndexPairs a = (r, c) := by
   fin_cases r <;> fin_cases c <;>
     first
-    | exact absurd hrc (by simp)
+    | exact absurd hrc (by decide)
     | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩ | exact ⟨3, rfl⟩
     | exact ⟨4, rfl⟩ | exact ⟨5, rfl⟩ | exact ⟨6, rfl⟩ | exact ⟨7, rfl⟩
     | exact ⟨8, rfl⟩ | exact ⟨9, rfl⟩ | exact ⟨10, rfl⟩ | exact ⟨11, rfl⟩

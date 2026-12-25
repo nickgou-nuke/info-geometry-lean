@@ -192,6 +192,104 @@ projection that defines its corner. -/
 
 end CliffordMassGapOperator
 
+section CliffordMassGapExponential
+
+open InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis
+
+variable {B : Type*} [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
+
+/-- Recursive `linftyOp` normed-ring structure on the Bott–Clifford tower over
+a normed real algebra. -/
+local instance clTowerNormedRing : ∀ n : ℕ, NormedRing (ClTower B n)
+  | 0 => inferInstance
+  | n + 1 =>
+    letI : NormedRing (ClTower B n) := clTowerNormedRing n
+    Matrix.linftyOpNormedRing
+
+local instance clTowerNormedAlgebra : ∀ n : ℕ, NormedAlgebra ℝ (ClTower B n)
+  | 0 => inferInstance
+  | n + 1 =>
+    letI : NormedRing (ClTower B n) := clTowerNormedRing n
+    letI : NormedAlgebra ℝ (ClTower B n) := clTowerNormedAlgebra n
+    Matrix.linftyOpNormedAlgebra
+
+local instance clTowerCompleteSpace : ∀ n : ℕ, CompleteSpace (ClTower B n)
+  | 0 => inferInstance
+  | n + 1 => by
+    let : NormedRing (ClTower B n) := clTowerNormedRing n
+    let : CompleteSpace (ClTower B n) := clTowerCompleteSpace n
+    change CompleteSpace (Matrix (Fin 2) (Fin 2) (ClTower B n))
+    exact inferInstanceAs (CompleteSpace (Fin 2 → Fin 2 → ClTower B n))
+
+omit [NormedAlgebra ℝ B] [CompleteSpace B] in
+private theorem clTowerNormedRing_toRing : ∀ n : ℕ,
+    (clTowerNormedRing (B := B) n).toRing =
+      InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower n
+  | 0 => rfl
+  | n + 1 => by
+    have ih := clTowerNormedRing_toRing n
+    change @NormedRing.toRing (Matrix (Fin 2) (Fin 2) (ClTower B n))
+        (@Matrix.linftyOpNormedRing (Fin 2) (ClTower B n) _ (clTowerNormedRing n) _) =
+      @Matrix.instRing (Fin 2) (ClTower B n) _ _
+        (InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower n)
+    rw [← ih]
+    rfl
+
+private def clTowerSMul (n : ℕ) (t : ℝ) (x : ClTower B n) : ClTower B n :=
+  @SMul.smul ℝ (ClTower B n)
+    (@NormedAlgebra.toAlgebra ℝ (ClTower B n) _ _ (clTowerNormedAlgebra (B := B) n)).toSMul
+    t x
+
+private def clTowerExp (n : ℕ) (x : ClTower B n) : ClTower B n :=
+  letI : NormedRing (ClTower B n) := clTowerNormedRing n
+  @NormedSpace.exp (ClTower B n) (clTowerNormedRing n).toRing inferInstance inferInstance x
+
+/-- Exponential factorization for commuting finite-stage mass-gap operators
+under the recursive `linftyOp` complete normed real algebra structure on
+`ClTower B n`. -/
+theorem exp_neg_massGapOp_add_of_commute {a b : B} (h : Commute a b) (n : ℕ) (t : ℝ) :
+    let r := clTowerNormedRing (B := B) n
+    let alg := clTowerNormedAlgebra (B := B) n
+    letI : NormedRing (ClTower B n) := r
+    letI : NormedAlgebra ℝ (ClTower B n) := alg
+    clTowerExp n (-(clTowerSMul n t (massGapOp (a + b) n))) =
+      clTowerExp n (-(clTowerSMul n t (massGapOp a n))) *
+        clTowerExp n (-(clTowerSMul n t (massGapOp b n))) := by
+  dsimp only
+  have hR := clTowerNormedRing_toRing (B := B) n
+  have hadd : massGapOp (a + b) n =
+      @Add.add (ClTower B n) (clTowerNormedRing (B := B) n).toRing.toAdd
+        (massGapOp a n) (massGapOp b n) := by
+    rw [hR]
+    exact massGapOp_add a b n
+  have hcomm : @Commute (ClTower B n) (clTowerNormedRing (B := B) n).toRing.toMul
+      (massGapOp a n) (massGapOp b n) := by
+    rw [hR]
+    exact massGapOp_commute_of_commute h n
+  let : NormedRing (ClTower B n) := clTowerNormedRing n
+  let : NormedAlgebra ℝ (ClTower B n) := clTowerNormedAlgebra n
+  let : CompleteSpace (ClTower B n) := clTowerCompleteSpace n
+  have hres := exp_neg_mass_add_of_commute (A := ClTower B n) hcomm t
+  have hneg : ∀ x : ClTower B n,
+      @Neg.neg (ClTower B n)
+        (InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower n).toNeg x =
+      @Neg.neg (ClTower B n) (clTowerNormedRing n).toRing.toNeg x := by
+    intro x
+    rw [← hR]
+  have hmul : ∀ x y : ClTower B n,
+      @HMul.hMul (ClTower B n) (ClTower B n) (ClTower B n)
+        (@instHMul (ClTower B n)
+          (InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower n).toMul) x y =
+      @HMul.hMul (ClTower B n) (ClTower B n) (ClTower B n)
+        (@instHMul (ClTower B n) (clTowerNormedRing n).toRing.toMul) x y := by
+    intro x y
+    rw [← hR]
+  dsimp only [clTowerExp, clTowerSMul]
+  rw [hneg, hneg, hneg, hmul, hadd]
+  exact hres
+
+end CliffordMassGapExponential
+
 section KroneckerSumMassAndLogDet
 
 variable {m n R : Type*} [DecidableEq m] [DecidableEq n]

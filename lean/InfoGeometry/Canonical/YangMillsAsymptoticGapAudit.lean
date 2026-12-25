@@ -51,7 +51,7 @@ noncomputable section
 
 namespace InfoGeometry.Canonical.YangMillsAsymptoticGapAudit
 
-open Real Filter Topology
+open Real Filter _root_.Topology
 open InfoGeometry.Canonical.YangMillsRunningGapBridge
 open InfoGeometry.Canonical.BalabanRGAsymptoticFreedomGapBridge
 

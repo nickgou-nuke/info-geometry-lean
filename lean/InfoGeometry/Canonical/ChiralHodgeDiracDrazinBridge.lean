@@ -1578,6 +1578,179 @@ theorem bismut_peirce_adiabatic_curvature {R : Type*} [Ring R] (C : ChiralHodgeD
 
 end ExprelMcKeanSingerHomotopyAndKatoDrazinCurvature
 
+/-! ## 8. Hodge–Drazin Contracting Homotopy, Block Schur Identity & `1/12` Jet Witness -/
+
+section ContractingHomotopyBlockSchurAndOneTwelfthWitness
+
+private lemma scalar_bernoulli_two_div_two :
+    ((bernoulli 2 : ℝ) / ((2 : ℕ).factorial : ℝ)) = 1 / 12 := by
+  rw [bernoulli_two]
+  norm_num [Nat.factorial]
+
+private lemma scalar_mul_sq_inv {z : ℝ} (hz : z ≠ 0) :
+    z * (z ^ 2)⁻¹ = z⁻¹ := by
+  field_simp [hz]
+
+private lemma scalar_schur_div_cancel {z a b : ℝ} (hz : z ≠ 0) (p q : ℕ) (h : b = z ^ p * a) :
+    (z ^ q * b) / z ^ (p + q) = a := by
+  rw [h, pow_add]
+  have hzp : z ^ p ≠ 0 := pow_ne_zero p hz
+  have hzq : z ^ q ≠ 0 := pow_ne_zero q hz
+  field_simp [hzp, hzq]
+
+/-- Hodge–Drazin contracting homotopy:
+    when `Δᴰ` commutes with `d`, the operator `h = δ Δᴰ` satisfies `d h + h d = 1 - Q`,
+    and every closed cochain `x` (`d x = 0`) decomposes as `x = Q x + d (h x)`. -/
+theorem hodge_drazin_contracting_homotopy {R : Type*} [Ring R] (C : ChiralHodgeDrazin R)
+    (hcomm_d : C.d * C.ΔD = C.ΔD * C.d) :
+    let h := C.δ * C.ΔD
+    C.d * h + h * C.d = 1 - C.harmonicProj ∧
+      ∀ x : R, C.d * x = 0 → x = C.harmonicProj * x + C.d * (h * x) := by
+  intro h
+  have hht : C.d * h + h * C.d = 1 - C.harmonicProj := by
+    dsimp only [h]
+    have h2 : (C.δ * C.ΔD) * C.d = C.δ * C.d * C.ΔD := by
+      rw [mul_assoc, ← hcomm_d, ← mul_assoc]
+    rw [← mul_assoc C.d C.δ C.ΔD, h2]
+    change C.exactProj + C.coexactProj = 1 - C.harmonicProj
+    rw [C.exactProj_add_coexactProj]
+    unfold ChiralHodgeDrazin.harmonicProj
+    abel
+  refine ⟨hht, fun x hx => ?_⟩
+  calc
+    x = 1 * x := (one_mul x).symm
+    _ = (C.harmonicProj + (1 - C.harmonicProj)) * x := by congr 1; abel
+    _ = C.harmonicProj * x + (C.d * h + h * C.d) * x := by rw [add_mul, ← hht]
+    _ = C.harmonicProj * x + (C.d * (h * x) + h * (C.d * x)) := by
+          rw [add_mul, mul_assoc C.d h x, mul_assoc h C.d x]
+    _ = C.harmonicProj * x + C.d * (h * x) := by rw [hx, mul_zero, add_zero]
+
+/-- Block chiral Schur–Weinstein–Aronszajn determinant identity:
+    `det(z I - [[0, δ], [d, 0]]) / z^{|ι₊| + |ι₋|} = det(I₊ - z⁻² δ d) = det(I₋ - z⁻² d δ)`. -/
+theorem chiralBlock_relativeDet_schur
+    {ιPlus ιMinus : Type*} [Fintype ιPlus] [Fintype ιMinus]
+    [DecidableEq ιPlus] [DecidableEq ιMinus]
+    (d : Matrix ιMinus ιPlus ℝ) (δ : Matrix ιPlus ιMinus ℝ) {z : ℝ} (hz : z ≠ 0) :
+    Matrix.det
+        (z • (1 : Matrix (ιPlus ⊕ ιMinus) (ιPlus ⊕ ιMinus) ℝ) -
+          Matrix.fromBlocks 0 δ d 0) /
+        z ^ (Fintype.card ιPlus + Fintype.card ιMinus) =
+      Matrix.det (1 - (z ^ 2)⁻¹ • (δ * d)) ∧
+      Matrix.det (1 - (z ^ 2)⁻¹ • (δ * d)) =
+        Matrix.det (1 - (z ^ 2)⁻¹ • (d * δ)) := by
+  have hcomm :
+      Matrix.det (1 - (z ^ 2)⁻¹ • (δ * d)) = Matrix.det (1 - (z ^ 2)⁻¹ • (d * δ)) := by
+    rw [← Matrix.smul_mul, ← Matrix.mul_smul, Matrix.det_one_sub_mul_comm]
+  refine ⟨?_, hcomm⟩
+  have hblk :
+      z • (1 : Matrix (ιPlus ⊕ ιMinus) (ιPlus ⊕ ιMinus) ℝ) - Matrix.fromBlocks 0 δ d 0 =
+        Matrix.fromBlocks (z • (1 : Matrix ιPlus ιPlus ℝ)) (-δ) (-d)
+          (z • (1 : Matrix ιMinus ιMinus ℝ)) := by
+    rw [← Matrix.fromBlocks_one, Matrix.fromBlocks_smul, sub_eq_add_neg,
+        Matrix.fromBlocks_neg, Matrix.fromBlocks_add]
+    simp only [smul_zero, neg_zero, add_zero, zero_add]
+  let _ : Invertible (z • (1 : Matrix ιMinus ιMinus ℝ)) :=
+    { invOf := z⁻¹ • (1 : Matrix ιMinus ιMinus ℝ)
+      invOf_mul_self := by
+        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hz, one_smul, mul_one]
+      mul_invOf_self := by
+        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hz, one_smul, mul_one] }
+  rw [hblk, Matrix.det_fromBlocks₂₂, Matrix.det_smul, Matrix.det_one, mul_one]
+  change z ^ Fintype.card ιMinus *
+      Matrix.det (z • (1 : Matrix ιPlus ιPlus ℝ) -
+        (-δ) * (z⁻¹ • (1 : Matrix ιMinus ιMinus ℝ)) * (-d)) /
+      z ^ (Fintype.card ιPlus + Fintype.card ιMinus) =
+    Matrix.det (1 - (z ^ 2)⁻¹ • (δ * d))
+  have hschur :
+      z • (1 : Matrix ιPlus ιPlus ℝ) - (-δ) * (z⁻¹ • (1 : Matrix ιMinus ιMinus ℝ)) * (-d) =
+        z • (1 - (z ^ 2)⁻¹ • (δ * d)) := by
+    rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg,
+        smul_sub, smul_smul, scalar_mul_sq_inv hz]
+  rw [hschur, Matrix.det_smul]
+  exact scalar_schur_div_cancel hz (Fintype.card ιPlus) (Fintype.card ιMinus) rfl
+
+/-- Explicit `1/12` Todd–Bernoulli nonsemisimple curvature-jet witness on `nonsemisimpleChiralHodge5`:
+    both `A = E₀₂` and `B = E₄₀` are chirally even, and the `K = 3` chiral Todd and Bernoulli
+    Peirce curvature jets both evaluate to `B₂ / 2! = 1 / 12`. -/
+theorem nonsemisimpleChiralHodge5_todd_bernoulli_eq_one_twelfth :
+    let A : Matrix (Fin 5) (Fin 5) ℝ := singleMat 0 2
+    let B : Matrix (Fin 5) (Fin 5) ℝ := singleMat 4 0
+    let Q := nonsemisimpleChiralHodge5.harmonicProj
+    let D := nonsemisimpleChiralHodge5.dirac
+    nonsemisimpleChiralHodge5.Γ * A = A * nonsemisimpleChiralHodge5.Γ ∧
+      nonsemisimpleChiralHodge5.Γ * B = B * nonsemisimpleChiralHodge5.Γ ∧
+      (∑ j ∈ Finset.range 3,
+        ((bernoulli' j : ℝ) / (j.factorial : ℝ)) *
+          Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+            ((D * Q) ^ j * Q))) = 1 / 12 ∧
+      (∑ j ∈ Finset.range 3,
+        ((bernoulli j : ℝ) / (j.factorial : ℝ)) *
+          Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+            ((D * Q) ^ j * Q))) = 1 / 12 := by
+  intro A B Q D
+  have hQ : Q = singleMat 2 2 + singleMat 3 3 + singleMat 4 4 := nsh5_harmonicProj_eq
+  have hA_comm : nonsemisimpleChiralHodge5.Γ * A = A * nonsemisimpleChiralHodge5.Γ := by
+    change (singleMat (0 : Fin 5) 0 - singleMat 1 1 + singleMat 2 2 - singleMat 3 3 +
+        singleMat 4 4) * singleMat 0 2 =
+      singleMat 0 2 * (singleMat 0 0 - singleMat 1 1 + singleMat 2 2 - singleMat 3 3 +
+        singleMat 4 4)
+    simp only [add_mul, sub_mul, mul_add, mul_sub, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero]
+  have hB_comm : nonsemisimpleChiralHodge5.Γ * B = B * nonsemisimpleChiralHodge5.Γ := by
+    change (singleMat (0 : Fin 5) 0 - singleMat 1 1 + singleMat 2 2 - singleMat 3 3 +
+        singleMat 4 4) * singleMat 4 0 =
+      singleMat 4 0 * (singleMat 0 0 - singleMat 1 1 + singleMat 2 2 - singleMat 3 3 +
+        singleMat 4 4)
+    simp only [add_mul, sub_mul, mul_add, mul_sub, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero]
+  have hcoinc :=
+    chiral_todd_eq_bernoulli_curvature_jet nonsemisimpleChiralHodge5 A B hA_comm hB_comm 3
+  have hcurv : peirceHarmonicCurvature Q A B = singleMat 4 2 :=
+    (nonsemisimpleChiralHodge5_peirce_double_pole 1).1
+  have hΓΩ : nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B = singleMat 4 2 := by
+    rw [hcurv]
+    change (singleMat (0 : Fin 5) 0 - singleMat 1 1 + singleMat 2 2 - singleMat 3 3 +
+        singleMat 4 4) * singleMat 4 2 = singleMat 4 2
+    simp only [add_mul, sub_mul, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add, sub_zero]
+  have hDQ : D * Q = singleMat 3 4 + singleMat 2 3 := by
+    rw [hQ]
+    change ((singleMat (1 : Fin 5) 0 + singleMat 3 4) + (singleMat 0 1 + singleMat 2 3)) *
+        (singleMat 2 2 + singleMat 3 3 + singleMat 4 4) = singleMat 3 4 + singleMat 2 3
+    simp only [add_mul, mul_add, singleMat_mul_singleMat,
+      ↓reduceIte, Fin.reduceEq, add_zero, zero_add]
+    abel
+  have hm0 : Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+      ((D * Q) ^ 0 * Q)) = 0 := by
+    rw [hΓΩ, pow_zero, one_mul, hQ]
+    simp only [mul_add, singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq, add_zero,
+      trace_singleMat]
+  have hm1 : Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+      ((D * Q) ^ 1 * Q)) = 0 := by
+    rw [hΓΩ, pow_one, hDQ, hQ]
+    simp only [add_mul, mul_add, singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq,
+      add_zero, zero_add, trace_singleMat]
+  have hm2 : Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+      ((D * Q) ^ 2 * Q)) = 1 := by
+    have hDQ2 : (D * Q) ^ 2 = singleMat 2 4 := by
+      rw [sq, hDQ]
+      simp only [add_mul, mul_add, singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq,
+        add_zero, zero_add]
+    rw [hΓΩ, hDQ2, hQ]
+    simp only [mul_add, singleMat_mul_singleMat, ↓reduceIte, Fin.reduceEq, add_zero,
+      zero_add, trace_singleMat]
+  have hbern :
+      (∑ j ∈ Finset.range 3,
+        ((bernoulli j : ℝ) / (j.factorial : ℝ)) *
+          Matrix.trace (nonsemisimpleChiralHodge5.Γ * peirceHarmonicCurvature Q A B *
+            ((D * Q) ^ j * Q))) = 1 / 12 := by
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+        hm0, hm1, hm2, mul_zero, mul_zero, mul_one, zero_add, zero_add]
+    exact scalar_bernoulli_two_div_two
+  exact ⟨hA_comm, hB_comm, hcoinc.trans hbern, hbern⟩
+
+end ContractingHomotopyBlockSchurAndOneTwelfthWitness
+
 end
 
 end InfoGeometry.Canonical.ChiralHodgeDiracDrazinBridge

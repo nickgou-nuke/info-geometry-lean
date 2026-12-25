@@ -366,8 +366,8 @@ theorem splitFlatConnection_compatible :
   exact (map_zero _).symm
 
 /-- Constant directions have zero bracket; the owner's curvature operator vanishes. -/
-theorem splitFlatConnection_curvature (X Y : V × V) :
-    curvatureOp (splitFlatConnection (V := V)) X Y 0 = 0 := by
+theorem splitFlatConnection_curvature (X Y bracket_XY : V × V) :
+    curvatureOp (splitFlatConnection (V := V)) X Y bracket_XY = 0 := by
   apply LinearMap.ext
   intro Z
   simp [curvatureOp, splitFlatConnection]

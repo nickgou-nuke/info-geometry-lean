@@ -1,0 +1,122 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic
+import InfoGeometry.Nuclear.DualFAMContourCayleyBridge
+import InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB
+import InfoGeometry.Canonical.MoorePenroseDrazin
+import InfoGeometry.Nuclear.TriaxialParticleRotorModel
+import InfoGeometry.Nuclear.DiracNumerovGcmWhitening
+import InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge
+import InfoGeometry.Nuclear.FiveGradedTransferObservables
+
+/-!
+# $^{134}\mathrm{Pr}$ 5-Stage Nuclear Chirality Axiom Audit
+
+Imports all 8 target modules (L1–L8) of the $^{134}\mathrm{Pr}$ chirality
+formalization and runs `#print axioms` on every primary exported theorem
+(and key supporting lemmas) to confirm that only the permitted foundational
+axioms `{propext, Classical.choice, Quot.sound}` appear.
+-/
+
+namespace InfoGeometry.Nuclear.Pr134ChiralityAxiomAudit
+
+-- L1: InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayleyGenerator_skew
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.isUnit_one_sub_and_one_add_of_skew
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayleyReal_transpose_of_skew
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayleyReal_mul_cayleyReal_neg
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_commute_of_commute
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_transpose
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_idempotent
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_preserves_symmetry
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.double_commutator_entropy_eq_trace_sq
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.double_commutator_entropy_nonneg
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.double_commutator_tangent_identity
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_resolvent_tangent
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.cayley_update_first_order_tangent_identity
+#print axioms InfoGeometry.Nuclear.SymmetryAdaptedCayleyMetriplectic.matrix_double_commutator_onsager_nonneg
+
+-- L2: InfoGeometry.Nuclear.DualFAMContourCayleyBridge
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.dual_eps_sq
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.dual_nl3_nonlinear_source
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.dual_nl3_energy_variation
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.dual_fam_commutator_linearization
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.resolvent_first_identity
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.haydock_lorentzian_strength_nonneg
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.haydock_single_pole_peak
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.cayley_unitary_of_skew
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.tdrhb_cayley_preserves_idem
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.tdrhb_cayley_preserves_hermitian
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.tdrhb_cayley_preserves_krein_comm
+#print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.tdrhb_so2m_preserves_bogoliubov_symmetry
+
+-- L3: InfoGeometry.Nuclear.TriaxialParticleRotorModel
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.RealBodyFixedSpin.body_casimir_real_symmetric_sum
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.RealBodyFixedSpin.complex_i2_anomalous_commutator
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.coriolis_real_symmetric_sign_flip
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.pauli_ladder_real_quadrupole_identity
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.single_j_quadrupole_potential_real_split
+#print axioms InfoGeometry.Nuclear.TriaxialParticleRotorModel.rotor_quasiparticle_decoupling_expansion
+
+-- L4: InfoGeometry.Nuclear.DiracNumerovGcmWhitening
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.dirac_vector_sub_scalar_eq
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.dirac_scalar_le_vector
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.dirac_scalar_strict_lt_vector_of_lower_ne_zero
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.dirac_abs_scalar_le_vector
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.numerov_stencil_exact_through_h5
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.numerov_ode_step_exact
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.projected_hill_wheeler_residual_exact
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.svd_crt_whitening_gauge_invariance
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.thoulessOverlapMatrix_skew
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.thoulessOverlapMatrix_det_eq
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.pfaffianBlock2n_sq_eq_det
+#print axioms InfoGeometry.Nuclear.DiracNumerovGcmWhitening.robledoPairBlock_pfaffian_sq_eq_det
+
+-- L5: InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.blochVec_unit
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.blochVec_phase_invariant
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.invStereo_stereoS2
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.stereoS2_invStereo
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.spinCoherentUnnorm_normSq_sum
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.spinCoherentUnnorm_inner
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.majoranaPoly_spinCoherent_eq_pow
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.majoranaPoly_spin1_vieta
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.mobiusSU2_preserves_chordal_overlap
+#print axioms InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge.elemSym_perm
+
+-- L6: InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.beta4_comm_tauZ4
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.peirce4_ortho
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.peirce4_complete
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.nambu4_matrix_noncomm_witness
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.pairing_even_parity_offdiag_zero
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.pairing_odd_parity_diag_zero
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.rhbBlock4_diag_sum_zero
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.J_doubled_sq
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.eta_doubled_sq
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.K_parakahler_sq
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.hvh_pressure_eq_euler
+#print axioms InfoGeometry.Nuclear.RelativisticNambuPeirceKreinRHB.hvh_zero_pressure_saturation_iff
+
+-- L7: InfoGeometry.Canonical.MoorePenroseDrazin
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinCore_eq_fittingRegularPart
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinNilp_eq_fittingNilpotentPart
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinCore_add_drazinNilp
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinCore_mul_drazinNilp_eq_zero
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinNilp_mul_drazinCore_eq_zero
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinNilp_pow_succ_eq_zero
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinInverse_mul_drazinNilp_eq_zero
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinNilp_mul_drazinInverse_eq_zero
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinCore_isDrazinInverse_one
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinNilp_eq_zero_of_moorePenrose_comm
+#print axioms InfoGeometry.Canonical.MoorePenroseDrazin.drazinCore_star_of_selfAdjoint
+
+-- L8: InfoGeometry.Nuclear.FiveGradedTransferObservables
+#print axioms InfoGeometry.Nuclear.FiveGradedTransferObservables.single_transfer_chain_eq_pair_transfer
+#print axioms InfoGeometry.Nuclear.FiveGradedTransferObservables.transfer_grade_zero_conservation
+#print axioms InfoGeometry.Nuclear.FiveGradedTransferObservables.chiral_bm1_be2_staggering_selection
+
+end InfoGeometry.Nuclear.Pr134ChiralityAxiomAudit

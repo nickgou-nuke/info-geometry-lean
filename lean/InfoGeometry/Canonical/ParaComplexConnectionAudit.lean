@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.ParaComplexConnectionBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -30,3 +36,4 @@ Expected axioms: [propext, Classical.choice, Quot.sound].
 #print axioms InfoGeometry.Canonical.ParaComplexConnection.chiralCurrentMinus_annihilates_plus
 #print axioms InfoGeometry.Canonical.ParaComplexConnection.chiral_charge_sum
 #print axioms InfoGeometry.Canonical.ParaComplexConnection.chiral_charge_conservation
+#print axioms InfoGeometry.Canonical.ParaComplexConnection.splitFlatConnection_curvature

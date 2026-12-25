@@ -50,6 +50,8 @@ def test_bad_jsonl_is_not_silently_skipped(tmp_path, content):
 
 def test_cpg_thresholds_reach_every_query(tmp_path):
     client = object.__new__(ArangoCPGDeduplicator)
+    client.collections = {"decls"}
+    client.db_name = "mock"
     calls = []
     def query(sql, bindings):
         calls.append((sql, bindings))
@@ -58,9 +60,44 @@ def test_cpg_thresholds_reach_every_query(tmp_path):
     report = client.generate_deduplication_manifest(tmp_path / "dedup.json", min_count=7, limit=11)
     assert len(calls) == 3
     for sql, bindings in calls:
-        assert bindings == {"min_count": 7, "limit": 11}
+        assert bindings["min_count"] == 7 and bindings["limit"] == 11
         assert "IS_STRING" in sql and "@min_count" in sql and "@limit" in sql
     assert report["parameters"] == {"min_count": 7, "limit": 11}
+    assert report["data_source"] == "lean_declaration_graph"
+
+
+def test_cpg_rejects_unknown_schema_without_queries(tmp_path):
+    client = object.__new__(ArangoCPGDeduplicator)
+    client.collections = {"other_collection"}
+    client.db_name = "mock"
+    client._query = lambda *a, **kw: pytest.fail("unknown schema must not query")
+    with pytest.raises(RuntimeError, match="neither Python AST CPG collections"):
+        client.generate_deduplication_manifest(tmp_path / "dedup.json")
+
+
+def test_cpg_preserves_python_ast_dispatch(tmp_path):
+    client = object.__new__(ArangoCPGDeduplicator)
+    client.collections = {"python_modules", "python_ast_nodes", "decls"}
+    client.db_name = "mock"
+    calls = []
+    def query(sql, bindings):
+        calls.append((sql, bindings))
+        return []
+    client._query = query
+    report = client.generate_deduplication_manifest(tmp_path / "python.json", min_count=3, limit=5)
+    assert report["data_source"] == "python_ast_cpg"
+    assert len(calls) == 3
+    assert all(bindings == {"min_count": 3, "limit": 5} for _, bindings in calls)
+
+
+@pytest.mark.parametrize("min_count,limit", [(1, 10), (2, 0)])
+def test_cpg_rejects_invalid_limits_before_query(tmp_path, min_count, limit):
+    client = object.__new__(ArangoCPGDeduplicator)
+    client.collections = {"decls"}
+    client.db_name = "mock"
+    client._query = lambda *a, **kw: pytest.fail("invalid limits must not query")
+    with pytest.raises(ValueError, match="min_count must be >= 2"):
+        client.generate_deduplication_manifest(tmp_path / "dedup.json", min_count=min_count, limit=limit)
 
 
 @pytest.mark.parametrize("entries", [[], [{"name": "A", "file": "A.lean"}],

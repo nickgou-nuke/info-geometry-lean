@@ -80,7 +80,17 @@ theorem comm_right_mul (hX : anticomm Z X = 0) :
     _ = -(Z * (X * Y + Y * X)) := by rw [hXZ]; noncomm_ring
 
 /-- The double action retains the full noncommutative product and `Z²`. -/
-theorem anticomm_mul_mul (hX : anticomm Z X = 0) (hY : anticomm Z Y = 0) :
+theorem anticomm_mul_mul (hX : X * Z = -(Z * X)) :
+    (Z * X) * (Z * Y) = -((Z * Z) * (X * Y)) := by
+  calc
+    (Z * X) * (Z * Y) = Z * (X * (Z * Y)) := by rw [mul_assoc]
+    _ = Z * ((X * Z) * Y) := by congr 1; exact (mul_assoc X Z Y).symm
+    _ = (Z * (X * Z)) * Y := by exact (mul_assoc Z (X * Z) Y).symm
+    _ = (Z * (-(Z * X))) * Y := by rw [hX]
+    _ = -(Z * (Z * X) * Y) := by rw [mul_neg, neg_mul]
+    _ = -((Z * Z) * (X * Y)) := by congr 1; simp only [mul_assoc]
+
+theorem anticomm_products_mul (hX : anticomm Z X = 0) (hY : anticomm Z Y = 0) :
     anticomm (Z * X) (Z * Y) = -(Z * Z * anticomm X Y) := by
   rw [anticomm_left_mul (mul_anticommutes hY), comm_right_mul hX]
   noncomm_ring
@@ -262,6 +272,9 @@ theorem homogeneousOperator_mem_horizon {X : A} (hX : X ∈ horizon lam E) :
 def horizonOperator (lam : R) (E : A) : horizon lam E →ₗ[R] horizon lam E :=
   (homogeneousOperator lam E).restrict (fun _ hX => homogeneousOperator_mem_horizon hX)
 
+@[simp] theorem horizonOperator_apply (lam : R) (E : A) (X : horizon lam E) :
+    (horizonOperator lam E X : A) = homogeneousOperator lam E X := rfl
+
 theorem horizonOperator_sq (hE : QuasiIdempotent lam E) :
     horizonOperator lam E ∘ₗ horizonOperator lam E =
       lam ^ 2 • (LinearMap.id : horizon lam E →ₗ[R] horizon lam E) := by
@@ -336,6 +349,9 @@ variable {A M : Type*} [Ring A] [AddCommGroup M]
 /-- Pull back an additive observable along actual left multiplication. -/
 def leftWeighted (φ : A →+ M) (Z : A) : A →+ M :=
   φ.comp (AddMonoidHom.mulLeft Z)
+
+@[simp] theorem leftWeighted_apply (φ : A →+ M) (Z X : A) :
+    leftWeighted φ Z X = φ (Z * X) := rfl
 
 /-- The symmetric, unnormalised Jordan readout, additive in each argument. -/
 def jordanPair (φ : A →+ M) : A →+ A →+ M where
@@ -468,7 +484,7 @@ theorem homogeneous_jordanPair_anti_invariance (hE : QuasiIdempotent lam E)
     jordanPair φ (homogeneousOperator lam E X) (homogeneousOperator lam E Y) =
       -φ (lam ^ 2 • anticomm X Y) := by
   rw [jordanPair_apply, homogeneousOperator_apply, homogeneousOperator_apply,
-    anticomm_mul_mul hX hY, map_neg, grading_sq hE, smul_mul_assoc, one_mul]
+    anticomm_products_mul hX hY, map_neg, grading_sq hE, smul_mul_assoc, one_mul]
 
 theorem homogeneous_twistedJordanPair_anti_invariance (hE : QuasiIdempotent lam E)
     (hX : X ∈ horizon lam E) (hY : Y ∈ horizon lam E) :
@@ -476,7 +492,7 @@ theorem homogeneous_twistedJordanPair_anti_invariance (hE : QuasiIdempotent lam 
       (homogeneousOperator lam E X) (homogeneousOperator lam E Y) =
       -φ (lam ^ 2 • (homogeneousGrading lam E * anticomm X Y)) := by
   rw [twistedJordanPair_apply, homogeneousOperator_apply, homogeneousOperator_apply,
-    anticomm_mul_mul hX hY, mul_neg, map_neg, grading_sq hE,
+    anticomm_products_mul hX hY, mul_neg, map_neg, grading_sq hE,
     smul_mul_assoc, one_mul, mul_smul_comm]
 
 theorem jordanPair_anti_invariance_one (hE : QuasiIdempotent (1 : R) E)

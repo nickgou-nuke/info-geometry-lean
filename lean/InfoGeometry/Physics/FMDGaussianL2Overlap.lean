@@ -88,6 +88,42 @@ theorem fmdGaussianPacketOverlap_self (a : ℂ) (r k : Position) (ha : 0 < a.re)
       exact integral_complex_ofReal
     _ = 1 := by rw [fmdGaussianWavefunction_integral_norm_sq a r k ha]; norm_num
 
+/-- The width-only factor from the unnormalized three-dimensional Gaussian
+integral, expressed over positive real widths. It is not by itself the overlap
+of the normalized packet vectors. -/
+def fmdRawGaussianOverlapWidthFactor (a₁ a₂ : ℝ) : ℝ :=
+  (Real.sqrt (2 * a₁ * a₂ / (a₁ + a₂))) ^ 3
+
+/-- At equal width `2`, the raw width factor is not the normalized packet
+self-overlap. This is a concrete counterexample to using that raw factor as the
+normalized FMD overlap without the packet normalization constants. -/
+theorem fmdRawGaussianOverlapWidthFactor_two_ne_one :
+    fmdRawGaussianOverlapWidthFactor 2 2 ≠ 1 := by
+  have hsquare : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hraw : fmdRawGaussianOverlapWidthFactor 2 2 = (Real.sqrt 2) ^ 3 := by
+    norm_num [fmdRawGaussianOverlapWidthFactor]
+  rw [hraw]
+  intro h
+  have hlinear : 2 * Real.sqrt 2 = 1 := by
+    calc
+      2 * Real.sqrt 2 = Real.sqrt 2 * (Real.sqrt 2) ^ 2 := by rw [hsquare]; ring
+      _ = (Real.sqrt 2) ^ 3 := by ring
+      _ = 1 := h
+  nlinarith [hsquare, hlinear]
+
+/-- The normalized FMD self-overlap and the raw width factor disagree in an
+explicit real-width case, recording the missing normalization in the proposed
+width-only formula. -/
+theorem fmdGaussianPacketOverlap_two_self_not_rawWidthFactor (r : Position) :
+    fmdGaussianPacketOverlap (2 : ℂ) r 0 (by norm_num)
+        (2 : ℂ) r 0 (by norm_num) = 1 ∧
+      fmdGaussianPacketOverlap (2 : ℂ) r 0 (by norm_num)
+        (2 : ℂ) r 0 (by norm_num) ≠ fmdRawGaussianOverlapWidthFactor 2 2 := by
+  constructor
+  · exact fmdGaussianPacketOverlap_self (2 : ℂ) r 0 (by norm_num)
+  · rw [fmdGaussianPacketOverlap_self (2 : ℂ) r 0 (by norm_num)]
+    exact Ne.symm (by exact_mod_cast fmdRawGaussianOverlapWidthFactor_two_ne_one)
+
 theorem fmdGaussianPacketOverlap_conj_symm
     (a₁ : ℂ) (r₁ k₁ : Position) (ha₁ : 0 < a₁.re)
     (a₂ : ℂ) (r₂ k₂ : Position) (ha₂ : 0 < a₂.re) :

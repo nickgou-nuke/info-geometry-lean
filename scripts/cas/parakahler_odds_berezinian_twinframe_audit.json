@@ -1,0 +1,955 @@
+{
+  "all_suites_checked": true,
+  "artifact_hash": "d5badc10e1aca0d016d717e91690ad9da9166f80586fdad3fe1ad31acce4b4e5",
+  "cas_source": "scripts/cas/parakahler_odds_berezinian_twinframe_audit.py",
+  "object": "parakahler_odds_berezinian_twinframe_cas_audit",
+  "round_trip_verified": true,
+  "sage_version": "10.9",
+  "suites": {
+    "R1_1_k_twisted_symplectic_pairing": {
+      "Ea_Eb_block_product_verified": true,
+      "checked": true,
+      "k_twisted_equals_trace_ea_ebH_minus_eb_eaH": true,
+      "nondegenerate_over_M2C": true,
+      "real_basis_8x8_det_sage": "256",
+      "real_basis_8x8_det_sympy": "256",
+      "real_basis_8x8_matrix": [
+        [
+          "0",
+          "-2*I",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "2*I",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "-2*I",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "2*I",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-2*I",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "2*I",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-2*I"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2*I",
+          "0"
+        ]
+      ],
+      "real_transpose_pairing_identically_zero": "0",
+      "skew_symmetric_symbolic": true,
+      "untwisted_commutator_trace": "0"
+    },
+    "R1_2_split_clifford_car_and_adN_vs_PF": {
+      "checked": true,
+      "m1": {
+        "N_op": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "P_F": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "-1"
+          ]
+        ],
+        "P_F_sq_eq_I_and_negates_both_sheets": true,
+        "ad_N_sheet_eigenvalues_plus_1_minus_1": true,
+        "alpha_dags": [
+          [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ]
+        ],
+        "alphas": [
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "dim": 2,
+        "eta": [
+          1,
+          -1
+        ],
+        "generators": [
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "-1",
+              "0"
+            ]
+          ]
+        ],
+        "krein_Gamma": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "-1"
+          ]
+        ],
+        "krein_anticomm_00_entries": [
+          "-1"
+        ],
+        "krein_breaks_positive_car": true,
+        "krein_e_adjoints": [
+          [
+            [
+              "0",
+              "-1"
+            ],
+            [
+              "-1",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "-1",
+              "0"
+            ]
+          ]
+        ],
+        "m": 1
+      },
+      "m1_krein_e0_self_adjoint_nilpotent_zero_anticomm": true,
+      "m2": {
+        "N_op": [
+          [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "2"
+          ]
+        ],
+        "P_F": [
+          [
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "-1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1"
+          ]
+        ],
+        "P_F_sq_eq_I_and_negates_both_sheets": true,
+        "ad_N_sheet_eigenvalues_plus_1_minus_1": true,
+        "alpha_dags": [
+          [
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "-1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ]
+          ]
+        ],
+        "alphas": [
+          [
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "dim": 4,
+        "eta": [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "generators": [
+          [
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "-1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ],
+            [
+              "-1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "-1",
+              "0"
+            ]
+          ]
+        ],
+        "krein_Gamma": [
+          [
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "-1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1"
+          ]
+        ],
+        "krein_anticomm_00_entries": [
+          "-1",
+          "-1"
+        ],
+        "krein_breaks_positive_car": true,
+        "krein_e_adjoints": [
+          [
+            [
+              "0",
+              "0",
+              "-1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "-1"
+            ],
+            [
+              "-1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "-1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "-1"
+            ],
+            [
+              "0",
+              "0",
+              "-1",
+              "0"
+            ]
+          ],
+          [
+            [
+              "0",
+              "-1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "-1",
+              "0"
+            ]
+          ]
+        ],
+        "m": 2
+      }
+    },
+    "R1_3_standard_vs_deformed_car": {
+      "checked": true,
+      "counterexamples": {
+        "q_car_breaks": [
+          "a^2 != 0 for q != -1",
+          "{a, a^dag} != I for q != -1"
+        ],
+        "q_car_q0_remainder": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "q_car_q0_square": [
+          [
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "q_car_q3_remainder": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "4",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "3"
+          ]
+        ],
+        "q_car_q3_square": [
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "q_car_symbolic_anticomm_minus_I": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "q + 1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "q"
+          ]
+        ],
+        "su2_spin1_anticomm": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "2",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ],
+        "su2_spin1_breaks": [
+          "a^2 != 0",
+          "{a, a^dag} = diag(1,2,1) != I"
+        ],
+        "su2_spin1_remainder": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "su2_spin1_square": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ]
+        ],
+        "su3_two_mode_breaks": [
+          "{E12, E12^dag} = diag(1,1,0) != I",
+          "{E12, E13^dag} = E32 != 0 (nonzero off-diagonal structure-constant remainder)"
+        ],
+        "su3_two_mode_rem_11": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-1"
+          ]
+        ],
+        "su3_two_mode_rem_12_offdiag": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "standard_car_diff_mode_coeff": "0",
+      "standard_car_m2_remainders_all_zero": true,
+      "standard_car_same_mode_coeff": "1"
+    },
+    "R1_4_polar_projector_fs_bkm_berezinian": {
+      "P_top_11_eq_R_and_KKH_eq_R_1_sub_R": true,
+      "bkm_fermionic_vs_boltzmann_at_sample": {
+        "boltzmann": "(log(8192/1594323) - 5)/(36*log(2/3))",
+        "fermionic": "(log(32/243) - 2)/(20*log(2/3))"
+      },
+      "boltzmann_bkm_2nd_frechet_symbolic": "(a**2*(h1 - h2)*exp(h1 + 2*h2) + c**2*(h1 - h2)*exp(2*h1 + h2) - 2*(b_im**2 + b_re**2)*exp(h1 + 2*h2) + 2*(b_im**2 + b_re**2)*exp(2*h1 + h2))*exp(-2*h1 - 2*h2)/(h1 - h2)",
+      "checked": true,
+      "duhamel_vs_algebraic_diff_at_2ln2_2ln3": [
+        [
+          "I*(log(4/9) + 1)/(13*log(2/3))",
+          "5*(log(8/27) + 1)/(156*log(2/3))"
+        ],
+        [
+          "5*(log(4/9) + 1)/(156*log(2/3))",
+          "I*(log(8/27) + 1)/(13*log(2/3))"
+        ]
+      ],
+      "fermionic_bkm_2nd_frechet_symbolic": "(a**2*(h1 - h2)*(exp(h1) + 1)*(exp(h2) + 1)**2 - a**2*(h1 - h2)*(exp(h2) + 1)**2 + c**2*(h1 - h2)*(exp(h1) + 1)**2*(exp(h2) + 1) - c**2*(h1 - h2)*(exp(h1) + 1)**2 + 2*(b_im**2 + b_re**2)*(exp(h1) + 1)**2*(exp(h2) + 1) - 2*(b_im**2 + b_re**2)*(exp(h1) + 1)*(exp(h2) + 1)**2)/((h1 - h2)*(exp(h1) + 1)**2*(exp(h2) + 1)**2)",
+      "fubini_study_exact": "10841093/2112500",
+      "fubini_study_polar_jacobian_match": true,
+      "fubini_study_radial_pullback_match": true,
+      "fubini_study_wrong_tensor_counterexample": "71067/62500",
+      "log_det_I_plus_X": "log(25/18)",
+      "polar_non_commuting_verified": true,
+      "primal_vs_dual_bkm_separated": {
+        "dual_covariance": "(log(8) + 8)/(3*log(2))",
+        "primal_fisher": "9/2 + log(16777216)"
+      },
+      "projectors_P_bot_P_top_and_J_W_verified": true,
+      "super_berezinian": {
+        "ber_even_top_left_odd_bottom_right": "400/663",
+        "even_det_I_sub_WBH_WB": "2/3",
+        "nondiag_berezinian": "204500984/74287161",
+        "odd_det_I_add_WFH_WF": "221/200",
+        "phi_super": "-log(400/663)",
+        "phi_super_swapped_order": "-log(663/400)",
+        "swapped_flips_sign": true
+      }
+    },
+    "R2_4_coupled_block_maurer_cartan": {
+      "block_mm_zero": true,
+      "block_mp_zero": true,
+      "block_pm_zero": true,
+      "block_pp_zero": true,
+      "cartan_even_zero": true,
+      "cartan_odd_zero": true,
+      "checked": true,
+      "factor_half_graded_bracket_reconciled": true,
+      "full_maurer_cartan_zero": true,
+      "nontrivial_off_diagonal_coupling_at_origin": true,
+      "origin_Om1": [
+        [
+          "1",
+          "1",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0",
+          "1"
+        ],
+        [
+          "0",
+          "1",
+          "-1",
+          "1"
+        ]
+      ],
+      "origin_Om2": [
+        [
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "-1",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0",
+          "-1"
+        ]
+      ],
+      "origin_coupling_pm_mp": [
+        [
+          "0",
+          "-2",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    }
+  },
+  "sympy_version": "1.14.0"
+}

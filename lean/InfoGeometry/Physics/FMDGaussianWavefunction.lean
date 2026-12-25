@@ -122,6 +122,201 @@ theorem fmdGaussianWavefunction_integral_norm_sq (a : ℂ) (r k : Position)
   simp_rw [fmdGaussianWavefunction_norm_sq a r k ha]
   rw [integral_fmdGaussianProductPDF a r ha]
 
+private theorem fmdGaussianProductPDF_center_translation (a : ℂ)
+    (r δ : Position) (ha : 0 < a.re) :
+    fmdGaussianProductPDF a (r + δ) (r + δ) ha =
+      fmdGaussianProductPDF a r r ha := by
+  unfold fmdGaussianProductPDF
+  apply Finset.prod_congr rfl
+  intro i hi
+  simp [ProbabilityTheory.gaussianPDFReal, Pi.add_apply]
+
+private theorem fmdComplexExponent_translation (a : ℂ)
+    (x r δ k : Position) :
+    fmdComplexExponent a (x + δ) (r + δ) k =
+      fmdComplexExponent a x r k := by
+  unfold fmdComplexExponent
+  congr 1
+  apply congrArg (fun z : ℂ => -z)
+  apply Finset.sum_congr rfl
+  intro i hi
+  simp [complexCentre, Pi.add_apply] <;> ring
+
+private theorem fmdComplexExponent_center_translation (a : ℂ)
+    (r δ k : Position) :
+    fmdComplexExponent a (r + δ) (r + δ) k =
+      fmdComplexExponent a r r k := by
+  unfold fmdComplexExponent
+  congr 1
+  apply congrArg (fun z : ℂ => -z)
+  apply Finset.sum_congr rfl
+  intro i hi
+  simp [complexCentre, Pi.add_apply] <;> ring
+
+/-- Translating the packet centre does not change its positive normalization
+amplitude. This is the scalar normalization compatibility needed to lift the
+`moveGaussian` parameter update to the normalized wavefunction. -/
+theorem fmdGaussianWaveNormalization_translation (a : ℂ)
+    (r δ k : Position) (ha : 0 < a.re) :
+    fmdGaussianWaveNormalization a (r + δ) k ha =
+      fmdGaussianWaveNormalization a r k ha := by
+  unfold fmdGaussianWaveNormalization
+  rw [fmdGaussianProductPDF_center_translation a r δ ha,
+    fmdComplexExponent_center_translation a r δ k]
+
+/-- Exact pointwise covariance of the normalized FMD packet under spatial
+translation: updating the packet centre by `δ` and the observation point by
+the same vector leaves the wavefunction value unchanged. This is the
+wavefunction-level realization of `moveGaussian` in `Gaussian.c`. -/
+theorem fmdGaussianWavefunction_translation (a : ℂ)
+    (r δ k x : Position) (ha : 0 < a.re) :
+    fmdGaussianWavefunction a (r + δ) k ha (x + δ) =
+      fmdGaussianWavefunction a r k ha x := by
+  unfold fmdGaussianWavefunction
+  rw [fmdGaussianWaveNormalization_translation a r δ k ha,
+    fmdComplexExponent_translation a x r δ k]
+
+/-- Momentum label after the FMD Galilean boost by velocity `v` and mass
+`mass`. -/
+def fmdGaussianBoostMomentum (mass : ℝ) (v p : Position) : Position :=
+  fun i => p i + mass * v i
+
+/-- Complex spinor multiplier used by `boostGaussian` in `Gaussian.c`, written
+using the complex centre `b = r + I * a * p`. -/
+def fmdGaussianBoostExponent (a : ℂ) (r p v : Position) (mass : ℝ) : ℂ :=
+  ∑ i : Fin 3,
+    (Complex.I * (mass : ℂ) * (v i : ℂ) * complexCentre a r p i -
+      a * (mass : ℂ) ^ 2 * (v i : ℂ) ^ 2 / 2)
+
+/-- Unnormalized spinor-valued FMD packet: each of the two spin components is
+the Gaussian orbital multiplied by its corresponding complex spinor entry. -/
+def fmdGaussianSpinorPacket (a : ℂ) (r p : Position) (chi : Fin 2 → ℂ)
+    (ha : 0 < a.re) (x : Position) : Fin 2 → ℂ :=
+  fun s => chi s * Complex.exp (fmdComplexExponent a x r p)
+
+private theorem fmdGaussianExponent_boost_coordinate
+    (a b x m v : ℂ) (ha : a ≠ 0) :
+    -((x - (b + Complex.I * a * m * v)) ^ 2) / (2 * a) +
+        (Complex.I * m * v * b - a * m ^ 2 * v ^ 2 / 2) =
+      -((x - b) ^ 2) / (2 * a) + Complex.I * m * v * x := by
+  have h2a : 2 * a ≠ 0 := mul_ne_zero (by norm_num) ha
+  field_simp [ha, h2a]
+  ring_nf
+  simp only [Complex.I_sq]
+  ring
+
+/-- The exponent change under the FMD momentum update cancels the
+`boostGaussian` spinor multiplier, leaving the usual position-dependent
+Galilean phase. This is the scalar algebra underlying the full spinor identity
+below. -/
+theorem fmdComplexExponent_boost_covariance (a : ℂ) (r p v x : Position)
+    (mass : ℝ) (ha : 0 < a.re) :
+    fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p) +
+        fmdGaussianBoostExponent a r p v mass =
+      fmdComplexExponent a x r p +
+        Complex.I * (mass : ℂ) *
+          (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ)) := by
+  have ha0 : a ≠ 0 := by
+    intro hz
+    rw [hz] at ha
+    simp at ha
+  have hcenter (i : Fin 3) :
+      complexCentre a r (fmdGaussianBoostMomentum mass v p) i =
+        complexCentre a r p i + Complex.I * a * (mass * v i : ℂ) := by
+    simp only [fmdGaussianBoostMomentum, complexCentre]
+    push_cast
+    ring
+  have hnew :
+      fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p) =
+        ∑ i : Fin 3,
+          -(((x i : ℂ) - complexCentre a r
+            (fmdGaussianBoostMomentum mass v p) i) ^ 2) / (2 * a) := by
+    simp [fmdComplexExponent, neg_div, Finset.sum_div, Finset.sum_neg_distrib]
+  have hold : fmdComplexExponent a x r p =
+      ∑ i : Fin 3,
+        -(((x i : ℂ) - complexCentre a r p i) ^ 2) / (2 * a) := by
+    simp [fmdComplexExponent, neg_div, Finset.sum_div, Finset.sum_neg_distrib]
+  have hphase :
+      Complex.I * (mass : ℂ) *
+          (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ)) =
+        ∑ i : Fin 3,
+          Complex.I * (mass : ℂ) * (v i : ℂ) * (x i : ℂ) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  calc
+    fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p) +
+        fmdGaussianBoostExponent a r p v mass =
+      ∑ i : Fin 3,
+        (-(((x i : ℂ) - complexCentre a r
+            (fmdGaussianBoostMomentum mass v p) i) ^ 2) / (2 * a) +
+          (Complex.I * (mass : ℂ) * (v i : ℂ) * complexCentre a r p i -
+            a * (mass : ℂ) ^ 2 * (v i : ℂ) ^ 2 / 2)) := by
+      rw [hnew, fmdGaussianBoostExponent, ← Finset.sum_add_distrib]
+    _ = ∑ i : Fin 3,
+        (-(((x i : ℂ) - complexCentre a r p i) ^ 2) / (2 * a) +
+          Complex.I * (mass : ℂ) * (v i : ℂ) * (x i : ℂ)) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      have hcoord := fmdGaussianExponent_boost_coordinate a
+        (complexCentre a r p i) (x i : ℂ) (mass : ℂ) (v i : ℂ) ha0
+      rw [hcenter i]
+      push_cast
+      convert hcoord using 1 <;> ring
+    _ = fmdComplexExponent a x r p +
+        Complex.I * (mass : ℂ) *
+          (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ)) := by
+      rw [hold, hphase, Finset.sum_add_distrib]
+
+/-- Exact covariance of the unnormalized spinor packet under the FMD boost
+implemented by `boostGaussian`: the complex spinor receives the source-code
+multiplier, while the orbital receives the compensating phase
+`exp (I * mass * v·x)`. The isospin label is unchanged by that C routine. -/
+theorem fmdGaussianSpinorPacket_boost_covariance
+    (a : ℂ) (r p v x : Position) (mass : ℝ)
+    (chi : Fin 2 → ℂ) (ha : 0 < a.re) :
+    fmdGaussianSpinorPacket a r (fmdGaussianBoostMomentum mass v p)
+        (fun s => Complex.exp (fmdGaussianBoostExponent a r p v mass) * chi s)
+        ha x =
+      fun s => Complex.exp
+          (Complex.I * (mass : ℂ) *
+            (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ))) *
+        fmdGaussianSpinorPacket a r p chi ha x s := by
+  funext s
+  unfold fmdGaussianSpinorPacket
+  have hsum :
+      fmdGaussianBoostExponent a r p v mass +
+          fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p) =
+        fmdComplexExponent a x r p +
+          Complex.I * (mass : ℂ) *
+            (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ)) := by
+    calc
+      _ = fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p) +
+          fmdGaussianBoostExponent a r p v mass := add_comm _ _
+      _ = _ := fmdComplexExponent_boost_covariance a r p v x mass ha
+  calc
+    (Complex.exp (fmdGaussianBoostExponent a r p v mass) * chi s) *
+        Complex.exp (fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p)) =
+      Complex.exp (fmdGaussianBoostExponent a r p v mass) *
+        Complex.exp (fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p)) * chi s := by
+      ring
+    _ = chi s * Complex.exp
+        (fmdGaussianBoostExponent a r p v mass +
+          fmdComplexExponent a x r (fmdGaussianBoostMomentum mass v p)) := by
+      rw [← Complex.exp_add]
+      ring
+    _ = chi s * Complex.exp
+        (fmdComplexExponent a x r p +
+          Complex.I * (mass : ℂ) *
+            (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ))) := by rw [hsum]
+    _ = Complex.exp
+          (Complex.I * (mass : ℂ) *
+            (∑ i : Fin 3, (v i : ℂ) * (x i : ℂ))) *
+          (chi s * Complex.exp (fmdComplexExponent a x r p)) := by
+      rw [Complex.exp_add]
+      ring
+
 end InfoGeometry.Physics.NuclearFMDGaussianCoordinates
 
 end noncomputable section

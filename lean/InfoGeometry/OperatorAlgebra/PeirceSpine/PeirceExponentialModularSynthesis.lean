@@ -59,6 +59,44 @@ theorem corner_unipotent_logistic_defect_laws
     rw [coneMinus_neg]
     peirce_nf hP
 
+/-- **Paired corner products and their exact inverse.** The two unipotent
+families already owned by `TelegrapherTwoStateMasterPoset` are paired in both
+orders. Their quadratic terms are the existing Peirce Gramians `qgtPlus` and
+`qgtMinus`; reversing the factors and changing signs gives a two-sided inverse
+without an infinite exponential or BCH series. -/
+theorem paired_corner_gaussian_and_inverse_laws
+    {P : B} (hP : P * P = P) (A C : B) :
+    upperCornerUnit P A * lowerCornerUnit P C =
+        1 + genPhi P A C + qgtPlus P A C ∧
+    lowerCornerUnit P C * upperCornerUnit P A =
+        1 + genPhi P A C + qgtMinus P A C ∧
+    (upperCornerUnit P A * lowerCornerUnit P C) *
+        (lowerCornerUnit P (-C) * upperCornerUnit P (-A)) = 1 ∧
+    (lowerCornerUnit P (-C) * upperCornerUnit P (-A)) *
+        (upperCornerUnit P A * lowerCornerUnit P C) = 1 ∧
+    ((upperCornerUnit P A * lowerCornerUnit P C) - (1 + genPhi P A C)) +
+        ((lowerCornerUnit P C * upperCornerUnit P A) - (1 + genPhi P A C)) =
+      genV P A C ∧
+    comm (upperCornerUnit P A) (lowerCornerUnit P C) = genSig P A C := by
+  unfold upperCornerUnit lowerCornerUnit qgtPlus qgtMinus comm genPhi genSig genV
+    anticomm conePlus coneMinus
+  peirce_nf hP
+  trivial
+
+/-- The two Gramian corners are orthogonal in both product orders, so the
+sum and difference have the same square. This is the exact operator
+Pythagorean identity `V² = Σ²` on the current Peirce carrier. -/
+theorem peirce_operator_pythagorean_law
+    {P : B} (hP : P * P = P) (A C : B) :
+    qgtPlus P A C * qgtMinus P A C = 0 ∧
+    qgtMinus P A C * qgtPlus P A C = 0 ∧
+    genV P A C * genV P A C =
+      qgtPlus P A C * qgtPlus P A C + qgtMinus P A C * qgtMinus P A C ∧
+    genV P A C * genV P A C = genSig P A C * genSig P A C := by
+  unfold qgtPlus qgtMinus genV genSig anticomm comm conePlus coneMinus
+  peirce_nf hP
+  trivial
+
 /-- Local synthesis of the ordered Σ-sandwich, modular inner derivation,
 and phase-conjugated cross-corner correlations. Every factor remains an
 operator in the same noncommutative ring. -/

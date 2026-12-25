@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.BostConnesGalois
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.BostConnesSymmetryBreaking
@@ -30,8 +36,13 @@ cyclotomic character generates the action and the complex embedding is
 injective.
 
 Scope: this capstone packages the algebraic state-separation and Fibonacci
-projective invariants constructively from the owner modules, without claiming
-analytic high-temperature KMS uniqueness or operator-algebra completion here.
+projective invariants constructively from the owner modules. It does not prove
+high-temperature KMS uniqueness, orthogonality of vacuum rays, existence or
+classification of a continuum of extremal states, or a completed
+C*-algebraic phase-transition theorem. In particular,
+`bost_connes_galois_branch_periodicity` only transports the supplied rational
+periodicity equality through the bundled Galois and crossed-product maps; it
+does not assert an additional dynamical property of the Galois action.
 
 All structural fields are inherited from existing owner files.
 No new postulates or placeholder proofs are introduced here.
@@ -147,8 +158,9 @@ theorem fibonacci_phi_inv_and_cube :
       _ = (phi + 1) + phi := by rw [hsq]
       _ = 2 * phi + 1 := by ring
 
-/-- Rational period invariance and Galois equivariance along any bundled
-Bost-Connes crossed product. -/
+/-- Rational period invariance transported through the bundled Galois and
+crossed-product maps. This is a congruence consequence of `e_periodic`, not an
+additional dynamical property of the Galois action. -/
 theorem bost_connes_galois_branch_periodicity
     (C_comm Op G : Type u)
     [Ring C_comm] [StarRing C_comm] [Algebra ℂ C_comm]

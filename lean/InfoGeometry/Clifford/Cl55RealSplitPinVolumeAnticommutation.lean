@@ -130,6 +130,16 @@ private theorem cl55WittVolumeList_pairwise :
 private theorem cl55WittVolumeList_even : Even cl55WittVolumeList.length := by
   norm_num [cl55WittVolumeList]
 
+/-- The ordered Witt volume has square `+1`: the ten basis squares contribute
+five positive and five negative factors, with the length-ten reordering sign. -/
+theorem cl55WittVolume_sq : cl55WittVolume * cl55WittVolume = 1 := by
+  rw [cl55WittVolume,
+    cliffordVolumeElement_sq_of_pairwise cl55WittVolumeList
+      cl55WittVolumeList_pairwise]
+  norm_num [cl55WittVolumeList, cl55WittBasisFin,
+    cliffordVolumeSquareScalar, wittBasis, Q55_apply, e_pos, f_neg,
+    Fin.sum_univ_succ]
+
 theorem cl55WittVolume_anticommutes_basis
     (i : Fin 10) :
     ι55 (cl55WittBasisFin i) * cl55WittVolume =

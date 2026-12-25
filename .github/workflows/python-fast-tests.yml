@@ -1,0 +1,40 @@
+name: Fast Python Unit Tests
+
+on:
+  push:
+    branches:
+      - main
+      - mathlib-v4.36.0
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - mathlib-v4.36.0
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-fast-tests-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  fast-python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run fast pure-Python unittest lane
+        run: python3 scripts/quality/run_fast_python_tests.py

@@ -117,7 +117,7 @@ theorem nestedToMat4_kitaev_fractionalization {B : Type*} [Ring B] :
       -nestedToMat4 (kitaevGaugeD : NestedMat B) := by
   have h := kitaev_majorana_fractionalization_and_three_spin_identity (B := B)
   refine ⟨?_, ?_⟩
-  · rw [← map_mul, h.1, map_one]
+  · rw [← map_mul, h.1, _root_.map_one]
   · rw [← map_mul, ← map_mul, h.2.2.2.2.2.2.2, map_neg]
 
 /-- The split-sign four-generator model becomes the repository's self-adjoint

@@ -22,9 +22,9 @@ from audit_axioms import NATIVE_OWNERS, OWNERS
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[1]
 GRH_REV = "72fead102f663d5c7a407964a13dc0cf9d977207"
-TOOLCHAINS = {"native": "leanprover/lean4:v4.34.1", "external": "leanprover/lean4:v4.35.0"}
+TOOLCHAINS = {"native": "leanprover/lean4:v4.36.0", "external": "leanprover/lean4:v4.35.0"}
 MATHLIB_REVS = {
-    "native": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "native": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
     "external": "56a005855ea17e0b0958f73ec801ae140b0a1679",
 }
 NATIVE_TARGETS = (
@@ -36,14 +36,14 @@ NATIVE_TARGETS = (
 PINNED_REVS = {
     "native": {
         "mathlib": MATHLIB_REVS["native"],
-        "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
-        "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
-        "importGraph": "e928b72544873815af278d38681b31c0293588e3",
-        "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5",
-        "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
-        "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
-        "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
-        "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+        "plausible": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+        "LeanSearchClient": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+        "importGraph": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+        "proofwidgets": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+        "aesop": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+        "Qq": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+        "batteries": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+        "Cli": "50810f72af7618bee62fe9800dc26e806c188703",
     },
     "external": {
         "GRH": GRH_REV,

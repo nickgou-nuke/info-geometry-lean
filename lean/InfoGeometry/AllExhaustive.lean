@@ -10594,6 +10594,7 @@ import InfoGeometry.QuantumGeometry.TangentCotangentSymplecticBridge
 import InfoGeometry.QuantumGeometry.TensorBridge
 import InfoGeometry.QuantumGeometry.Unification
 import InfoGeometry.QuantumPhysics.ParafermionicFourVector
+import InfoGeometry.QuantumPhysics.ParafermionicWeylClock
 import InfoGeometry.Quiver.BetheAnsatzXXZ
 import InfoGeometry.Quiver.FermiGTIsometry
 import InfoGeometry.Quiver.HbarOper

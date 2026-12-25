@@ -9,6 +9,8 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -595,5 +597,197 @@ theorem kms_thermal_pauli_factor_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   linarith
 
 end KMSThermalFermiDiracQRPA
+
+section DikinDIISAndKMSThermodynamics
+
+open scoped BigOperators
+
+/-- **Dikin-DIIS Fixed-Point Preservation:**
+any normalized DIIS affine combination `∑ c_i = 1` leaves fixed points invariant. -/
+theorem dikin_diis_preserves_fixed_point {ι : Type*} (s : Finset ι) (c : ι → ℝ)
+    (hc : ∑ i ∈ s, c i = 1) (xStar : ℝ) :
+    ∑ i ∈ s, c i * xStar = xStar := by
+  rw [← Finset.sum_mul, hc, one_mul]
+
+/-- **Dikin-DIIS Affine Residual Decomposition:**
+for `∑ c_i = 1`, the extrapolated error separates into affine-mixed state error plus step residual. -/
+theorem dikin_diis_residual_affine_error {ι : Type*} (s : Finset ι) (c x r : ι → ℝ)
+    (hc : ∑ i ∈ s, c i = 1) (α xStar : ℝ) :
+    ∑ i ∈ s, c i * (x i + α * r i) - xStar =
+      ∑ i ∈ s, c i * (x i - xStar) + α * ∑ i ∈ s, c i * r i := by
+  calc
+    ∑ i ∈ s, c i * (x i + α * r i) - xStar
+        = ∑ i ∈ s, (c i * x i + c i * (α * r i)) - (∑ i ∈ s, c i) * xStar := by
+            simp_rw [mul_add, hc, one_mul]
+    _ = ∑ i ∈ s, c i * (x i - xStar) + α * ∑ i ∈ s, c i * r i := by
+            rw [Finset.sum_add_distrib, Finset.sum_mul]
+            simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+            have hcomm : (∑ i ∈ s, α * (c i * r i)) = ∑ i ∈ s, c i * (α * r i) := by
+              refine Finset.sum_congr rfl fun i _ => ?_
+              ring
+            rw [hcomm]
+            ring
+
+/-- Weighted Dikin interior metric squared norm is nonnegative for nonnegative barrier weights. -/
+theorem dikin_weighted_norm_sq_nonneg {ι : Type*} (s : Finset ι) (w e : ι → ℝ)
+    (hw : ∀ i ∈ s, 0 ≤ w i) :
+    0 ≤ ∑ i ∈ s, w i * (e i) ^ 2 := by
+  exact Finset.sum_nonneg fun i hi => mul_nonneg (hw i hi) (sq_nonneg (e i))
+
+/-- Strictly positive KMS Fermi–Dirac occupation weight `0 < f(x)` for all real `x`. -/
+theorem kms_fermi_pos (x : ℝ) : 0 < fermiDirac x := by
+  unfold fermiDirac
+  exact inv_pos.mpr (by positivity)
+
+/-- Strictly sub-unit KMS Fermi–Dirac occupation weight `f(x) < 1` for all real `x`. -/
+theorem kms_fermi_lt_one (x : ℝ) : fermiDirac x < 1 := by
+  unfold fermiDirac
+  have hp : 0 < Real.exp x := Real.exp_pos x
+  have hden : 1 < 1 + Real.exp x := by linarith
+  exact inv_lt_one_of_one_lt₀ hden
+
+/-- Finite-temperature Bogoliubov natural occupation
+`v²(T) = (1 - (Δε / √(Δε² + Δ²)) (1 - 2f)) / 2`. -/
+noncomputable def thermalBCSOcc (de di f : ℝ) : ℝ :=
+  (1 - (de / Real.sqrt (de ^ 2 + di ^ 2)) * (1 - 2 * f)) / 2
+
+/-- **KMS BCS Dikin-Interiority Theorem:**
+for any quasiparticle energy `√(de² + di²) > 0` and strictly interior thermal occupancy `0 < f < 1`,
+`0 < thermalBCSOcc de di f < 1`. -/
+theorem kms_bcs_thermal_occ_interior {de di f : ℝ}
+    (hE : 0 < de ^ 2 + di ^ 2) (hf0 : 0 < f) (hf1 : f < 1) :
+    0 < thermalBCSOcc de di f ∧ thermalBCSOcc de di f < 1 := by
+  have hsq_pos : 0 < Real.sqrt (de ^ 2 + di ^ 2) := Real.sqrt_pos.mpr hE
+  have hle_sq : |de| ^ 2 ≤ (Real.sqrt (de ^ 2 + di ^ 2)) ^ 2 := by
+    rw [Real.sq_sqrt hE.le, sq_abs]
+    linarith [sq_nonneg di]
+  have hle_abs : |de| ≤ Real.sqrt (de ^ 2 + di ^ 2) := by
+    nlinarith [abs_nonneg de, hsq_pos]
+  have hcos_abs : |de / Real.sqrt (de ^ 2 + di ^ 2)| ≤ 1 := by
+    rw [abs_div, abs_of_pos hsq_pos]
+    exact (div_le_one hsq_pos).mpr hle_abs
+  have hf_abs : |1 - 2 * f| < 1 := by
+    rw [abs_lt]
+    constructor <;> linarith
+  have hprod_lt : |(de / Real.sqrt (de ^ 2 + di ^ 2)) * (1 - 2 * f)| < 1 := by
+    rw [abs_mul]
+    calc |de / Real.sqrt (de ^ 2 + di ^ 2)| * |1 - 2 * f|
+        ≤ 1 * |1 - 2 * f| := mul_le_mul_of_nonneg_right hcos_abs (abs_nonneg _)
+      _ = |1 - 2 * f| := one_mul _
+      _ < 1 := hf_abs
+  have hbounds := abs_lt.mp hprod_lt
+  unfold thermalBCSOcc
+  constructor <;> linarith
+
+/-- Fermionic binary entropy `S(f) = -(f log f + (1 - f) log(1 - f))`. -/
+noncomputable def fermiEntropy (f : ℝ) : ℝ :=
+  -(f * Real.log f + (1 - f) * Real.log (1 - f))
+
+/-- Grand-canonical KMS Helmholtz / Landau free energy `-T log(1 + exp(-E / T))`. -/
+noncomputable def fermiFreeEnergy (E T : ℝ) : ℝ :=
+  -T * Real.log (1 + Real.exp (-E / T))
+
+/-- Binary fermionic entropy is nonnegative for `0 < f < 1`. -/
+theorem kms_fermi_entropy_nonneg {f : ℝ} (hf0 : 0 < f) (hf1 : f < 1) :
+    0 ≤ fermiEntropy f := by
+  unfold fermiEntropy
+  have h1 : Real.log f ≤ 0 := Real.log_nonpos hf0.le hf1.le
+  have h2 : Real.log (1 - f) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
+  have hp1 : f * Real.log f ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hf0.le h1
+  have hp2 : (1 - f) * Real.log (1 - f) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) h2
+  linarith
+
+/-- Auxiliary identity `1 - fermiDirac x = Real.exp x / (1 + Real.exp x)`. -/
+private lemma one_sub_fermiDirac (x : ℝ) :
+    1 - fermiDirac x = Real.exp x / (1 + Real.exp x) := by
+  unfold fermiDirac
+  have hden : 1 + Real.exp x ≠ 0 := by positivity
+  field_simp [hden]
+  ring
+
+/-- Auxiliary identity `fermiDirac x = Real.exp (-x) / (1 + Real.exp (-x))`. -/
+private lemma fermiDirac_eq_neg_exp (x : ℝ) :
+    fermiDirac x = Real.exp (-x) / (1 + Real.exp (-x)) := by
+  unfold fermiDirac
+  have hp : Real.exp x ≠ 0 := (Real.exp_pos x).ne'
+  have h1 : 1 + Real.exp x ≠ 0 := by positivity
+  rw [Real.exp_neg]
+  have h2 : 1 + (Real.exp x)⁻¹ ≠ 0 := by positivity
+  field_simp [hp, h1, h2]
+  ring
+
+/-- **KMS Legendre Duality Identity:**
+`E * f(E/T) - T * S(f(E/T)) = -T * log(1 + exp(-E/T))` for `T > 0`. -/
+theorem kms_legendre_free_energy_identity (E : ℝ) {T : ℝ} (hT : 0 < T) :
+    E * fermiDirac (E / T) - T * fermiEntropy (fermiDirac (E / T)) = fermiFreeEnergy E T := by
+  set x := E / T
+  set f := fermiDirac x
+  have hTne : T ≠ 0 := hT.ne'
+  have hp : 0 < Real.exp x := Real.exp_pos x
+  have hpm : 0 < Real.exp (-x) := Real.exp_pos (-x)
+  have h1p : 0 < 1 + Real.exp x := by positivity
+  have h1m : 0 < 1 + Real.exp (-x) := by positivity
+  have hf_eq : f = Real.exp (-x) / (1 + Real.exp (-x)) := fermiDirac_eq_neg_exp x
+  have h1f_eq : 1 - f = 1 / (1 + Real.exp (-x)) := by
+    rw [hf_eq]
+    field_simp [h1m.ne']
+    ring
+  have hlog_f : Real.log f = -x - Real.log (1 + Real.exp (-x)) := by
+    rw [hf_eq, Real.log_div hpm.ne' h1m.ne', Real.log_exp]
+  have hlog_1f : Real.log (1 - f) = -Real.log (1 + Real.exp (-x)) := by
+    rw [h1f_eq, Real.log_div one_ne_zero h1m.ne', Real.log_one, zero_sub]
+  have hmx : -x = -E / T := by
+    dsimp [x]
+    ring
+  unfold fermiEntropy fermiFreeEnergy
+  change E * f - T * (-(f * Real.log f + (1 - f) * Real.log (1 - f))) =
+    -T * Real.log (1 + Real.exp (-E / T))
+  rw [hlog_f, hlog_1f, ← hmx]
+  have hE : E = T * x := by
+    dsimp [x]
+    field_simp [hTne]
+  rw [hE]
+  ring
+
+/-- **Exact KMS Thermodynamic Identity `∂F/∂T = -S(T)`:**
+for every `E : ℝ` and `T > 0`, the derivative of `fermiFreeEnergy E` with respect to `T`
+equals `-fermiEntropy (fermiDirac (E / T))`. -/
+theorem kms_free_energy_hasDerivAt_neg_entropy (E : ℝ) {T : ℝ} (hT : 0 < T) :
+    HasDerivAt (fun t => fermiFreeEnergy E t) (-fermiEntropy (fermiDirac (E / T))) T := by
+  have hTne : T ≠ 0 := hT.ne'
+  have hpow : HasDerivAt (fun t : ℝ => -E / t) (E / T ^ 2) T := by
+    have hinv : HasDerivAt (fun t : ℝ => t⁻¹) (-(T ^ 2)⁻¹) T := hasDerivAt_inv hTne
+    convert hinv.const_mul (-E) using 1
+    · ext t; simp [div_eq_mul_inv]
+    · field_simp [hTne]
+  have hexp : HasDerivAt (fun t : ℝ => Real.exp (-E / t)) (Real.exp (-E / T) * (E / T ^ 2)) T :=
+    hpow.exp
+  have hadd : HasDerivAt (fun t : ℝ => 1 + Real.exp (-E / t)) (Real.exp (-E / T) * (E / T ^ 2)) T :=
+    hexp.const_add 1
+  have hpos : 1 + Real.exp (-E / T) ≠ 0 := by positivity
+  have hlog : HasDerivAt (fun t : ℝ => Real.log (1 + Real.exp (-E / t)))
+      ((Real.exp (-E / T) * (E / T ^ 2)) / (1 + Real.exp (-E / T))) T :=
+    hadd.log hpos
+  have hprod : HasDerivAt (fun t : ℝ => -t * Real.log (1 + Real.exp (-E / t)))
+      ((-1) * Real.log (1 + Real.exp (-E / T)) +
+        (-T) * ((Real.exp (-E / T) * (E / T ^ 2)) / (1 + Real.exp (-E / T)))) T :=
+    (hasDerivAt_id T).neg.mul hlog
+  have hleg := kms_legendre_free_energy_identity E hT
+  have hf : fermiDirac (E / T) = Real.exp (-E / T) / (1 + Real.exp (-E / T)) := by
+    simpa [neg_div] using fermiDirac_eq_neg_exp (E / T)
+  have hS : -fermiEntropy (fermiDirac (E / T)) =
+      (-1) * Real.log (1 + Real.exp (-E / T)) +
+        (-T) * ((Real.exp (-E / T) * (E / T ^ 2)) / (1 + Real.exp (-E / T))) := by
+    have h1m : 1 + Real.exp (-E / T) ≠ 0 := by positivity
+    unfold fermiFreeEnergy at hleg
+    have hmul : E * fermiDirac (E / T) = E * (Real.exp (-E / T) / (1 + Real.exp (-E / T))) := by
+      rw [hf]
+    rw [hmul] at hleg
+    field_simp [hTne, h1m] at hleg ⊢
+    linarith
+  rw [hS]
+  simpa [fermiFreeEnergy] using hprod
+
+end DikinDIISAndKMSThermodynamics
 
 end InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge

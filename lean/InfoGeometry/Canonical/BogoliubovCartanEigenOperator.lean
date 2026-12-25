@@ -427,10 +427,6 @@ structure CartanExponentialAdjointCalibration
 
 namespace CartanExponentialAdjointCalibration
 
-instance instInhabited (H : EndH) :
-    Inhabited (CartanExponentialAdjointCalibration (E := E) H) :=
-  ⟨⟨fun _ => 1, rfl⟩⟩
-
 /-- The calibrated adjoint flow `X ↦ exp(tH) X exp(-tH)`. -/
 noncomputable def adjointExponentialFlow
     (H : EndH)

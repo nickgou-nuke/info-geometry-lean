@@ -123,7 +123,7 @@ def main() -> int:
     parser.add_argument("--cache", action="store_true", help="Fetch the pinned Mathlib build artifacts before compiling")
     parser.add_argument("--native-lake", default=os.environ.get("GRH_NATIVE_LAKE", "lake"))
     parser.add_argument("--external-lake", default=os.environ.get("GRH_EXTERNAL_LAKE", "lake"))
-    parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("--threads must be positive")

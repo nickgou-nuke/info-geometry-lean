@@ -20,6 +20,8 @@ import InfoGeometry.Recovered.CantorCliffordLimitBridgeRecovered
 import InfoGeometry.Canonical.CantorLocalCl11OrthogonalAction
 import InfoGeometry.Clifford.Cl11ChiralityAlgebra
 import InfoGeometry.Canonical.GradedTensorWeylBridge
+import Mathlib.Data.Matrix.Composition
+import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Split Clifford Tower Unification
@@ -1716,6 +1718,38 @@ for any noncommutative real algebra `A`. -/
 def clTowerEquivMatrix (A : Type*) [Ring A] [Algebra ℝ A] (n : ℕ) :
     ClTower A n ≃ₐ[ℝ] Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) A :=
   (clTowerEquivCliffordTensor A n).trans (matrixEquivCliffordTensor n A).symm
+
+/-- The index rebracketing for eight successive split matrix stages. -/
+private def clTowerBottEightIndexEquiv (n : ℕ) :
+    Fin 256 × Fin (2 ^ n) ≃ Fin (2 ^ (n + 8)) := by
+  have hpow : 2 ^ (n + 8) = 256 * 2 ^ n := by
+    rw [pow_add]
+    norm_num
+    exact Nat.mul_comm _ _
+  apply Fintype.equivFinOfCardEq
+  simp only [Fintype.card_prod, Fintype.card_fin]
+  rw [hpow]
+
+/-- Rebracket a matrix indexed by `2^(n+8)` as a 256-by-256 matrix of
+matrices indexed by `2^n`. This is valid over noncommutative coefficient rings. -/
+private def matrixBottEightEquiv (A : Type*) [Ring A] [Algebra ℝ A] (n : ℕ) :
+    Matrix (Fin (2 ^ (n + 8))) (Fin (2 ^ (n + 8))) A ≃ₐ[ℝ]
+      Matrix (Fin 256) (Fin 256) (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) A) := by
+  exact ((Matrix.compAlgEquiv (Fin 256) (Fin (2 ^ n)) A ℝ).trans
+      (Matrix.reindexAlgEquiv ℝ A (clTowerBottEightIndexEquiv n))).symm
+
+/-- Eight split `Cl(1,1)` tower steps amplify the coefficient carrier by
+`M₂₅₆`, for an arbitrary real algebra `A`, including noncommutative `A`.
+
+This is the finite-stage ungraded matrix-algebra equivalence for the split
+`Cl(n,n)` tower. It does not assert the topological `KO`-theory period-eight
+classification. -/
+def clTowerBottEightMatrixAmplification
+    (A : Type*) [Ring A] [Algebra ℝ A] (n : ℕ) :
+    ClTower A (n + 8) ≃ₐ[ℝ] Matrix (Fin 256) (Fin 256) (ClTower A n) := by
+  exact (clTowerEquivMatrix A (n + 8)).trans <|
+    (matrixBottEightEquiv A n).trans <|
+      (clTowerEquivMatrix A n).symm.mapMatrix
 
 /-- Scalar specialization `Clsplit n ≃ₐ[ℝ] ClTower ℝ n`. -/
 def clSplitEquivClTowerReal (n : ℕ) : Clsplit n ≃ₐ[ℝ] ClTower ℝ n :=

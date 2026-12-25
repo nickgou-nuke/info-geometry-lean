@@ -1,4 +1,6 @@
 import os
+import hashlib
+import json
 import subprocess
 
 from tools.quality.proof_proxy_staged_gate import (
@@ -9,6 +11,7 @@ from tools.quality.proof_proxy_staged_gate import (
     imported_source_index_mismatches,
     materialize_indexed_imports,
     main,
+    validate_carrier_review,
 )
 
 EXPECTED_LEAN_COPYRIGHT_HEADER = (
@@ -24,9 +27,136 @@ def test_required_copyright_header_matches_repository_standard_exactly():
     assert REQUIRED_LEAN_COPYRIGHT_HEADER == EXPECTED_LEAN_COPYRIGHT_HEADER
 
 
+def test_carrier_review_is_source_bound_and_records_two_reviewers():
+    owner_source = EXPECTED_LEAN_COPYRIGHT_HEADER + "structure WorkflowState where\n  phase : Nat\n"
+    review = json.dumps({
+        "owner_file": "lean/Workflow.lean",
+        "owner_sha256": hashlib.sha256(owner_source.encode("utf-8")).hexdigest(),
+        "decision": "approved",
+        "reviewer_attestations": ["semantic-review", "carrier-review"],
+        "approved_declarations": ["structure WorkflowState"],
+    })
+    assert validate_carrier_review(
+        review, "lean/Workflow.lean", owner_source, {"structure WorkflowState"}
+    ) == []
+
+
+def test_carrier_review_rejects_stale_source_or_missing_independent_review():
+    owner_source = EXPECTED_LEAN_COPYRIGHT_HEADER + "structure WorkflowState where\n  phase : Nat\n"
+    review = json.dumps({
+        "owner_file": "lean/Workflow.lean",
+        "owner_sha256": hashlib.sha256(owner_source.encode("utf-8")).hexdigest(),
+        "decision": "approved",
+        "reviewer_attestations": ["semantic-review"],
+        "approved_declarations": ["structure WorkflowState"],
+    })
+    failures = validate_carrier_review(
+        review, "lean/Workflow.lean", owner_source + "-- changed\n",
+        {"structure WorkflowState", "inductive WorkflowEvent"},
+    )
+    assert any("hash does not match" in failure for failure in failures)
+    assert any("two distinct nonblank reviewer attestations" in failure for failure in failures)
+    assert any("does not cover every added declaration" in failure for failure in failures)
+
+
+def test_carrier_review_normalizes_reviewer_id_whitespace():
+    owner_source = EXPECTED_LEAN_COPYRIGHT_HEADER + "structure WorkflowState where\n  phase : Nat\n"
+    review = json.dumps({
+        "owner_file": "lean/Workflow.lean",
+        "owner_sha256": hashlib.sha256(owner_source.encode("utf-8")).hexdigest(),
+        "decision": "approved",
+        "reviewer_attestations": ["reviewer", "reviewer "],
+        "approved_declarations": ["structure WorkflowState"],
+    })
+    failures = validate_carrier_review(
+        review, "lean/Workflow.lean", owner_source, {"structure WorkflowState"}
+    )
+    assert any("two distinct nonblank reviewer attestations" in failure for failure in failures)
+
+
+def test_strict_staged_gate_accepts_hash_bound_carrier_review(tmp_path, monkeypatch, capsys):
+    git = _init_hook_repo(tmp_path, monkeypatch)
+    owner_path = "Owner.lean"
+    owner_source = EXPECTED_LEAN_COPYRIGHT_HEADER + (
+        "set_option autoImplicit false\n"
+        "structure WorkflowState where\n"
+        "  phase : Nat\n"
+        "def initialWorkflowState : WorkflowState := ⟨0⟩\n"
+    )
+    owner = tmp_path / owner_path
+    owner.write_text(owner_source)
+    review_path = "review.json"
+    review = tmp_path / review_path
+    review.write_text(json.dumps({
+        "owner_file": owner_path,
+        "owner_sha256": hashlib.sha256(owner_source.encode("utf-8")).hexdigest(),
+        "decision": "approved",
+        "reviewer_attestations": ["semantic-review", "carrier-review"],
+        "approved_declarations": ["structure WorkflowState"],
+    }))
+    git("add", owner_path, review_path)
+
+    assert main(["--strict", "--carrier-review", review_path, owner_path]) == 0
+    assert "proof_proxy_staged_gate: ok" in capsys.readouterr().out
+
+
+def test_strict_staged_gate_detects_same_line_attributed_carrier(tmp_path, monkeypatch, capsys):
+    git = _init_hook_repo(tmp_path, monkeypatch)
+    owner = tmp_path / "Owner.lean"
+    owner.write_text(
+        EXPECTED_LEAN_COPYRIGHT_HEADER
+        + "set_option autoImplicit false\n"
+        + "@[reducible] abbrev WorkflowCode := Nat\n"
+    )
+    git("add", "Owner.lean")
+
+    assert main(["--strict", "Owner.lean"]) == 1
+    assert "new carrier/type alias `abbrev WorkflowCode`" in capsys.readouterr().err
+
+
 def test_staged_lean_source_requires_exact_copyright_and_license_header():
     source = EXPECTED_LEAN_COPYRIGHT_HEADER + "theorem header_check : True := trivial\n"
     assert check_text("Owner.lean", source) == []
+
+
+def test_new_lean_owner_requires_auto_implicit_to_be_disabled_before_declarations():
+    source = (
+        EXPECTED_LEAN_COPYRIGHT_HEADER
+        + "import Mathlib\n"
+        + "set_option autoImplicit false\n"
+        + "theorem explicit_owner (n : Nat) : n = n := rfl\n"
+    )
+    assert check_text("NewOwner.lean", source, require_explicit_binders=True) == []
+
+
+def test_new_lean_owner_rejects_implicit_binders_and_late_reenable():
+    implicit = EXPECTED_LEAN_COPYRIGHT_HEADER + "theorem implicit_owner (n : Nat) : n = n := rfl\n"
+    late = (
+        EXPECTED_LEAN_COPYRIGHT_HEADER
+        + "theorem late_owner (n : Nat) : n = n := rfl\n"
+        + "set_option autoImplicit false\n"
+    )
+    reenabled = (
+        EXPECTED_LEAN_COPYRIGHT_HEADER
+        + "set_option autoImplicit false\n"
+        + "theorem early_owner (n : Nat) : n = n := rfl\n"
+        + "set_option autoImplicit true\n"
+    )
+    for source in (implicit, late, reenabled):
+        failures = check_text("NewOwner.lean", source, require_explicit_binders=True)
+        assert any("autoImplicit false" in failure for failure in failures)
+
+
+def test_strict_staged_gate_promotes_unused_hypothesis_warning_to_failure():
+    source = EXPECTED_LEAN_COPYRIGHT_HEADER + (
+        "theorem unused_hypothesis (h : True) : True := True.intro\n"
+    )
+    assert not any("unused hypothesis" in failure for failure in check_text(
+        "Owner.lean", source, strict=False
+    ))
+    assert any("unused hypothesis" in failure for failure in check_text(
+        "Owner.lean", source, strict=True
+    ))
 
 
 def test_staged_lean_source_rejects_missing_or_malformed_copyright_header():

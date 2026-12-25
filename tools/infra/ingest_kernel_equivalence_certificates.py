@@ -113,6 +113,22 @@ def certificate_status(row: dict[str, Any]) -> str:
     return "rejected"
 
 
+_EXPECTED_AUTHORITY = "Lean.Meta.isDefEq"
+_EXPECTED_CERTIFICATE_KIND = "lean_kernel_equivalence"
+_TIER_BY_MODE = {
+    "type": "lean_kernel_type_defeq",
+    "value": "lean_kernel_value_defeq",
+    "type-and-value": "lean_kernel_type_and_value_defeq",
+}
+
+
+def _require_bool(row: dict[str, Any], field: str) -> bool:
+    val = row.get(field)
+    if not isinstance(val, bool):
+        raise ValueError(f"kernel certificate row missing or non-bool {field}")
+    return val
+
+
 def normalize_certificate_edge(
     row: dict[str, Any],
     *,
@@ -120,16 +136,85 @@ def normalize_certificate_edge(
     decl_collection: str = DEFAULT_DECL_COLLECTION,
     certificate_file: str = "",
 ) -> dict[str, Any]:
-    source = str(row.get("sourceDecl", "") or "")
-    target = str(row.get("targetDecl", "") or "")
-    if not source or not target:
-        raise ValueError("kernel certificate row is missing sourceDecl/targetDecl")
+    if not isinstance(row, dict):
+        raise ValueError("kernel certificate row must be a JSON object")
+
+    source = row.get("sourceDecl")
+    target = row.get("targetDecl")
+    if (
+        not isinstance(source, str)
+        or not source.strip()
+        or source != source.strip()
+        or not isinstance(target, str)
+        or not target.strip()
+        or target != target.strip()
+    ):
+        raise ValueError("kernel certificate row is missing or has invalid sourceDecl/targetDecl")
     if source == target:
         raise ValueError("kernel certificate row has identical sourceDecl/targetDecl")
 
-    mode = str(row.get("mode", "") or "")
-    verification_tier = str(row.get("verificationTier", "") or "")
-    cert_hash = str(row.get("certificateHash", "") or stable_hash("kernel-cert", source, target, mode, verification_tier))
+    mode = row.get("mode")
+    if not isinstance(mode, str) or mode not in _TIER_BY_MODE:
+        raise ValueError(f"kernel certificate row has invalid mode: {mode!r}")
+
+    cert_kind = row.get("certificateKind")
+    if cert_kind != _EXPECTED_CERTIFICATE_KIND:
+        raise ValueError(f"kernel certificate row has invalid certificateKind: {cert_kind!r}")
+
+    verification_tier = row.get("verificationTier")
+    if verification_tier != _TIER_BY_MODE[mode]:
+        raise ValueError(
+            f"kernel certificate row verificationTier {verification_tier!r} does not match mode {mode!r}"
+        )
+
+    proof_authority = row.get("proofAuthority")
+    checker = row.get("checker")
+    if proof_authority != _EXPECTED_AUTHORITY or checker != _EXPECTED_AUTHORITY:
+        raise ValueError("kernel certificate row has untrusted proofAuthority/checker provenance")
+
+    source_found = _require_bool(row, "sourceFound")
+    target_found = _require_bool(row, "targetFound")
+    source_has_value = _require_bool(row, "sourceHasValue")
+    target_has_value = _require_bool(row, "targetHasValue")
+    type_defeq = _require_bool(row, "kernelTypeDefEq")
+    value_defeq = _require_bool(row, "kernelValueDefEq")
+    lean_verified = _require_bool(row, "leanVerified")
+    safe_for_auto_rewrite = _require_bool(row, "safeForAutoRewrite")
+
+    if not source_found and source_has_value:
+        raise ValueError("kernel certificate row has sourceHasValue=true with sourceFound=false")
+    if not target_found and target_has_value:
+        raise ValueError("kernel certificate row has targetHasValue=true with targetFound=false")
+    if (not source_found or not target_found) and (
+        lean_verified or type_defeq or value_defeq or safe_for_auto_rewrite
+    ):
+        raise ValueError("kernel certificate row claims verification/defeq for missing declaration")
+
+    expected_verified = (
+        type_defeq if mode == "type" else
+        value_defeq if mode == "value" else
+        type_defeq and value_defeq
+    )
+    if lean_verified != expected_verified:
+        raise ValueError("kernel certificate row leanVerified is inconsistent with defeq fields")
+
+    expected_safe = (
+        False
+        if mode == "type"
+        else (type_defeq and value_defeq and source_has_value and target_has_value)
+    )
+    if safe_for_auto_rewrite != expected_safe:
+        raise ValueError("kernel certificate row safeForAutoRewrite is inconsistent with mode/defeq/values")
+
+    cert_hash = row.get("certificateHash")
+    hash_payload = (
+        f"lean-kernel-equivalence|{source}|{target}|{mode}|"
+        f"{str(type_defeq).lower()}|{str(value_defeq).lower()}|{str(lean_verified).lower()}"
+    )
+    expected_hash = "lean-kernel-hash:" + hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
+    if not isinstance(cert_hash, str) or cert_hash != expected_hash:
+        raise ValueError("kernel certificate row is missing or has invalid certificateHash")
+
     pair_hash = stable_hash("kernel-equivalence-pair", source, target, mode)
     status = certificate_status(row)
 
@@ -142,21 +227,21 @@ def normalize_certificate_edge(
         "sourceDecl": source,
         "targetDecl": target,
         "mode": mode,
-        "sourceFound": bool_field(row, "sourceFound"),
-        "targetFound": bool_field(row, "targetFound"),
+        "sourceFound": source_found,
+        "targetFound": target_found,
         "sourceKind": str(row.get("sourceKind", "") or ""),
         "targetKind": str(row.get("targetKind", "") or ""),
         "sameKind": bool_field(row, "sameKind"),
-        "kernelTypeDefEq": bool_field(row, "kernelTypeDefEq"),
-        "kernelValueDefEq": bool_field(row, "kernelValueDefEq"),
-        "sourceHasValue": bool_field(row, "sourceHasValue"),
-        "targetHasValue": bool_field(row, "targetHasValue"),
-        "leanVerified": bool_field(row, "leanVerified"),
-        "safeForAutoRewrite": bool_field(row, "safeForAutoRewrite"),
+        "kernelTypeDefEq": type_defeq,
+        "kernelValueDefEq": value_defeq,
+        "sourceHasValue": source_has_value,
+        "targetHasValue": target_has_value,
+        "leanVerified": lean_verified,
+        "safeForAutoRewrite": safe_for_auto_rewrite,
         "verificationTier": verification_tier,
-        "proofAuthority": str(row.get("proofAuthority", "") or "Lean.Meta.isDefEq"),
-        "checker": str(row.get("checker", "") or "Lean.Meta.isDefEq"),
-        "certificateKind": str(row.get("certificateKind", "") or "lean_kernel_equivalence"),
+        "proofAuthority": proof_authority,
+        "checker": checker,
+        "certificateKind": cert_kind,
         "certificateHash": cert_hash,
         "candidatePairHash": pair_hash,
         "certificateFile": certificate_file,

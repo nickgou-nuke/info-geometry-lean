@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Set.Lattice
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic
@@ -24,7 +30,7 @@ namespace Property
 
 variable {X : Type u} {P Q R : Property X}
 
-theorem mem_def (x : X) (P : Property X) : x ∈ P ↔ Set.Mem P x :=
+@[simp] theorem mem_def (x : X) (P : Property X) : x ∈ P ↔ P.Mem x :=
   Iff.rfl
 
 theorem ext (h : ∀ x, x ∈ P ↔ x ∈ Q) : P = Q := by

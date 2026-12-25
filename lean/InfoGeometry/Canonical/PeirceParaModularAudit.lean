@@ -84,8 +84,6 @@ run_cmd do
       throwError "PEIRCE_PARA_AUDIT_FAILURE: inconsistent constant inventory for {owner}"
     for name in data.constNames do
       if env.getModuleIdxFor? name != some index then
-        if (env.getModuleIdxFor? name).isSome then
-          continue
         throwError "PEIRCE_PARA_AUDIT_FAILURE: incorrect owner metadata for {name}"
       unless (constants.find? name).isSome do
         throwError "PEIRCE_PARA_AUDIT_FAILURE: imported constant is unavailable: {name}"

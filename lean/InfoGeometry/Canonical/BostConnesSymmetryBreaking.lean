@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.BostConnesGalois
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.NormalConeInductive
@@ -11,8 +17,9 @@ This module contains the source-supported algebraic part of the
 Bost--Connes symmetry-breaking story.
 
 This module formalizes the source-supported algebraic and cyclotomic branch
-readout core of the Bost--Connes symmetry-breaking story, while leaving
-analytic weak-star KMS classification and extremality outside its finite scope:
+readout core of the Bost--Connes symmetry-breaking story. It does not prove
+analytic weak-star KMS classification, extremality, or weak-star
+zero-temperature limits:
 
 * Galois branches act on cyclotomic generators by `e(r) ↦ e(g·r)`.
 * Any boundary readout pulls back along each Galois automorphism, producing a
@@ -36,11 +43,15 @@ an injective complex embedding, the evaluation formula
 `φ_g(e(r)) = ι(g • χ(r))`, and the statement that `χ(ℚ)` faithfully generates
 the abelian Galois action.
 
-#### BUCKET 3: SCOPE BOUNDARY
+#### BUCKET 3: OPEN CLOSURE DEBT
 
-Analytic KMS classification, extremality, Kronecker--Weber, and the explicit
-construction of the maximal abelian extension remain external inputs when
-instantiating the conditional symmetry-breaking theorem.
+Analytic KMS classification, extremality, weak-star zero-temperature limits,
+Kronecker--Weber, and construction of the maximal abelian extension remain
+external mathematical inputs when instantiating the conditional
+symmetry-breaking theorem. The natural-shift state corollary below is
+conditional on the `eval_shift` field of `HeckeCuntzExtremeGroundState`, which
+assumes annihilation for every observable; it is not an analytic derivation of
+that ground-state property.
 -/
 
 noncomputable section

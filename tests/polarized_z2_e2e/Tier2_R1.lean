@@ -239,7 +239,7 @@ theorem t2_f3_quarter_bound_saturation_45_deg :
     change P * Ω * P + (1 - P) * Ω * (1 - P) = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
     ext i j
     fin_cases i <;> fin_cases j <;>
-      (simp [P, Ω, Matrix.mul_apply, Fin.sum_univ_two]; try norm_num)
+      (simp [P, Ω, Matrix.mul_apply, Fin.sum_univ_two])
   have hquarter := (orthogonalProjector_F_sq_le_quarter hP hPs hΩ hΩs).2.2
   rw [hev, sub_self, zero_mul] at hquarter
   have hFsq : F * F = (1 / 4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -248,7 +248,7 @@ theorem t2_f3_quarter_bound_saturation_45_deg :
       (3 / 4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [hFsq]
     ext i j
-    fin_cases i <;> fin_cases j <;> (simp; try norm_num)
+    fin_cases i <;> fin_cases j <;> simp <;> norm_num
   exact ⟨hP, hPs, hΩ, hΩs, hev, hFsq, h3q⟩
 
 theorem t2_f3_commuting_projectors_lower_bound

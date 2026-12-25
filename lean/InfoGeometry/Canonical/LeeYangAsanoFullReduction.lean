@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic.FieldSimp
@@ -15,33 +21,22 @@ import InfoGeometry.AsanoRuelle.TopologicalEndpoint
 /-!
 # InfoGeometry.Canonical.LeeYangAsanoFullReduction
 
-Native reduction of full Asano A.1 to the remaining nondegenerate
-topological branch.
+Native proof of full Asano A.1 for arbitrary closed forbidden sets.
 
 This file is not a witness packet.
 
-It proves:
-  full two-variable Asano contraction
-  follows from:
-    1. the already-closed `D = 0` branch;
-    2. the already-closed determinant-zero branch;
-    3. one remaining native theorem:
-       `asano_nondegenerate_root_mem_negProductSet`.
-
-After that theorem is proved, this file becomes the full Asano contraction
-reduction.
+The nondegenerate branch is proved by a Möbius involution and connectedness of
+the complex plane with at most one point removed. The `D = 0` and determinant
+zero branches use the existing algebraic lemmas.
 -/
 
 noncomputable section
 
 namespace InfoGeometry.Canonical.LeeYangAsanoNativeCore
 
-/--
-The remaining nondegenerate topological Asano theorem.
+open Filter
 
-This is the only open native target for Asano A.1 after the algebraic
-prep modules.
--/
+/-- Nondegenerate Asano root-localization target, proved below for closed sets. -/
 @[rep_depth operator]
 def AsanoNondegenerateTopologicalTheorem : Prop :=
   ∀ {K₁ K₂ : Set ℂ}
@@ -103,6 +98,274 @@ def AsanoNondegenerateTopologicalTheoremBoundedOr : Prop :=
     A + D * z = 0 →
     z ∈ negProductSet K₁ K₂
 
+private def asanoMobiusDomain (A B : ℂ) : Set ℂ :=
+  {u | A + B * u ≠ 0}
+
+private def asanoMobiusInvolution (A B C D u : ℂ) : ℂ :=
+  -(A * (C + D * u)) / (D * (A + B * u))
+
+private def asanoReciprocalImage (A D : ℂ) (K₂ : Set ℂ) : Set ℂ :=
+  {0} ∪ {w | w ≠ 0 ∧ A / (D * w) ∈ K₂}
+
+private theorem asano_reciprocalImage_closed
+    {A D : ℂ} {K₂ : Set ℂ} (hD : D ≠ 0)
+    (hK₂ : IsClosed K₂) : IsClosed (asanoReciprocalImage A D K₂) := by
+  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+  intro w hw
+  have hw0 : w ≠ 0 := by
+    intro hzero
+    apply hw
+    simp [asanoReciprocalImage, hzero]
+  have hw₂ : A / (D * w) ∉ K₂ := by
+    intro hmem
+    apply hw
+    simp only [asanoReciprocalImage, Set.mem_union, Set.mem_singleton_iff,
+      Set.mem_setOf_eq]
+    exact Or.inr ⟨hw0, hmem⟩
+  have hden : D * w ≠ 0 := mul_ne_zero hD hw0
+  have hcont : ContinuousAt (fun x : ℂ => A / (D * x)) w := by
+    convert (continuousAt_const.div (continuousAt_const.mul continuousAt_id) hden) using 1
+    rfl
+  have hnear₂ : {x : ℂ | A / (D * x) ∉ K₂} ∈ nhds w :=
+    hcont.preimage_mem_nhds (hK₂.isOpen_compl.mem_nhds hw₂)
+  have hnear₀ : {x : ℂ | x ≠ 0} ∈ nhds w := isOpen_ne.mem_nhds hw0
+  filter_upwards [hnear₂, hnear₀] with x hx₂ hx₀
+  intro hxF
+  have hxF' : x = 0 ∨ x ≠ 0 ∧ A / (D * x) ∈ K₂ := by
+    simpa [asanoReciprocalImage, Set.mem_union, Set.mem_singleton_iff,
+      Set.mem_setOf_eq] using hxF
+  rcases hxF' with hxF' | ⟨_, hxF'⟩
+  · exact hx₀ hxF'
+  · exact hx₂ hxF'
+
+private theorem asano_mobius_domain_connected {A B : ℂ} (hA : A ≠ 0) :
+    IsConnected (asanoMobiusDomain A B) := by
+  by_cases hB : B = 0
+  · simpa [asanoMobiusDomain, hB, hA] using (isConnected_univ : IsConnected (Set.univ : Set ℂ))
+  · have hroot : ∀ u : ℂ, A + B * u = 0 ↔ u = -A / B := by
+      intro u
+      constructor
+      · intro hu
+        have hmul : B * u = -A := by linear_combination hu
+        calc
+          u = (B * u) / B := by field_simp [hB]
+          _ = -A / B := by rw [hmul]
+      · rintro rfl
+        field_simp [hB]
+        ring_nf
+    have hdom : asanoMobiusDomain A B = ({-A / B} : Set ℂ)ᶜ := by
+      ext u
+      simp only [asanoMobiusDomain, Set.mem_setOf_eq, Set.mem_compl_iff,
+        Set.mem_singleton_iff]
+      exact (hroot u).not
+    rw [hdom]
+    exact isConnected_compl_singleton_of_one_lt_rank
+      (Complex.rank_real_complex ▸ Nat.one_lt_ofNat) _
+
+private theorem asano_mobius_domain_dense {A B : ℂ} (hA : A ≠ 0) :
+    Dense (asanoMobiusDomain A B) := by
+  by_cases hB : B = 0
+  · simp [asanoMobiusDomain, hB, hA]
+  · have hroot : ∀ u : ℂ, A + B * u = 0 ↔ u = -A / B := by
+      intro u
+      constructor
+      · intro hu
+        have hmul : B * u = -A := by linear_combination hu
+        calc
+          u = (B * u) / B := by field_simp [hB]
+          _ = -A / B := by rw [hmul]
+      · rintro rfl
+        field_simp [hB]
+        ring_nf
+    have hdom : asanoMobiusDomain A B = ({-A / B} : Set ℂ)ᶜ := by
+      ext u
+      simp only [asanoMobiusDomain, Set.mem_setOf_eq, Set.mem_compl_iff,
+        Set.mem_singleton_iff]
+      exact (hroot u).not
+    rw [hdom]
+    exact dense_compl_singleton _
+
+private theorem asano_mobius_involution
+    {A B C D u : ℂ} (hA : A ≠ 0) (hD : D ≠ 0) (hDet : A * D - B * C ≠ 0)
+    (hu : A + B * u ≠ 0) :
+    A + B * asanoMobiusInvolution A B C D u ≠ 0 ∧
+      asanoMobiusInvolution A B C D (asanoMobiusInvolution A B C D u) = u := by
+  have hden : D * (A + B * u) ≠ 0 := mul_ne_zero hD hu
+  have himage : A + B * asanoMobiusInvolution A B C D u =
+      (A * (A * D - B * C)) / (D * (A + B * u)) := by
+    unfold asanoMobiusInvolution
+    field_simp [hden]
+    ring
+  have himage_ne : A + B * asanoMobiusInvolution A B C D u ≠ 0 := by
+    rw [himage]
+    exact div_ne_zero (mul_ne_zero hA hDet) hden
+  refine ⟨himage_ne, ?_⟩
+  have hnum : C + D * asanoMobiusInvolution A B C D u =
+      -(D * u * (A * D - B * C)) / (D * (A + B * u)) := by
+    unfold asanoMobiusInvolution
+    have hu' : A + u * B ≠ 0 := by simpa [mul_comm] using hu
+    field_simp [hD, hu', hden]
+    <;> ring
+  change -(A * (C + D * asanoMobiusInvolution A B C D u)) /
+    (D * (A + B * asanoMobiusInvolution A B C D u)) = u
+  rw [hnum, himage]
+  have hu' : A + u * B ≠ 0 := by simpa [mul_comm] using hu
+  field_simp [hD, hu, hu', hA, hDet]
+  <;> ring_nf
+
+private theorem asano_mobius_maps_outside_to_reciprocalImage
+    {K₁ K₂ : Set ℂ} {A B C D u : ℂ}
+    (hA : A ≠ 0) (hD : D ≠ 0)
+    (hPhi : ∀ z₁ z₂ : ℂ, z₁ ∉ K₁ → z₂ ∉ K₂ →
+      asanoPhi A B C D z₁ z₂ ≠ 0)
+    (hu₁ : u ∉ K₁) (huX : A + B * u ≠ 0) :
+    asanoMobiusInvolution A B C D u ∈ asanoReciprocalImage A D K₂ := by
+  by_cases hden : C + D * u = 0
+  · left
+    unfold asanoMobiusInvolution
+    simp [hden]
+  · let v := asanoRootMap A B C D u
+    have hv0 : v ≠ 0 := by
+      dsimp [v, asanoRootMap]
+      exact neg_ne_zero.mpr (div_ne_zero huX hden)
+    have hvK : v ∈ K₂ := by
+      by_contra hvnot
+      have hzero : asanoPhi A B C D u v = 0 := by
+        exact asanoPhi_rootMap_zero (A := A) (B := B) (C := C) (D := D) hden
+      exact (hPhi u v hu₁ hvnot) hzero
+    right
+    refine ⟨?_, ?_⟩
+    · intro hzero
+      have hnum : A * (C + D * u) ≠ 0 := mul_ne_zero hA hden
+      have hden' : D * (A + B * u) ≠ 0 := mul_ne_zero hD huX
+      have hne : -(A * (C + D * u)) / (D * (A + B * u)) ≠ 0 :=
+        div_ne_zero (neg_ne_zero.mpr hnum) hden'
+      exact hne (by simpa [asanoMobiusInvolution] using hzero)
+    · have hquot : A / (D * asanoMobiusInvolution A B C D u) = v := by
+        dsimp [v, asanoRootMap]
+        unfold asanoMobiusInvolution
+        field_simp [hD, huX, hden, hA] <;> ring_nf
+      rw [hquot]
+      exact hvK
+
+/--
+The nondegenerate Asano root-localization theorem for arbitrary closed
+forbidden sets. The proof uses the involutive Möbius root map on the complement
+of one point and connectedness of that punctured complex plane.
+-/
+@[rep_depth operator]
+theorem asanoNondegenerateTopologicalTheorem_native :
+    AsanoNondegenerateTopologicalTheorem := by
+  intro K₁ K₂ A B C D z h0K₁ h0K₂ hClosed₁ hClosed₂ hD hDet hPhi hroot
+  by_contra hzNot
+  have hA : A ≠ 0 := by
+    intro h
+    have hbad : asanoPhi A B C D 0 0 = 0 := by simp [asanoPhi, h]
+    exact (hPhi 0 0 h0K₁ h0K₂) hbad
+  let X := asanoMobiusDomain A B
+  let F := asanoReciprocalImage A D K₂
+  have hXconn : IsConnected X := by
+    simpa [X] using asano_mobius_domain_connected hA
+  have hXdense : Dense X := by
+    simpa [X] using asano_mobius_domain_dense hA
+  have hFclosed : IsClosed F := by
+    simpa [F] using asano_reciprocalImage_closed hD hClosed₂
+  have hzval : z = -A / D := by
+    have hDz : D * z = -A := by linear_combination hroot
+    calc
+      z = (D * z) / D := by field_simp [hD]
+      _ = -A / D := by rw [hDz]
+  have hF_subset : F ⊆ K₁ᶜ := by
+    intro w hwF hwK₁
+    have hwF' : w = 0 ∨ w ≠ 0 ∧ A / (D * w) ∈ K₂ := by
+      simpa [F, asanoReciprocalImage, Set.mem_union, Set.mem_singleton_iff,
+        Set.mem_setOf_eq] using hwF
+    rcases hwF' with hwzero | ⟨hwne, hvK₂⟩
+    · exact h0K₁ (by simpa [hwzero] using hwK₁)
+    · have hprod : z = -(w * (A / (D * w))) := by
+        rw [hzval]
+        field_simp [hD, hwne] <;> ring_nf
+      exact hzNot ⟨w, hwK₁, A / (D * w), hvK₂, hprod⟩
+  have hUtoF : ∀ u : ℂ, u ∉ K₁ → u ∈ X → u ∈ F := by
+    intro u hu₁ huX
+    have hinv := asano_mobius_involution hA hD hDet huX
+    have hTuX : asanoMobiusInvolution A B C D u ∈ X := hinv.1
+    have hTuF : asanoMobiusInvolution A B C D u ∈ F := by
+      exact asano_mobius_maps_outside_to_reciprocalImage
+        hA hD hPhi hu₁ huX
+    have hTu₁ : asanoMobiusInvolution A B C D u ∉ K₁ := hF_subset hTuF
+    have hTTuF : asanoMobiusInvolution A B C D
+        (asanoMobiusInvolution A B C D u) ∈ F := by
+      exact asano_mobius_maps_outside_to_reciprocalImage
+        hA hD hPhi hTu₁ hTuX
+    simpa [hinv.2] using hTTuF
+  have hFtoU : ∀ u : ℂ, u ∈ F → u ∈ X → u ∉ K₁ := by
+    intro u huF huX
+    exact hF_subset huF
+  have hUF : {u : ℂ | u ∉ K₁ ∧ u ∈ X} = F ∩ X := by
+    ext u
+    constructor
+    · rintro ⟨hu₁, huX⟩
+      exact ⟨hUtoF u hu₁ huX, huX⟩
+    · rintro ⟨huF, huX⟩
+      exact ⟨hFtoU u huF huX, huX⟩
+  have hU_eq_F_on_X : ∀ u : ℂ, u ∈ X → (u ∉ K₁ ↔ u ∈ F) := by
+    intro u huX
+    constructor
+    · intro hu₁
+      have huF : u ∈ F ∩ X := by
+        rw [← hUF]
+        exact ⟨hu₁, huX⟩
+      exact huF.1
+    · intro huF
+      exact hF_subset huF
+  have hcover : X ⊆ K₁ᶜ ∪ Fᶜ := by
+    intro u huX
+    by_cases hu₁ : u ∈ K₁
+    · right
+      intro huF
+      exact hF_subset huF hu₁
+    · exact Or.inl hu₁
+  have hdisj : X ∩ (K₁ᶜ ∩ Fᶜ) = ∅ := by
+    ext u
+    simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨huX, hu₁, huF⟩
+    exact huF ((hU_eq_F_on_X u huX).mp hu₁)
+  have hside : X ⊆ K₁ᶜ ∨ X ⊆ Fᶜ :=
+    (isPreconnected_iff_subset_of_disjoint.mp hXconn.isPreconnected)
+      K₁ᶜ Fᶜ hClosed₁.isOpen_compl hFclosed.isOpen_compl hcover hdisj
+  have h0X : (0 : ℂ) ∈ X := by
+    simp [X, asanoMobiusDomain, hA]
+  have h0F : (0 : ℂ) ∈ F := by simp [F, asanoReciprocalImage]
+  have hXsubsetF : X ⊆ F := by
+    rcases hside with hK | hF
+    · intro u huX
+      exact (hU_eq_F_on_X u huX).mp (hK huX)
+    · exfalso
+      exact (hF h0X) h0F
+  have hFdense : Dense F := hXdense.mono hXsubsetF
+  have hFuniv : F = Set.univ := hFclosed.dense_iff.mp hFdense
+  have hnonzero_subset : ({0} : Set ℂ)ᶜ ⊆ K₂ := by
+    intro v hv
+    let w := A / (D * v)
+    have hw : w ≠ 0 := div_ne_zero hA (mul_ne_zero hD hv)
+    have hwF : w ∈ F := by rw [hFuniv]; trivial
+    have hvK : A / (D * w) ∈ K₂ := by
+      have hwF' : w = 0 ∨ w ≠ 0 ∧ A / (D * w) ∈ K₂ := by
+        simpa [F, asanoReciprocalImage, Set.mem_union, Set.mem_singleton_iff,
+          Set.mem_setOf_eq] using hwF
+      rcases hwF' with hwzero | ⟨_, hK₂⟩
+      · exact (hw hwzero).elim
+      · exact hK₂
+    have hquot : A / (D * w) = v := by
+      dsimp [w]
+      field_simp [hD, hv, hA] <;> ring
+    rw [hquot] at hvK
+    exact hvK
+  have hK₂dense : Dense K₂ := (dense_compl_singleton (0 : ℂ)).mono hnonzero_subset
+  have hK₂univ : K₂ = Set.univ := hClosed₂.dense_iff.mp hK₂dense
+  exact h0K₂ (by rw [hK₂univ]; simp)
+
 /--
 Direct realization of the bounded nondegenerate theorem from the native
 Asano-Ruelle closure module.
@@ -127,7 +390,7 @@ theorem asanoNondegenerateTopologicalTheoremBoundedOr_native :
       A B C D z K₁ K₂ hD hDet hClosed₁ hClosed₂ hBddOr h0K₁ h0K₂ hPhi hroot
 
 /--
-Direct bridge: the Asano-Ruelle source claim implies the remaining
+Direct bridge: the Asano-Ruelle source claim implies the abstract
 nondegenerate topological Asano theorem.
 
 This discharges the topological branch from a single literature-owned source
@@ -331,7 +594,7 @@ theorem asanoRuelleLemmaSourceClaimClosedBounded_of_nondegenerateTopological
   simpa [InfoGeometry.Canonical.LeeYangAsanoDigest.TwoVarAffinePolynomial.contract] using hne
 
 /--
-Conversely, the closed-set Asano-Ruelle source claim implies the remaining
+Conversely, the closed-set Asano-Ruelle source claim implies the abstract
 nondegenerate topological Asano theorem.
 -/
 @[rep_depth operator]
@@ -418,9 +681,8 @@ theorem asanoNondegenerateTopologicalTheoremBounded_of_asanoRuelleClosedBounded
   exact hne hzero
 
 /--
-Exact equivalence of the remaining two mathematical surfaces:
-the nondegenerate topological Asano theorem and the closed-set
-Asano-Ruelle source claim.
+Exact equivalence between the abstract nondegenerate topological Asano theorem
+and the closed-set Asano-Ruelle source claim.
 -/
 @[rep_depth operator]
 theorem asanoNondegenerateTopological_iff_asanoRuelleClosed :
@@ -581,10 +843,10 @@ theorem endpoint_alternative_of_topologicalEndpoint_pointwise
       simpa [InfoGeometry.AsanoRuelle.asanoRuelleTopologicalEndpointClaim] using hTop z hQ)
 
 /--
-Full two-variable Asano contraction, reduced to the remaining native
-nondegenerate topological branch.
+Conditional full two-variable Asano contraction from the abstract
+nondegenerate theorem hypothesis.
 
-This is a real Lean proof of the reduction, not a source claim.
+The unconditional native theorem is `asano_contraction_full_native` below.
 -/
 @[rep_depth operator]
 theorem asano_contraction_full_of_nondegenerate_topology
@@ -621,7 +883,7 @@ theorem asano_contraction_full_of_nondegenerate_topology
 Contrapositive root-location form of the full Asano contraction.
 
 If `A + D*z = 0`, then `z` lies in the contracted forbidden set,
-assuming the one remaining nondegenerate topological branch.
+assuming the abstract nondegenerate topological theorem.
 -/
 @[rep_depth operator]
 theorem asano_contraction_root_mem_negProductSet_of_nondegenerate_topology
@@ -644,6 +906,43 @@ theorem asano_contraction_root_mem_negProductSet_of_nondegenerate_topology
     (asano_contraction_full_of_nondegenerate_topology
       hTop h0K₁ h0K₂ hClosed₁ hClosed₂ hPhi hzOff)
       hroot
+
+/--
+Unconditional closed-set Asano contraction. No boundedness hypothesis is
+required on either forbidden set.
+-/
+@[rep_depth operator]
+theorem asano_contraction_full_native
+    {K₁ K₂ : Set ℂ}
+    {A B C D z : ℂ}
+    (h0K₁ : (0 : ℂ) ∉ K₁)
+    (h0K₂ : (0 : ℂ) ∉ K₂)
+    (hClosed₁ : IsClosed K₁)
+    (hClosed₂ : IsClosed K₂)
+    (hPhi : ∀ z₁ z₂ : ℂ,
+      z₁ ∉ K₁ → z₂ ∉ K₂ → asanoPhi A B C D z₁ z₂ ≠ 0)
+    (hzOff : z ∉ negProductSet K₁ K₂) :
+    A + D * z ≠ 0 :=
+  asano_contraction_full_of_nondegenerate_topology
+    asanoNondegenerateTopologicalTheorem_native
+    h0K₁ h0K₂ hClosed₁ hClosed₂ hPhi hzOff
+
+/-- A zero of the contracted affine polynomial lies in the forbidden product. -/
+@[rep_depth operator]
+theorem asano_contraction_root_mem_negProductSet_native
+    {K₁ K₂ : Set ℂ}
+    {A B C D z : ℂ}
+    (h0K₁ : (0 : ℂ) ∉ K₁)
+    (h0K₂ : (0 : ℂ) ∉ K₂)
+    (hClosed₁ : IsClosed K₁)
+    (hClosed₂ : IsClosed K₂)
+    (hPhi : ∀ z₁ z₂ : ℂ,
+      z₁ ∉ K₁ → z₂ ∉ K₂ → asanoPhi A B C D z₁ z₂ ≠ 0)
+    (hroot : A + D * z = 0) :
+    z ∈ negProductSet K₁ K₂ := by
+  by_contra hzOff
+  exact (asano_contraction_full_native
+    h0K₁ h0K₂ hClosed₁ hClosed₂ hPhi hzOff) hroot
 
 /--
 Paired full Asano closure under the abstract nondegenerate topological branch:

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Algebraic.CartanSouriauActionGroupoid
+import InfoGeometry.Canonical.SU11MetriplecticCoadjointOrbit
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -366,22 +367,117 @@ theorem nakamura_gradient_linearization_and_liouville (m : ℕ) (η₀ : Fin (2 
   rw [hZero] at hProd
   exact ⟨h1, hP, h2, hProd⟩
 
-/-- Barbaresco's `SU(1,1)` moment map coordinates `(J₁, J₂, J₃)` on the Poincaré unit disk. -/
-def su11MomentJ1 (ρ : ℝ) (z : ℂ) : ℝ :=
+/-- The spatial `x` coordinate in the Lorentz-coordinate ordering used by the
+hyperboloid equation below.  Relative to the paper's dual-basis coordinates,
+`(x,y,t) = (-J₃,J₂,J₁)`; these are deliberately not named `(J₁,J₂,J₃)`. -/
+def su11DiskOrbitX (ρ : ℝ) (z : ℂ) : ℝ :=
   ρ * (z + starRingEnd ℂ z).re / (1 - Complex.normSq z)
 
-def su11MomentJ2 (ρ : ℝ) (z : ℂ) : ℝ :=
+/-- The spatial `y` coordinate in the Lorentz-coordinate ordering used below. -/
+def su11DiskOrbitY (ρ : ℝ) (z : ℂ) : ℝ :=
   ρ * ((z - starRingEnd ℂ z) / Complex.I).re / (1 - Complex.normSq z)
 
-def su11MomentJ3 (ρ : ℝ) (z : ℂ) : ℝ :=
+/-- The positive Lorentz coordinate in the ordering used by the hyperboloid theorem. -/
+def su11DiskOrbitTime (ρ : ℝ) (z : ℂ) : ℝ :=
   ρ * (1 + Complex.normSq z) / (1 - Complex.normSq z)
+
+/-- Explicit real-coordinate formulas for the disk orbit.  The convention is
+`(x,y,t) = (-J₃,J₂,J₁)` relative to `SU11MetriplecticCoadjointOrbit`'s
+dual-basis components. -/
+theorem su11DiskOrbitCoordinates_explicit (ρ : ℝ) (z : ℂ) :
+    su11DiskOrbitX ρ z = 2 * ρ * z.re / (1 - Complex.normSq z) ∧
+    su11DiskOrbitY ρ z = 2 * ρ * z.im / (1 - Complex.normSq z) ∧
+    su11DiskOrbitTime ρ z = ρ * (1 + Complex.normSq z) / (1 - Complex.normSq z) := by
+  have hX : su11DiskOrbitX ρ z = 2 * ρ * z.re / (1 - Complex.normSq z) := by
+    unfold su11DiskOrbitX
+    have hre : (z + starRingEnd ℂ z).re = 2 * z.re := by simp; ring
+    rw [hre]
+    ring
+  have hY : su11DiskOrbitY ρ z = 2 * ρ * z.im / (1 - Complex.normSq z) := by
+    unfold su11DiskOrbitY
+    have him : ((z - starRingEnd ℂ z) / Complex.I).re = 2 * z.im := by
+      have hdiv : (z - starRingEnd ℂ z) / Complex.I = ((2 * z.im : ℝ) : ℂ) := by
+        apply Complex.ext
+        · simp
+          ring
+        · simp
+      rw [hdiv, Complex.ofReal_re]
+    rw [him]
+    ring
+  exact ⟨hX, hY, rfl⟩
+
+/-- The coordinates used here are the paper's dual-basis coordinates after the
+explicit Lorentz-coordinate permutation `(x,y,t)=(-J₃,J₂,J₁)`. -/
+theorem su11DiskOrbitCoordinates_eq_dualBasisComponents (ρ : ℝ) (z : ℂ) :
+    su11DiskOrbitTime ρ z = (SU11MetriplecticCoadjointOrbit.J1 ρ z).re ∧
+    su11DiskOrbitY ρ z = (SU11MetriplecticCoadjointOrbit.J2 ρ z).re ∧
+    su11DiskOrbitX ρ z = -(SU11MetriplecticCoadjointOrbit.J3 ρ z).re := by
+  have hExplicit := su11DiskOrbitCoordinates_explicit ρ z
+  have hJ1 : (SU11MetriplecticCoadjointOrbit.J1 ρ z).re =
+      ρ * (1 + Complex.normSq z) / (1 - Complex.normSq z) := by
+    have hcomplex : SU11MetriplecticCoadjointOrbit.J1 ρ z =
+        ((ρ * (1 + Complex.normSq z) / (1 - Complex.normSq z) : ℝ) : ℂ) := by
+      unfold SU11MetriplecticCoadjointOrbit.J1
+      push_cast
+      ring
+    rw [hcomplex, Complex.ofReal_re]
+  have hJ2 : (SU11MetriplecticCoadjointOrbit.J2 ρ z).re =
+      2 * ρ * z.im / (1 - Complex.normSq z) := by
+    have hdiff : (starRingEnd ℂ) z - z = ((-2 * z.im : ℝ) : ℂ) * Complex.I := by
+      apply Complex.ext
+      · simp
+      · simp
+        ring
+    have hcomplex : SU11MetriplecticCoadjointOrbit.J2 ρ z =
+        ((2 * ρ * z.im / (1 - Complex.normSq z) : ℝ) : ℂ) := by
+      unfold SU11MetriplecticCoadjointOrbit.J2
+      change Complex.I * (ρ : ℂ) * ((starRingEnd ℂ) z - z) /
+        (1 - (Complex.normSq z : ℂ)) = _
+      rw [hdiff]
+      push_cast
+      have hIprod : Complex.I * (-2 * (z.im : ℂ) * Complex.I) = 2 * (z.im : ℂ) := by
+        calc
+          Complex.I * (-2 * (z.im : ℂ) * Complex.I)
+              = -2 * (z.im : ℂ) * (Complex.I * Complex.I) := by ring
+          _ = 2 * (z.im : ℂ) := by rw [show Complex.I * Complex.I = -1 by
+            rw [← pow_two, Complex.I_sq]]; ring
+      have hproduct : Complex.I * (ρ : ℂ) * (-2 * (z.im : ℂ) * Complex.I) =
+          2 * (ρ : ℂ) * (z.im : ℂ) := by
+        calc
+          Complex.I * (ρ : ℂ) * (-2 * (z.im : ℂ) * Complex.I)
+              = (ρ : ℂ) * (Complex.I * (-2 * (z.im : ℂ) * Complex.I)) := by ring
+          _ = (ρ : ℂ) * (2 * (z.im : ℂ)) := by rw [hIprod]
+          _ = 2 * (ρ : ℂ) * (z.im : ℂ) := by ring
+      rw [hproduct]
+    rw [hcomplex, Complex.ofReal_re]
+  have hJ3 : (SU11MetriplecticCoadjointOrbit.J3 ρ z).re =
+      -(2 * ρ * z.re / (1 - Complex.normSq z)) := by
+    have hsum : z + starRingEnd ℂ z = ((2 * z.re : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp
+        ring
+      · simp
+    have hcomplex : SU11MetriplecticCoadjointOrbit.J3 ρ z =
+        ((-(2 * ρ * z.re / (1 - Complex.normSq z)) : ℝ) : ℂ) := by
+      unfold SU11MetriplecticCoadjointOrbit.J3
+      change -(ρ : ℂ) * (z + (starRingEnd ℂ) z) /
+        (1 - (Complex.normSq z : ℂ)) = _
+      rw [hsum]
+      push_cast
+      ring
+    rw [hcomplex, Complex.ofReal_re]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hExplicit.2.2, hJ1]
+  · rw [hExplicit.2.1, hJ2]
+  · rw [hExplicit.1, hJ3]
+    ring
 
 /-- **`SU(1,1)` Hyperboloid Coadjoint Orbit & Metriplectic Bifoliation Orthogonality
 (`Barbaresco slides 18, 110–114, 125, 146`)**. -/
 theorem su11_hyperboloid_and_bifoliation_orthogonality (ρ : ℝ) (hρ : 0 < ρ)
     (z : ℂ) (hz : Complex.normSq z < 1) :
-    (su11MomentJ3 ρ z ^ 2 - su11MomentJ1 ρ z ^ 2 - su11MomentJ2 ρ z ^ 2 = ρ ^ 2) ∧
-    (ρ ≤ su11MomentJ3 ρ z) ∧
+    (su11DiskOrbitTime ρ z ^ 2 - su11DiskOrbitX ρ z ^ 2 - su11DiskOrbitY ρ z ^ 2 = ρ ^ 2) ∧
+    (ρ ≤ su11DiskOrbitTime ρ z) ∧
     (∀ {n : ℕ} (L M : Matrix (Fin n) (Fin n) ℝ) (gradH gradS : Fin n → ℝ),
       Lᵀ = -L → Mᵀ = M → (∀ x, 0 ≤ dotProduct x (M.mulVec x)) →
       M.mulVec gradH = 0 → L.mulVec gradS = 0 →
@@ -391,30 +487,18 @@ theorem su11_hyperboloid_and_bifoliation_orthogonality (ρ : ℝ) (hρ : 0 < ρ)
       dotProduct gradH vMet = 0 ∧ 0 ≤ dotProduct gradS vMet) := by
   have hDen : 1 - Complex.normSq z ≠ 0 := by linarith
   have hDenPos : 0 < 1 - Complex.normSq z := by linarith
-  have hJ1 : su11MomentJ1 ρ z = 2 * ρ * z.re / (1 - Complex.normSq z) := by
-    unfold su11MomentJ1
-    have hre : (z + starRingEnd ℂ z).re = 2 * z.re := by simp; ring
-    rw [hre]; ring
-  have hJ2 : su11MomentJ2 ρ z = 2 * ρ * z.im / (1 - Complex.normSq z) := by
-    unfold su11MomentJ2
-    have him : ((z - starRingEnd ℂ z) / Complex.I).re = 2 * z.im := by
-      have hdiv : (z - starRingEnd ℂ z) / Complex.I = ((2 * z.im : ℝ) : ℂ) := by
-        apply Complex.ext
-        · simp; ring
-        · simp
-      rw [hdiv, Complex.ofReal_re]
-    rw [him]; ring
-  have hHyp : su11MomentJ3 ρ z ^ 2 - su11MomentJ1 ρ z ^ 2 - su11MomentJ2 ρ z ^ 2 = ρ ^ 2 := by
-    rw [hJ1, hJ2]
-    unfold su11MomentJ3
+  obtain ⟨hX, hY, hTime⟩ := su11DiskOrbitCoordinates_explicit ρ z
+  have hHyp : su11DiskOrbitTime ρ z ^ 2 - su11DiskOrbitX ρ z ^ 2 -
+      su11DiskOrbitY ρ z ^ 2 = ρ ^ 2 := by
+    rw [hTime, hX, hY]
     have hN : Complex.normSq z = z.re ^ 2 + z.im ^ 2 := by
       rw [Complex.normSq_apply]; ring
     rw [hN]
     have hDen' : 1 - (z.re ^ 2 + z.im ^ 2) ≠ 0 := by rw [← hN]; exact hDen
     field_simp [hDen']
     ring
-  have hGe : ρ ≤ su11MomentJ3 ρ z := by
-    unfold su11MomentJ3
+  have hGe : ρ ≤ su11DiskOrbitTime ρ z := by
+    rw [hTime]
     rw [le_div_iff₀ hDenPos]
     have hnn : 0 ≤ Complex.normSq z := Complex.normSq_nonneg z
     nlinarith

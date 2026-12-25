@@ -98,4 +98,85 @@ theorem adaptive_dikin_bound_without_bddAbove :
   obtain ⟨N, hN⟩ := exists_nat_gt B
   exact (not_le_of_gt hN) (hB (Set.mem_range_self N))
 
+section ParallelHarmonicLegendreDikinDuality
+
+/-- Diagonal BKM / Fermi–Dirac dual weight `f (1 - f)` for `Θ = ln R - ln (I - R)`. -/
+def bkmDiagDualWeight (f : ℝ) : ℝ := f * (1 - f)
+
+/-- Diagonal BKM / Fermi–Dirac primal Hessian weight `1 / (f (1 - f))`. -/
+def bkmDiagPrimalWeight (f : ℝ) : ℝ := 1 / (f * (1 - f))
+
+/-- Log-Det barrier primal Hessian weight `1/(fa fb) + 1/((1-fa)(1-fb))`. -/
+def logDetPrimalWeight (fa fb : ℝ) : ℝ :=
+  1 / (fa * fb) + 1 / ((1 - fa) * (1 - fb))
+
+/-- Exact parallel (harmonic) dual Log-Det weight matching `(A + B)⁻¹`. -/
+def logDetHarmonicDualWeight (fa fb : ℝ) : ℝ :=
+  (fa * fb * (1 - fa) * (1 - fb)) / (fa * fb + (1 - fa) * (1 - fb))
+
+/-- Naive additive inverse `A⁻¹ + B⁻¹` (`fa fb + (1-fa)(1-fb)`), which breaks isometry. -/
+def logDetNaiveWrongDualWeight (fa fb : ℝ) : ℝ :=
+  fa * fb + (1 - fa) * (1 - fb)
+
+/-- Diagonal BKM Legendre–Dikin isometry: `g_R(dr, dr) = g*_Θ(dθ, dθ)` for `dθ = h_R dr`. -/
+theorem bkmDiag_legendre_dikin_isometry {f dr : ℝ} (hf0 : 0 < f) (hf1 : f < 1) :
+    bkmDiagPrimalWeight f * dr ^ 2 =
+      bkmDiagDualWeight f * (bkmDiagPrimalWeight f * dr) ^ 2 := by
+  have hf_ne : f ≠ 0 := hf0.ne'
+  have h1f_ne : 1 - f ≠ 0 := sub_ne_zero.mpr hf1.ne'
+  unfold bkmDiagPrimalWeight bkmDiagDualWeight
+  field_simp
+
+/-- Off-diagonal BKM divided-difference Legendre–Dikin isometry. -/
+theorem bkmDivDiff_legendre_dikin_isometry {fa fb tha thb dr : ℝ}
+    (hf : fa ≠ fb) (hth : tha ≠ thb) :
+    ((tha - thb) / (fa - fb)) * dr ^ 2 =
+      ((fa - fb) / (tha - thb)) * (((tha - thb) / (fa - fb)) * dr) ^ 2 := by
+  have hf_ne : fa - fb ≠ 0 := sub_ne_zero.mpr hf
+  have hth_ne : tha - thb ≠ 0 := sub_ne_zero.mpr hth
+  field_simp
+
+/-- Exact reciprocal relation `(A + B) * (A⁻¹ + B⁻¹)⁻¹ = 1` for Log-Det weights. -/
+theorem logDet_harmonic_dual_mul_primal {fa fb : ℝ}
+    (ha0 : 0 < fa) (ha1 : fa < 1) (hb0 : 0 < fb) (hb1 : fb < 1) :
+    logDetPrimalWeight fa fb * logDetHarmonicDualWeight fa fb = 1 := by
+  have h1a : 0 < 1 - fa := sub_pos.mpr ha1
+  have h1b : 0 < 1 - fb := sub_pos.mpr hb1
+  have hfa : fa ≠ 0 := ha0.ne'
+  have hfb : fb ≠ 0 := hb0.ne'
+  have h1a_ne : 1 - fa ≠ 0 := h1a.ne'
+  have h1b_ne : 1 - fb ≠ 0 := h1b.ne'
+  have hsum : fa * fb + (1 - fa) * (1 - fb) ≠ 0 := by positivity
+  unfold logDetPrimalWeight logDetHarmonicDualWeight
+  field_simp
+  ring
+
+/-- Exact Log-Det harmonic Legendre–Dikin isometry `g_R(dr, dr) = g*_Θ(dθ, dθ)`. -/
+theorem logDet_harmonic_legendre_dikin_isometry {fa fb dr : ℝ}
+    (ha0 : 0 < fa) (ha1 : fa < 1) (hb0 : 0 < fb) (hb1 : fb < 1) :
+    logDetPrimalWeight fa fb * dr ^ 2 =
+      logDetHarmonicDualWeight fa fb * (logDetPrimalWeight fa fb * dr) ^ 2 := by
+  have hmul := logDet_harmonic_dual_mul_primal ha0 ha1 hb0 hb1
+  calc
+    logDetPrimalWeight fa fb * dr ^ 2
+        = 1 * (logDetPrimalWeight fa fb * dr ^ 2) := (one_mul _).symm
+    _ = (logDetPrimalWeight fa fb * logDetHarmonicDualWeight fa fb) *
+          (logDetPrimalWeight fa fb * dr ^ 2) := by rw [hmul]
+    _ = logDetHarmonicDualWeight fa fb * (logDetPrimalWeight fa fb * dr) ^ 2 := by ring
+
+/-- At `f = 1/2`, the true harmonic dual weight is `1/8`, whereas naive `A⁻¹ + B⁻¹` gives `1/2`. -/
+theorem logDet_naive_dual_breaks_isometry_at_half :
+    logDetHarmonicDualWeight (1 / 2) (1 / 2) = 1 / 8 ∧
+      logDetNaiveWrongDualWeight (1 / 2) (1 / 2) = 1 / 2 := by
+  unfold logDetHarmonicDualWeight logDetNaiveWrongDualWeight
+  norm_num
+
+/-- The BKM dual weight vanishes at `0` and `1` and attains its maximum `1/4` at `f = 1/2`. -/
+theorem bkmDiagDualWeight_bounds {f : ℝ} (hf0 : 0 < f) (hf1 : f < 1) :
+    0 < bkmDiagDualWeight f ∧ bkmDiagDualWeight f ≤ 1 / 4 := by
+  unfold bkmDiagDualWeight
+  exact ⟨mul_pos hf0 (sub_pos.mpr hf1), by nlinarith [sq_nonneg (f - 1 / 2)]⟩
+
+end ParallelHarmonicLegendreDikinDuality
+
 end InfoGeometry.Analysis.DikinWeylBoundedness

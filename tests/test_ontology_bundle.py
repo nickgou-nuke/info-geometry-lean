@@ -56,10 +56,14 @@ class OfflineBundleTests(unittest.TestCase):
             index, source_hash, olean_hash = self._source_index(root)
             output = root / "bundle"
             with patch.object(bundle, "compute_lean_source_hash", return_value=source_hash), \
-                 patch.object(bundle, "compute_olean_content_hash", return_value=olean_hash):
+                 patch.object(bundle, "compute_olean_content_hash", return_value=olean_hash), \
+                 patch.object(bundle, "_git_head", return_value="a1b2c3d4"), \
+                 patch.object(bundle, "_lean_toolchain", return_value="leanprover/lean4:v4.36.0"):
                 receipt = bundle.build_bundle(index, output, repo_root=root)
 
             self.assertEqual(receipt["schema"], bundle.BUNDLE_SCHEMA)
+            self.assertEqual(receipt["source"]["git_head"], "a1b2c3d4")
+            self.assertEqual(receipt["source"]["lean_toolchain"], "leanprover/lean4:v4.36.0")
             self.assertEqual(receipt["counts"], {
                 "terms": 2, "module_memberships": 2, "relationships": 1, "modules": 1,
             })

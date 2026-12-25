@@ -1,6 +1,7 @@
 """Tests for serialized Lean compiler and script invocations."""
 from __future__ import annotations
 
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -29,6 +30,33 @@ def test_source_lane_selects_isolated_lake_workspace():
         "lake", "--file", "lakefile.src.lean", "env", "lean",
         "src/InfoGeometry/Epistemology/Owner.lean",
     ]
+
+
+def test_root_lean_path_precedes_dependency_paths_for_local_modules(tmp_path: Path):
+    root_lib = str(tmp_path / ".lake" / "build" / "lib" / "lean")
+    dependency_lib = str(
+        tmp_path / "external_refs" / "homotopy-hypothesis-lean4" / ".lake" / "build" / "lib" / "lean"
+    )
+    cached = {
+        "lean": "/opt/lean/bin/lean",
+        "LEAN_PATH": os.pathsep.join([dependency_lib, root_lib]),
+        "LD_LIBRARY_PATH": "",
+        "PATH": "/usr/bin",
+    }
+    with patch.object(run_locked_lean, "resolve_cached_lean_env", return_value=cached):
+        _, env = run_locked_lean._build_invocation(
+            lake="lake",
+            root=tmp_path,
+            source_path=Path("lean/InfoGeometry.lean"),
+            lean_args=[],
+            run_script=False,
+            lakefile=None,
+            use_env_cache=True,
+            caller_env=None,
+        )
+
+    assert env is not None
+    assert env["LEAN_PATH"].split(os.pathsep) == [root_lib, dependency_lib]
 
 
 def test_timeout_releases_shared_build_lock():

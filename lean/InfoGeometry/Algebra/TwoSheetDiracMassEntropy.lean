@@ -5,6 +5,11 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Algebra.NoncommutativeCliffordPrimitives
+import InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis
+import InfoGeometry.OperatorAlgebra.NoncommMassOperatorLogPotentialAdditivity
+import InfoGeometry.Canonical.SplitCliffordTowerUnification
+import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic
@@ -228,6 +233,10 @@ def towerScalar : ∀ (n : ℕ), B → ClTower B n
   | 0,     b => b
   | n + 1, b => diagEmbed (towerScalar n b)
 
+lemma diagEmbed_eq_diagonal (n : ℕ) (X : ClTower B n) :
+    diagEmbed X = Matrix.diagonal (fun _ : Fin 2 => X) := by
+  apply ext_fin2 <;> simp [diagEmbed, mat2, Matrix.diagonal]
+
 /-- $n$-scale Kronecker chirality involution $\Gamma^{(n)} \in \mathcal{C}\ell_n(B)$. -/
 def kroneckerGamma (γ₀ : B) : ∀ (n : ℕ), ClTower B n
   | 0     => γ₀
@@ -346,6 +355,335 @@ theorem all_scales_connes_dirac_mass_entropy_tower
   simp [neg_mul, towerTrace_neg]
 
 end ArchetypeDH3_DH4_AllScalesDiracMassSummability
+
+section ArchetypeDH3_DH4_AnalyticMassEntropy
+
+universe u
+
+variable {B : Type u} [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
+
+noncomputable local instance instAlgebraRealClTower :
+    ∀ n : ℕ, Algebra ℝ (ClTower B n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.instAlgebraClTower
+
+omit [CompleteSpace B] in
+lemma towerScalar_smul (n : ℕ) (r : ℝ) (x : B) :
+    towerScalar n (r • x) = r • towerScalar n x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      apply ext_fin2 <;> simp [towerScalar, diagEmbed, Matrix.smul_apply, ih]
+
+omit [NormedAlgebra ℝ B] [CompleteSpace B] in
+lemma towerScalar_neg (n : ℕ) (x : B) : towerScalar n (-x) = -towerScalar n x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      apply ext_fin2 <;> simp [towerScalar, diagEmbed, ih]
+
+omit [CompleteSpace B] in
+lemma towerScalar_neg_smul (n : ℕ) (t : ℝ) (x : B) :
+    towerScalar n (-(t • x)) = -(t • towerScalar n x) := by
+  rw [towerScalar_neg, towerScalar_smul]
+
+/-! The recursive `ClTower` keeps its canonical `Ring` instance. Its analytic
+exponential is transported from the existing finite-stage Bott–Clifford matrix
+equivalence to `M_(2^n)(B)`, rather than installing a competing recursive
+`NormedRing`/`NormedAlgebra` instance on the tower carrier. -/
+
+set_option linter.style.haveILetI false in
+private noncomputable def towerMatrixExp (n : ℕ)
+    (x : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B := by
+  letI : NormedRing (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := Matrix.linftyOpNormedRing
+  letI : NormedAlgebra ℚ B := NormedAlgebra.restrictScalars ℚ ℝ B
+  letI : NormedAlgebra ℚ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) :=
+    Matrix.linftyOpNormedAlgebra
+  letI : CompleteSpace (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := inferInstance
+  exact NormedSpace.exp x
+
+set_option linter.style.haveILetI false in
+private theorem towerMatrixExp_add_of_commute (n : ℕ)
+    (x y : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) (h : Commute x y) :
+    towerMatrixExp n (x + y) = towerMatrixExp n x * towerMatrixExp n y := by
+  letI : NormedRing (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := Matrix.linftyOpNormedRing
+  letI : NormedAlgebra ℚ B := NormedAlgebra.restrictScalars ℚ ℝ B
+  letI : NormedAlgebra ℚ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) :=
+    Matrix.linftyOpNormedAlgebra
+  letI : CompleteSpace (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := inferInstance
+  change NormedSpace.exp (x + y) = NormedSpace.exp x * NormedSpace.exp y
+  exact Matrix.exp_add_of_commute x y h
+
+private noncomputable def transportOperatorExp (n : ℕ)
+    (e : ClTower B n ≃ₐ[ℝ] Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B)
+    (x : ClTower B n) : ClTower B n := e.symm (towerMatrixExp n (e x))
+
+set_option linter.style.haveILetI false in
+theorem transportOperatorExp_add_of_commute (n : ℕ)
+    (e : ClTower B n ≃ₐ[ℝ] Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B)
+    (x y : ClTower B n) (h : Commute x y) :
+    transportOperatorExp n e (x + y) = transportOperatorExp n e x *
+      transportOperatorExp n e y := by
+  letI : NormedRing (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := Matrix.linftyOpNormedRing
+  letI : NormedAlgebra ℚ B := NormedAlgebra.restrictScalars ℚ ℝ B
+  letI : NormedAlgebra ℚ (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) :=
+    Matrix.linftyOpNormedAlgebra
+  letI : CompleteSpace (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) B) := inferInstance
+  have hmap : Commute (e x) (e y) := by
+    change x * y = y * x at h
+    change e x * e y = e y * e x
+    simpa only [map_mul] using congrArg e h
+  apply e.injective
+  simp only [transportOperatorExp, AlgEquiv.apply_symm_apply, map_mul]
+  rw [map_add]
+  exact towerMatrixExp_add_of_commute n (e x) (e y) hmap
+
+/-- Analytic exponential on `ClTower B n`, defined through its finite matrix
+representation. The tower's existing ring instance remains the carrier; the
+matrix equivalence supplies the normed analytic carrier only for evaluating
+Mathlib's exponential. -/
+noncomputable def towerOperatorExp (n : ℕ) (x : ClTower B n) : ClTower B n :=
+  transportOperatorExp n
+    (InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix B n) x
+
+/-- The transported tower exponential obeys Mathlib's exponential addition
+law for commuting, potentially noncentral operators. -/
+theorem towerOperatorExp_add_of_commute (n : ℕ) (x y : ClTower B n)
+    (h : Commute x y) :
+    towerOperatorExp n (x + y) = towerOperatorExp n x * towerOperatorExp n y := by
+  exact transportOperatorExp_add_of_commute n
+    (InfoGeometry.Canonical.SplitCliffordTowerUnification.clTowerEquivMatrix B n) x y h
+
+/-- The existing finite-stage noncommutative mass-gap operator has an additive
+log-potential law: when the input mass operators commute, exponentiating the
+negative scaled mass-gap operator of their sum factors as the ordered product
+of the two finite-stage operator exponentials. The proof combines the existing
+`massGapOp_add` and `massGapOp_commute_of_commute` results with the transported
+Clifford-tower exponential; it does not assume the base algebra is commutative. -/
+theorem massGapOp_logPotential_add_of_commute
+    (n : ℕ) (m₁ m₂ : B) (hcomm : Commute m₁ m₂) (t : ℝ) :
+    towerOperatorExp n
+        (-(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          (m₁ + m₂) n)) =
+      towerOperatorExp n
+        (-(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₁ n)) *
+      towerOperatorExp n
+        (-(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₂ n)) := by
+  have hmass_add :=
+    InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp_add
+      m₁ m₂ n
+  have hmass_comm :=
+    InfoGeometry.OperatorAlgebra.NoncommMassOperatorLogPotentialAdditivity.massGapOp_commute_of_commute
+      hcomm n
+  have hscaled :
+      Commute
+        (-(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₁ n))
+        (-(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₂ n)) :=
+    ((hmass_comm.smul_left t).smul_right t).neg_left.neg_right
+  have harg :
+      -(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+        (m₁ + m₂) n) =
+        -(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₁ n) +
+        -(t • InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.massGapOp
+          m₂ n) := by
+    rw [hmass_add, smul_add, neg_add]
+  rw [harg]
+  exact towerOperatorExp_add_of_commute n _ _ hscaled
+
+/-- Ordered exponential product of the initial squared mass and the successive
+scale contributions. The factors remain in their stated order, so this is
+defined for noncommutative normed algebras. -/
+noncomputable def cumulativeMassSqExpProduct
+    (D₀ : B) (m : ℕ → B) (t : ℝ) : ℕ → B
+  | 0 => NormedSpace.exp (-(t • (D₀ * D₀)))
+  | n + 1 => cumulativeMassSqExpProduct D₀ m t n *
+      NormedSpace.exp (-(t • (m n * m n)))
+
+/-- The exponential of the cumulative mass-square potential factors into the
+initial Dirac mass contribution and the successive scale contributions,
+provided each new mass-square term commutes with the preceding cumulative
+operator. This is the finite-stage Gibbs/log-potential law corresponding to
+`all_scales_connes_dirac_mass_entropy_tower`: additive mass-square energy gives
+multiplicative ordered exponential evolution. -/
+theorem exp_neg_cumulativeMassSq_factorization
+    (D₀ : B) (m : ℕ → B)
+    (hcomm : ∀ n,
+      Commute (cumulativeMassSq D₀ m n) (m n * m n)) (t : ℝ) :
+    ∀ N : ℕ,
+      NormedSpace.exp (-(t • cumulativeMassSq D₀ m N)) =
+        cumulativeMassSqExpProduct D₀ m t N := by
+  intro N
+  induction N with
+  | zero => rfl
+  | succ n ih =>
+      have hsplit : cumulativeMassSq D₀ m (n + 1) =
+          cumulativeMassSq D₀ m n + m n * m n := rfl
+      calc
+        NormedSpace.exp (-(t • cumulativeMassSq D₀ m (n + 1))) =
+            NormedSpace.exp (-(t • cumulativeMassSq D₀ m n)) *
+              NormedSpace.exp (-(t • (m n * m n))) := by
+                rw [hsplit]
+                exact InfoGeometry.OperatorAlgebra.NoncommMassOperatorLogPotentialAdditivity.exp_neg_mass_add_of_commute
+                  (hcomm n) t
+        _ = cumulativeMassSqExpProduct D₀ m t n *
+              NormedSpace.exp (-(t • (m n * m n))) := by rw [ih]
+        _ = cumulativeMassSqExpProduct D₀ m t (n + 1) := rfl
+
+/-- The central-scale hypothesis used by the Dirac tower makes each new
+mass-square contribution commute with the preceding cumulative mass square,
+so the ordered Gibbs factorization follows without a separate commutation
+assumption. -/
+theorem exp_neg_cumulativeMassSq_factorization_of_central_masses
+    (D₀ : B) (m : ℕ → B)
+    (hm_central : ∀ (k : ℕ) (x : B), m k * x = x * m k) (t : ℝ) :
+    ∀ N : ℕ,
+      NormedSpace.exp (-(t • cumulativeMassSq D₀ m N)) =
+        cumulativeMassSqExpProduct D₀ m t N := by
+  apply exp_neg_cumulativeMassSq_factorization D₀ m _ t
+  intro n
+  change cumulativeMassSq D₀ m n * (m n * m n) =
+    (m n * m n) * cumulativeMassSq D₀ m n
+  calc
+    cumulativeMassSq D₀ m n * (m n * m n) =
+        (cumulativeMassSq D₀ m n * m n) * m n := by rw [← mul_assoc]
+    _ = (m n * cumulativeMassSq D₀ m n) * m n := by
+        rw [← hm_central n (cumulativeMassSq D₀ m n)]
+    _ = m n * (cumulativeMassSq D₀ m n * m n) := by rw [mul_assoc]
+    _ = m n * (m n * cumulativeMassSq D₀ m n) := by
+        rw [hm_central n (cumulativeMassSq D₀ m n)]
+    _ = (m n * m n) * cumulativeMassSq D₀ m n := by rw [← mul_assoc]
+
+/-- The base Gibbs operator for the cumulative mass-square potential, represented
+at finite recursive matrix stage `N`. The matrix tower remains the carrier; this
+definition does not silently equip its recursively chosen Ring with a second
+analytic structure. -/
+noncomputable def connesDiracTowerGibbs
+    (D₀ : B) (m : ℕ → B) (N : ℕ) (t : ℝ) : ClTower B N :=
+  towerScalar N (NormedSpace.exp (-(t • cumulativeMassSq D₀ m N)))
+
+/-- The additive mass-square law lifts the base Gibbs factorization to the
+actual recursively doubled Dirac operator carrier. Each side is represented
+as an operator in `ClTower B N`; the analytic exponential is taken in the base
+normed algebra and then sent through the canonical tower embedding. -/
+theorem exp_neg_connesDiracTower_massSq
+    (D₀ γ₀ : B) (m : ℕ → B)
+    (h_anti₀ : D₀ * γ₀ + γ₀ * D₀ = 0)
+    (h_γ₀_sq : γ₀ * γ₀ = 1)
+    (hm_central : ∀ (k : ℕ) (x : B), m k * x = x * m k)
+    (N : ℕ) (t : ℝ) :
+    connesDiracTower D₀ γ₀ m N * connesDiracTower D₀ γ₀ m N =
+        towerScalar N (cumulativeMassSq D₀ m N) ∧
+      connesDiracTowerGibbs D₀ m N t =
+        towerScalar N (cumulativeMassSqExpProduct D₀ m t N) := by
+  have hmass :=
+    (all_scales_connes_dirac_mass_entropy_tower D₀ γ₀ m h_anti₀ h_γ₀_sq
+      hm_central N).2.2.1
+  refine ⟨hmass, ?_⟩
+  unfold connesDiracTowerGibbs
+  rw [exp_neg_cumulativeMassSq_factorization_of_central_masses
+    D₀ m hm_central t N]
+
+/-- Ordered finite-stage product of the operator exponentials associated with
+the initial squared Dirac mass and each successive scale mass. Every factor is
+an element of the same noncommutative carrier `ClTower B stage`. -/
+noncomputable def towerMassSqOperatorExpProduct
+    (D₀ : B) (m : ℕ → B) (t : ℝ) (stage : ℕ) : ℕ → ClTower B stage
+  | 0 => towerOperatorExp stage
+      (towerScalar stage (-(t • (D₀ * D₀))))
+  | k + 1 => towerMassSqOperatorExpProduct D₀ m t stage k *
+      towerOperatorExp stage (towerScalar stage (-(t • (m k * m k))))
+
+/-- At every fixed finite matrix stage, the transported operator exponential
+of the accumulated mass-square potential factors into the ordered operator
+exponentials of its additive terms. Only the stated centrality of each scale
+mass is used to establish the required commutations; no commutative or diagonal
+replacement of the tower carrier is made. -/
+theorem towerOperatorExp_neg_towerScalar_cumulativeMassSq_factorization
+    (D₀ : B) (m : ℕ → B)
+    (hm_central : ∀ (k : ℕ) (x : B), m k * x = x * m k)
+    (t : ℝ) (stage k : ℕ) :
+    towerOperatorExp stage
+        (towerScalar stage (-(t • cumulativeMassSq D₀ m k))) =
+      towerMassSqOperatorExpProduct D₀ m t stage k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+      have hbase : Commute (cumulativeMassSq D₀ m k) (m k * m k) := by
+        change cumulativeMassSq D₀ m k * (m k * m k) =
+          (m k * m k) * cumulativeMassSq D₀ m k
+        calc
+          cumulativeMassSq D₀ m k * (m k * m k) =
+              (cumulativeMassSq D₀ m k * m k) * m k := by rw [← mul_assoc]
+          _ = (m k * cumulativeMassSq D₀ m k) * m k := by
+              rw [← hm_central k (cumulativeMassSq D₀ m k)]
+          _ = m k * (cumulativeMassSq D₀ m k * m k) := by rw [mul_assoc]
+          _ = m k * (m k * cumulativeMassSq D₀ m k) := by
+              rw [hm_central k (cumulativeMassSq D₀ m k)]
+          _ = (m k * m k) * cumulativeMassSq D₀ m k := by rw [← mul_assoc]
+      have hscaled : Commute (-(t • cumulativeMassSq D₀ m k))
+          (-(t • (m k * m k))) :=
+        ((hbase.smul_left t).smul_right t).neg_left.neg_right
+      have hoperator : Commute
+          (towerScalar stage (-(t • cumulativeMassSq D₀ m k)))
+          (towerScalar stage (-(t • (m k * m k)))) := by
+        change towerScalar stage (-(t • cumulativeMassSq D₀ m k)) *
+          towerScalar stage (-(t • (m k * m k))) =
+          towerScalar stage (-(t • (m k * m k))) *
+            towerScalar stage (-(t • cumulativeMassSq D₀ m k))
+        rw [← towerScalar_mul, ← towerScalar_mul, hscaled.eq]
+      have harg : towerScalar stage
+          (-(t • cumulativeMassSq D₀ m (k + 1))) =
+          towerScalar stage (-(t • cumulativeMassSq D₀ m k)) +
+            towerScalar stage (-(t • (m k * m k))) := by
+        rw [cumulativeMassSq, smul_add, neg_add, towerScalar_add]
+      calc
+        towerOperatorExp stage
+            (towerScalar stage (-(t • cumulativeMassSq D₀ m (k + 1)))) =
+            towerOperatorExp stage
+              (towerScalar stage (-(t • cumulativeMassSq D₀ m k)) +
+                towerScalar stage (-(t • (m k * m k)))) := by rw [harg]
+        _ = towerOperatorExp stage
+              (towerScalar stage (-(t • cumulativeMassSq D₀ m k))) *
+            towerOperatorExp stage (towerScalar stage (-(t • (m k * m k)))) :=
+              towerOperatorExp_add_of_commute stage _ _ hoperator
+        _ = towerMassSqOperatorExpProduct D₀ m t stage k *
+              towerOperatorExp stage (towerScalar stage (-(t • (m k * m k)))) := by
+                rw [ih]
+        _ = towerMassSqOperatorExpProduct D₀ m t stage (k + 1) := rfl
+
+/-- Operator-valued Gibbs transform of the cumulative Dirac mass-square
+potential at finite stage `N`, evaluated through the Bott–Clifford matrix
+representation while remaining an element of `ClTower B N`. -/
+noncomputable def connesDiracTowerOperatorGibbs
+    (D₀ : B) (m : ℕ → B) (N : ℕ) (t : ℝ) : ClTower B N :=
+  towerOperatorExp N (-(t • towerScalar N (cumulativeMassSq D₀ m N)))
+
+/-- The Dirac square is the embedded cumulative mass-square operator, and its
+operator-valued Gibbs transform factors into the ordered scale contributions
+inside the same finite-stage noncommutative tower. -/
+theorem exp_neg_connesDiracTower_operator_massSq_factorization
+    (D₀ γ₀ : B) (m : ℕ → B)
+    (h_anti₀ : D₀ * γ₀ + γ₀ * D₀ = 0)
+    (h_γ₀_sq : γ₀ * γ₀ = 1)
+    (hm_central : ∀ (k : ℕ) (x : B), m k * x = x * m k)
+    (N : ℕ) (t : ℝ) :
+    connesDiracTower D₀ γ₀ m N * connesDiracTower D₀ γ₀ m N =
+      towerScalar N (cumulativeMassSq D₀ m N) ∧
+    connesDiracTowerOperatorGibbs D₀ m N t =
+      towerMassSqOperatorExpProduct D₀ m t N N := by
+  have hmass := (all_scales_connes_dirac_mass_entropy_tower D₀ γ₀ m
+    h_anti₀ h_γ₀_sq hm_central N).2.2.1
+  refine ⟨hmass, ?_⟩
+  unfold connesDiracTowerOperatorGibbs
+  rw [← towerScalar_neg_smul]
+  exact towerOperatorExp_neg_towerScalar_cumulativeMassSq_factorization
+    D₀ m hm_central t N N
+
+end ArchetypeDH3_DH4_AnalyticMassEntropy
 
 section ArchetypeUZ1_NonCentralDiracHiggsTower
 

@@ -548,7 +548,7 @@ theorem superTrace_isOspEven_zero {m b : ℕ}
     {E : Matrix (Fin m ⊕ (Fin b ⊕ Fin b)) (Fin m ⊕ (Fin b ⊕ Fin b)) ℝ}
     (hE : isOspEven E) : superTrace E = 0 := by
   have h2 := two_mul_superTrace_isOspEven hE
-  linarith
+  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
 theorem superTrace_isOspOdd_zero {m b : ℕ}
     {X : Matrix (Fin m ⊕ (Fin b ⊕ Fin b)) (Fin m ⊕ (Fin b ⊕ Fin b)) R}
@@ -669,7 +669,7 @@ theorem blockBerezinian_mul_even {M₁ M₂ : Matrix (α ⊕ β) (α ⊕ β) K}
   rw [blockBerezinian_even h1, blockBerezinian_even h2]
   rw [h12]
   simp only [toBlocks₁₁_fromBlocks_eq, toBlocks₂₂_fromBlocks_eq, det_mul]
-  ring
+  exact (div_mul_div_comm _ _ _ _).symm
 
 theorem det_eq_det_schurComp_mul_det {M : Matrix (α ⊕ β) (α ⊕ β) K}
     (hdet : IsUnit M.toBlocks₂₂.det) :

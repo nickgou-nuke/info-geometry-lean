@@ -1900,7 +1900,7 @@ theorem t5_m1_03_graded_diff_bridge_general_nonvacuous :
 
 private def evenDiagFlipMap : (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) where
   toFun v := ![v 0, -v 1, v 2, -v 3]
-  map_add' x y := by ext i; fin_cases i <;> (simp; try abel)
+  map_add' x y := by ext i; fin_cases i <;> simp [add_comm]
   map_smul' c x := by ext i; fin_cases i <;> simp
 
 private def evenDiagStar : Module.End ℂ (ExteriorAlgebra ℂ (Fin 4 → ℂ)) :=

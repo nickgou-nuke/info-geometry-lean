@@ -236,8 +236,8 @@ class PhaseSpaceRecompositionBridgeTests(unittest.TestCase):
                 R.couplingLogDefect
                   = PolarizedRecompositionData.generalizedMetricTwistShadow R := by
               exact
-                InfoGeometry.Canonical.PhaseSpaceRecompositionBridge.PolarizedRecompositionData.phaseTransport_descends_to_generalizedMetricTwistShadow
-                  (R := R)
+                (InfoGeometry.Canonical.GeneralizedMetricRecompositionBridge.PolarizedRecompositionData.generalizedMetricTwistShadow_eq_couplingLogDefect
+                  (R := R)).symm
 
             end
 
@@ -270,7 +270,7 @@ class PhaseSpaceRecompositionBridgeTests(unittest.TestCase):
                   InfoGeometry.Canonical.RelativePotentialCountBridge.countRay refPlus hrefPlus) :
                 True := by
               have _ :=
-                InfoGeometry.Canonical.PhaseSpaceRecompositionBridge.PolarizedRecompositionData.plus_phaseSpace_projectiveCount_junction_of_countRays
+                InfoGeometry.Canonical.PhaseSpacePolarizedBridge.PlusRestrictedRelativeModularData.phaseSpace_projectiveCount_junction_of_countRays
                   (R := R) (ρ := ρ) (counts := countsPlus) (ref := refPlus)
                   (hcounts := hcountsPlus) (href := hrefPlus)
                   (hsource := hplusSource) (htarget := hplusTarget) (i := iPlus)
@@ -287,7 +287,7 @@ class PhaseSpaceRecompositionBridgeTests(unittest.TestCase):
                   InfoGeometry.Canonical.RelativePotentialCountBridge.countRay refMinus hrefMinus) :
                 True := by
               have _ :=
-                InfoGeometry.Canonical.PhaseSpaceRecompositionBridge.PolarizedRecompositionData.phaseSpace_projectiveCount_weld_of_countRays
+                InfoGeometry.Canonical.PhaseSpacePolarizedBridge.PolarizedRelativeModularPair.phaseSpace_projectiveCount_weld_of_countRays
                   (R := R) (ρ := ρ)
                   (countsPlus := countsPlus) (refPlus := refPlus)
                   (hcountsPlus := hcountsPlus) (hrefPlus := hrefPlus)
@@ -309,7 +309,7 @@ class PhaseSpaceRecompositionBridgeTests(unittest.TestCase):
                   InfoGeometry.Canonical.RelativePotentialCountBridge.countRay refMinus hrefMinus) :
                 True := by
               have _ :=
-                InfoGeometry.Canonical.PhaseSpaceRecompositionBridge.PolarizedRecompositionData.phaseSpace_projectiveCount_weld_identifies_twistShadow_of_countRays
+                InfoGeometry.Canonical.PhaseSpacePolarizedBridge.PolarizedRelativeModularPair.phaseSpace_projectiveCount_weld_of_countRays
                   (R := R) (ρ := ρ)
                   (countsPlus := countsPlus) (refPlus := refPlus)
                   (hcountsPlus := hcountsPlus) (hrefPlus := hrefPlus)
@@ -318,6 +318,9 @@ class PhaseSpaceRecompositionBridgeTests(unittest.TestCase):
                   (hcountsMinus := hcountsMinus) (hrefMinus := hrefMinus)
                   (hminusSource := hminusSource) (hminusTarget := hminusTarget)
                   (iPlus := iPlus) (iMinus := iMinus)
+              have _ :=
+                InfoGeometry.Canonical.GeneralizedMetricRecompositionBridge.PolarizedRecompositionData.generalizedMetricTwistShadow_eq_couplingLogDefect
+                  (R := R)
               trivial
 
             end CountJunction

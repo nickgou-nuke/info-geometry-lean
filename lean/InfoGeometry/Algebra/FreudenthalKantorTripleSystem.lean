@@ -210,7 +210,7 @@ theorem leftMulOp_comm_rightMulOp {c : U}
         data.triple (data.triple c c z) c c - data.triple z c c := by
       simpa [sub_eq_add_neg] using hL
     exact eq_of_sub_eq_zero (by rw [← sub_sub_sub_cancel_right _ _ (data.triple z c c), hL', sub_self])
-  simpa [mul_apply_eq_comp, leftMulOp, rightMulOp] using hEq
+  simpa [Module.End.mul_apply, leftMulOp, rightMulOp] using hEq
 
 /-- Fundamental Kamiya Peirce orthogonality `N_δ ∘ T_δ = 0` for any tripotent `c`
 when `δ^2 = 1`. -/
@@ -238,7 +238,7 @@ theorem peirceN_mul_peirceT {c : U}
           data.delta • peirceN data c (peirceN data c z) := by
     simp [map_add, map_smul]
   rw [← hmap, hinner] at hK'
-  simpa [mul_apply_eq_comp] using hK'
+  simpa [Module.End.mul_apply] using hK'
 
 /-- Commuting Peirce orthogonality `T_δ ∘ N_δ = 0` for any tripotent `c`
 in a `(-1, δ)`-FKTS with `δ^2 = 1`. -/
@@ -250,7 +250,7 @@ theorem peirceT_mul_peirceN {c : U}
     intro z
     have hLR : leftMulOp data c (rightMulOp data c z) = rightMulOp data c (leftMulOp data c z) :=
       LinearMap.congr_fun (leftMulOp_comm_rightMulOp data heps hc) z
-    simp only [mul_apply_eq_comp, peirceT, peirceN, LinearMap.add_apply, LinearMap.sub_apply,
+    simp only [Module.End.mul_apply, peirceT, peirceN, LinearMap.add_apply, LinearMap.sub_apply,
       LinearMap.smul_apply, one_apply_eq_self, map_add, map_sub, map_smul]
     rw [hLR]
     simp only [smul_add, smul_sub, smul_smul]
@@ -292,7 +292,7 @@ theorem peirceVHalf_le_ker_peirceT {c : U}
   rintro _ ⟨x, rfl⟩
   rw [LinearMap.mem_ker]
   have h := LinearMap.congr_fun (peirceT_mul_peirceN data heps hdelta hc) x
-  simpa [mul_apply_eq_comp] using h
+  simpa [Module.End.mul_apply] using h
 
 theorem peirceV1_le_ker_peirceN {c : U}
     (hdelta : data.delta ^ 2 = 1) (hc : IsTripotent data c) :
@@ -300,7 +300,7 @@ theorem peirceV1_le_ker_peirceN {c : U}
   rintro _ ⟨x, rfl⟩
   rw [LinearMap.mem_ker]
   have h := LinearMap.congr_fun (peirceN_mul_peirceT data hdelta hc) x
-  simpa [mul_apply_eq_comp] using h
+  simpa [Module.End.mul_apply] using h
 
 theorem peirce_iSupIndep {c : U}
     (hNT : peirceN data c * peirceT data c = 0)
@@ -311,11 +311,11 @@ theorem peirce_iSupIndep {c : U}
   have hV1_kerN : peirceV1 data c ≤ LinearMap.ker (peirceN data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hNT x
+    simpa [Module.End.mul_apply] using LinearMap.congr_fun hNT x
   have hVH_kerT : peirceVHalf data c ≤ LinearMap.ker (peirceT data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hTN x
+    simpa [Module.End.mul_apply] using LinearMap.congr_fun hTN x
   have hN_bot : ∀ (y : U), y ∈ LinearMap.range (peirceN data c) →
       y ∈ LinearMap.ker (peirceN data c) → y = 0 := fun y hy1 hy2 => by
     have hbot : LinearMap.range (peirceN data c) ⊓ LinearMap.ker (peirceN data c) = ⊥ :=
@@ -407,7 +407,7 @@ theorem peirce_iSup_eq_top {c : U}
   have hV1_kerN : peirceV1 data c ≤ LinearMap.ker (peirceN data c) := by
     rintro _ ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
-    simpa [mul_apply_eq_comp] using LinearMap.congr_fun hNT x
+    simpa [Module.End.mul_apply] using LinearMap.congr_fun hNT x
   rw [eq_top_iff]
   intro x _
   have hxN : x ∈ LinearMap.range (peirceN data c) ⊔ LinearMap.ker (peirceN data c) := by

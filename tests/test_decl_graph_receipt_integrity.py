@@ -1,7 +1,6 @@
-"""UNRUN candidate; parent destination: tests/test_decl_graph_receipt_integrity.py.
+"""Receipt integrity tests using mocked processes and database objects.
 
-Requires g_a_receipt_integrity_v2.patch integrated against its observed owners.
-All processes, credentials and database objects are mocked; no real services.
+No real ArangoDB or PostgreSQL service is accessed.
 """
 from argparse import Namespace
 import io
@@ -112,6 +111,10 @@ class ReceiptValidationTests(unittest.TestCase):
         db, receipt = self.fixture(emittedEdgeCount=0, validEdgeCount=0)
         self.assertEqual(resolve_decl_graph_generation(db, 'test'), receipt)
 
+    def test_defining_module_selector_is_valid_generation_scope(self):
+        db, receipt = self.fixture(namespace='module:InfoGeometry')
+        self.assertEqual(resolve_decl_graph_generation(db, 'test'), receipt)
+
     def test_metadata_is_required_but_not_a_build_certificate(self):
         for field, bad in (
             ('buildFingerprint', ''), ('buildFingerprint', 'opaque'),
@@ -197,7 +200,7 @@ class StreamIntegrityTests(unittest.TestCase):
 
     def test_empty_declarations_fail_but_nonempty_zero_edge_graph_publishes(self):
         self.assert_unpublished([])
-        code, collections, _ = self.run_stream([{'name': 'A'}, ''])
+        code, collections, _ = self.run_stream([{'name': 'A', 'kind': 'theorem'}, ''])
         self.assertEqual(code, 0)
         receipt = collections['decl_graph_generations'].receipts[0]
         self.assertEqual((receipt['declarationCount'], receipt['emittedEdgeCount'],

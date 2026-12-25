@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.LLM.GrammarOperatorBridge
+import Mathlib.Data.Finset.SymmDiff
 
 /-!
 # Finite parse events and their conditional probabilities
@@ -22,6 +23,7 @@ noncomputable section
 namespace InfoGeometry.LLM.FiniteParse
 
 open Convexity FiniteParseForest
+open scoped symmDiff
 
 section Events
 
@@ -50,6 +52,27 @@ theorem eventMass_mono (w : D → ℝ) (hw : ∀ d, 0 ≤ w d)
   by_cases hs : d ∈ s
   · simp [hs, h hs]
   · by_cases ht : d ∈ t <;> simp [hs, ht, hw d]
+
+/-- The weight of the symmetric difference is the squared-indicator distance
+between two events, expressed through their separate masses and overlap. -/
+theorem eventMass_symmDiff (w : D → ℝ) (s t : Finset D) :
+    eventMass w (s ∆ t) =
+      eventMass w s + eventMass w t - 2 * eventMass w (s ∩ t) := by
+  classical
+  unfold eventMass
+  calc
+    (∑ d, if d ∈ s ∆ t then w d else 0) =
+        ∑ d, ((if d ∈ s then w d else 0) + (if d ∈ t then w d else 0) -
+          2 * (if d ∈ s ∩ t then w d else 0)) := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      by_cases hs : d ∈ s <;> by_cases ht : d ∈ t <;>
+        simp [Finset.mem_symmDiff, hs, ht] <;> ring
+    _ = (∑ d, if d ∈ s then w d else 0) +
+        (∑ d, if d ∈ t then w d else 0) -
+        2 * (∑ d, if d ∈ s ∩ t then w d else 0) := by
+      simp only [Finset.mul_sum]
+      rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
 
 theorem eventMass_le_total (w : D → ℝ) (hw : ∀ d, 0 ≤ w d) (s : Finset D) :
     eventMass w s ≤ ∑ d, w d := by

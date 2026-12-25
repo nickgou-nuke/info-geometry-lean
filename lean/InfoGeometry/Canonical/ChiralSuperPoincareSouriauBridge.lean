@@ -141,6 +141,62 @@ theorem lorentz_lorentz_commutator {A : Type*} [Ring A] (P : PoincareAlgebraSock
         minkowskiMetricCoeff ρ ν • P.lorentz σ μ :=
   P.lorentz_lorentz_bracket ρ σ μ ν
 
+/-- A boost mixes the time-translation generator with the corresponding
+spatial translation, in the signature convention used by this socket. -/
+theorem boost_time_translation_bracket {A : Type*} [Ring A]
+    (P : PoincareAlgebraSocket A) (i : Fin 3) :
+    poincareCommutator (P.lorentz 0 (Fin.succ i)) (P.momentum 0) =
+      -P.momentum (Fin.succ i) := by
+  rw [P.lorentz_momentum_bracket 0 (Fin.succ i) 0]
+  simp [minkowskiMetricCoeff]
+
+/-- A boost mixes the matching spatial translation back with the
+time-translation generator. -/
+theorem boost_spatial_translation_bracket {A : Type*} [Ring A]
+    (P : PoincareAlgebraSocket A) (i : Fin 3) :
+    poincareCommutator (P.lorentz 0 (Fin.succ i))
+        (P.momentum (Fin.succ i)) = -P.momentum 0 := by
+  have hi : (Fin.succ i : SpacetimeIndex) ≠ 0 := Fin.succ_ne_zero i
+  rw [P.lorentz_momentum_bracket 0 (Fin.succ i) (Fin.succ i)]
+  rw [minkowskiMetricCoeff_space_self _ hi,
+      minkowskiMetricCoeff_off_diag 0 (Fin.succ i) (Ne.symm hi)]
+  simp [minkowskiMetricCoeff_time_time]
+
+/-- The time-translation generator is a scalar under spatial rotations. -/
+theorem spatial_lorentz_time_translation_commutator_zero {A : Type*} [Ring A]
+    (P : PoincareAlgebraSocket A) (i j : Fin 3) :
+    poincareCommutator (P.lorentz (Fin.succ i) (Fin.succ j)) (P.momentum 0) = 0 := by
+  have hi : (Fin.succ i : SpacetimeIndex) ≠ 0 := Fin.succ_ne_zero i
+  have hj : (Fin.succ j : SpacetimeIndex) ≠ 0 := Fin.succ_ne_zero j
+  rw [P.lorentz_momentum_bracket (Fin.succ i) (Fin.succ j) 0]
+  rw [minkowskiMetricCoeff_off_diag (Fin.succ j) 0 hj,
+      minkowskiMetricCoeff_off_diag (Fin.succ i) 0 hi]
+  simp
+
+/-- In a representation of the full Poincare brackets, a time translation
+that commutes with even one boost must vanish. In particular, a nonzero
+time-translation generator cannot be a central element of the full algebra. -/
+theorem boost_commuting_time_translation_forces_zero {A : Type*} [Ring A]
+    (P : PoincareAlgebraSocket A) (i : Fin 3)
+    (h : poincareCommutator (P.lorentz 0 (Fin.succ i)) (P.momentum 0) = 0) :
+    P.momentum 0 = 0 := by
+  have hspace : P.momentum (Fin.succ i) = 0 := by
+    rw [P.boost_time_translation_bracket i] at h
+    exact neg_eq_zero.mp h
+  have hback := P.boost_spatial_translation_bracket i
+  rw [hspace] at hback
+  have hzero : (0 : A) = -P.momentum 0 := by
+    simpa [poincareCommutator] using hback
+  exact neg_eq_zero.mp hzero.symm
+
+/-- A nonzero time translation therefore fails the boost-centrality test. -/
+theorem nonzero_time_translation_not_boost_central {A : Type*} [Ring A]
+    (P : PoincareAlgebraSocket A) (i : Fin 3)
+    (hP : P.momentum 0 ≠ 0) :
+    poincareCommutator (P.lorentz 0 (Fin.succ i)) (P.momentum 0) ≠ 0 := by
+  intro h
+  exact hP (P.boost_commuting_time_translation_forces_zero i h)
+
 end PoincareAlgebraSocket
 
 /-- Twistor/null-incidence data needed before the chiral algebra can be read geometrically. -/

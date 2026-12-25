@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.UHFBoundaryExactSequence
@@ -43,8 +49,9 @@ def DiracComm (A : CantorOp) : CantorOp :=
 def metricTestOp : CantorOp :=
   S_R_linear * star_S_R_linear
 
-/-- The commutator `[D, S_R S_R*]` squares to `-1`. This algebraic identity
-    implies that the operator has unit spectral norm. -/
+/-- The commutator `[D, S_R S_R*]` squares algebraically to `-1` in the
+    operator algebra. No operator-norm or spectral-norm conclusion is asserted
+    by this theorem. -/
 theorem metricTestOp_commutator_sq :
     DiracComm metricTestOp * DiracComm metricTestOp = -1 := by
   ext f x

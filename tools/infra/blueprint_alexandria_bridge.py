@@ -38,7 +38,7 @@ from igf.common.hashing import stable_hash
 
 
 def slug(text: str) -> str:
-    return slugify(text, max_len=80) or "node"
+    return slugify(text)[:80] or "node"
 
 
 def suggested_lean_name(title: str, idx: int) -> str:

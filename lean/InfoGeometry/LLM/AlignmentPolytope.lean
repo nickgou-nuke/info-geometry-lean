@@ -170,4 +170,28 @@ theorem cyclicObstruction_spec :
     rw [cyclicHull_constant_diagonal h 2 0, sub_self] at hgap
     norm_num at hgap
 
+/-- Quantitative separation from the realizable cyclic hull: every matrix in
+the hull is at least `3/8` away in the maximum error of these two diagonal
+entries. This uses actual hull membership via `cyclicHull_constant_diagonal`. -/
+theorem cyclicObstruction_hull_gap_ge_three_eighths
+    (P : Matrix (Fin 3) (Fin 3) ℝ)
+    (hP : P ∈ alignmentHull (Set.range cyclicShift)) :
+    (3 / 8 : ℝ) ≤ max |cyclicObstruction 0 0 - P 0 0|
+      |cyclicObstruction 2 2 - P 2 2| := by
+  have h00 : cyclicObstruction 0 0 = 1 / 12 := by
+    norm_num [cyclicObstruction]
+  have h22 : cyclicObstruction 2 2 = 10 / 12 := by
+    norm_num [cyclicObstruction]
+  have hdiag := cyclicHull_constant_diagonal hP 0 2
+  rw [h00, h22, hdiag]
+  have htri : (9 / 12 : ℝ) ≤ |1 / 12 - P 2 2| + |10 / 12 - P 2 2| := by
+    have h1 := le_abs_self (10 / 12 - P 2 2)
+    have h2 := neg_le_abs (1 / 12 - P 2 2)
+    linarith
+  have hmax : |1 / 12 - P 2 2| + |10 / 12 - P 2 2| ≤
+      2 * max |1 / 12 - P 2 2| |10 / 12 - P 2 2| := by
+    linarith [le_max_left |1 / 12 - P 2 2| |10 / 12 - P 2 2|,
+      le_max_right |1 / 12 - P 2 2| |10 / 12 - P 2 2|]
+  linarith
+
 end InfoGeometry.BalancedAttention

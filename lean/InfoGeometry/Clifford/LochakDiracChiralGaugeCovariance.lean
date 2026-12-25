@@ -442,24 +442,19 @@ theorem lhwrMassMat_normSq_identity (Φ : Vec8R) :
 theorem lhwrMassMat_chiralGauge (α : ℝ) (Φ : Vec8R) :
     lhwrMassMat (chiralGaugeMat α *ᵥ Φ) = chiralGaugeMat (-2 * α) * lhwrMassMat Φ := by
   rcases lochak_chiral_gauge_action α Φ with ⟨h1, h2, _, _, _⟩
-  dsimp [lhwrMassMat]
-  rw [h1, h2]
-  rw [← gamma0123Ring_real]
   have hcm : chiralGaugeMat (-2 * α) =
       trigGaugeMatRing (gamma0123Ring ℝ) (Real.cos (2 * α)) (-Real.sin (2 * α)) := by
-    dsimp [chiralGaugeMat, trigGaugeMatRing]
-    rw [← gamma0123Ring_real, show -2 * α = -(2 * α) by ring, Real.cos_neg, Real.sin_neg]
-  rw [hcm]
-  change trigGaugeMatRing (gamma0123Ring ℝ) _ _ =
-    trigGaugeMatRing (gamma0123Ring ℝ) (Real.cos (2 * α)) (-Real.sin (2 * α)) *
-      trigGaugeMatRing (gamma0123Ring ℝ) (omega1 Φ) (omega2 Φ)
-  rw [trig_sq_mat_prod (gamma0123Ring ℝ) (gamma0123Ring_sq ℝ)]
-  dsimp [trigGaugeMatRing]
-  have hc : Real.cos (2 * α) * omega1 Φ + Real.sin (2 * α) * omega2 Φ =
-      Real.cos (2 * α) * omega1 Φ - -Real.sin (2 * α) * omega2 Φ := by ring
-  have hs : -Real.sin (2 * α) * omega1 Φ + Real.cos (2 * α) * omega2 Φ =
-      Real.cos (2 * α) * omega2 Φ + -Real.sin (2 * α) * omega1 Φ := by ring
-  rw [hc, hs]
+    change Real.cos (-2 * α) • (1 : Mat8R) + Real.sin (-2 * α) • gamma0123R =
+      Real.cos (2 * α) • (1 : Mat8R) + (-Real.sin (2 * α)) • gamma0123R
+    rw [show -2 * α = -(2 * α) by ring, Real.cos_neg, Real.sin_neg]
+  have hL : lhwrMassMat (chiralGaugeMat α *ᵥ Φ) =
+      trigGaugeMatRing (gamma0123Ring ℝ) (omega1 (chiralGaugeMat α *ᵥ Φ))
+        (omega2 (chiralGaugeMat α *ᵥ Φ)) := rfl
+  have hR : lhwrMassMat Φ =
+      trigGaugeMatRing (gamma0123Ring ℝ) (omega1 Φ) (omega2 Φ) := rfl
+  rw [hL, hR, hcm, trig_sq_mat_prod (gamma0123Ring ℝ) (gamma0123Ring_sq ℝ), h1, h2]
+  change _ • (1 : Mat8R) + _ • gamma0123R = _ • (1 : Mat8R) + _ • gamma0123R
+  exact congrArg₂ (fun a b : ℝ => a • (1 : Mat8R) + b • gamma0123R) (by ring) (by ring)
 
 /-- **LHWR Chiral Mass Gauge Covariance Theorem (Lochak Eq. 40)**:
 Under chiral rotation `Φ ↦ U(α) Φ`, the nonlinear mass vector transforms by `U(α)⁻¹`:
@@ -468,33 +463,46 @@ matching the kinetic transformation `D_{B - ∂α}(U Φ) = U⁻¹ (D_B Φ)`! -/
 theorem lhwrChiralMassVec_chiralGauge_covariant (κ α : ℝ) (Φ : Vec8R) :
     lhwrChiralMassVec κ (chiralGaugeMat α *ᵥ Φ) =
       chiralGaugeMat (-α) *ᵥ lhwrChiralMassVec κ Φ := by
-  dsimp [lhwrChiralMassVec]
-  rw [lhwrMassMat_chiralGauge α Φ]
   have hcommP : chiralGaugeMat α * quatPR 2 = quatPR 2 * chiralGaugeMat α := by
-    dsimp [chiralGaugeMat]
-    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-      smul_mul_assoc, mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
+    have hP := gamma0123R_comm_quatPR 2
+    rw [chiralGaugeMat]
+    change (Real.cos α • (1 : Mat8R) + Real.sin α • gamma0123R) * quatPR 2 =
+      quatPR 2 * (Real.cos α • (1 : Mat8R) + Real.sin α • gamma0123R)
+    generalize gamma0123R = G at hP ⊢
+    generalize quatPR 2 = Q at hP ⊢
+    rw [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hP]
+  have hcG : chiralGaugeMat α * gamma0123R = gamma0123R * chiralGaugeMat α := by
+    change (Real.cos α • (1 : Mat8R) + Real.sin α • gamma0123R) * gamma0123R =
+      gamma0123R * (Real.cos α • (1 : Mat8R) + Real.sin α • gamma0123R)
+    generalize gamma0123R = G
+    rw [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
   have hcommM : chiralGaugeMat α * lhwrMassMat Φ = lhwrMassMat Φ * chiralGaugeMat α := by
-    dsimp [lhwrMassMat]
-    rw [mul_add, add_mul, mul_smul_comm, smul_mul_assoc,
-      mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
-    have hcG : chiralGaugeMat α * gamma0123R = gamma0123R * chiralGaugeMat α := by
-      dsimp [chiralGaugeMat]
-      rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-        smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
-    rw [hcG]
-  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-  refine congrArg (· *ᵥ Φ) ?_
-  calc
-    κ • (chiralGaugeMat (-2 * α) * lhwrMassMat Φ * quatPR 2) * chiralGaugeMat α
-        = κ • (chiralGaugeMat (-2 * α) * lhwrMassMat Φ * (quatPR 2 * chiralGaugeMat α)) := by
-            rw [smul_mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
-    _ = κ • (chiralGaugeMat (-2 * α) * ((lhwrMassMat Φ * chiralGaugeMat α) * quatPR 2)) := by
-            rw [← hcommP, Matrix.mul_assoc, Matrix.mul_assoc]
-    _ = κ • ((chiralGaugeMat (-2 * α) * chiralGaugeMat α) * (lhwrMassMat Φ * quatPR 2)) := by
-            rw [← hcommM, Matrix.mul_assoc, Matrix.mul_assoc]
-    _ = chiralGaugeMat (-α) * (κ • (lhwrMassMat Φ * quatPR 2)) := by
-            rw [chiralGaugeMat_mul, show -2 * α + α = -α by ring, mul_smul_comm]
+    rw [lhwrMassMat]
+    generalize chiralGaugeMat α = U at hcG ⊢
+    generalize gamma0123R = G at hcG ⊢
+    rw [mul_add, add_mul, Matrix.mul_smul, Matrix.smul_mul,
+      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, hcG]
+  have hmul : chiralGaugeMat (-2 * α) * chiralGaugeMat α = chiralGaugeMat (-α) := by
+    rw [chiralGaugeMat_mul, show -2 * α + α = -α by ring]
+  have hmat :
+      (κ • (chiralGaugeMat (-2 * α) * lhwrMassMat Φ * quatPR 2)) * chiralGaugeMat α =
+        chiralGaugeMat (-α) * (κ • (lhwrMassMat Φ * quatPR 2)) := by
+    generalize chiralGaugeMat (-2 * α) = U2 at hmul ⊢
+    generalize chiralGaugeMat (-α) = Um at hmul ⊢
+    generalize chiralGaugeMat α = U at hcommP hcommM hmul ⊢
+    generalize lhwrMassMat Φ = M at hcommM ⊢
+    generalize quatPR 2 = Q at hcommP ⊢
+    calc
+      κ • (U2 * M * Q) * U
+          = κ • (U2 * M * (Q * U)) := by rw [Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_assoc]
+      _ = κ • (U2 * ((M * U) * Q)) := by rw [← hcommP, Matrix.mul_assoc, Matrix.mul_assoc]
+      _ = κ • ((U2 * U) * (M * Q)) := by rw [← hcommM, Matrix.mul_assoc, Matrix.mul_assoc]
+      _ = Um * (κ • (M * Q)) := by rw [hmul, Matrix.mul_smul]
+  rw [lhwrChiralMassVec, lhwrChiralMassVec, lhwrMassMat_chiralGauge α Φ,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+  exact congrArg (· *ᵥ Φ) hmat
 
 /-- Under Daviau's electric `U(1)` gauge `E(α)`, the LHWR nonlinear mass transforms by `E(α)`:
 `lhwrChiralMassVec κ (E(α) Φ) = E(α) *ᵥ lhwrChiralMassVec κ Φ`. -/
@@ -503,32 +511,37 @@ theorem lhwrChiralMassVec_electricGauge_covariant (κ α : ℝ) (Φ : Vec8R) :
       electricGaugeMat α *ᵥ lhwrChiralMassVec κ Φ := by
   rcases daviau_electric_gauge_invariance α Φ with ⟨h1, h2, _, _⟩
   have hM : lhwrMassMat (electricGaugeMat α *ᵥ Φ) = lhwrMassMat Φ := by
-    dsimp [lhwrMassMat]
-    rw [h1, h2]
+    rw [lhwrMassMat, lhwrMassMat, h1, h2]
   have hcommP : electricGaugeMat α * quatPR 2 = quatPR 2 * electricGaugeMat α := by
-    dsimp [electricGaugeMat]
-    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-      smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
+    change (Real.cos α • (1 : Mat8R) + Real.sin α • quatPR 2) * quatPR 2 =
+      quatPR 2 * (Real.cos α • (1 : Mat8R) + Real.sin α • quatPR 2)
+    generalize quatPR 2 = Q
+    rw [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
+  have hcG : electricGaugeMat α * gamma0123R = gamma0123R * electricGaugeMat α := by
+    have hP := gamma0123R_comm_quatPR 2
+    change (Real.cos α • (1 : Mat8R) + Real.sin α • quatPR 2) * gamma0123R =
+      gamma0123R * (Real.cos α • (1 : Mat8R) + Real.sin α • quatPR 2)
+    generalize gamma0123R = G at hP
+    generalize quatPR 2 = Q at hP
+    rw [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hP.symm]
   have hcommM : electricGaugeMat α * lhwrMassMat Φ = lhwrMassMat Φ * electricGaugeMat α := by
-    dsimp [lhwrMassMat]
-    rw [mul_add, add_mul, mul_smul_comm, smul_mul_assoc,
-      mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
-    have hcG : electricGaugeMat α * gamma0123R = gamma0123R * electricGaugeMat α := by
-      dsimp [electricGaugeMat]
-      rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-        smul_mul_assoc, mul_smul_comm, one_mul, mul_one, gamma0123R_comm_quatPR 2]
-    rw [hcG]
-  dsimp [lhwrChiralMassVec]
-  rw [hM, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-  refine congrArg (· *ᵥ Φ) ?_
-  rw [smul_mul_assoc, mul_smul_comm]
-  refine congrArg (κ • ·) ?_
-  calc
-    (lhwrMassMat Φ * quatPR 2) * electricGaugeMat α
-        = lhwrMassMat Φ * (quatPR 2 * electricGaugeMat α) := Matrix.mul_assoc _ _ _
-    _ = lhwrMassMat Φ * (electricGaugeMat α * quatPR 2) := by rw [← hcommP]
-    _ = (lhwrMassMat Φ * electricGaugeMat α) * quatPR 2 := (Matrix.mul_assoc _ _ _).symm
-    _ = electricGaugeMat α * (lhwrMassMat Φ * quatPR 2) := by rw [← hcommM, Matrix.mul_assoc]
+    rw [lhwrMassMat]
+    generalize electricGaugeMat α = E at hcG ⊢
+    generalize gamma0123R = G at hcG ⊢
+    rw [mul_add, add_mul, Matrix.mul_smul, Matrix.smul_mul,
+      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, hcG]
+  have hmat :
+      (κ • (lhwrMassMat Φ * quatPR 2)) * electricGaugeMat α =
+        electricGaugeMat α * (κ • (lhwrMassMat Φ * quatPR 2)) := by
+    generalize electricGaugeMat α = E at hcommP hcommM ⊢
+    generalize lhwrMassMat Φ = M at hcommM ⊢
+    generalize quatPR 2 = Q at hcommP ⊢
+    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, ← hcommP,
+      ← Matrix.mul_assoc, ← hcommM, Matrix.mul_assoc]
+  rw [lhwrChiralMassVec, lhwrChiralMassVec, hM, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+  exact congrArg (· *ᵥ Φ) hmat
 
 /-- On the null lightcone / Weyl sector (`weylCrossInner Φ = 0`, equivalently `Ω₁² + Ω₂² = 0`),
 the LHWR mass term vanishes identically. -/

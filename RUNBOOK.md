@@ -1,8 +1,11 @@
 # InfoGeometry validation runbook
 
-Source reviewed on 2026-11-03 against
-`214f7bcf733eaf4720913bc2c082936f2480d3fc`. This page describes commands and
-their coverage. It is not a fresh full-build certificate. Follow
+This branch's port baseline is `mathlib-v4.36.0`, using Lean `v4.36.0` and
+Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. This page
+describes commands and their coverage. It is not a fresh full-build
+certificate. Independently pinned verification projects under `verification/`
+and `integrations/` must be run with their own declared toolchains and manifests;
+their historical receipts do not validate this root 4.36.0 port. Follow
 [AGENTS.md](AGENTS.md) for proof acceptance and change policy, and the
 [canonical pipeline](docs/CANONICAL_AGENT_PIPELINE.md) for optional integrations.
 
@@ -11,9 +14,9 @@ their coverage. It is not a fresh full-build certificate. Follow
 Run from the current repository root. Inspect the commit, remote, and working
 changes before editing. The pinned environment is defined by
 [lean-toolchain](lean-toolchain), [lakefile.lean](lakefile.lean), and
-[lake-manifest.json](lake-manifest.json). At the reviewed revision it uses
-Lean `v4.34.1` and Mathlib revision
-`d13f23b723b8a846827a245b89c10fc7d3f11612`.
+[lake-manifest.json](lake-manifest.json). On this branch they select Lean
+`v4.36.0` and Mathlib revision
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
 Do not update dependencies to make a check pass without authorization.
 Preserve existing build artifacts and follow the

@@ -7,12 +7,12 @@ import json
 import subprocess
 import sys
 
-EXPECTED = "leanprover/lean4:v4.34.1"
-EXPECTED_MATHLIB_REV = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+EXPECTED = "leanprover/lean4:v4.36.0"
+EXPECTED_MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 EXPECTED_PACKAGE_REVISIONS = {
     "mathlib": EXPECTED_MATHLIB_REV,
-    "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
-    "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+    "Qq": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "plausible": "054b228ce0ac61d767c6e71ba73a24728f191b72",
 }
 ROOT = Path(__file__).resolve().parents[2]
 MATHLIB = ROOT / ".lake" / "packages" / "mathlib"

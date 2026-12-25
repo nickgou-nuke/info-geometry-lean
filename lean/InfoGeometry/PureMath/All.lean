@@ -1,0 +1,66 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.PureMath.TripotentCliffordKrein
+import InfoGeometry.PureMath.SymmetricConeCayleyLegendre
+import InfoGeometry.PureMath.SelfConcordantConeContraction
+import InfoGeometry.PureMath.SingularSymplecticDrazin
+import InfoGeometry.PureMath.SymplecticCocycleDoubleBracket
+import InfoGeometry.PureMath.InvolutiveDescentUnimodularLattice
+import InfoGeometry.PureMath.ExactModularNoncommIdentities
+import InfoGeometry.PureMath.BinaryFormsMomentMaps
+import InfoGeometry.PureMath.PolygonModuliPentagon
+import InfoGeometry.PureMath.ConfluentKZGaudinPotential
+import InfoGeometry.PureMath.ArchetypeUnificationBridges
+import InfoGeometry.PureMath.OzakiIIModularGEMM
+import InfoGeometry.PureMath.MetriplecticAndSU11
+import InfoGeometry.PureMath.DrazinCoreCartanBridge
+import InfoGeometry.PureMath.FourthAndFifthRootDrazin
+import InfoGeometry.PureMath.KahlerGaussianParastatistics
+import InfoGeometry.PureMath.NarainSpacetimeDrazin
+import InfoGeometry.PureMath.WeylDikinAnomalyClock
+import InfoGeometry.PureMath.ErlangenLogPotentialOrder01
+import InfoGeometry.PureMath.ErlangenMetricAndKahlersOrder2
+import InfoGeometry.PureMath.HessianCurvatureJordan
+import InfoGeometry.PureMath.Order12OperatorCalculusAbstract
+import InfoGeometry.PureMath.Order12OperatorCalculusMatrix
+import InfoGeometry.PureMath.ParabolicBoundaryDrazinLog
+import InfoGeometry.PureMath.OperatorQuasiModularDerivations
+import InfoGeometry.PureMath.OperatorSiegelLogCocycle
+import InfoGeometry.PureMath.DedekindDeltaFiveGradedLift
+import InfoGeometry.PureMath.RankinCohenHopfAlgebra
+import InfoGeometry.PureMath.OperatorEisensteinThetaPoisson
+import InfoGeometry.Modular.AnalyticRamanujanPolynomialBridge
+import InfoGeometry.PureMath.CantorBitwordLattice
+import InfoGeometry.PureMath.NarainBitwordLattice
+import InfoGeometry.PureMath.GolayLeechNarain
+import InfoGeometry.PureMath.OzakiNarainLeechCRT
+import InfoGeometry.PureMath.AxiomAudit
+import InfoGeometry.PureMath.OrthogonalGrassmannianNarainCRT
+import InfoGeometry.PureMath.DyadicColimitProfiniteLimit
+import InfoGeometry.PureMath.OzakiColimitLatticeBridge
+import InfoGeometry.PureMath.OzakiLimitDuality
+import InfoGeometry.PureMath.ColimitLimitLatticeBridge
+import InfoGeometry.PureMath.OzakiColimitProjectiveBridges
+import InfoGeometry.PureMath.SplitG2P1WignerCenter
+import InfoGeometry.PureMath.OperatorMobiusLoxodromic
+import InfoGeometry.PureMath.BicomplexLoxodromicKreinBlock
+import InfoGeometry.PureMath.TwistorCoadjointPalatiniSolderingBridge
+import InfoGeometry.PureMath.TwistorCoadjointPalatiniSoldering
+import InfoGeometry.PureMath.ReductiveHomogeneousNomizuSuperGrassmannian
+import InfoGeometry.PureMath.TwoLevelLevel2SpacetimeHfbBridge
+import InfoGeometry.PureMath.RicciFlatHessian
+import InfoGeometry.PureMath.IndexKHyperpowerFittingBridge
+import InfoGeometry.PureMath.DikinBirkhoffSymmetricConeBridge
+import InfoGeometry.PureMath.SONNKStepNilradicalKillingIsotropy
+import InfoGeometry.PureMath.FiveGradedDoubleCopyBracketBridge
+import InfoGeometry.PureMath.GaloisArchitectureBridge
+import InfoGeometry.PureMath.GaloisArchitectureProjectiveLimitBridge
+
+/-!
+# PureMath Umbrella Module
+
+Re-exports all pure-mathematics formalizations in `InfoGeometry.PureMath`.
+-/

@@ -622,10 +622,17 @@ theorem wminAdjoint_eq_wmax {lam : ℝ}
   have ha' : a = ⟨(z : L²), hz⟩ := Subtype.ext ha
   rw [← ha', ha_eq]
 
-private theorem wminAdjoint_eq_wmax_mk {lam : ℝ} {f : L²}
-    (hf₁ : f ∈ (prolateWMin lam)†.domain) (hf₂ : f ∈ (prolateWMax lam).domain) :
-    (prolateWMin lam)† ⟨f, hf₁⟩ = prolateWMax lam ⟨f, hf₂⟩ :=
-  wminAdjoint_eq_wmax ⟨f, hf₁⟩ hf₂
+/-- Express `lagrangeGreen (prolateWMin lam)` purely in terms of `prolateWMax lam`,
+avoiding `isDefEq`/`whnf` unfolding of `LinearPMap.adjoint`. -/
+private theorem lagrangeGreen_eq_wmax (lam : ℝ)
+    (x y : (prolateWMin lam)†.domain)
+    (hx : (x : L²) ∈ (prolateWMax lam).domain)
+    (hy : (y : L²) ∈ (prolateWMax lam).domain) :
+    lagrangeGreen (prolateWMin lam) x y =
+      ⟪prolateWMax lam ⟨(x : L²), hx⟩, (y : L²)⟫_ℂ -
+        ⟪(x : L²), prolateWMax lam ⟨(y : L²), hy⟩⟫_ℂ := by
+  change ⟪(prolateWMin lam)† x, (y : L²)⟫_ℂ - ⟪(x : L²), (prolateWMin lam)† y⟫_ℂ = _
+  rw [wminAdjoint_eq_wmax x hx, wminAdjoint_eq_wmax y hy]
 
 /-- `L²` Fourier transform preserves the Lagrange–Green boundary form of `prolateWMin lam`. -/
 theorem lagrangeGreen_fourier (lam : ℝ) (x y : (prolateWMin lam)†.domain) :
@@ -635,19 +642,16 @@ theorem lagrangeGreen_fourier (lam : ℝ) (x y : (prolateWMin lam)†.domain) :
       lagrangeGreen (prolateWMin lam) x y := by
   have hx' : (x : L²) ∈ (prolateWMax lam).domain := mem_wmax_of_wminAdjoint x.2
   have hy' : (y : L²) ∈ (prolateWMax lam).domain := mem_wmax_of_wminAdjoint y.2
-  simp only [lagrangeGreen]
-  have hFx :
-      (prolateWMin lam)†
-        ⟨𝓕 (x : L²), mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hx')⟩ =
-      𝓕 ((prolateWMin lam)† x) := by
-    rw [wminAdjoint_eq_wmax_mk _ (fourier_mem_prolateWMax lam hx'),
-      prolateWMax_fourier lam ⟨(x : L²), hx'⟩, ← wminAdjoint_eq_wmax x hx']
-  have hFy :
-      (prolateWMin lam)†
-        ⟨𝓕 (y : L²), mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hy')⟩ =
-      𝓕 ((prolateWMin lam)† y) := by
-    rw [wminAdjoint_eq_wmax_mk _ (fourier_mem_prolateWMax lam hy'),
-      prolateWMax_fourier lam ⟨(y : L²), hy'⟩, ← wminAdjoint_eq_wmax y hy']
+  let Fx : (prolateWMin lam)†.domain :=
+    ⟨𝓕 (x : L²), mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hx')⟩
+  let Fy : (prolateWMin lam)†.domain :=
+    ⟨𝓕 (y : L²), mem_wminAdjoint_of_wmax (fourier_mem_prolateWMax lam hy')⟩
+  change lagrangeGreen (prolateWMin lam) Fx Fy = lagrangeGreen (prolateWMin lam) x y
+  rw [lagrangeGreen_eq_wmax lam Fx Fy (fourier_mem_prolateWMax lam hx') (fourier_mem_prolateWMax lam hy'),
+      lagrangeGreen_eq_wmax lam x y hx' hy']
+  dsimp only [Fx, Fy]
+  have hFx := prolateWMax_fourier lam ⟨(x : L²), hx'⟩
+  have hFy := prolateWMax_fourier lam ⟨(y : L²), hy'⟩
   rw [hFx, hFy, MeasureTheory.Lp.inner_fourier_eq, MeasureTheory.Lp.inner_fourier_eq]
 
 /-! ## 3. Actual `L²(ℝ)` forced vectors `{β₊, β̂₊, β₋, β̂₋}` & isotropy -/
@@ -941,8 +945,9 @@ def betaMinusHatWMinDom (lam : ℝ) (hl : 0 < lam) : (prolateWMin lam)†.domain
 
 theorem lagrangeGreen_betaPlus_self (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusWMinDom lam hl) (betaPlusWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaPlusWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaPlusL2_mem_WMax lam hl), prolateWMax_apply_betaPlusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaPlusWMinDom lam hl) (betaPlusWMinDom lam hl) (betaPlusL2_mem_WMax lam hl) (betaPlusL2_mem_WMax lam hl)]
+  dsimp only [betaPlusWMinDom]
+  rw [prolateWMax_apply_betaPlusL2 lam hl]
   have hreal : starRingEnd ℂ ⟪betaPlusImageL2 lam hl, betaPlusL2 lam⟫_ℂ =
       ⟪betaPlusImageL2 lam hl, betaPlusL2 lam⟫_ℂ := by
     rw [← inner_conjL2, conjL2_betaPlusImageL2, conjL2_betaPlusL2]
@@ -952,8 +957,9 @@ theorem lagrangeGreen_betaPlus_self (lam : ℝ) (hl : 0 < lam) :
 
 theorem lagrangeGreen_betaMinus_self (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaMinusWMinDom lam hl) (betaMinusWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaMinusWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaMinusL2_mem_WMax lam hl), prolateWMax_apply_betaMinusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaMinusWMinDom lam hl) (betaMinusWMinDom lam hl) (betaMinusL2_mem_WMax lam hl) (betaMinusL2_mem_WMax lam hl)]
+  dsimp only [betaMinusWMinDom]
+  rw [prolateWMax_apply_betaMinusL2 lam hl]
   have hreal : starRingEnd ℂ ⟪betaMinusImageL2 lam hl, betaMinusL2 lam⟫_ℂ =
       ⟪betaMinusImageL2 lam hl, betaMinusL2 lam⟫_ℂ := by
     rw [← inner_conjL2, conjL2_betaMinusImageL2, conjL2_betaMinusL2]
@@ -975,20 +981,18 @@ theorem lagrangeGreen_betaMinusHat_self (lam : ℝ) (hl : 0 < lam) :
 
 theorem lagrangeGreen_betaPlus_betaMinus (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusWMinDom lam hl) (betaMinusWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaPlusWMinDom, betaMinusWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaPlusL2_mem_WMax lam hl),
-    wminAdjoint_eq_wmax_mk _ (betaMinusL2_mem_WMax lam hl),
-    prolateWMax_apply_betaPlusL2 lam hl, prolateWMax_apply_betaMinusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaPlusWMinDom lam hl) (betaMinusWMinDom lam hl) (betaPlusL2_mem_WMax lam hl) (betaMinusL2_mem_WMax lam hl)]
+  dsimp only [betaPlusWMinDom, betaMinusWMinDom]
+  rw [prolateWMax_apply_betaPlusL2 lam hl, prolateWMax_apply_betaMinusL2 lam hl]
   rw [inner_eq_zero_of_even_odd (betaPlusImageL2_even lam hl) (betaMinusL2_odd lam),
     inner_eq_zero_of_even_odd (betaPlusL2_even lam) (betaMinusImageL2_odd lam hl),
     sub_zero]
 
 theorem lagrangeGreen_betaPlus_betaMinusHat (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusWMinDom lam hl) (betaMinusHatWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaPlusWMinDom, betaMinusHatWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaPlusL2_mem_WMax lam hl),
-    wminAdjoint_eq_wmax_mk _ (betaMinusHatL2_mem_WMax lam hl),
-    prolateWMax_apply_betaPlusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaPlusWMinDom lam hl) (betaMinusHatWMinDom lam hl) (betaPlusL2_mem_WMax lam hl) (betaMinusHatL2_mem_WMax lam hl)]
+  dsimp only [betaPlusWMinDom, betaMinusHatWMinDom]
+  rw [prolateWMax_apply_betaPlusL2 lam hl]
   have hWbm : prolateWMax lam ⟨betaMinusHatL2 lam, betaMinusHatL2_mem_WMax lam hl⟩ =
       𝓕 (betaMinusImageL2 lam hl) := by
     rw [← prolateWMax_apply_betaMinusL2 lam hl]
@@ -1001,10 +1005,9 @@ theorem lagrangeGreen_betaPlus_betaMinusHat (lam : ℝ) (hl : 0 < lam) :
 
 theorem lagrangeGreen_betaPlusHat_betaMinus (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusHatWMinDom lam hl) (betaMinusWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaPlusHatWMinDom, betaMinusWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaPlusHatL2_mem_WMax lam hl),
-    wminAdjoint_eq_wmax_mk _ (betaMinusL2_mem_WMax lam hl),
-    prolateWMax_apply_betaMinusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaPlusHatWMinDom lam hl) (betaMinusWMinDom lam hl) (betaPlusHatL2_mem_WMax lam hl) (betaMinusL2_mem_WMax lam hl)]
+  dsimp only [betaPlusHatWMinDom, betaMinusWMinDom]
+  rw [prolateWMax_apply_betaMinusL2 lam hl]
   have hWbp : prolateWMax lam ⟨betaPlusHatL2 lam, betaPlusHatL2_mem_WMax lam hl⟩ =
       𝓕 (betaPlusImageL2 lam hl) := by
     rw [← prolateWMax_apply_betaPlusL2 lam hl]
@@ -1023,10 +1026,9 @@ theorem lagrangeGreen_betaPlusHat_betaMinusHat (lam : ℝ) (hl : 0 < lam) :
 
 theorem lagrangeGreen_betaPlus_betaPlusHat (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaPlusWMinDom lam hl) (betaPlusHatWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaPlusWMinDom, betaPlusHatWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaPlusL2_mem_WMax lam hl),
-    wminAdjoint_eq_wmax_mk _ (betaPlusHatL2_mem_WMax lam hl),
-    prolateWMax_apply_betaPlusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaPlusWMinDom lam hl) (betaPlusHatWMinDom lam hl) (betaPlusL2_mem_WMax lam hl) (betaPlusHatL2_mem_WMax lam hl)]
+  dsimp only [betaPlusWMinDom, betaPlusHatWMinDom]
+  rw [prolateWMax_apply_betaPlusL2 lam hl]
   have hWbp : prolateWMax lam ⟨betaPlusHatL2 lam, betaPlusHatL2_mem_WMax lam hl⟩ =
       𝓕 (betaPlusImageL2 lam hl) := by
     rw [← prolateWMax_apply_betaPlusL2 lam hl]
@@ -1057,10 +1059,9 @@ theorem lagrangeGreen_betaPlus_betaPlusHat (lam : ℝ) (hl : 0 < lam) :
 
 theorem lagrangeGreen_betaMinus_betaMinusHat (lam : ℝ) (hl : 0 < lam) :
     lagrangeGreen (prolateWMin lam) (betaMinusWMinDom lam hl) (betaMinusHatWMinDom lam hl) = 0 := by
-  simp only [lagrangeGreen, betaMinusWMinDom, betaMinusHatWMinDom]
-  rw [wminAdjoint_eq_wmax_mk _ (betaMinusL2_mem_WMax lam hl),
-    wminAdjoint_eq_wmax_mk _ (betaMinusHatL2_mem_WMax lam hl),
-    prolateWMax_apply_betaMinusL2 lam hl]
+  rw [lagrangeGreen_eq_wmax lam (betaMinusWMinDom lam hl) (betaMinusHatWMinDom lam hl) (betaMinusL2_mem_WMax lam hl) (betaMinusHatL2_mem_WMax lam hl)]
+  dsimp only [betaMinusWMinDom, betaMinusHatWMinDom]
+  rw [prolateWMax_apply_betaMinusL2 lam hl]
   have hWbm : prolateWMax lam ⟨betaMinusHatL2 lam, betaMinusHatL2_mem_WMax lam hl⟩ =
       𝓕 (betaMinusImageL2 lam hl) := by
     rw [← prolateWMax_apply_betaMinusL2 lam hl]

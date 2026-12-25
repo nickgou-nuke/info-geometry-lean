@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Arithmetic.PrimeBitWittenIndex
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Arithmetic.PrimeSuperalgebra
@@ -128,15 +134,15 @@ theorem master_key_summary (P : MasterKeyPacket) :
 /-- Squaring identity for the prime-register Möbius and fermion parities:
 `μ(N)^2 = 1` and `fermionParity(P)^2 = 1`. -/
 @[rep_depth thermo]
-theorem mobius_and_fermionParity_sq_eq_one (P : MasterKeyPacket) :
-    (ArithmeticFunction.moebius (representedNat P.primeRegister)) ^ 2 = 1 ∧
-      (fermionParity P.primeRegister) ^ 2 = 1 := by
-  have hfp : fermionParity P.primeRegister ^ 2 = 1 := by
+theorem mobius_and_fermionParity_sq_eq_one (primeRegister : PrimeRegister) :
+    (ArithmeticFunction.moebius (representedNat primeRegister)) ^ 2 = 1 ∧
+      (fermionParity primeRegister) ^ 2 = 1 := by
+  have hfp : fermionParity primeRegister ^ 2 = 1 := by
     unfold fermionParity
     rw [← pow_mul, mul_comm, pow_mul]
     norm_num
   refine ⟨?_, hfp⟩
-  rw [MasterKeyPacket.mobius_parity_eq_fermionParity P]
+  rw [mobius_representedNat_eq_fermionParity primeRegister]
   exact hfp
 
 /-- Vanishing of the local Witten index is strictly equivalent to vanishing of the

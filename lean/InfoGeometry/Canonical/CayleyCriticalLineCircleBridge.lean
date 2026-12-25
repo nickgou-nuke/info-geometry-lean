@@ -27,7 +27,8 @@ pullback theorems:
   `LeeYangStabilityPacket` to avoid cyclic imports.)
 
 Analytic continuation of zeta and a completed-`xi` determinant identity are
-outside this module's scope.
+outside this module's scope. The abstract circle theorems do not identify a
+specific partition function with completed `xi` or imply RH.
 -/
 
 noncomputable section
@@ -359,9 +360,11 @@ completed-`xi` Cayley readout:
 * convergence to the completed-`xi` Cayley readout is external to this carrier;
 * absence of spurious zeros is external to this carrier.
 
-Finite prime-gas Lee--Yang stability is proved unconditionally in
-`LeeYangStabilityPacket` and pulled back to `OnLeeYangCircle` and
-`OnCriticalLine` below.
+This data carrier alone proves none of those model or limit obligations and
+does not imply RH. The separate `LeeYangStabilityPacket` proves interior and
+exterior zero-freeness for `multiPartition` when `0 < lam`; the uniform
+circle-localization and Cayley pullback theorems below use that result. No
+identification with completed `xi` or limiting zero theorem is asserted here.
 -/
 structure LeeYangPrimeApproximation
     (CompletedXiReadout : Type*) where

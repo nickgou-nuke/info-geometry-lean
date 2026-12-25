@@ -76,7 +76,7 @@ theorem coefficients_eq_zero_iff (ψ : STASpinor) :
 /-- The finite sum of squared coordinates is the already owned density polynomial. -/
 theorem sum_sq_coefficients (ψ : STASpinor) :
     (∑ i : Fin 8, coefficients ψ i ^ 2) = STASpinor.current_j0 ψ := by
-  simp [coefficients, STASpinor.current_j0, Fin.sum_univ_succ]; ring
+  simp [coefficients, STASpinor.current_j0, Fin.sum_univ_succ] <;> ring
 
 /-- The frame's literal Clifford sandwich is the already owned native current. -/
 theorem diracCurrent_synthesis_eq_iota (c : Fin 8 → ℝ) :
@@ -142,17 +142,16 @@ theorem diracCurrent_synthesis_ne_zero {c : Fin 8 → ℝ} (hc : c ≠ 0) :
 
 theorem timeCoefficient_diracCurrent_synthesis_pos {c : Fin 8 → ℝ} (hc : c ≠ 0) :
     0 < timeCoefficient (diracCurrent (synthesis c)) := by
-  have hn := timeCoefficient_diracCurrent_synthesis_nonneg c
-  have hz : timeCoefficient (diracCurrent (synthesis c)) ≠ 0 :=
-    fun h => hc ((timeCoefficient_diracCurrent_synthesis_eq_zero_iff c).mp h)
-  rw [timeCoefficient_diracCurrent_synthesis] at hn hz ⊢
-  exact lt_of_le_of_ne hn (Ne.symm hz)
+  rw [timeCoefficient_diracCurrent_synthesis]
+  exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => sq_nonneg (c i))
+    (Ne.symm fun h => hc ((sum_sq_eq_zero_iff c).mp h))
 
 /-- Encode the existing eight-field record in the actual native even algebra. -/
 def encode (ψ : STASpinor) : ClPlus14 := synthesis (coefficients ψ)
 
 @[simp] theorem encode_zero : encode zeroSpinor = 0 := by
-  simp [encode]
+  rw [encode, coefficients_zero]
+  exact LinearMap.map_zero synthesis
 
 theorem encode_injective : Function.Injective encode :=
   synthesis_injective.comp coefficients.injective
@@ -203,13 +202,11 @@ theorem diracCurrent_encode_ne_zero {ψ : STASpinor} (hψ : ψ ≠ zeroSpinor) :
 theorem timeCoefficient_diracCurrent_encode_pos {ψ : STASpinor}
     (hψ : ψ ≠ zeroSpinor) :
     0 < timeCoefficient (diracCurrent (encode ψ)) := by
-  rw [timeCoefficient_diracCurrent_encode, ← sum_sq_coefficients]
-  have hc : coefficients ψ ≠ 0 := fun h => hψ ((coefficients_eq_zero_iff ψ).mp h)
-  have hnonneg : 0 ≤ ∑ i : Fin 8, coefficients ψ i ^ 2 :=
-    Finset.sum_nonneg fun i _ => sq_nonneg _
-  have hne : (∑ i : Fin 8, coefficients ψ i ^ 2) ≠ 0 := by
-    rwa [ne_eq, sum_sq_eq_zero_iff]
-  exact lt_of_le_of_ne hnonneg (Ne.symm hne)
+  rw [timeCoefficient_diracCurrent_encode]
+  have hn := STASpinor.current_j0_nonneg ψ
+  have hz : STASpinor.current_j0 ψ ≠ 0 :=
+    fun h => hψ ((STASpinor.current_j0_zero_iff ψ).mp h)
+  exact lt_of_le_of_ne hn (Ne.symm hz)
 
 end InfoGeometry.Canonical.HestenesSpinorCurrentBridge
 

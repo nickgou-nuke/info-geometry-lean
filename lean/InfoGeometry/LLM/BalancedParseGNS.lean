@@ -8,6 +8,7 @@ import InfoGeometry.LLM.CyclicAlignment
 import InfoGeometry.LLM.WordGNS
 import InfoGeometry.LLM.ParseSemantics
 import InfoGeometry.LLM.GrammarAttention
+import InfoGeometry.LLM.AlignmentLogPartitionFisher
 
 /-!
 # One posterior for alignment, semantic density and GNS measurement
@@ -39,6 +40,199 @@ def edgeKet (p : StdSimplex ℝ D) (align : D → Equiv.Perm n) (i j : n) :
     CorpusGNS.Space p.weights :=
   WordGNS.eventKet p.weights (ParseAlignment.edgeEvent align i j)
 
+/-- The centered GNS vector for an edge event under the same parse posterior. -/
+def centeredEdgeKet (p : StdSimplex ℝ D) (align : D → Equiv.Perm n)
+    (i j : n) : CorpusGNS.Space p.weights :=
+  WordGNS.centeredEventKet p (ParseAlignment.edgeEvent align i j)
+
+/-- The centered diagonal GNS observable associated with a matrix of edge
+scores. This packages all edge events into the actual finite score function. -/
+def centeredAlignmentScoreKet (p : StdSimplex ℝ D)
+    (align : D → Equiv.Perm n) (H : Matrix n n ℝ) : CorpusGNS.Space p.weights :=
+  WordGNS.centeredObservableKet p
+    (InfoGeometry.BalancedAttention.alignmentScoreDirection align H)
+
+/-- The mixed Fisher covariance of two matrix score directions is the GNS Gram
+pairing of their centered diagonal score observables. -/
+theorem alignmentScore_covariance_eq_centeredGNS_gram
+    [Nonempty D] (b s : D → ℝ) (hb : ∀ d, 0 ≤ b d)
+    (hbase : 0 < ∑ d, b d) (align : D → Equiv.Perm n)
+    (H K : Matrix n n ℝ) :
+    InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.cov
+        (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+        (InfoGeometry.BalancedAttention.alignmentScoreDirection align H)
+        (InfoGeometry.BalancedAttention.alignmentScoreDirection align K) =
+      inner ℝ
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align H)
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align K) := by
+  let p := InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase
+  have hmean (f : D → ℝ) :
+      InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect
+          (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s) f =
+        WordGNS.observableMean p f := by
+    simp [InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect,
+      WordGNS.observableMean, p,
+      InfoGeometry.BalancedAttention.gibbsPosteriorSimplex_weights]
+  unfold InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.cov
+  rw [hmean (fun d =>
+      InfoGeometry.BalancedAttention.alignmentScoreDirection align H d *
+        InfoGeometry.BalancedAttention.alignmentScoreDirection align K d),
+    hmean (InfoGeometry.BalancedAttention.alignmentScoreDirection align H),
+    hmean (InfoGeometry.BalancedAttention.alignmentScoreDirection align K)]
+  dsimp only [centeredAlignmentScoreKet]
+  rw [WordGNS.centeredObservable_inner]
+  simp only [p, WordGNS.observableMean]
+
+/-- A matrix score direction has zero GNS Fisher norm exactly when its induced
+parse score is constant on the positive-base support. Thus forbidden parses
+do not introduce artificial identifiability constraints. -/
+theorem alignmentScore_fisher_nullspace_on_support
+    [Nonempty D] (b s : D → ℝ)
+    (hb : ∀ d, 0 ≤ b d) (hbase : 0 < ∑ d, b d)
+    (align : D → Equiv.Perm n) (H : Matrix n n ℝ) :
+    inner ℝ
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align H)
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align H) = 0 ↔
+      ∀ d, 0 < b d →
+        InfoGeometry.BalancedAttention.alignmentScoreDirection align H d =
+          InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect
+            (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+            (InfoGeometry.BalancedAttention.alignmentScoreDirection align H) := by
+  rw [← alignmentScore_covariance_eq_centeredGNS_gram
+    b s hb hbase align H H]
+  exact
+    InfoGeometry.BalancedAttention.gibbsCov_self_eq_zero_iff_constant_on_support
+      hb hbase (InfoGeometry.BalancedAttention.alignmentScoreDirection align H)
+
+/-- The derivative of a matrix-paired alignment coupling in direction `K` is
+the GNS Gram pairing of the centered score observables for `H` and `K`. -/
+theorem hasDerivAt_alignmentCoupling_pairing_centeredGNS_gram
+    [Nonempty D] (b s : D → ℝ)
+    (hb : ∀ d, 0 ≤ b d) (hbase : 0 < ∑ d, b d)
+    (align : D → Equiv.Perm n) (H K : Matrix n n ℝ) :
+    HasDerivAt
+      (fun t : ℝ => ∑ i : n, ∑ j : n,
+        H i j * ParseAlignment.coupling
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b
+            (fun d => s d + t *
+              InfoGeometry.BalancedAttention.alignmentScoreDirection align K d)
+            hb hbase) align i j)
+      (inner ℝ
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align H)
+        (centeredAlignmentScoreKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align K)) 0 := by
+  have hcov :=
+    InfoGeometry.BalancedAttention.hasDerivAt_alignmentCoupling_pairing_mixed
+      (b := b) (s := s) hb hbase align H K
+  exact hcov.congr_deriv
+    (alignmentScore_covariance_eq_centeredGNS_gram
+      b s hb hbase align H K)
+
+omit [Fintype n] in
+/-- The Fisher covariance between two alignment-edge indicators is the Gram
+pairing of their centered event vectors in the real grammar GNS space. This
+joins the finite log-partition geometry to the existing event projection
+representation without changing the posterior or its support. -/
+theorem alignmentEdge_covariance_eq_centeredGNS_gram
+    [Nonempty D] (b s : D → ℝ) (hb : ∀ d, 0 ≤ b d)
+    (hbase : 0 < ∑ d, b d) (align : D → Equiv.Perm n)
+    (i j k l : n) :
+    InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.cov
+        (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+        (InfoGeometry.BalancedAttention.alignmentEdgeFeature align i j)
+        (InfoGeometry.BalancedAttention.alignmentEdgeFeature align k l) =
+      inner ℝ
+        (centeredEdgeKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align i j)
+        (centeredEdgeKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align k l) := by
+  let p := InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase
+  have hprod :
+      InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect
+          (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+          (fun d =>
+            InfoGeometry.BalancedAttention.alignmentEdgeFeature align i j d *
+              InfoGeometry.BalancedAttention.alignmentEdgeFeature align k l d) =
+        FiniteParse.eventMass p.weights
+          (ParseAlignment.edgeEvent align i j ∩ ParseAlignment.edgeEvent align k l) := by
+    classical
+    simp only [p, InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect,
+      InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb,
+      InfoGeometry.BalancedAttention.gibbsPosteriorSimplex_weights,
+      InfoGeometry.BalancedAttention.alignmentEdgeFeature,
+      FiniteParse.eventMass, ParseAlignment.edgeEvent,
+      Finset.mem_filter, Finset.mem_univ, Finset.mem_inter, true_and]
+    apply Finset.sum_congr rfl
+    intro d hd
+    by_cases hij : align d i = j <;> by_cases hkl : align d k = l <;>
+      simp [hij, hkl]
+  have hexp_ij :
+      InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect
+          (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+          (InfoGeometry.BalancedAttention.alignmentEdgeFeature align i j) =
+        FiniteParse.eventMass p.weights (ParseAlignment.edgeEvent align i j) := by
+    calc
+      _ = ParseAlignment.coupling p align i j :=
+        InfoGeometry.BalancedAttention.expect_alignmentEdgeFeature_eq_coupling
+          hb hbase align i j
+      _ = FiniteParse.eventMass p.weights (ParseAlignment.edgeEvent align i j) :=
+        ParseAlignment.coupling_entry p align i j
+  have hexp_kl :
+      InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.expect
+          (InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.gibbsProb b s)
+          (InfoGeometry.BalancedAttention.alignmentEdgeFeature align k l) =
+        FiniteParse.eventMass p.weights (ParseAlignment.edgeEvent align k l) := by
+    calc
+      _ = ParseAlignment.coupling p align k l :=
+        InfoGeometry.BalancedAttention.expect_alignmentEdgeFeature_eq_coupling
+          hb hbase align k l
+      _ = FiniteParse.eventMass p.weights (ParseAlignment.edgeEvent align k l) :=
+        ParseAlignment.coupling_entry p align k l
+  rw [InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.cov,
+    hprod, hexp_ij, hexp_kl]
+  exact (WordGNS.centeredEvent_inner p _ _).symm
+
+omit [Fintype n] in
+/-- The derivative of an alignment-coupling entry along an edge-score
+perturbation is exactly the GNS Gram pairing of the two centered edge events.
+This is the direct Hessian-to-representation closure for the finite parse law. -/
+theorem hasDerivAt_alignmentCoupling_centeredGNS_gram
+    [Nonempty D] (b s : D → ℝ) (hb : ∀ d, 0 ≤ b d)
+    (hbase : 0 < ∑ d, b d) (align : D → Equiv.Perm n)
+    (i j k l : n) :
+    HasDerivAt
+      (fun t : ℝ => ParseAlignment.coupling
+        (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b
+          (fun d => s d + t *
+            InfoGeometry.BalancedAttention.alignmentEdgeFeature align k l d)
+          hb hbase) align i j)
+      (inner ℝ
+        (centeredEdgeKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align i j)
+        (centeredEdgeKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align k l)) 0 := by
+  have hcov :=
+    InfoGeometry.BalancedAttention.hasDerivAt_alignmentCoupling_covariance
+      (b := b) (s := s) hb hbase align i j k l
+  exact hcov.congr_deriv
+    (alignmentEdge_covariance_eq_centeredGNS_gram
+      b s hb hbase align i j k l)
+
 omit [Fintype n] in
 /-- All three measurements equal the same parse alignment probability. -/
 theorem edge_measurements (p : StdSimplex ℝ D) (align : D → Equiv.Perm n)
@@ -53,6 +247,63 @@ theorem edge_measurements (p : StdSimplex ℝ D) (align : D → Equiv.Perm n)
   · exact ParseSemantics.trace_eventDensity p.weights p.nonneg U hu _
   · exact WordGNS.eventKet_norm_sq p.weights p.nonneg _
   · exact GrammarAttention.event_readout p _
+
+/-- The directional log-partition derivative is the matrix pairing of edge
+scores with feature-density traces. Unit feature columns identify each trace
+with the corresponding parse-edge mass. -/
+theorem alignment_gradient_density_trace [Nonempty D]
+    (b s : D → ℝ) (hb : ∀ d, 0 ≤ b d) (hbase : 0 < ∑ d, b d)
+    (align : D → Equiv.Perm n) (U : Matrix W D ℝ)
+    (hu : ∀ d, ∑ a, U a d ^ 2 = 1) (H : Matrix n n ℝ) :
+    HasDerivAt
+      (fun t : ℝ => InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.logPartition b
+        (fun d => s d + t *
+          InfoGeometry.BalancedAttention.alignmentScoreDirection align H d))
+      (∑ i : n, ∑ j : n,
+        H i j * Matrix.trace (edgeDensity
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align U i j)) 0 := by
+  let p := InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase
+  have hgradient :=
+    InfoGeometry.BalancedAttention.hasDerivAt_alignmentLogPartition_matrixDirection
+      (b := b) (s := s) hb hbase align H
+  apply hgradient.congr_deriv
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  refine Finset.sum_congr rfl ?_
+  intro j hj
+  exact congrArg (fun x : ℝ => H i j * x)
+    (edge_measurements p align U hu i j).1.symm
+
+/-- The directional log-partition derivative is also the pairing of edge
+scores with squared norms of the actual event vectors in the real GNS quotient.
+This norm identity needs no feature-map normalization. -/
+theorem alignment_gradient_eventKet_norm [Nonempty D]
+    (b s : D → ℝ) (hb : ∀ d, 0 ≤ b d) (hbase : 0 < ∑ d, b d)
+    (align : D → Equiv.Perm n) (H : Matrix n n ℝ) :
+    HasDerivAt
+      (fun t : ℝ => InfoGeometry.QuantumContext.AlignmentLogPartitionFisher.logPartition b
+        (fun d => s d + t *
+          InfoGeometry.BalancedAttention.alignmentScoreDirection align H d))
+      (∑ i : n, ∑ j : n,
+        H i j * ‖edgeKet
+          (InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase)
+          align i j‖ ^ 2) 0 := by
+  let p := InfoGeometry.BalancedAttention.gibbsPosteriorSimplex b s hb hbase
+  have hgradient :=
+    InfoGeometry.BalancedAttention.hasDerivAt_alignmentLogPartition_matrixDirection
+      (b := b) (s := s) hb hbase align H
+  apply hgradient.congr_deriv
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  refine Finset.sum_congr rfl ?_
+  intro j hj
+  have hket : ‖edgeKet p align i j‖ ^ 2 = ParseAlignment.coupling p align i j := by
+    change ‖WordGNS.eventKet p.weights (ParseAlignment.edgeEvent align i j)‖ ^ 2 = _
+    rw [WordGNS.eventKet_norm_sq p.weights p.nonneg]
+    exact (ParseAlignment.coupling_entry p align i j).symm
+  exact congrArg (fun x : ℝ => H i j * x)
+    hket.symm
 
 omit [Fintype n] in
 theorem edge_positive (p : StdSimplex ℝ D) (align : D → Equiv.Perm n)

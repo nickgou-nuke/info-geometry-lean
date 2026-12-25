@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Algebra.Ring.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Matrix.Basic
@@ -142,6 +148,72 @@ theorem super_anticomm_momentum (ω π_bar a_dag a : R) :
     (ω * π_bar) * (a_dag * a + a * a_dag) := by
   unfold anticomm
   ring
+
+/-- Noncommutative anticommutator `{A, B} = A * B + B * A` over any `[Ring A]`. -/
+def anticommNC {A : Type*} [Ring A] (X Y : A) : A := X * Y + Y * X
+
+/-- Noncommutative tensor-factor anticommutator: when the spinor sector `(ω, π_bar)`
+    commutes with the matter ladder `(a_dag, a)` inside `[Ring A]`,
+    `{ω * a_dag, π_bar * a} = (ω * π_bar) * (a_dag * a) + (π_bar * ω) * (a * a_dag)`. -/
+theorem super_anticomm_momentum_noncomm {A : Type*} [Ring A]
+    (ω π_bar a_dag a : A)
+    (h_a_dag_pi : a_dag * π_bar = π_bar * a_dag)
+    (h_a_omega : a * ω = ω * a) :
+    anticommNC (ω * a_dag) (π_bar * a) =
+      (ω * π_bar) * (a_dag * a) + (π_bar * ω) * (a * a_dag) := by
+  unfold anticommNC
+  calc
+    (ω * a_dag) * (π_bar * a) + (π_bar * a) * (ω * a_dag)
+        = ω * (a_dag * π_bar) * a + π_bar * (a * ω) * a_dag := by
+          simp only [mul_assoc]
+    _ = ω * (π_bar * a_dag) * a + π_bar * (ω * a) * a_dag := by
+          rw [h_a_dag_pi, h_a_omega]
+    _ = (ω * π_bar) * (a_dag * a) + (π_bar * ω) * (a * a_dag) := by
+          simp only [mul_assoc]
+
+/-- Under the fermionic CAR (`a_dag * a + a * a_dag = 1`) and commuting twistor
+    factors (`ω * π_bar = π_bar * ω`), `{ω * a_dag, π_bar * a} = ω * π_bar`. -/
+theorem super_anticomm_car_momentum {A : Type*} [Ring A]
+    (ω π_bar a_dag a : A)
+    (h_a_dag_pi : a_dag * π_bar = π_bar * a_dag)
+    (h_a_omega : a * ω = ω * a)
+    (h_twistor_comm : ω * π_bar = π_bar * ω)
+    (h_car : a_dag * a + a * a_dag = 1) :
+    anticommNC (ω * a_dag) (π_bar * a) = ω * π_bar := by
+  rw [super_anticomm_momentum_noncomm ω π_bar a_dag a h_a_dag_pi h_a_omega,
+    ← h_twistor_comm, ← mul_add, h_car, mul_one]
+
+/-- Concrete `4 × 4` noncommutative matrix realization of nilpotent supercharges
+    `Q₁² = 0`, `Q₂² = 0`, `{Q₁, Q₂} = P ≠ 0`, `[Q₁, P] = 0`, `[Q₂, P] = 0`. -/
+def superQ1Mat : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 1, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 1;
+     0, 0, 0, 0]
+
+def superQ2Mat : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 0, 0, 0;
+     0, 0, 0, 1;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
+
+def superPMat : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 0, 0, 1;
+     0, 0, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
+
+theorem superQ_matrix_noncomm_witness :
+    superQ1Mat * superQ2Mat ≠ superQ2Mat * superQ1Mat := by decide
+
+theorem superQ_matrix_anticomm_momentum :
+    superQ1Mat * superQ1Mat = 0 ∧
+    superQ2Mat * superQ2Mat = 0 ∧
+    anticommNC superQ1Mat superQ2Mat = superPMat ∧
+    superPMat ≠ 0 ∧
+    superQ1Mat * superPMat = superPMat * superQ1Mat ∧
+    superQ2Mat * superPMat = superPMat * superQ2Mat := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 end SuperPoincareAnticommutator
 

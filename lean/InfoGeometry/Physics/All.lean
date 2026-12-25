@@ -106,6 +106,7 @@ import InfoGeometry.Physics.FineStructureDerivation
 import InfoGeometry.Physics.FineStructureModels
 import InfoGeometry.Physics.FiniteOnsagerGram
 import InfoGeometry.Physics.SplitAtomParticleHole
+import InfoGeometry.Physics.NeutronStabilizationPauliBridge
 import InfoGeometry.Physics.SplitAtomThermalBoundary
 import InfoGeometry.Physics.NuclearAll
 import InfoGeometry.Physics.NuclearTwoModeCARFiveGrade
@@ -115,6 +116,8 @@ import InfoGeometry.Physics.NuclearCARPhononCommonCarrier
 import InfoGeometry.Physics.NuclearFiveGradeCommonCarrierRepresentation
 import InfoGeometry.Physics.NuclearFiveGradeCommonCarrierLieHom
 import InfoGeometry.Physics.EmergentSpacetimeBilinear
+import InfoGeometry.Physics.HadronicMeanFieldOperatorZornBridge
+import InfoGeometry.Physics.Cl44MinkowskiZornSpinorIntertwiner
 import InfoGeometry.Physics.JonesCliffordLorentzPauliLubanskiBridge
 import InfoGeometry.Physics.TwoStrandJonesCasimir
 import InfoGeometry.Physics.TwoStrandJonesWeakReadout
@@ -241,10 +244,14 @@ import InfoGeometry.Physics.TransportPolytope
 import InfoGeometry.Physics.NuclearFeshbachResponseDeriv
 import InfoGeometry.Physics.NuclearFeshbachMetric
 import InfoGeometry.Physics.NuclearFeshbachDerivative
-
 import InfoGeometry.Physics.GeodesicVsLinearMixingHfb
 import InfoGeometry.Physics.QuadrupolePrincipalAxisInvariants
 import InfoGeometry.Physics.QuadrupoleTensorInvariants
+import InfoGeometry.Physics.MajoranaEquatorZitterbewegungDrazinBridge
+import InfoGeometry.Physics.NuclearOrbitalAngularMomentum
+import InfoGeometry.Physics.DiracLorentzGaugeClosure
+import InfoGeometry.Physics.PrimeLeeYangRHAndLogCFT
+import InfoGeometry.Physics.PrimeLeeYangRHAndAsanoBridge
 
 /-!
 # Physics Umbrella

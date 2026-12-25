@@ -36,8 +36,9 @@ This module sits downstream of `PrimeLeeYangFerromagneticChain`. It defines:
 
 The thermodynamic large-deviation principle is not proved here.  The
 `PrimeChainLargeDeviationWitness` carries only the finite data needed to state
-that problem.  Unsupported asymptotic conclusions are exposed below as explicit
-`sorry` debt, not as arbitrary `Prop` fields.
+that problem. Its fields are explicit hypotheses supplied by a proposed
+sequence of chains and laws; they do not construct or prove the asymptotic
+limits for the prime-chain family.
 -/
 
 noncomputable section
@@ -130,6 +131,25 @@ def boltzmannWeight
     (h : Fin n → ℝ)
     (σ : Fin n → IsingSpin) : ℝ :=
   Real.exp (-β * C.isingHamiltonian h σ)
+
+/-- The finite Gibbs weight exposes the exact rank-one prime-log interaction.
+
+The identity is for the existing coupling `κ log(pᵢ) log(pⱼ)` and finite
+configuration. It does not supply a Gaussian integral representation or an
+asymptotic large-deviation principle. -/
+theorem boltzmannWeight_eq_rankOne_exponential
+    (β : ℝ)
+    (h : Fin n → ℝ)
+    (σ : Fin n → IsingSpin) :
+    boltzmannWeight C β h σ =
+      Real.exp (β * C.kappa *
+        (PrimeFerromagneticChain.weightedMagnetization C σ) ^ 2 -
+        β * PrimeFerromagneticChain.fieldEnergy h σ) := by
+  unfold boltzmannWeight
+  rw [PrimeFerromagneticChain.isingHamiltonian_eq_pair_add_field,
+    PrimeFerromagneticChain.pairEnergy_eq_neg_kappa_mul_weightedMagnetization_sq]
+  congr 1
+  ring
 
 /-- Boltzmann weights are positive. -/
 theorem boltzmannWeight_pos

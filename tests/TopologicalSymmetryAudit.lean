@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Algebra.TopologicalSymmetryAssociator
+import InfoGeometry.Algebra.TopologicalSymmetryExtension
+import InfoGeometry.Algebra.TopologicalSymmetryFusion
+
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryAssociator.pentagon_iff
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryAssociator.cubic_cocycle
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryAssociator.d3_d2
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryAssociator.cocycle_change
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryAssociator.cubic_mod_two_not_coboundary
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.reduction_surjective
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.no_order_two_lift
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.no_additive_section
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.reduction_bitLift
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.bitLift_add
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.carry_cocycle
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryExtension.carry_not_coboundary
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.generator_mul
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.generator_sq
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.sum_sq
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.average_idempotent
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.difference_ne_zero
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.sum_mul_difference
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.sum_not_unit
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.average_not_unit
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.average_complement
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.complement_ne_zero
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.average_ne_zero
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.flip_sq
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.flip_ne_one
+#print axioms InfoGeometry.Algebra.TopologicalSymmetryFusion.c2_noninvertible_idempotent

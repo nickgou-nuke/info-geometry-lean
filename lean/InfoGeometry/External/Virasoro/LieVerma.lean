@@ -1,8 +1,9 @@
 /-
-Copyright (c) 2025 Kalle Kytölä. All rights reserved.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Kalle Kytölä
+Authors: InfoGeometry Engine Contributors
 -/
+
 import Mathlib.Data.Sign.Defs
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Module.Torsion.Free
@@ -94,8 +95,9 @@ noncomputable def ofBasis {ι : Type*} [Nontrivial 𝕜] [Module.IsTorsionFree �
           X = ∑ᶠ i ∈ Bp 1, B.repr X i • B i + ∑ᶠ i ∈ Bp (-1), B.repr X i • B i
               + ∑ᶠ i ∈ Bp 0, B.repr X i • B i := by
         nth_rw 1 [← B.finsum_repr_smul_basis X]
-        have supp_finite_aux : (Function.support (fun i ↦ B.repr X i • B i)).Finite :=
-          (B.repr X).hasFiniteSupport.subset
+        have supp_finite_aux : (Function.support (fun i ↦ B.repr X i • B i)).Finite := by
+          refine (B.repr X).support.finite_toSet.subset ?_
+          simpa only [← (B.repr X).fun_support_eq] using
             (smul_support_subset_left (fun i ↦ B i) (fun i ↦ B.repr X i))
         have supp_finite (ε : SignType) := supp_finite_aux.inter_of_right (Bp ε)
         rw [← finsum_mem_union' (Bp_disj (by simp)) (supp_finite 1) (supp_finite (-1))]

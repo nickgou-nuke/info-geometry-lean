@@ -203,6 +203,88 @@ theorem symmetricCenter_range {M : ℕ} {x : ℤ} (hx0 : 0 ≤ x) (hxM : x < (M 
   · exact ⟨by linarith [hx0, hxM], h⟩
   · constructor <;> linarith [hx0, hxM]
 
+/-- Signed symmetric residue for input encoding. Unlike `symmetricCenter`,
+which uses `(-M/2, M/2]` for final CRT reconstruction, this convention uses
+`[-M/2, M/2)` and therefore maps the half-modulus tie to the negative endpoint.
+For `M = 256`, the result lies in the signed-byte range. -/
+def signedSymmetricCenter (M : ℕ) (x : ℤ) : ℤ :=
+  x - (M : ℤ) * ((2 * x + (M : ℤ)) / (2 * (M : ℤ)))
+
+/-- Signed centering preserves the residue class for every modulus. -/
+theorem signedSymmetricCenter_modEq (M : ℕ) (x : ℤ) :
+    signedSymmetricCenter M x ≡ x [ZMOD (M : ℤ)] := by
+  unfold signedSymmetricCenter
+  rw [Int.modEq_iff_dvd]
+  refine ⟨(2 * x + (M : ℤ)) / (2 * (M : ℤ)), ?_⟩
+  ring
+
+/-- The signed representative occupies the half-open interval
+`[-M/2, M/2)`, expressed without rational arithmetic. -/
+theorem signedSymmetricCenter_range (M : ℕ) (x : ℤ) (hM : 0 < M) :
+    -(M : ℤ) ≤ 2 * signedSymmetricCenter M x ∧
+      2 * signedSymmetricCenter M x < (M : ℤ) := by
+  have hMZ : (0 : ℤ) < (M : ℤ) := by exact_mod_cast hM
+  have hden : (0 : ℤ) < 2 * (M : ℤ) := by omega
+  have hdiv :
+      (2 * x + (M : ℤ)) % (2 * (M : ℤ)) +
+        2 * ((M : ℤ) * ((2 * x + (M : ℤ)) / (2 * (M : ℤ)))) =
+          2 * x + (M : ℤ) := by
+    rw [← mul_assoc]
+    exact Int.emod_add_mul_ediv (2 * x + (M : ℤ)) (2 * (M : ℤ))
+  have hrem_nonneg :
+      0 ≤ (2 * x + (M : ℤ)) % (2 * (M : ℤ)) :=
+    Int.emod_nonneg _ (ne_of_gt hden)
+  have hrem_lt :
+      (2 * x + (M : ℤ)) % (2 * (M : ℤ)) < 2 * (M : ℤ) :=
+    Int.emod_lt_of_pos _ hden
+  unfold signedSymmetricCenter
+  constructor <;> omega
+
+/-- The signed residue at modulus 256 is always representable by a signed
+8-bit integer, including the tie `128`, which is represented as `-128`. -/
+theorem signedSymmetricCenter_int8_range (x : ℤ) :
+    -128 ≤ signedSymmetricCenter 256 x ∧ signedSymmetricCenter 256 x ≤ 127 := by
+  have h := signedSymmetricCenter_range 256 x (by norm_num)
+  omega
+
+/-- The even-modulus tie uses the negative signed-byte representative. -/
+theorem signedSymmetricCenter_256_tie : signedSymmetricCenter 256 128 = -128 := by
+  norm_num [signedSymmetricCenter]
+
+/-- An INT8 dot product of length below `2^17` cannot overflow a signed
+INT32 accumulator: each input lies in `[-128,127]`, so every product has
+absolute value at most `128^2`, and the strict length bound gives
+`|sum| < 2^31`. -/
+theorem int8_dotProduct_no_int32_overflow {q : ℕ} (hq : q < 2 ^ 17)
+    (a b : Fin q → ℤ)
+    (ha : ∀ k, -128 ≤ a k ∧ a k ≤ 127)
+    (hb : ∀ k, -128 ≤ b k ∧ b k ≤ 127) :
+    |∑ k : Fin q, a k * b k| < 2 ^ 31 := by
+  have hterm (k : Fin q) : |a k * b k| ≤ (128 : ℤ) ^ 2 := by
+    rw [abs_mul]
+    have ha' : |a k| ≤ (128 : ℤ) := by
+      rw [abs_le]
+      rcases ha k with ⟨hlo, hhi⟩
+      constructor <;> omega
+    have hb' : |b k| ≤ (128 : ℤ) := by
+      rw [abs_le]
+      rcases hb k with ⟨hlo, hhi⟩
+      constructor <;> omega
+    nlinarith [abs_nonneg (a k), abs_nonneg (b k)]
+  calc
+    |∑ k : Fin q, a k * b k|
+        ≤ ∑ k : Fin q, |a k * b k| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _k : Fin q, (128 : ℤ) ^ 2 :=
+      Finset.sum_le_sum fun k _ => hterm k
+    _ = (q : ℤ) * (128 : ℤ) ^ 2 := by simp
+    _ < 2 ^ 31 := by
+      have hqZ : (q : ℤ) < (2 : ℤ) ^ 17 := by exact_mod_cast hq
+      have h128 : 0 < (128 : ℤ) ^ 2 := by positivity
+      calc
+        (q : ℤ) * (128 : ℤ) ^ 2 < (2 : ℤ) ^ 17 * (128 : ℤ) ^ 2 :=
+          mul_lt_mul_of_pos_right hqZ h128
+        _ = (2 : ℤ) ^ 31 := by norm_num
+
 theorem garnerAux_bounds :
     ∀ (ms : List ℕ) (rs : List ℤ) (P : ℕ) (acc : ℤ),
       0 < P → (∀ m ∈ ms, 0 < m) → 0 ≤ acc → acc < (P : ℤ) →
@@ -467,5 +549,98 @@ theorem gb10Moduli15_exact_fmd_recovery (C : ℤ) (hC : |C| ≤ 2 ^ 113) :
   exact lt_of_le_of_lt h2 gb10Moduli15_prod_gt_two_pow_114
 
 end GB10Moduli15
+
+/-- Sixteen pairwise-coprime channel moduli listed in Ozaki Scheme II,
+Eq. (19) of arXiv:2504.08009v4. This table is distinct from the prototype's
+15-channel GB10 table above. -/
+def ozakiSchemeIIModuli16 : List ℕ :=
+  [256, 255, 253, 251, 247, 239, 233, 229, 227, 223, 217, 211, 199, 197, 193, 191]
+
+/-- Every channel modulus in the paper's 16-channel table is positive. -/
+theorem ozakiSchemeIIModuli16_pos :
+    ∀ m ∈ ozakiSchemeIIModuli16, 0 < m := by
+  norm_num [ozakiSchemeIIModuli16]
+
+/-- The paper's 16 channel moduli are pairwise coprime. -/
+theorem ozakiSchemeIIModuli16_pairwise_coprime :
+    ozakiSchemeIIModuli16.Pairwise Nat.Coprime := by
+  decide
+
+/-- The product of the paper's channel moduli exceeds `2^125`. -/
+theorem ozakiSchemeIIModuli16_prod_gt_two_pow_125 :
+    (2 : ℕ) ^ 125 < ozakiSchemeIIModuli16.prod := by
+  norm_num [ozakiSchemeIIModuli16]
+
+/-! ## Integer two-product reconstruction over a 2M modulus -/
+
+section TwoM
+
+variable {R : Type*} [CommRing R]
+
+/-- The plus encoding for the two-product complex multiplication algorithm. -/
+def twoMPlus {m k : ℕ} (s : R)
+    (Areal Aimag : Matrix (Fin m) (Fin k) R) : Matrix (Fin m) (Fin k) R :=
+  Areal + s • Aimag
+
+/-- The minus encoding for the two-product complex multiplication algorithm. -/
+def twoMMinus {m k : ℕ} (s : R)
+    (Areal Aimag : Matrix (Fin m) (Fin k) R) : Matrix (Fin m) (Fin k) R :=
+  Areal - s • Aimag
+
+lemma twoM_real_scalar (s half a b c d : R) (hs : s * s = -1)
+    (hhalf : half * 2 = 1) :
+    half * ((a + s * c) * (b + s * d) + (a - s * c) * (b - s * d)) =
+      a * b - c * d := by
+  calc
+    half * ((a + s * c) * (b + s * d) + (a - s * c) * (b - s * d)) =
+        (half * 2) * (a * b + s * s * (c * d)) := by ring
+    _ = a * b - c * d := by rw [hhalf, hs]; ring
+
+lemma twoM_imag_scalar (s half a b c d : R) (hs : s * s = -1)
+    (hhalf : half * 2 = 1) :
+    (half * s) * ((a - s * c) * (b - s * d) -
+      (a + s * c) * (b + s * d)) = a * d + c * b := by
+  calc
+    (half * s) * ((a - s * c) * (b - s * d) -
+      (a + s * c) * (b + s * d)) =
+        -(2 * half) * (s * s) * (a * d + c * b) := by ring
+    _ = (half * 2) * (a * d + c * b) := by rw [hs]; ring
+    _ = a * d + c * b := by rw [hhalf]; ring
+
+/-- Exact two-GEMM reconstruction identity over a commutative ring containing
+an element s with s² = -1 and a half scalar. This is the per-modulus algebraic
+step: the inputs are the real and imaginary integer matrices reduced to that
+modulus; it does not assert floating-point quantization or CRT recovery. -/
+theorem twoM_matrix_product_reconstruct
+    {m k n : ℕ} (s half : R) (hs : s * s = -1) (hhalf : half * 2 = 1)
+    (Areal Aimag : Matrix (Fin m) (Fin k) R)
+    (Breal Bimag : Matrix (Fin k) (Fin n) R) :
+    half •
+        (twoMPlus s Areal Aimag * twoMPlus s Breal Bimag +
+          twoMMinus s Areal Aimag * twoMMinus s Breal Bimag) =
+      Areal * Breal - Aimag * Bimag ∧
+    (half * s) •
+        (twoMMinus s Areal Aimag * twoMMinus s Breal Bimag -
+          twoMPlus s Areal Aimag * twoMPlus s Breal Bimag) =
+      Areal * Bimag + Aimag * Breal := by
+  constructor
+  · ext i j
+    simp only [twoMPlus, twoMMinus, Matrix.smul_apply, smul_eq_mul, Matrix.add_apply,
+      Matrix.sub_apply, Matrix.mul_apply]
+    rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro x hx
+    exact twoM_real_scalar s half (Areal i x) (Breal x j)
+      (Aimag i x) (Bimag x j) hs hhalf
+  · ext i j
+    simp only [twoMPlus, twoMMinus, Matrix.smul_apply, smul_eq_mul, Matrix.add_apply,
+      Matrix.sub_apply, Matrix.mul_apply]
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x hx
+    exact twoM_imag_scalar s half (Areal i x) (Breal x j)
+      (Aimag i x) (Bimag x j) hs hhalf
+
+end TwoM
 
 end InfoGeometry.Canonical.OzakiIICRTExactness

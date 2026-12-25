@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Tactic
@@ -105,7 +110,7 @@ theorem paper_conclusion_leyang_arithmetic_three_channel_exact_independence :
                                 (s := (Finset.univ : Finset (Equiv.Perm (Fin 3))))
                                 (f := fun b : Equiv.Perm (Fin 3) => g b * EH) (a := f a)).symm
                     _ = f a * (EG * EH) := by
-                          refine congrArg (f a * ·) ?_
+                          refine congrArg (fun x : ℝ => f a * x) ?_
                           symm
                           simpa [EG,
                             conclusion_leyang_arithmetic_three_channel_exact_independence_expectation,

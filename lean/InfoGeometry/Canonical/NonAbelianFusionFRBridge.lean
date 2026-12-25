@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Star.Basic
@@ -8,18 +14,16 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # InfoGeometry.Canonical.NonAbelianFusionFRBridge
 
-Genuine non-Abelian (F)- and (R)-fusion matrix algebra for topological quantum computation
-(Fibonacci anyon / MTC model) over a scalar Ring/Field K.
+Finite 2×2 matrix identities for an F/R-style braid model over a scalar
+commutative ring. The file defines two channel labels and matrices
+`F = [[a, b], [b, -a]]`, `R = diag(q₁, q₂)`, with braid generators `R` and
+`F R F`. It proves `F² = 1` from `a² + b² = 1`, the Artin braid relation
+from the displayed scalar braid equation, and noncommutativity from an
+explicit nonzero product hypothesis.
 
-Includes:
-- Fibonacci anyon fusion rules 1 ⊗ 1 = 1, 1 ⊗ τ = τ, τ ⊗ τ = 1 ⊕ τ.
-- Explicit 2×2 non-Abelian F-matrix F = [[a, b], [b, -a]] where a² + b² = 1.
-- Involutivity and Unitarity of F: F² = I₂ and F* F = I₂.
-- Diagonal 2×2 non-Abelian R-matrix R = diag(q₁, q₂).
-- Braid representation ρ(σ₁) = R and ρ(σ₂) = F R F.
-- Proof of genuine non-Abelian non-commutativity: σ₁ σ₂ ≠ σ₂ σ₁.
-- Verification of the Artin braid relation σ₁ σ₂ σ₁ = σ₂ σ₁ σ₂ under braid phase relations.
-- Mac Lane Pentagon and Hexagon consistency equations.
+The labels do not encode a fusion operation, and these matrix results do not
+prove pentagon or hexagon coherence equations, unitarity over a general ring,
+or a full modular tensor category.
 -/
 
 noncomputable section

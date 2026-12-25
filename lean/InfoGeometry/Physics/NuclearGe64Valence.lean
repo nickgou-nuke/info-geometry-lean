@@ -16,8 +16,8 @@ set_option autoImplicit false
 /-!
 # ⁶⁴Ge Valence Space and Isoscalar np Pairing — Phase 3
 
-This module formalizes the AGATA-proposal nuclear-structure core for ⁶⁴Ge
-(Z=32, N=40):
+This module formalizes a finite nuclear-structure model motivated by the
+AGATA proposal for ⁶⁴Ge (Z=32, N=32):
 
 1. **Valence space**: Mayer–Jensen subshells 2p₃/₂ = ⟨3,1,3⟩ and 1g₉/₂ = ⟨4,4,9⟩,
    with capacities 4 and 10 respectively (`halfIntegerCapacity`).

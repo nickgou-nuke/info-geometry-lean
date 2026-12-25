@@ -53,7 +53,6 @@ theorem gamma0_spinorBilinear_eq (Psi dPsi : DiracSpinor) :
       (star Psi 0) * dPsi 0 + (star Psi 1) * dPsi 1 +
       (star Psi 2) * dPsi 2 + (star Psi 3) * dPsi 3 := by
   simp [spinorBilinear, diracAdjoint, gamma0]
-  try ring
 
 /-- Coordinate expansion of the `gamma5 * gamma0` spinor bilinear. -/
 theorem gamma5_gamma0_spinorBilinear_eq (Psi : DiracSpinor) :
@@ -61,7 +60,7 @@ theorem gamma5_gamma0_spinorBilinear_eq (Psi : DiracSpinor) :
       -(star Psi 0) * Psi 2 - (star Psi 1) * Psi 3
       -(star Psi 2) * Psi 0 - (star Psi 3) * Psi 1 := by
   simp [spinorBilinear, diracAdjoint, gamma0, gamma5]
-  try ring
+  ring
 
 /-- Coordinate expansion of the `gamma5 * gamma1` spinor bilinear. -/
 theorem gamma5_gamma1_spinorBilinear_eq (Psi : DiracSpinor) :
@@ -69,7 +68,7 @@ theorem gamma5_gamma1_spinorBilinear_eq (Psi : DiracSpinor) :
       -(star Psi 0) * Psi 1 - (star Psi 1) * Psi 0
       -(star Psi 2) * Psi 3 - (star Psi 3) * Psi 2 := by
   simp [spinorBilinear, diracAdjoint, gamma0, gamma1, gamma5]
-  try ring
+  ring
 
 section BilinearAlgebraAndReality
 
@@ -98,6 +97,22 @@ theorem spinorBilinear_self_gamma5 (Psi : DiracSpinor) :
     spinorBilinear Psi gamma5 Psi = pseudoscalarBilinear Psi := by
   rw [spinorBilinear_self_eq_spinorExpectation, pseudoscalarBilinear]
 
+/-- The inserted-matrix argument is additive. -/
+theorem spinorBilinear_add_matrix (Psi : DiracSpinor) (M N : DiracMatrix)
+    (Phi : DiracSpinor) :
+    spinorBilinear Psi (M + N) Phi =
+      spinorBilinear Psi M Phi + spinorBilinear Psi N Phi := by
+  rw [spinorBilinear_eq_sum_gamma0_mul Psi (M + N) Phi,
+    spinorBilinear_eq_sum_gamma0_mul Psi M Phi,
+    spinorBilinear_eq_sum_gamma0_mul Psi N Phi]
+  simp only [mul_add, Matrix.add_mulVec, Pi.add_apply, Finset.sum_add_distrib]
+
+/-- The bilinear with insertion `γᵘγ⁵` is the existing Dirac axial current. -/
+theorem spinorBilinear_self_axial (mu : Fin 4) (Psi : DiracSpinor) :
+    spinorBilinear Psi (gamma mu * gamma5) Psi = axialBilinear mu Psi := by
+  rw [spinorBilinear_self_eq_spinorExpectation]
+  simp [axialBilinear, mul_assoc]
+
 /-- Right-additivity of `spinorBilinear` in the spinor argument. -/
 theorem spinorBilinear_add_right (Psi : DiracSpinor) (M : DiracMatrix) (Phi₁ Phi₂ : DiracSpinor) :
     spinorBilinear Psi M (Phi₁ + Phi₂) =
@@ -120,6 +135,135 @@ theorem spinorBilinear_smul_right (c : ℂ) (Psi : DiracSpinor) (M : DiracMatrix
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
+
+/-- Additivity of the Dirac bilinear in its conjugate-linear spinor slot. -/
+theorem spinorBilinear_add_left
+    (Psi₁ Psi₂ : DiracSpinor) (M : DiracMatrix) (Phi : DiracSpinor) :
+    spinorBilinear (Psi₁ + Psi₂) M Phi =
+      spinorBilinear Psi₁ M Phi + spinorBilinear Psi₂ M Phi := by
+  rw [spinorBilinear_eq_sum_gamma0_mul (Psi₁ + Psi₂) M Phi,
+    spinorBilinear_eq_sum_gamma0_mul Psi₁ M Phi,
+    spinorBilinear_eq_sum_gamma0_mul Psi₂ M Phi]
+  simp only [Pi.add_apply, star_add, add_mul, Finset.sum_add_distrib]
+
+/-- A pointwise unitary phase on a Dirac spinor leaves every sesquilinear
+Dirac bilinear unchanged. The hypothesis is exactly `c† c = 1` in `ℂ`. -/
+theorem spinorBilinear_unit_phase_invariant
+    (c : ℂ) (hc : star c * c = 1) (Psi : DiracSpinor) (M : DiracMatrix) :
+    spinorBilinear (c • Psi) M (c • Psi) = spinorBilinear Psi M Psi := by
+  calc
+    spinorBilinear (c • Psi) M (c • Psi) =
+        star c * spinorBilinear Psi M (c • Psi) :=
+      spinorBilinear_smul_left c Psi M (c • Psi)
+    _ = star c * (c * spinorBilinear Psi M Psi) := by
+      rw [spinorBilinear_smul_right]
+    _ = spinorBilinear Psi M Psi := by
+      rw [← mul_assoc, hc]
+      simp
+
+/-- A unitary phase acting on both spinor slots leaves the full sesquilinear
+Dirac bilinear invariant, including when the two spinors differ. -/
+theorem spinorBilinear_phase_invariant
+    (c : ℂ) (hc : star c * c = 1) (Psi Phi : DiracSpinor) (M : DiracMatrix) :
+    spinorBilinear (c • Psi) M (c • Phi) = spinorBilinear Psi M Phi := by
+  calc
+    spinorBilinear (c • Psi) M (c • Phi) =
+        star c * spinorBilinear Psi M (c • Phi) :=
+      spinorBilinear_smul_left c Psi M (c • Phi)
+    _ = star c * (c * spinorBilinear Psi M Phi) := by
+      rw [spinorBilinear_smul_right]
+    _ = spinorBilinear Psi M Phi := by
+      rw [← mul_assoc, hc]
+      simp
+
+/-- The scalar Dirac density is invariant under a pointwise unitary phase. -/
+theorem scalarBilinear_unit_phase_invariant
+    (c : ℂ) (hc : star c * c = 1) (Psi : DiracSpinor) :
+    scalarBilinear (c • Psi) = scalarBilinear Psi := by
+  rw [← spinorBilinear_self_one (c • Psi), ← spinorBilinear_self_one Psi]
+  exact spinorBilinear_unit_phase_invariant c hc Psi 1
+
+/-- Each component of the Dirac vector current is invariant under a
+pointwise unitary phase. -/
+theorem vectorBilinear_unit_phase_invariant
+    (c : ℂ) (hc : star c * c = 1) (mu : Fin 4) (Psi : DiracSpinor) :
+    vectorBilinear mu (c • Psi) = vectorBilinear mu Psi := by
+  rw [← spinorBilinear_self_gamma mu (c • Psi),
+    ← spinorBilinear_self_gamma mu Psi]
+  exact spinorBilinear_unit_phase_invariant c hc Psi (gamma mu)
+
+/-- A real coefficient `a` specifies one component of a `u(1)` connection
+after the charge has been absorbed: its Dirac-spinor action is `i a`. -/
+def u1ConnectionCoefficient (a : ℝ) : ℂ := Complex.I * (a : ℂ)
+
+/-- One-component covariant derivative of a Dirac spinor for the convention
+`D Ψ = d Ψ + i a Ψ`. -/
+def u1CovariantSpinorDerivative
+    (a : ℝ) (dPsi Psi : DiracSpinor) : DiracSpinor :=
+  dPsi + u1ConnectionCoefficient a • Psi
+
+/-- The `u(1)` connection coefficient is skew-adjoint. -/
+@[simp] theorem u1ConnectionCoefficient_star (a : ℝ) :
+    star (u1ConnectionCoefficient a) = -u1ConnectionCoefficient a := by
+  simp [u1ConnectionCoefficient]
+
+/-- The connection terms cancel when the same `u(1)` covariant derivative
+acts on both slots of a neutral Dirac bilinear. -/
+theorem spinorBilinear_u1Connection_terms_cancel
+    (a : ℝ) (Psi : DiracSpinor) (M : DiracMatrix) :
+    spinorBilinear (u1ConnectionCoefficient a • Psi) M Psi +
+      spinorBilinear Psi M (u1ConnectionCoefficient a • Psi) = 0 := by
+  rw [spinorBilinear_smul_left, spinorBilinear_smul_right,
+    u1ConnectionCoefficient_star]
+  ring
+
+/-- Leibniz rule for the neutral bilinear with the `u(1)` covariant
+derivative on both spinor slots. The connection contribution cancels exactly. -/
+theorem spinorBilinear_u1CovariantDerivative_product_rule
+    (a : ℝ) (dPsi Psi : DiracSpinor) (M : DiracMatrix) :
+    spinorBilinear (u1CovariantSpinorDerivative a dPsi Psi) M Psi +
+      spinorBilinear Psi M (u1CovariantSpinorDerivative a dPsi Psi) =
+        spinorBilinear dPsi M Psi + spinorBilinear Psi M dPsi := by
+  calc
+    spinorBilinear (u1CovariantSpinorDerivative a dPsi Psi) M Psi +
+        spinorBilinear Psi M (u1CovariantSpinorDerivative a dPsi Psi) =
+      spinorBilinear dPsi M Psi + spinorBilinear Psi M dPsi +
+        (spinorBilinear (u1ConnectionCoefficient a • Psi) M Psi +
+          spinorBilinear Psi M (u1ConnectionCoefficient a • Psi)) := by
+            simp only [u1CovariantSpinorDerivative,
+              spinorBilinear_add_left, spinorBilinear_add_right]
+            abel
+    _ = spinorBilinear dPsi M Psi + spinorBilinear Psi M dPsi := by
+      rw [spinorBilinear_u1Connection_terms_cancel]
+      simp
+
+/-- One-component local `U(1)` covariance of the spinor derivative. If
+`dc = i (∂χ) c` and the connection changes by `a ↦ a - ∂χ`, then
+`D_{a-∂χ}(c Ψ) = c D_a Ψ`. The derivative-of-phase equation is an explicit
+hypothesis, so this is an algebraic fiberwise theorem, not a spacetime PDE. -/
+theorem u1CovariantSpinorDerivative_gauge_covariant
+    (a dChi : ℝ) (c dc : ℂ) (dPsi Psi : DiracSpinor)
+    (hdc : dc = Complex.I * (dChi : ℂ) * c) :
+    u1CovariantSpinorDerivative (a - dChi) (c • dPsi + dc • Psi) (c • Psi) =
+      c • u1CovariantSpinorDerivative a dPsi Psi := by
+  ext i
+  simp [u1CovariantSpinorDerivative, u1ConnectionCoefficient,
+    Pi.add_apply, Pi.smul_apply, smul_eq_mul, hdc, Complex.ofReal_sub]
+  ring
+
+/-- The covariant Dirac bilinear with one differentiated spinor is invariant
+under the same local unitary phase and connection transformation. -/
+theorem spinorBilinear_u1Gauge_covariant
+    (a dChi : ℝ) (c dc : ℂ) (dPsi Psi : DiracSpinor) (M : DiracMatrix)
+    (hc : star c * c = 1)
+    (hdc : dc = Complex.I * (dChi : ℂ) * c) :
+    spinorBilinear
+      (u1CovariantSpinorDerivative (a - dChi)
+        (c • dPsi + dc • Psi) (c • Psi)) M (c • Psi) =
+      spinorBilinear (u1CovariantSpinorDerivative a dPsi Psi) M Psi := by
+  rw [u1CovariantSpinorDerivative_gauge_covariant a dChi c dc dPsi Psi hdc]
+  exact spinorBilinear_phase_invariant c hc
+    (u1CovariantSpinorDerivative a dPsi Psi) Psi M
 
 /-- Exact real expression for the temporal Dirac probability density `J⁰ = Ψ̄ γ⁰ Ψ = ∑ ‖Ψᵢ‖²`. -/
 theorem gamma0_spinorBilinear_self_eq_normSq (Psi : DiracSpinor) :

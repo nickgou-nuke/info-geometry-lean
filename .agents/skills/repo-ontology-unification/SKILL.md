@@ -45,14 +45,21 @@ requirements.
    generation and query it by its exact ID. Do not use no-flag file export as
    evidence of an online refresh, or legacy streaming that truncates `decls`
    and `edges` as a routine refresh. File-output export remains available when
-   a local JSONL/topology consumer needs those artifacts.
+   a local JSONL/topology consumer needs those artifacts; for immutable offline
+   source-owner comparison bound to `sourceHash`, `oleanHash`, `git_head`, and
+   `lean_toolchain`, build a bundle with `tools/infra/build_ontology_bundle.py`.
 9. Treat Auto-Ontology ingestion as a separate database write. Inspect the
    importers, current projection freshness, endpoint, target database, and
    current row counts first. The relationship importer is additive and does
    not delete stale rows; do not claim a clean projection refresh from its
    success. Never overwrite a projection unless the task explicitly
    authorizes that operation.
-10. Report source scope, graph freshness, read/write commands, reviewed
+10. For offline source-owner comparison, use
+   `tools/infra/build_ontology_bundle.py` as the authoritative source-bound
+   artifact (validating `schemaVersion == 3`, SHA-256 `outputHashes`,
+   `sourceHash`, and `oleanHash`, and noting single-checkout scope unless
+   `(git_head, lean_toolchain)` is bound).
+11. Report source scope, graph freshness, read/write commands, reviewed
    duplicates, Lean validation scope, and unresolved edges separately.
 
 ## Routing
@@ -64,5 +71,9 @@ requirements.
   [`docs/ASTAQLHASH-HOWTO.md`](../../../docs/ASTAQLHASH-HOWTO.md).
 - For graph generation and replacement procedures, use
   [`docs/ARANGO_DAG_REFRESH_METHODOLOGY.md`](../../../docs/ARANGO_DAG_REFRESH_METHODOLOGY.md).
+- For offline source-bound ontology bundle verification (`schemaVersion == 3`,
+  `sourceHash`/`oleanHash`, duplicate name/key and dangling-edge checks), use
+  `tools/infra/build_ontology_bundle.py` as the authoritative offline comparison
+  artifact.
 - For Lean owner edits, use the protected-baseline and QMS semantic-kernel
   validation workflows. This skill does not relax their proof or staging gates.

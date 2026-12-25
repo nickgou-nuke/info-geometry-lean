@@ -658,24 +658,7 @@ theorem h3zornE7Cartan_eq_sup :
 instance : IsLieAbelian h3zornE7Cartan where
   trivial x y := by
     apply Subtype.ext
-    rcases x with ⟨xv, hx⟩
-    rcases y with ⟨yv, hy⟩
-    change ⁅xv, yv⁆ = 0
-    change xv ∈ Submodule.span ℝ (Set.range e7SimpleH) at hx
-    change yv ∈ Submodule.span ℝ (Set.range e7SimpleH) at hy
-    induction hx using Submodule.span_induction with
-    | zero => simp
-    | add _ _ _ _ ih₁ ih₂ => rw [add_lie, ih₁, ih₂, add_zero]
-    | smul c _ _ ih => rw [smul_lie, ih, smul_zero]
-    | mem _ hx =>
-      rcases hx with ⟨i, rfl⟩
-      induction hy using Submodule.span_induction with
-      | zero => simp
-      | add _ _ _ _ ih₁ ih₂ => rw [lie_add, ih₁, ih₂, add_zero]
-      | smul c _ _ ih => rw [lie_smul, ih, smul_zero]
-      | mem _ hy =>
-        rcases hy with ⟨j, rfl⟩
-        exact e7SimpleH_comm i j
+    exact h3zornE7Cartan_bracket_eq_zero x.2 y.2
 
 theorem e7SimpleH_linearIndependent : LinearIndependent ℝ e7SimpleH := by
   rw [Fintype.linearIndependent_iff]

@@ -32,4 +32,11 @@ import InfoGeometry.Lie.CanonicalZornPeirceSL3BridgeAudit
 import InfoGeometry.Lie.SplitOctonionTetraktysAutomorphismCovariance
 import InfoGeometry.Lie.SplitOctonionFureyOperatorLift
 import InfoGeometry.Lie.SplitOctonionCARPeirceSL3Bridge
+import InfoGeometry.Lie.SplitOctonionDerivationKreinBridge
+import InfoGeometry.Lie.G22StabilizerHorizonBridge
+import InfoGeometry.Lie.SplitOctonionNormOrbits
+import InfoGeometry.Lie.QuaternionicSubspaceOrbits
+import InfoGeometry.Lie.SplitOctonionCDDerivations
+import InfoGeometry.Lie.SplitOctonionCDOrbitsAndStabilizers
+import InfoGeometry.Lie.SplitOctonionCDWignerE2
 

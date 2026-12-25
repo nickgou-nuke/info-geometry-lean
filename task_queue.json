@@ -19,6 +19,203 @@
       "external_ref": null,
       "lean_path": "proofs/plabic-krein-presented-path-map.lean",
       "last_report": "artifacts/agent_orchestrator/20261020T180350Z_plabic-krein-presented-path-map.json"
+    },
+    {
+      "id": "split-quaternion-zorn-image",
+      "title": "Exact image iff for native split quaternions in the axis-zero Zorn slice",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/split-quaternion-zorn-image.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T083910Z_split-quaternion-zorn-image.json"
+    },
+    {
+      "id": "stress_metric_trace_subtraction",
+      "title": "Generic trace law for metric-subtracted tensors",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/stress_metric_trace_subtraction.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/stress_metric_trace_subtraction-2-1796643543971349071.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T114201Z_stress_metric_trace_subtraction.json"
+    },
+    {
+      "id": "stress_metric_trace_subtraction_retry1",
+      "title": "Retry generic trace law after removing unavailable import",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/stress_metric_trace_subtraction_retry1.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/stress_metric_trace_subtraction_retry1-2-1796643802031883956.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T114556Z_stress_metric_trace_subtraction_retry1.json"
+    },
+    {
+      "id": "stress_metric_trace_subtraction_retry2",
+      "title": "Retry trace law after distributing subtraction in each summand",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/stress_metric_trace_subtraction_retry2.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/stress_metric_trace_subtraction_retry2-2-1796643993147792664.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T114830Z_stress_metric_trace_subtraction_retry2.json"
+    },
+    {
+      "id": "stress_metric_trace_subtraction_retry3",
+      "title": "Retry trace law with final cardinality normalization",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/stress_metric_trace_subtraction_retry3.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/stress_metric_trace_subtraction_retry3-2-1796644148155694157.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T114916Z_stress_metric_trace_subtraction_retry3.json"
+    },
+    {
+      "id": "scalar_stress_divergence_jet",
+      "title": "Canonical scalar stress divergence from symmetric Hessian and wave operator",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "lean/InfoGeometry/Physics/CanonicalScalarStress.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/scalar_stress_divergence_jet-2-1796645783618778379.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T121628Z_scalar_stress_divergence_jet.json"
+    },
+    {
+      "id": "thermal-odds-normalization",
+      "title": "Normalize Bogoliubov occupation odds to the Fermi probability",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/thermal-odds-normalization.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/thermal-odds-normalization-2-1796646773688713097.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T123258Z_thermal-odds-normalization.json"
+    },
+    {
+      "id": "magnetic-source-continuity",
+      "title": "Dual Maxwell source continuity",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/magnetic-source-continuity.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/magnetic-source-continuity-2-1796647029319966125.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T123710Z_magnetic-source-continuity.json"
+    },
+    {
+      "id": "magnetic-source-continuity-v2",
+      "title": "Dual Maxwell source continuity (recheck)",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/magnetic-source-continuity-v2.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/magnetic-source-continuity-v2-2-1796647468082095097.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T124616Z_magnetic-source-continuity-v2.json"
+    },
+    {
+      "id": "magnetic-source-continuity-v3",
+      "title": "Dual Maxwell source continuity proof repair",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/magnetic-source-continuity-v3.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/magnetic-source-continuity-v3-2-1796647620202891321.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T124754Z_magnetic-source-continuity-v3.json"
+    },
+    {
+      "id": "chiral-mixing-source-sink-exchange",
+      "title": "Chiral mixing source sink exchange",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/chiral-mixing-source-sink-exchange.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/chiral-mixing-source-sink-exchange-2-1796647781508024125.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T124946Z_chiral-mixing-source-sink-exchange.json"
+    },
+    {
+      "id": "chiral-mixing-source-sink-exchange-v2",
+      "title": "Chiral exchange proof with function-valued current",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/chiral-mixing-source-sink-exchange-v2.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/chiral-mixing-source-sink-exchange-v2-2-1796647814150899610.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T125040Z_chiral-mixing-source-sink-exchange-v2.json"
+    },
+    {
+      "id": "chiral-mixing-source-sink-exchange-v3",
+      "title": "Chiral exchange linearity proof repair",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/chiral-mixing-source-sink-exchange-v3.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/chiral-mixing-source-sink-exchange-v3-2-1796647865755013728.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T130049Z_chiral-mixing-source-sink-exchange-v3.json"
+    },
+    {
+      "id": "twin-thermal-vector-amplitude-identification",
+      "title": "Identify TwinSectorSpinFrames thermalVacuum with finite spectrum tfdAmplitude at energies 0 and omega",
+      "status": "failed",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/twin-thermal-vector-amplitude-identification.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/twin-thermal-vector-amplitude-identification-2-1796652897703562648.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T171953Z_twin-thermal-vector-amplitude-identification.json"
+    },
+    {
+      "id": "horizon-tripod-supercharge-square",
+      "title": "Connect three-anchor waist partition to tripotent zero projector and supercharge square",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/horizon-tripod-supercharge-square.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/horizon-tripod-supercharge-square-2-1796664094302140198.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T172228Z_horizon-tripod-supercharge-square.json"
+    },
+    {
+      "id": "horizon-tripod-adjoint-grades",
+      "title": "Three-anchor charge lies in the existing +1 and +2 tripotent grades",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/horizon-tripod-adjoint-grades.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/horizon-tripod-adjoint-grades-2-1796664467792454490.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T172751Z_horizon-tripod-adjoint-grades.json"
+    },
+    {
+      "id": "horizon-centralizer-block-decomposition",
+      "title": "Idempotent commutant equals the two diagonal blocks in any ring",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/horizon-centralizer-block-decomposition.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/horizon-centralizer-block-decomposition-2-1796664697974175806.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T173349Z_horizon-centralizer-block-decomposition.json"
+    },
+    {
+      "id": "waist-centralizer-bulk-horizon-split",
+      "title": "Specialize the idempotent centralizer split to the three-anchor waist",
+      "status": "done",
+      "sympy_witness": false,
+      "lean_proof": true,
+      "external_ref": null,
+      "lean_path": "proofs/waist-centralizer-bulk-horizon-split.lean",
+      "_formal_snapshot_path": "/home/goutev/repos/info-geometry-lean/.runtime/agent_orchestrator/snapshots/waist-centralizer-bulk-horizon-split-2-1796665030740984165.lean",
+      "last_report": "artifacts/agent_orchestrator/20261207T173714Z_waist-centralizer-bulk-horizon-split.json"
     }
   ],
   "agents": {}

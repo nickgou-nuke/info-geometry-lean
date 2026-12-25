@@ -1,6 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Twistor.ProjectiveNullConfigurationCovering
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Twistor.ProjectiveNullConfigurationFiberEquiv
+import InfoGeometry.Canonical.FreedProjectiveAnomalyBridge
+import InfoGeometry.Canonical.ProjectiveFoundation
+import InfoGeometry.Topology.TwistedKTheoryAndOrientifolds
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 
 /-!
@@ -16,6 +24,23 @@ This is genuine covering-space deck monodromy.  It does not identify the
 fundamental group with an Artin or spherical braid group, select elementary
 exchange loops, construct conformal-block monodromy, or assert an anyon
 interpretation.
+
+## Projective Null-Configuration Counting vs `ZMod 2` / `ℂˣ` Exchange Sign
+
+In the projective geometry of counting (`ℂℙ¹` / `TwistorSpace Q ⊂ ℙ K V`),
+individual null configuration points are equivalence classes modulo `Kˣ`
+(or `ℂˣ`) scaling, so a projective representation `ρ` preserving `Q` up to a
+unit scalar acts genuinely on `TwistorSpace Q` and `NullOrderedConfiguration Q n`
+with its `Kˣ` 2-cocycle defect absorbed in the quotient. By contrast, passing
+from ordered to unordered configurations remembers the permutation parity of
+based loops: `unorderedConfigurationSignDoubleCover` and
+`unorderedConfigurationExchangeSignHom` place the exchange monodromy sign in
+the `ZMod 2` `DoubleCover` / `{±1} ⊂ ℂˣ` fiber.
+
+**Finite-dimensional scope boundary:** This module formalizes finite
+configurations of projective-null rays and discrete finite-group (`Equiv.Perm (Fin n)`,
+`ZMod 2`, `{±1} ⊂ ℂˣ`) covering monodromy; infinite-dimensional Fredholm
+determinants and analytic `ζ`-regularized holonomies remain outside this scope.
 -/
 
 open scoped LinearAlgebra.Projectivization
@@ -140,8 +165,8 @@ noncomputable def unorderedConfigurationFiberMonodromy
     unorderedConfigurationFiberMonodromy Q n hLC hT2 p gamma q =
       (unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap.monodromy
         gamma.asHom q := by
-  letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
-  letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
+  let : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
+  let : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   rfl
 
 /-- The finite deck group acts on the ordered fiber over the selected
@@ -183,8 +208,8 @@ theorem unorderedConfigurationFiberMonodromy_deck_equivariant
         (unorderedConfigurationFiberDeckAction Q n p sigma q) =
       unorderedConfigurationFiberDeckAction Q n p sigma
         (unorderedConfigurationFiberMonodromy Q n hLC hT2 p gamma q) := by
-  letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
-  letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
+  let : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
+  let : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   let hquot := unorderedProjection_isQuotientCoveringMap Q n hLC hT2
   let cov := hquot.isCoveringMap
   obtain ⟨g0, hg⟩ := Path.Homotopic.Quotient.mk_surjective gamma.asHom
@@ -256,8 +281,8 @@ theorem unorderedCoveringMonodromyEndpoint_mem_orbit
       (unorderedConfigurationTopology Q n) (Quotient.mk' p)) :
     unorderedCoveringMonodromyEndpoint Q n hLC hT2 p gamma ∈
       MulAction.orbit (Equiv.Perm (Fin n)) p := by
-  letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
-  letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
+  let : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
+  let : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   let hquot := unorderedProjection_isQuotientCoveringMap Q n hLC hT2
   let cov := hquot.isCoveringMap
   let base : {q : Ordered Q n // Quotient.mk' q = (Quotient.mk' p : Unordered Q n)} :=
@@ -330,8 +355,8 @@ theorem unorderedCoveringDeckPermutation_one
   symm
   apply unorderedCoveringDeckPermutation_unique Q n hLC hT2 p 1 1
   change p = unorderedCoveringMonodromyEndpoint Q n hLC hT2 p 1
-  letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
-  letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
+  let : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
+  let : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   change p =
     ((unorderedProjection_isQuotientCoveringMap Q n hLC hT2).isCoveringMap.monodromy
       (Path.Homotopic.Quotient.refl (Quotient.mk' p))
@@ -353,8 +378,6 @@ theorem unorderedCoveringDeckPermutation_mul
     unorderedCoveringDeckPermutation Q n hLC hT2 p (gamma * delta) =
       unorderedCoveringDeckPermutation Q n hLC hT2 p delta *
         unorderedCoveringDeckPermutation Q n hLC hT2 p gamma := by
-  letI : TopologicalSpace (Ordered Q n) := orderedConfigurationTopology Q n
-  letI : TopologicalSpace (Unordered Q n) := unorderedConfigurationTopology Q n
   symm
   apply unorderedCoveringDeckPermutation_unique Q n hLC hT2 p (gamma * delta)
   let base : {q : Ordered Q n //
@@ -404,5 +427,217 @@ noncomputable def unorderedCoveringDeckMonodromy
   map_mul' gamma delta := by
     apply MulOpposite.unop_injective
     exact unorderedCoveringDeckPermutation_mul Q n hLC hT2 p gamma delta
+
+/-! ## Projective null-configuration counting vs `ZMod 2` / `ℂˣ` exchange sign -/
+
+section ExchangeSignAndProjectiveCounting
+
+open InfoGeometry.Canonical.FreedProjectiveAnomalyBridge
+open InfoGeometry.Canonical.ProjectiveFoundation
+open InfoGeometry.Topology.TwistedKTheoryAndOrientifolds
+
+/-- Convert the sign of a permutation (`±1 : ℤˣ`) into `ZMod 2` parity
+(`0` for even permutations, `1` for odd permutations). -/
+def permSignToZMod2 {n : ℕ} (σ : Equiv.Perm (Fin n)) : ZMod 2 :=
+  if Equiv.Perm.sign σ = 1 then 0 else 1
+
+@[simp] theorem permSignToZMod2_one (n : ℕ) :
+    permSignToZMod2 (1 : Equiv.Perm (Fin n)) = 0 := by
+  simp [permSignToZMod2]
+
+/-- Permutation parity to `ZMod 2` converts composition to addition mod 2. -/
+theorem permSignToZMod2_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
+    permSignToZMod2 (σ * τ) = permSignToZMod2 σ + permSignToZMod2 τ := by
+  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+  unfold permSignToZMod2
+  rw [Equiv.Perm.sign.map_mul]
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ <;>
+    rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with hτ | hτ <;>
+    simp [hσ, hτ, h11]
+
+/-- `signOfZMod2Hom` recovers the integer permutation sign `Equiv.Perm.sign σ` from
+`permSignToZMod2 σ`. -/
+theorem signOfZMod2Hom_permSignToZMod2 {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    signOfZMod2Hom (Multiplicative.ofAdd (permSignToZMod2 σ)) = Equiv.Perm.sign σ := by
+  unfold permSignToZMod2 signOfZMod2Hom
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ
+  · simp [hσ]
+  · have hne : (-1 : ℤˣ) ≠ 1 := by decide
+    have h10 : (1 : ZMod 2) ≠ 0 := by decide
+    simp [hσ, hne, h10]
+
+/-- The `ZMod 2` sign double cover over the classifying groupoid of the unordered
+null-configuration fundamental group, induced by `permSignToZMod2 ∘ unorderedCoveringDeckPermutation`.
+While points of `TwistorSpace Q ⊂ ℙ K V` are counted modulo `Kˣ` scaling, exchange
+loops around unordered configurations pick up a `ZMod 2` parity twist in this fiber. -/
+noncomputable def unorderedConfigurationSignDoubleCover
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n) :
+    DoubleCover
+      (classifyingGroupoid
+        (@FundamentalGroup (Unordered Q n)
+          (unorderedConfigurationTopology Q n) (Quotient.mk' p))) where
+  φ gamma := permSignToZMod2 (unorderedCoveringDeckPermutation Q n hLC hT2 p gamma.1)
+  map_comp f₂ f₁ := by
+    change permSignToZMod2
+        (unorderedCoveringDeckPermutation Q n hLC hT2 p (f₂.1 * f₁.1)) =
+      permSignToZMod2 (unorderedCoveringDeckPermutation Q n hLC hT2 p f₂.1) +
+        permSignToZMod2 (unorderedCoveringDeckPermutation Q n hLC hT2 p f₁.1)
+    rw [unorderedCoveringDeckPermutation_mul, permSignToZMod2_mul, add_comm]
+
+/-- Functorial `±1 ∈ ℂˣ` sign bundle on the `CategoryTheory.Groupoid` `CatObj` of the
+unordered null-configuration fundamental group (`DoubleCover.toSignFunctor`). -/
+noncomputable def unorderedConfigurationExchangeSignFunctor
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n) :
+    FunctorialLineCocycle
+      (CatObj
+        (classifyingGroupoid
+          (@FundamentalGroup (Unordered Q n)
+            (unorderedConfigurationTopology Q n) (Quotient.mk' p))))
+      ℂ :=
+  (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).toSignFunctor
+
+/-- Exchange monodromy sign homomorphism `π₁(Unordered Q n) →* ℂˣ`, landing in
+`{±1} ⊂ ℂˣ` via the `ZMod 2` sign double cover. -/
+noncomputable def unorderedConfigurationExchangeSignHom
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n) :
+    @FundamentalGroup (Unordered Q n)
+        (unorderedConfigurationTopology Q n) (Quotient.mk' p) →* ℂˣ where
+  toFun gamma :=
+    (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).sign ⟨gamma, rfl⟩
+  map_one' := by
+    change (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).sign ⟨1, rfl⟩ = 1
+    unfold DoubleCover.sign unorderedConfigurationSignDoubleCover
+    dsimp only
+    rw [unorderedCoveringDeckPermutation_one, permSignToZMod2_one, ofAdd_zero, map_one, map_one]
+  map_mul' gamma delta := by
+    change (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).sign
+        ((classifyingGroupoid _).comp ⟨gamma, rfl⟩ ⟨delta, rfl⟩) = _
+    exact (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).sign_comp
+      ⟨gamma, rfl⟩ ⟨delta, rfl⟩
+
+/-- `unorderedConfigurationExchangeSignHom` agrees with `DoubleCover.toSignFunctor` on `CatObj`. -/
+theorem unorderedConfigurationExchangeSignFunctor_map
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n)
+    (gamma : @FundamentalGroup (Unordered Q n)
+      (unorderedConfigurationTopology Q n) (Quotient.mk' p)) :
+    (unorderedConfigurationExchangeSignFunctor Q n hLC hT2 p).map
+        (X := ⟨()⟩) (Y := ⟨()⟩) ⟨gamma, rfl⟩ =
+      unorderedConfigurationExchangeSignHom Q n hLC hT2 p gamma :=
+  rfl
+
+/-- `unorderedConfigurationExchangeSignHom` equals the cast permutation sign of the
+covering deck permutation. -/
+theorem unorderedConfigurationExchangeSignHom_eq_permSign
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n)
+    (gamma : @FundamentalGroup (Unordered Q n)
+      (unorderedConfigurationTopology Q n) (Quotient.mk' p)) :
+    unorderedConfigurationExchangeSignHom Q n hLC hT2 p gamma =
+      Units.map (Int.castRingHom ℂ).toMonoidHom
+        (Equiv.Perm.sign (unorderedCoveringDeckPermutation Q n hLC hT2 p gamma)) := by
+  change
+    (unorderedConfigurationSignDoubleCover Q n hLC hT2 p).sign ⟨gamma, rfl⟩ =
+      Units.map (Int.castRingHom ℂ).toMonoidHom
+        (Equiv.Perm.sign (unorderedCoveringDeckPermutation Q n hLC hT2 p gamma))
+  unfold DoubleCover.sign unorderedConfigurationSignDoubleCover
+  dsimp only
+  rw [signOfZMod2Hom_permSignToZMod2]
+
+/-- Every exchange monodromy sign lies in `{±1} ⊂ ℂˣ`. -/
+theorem unorderedConfigurationExchangeSignHom_mem_pm_one
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n)
+    (gamma : @FundamentalGroup (Unordered Q n)
+      (unorderedConfigurationTopology Q n) (Quotient.mk' p)) :
+    unorderedConfigurationExchangeSignHom Q n hLC hT2 p gamma = 1 ∨
+      unorderedConfigurationExchangeSignHom Q n hLC hT2 p gamma = -1 := by
+  rw [unorderedConfigurationExchangeSignHom_eq_permSign]
+  rcases Int.units_eq_one_or
+      (Equiv.Perm.sign (unorderedCoveringDeckPermutation Q n hLC hT2 p gamma)) with
+    h | h <;> simp [h]
+
+/-- Every exchange monodromy sign squares to `1` in `ℂˣ`. -/
+theorem unorderedConfigurationExchangeSignHom_sq_eq_one
+    [TopologicalSpace V]
+    (Q : QuadraticForm K V) (n : ℕ)
+    (hLC : @LocallyCompactSpace (Ordered Q n)
+      (orderedConfigurationTopology Q n))
+    (hT2 : @T2Space (Ordered Q n) (orderedConfigurationTopology Q n))
+    (p : Ordered Q n)
+    (gamma : @FundamentalGroup (Unordered Q n)
+      (unorderedConfigurationTopology Q n) (Quotient.mk' p)) :
+    (unorderedConfigurationExchangeSignHom Q n hLC hT2 p gamma) ^ 2 = 1 := by
+  rcases unorderedConfigurationExchangeSignHom_mem_pm_one Q n hLC hT2 p gamma with h | h <;>
+    simp [h]
+
+/-- A projective representation `ρ` that preserves `Q` up to a unit scalar (`Q (ρ g v) = u.1 * Q v`)
+induces a well-defined action `ρ.projectivizationAction g` preserving the projective null locus
+`IsNull Q` on `ℙ K V` (so `NullOrderedConfiguration Q n` counts points modulo `Kˣ` scaling while
+the projective cocycle `ρ.multiplier` vanishes on rays). -/
+theorem nullProjective_ray_invariant
+    {G : Type*} [Group G]
+    (Q : QuadraticForm K V)
+    (ρ : ProjectiveRepresentation K G V)
+    (hQ : ∀ (g : G) (v : V), ∃ u : Kˣ, Q (ρ g v) = u.1 * Q v)
+    (g : G) (p : ℙ K V) (hp : InfoGeometry.Twistor.IsNull Q p) :
+    InfoGeometry.Twistor.IsNull Q (ρ.projectivizationAction g p) := by
+  refine Projectivization.ind (p := p) ?_ hp
+  intro v hv hpv
+  change InfoGeometry.Twistor.IsNull Q (ρ.projectivizationMap g (Projectivization.mk K v hv))
+  rw [ρ.projectivizationMap_mk g v hv, InfoGeometry.Twistor.isNull_mk_iff]
+  obtain ⟨u, hu⟩ := hQ g v
+  have hqv : Q v = 0 := (InfoGeometry.Twistor.isNull_mk_iff Q v hv).mp hpv
+  change Q (ρ g v) = 0
+  rw [hu, hqv, mul_zero]
+
+/-- Bidirectional ray-nullity invariance under a scalar-conformal projective representation. -/
+theorem nullProjective_ray_invariant_iff
+    {G : Type*} [Group G]
+    (Q : QuadraticForm K V)
+    (ρ : ProjectiveRepresentation K G V)
+    (hQ : ∀ (g : G) (v : V), ∃ u : Kˣ, Q (ρ g v) = u.1 * Q v)
+    (g : G) (p : ℙ K V) :
+    InfoGeometry.Twistor.IsNull Q (ρ.projectivizationAction g p) ↔
+      InfoGeometry.Twistor.IsNull Q p := by
+  refine Projectivization.ind (p := p) ?_
+  intro v hv
+  change InfoGeometry.Twistor.IsNull Q (ρ.projectivizationMap g (Projectivization.mk K v hv)) ↔
+    InfoGeometry.Twistor.IsNull Q (Projectivization.mk K v hv)
+  rw [ρ.projectivizationMap_mk g v hv, InfoGeometry.Twistor.isNull_mk_iff,
+    InfoGeometry.Twistor.isNull_mk_iff]
+  obtain ⟨u, hu⟩ := hQ g v
+  change Q (ρ g v) = 0 ↔ Q v = 0
+  rw [hu]
+  exact mul_eq_zero_iff_left u.ne_zero
+
+end ExchangeSignAndProjectiveCounting
 
 end InfoGeometry.Twistor.ProjectiveNullConfigurationDeckMonodromy

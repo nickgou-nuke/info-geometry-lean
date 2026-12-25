@@ -1,0 +1,332 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathpazo}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=26mm,headheight=16pt]{geometry}
+\usepackage{microtype,array,booktabs,fancyhdr,xcolor}
+\definecolor{accent}{HTML}{115B62}
+\definecolor{ink}{HTML}{162938}
+\usepackage[colorlinks=true,allcolors=accent,pdftitle={The Cartan class of a compact Zorn slice}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent} COMPACT ZORN GEOMETRY}
+\fancyhead[R]{\sffamily\small\color{ink} Algebra and formal verification}
+\fancyfoot[L]{\small\color{accent}The Cartan class of a compact Zorn slice}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{1.5em}\raggedbottom
+\newcommand{\sect}[2]{\par\vspace{6pt}{\sffamily\bfseries\Large\color{accent}#1\enspace #2\par}\nobreak\vspace{3pt}}
+\newcommand{\subhead}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{accent}#1\par}\nobreak}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathcal Z}\newcommand{\HH}{\mathbb H}
+\newcommand{\g}{\mathfrak g}\newcommand{\defect}{\mathcal R}
+\newcommand{\CE}{\mathrm{CE}}\newcommand{\vol}{\mathrm{vol}}
+\DeclareMathOperator{\ad}{ad}\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\End}{End}\DeclareMathOperator{\Assoc}{Assoc}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}{Proposition}
+\newcommand{\code}[1]{{\ttfamily\detokenize{#1}}}
+\begin{document}
+{\LARGE\bfseries\color{ink} The Cartan class of a compact Zorn slice\par}
+{\large\color{accent} Associators, adjoint traces and invariant curvature in Lean 4\par}
+\vspace{3pt}
+\begin{abstract}
+We formalize a compact Lie algebra in Lean~4 inside the real split Zorn algebra
+of signature $(4,4)$. Its imaginary quaternion slice has bracket $[x,y]=-2x\times y$. We reconstruct its positive metric from
+$g_0(x,y)=-\tfrac18\operatorname{tr}(\operatorname{ad}_x\circ\operatorname{ad}_y)$
+and compute the torsion and curvature of the invariant connections
+$\nabla_x^t y=t[x,y]$. The compact Cartan cocycle
+$\omega(x,y,z)=2g_0(x,[y,z])=-4\det(x,y,z)$ has two operator descriptions.
+On the transverse three-plane, the Zorn associator equals
+$\tfrac12\omega(x,y,z)K_0$ along the reflection axis $K_0=2P-1$.
+On the compact Lie algebra, the weighted trace
+$\operatorname{tr}(\operatorname{ad}_x[\operatorname{ad}_y,\operatorname{ad}_z])$
+equals $-4\omega(x,y,z)$. We compute the scalar Chevalley--Eilenberg quotient
+and show that the Cartan class generates its third cohomology over the reals.
+The left-multiplication defect $\mathcal{R}(X,Y)=[L_X,L_Y]-L_{[X,Y]}$
+on transverse triples equals $-\omega(x,y,z)K_0$. On the ordered basis the
+weighted trace is $16$, giving a counterexample to cyclicity.
+\end{abstract}
+
+\sect{1}{One coefficient in two operator calculations}
+Write $X=(a,u,v,b)$ for the two real diagonal entries and the two vector
+entries of a Zorn matrix, in reading order. In the oriented space
+$\g=\R^3$ let $g_0(x,y)=x\cdot y$ and $\vol(x,y,z)=x\cdot(y\times z)$.
+Fix the maps and elements
+\[
+ Q(a,x)=(a,x,-x,a),\quad I(x)=Q(0,x),\quad T(x)=(0,x,x,0),
+ \quad P=(1,0,0,0),\quad K_0=2P-1.
+\]
+The two three-planes play different roles. The commutator on $I(\g)$ gives
+a Lie bracket. The associator on $T(\g)$ recovers a class of that Lie algebra.
+
+\begin{theorem}[Compact Cartan class]\label{thm}
+The image of $Q$ is an associative quaternion algebra. Its imaginary bracket is
+$[x,y]=-2x\times y$. The following identities hold with
+$\ad_x(y)=[x,y]$ and $\omega(x,y,z)=2g_0(x,[y,z])$.
+\begin{align}
+g_0(x,y)&=-\tfrac18\tr(\ad_x\circ\ad_y),\label{metric}\\
+\Assoc(T(x),T(y),T(z))&=\tfrac12\omega(x,y,z)K_0,\qquad \omega=-4\vol.\label{assoc}
+\end{align}
+The cohomology group $H^3_{\CE}(\g;\R)$ is a one-dimensional real vector space.
+Evaluation on the ordered coordinate basis sends $[\omega]$ to $-4$.
+The metric connections $\nabla_x^t y=t[x,y]$ have torsion and curvature
+\[
+ \mathrm{Tor}^t(x,y)=(2t-1)[x,y],\qquad R^t(x,y)z=t(t-1)[[x,y],z].
+\]
+\end{theorem}
+
+\subhead{A second route to the same coefficient}
+The two associative endomorphism rings in the calculation act on spaces
+of different dimensions. Left multiplication on $\Z$ detects the failure
+of reassociation. The trace on $\End(\g)$ detects a weighted commutator.
+The comparison in Proposition~\ref{prop} holds for every triple, even
+when its three vectors are dependent.
+\[
+ \big([L_{T(x)},L_{T(y)}]-L_{[T(x),T(y)]}\big)T(z)
+ =\tfrac14\tr(\ad_x[\ad_y,\ad_z])K_0.
+\]
+Sections 2 and 3 establish the theorem. Section 4 proves the comparison
+and describes the associated skeletal central extension.
+
+\newpage
+\sect{2}{The quaternion slice and its transverse space}
+For $X=(a,u,v,b)$ and $Y=(c,r,s,d)$ our product and quadratic form are
+\begin{align*}
+ XY&=(ac+u\cdot s,\ ar+du-v\times s,\ cv+bs+u\times r,\ v\cdot r+bd),\\
+ N(X)&=ab-u\cdot v,\qquad 1=(1,0,0,1).
+\end{align*}
+We set $\Assoc(X,Y,Z)=(XY)Z-X(YZ)$. The element $P$ is idempotent.
+Its reflection $K_0=(1,0,0,-1)$ satisfies $K_0I(x)=T(x)$.
+Applying the vector triple-product identity in the displayed product gives
+\[
+ X(XY)=(a+b)XY-N(X)Y=(X^2)Y,\qquad X^2=(a+b)X-N(X)1.
+\]
+For $L_X(Z)=XZ$, this left alternativity gives $L_P^2=L_P$. Thus the associative
+Peirce decomposition applies in $\End_{\R}(\Z)$ with projector $L_P$ and
+reflection $L_P-(1-L_P)=L_{K_0}$. In the element algebra even the product
+$(0,e_0,0,0)(0,e_1,0,0)=(0,0,e_2,0)$ is off-diagonal.
+
+\subhead{Quaternion coordinates and the sign of the bracket}
+Substitution in the product gives
+\[
+ Q(a,x)Q(b,y)=Q(ab-x\cdot y,\ ay+bx-x\times y).
+\]
+The map $Q(a,x)\mapsto(a,-x)$ identifies this product with Hamilton
+multiplication. Hence $\HH=\operatorname{im}Q$ is associative and
+$[I(x),I(y)]=I(-2x\times y)$. The norm-one condition is
+$a^2+x\cdot x=1$. Quaternion conjugation by a unit preserves both the
+real part and squared norm, so it acts isometrically on the pure subspace.
+The two units $1$ and $-1$ induce the same conjugation.
+
+The map $((a,x),(b,y))\mapsto Q(a,x)+bK_0+T(y)$ is invertible by
+taking half-sums and half-differences of the two scalar and two vector slots.
+Its squared form is
+\[
+ N(Q(a,x)+bK_0+T(y))=a^2+g_0(x,x)-b^2-g_0(y,y).
+\]
+Thus $\HH^\perp=\R K_0\oplus T(\g)$ for the polarization of $N$.
+In particular, $T(\g)$ accounts for three of the four negative directions.
+
+\subhead{The ordered adjoint trace and invariant curvature}
+The vector triple product gives
+$(\ad_x\circ\ad_y)z=4(g_0(x,z)y-g_0(x,y)z)$. The rank-one term before
+the factor four has trace $g_0(x,y)$, and the scalar term has trace
+$-3g_0(x,y)$. This proves~\eqref{metric}. Cyclic symmetry of the determinant
+gives $g_0([x,y],z)=g_0(x,[y,z])$, so each $t\ad_x$ is skew for $g_0$.
+
+Subtracting $[x,y]$ from $\nabla^t_x y-\nabla^t_y x$ gives the torsion.
+The curvature follows by subtracting $t\ad_{[x,y]}$ from
+$t^2[\ad_x,\ad_y]$. At $t=0,1$ the connection is flat and its torsion
+is respectively $-[x,y]$ and $[x,y]$. At $t=1/2$ the torsion vanishes and
+\[
+ R^{1/2}(x,y)z=g_0(y,z)x-g_0(x,z)y,\qquad
+ \mathrm{Ric}=2g_0,\qquad \mathrm{Scal}=6.
+\]
+Pairing $R^{1/2}(x,y)y$ with $x$ gives the Gram determinant. Division
+gives sectional curvature one whenever that determinant is nonzero.
+
+\newpage
+\sect{3}{From a transverse associator to cohomology}
+For $T(x)=(0,x,x,0)$ the two diagonal entries of $T(x)T(y)$ are both
+$x\cdot y$, and its vector entries are $-x\times y$ and $x\times y$.
+The first diagonal entries of $(T(x)T(y))T(z)$ and $T(x)(T(y)T(z))$
+are therefore $-\vol(x,y,z)$ and $\vol(x,y,z)$. The second diagonal
+entries have the opposite signs. The vector entries cancel by the vector
+triple product. Thus
+\[
+ \Assoc(T(x),T(y),T(z))=-2\vol(x,y,z)K_0.
+\]
+Since $2g_0(x,[y,z])=-4\vol(x,y,z)$, this proves~\eqref{assoc}. The
+linear functional $(a,u,v,b)\mapsto a-b$ recovers $\omega$ from this
+associator. Its value on $K_0$ is two.
+
+\subhead{Why no two-cochain can remove the Cartan term}
+Use scalar Chevalley--Eilenberg cochains with trivial action. For a one-form
+$f$ the convention is $(d_1f)(x,y)=-f([x,y])$. Given any alternating
+two-cochain $q$, define
+\[
+ f_q(x)=\tfrac12\big(q(e_1,e_2)x_0+q(e_2,e_0)x_1+q(e_0,e_1)x_2\big).
+\]
+For instance, $-f_q([e_0,e_1])=2f_q(e_2)=q(e_0,e_1)$.
+The other cyclic pairs work the same way, so $d_1 f_q=q$ by
+bilinearity and skew symmetry. The standard identity $d_2d_1=0$ now
+forces $d_2q=0$ for every $q$. In particular $H^2_{\CE}(\g;\R)=0$.
+
+Every alternating four-form vanishes in dimension three. More explicitly,
+the degree-three differential of a scalar alternating form $h$ is
+\begin{align*}
+ (d_3 h)(w,x,y,z)={}&-h([w,x],y,z)+h([w,y],x,z)-h([w,z],x,y)\\
+                    &-h([x,y],w,z)+h([x,z],w,y)-h([y,z],w,x).
+\end{align*}
+Write $h=h(e_0,e_1,e_2)\vol$. Lagrange's identity gives
+\[
+ \vol([w,x],y,z)=-2\big((w\cdot y)(x\cdot z)-(w\cdot z)(x\cdot y)\big).
+\]
+The products cancel in the signed sum. With these two
+differentials identified, the quotient map admits the explicit coordinate
+\[
+ H^3_{\CE}(\g;\R)=\ker d_3/\operatorname{im}d_2
+ \xrightarrow{\ \sim\ }\R,\qquad [h]\longmapsto h(e_0,e_1,e_2).
+\]
+Its inverse is $r\mapsto[r\vol]$. For a class $c=[h]$, the unique scalar
+$r$ with $c=r[\omega]$ is $-h(e_0,e_1,e_2)/4$.
+This completes the proof of Theorem~\ref{thm}.\hfill$\square$
+
+\subhead{Contact and Chern--Simons normalizations}
+Take $\theta(x)=x$, $\alpha(x)=x_2$ and the pairing $\langle\ ,\ \rangle=2g_0$.
+Using the three signed shuffles for a one-form with a two-form gives
+$\alpha\wedge d\alpha=2\vol$ and $\omega=-2\alpha\wedge d\alpha$.
+With $d\theta(x,y)=-[x,y]$ and $[\theta,\theta](x,y)=2[x,y]$ one obtains
+\[
+ \langle\theta\wedge d\theta\rangle+
+ \tfrac13\langle\theta\wedge[\theta,\theta]\rangle
+ =-3\omega+\tfrac13(6\omega)=-\omega.
+\]
+Here $d\theta$ uses the trivial coefficient action on the coordinate forms.
+
+\newpage
+\sect{4}{The representation defect and its trace witness}
+We reserve $R^t$ for connection curvature. On the ambient algebra let
+$[X,Y]=XY-YX$ and put
+\[
+ \defect(X,Y)=[L_X,L_Y]-L_{[X,Y]}.
+\]
+The bracket of operators is taken in the associative endomorphism algebra.
+No Jacobi identity on all Zorn elements is required.
+
+\begin{proposition}[Ambient obstruction and central extension]\label{prop}
+For arbitrary $X,Y,Z\in\Z$ the defect satisfies
+\[
+ \defect(X,Y)Z=-\Assoc(X,Y,Z)+\Assoc(Y,X,Z)=-2\Assoc(X,Y,Z).
+\]
+On the fixed complex $\R\xrightarrow{0}\g$ with trivial mixed brackets,
+$l_2(x,y)=[x,y]$ and $l_3=\omega$ give a skeletal central Lie $2$-algebra
+in the reduced cocycle description. No scalar two-cochain identifies it
+with the split extension while fixing both linear components.
+
+For $S,A,B\in\End_{\R}(V)$ on a finite-dimensional real space, put
+$\tau_S(B)=\tr(SB)$. Then
+\[
+ \tau_S([A,B])=\tr([S,A]B),\qquad
+ \big(\forall B,\ \tau_S([A,B])=0\big)\iff SA=AS.
+\]
+The adjoint weight yields the following identity on $\g$.
+\begin{equation}\label{bridge}
+ \defect(T(x),T(y))T(z)
+ =\tfrac14\tr\!\left(\ad_x[\ad_y,\ad_z]\right)K_0
+ =-\omega(x,y,z)K_0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expanding $X(YZ)-Y(XZ)-(XY-YX)Z$ gives the signed difference of
+associators. Polarizing left alternativity interchanges the first two
+slots with a minus sign. Equation~\eqref{assoc} now gives the last term
+in~\eqref{bridge}.
+
+With the mixed action and chain differential zero, the binary identity
+is Jacobi on $\g$ and the four-input identity is $d_3 l_3=0$. Two ternary forms $h,h'$ are equivalent with the linear components fixed exactly when $h-h'=d_2q$ for a scalar two-cochain $q$. Section 3 excludes this for $\omega$ and zero.
+
+Cyclicity of the ordinary trace gives $\tr(SAB-SBA)=\tr((SA-AS)B)$.
+For the converse, test $B(v)=f(v)u$ for arbitrary $u$ and $f\in V^*$.
+The resulting scalar is $f([S,A]u)$. Its vanishing for every such pair
+forces $[S,A]=0$. Finally $[\ad_y,\ad_z]=\ad_{[y,z]}$, so~\eqref{metric}
+gives $\tr(\ad_x[\ad_y,\ad_z])=-8g_0(x,[y,z])=-4\omega(x,y,z)$.
+\end{proof}
+
+\subhead{A sign check on one oriented frame}
+For $(x,y,z)=(e_0,e_1,e_2)$, the Cartan coefficient is $-4$, the
+associator is $-2K_0$, the left-action defect is $4K_0$ and the weighted
+trace is $16$. This last number disproves cyclicity for the weight
+$S=\ad_{e_0}$ using two generators of the same compact Lie algebra.
+
+\newpage
+\sect{5}{Formal verification and provenance}
+The development uses Lean 4.34.1 and Mathlib
+\code{d13f23b723b8a846827a245b89c10fc7d3f11612}.
+The module names below have prefix \code{InfoGeometry.Lie.} and the
+compact declarations share namespace \code{InfoGeometry.Lie.CompactZorn}.
+The companion file \code{CompactCartan.json} identifies 80 checked declarations.
+
+\begin{table}[h]
+\centering
+\def\arraystretch{1.10}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.365\linewidth}>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
+\toprule
+\textbf{Claim and module} & \textbf{Selected Lean declarations}\\
+\midrule
+Quaternion slice and unit action\newline\code{CompactZornQuaternion}
+ & \code{ofQuaternion_mul}, \code{range_ofQuaternion},\newline
+ \code{paravector_unitary_iff},\newline \code{unitary_conjugation_compact_normSq}\\[4pt]
+Lie bracket and associator\newline\code{CompactZornLie}
+ & \code{imaginaryZorn_bracket}, \code{cartan_eq_neg_four_triple},\newline
+ \code{tangentZorn_associator_chiral}\\[4pt]
+Adjoint metric and curvature\newline\code{CompactZornGeometry}
+ & \code{metric_eq_neg_eighth_killingForm}, \code{metric_self_pos},\newline
+ \code{torsion_eq}, \code{curvature_apply}, \code{curvature_half},\newline
+ \code{sectional_quotient_eq_one}, \code{scalarCurvature_eq_six}\\[4pt]
+Scalar CE quotient\newline\code{CompactZornCohomology}
+ & \code{differential2_eq_native}, \code{differential3_eq_ce},\newline
+ \code{thirdCohomologyEquiv_cartanClass}, \code{cartanClass_ne_zero}\\[4pt]
+Forms and skeletal extension\newline\code{CompactZornForms}
+ & \code{cartanForm_eq_neg_two_contact},\newline
+ \code{chernSimonsValue_eq_neg_cartan}, \code{cartanClass_basis},\newline
+ \code{cartanExtension_not_equivalent_split}\\[4pt]
+Peirce axis, defect and trace\newline\code{CompactZornObstruction}
+ & \code{norm_splitCoordinates}, \code{left_pole_reflection},\newline
+ \code{leftBracketDefect_apply}, \code{weighted_trace_zero_iff},\newline
+ \code{trace_ad_commutator_basis},\newline
+ \code{leftBracketDefect_eq_adjoint_trace}\\[4pt]
+Spin conservation\newline\code{CompactZornSpinDynamics}
+ & \code{spin_norm_hasDerivAt_zero}, \code{spin_norm_constant}\\
+\bottomrule
+\end{tabular}
+\caption{Statement owners at local Lean revision \code{55e224179b08}.}
+\end{table}
+
+\subhead{Verification scope}
+The shared-lock check covered 13 source modules. All eight audit targets
+compiled without warnings. Lean checked 345 declarations in the seven compact
+modules and 74 in the Peirce module, including private and generated declarations.
+Across these 419 declarations, the transitive axiom set was exactly
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+No declaration depended on \code{sorryAx} or a domain axiom.
+
+Mathlib provides \code{LinearMap.trace_lie_mul_eq} for the weighted trace identity.
+The reflection uses \code{invS} from
+\code{InfoGeometry.OperatorAlgebra.PeirceSpine.Basic}.
+
+\subhead{Boundary of the calculation}
+If the three coordinate derivatives obey $\dot\mu=-[\mu,G]$, metric
+invariance gives $\frac{d}{dt}g_0(\mu,\mu)=0$ and hence constant norm.
+This assumes a differentiable trajectory. Existence and uniqueness are separate problems.
+
+Identifying the unit coordinate locus with a smooth group and integrating
+an invariant form require further constructions. In the source orientation,
+a form $-4$ times round volume would have period $-8\pi^2$ given total
+volume $2\pi^2$. The map $(a,x)\mapsto(a,-x)$ reverses ambient orientation.
+A global period proof must specify orientation and transport the form.
+Integral winding, the principal Hopf bundle, Wess--Zumino--Witten levels
+and loop-group transgression remain outside the formalized scope.
+
+\end{document}

@@ -144,7 +144,7 @@ theorem dftMat_conjTranspose_apply (N : ℕ) [NeZero N] (j m : Fin N) :
   rw [conjTranspose_apply, dftMat]
   change (starRingEnd ℂ) (1 / (Real.sqrt (N : ℝ) : ℂ) *
       Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * ((m.val * j.val : ℕ) : ℂ) / (N : ℂ))) = _
-  rw [map_mul, star_inv_sqrt_N, ← Complex.exp_conj, star_dft_phase N m.val j.val]
+  rw [map_mul, star_inv_sqrt_N, ← Complex.exp_conj, star_dft_phase]
 
 /-- The squared scalar prefactor $(1 / \sqrt{N})^2$ in $\mathbb{C}$ equals $1 / N$. -/
 theorem inv_sqrt_N_sq (N : ℕ) [NeZero N] :

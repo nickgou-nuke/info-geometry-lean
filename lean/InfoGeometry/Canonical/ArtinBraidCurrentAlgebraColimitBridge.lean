@@ -315,7 +315,7 @@ theorem completedCurrent_to_same_heisenberg_current
 
 section Affine
 universe u
-variable {𝕜a : Type u} [CommRing 𝕜a] [IsAddTorsionFree 𝕜a]
+variable {𝕜a : Type u} [CommRing 𝕜a] [IsAddTorsionFree 𝕜a] [HasUniqueDiv 𝕜a]
 variable {𝓰 : Type u} [LieRing 𝓰] [LieAlgebra 𝕜a 𝓰]
 
 /-- Comparison readout of the categorical affine Kac--Moody current mode

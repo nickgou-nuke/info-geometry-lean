@@ -4,7 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 
+import InfoGeometry.Analysis.ArnoldSDiff
+import InfoGeometry.Analysis.ArnoldSDiffGeodesics
+import InfoGeometry.Analysis.ArnoldSDiffNuclearMetriplectic
+import InfoGeometry.Analysis.ArnoldSDiffDifferentialGeometry
+import InfoGeometry.Analysis.ArnoldSDiffNuclearDroplet
+import InfoGeometry.Analysis.ChiralVolumeHopfHelicity
+import InfoGeometry.Analysis.HacklBianchiKahlerGaussian
 import InfoGeometry.Analysis.WaveletAdmissibilityCondition
+import InfoGeometry.Analysis.DarbouxCrumDeSitterAndSpectralGap
 import InfoGeometry.Analysis.NoncommutativeJacobiLiouvilleFlow
 import InfoGeometry.Analysis.NoncommutativeHessianCongruenceFlow
 import InfoGeometry.Analysis.MongeAmpereLieCongruence

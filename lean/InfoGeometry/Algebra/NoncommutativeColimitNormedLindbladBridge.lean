@@ -390,13 +390,10 @@ section StarOperations
 
 variable {A : Type u} [Ring A] [StarRing A]
 
-/-- Recursive conjugate-transpose $\star$-ring structure on `ClTower A n`. -/
-@[reducible] instance instStarRingClTower : ∀ n : ℕ, StarRing (ClTower A n)
-  | 0     => inferInstanceAs (StarRing A)
-  | n + 1 =>
-      let _ : Ring (ClTower A n) := instRingClTower n
-      let _ : StarRing (ClTower A n) := instStarRingClTower n
-      inferInstanceAs (StarRing (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+/-- Compatibility name for the canonical recursive conjugate-transpose
+`StarRing` structure on `ClTower A n`; no second global instance is installed. -/
+abbrev instStarRingClTower : ∀ n : ℕ, StarRing (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instStarRingClTower
 
 lemma bottEmbed_star (n : ℕ) (X : ClTower A n) :
     bottEmbed (star X) = star (bottEmbed X) := by
@@ -632,53 +629,34 @@ section HodgeParabolicLindbladBridge
 
 variable {A : Type u} [Ring A]
 
-/-- Canonical ring isomorphism transporting `NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n`
-into `NoncommutativeCliffordColimitMassGapSynthesis.ClTower A n`. -/
-def hpToCl : ∀ {n : ℕ},
-    InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n → ClTower A n
-  | 0,     a => a
-  | _ + 1, M => mat2 (hpToCl (M 0 0)) (hpToCl (M 0 1)) (hpToCl (M 1 0)) (hpToCl (M 1 1))
+/-- Identity adapter retaining the Hodge-to-mass-gap API. Both tower names reduce to
+`NoncommutativeCliffordPrimitives.ClTower`, so no recursive transport is needed. -/
+abbrev hpToCl : ∀ {n : ℕ},
+    InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n → ClTower A n :=
+  fun {n} x => x
 
 lemma hpToCl_zero (n : ℕ) :
     hpToCl (A := A) (0 : InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n) = 0 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      dsimp [hpToCl]
-      apply ext_fin2 <;> simp [mat2, ih]
+  rfl
 
 lemma hpToCl_one (n : ℕ) :
     hpToCl (A := A) (1 : InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n) = 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      dsimp [hpToCl]
-      apply ext_fin2 <;> simp [mat2, ih, hpToCl_zero]
+  rfl
 
 lemma hpToCl_add {n : ℕ}
     (X Y : InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n) :
     hpToCl (X + Y) = hpToCl X + hpToCl Y := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      dsimp [hpToCl]
-      apply ext_fin2 <;> simp [mat2, ih]
+  rfl
 
 lemma hpToCl_mul {n : ℕ}
     (X Y : InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n) :
     hpToCl (X * Y) = hpToCl X * hpToCl Y := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      dsimp [hpToCl]
-      apply ext_fin2 <;> simp [mat2, ih, hpToCl_add, mul_apply, Fin.sum_univ_two]
+  rfl
 
 lemma hpToCl_pow {n : ℕ}
     (X : InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ClTower A n) (k : ℕ) :
     hpToCl (X ^ k) = (hpToCl X) ^ k := by
-  induction k with
-  | zero => simp [hpToCl_one]
-  | succ k ih => rw [pow_succ, hpToCl_mul, ih, pow_succ]
+  rfl
 
 lemma hpToCl_cantorProj (n : ℕ) :
     hpToCl (InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.cantorProj (A := A) n) =

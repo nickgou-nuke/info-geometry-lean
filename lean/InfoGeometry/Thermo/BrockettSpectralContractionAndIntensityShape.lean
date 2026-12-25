@@ -22,6 +22,9 @@ This owner complements `RealDensityRadialFlow` and `RealMatrixGibbs` with three 
      conserved (`deriv (fun t => tr(ρ(t)^k)) t = 0`).
    * Under `⟦Ω, H⟧ = 0`, the alignment functional `L(ρ) = tr(ρ H)` satisfies
      `dL/dt = ‖⟦ρ, H⟧‖_F² ≥ 0`. Hence any periodic orbit forces `⟦ρ, H⟧ = 0` identically.
+   * The damped variant `ρ̇ = ⟦Ω, ρ⟧ - γ ⟦ρ, ⟦ρ, H⟧⟧` has
+     `d tr(ρ H)/dt = -γ * matFrobSq(⟦ρ, H⟧) ≤ 0` for `γ ≥ 0`, under the same
+     commutation and symmetry hypotheses. Its trace-power derivatives also vanish.
 2. **Spectral contraction law vs isospectral motion:**
    * Along `dρ/dt = ⟦Ω(t), ρ(t)⟧ - γ • (ρ(t) - (1/n) • 1)` (`Ω(t)ᵀ = -Ω(t)`, `tr(ρ) = 1`),
      the excess purity decays exponentially: `tr(ρ(t)²) - 1/n = exp(-2γt) (tr(ρ(0)²) - 1/n)`.
@@ -73,6 +76,24 @@ def effectiveSkew (Ω ρ H : Mat) : Mat := Ω - comm ρ H
 
 /-- Brockett commutator + double-bracket right-hand side `⟦Ω, ρ⟧ + ⟦ρ, ⟦ρ, H⟧⟧`. -/
 def brockettRHS (Ω ρ H : Mat) : Mat := comm Ω ρ + comm ρ (comm ρ H)
+
+/-- Finite real-matrix Brockett flow with a dissipative double-bracket term. -/
+def dampedBrockettRHS (Ω ρ H : Mat) (γ : ℝ) : Mat :=
+  comm Ω ρ - γ • comm ρ (comm ρ H)
+
+/-- The damped equation is the existing Lax-form Brockett equation with Hamiltonian
+parameter `-γ • H`. -/
+theorem dampedBrockettRHS_eq_scaled_brockettRHS (Ω ρ H : Mat) (γ : ℝ) :
+    dampedBrockettRHS Ω ρ H γ = brockettRHS Ω ρ ((-γ) • H) := by
+  have h₁ : comm ρ ((-γ) • H) = (-γ) • comm ρ H := by
+    unfold comm
+    rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_sub]
+  have h₂ : comm ρ ((-γ) • comm ρ H) = (-γ) • comm ρ (comm ρ H) := by
+    unfold comm
+    rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_sub]
+  unfold dampedBrockettRHS brockettRHS
+  rw [h₁, h₂, neg_smul]
+  abel
 
 /-- Squared Frobenius norm `∑ i j, (A i j)^2 = tr(Aᵀ * A)`. -/
 def matFrobSq (A : Mat) : ℝ := ∑ i : Fin n, ∑ j : Fin n, A i j ^ 2
@@ -246,6 +267,56 @@ theorem alignment_hasDerivAt_along_brockett
   change Matrix.trace (brockettRHS Ω (ρ t) H * H) = matFrobSq (comm (ρ t) H)
   rw [brockettRHS, add_mul, Matrix.trace_add, trace_comm_mul_H_of_comm hΩH, zero_add,
     trace_doubleBracket_mul_eq_frobSq hρ hH]
+
+/-- Damping decreases the alignment `tr(ρ H)` at the squared Frobenius rate.
+
+This is a finite-dimensional real-matrix theorem. The assumptions that `Ω` commutes
+with `H`, and that `ρ` and `H` are symmetric at the evaluation time, are explicit.
+-/
+theorem damped_alignment_hasDerivAt
+    {ρ : ℝ → Mat} {Ω H : Mat} {γ t : ℝ}
+    (hflow : HasDerivAt ρ (dampedBrockettRHS Ω (ρ t) H γ) t)
+    (hΩH : Commute Ω H) (hρ : (ρ t)ᵀ = ρ t) (hH : Hᵀ = H) :
+    HasDerivAt (fun s => Matrix.trace (ρ s * H))
+      (-γ * matFrobSq (comm (ρ t) H)) t := by
+  have hlin : (fun s => Matrix.trace (ρ s * H)) =
+      fun s => (Matrix.traceLinearMap (Fin n) ℝ ℝ) (ρ s * H) := rfl
+  rw [hlin]
+  have hprod := hflow.mul_const H
+  have hd := traceCLM.hasFDerivAt.comp_hasDerivAt t hprod
+  refine hd.congr_deriv ?_
+  change Matrix.trace (dampedBrockettRHS Ω (ρ t) H γ * H) =
+    -γ * matFrobSq (comm (ρ t) H)
+  rw [dampedBrockettRHS, sub_mul, Matrix.trace_sub,
+    trace_comm_mul_H_of_comm hΩH, smul_mul_assoc, Matrix.trace_smul, smul_eq_mul,
+    trace_doubleBracket_mul_eq_frobSq hρ hH]
+  ring
+
+/-- For nonnegative damping, the alignment derivative along the damped equation is
+nonpositive. -/
+theorem damped_alignment_deriv_nonpos
+    {ρ : ℝ → Mat} {Ω H : Mat} {γ t : ℝ}
+    (hflow : HasDerivAt ρ (dampedBrockettRHS Ω (ρ t) H γ) t)
+    (hΩH : Commute Ω H) (hρ : (ρ t)ᵀ = ρ t) (hH : Hᵀ = H)
+    (hγ : 0 ≤ γ) :
+    HasDerivAt (fun s => Matrix.trace (ρ s * H))
+      (-γ * matFrobSq (comm (ρ t) H)) t ∧
+    -γ * matFrobSq (comm (ρ t) H) ≤ 0 := by
+  have hderiv := damped_alignment_hasDerivAt hflow hΩH hρ hH
+  have hnorm : 0 ≤ matFrobSq (comm (ρ t) H) := matFrobSq_nonneg _
+  have hprod : 0 ≤ γ * matFrobSq (comm (ρ t) H) := mul_nonneg hγ hnorm
+  exact ⟨hderiv, by linarith⟩
+
+/-- Every trace power has derivative zero along the damped flow. This supplies the
+finite-matrix trace-power invariants of its Lax form; no global spectral-orbit
+construction is part of this declaration. -/
+theorem trace_pow_deriv_eq_zero_along_damped_brockett
+    {ρ : ℝ → Mat} {Ω H : Mat} {γ t : ℝ}
+    (hflow : HasDerivAt ρ (dampedBrockettRHS Ω (ρ t) H γ) t) (k : ℕ) :
+    HasDerivAt (fun s => Matrix.trace (ρ s ^ k)) 0 t := by
+  have hflow' : HasDerivAt ρ (brockettRHS Ω (ρ t) ((-γ) • H)) t :=
+    hflow.congr_deriv (dampedBrockettRHS_eq_scaled_brockettRHS Ω (ρ t) H γ)
+  exact trace_pow_deriv_eq_zero_along_brockett hflow' k
 
 /-- Periodic-rigidity theorem: a periodic Brockett orbit forces `⟦ρ(t), H⟧ = 0` everywhere. -/
 theorem periodic_brockett_forces_comm_zero

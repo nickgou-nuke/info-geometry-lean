@@ -30,9 +30,12 @@ Concrete N=2 instance of the Lee-Yang/RH bridge.
 
 This module provides:
 1. The concrete N=2 prime chain with explicit primes {2, 3}
-2. Explicit partition polynomial for N=2
-3. Concrete Lee-Yang witness structure for N=2
-4. Explicit connection to the RH bridge via Cayley transform
+2. A reference quadratic with roots on the Lee--Yang circle
+3. Explicit Cayley readouts for the reference quadratic
+
+The reference quadratic below is not identified with the partition polynomial
+of `finitePrimeChainDataN2`.  The latter's actual finite-chain root theorem is
+proved in `PrimeLeeYangActualN2Bridge`.
 -/
 
 noncomputable section
@@ -99,15 +102,13 @@ noncomputable def finitePrimeChainDataN2 : FinitePrimeChainData 2 :=
 noncomputable def primeChainN2Concrete : PrimeFerromagneticChain 2 :=
   finitePrimeChainDataN2.toPrimeFerromagneticChain (1 : ℝ) (by norm_num)
 
-/-- The concrete N=2 partition polynomial with κ=1 and primes {2, 3}
+/-- Reference quadratic used for the elementary N=2 Cayley example.
 
-For the Lee-Yang theorem, the partition function as a polynomial in fugacity z = e^{-2h}
-has all roots on the unit circle |z| = 1 for ferromagnetic Ising models.
+It has roots on the unit circle:
+`Z(z) = (z - e^{iπ/3})(z - e^{-iπ/3}) = z² - 2cos(π/3)z + 1 = z² - z + 1`.
 
-For N=2 with a specific parametrization, we use a quadratic polynomial with roots on the unit circle:
-Z(z) = (z - e^{iπ/3})(z - e^{-iπ/3}) = z² - 2cos(π/3)z + 1 = z² - z + 1
-
-This has roots at e^{±iπ/3} which lie on the unit circle. -/
+This is a reference polynomial only; it is not asserted to equal the finite
+prime-chain `partitionPolynomial` defined from `finitePrimeChainDataN2`. -/
 @[simp]
 noncomputable def partitionPolyN2 : Polynomial ℂ :=
   Polynomial.X ^ 2 - Polynomial.C (1 : ℂ) * Polynomial.X + Polynomial.C (1 : ℂ)
@@ -183,13 +184,6 @@ theorem leeYangStabilityN2 :
       simp [Complex.normSq, hzre]
       nlinarith
   exact hnorm
-
-/-- Concrete instance of the Lee-Yang stability witness for N=2. -/
-noncomputable def leeYangStabilityWitnessN2 : LeeYangStabilityWitness (n := 2) :=
-  { chain := (finitePrimeChainDataN2.toPrimeFerromagneticChain (1 : ℝ) (by norm_num)),
-    partitionPolynomial := partitionPolyN2,
-    fieldToFugacity := fun _ => (1 : ℂ),
-    leeYangRootLocationLaw := leeYangStabilityN2 }
 
 /-- No root of the concrete two-site partition polynomial is the Cayley pole. -/
 theorem partitionPolyN2_root_re_ne_neg_one

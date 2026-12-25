@@ -54,6 +54,38 @@ fermionic corrections with a Tomita commutant, CPT violation, or a two-state
 vector interpretation. The existing multipole/Hamiltonian and Zorn bridges
 remain separate owners, as recorded in the reuse audit.
 
+## Conditional tensor-product Drazin deflation and secular block
+
+`lean/InfoGeometry/Nuclear/QPMPhononDrazinDeflation.lean` uses the actual
+`Pcore` and `Qrad` endomorphisms from
+`InfoGeometry.Algebraic.GoldstoneThoulessValatinDrazin.Index2Drazin`. For the
+raw left-associated modules `V ⊗ V` and `(V ⊗ V) ⊗ V`, it proves that the
+factorwise tensor core maps are idempotent and annihilate pure tensors having
+`Qrad v` in any one of the two or three factors. These are conditional
+algebraic statements over a commutative ring, dependent on the existing
+index-at-most-two Drazin witness.
+
+The expanded owner also proves complementary core/spurious projector and
+kernel/range identities, `IsCompl` range statements, and sandwich-deflation
+facts (`P_core H P_core`) including zero leakage and invariance under shifts
+in the core kernel. It defines an abstract four-block projector on
+`W_qp × V × (V ⊗ V) × ((V ⊗ V) ⊗ V)` and proves that nonzero-eigenvalue
+eigenvectors of the explicitly sandwiched operator `P_multi H_sec P_multi`
+have no radical component. Its adapter to
+`SolovievQuasiparticlePhononEigenproblem.secularDeterminant` uses that
+repository's finite two-mode secular model.
+
+The additive tensor radical lifts satisfy degree-dependent upper bounds
+`N₂^3 = 0` and `N₃^4 = 0`; those lifted maps are not index-2. The results do
+not establish that an independently supplied physical QPM Hamiltonian
+preserves or intertwines the core subspace, construct angular-momentum-coupled
+or symmetrized sectors, extend to arbitrary tensor degree, or provide a
+numerical QPM/Ozaki/Tensor Core implementation. They do not prove the full
+nonlinear many-phonon secular equation. The repository search found no
+`SolovievQPMOzaki.jl` or `cpc_manuscript.tex` at the proposed locations before
+this extension; this documentation is not a claim that a Julia implementation,
+manuscript subsection, or benchmark has been integrated.
+
 ## Source retrieval
 
 - Soloviev PDF: `/tmp/meng-soloviev-dipole.pdf`; SHA-256
@@ -76,6 +108,11 @@ All four new Lean modules passed these narrow checks. The six regression
 examples compile, and the 19 audited declarations (18 theorems and the concrete
 CAR datum) use only `propext`, `Classical.choice`, and `Quot.sound`, or subsets
 thereof. No `sorryAx`, custom axioms, or `native_decide` occur in the new proofs.
+
+That earlier validation report predates the expanded tensor/secular results
+described above. Their current locked Lean check is queued behind an active
+default-target build; do not describe the expanded results as compiler
+verified until that check completes.
 
 The deeper existing real-carrier import closure currently stops at the missing
 `InfoGeometryCore.Basic` dependency. This extension instead checks the existing

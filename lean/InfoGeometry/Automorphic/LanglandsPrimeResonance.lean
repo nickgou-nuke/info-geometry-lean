@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/-
 InfoGeometry/Automorphic/LanglandsPrimeResonance.lean
 
 Langlands prime resonance / Sugawara bridge.
@@ -252,7 +258,6 @@ Applying the boundary projector does not change the bulk prime-resonance
 readout, because it does not change the Siegel boundary datum.
 -/
 theorem bulk_prime_resonance_boundaryProjector_iff
-    (_B : LanglandsSugawaraBridge W L S)
     (F : Bulk) :
     IsBulkLanglandsPrimeResonance W L (W.boundaryProjector F) ↔
       IsBulkLanglandsPrimeResonance W L F := by
@@ -271,7 +276,6 @@ Applying the boundary projector does not change the bulk Sugawara central-zero
 readout.
 -/
 theorem bulk_central_zero_boundaryProjector_iff
-    (_B : LanglandsSugawaraBridge W L S)
     (F : Bulk) :
     HasBulkSugawaraCentralZero W S (W.boundaryProjector F) ↔
       HasBulkSugawaraCentralZero W S F := by
@@ -290,7 +294,6 @@ Embedding a boundary datum via the Eisenstein lift preserves both the
 completed-L zero locus and the Sugawara central-zero locus.
 -/
 theorem eisenstein_preserves_boundary_resonance
-    (B : LanglandsSugawaraBridge W L S)
     (b : Boundary) :
     IsBulkLanglandsPrimeResonance W L (W.eisenstein b) ↔ L.IsBoundaryLZero b := by
   dsimp [IsBulkLanglandsPrimeResonance]
@@ -311,19 +314,18 @@ theorem eisenstein_preserves_central_zero
     (b : Boundary) :
     HasBulkSugawaraCentralZero W S (W.eisenstein b) ↔ L.IsBoundaryLZero b :=
   (bulk_central_zero_iff_prime_resonance B (W.eisenstein b)).trans
-    (eisenstein_preserves_boundary_resonance B b)
+    (eisenstein_preserves_boundary_resonance b)
 
 /--
 Idempotent stability: double boundary projection preserves the bulk Sugawara
 central-zero locus.
 -/
 theorem boundaryProjector_idem_central_zero
-    (B : LanglandsSugawaraBridge W L S)
     (F : Bulk) :
     HasBulkSugawaraCentralZero W S (W.boundaryProjector (W.boundaryProjector F)) ↔
       HasBulkSugawaraCentralZero W S F :=
-  (bulk_central_zero_boundaryProjector_iff B (W.boundaryProjector F)).trans
-    (bulk_central_zero_boundaryProjector_iff B F)
+  (bulk_central_zero_boundaryProjector_iff (W.boundaryProjector F)).trans
+    (bulk_central_zero_boundaryProjector_iff F)
 
 end LanglandsSugawaraBridge
 
@@ -423,7 +425,7 @@ theorem boundaryProjector_preserves_prime_resonance
     (F : Bulk) :
     IsBulkLanglandsPrimeResonance W R.completed (W.boundaryProjector F) ↔
       IsBulkLanglandsPrimeResonance W R.completed F :=
-  LanglandsSugawaraBridge.bulk_prime_resonance_boundaryProjector_iff R.bridge F
+  LanglandsSugawaraBridge.bulk_prime_resonance_boundaryProjector_iff F
 
 end LanglandsPrimeResonanceWitness
 

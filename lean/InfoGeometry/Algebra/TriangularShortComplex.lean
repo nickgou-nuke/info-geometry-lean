@@ -22,9 +22,12 @@ native short-complex isomorphism to the uncoupled complex. The resulting
 homology isomorphism is the one supplied by mathlib's homology functor.
 
 This is the algebraic construction underlying Construction 2 and the shear
-calculation of Appendix G in Hao Song, arXiv:2608.09913v1, together with
-regular-sequence Koszul exactness transfer, the dagger-dual (`LinearMap.dualMap`)
-splitting sector, and compositional transvection shear circuits.
+calculation of Appendix G in Hao Song, arXiv:2608.09913v1. The file also proves
+middle exactness for a three-operator Koszul complex under the explicit
+`IsRegularSeq3` hypotheses, transfers splitting through the algebraic module
+dual, and composes linear shears. The dual construction is not a Hilbert-space
+adjoint, and the shears are not identified here with Clifford or symplectic
+operators.
 -/
 
 namespace InfoGeometry.TriangularShortComplex
@@ -437,7 +440,7 @@ theorem koszul_triangular_homology_isZero_of_regular (F : Fin 3 → Module.End A
 
 end KoszulRegularity
 
-section DaggerDual
+section AlgebraicDual
 
 variable {R : Type u} [CommRing R]
 variable {K₀ K₁ K₂ K₃ : Type v}
@@ -464,7 +467,8 @@ theorem dual_compatible
   simp only [LinearMap.comp_apply] at hx ⊢
   simp [hx]
 
-/-- Contravariant dagger-dual triangular complex on `Module.Dual R Kᵢ`. -/
+/-- Contravariant algebraic-dual triangular complex on `Module.Dual R Kᵢ`.
+This uses `LinearMap.dualMap`; no inner product or Hilbert adjoint is assumed. -/
 def dualComplex (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
     (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
     (h₁₂ : d₁.comp d₂ = 0) (h₂₃ : d₂.comp d₃ = 0)
@@ -473,8 +477,8 @@ def dualComplex (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ 
   complex d₃.dualMap d₂.dualMap d₁.dualMap b.dualMap a.dualMap
     (dual_comp_zero h₂₃) (dual_comp_zero h₁₂) (dual_compatible d₁ d₃ a b hab)
 
-/-- Signed splitting equations transfer contravariantly to the dagger-dual complex,
-giving an explicit isomorphism to the uncoupled dual complex. -/
+/-- Signed splitting equations transfer contravariantly to the algebraic-dual
+complex, giving an explicit isomorphism to the uncoupled dual complex. -/
 def dual_splittingIso
     (d₁ : K₁ →ₗ[R] K₀) (d₂ : K₂ →ₗ[R] K₁) (d₃ : K₃ →ₗ[R] K₂)
     (a : K₃ →ₗ[R] K₁) (b : K₂ →ₗ[R] K₀)
@@ -514,7 +518,7 @@ noncomputable def dual_splittingHomologyIso
   ShortComplex.homologyMapIso
     (dual_splittingIso d₁ d₂ d₃ a b h₁₂ h₂₃ hab G H Q ha hb)
 
-end DaggerDual
+end AlgebraicDual
 
 section ShearCircuit
 
@@ -527,7 +531,7 @@ theorem shear_zero :
   intro p
   simp
 
-/-- Elementary triangular CNOT-style shear gates compose additively. -/
+/-- Composition of two linear shears is the shear of the sum of their maps. -/
 theorem shear_trans (f g : Y →ₗ[R] X) :
     (shear f).trans (shear g) = shear (f + g) := by
   apply LinearEquiv.ext
@@ -537,7 +541,7 @@ theorem shear_trans (f g : Y →ₗ[R] X) :
     simp only [LinearMap.add_apply, add_assoc]
   · rfl
 
-/-- Finite Clifford / transvection shear circuit formed by composing elementary shears. -/
+/-- Finite list of linear shears acting on the product module. -/
 def shearCircuit : List (Y →ₗ[R] X) → (X × Y) ≃ₗ[R] (X × Y)
   | [] => LinearEquiv.refl R (X × Y)
   | f :: fs => (shear f).trans (shearCircuit fs)
@@ -548,7 +552,7 @@ def shearCircuit : List (Y →ₗ[R] X) → (X × Y) ≃ₗ[R] (X × Y)
 @[simp] theorem shearCircuit_cons (f : Y →ₗ[R] X) (fs : List (Y →ₗ[R] X)) :
     shearCircuit (f :: fs) = (shear f).trans (shearCircuit fs) := rfl
 
-/-- Any finite shear circuit reduces cleanly to a single shear along the summed coupling map. -/
+/-- A finite list of linear shears equals one shear along the sum of its maps. -/
 theorem shearCircuit_eq_shear_sum (L : List (Y →ₗ[R] X)) :
     shearCircuit L = shear L.sum := by
   induction L with

@@ -28,6 +28,36 @@ local notation "Mat" => Matrix n n ℂ
 /-- The negative logarithm of determinant volume on full complex matrices. -/
 def negLogDet (A : Mat) : ℝ := -Real.log ‖A.det‖
 
+/-- The negative log-determinant changes by a base-point-independent amount
+under an invertible complex congruence. This is the scalar cocycle identity
+for the action `A ↦ C * A * Cᴴ` on invertible matrices. -/
+theorem negLogDet_congr (A C : Mat) (hA : IsUnit A) (hC : IsUnit C) :
+    negLogDet (C * A * Cᴴ) =
+      negLogDet A - 2 * Real.log ‖C.det‖ := by
+  have hdetA : A.det ≠ 0 := (Matrix.isUnit_iff_isUnit_det A).mp hA |>.ne_zero
+  have hdetC : C.det ≠ 0 := (Matrix.isUnit_iff_isUnit_det C).mp hC |>.ne_zero
+  have hnormA : ‖A.det‖ ≠ 0 := norm_ne_zero_iff.mpr hdetA
+  have hnormC : ‖C.det‖ ≠ 0 := norm_ne_zero_iff.mpr hdetC
+  have hdet_congr : ‖(C * A * Cᴴ).det‖ = ‖A.det‖ * ‖C.det‖ ^ 2 := by
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_conjTranspose,
+      Complex.norm_mul, Complex.norm_mul, RCLike.star_def, Complex.norm_conj]
+    ring
+  unfold negLogDet
+  rw [hdet_congr, Real.log_mul hnormA (pow_ne_zero 2 hnormC), Real.log_pow]
+  ring
+
+/-- The determinant scale shift is additive under composition of invertible
+frames, hence is a genuine scalar 1-cocycle on the matrix unit group. -/
+theorem negLogDet_congruence_shift_add (C D : Mat) (hC : IsUnit C) (hD : IsUnit D) :
+    -2 * Real.log ‖(C * D).det‖ =
+      (-2 * Real.log ‖C.det‖) + (-2 * Real.log ‖D.det‖) := by
+  have hdetC : C.det ≠ 0 := (Matrix.isUnit_iff_isUnit_det C).mp hC |>.ne_zero
+  have hdetD : D.det ≠ 0 := (Matrix.isUnit_iff_isUnit_det D).mp hD |>.ne_zero
+  have hnormC : ‖C.det‖ ≠ 0 := norm_ne_zero_iff.mpr hdetC
+  have hnormD : ‖D.det‖ ≠ 0 := norm_ne_zero_iff.mpr hdetD
+  rw [Matrix.det_mul, Complex.norm_mul, Real.log_mul hnormC hnormD]
+  ring
+
 /-- Real trace as a continuous real-linear functional. -/
 def realTraceCLM : Mat →L[ℝ] ℝ :=
   Complex.reCLM.comp (Matrix.traceLinearMap n ℝ ℂ).toContinuousLinearMap

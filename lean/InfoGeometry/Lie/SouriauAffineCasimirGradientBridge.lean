@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Lie.SouriauAffineCoadjointInfinitesimalBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
@@ -86,6 +92,39 @@ theorem affineCasimir_generalizedCasimir_equation
   rw [affineFundamental_pairing_skew D Q ξ (D.entropyGradient Q)]
   rw [h_anni ξ Q]
   exact neg_zero
+
+/-- At a fixed point, the generalized affine-Casimir equation for the gradient
+is equivalent to annihilation of every affine fundamental vector. This is a
+pointwise algebraic equivalence; global invariance under a Lie group requires
+additional integration hypotheses. -/
+theorem affineCasimir_gradient_equation_iff_annihilates_generators
+    (D : SouriauGradientDatum M g) (Q : M) :
+    D.affineData.adStar (D.entropyGradient Q) Q +
+        D.affineData.Theta (D.entropyGradient Q) = 0 ↔
+      ∀ ξ : g,
+        D.pairing (D.entropyGradient Q)
+          (D.affineData.adStar ξ Q + D.affineData.Theta ξ) = 0 := by
+  constructor
+  · intro h ξ
+    have hskew := affineFundamental_pairing_skew D Q ξ (D.entropyGradient Q)
+    have hzero : D.pairing ξ (0 : M) = 0 := by
+      have h := D.pairing_add_right ξ (0 : M) 0
+      have h' : D.pairing ξ (0 : M) =
+          D.pairing ξ (0 : M) + D.pairing ξ (0 : M) := by simpa using h
+      linarith
+    have hleft :
+        D.pairing ξ (D.affineData.adStar (D.entropyGradient Q) Q +
+          D.affineData.Theta (D.entropyGradient Q)) = 0 := by
+      rw [h]
+      exact hzero
+    rw [hleft] at hskew
+    exact neg_eq_zero.mp hskew.symm
+  · intro h
+    apply D.nondegenerate
+    intro ξ
+    have hskew := affineFundamental_pairing_skew D Q ξ (D.entropyGradient Q)
+    rw [h] at hskew
+    simpa using hskew
 
 end
 

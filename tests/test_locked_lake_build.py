@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import ExitStack
+import os
 import subprocess
 import io
 import signal
@@ -13,6 +15,36 @@ from unittest.mock import Mock, patch
 from tools.infra import build, changed_verify, run_full_dag_toolchain
 from tools.build_lock import BuildLock, BuildLockBusyError, read_build_queue
 from tools.infra.run_locked_lake_build import normalize_lake_target, parse_args
+
+
+def _mock_host_resources(
+    *,
+    cpu_count: int = 4,
+    avail_gb: int | None = None,
+    total_gb: int | None = None,
+    systemd_scope: bool = False,
+    taskset_path: str | None = "/usr/bin/taskset",
+    env_overrides: dict[str, str] | None = None,
+) -> ExitStack:
+    stack = ExitStack()
+    clean_env = os.environ.copy()
+    clean_env.pop("LAKE_MAX_JOBS", None)
+    clean_env.pop("LAKE_MEMORY_HIGH_GB", None)
+    if env_overrides:
+        clean_env.update(env_overrides)
+    stack.enter_context(patch.dict(os.environ, clean_env, clear=True))
+    stack.enter_context(patch.object(build.os, "cpu_count", return_value=cpu_count))
+    stack.enter_context(patch.object(build, "_available_ram_gb", return_value=avail_gb))
+    stack.enter_context(patch.object(build, "_total_ram_gb", return_value=total_gb))
+    stack.enter_context(patch.object(build, "_systemd_user_scope_available", return_value=systemd_scope))
+    stack.enter_context(
+        patch.object(
+            build.shutil,
+            "which",
+            side_effect=lambda name: taskset_path if name == "taskset" else None,
+        )
+    )
+    return stack
 
 
 class LockedLakeBuildTests(unittest.TestCase):
@@ -88,6 +120,7 @@ with BuildLock(Path(lock), owner, shared=(mode == 'shared')):
             return Lock()
 
         with (
+            _mock_host_resources(),
             patch.object(build, "repo_root", return_value=Path("/repo")),
             patch.object(build, "acquire_build_lock", side_effect=acquire),
             patch.object(build.subprocess, "Popen", return_value=Mock(wait=Mock(return_value=0))) as popen,
@@ -195,9 +228,10 @@ with BuildLock(Path(lock), owner, shared=(mode == 'shared')):
         args = parse_args([
             "--wfail", "InfoGeometry.All", "--", "-R"
         ])
-        command = build.lake_build_command(
-            [*args.targets, *args.lake_args], wfail=args.wfail
-        )
+        with _mock_host_resources():
+            command = build.lake_build_command(
+                [*args.targets, *args.lake_args], wfail=args.wfail
+            )
         self.assertEqual(command, ["lake", "build", "--wfail", "InfoGeometry.All", "-R"])
 
     def test_cli_rejects_wrapper_typo_instead_of_forwarding_it(self):
@@ -476,6 +510,131 @@ with BuildLock(Path(lock), owner, shared=(mode == 'shared')):
             self.assertEqual(changed_verify.main(), 0)
         file_gate.assert_called_once_with(Path("/repo"), owner)
         lake_build.assert_called_once_with(["InfoGeometry.Canonical.Owner"], wait_for_lock=True)
+
+    def test_resolve_lake_jobs_and_command_dynamic_scaling(self):
+        with _mock_host_resources(cpu_count=20, avail_gb=65, total_gb=128, systemd_scope=True):
+            self.assertEqual(build.resolve_lake_jobs(), 13)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"]),
+                [
+                    "systemd-run",
+                    "--user",
+                    "--scope",
+                    "-q",
+                    "-p",
+                    "MemoryHigh=42G",
+                    "taskset",
+                    "-c",
+                    "0-12",
+                    "lake",
+                    "build",
+                    "InfoGeometry.All",
+                ],
+            )
+
+        with _mock_host_resources(cpu_count=20, avail_gb=65, total_gb=128, systemd_scope=False):
+            self.assertEqual(build.resolve_lake_jobs(), 10)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"]),
+                ["taskset", "-c", "0-9", "lake", "build", "InfoGeometry.All"],
+            )
+
+    def test_resolve_lake_jobs_low_ram_clamps_down(self):
+        cases = [
+            (8, True, 1),
+            (8, False, 1),
+            (16, True, 3),
+            (16, False, 2),
+        ]
+        for avail_gb, scoped, expected_jobs in cases:
+            with self.subTest(avail_gb=avail_gb, systemd_scope=scoped):
+                with _mock_host_resources(
+                    cpu_count=20, avail_gb=avail_gb, total_gb=32, systemd_scope=scoped
+                ):
+                    jobs = build.resolve_lake_jobs()
+                    self.assertEqual(jobs, expected_jobs)
+                    self.assertGreaterEqual(jobs, 1)
+                    self.assertLessEqual(jobs, 3)
+                    cmd = build.lake_build_command(["InfoGeometry.All"], use_systemd_scope=False)
+                    self.assertEqual(
+                        cmd,
+                        ["taskset", "-c", f"0-{expected_jobs - 1}", "lake", "build", "InfoGeometry.All"],
+                    )
+
+    def test_resolve_lake_jobs_high_ram_caps_at_auto_cpu_cap_and_explicit_full_omits_taskset(self):
+        for scoped in (True, False):
+            with self.subTest(systemd_scope=scoped):
+                with _mock_host_resources(
+                    cpu_count=20, avail_gb=128, total_gb=128, systemd_scope=scoped
+                ):
+                    self.assertEqual(build.resolve_lake_jobs(), 18)
+                    self.assertEqual(
+                        build.lake_build_command(["InfoGeometry.All"], use_systemd_scope=False),
+                        ["taskset", "-c", "0-17", "lake", "build", "InfoGeometry.All"],
+                    )
+
+        with _mock_host_resources(cpu_count=20, avail_gb=128, total_gb=128, systemd_scope=False):
+            self.assertEqual(build.resolve_lake_jobs(20), 20)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"], jobs=20, memory_high_gb=0),
+                ["lake", "build", "InfoGeometry.All"],
+            )
+
+        with _mock_host_resources(
+            cpu_count=20,
+            avail_gb=128,
+            total_gb=128,
+            systemd_scope=False,
+            env_overrides={"LAKE_MAX_JOBS": "20"},
+        ):
+            self.assertEqual(build.resolve_lake_jobs(), 20)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"], memory_high_gb=0),
+                ["lake", "build", "InfoGeometry.All"],
+            )
+
+    def test_resolve_lake_jobs_fallback_when_meminfo_unavailable(self):
+        self.assertEqual(build._DEFAULT_MAX_LAKE_JOBS, 4)
+        with _mock_host_resources(cpu_count=20, avail_gb=None, total_gb=None, systemd_scope=False):
+            self.assertEqual(build.resolve_lake_jobs(), 4)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"]),
+                ["taskset", "-c", "0-3", "lake", "build", "InfoGeometry.All"],
+            )
+
+        with _mock_host_resources(cpu_count=2, avail_gb=None, total_gb=None, systemd_scope=False):
+            self.assertEqual(build.resolve_lake_jobs(), 2)
+            self.assertEqual(
+                build.lake_build_command(["InfoGeometry.All"]),
+                ["lake", "build", "InfoGeometry.All"],
+            )
+
+    def test_changed_mode_forwards_jobs_and_memory_high_gb_in_env(self):
+        from tools.infra import run_locked_lake_build as wrapper
+
+        captured: list[tuple[list[str], dict[str, str] | None]] = []
+
+        def fake_run(cmd, **kwargs):
+            captured.append((list(cmd), kwargs.get("env")))
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with (
+            patch.object(subprocess, "run", side_effect=fake_run),
+            patch.object(
+                sys,
+                "argv",
+                ["run_locked_lake_build.py", "--changed", "--jobs", "8", "--memory-high-gb", "32"],
+            ),
+        ):
+            self.assertEqual(wrapper.main(), 0)
+
+        self.assertEqual(len(captured), 1)
+        cmd, env = captured[0]
+        self.assertTrue(cmd[1].endswith("build_changed_lean.py"))
+        self.assertIsNotNone(env)
+        assert env is not None
+        self.assertEqual(env.get("LAKE_MAX_JOBS"), "8")
+        self.assertEqual(env.get("LAKE_MEMORY_HIGH_GB"), "32")
 
 
 if __name__ == "__main__":

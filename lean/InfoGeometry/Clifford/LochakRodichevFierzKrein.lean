@@ -933,6 +933,26 @@ theorem lochak_eq47_lightcone_orthogonality (Φ : Vec8R) :
     right
     exact Complex.normSq_eq_zero.mpr h
 
+/-- The current is strictly timelike exactly when the two real Weyl sectors have
+nonzero cross-pairing. This is the strict version of the Fierz identity: zero
+cross-pairing gives zero Minkowski norm and may occur for a nonzero spinor. -/
+theorem electricCurrentJ_strictly_timelike_iff_weylCrossInner_ne_zero (Φ : Vec8R) :
+    0 < minkowskiDot (electricCurrentJ Φ) (electricCurrentJ Φ) ↔
+      weylCrossInner Φ ≠ 0 := by
+  rw [fierz_takabayasi_J_sq]
+  constructor
+  · intro h hcross
+    have hzero := (lochak_eq47_lightcone_orthogonality Φ).2 hcross
+    rw [hzero] at h
+    norm_num at h
+  · intro hcross
+    have hne : omega1 Φ ^ 2 + omega2 Φ ^ 2 ≠ 0 := by
+      intro hzero
+      exact hcross ((lochak_eq47_lightcone_orthogonality Φ).1 hzero)
+    have hnonneg : 0 ≤ omega1 Φ ^ 2 + omega2 Φ ^ 2 :=
+      add_nonneg (sq_nonneg _) (sq_nonneg _)
+    exact lt_of_le_of_ne hnonneg (Ne.symm hne)
+
 /-- Massive spinor witness: `Φ = e₀` has nonzero `Ω₁² + Ω₂² = 1` (timelike `J`). -/
 theorem massive_spinor_witness :
     let Φ : Vec8R := ![1, 0, 0, 0, 0, 0, 0, 0]

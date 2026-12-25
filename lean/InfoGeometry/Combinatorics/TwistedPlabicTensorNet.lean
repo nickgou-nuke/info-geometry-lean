@@ -29,10 +29,9 @@ networks on the Grassmannian `Gr(2, 4)` and cluster `X`-coordinates:
    - `cyclicTwist` and unconditional involution `cyclicTwist_involutive` across all `k : ℕ`.
 
 3. **Cluster Exchange & Postnikov Urban Renewal (`ClusterExchangeAndPostnikovUrbanRenewal`):**
-   - `clusterMutate`, `cluster_mutation_is_involution`, `PlabicSquare`, `dualDiagonalMinor`,
-     and `dual_diagonal_reconstruction`.
+   - `clusterMutate` and `cluster_mutation_is_involution`.
    - Oriented Postnikov / Fock–Goncharov urban-renewal face-weight mutation `urbanRenewal` on
-     `PlabicSquareState`: exact involution (`urbanRenewal_involutive`), face-product
+     pure-data `PlabicSquareState`: exact involution (`urbanRenewal_involutive`), face-product
      invariance (`urbanRenewal_face_product_fwd`), Casimir invariant (`urbanRenewal_casimir_fwd`),
      and strict positivity preservation over `ℝ` (`urbanRenewal_preserves_pos`).
 -/
@@ -114,6 +113,14 @@ theorem plucker_exchange_relation (v₁ v₂ v₃ v₄ : Fin 2 → R) :
   dsimp [minor2]
   ring
 
+/-- Explicit non-commutativity witness for `Matrix (Fin 2) (Fin 2) R` over any nontrivial ring. -/
+theorem matrix2_noncomm_witness [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A := by
+  refine ⟨!![0, 1; 0, 0], !![0, 0; 1, 0], ?_⟩
+  intro h
+  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 0 0) h
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
+
 /-- Exact `GL(2)` action law on boundary minors:
 `minor2 (g *ᵥ a) (g *ᵥ b) = det(g) * minor2 a b`. -/
 theorem minor2_mulVec (g : Matrix (Fin 2) (Fin 2) R) (a b : Fin 2 → R) :
@@ -144,11 +151,13 @@ theorem plucker_exchange_gl2_covariant (g : Matrix (Fin 2) (Fin 2) R)
         minor2 (g.mulVec v₁) (g.mulVec v₄) * minor2 (g.mulVec v₂) (g.mulVec v₃) := by
   simp only [minor2_mulVec]
   calc (g.det * minor2 v₁ v₃) * (g.det * minor2 v₂ v₄)
-      = g.det * g.det * (minor2 v₁ v₃ * minor2 v₂ v₄) := by ring
+      = g.det * g.det * (minor2 v₁ v₃ * minor2 v₂ v₄) := mul_mul_mul_comm _ _ _ _
     _ = g.det * g.det * (minor2 v₁ v₂ * minor2 v₃ v₄ + minor2 v₁ v₄ * minor2 v₂ v₃) := by
         rw [plucker_exchange_relation]
     _ = (g.det * minor2 v₁ v₂) * (g.det * minor2 v₃ v₄) +
-          (g.det * minor2 v₁ v₄) * (g.det * minor2 v₂ v₃) := by ring
+          (g.det * minor2 v₁ v₄) * (g.det * minor2 v₂ v₃) := by
+        rw [mul_add, ← mul_mul_mul_comm g.det g.det (minor2 v₁ v₂) (minor2 v₃ v₄),
+          ← mul_mul_mul_comm g.det g.det (minor2 v₁ v₄) (minor2 v₂ v₃)]
 
 /-- Cyclic twisted boundary monodromy `v ↦ (-1)^(k - 1) v` on `k`-strand Grassmannians. -/
 def cyclicTwist (k : ℕ) (v : Fin 2 → R) : Fin 2 → R :=
@@ -182,26 +191,6 @@ theorem cluster_mutation_is_involution (x y₁ y₂ y₃ y₄ : F)
   dsimp [clusterMutate]
   rw [div_div_eq_mul_div]
   exact mul_div_cancel_left₀ x h_num
-
-/-- Plücker coordinates on a plabic square with nonzero diagonal `x_diag`. -/
-structure PlabicSquare (F : Type*) [Field F] where
-  x₁₂ : F
-  x₂₃ : F
-  x₃₄ : F
-  x₁₄ : F
-  x_diag : F
-  h_diag : x_diag ≠ 0
-
-/-- Dual diagonal minor reconstructed across the urban-renewal square flip. -/
-def dualDiagonalMinor (sq : PlabicSquare F) : F :=
-  (sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃) / sq.x_diag
-
-theorem dual_diagonal_reconstruction (sq : PlabicSquare F)
-    (h_pos : sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃ ≠ 0) :
-    (sq.x₁₂ * sq.x₃₄ + sq.x₁₄ * sq.x₂₃) / dualDiagonalMinor sq = sq.x_diag := by
-  dsimp [dualDiagonalMinor]
-  rw [div_div_eq_mul_div]
-  exact mul_div_cancel_left₀ sq.x_diag h_pos
 
 /-- Oriented Postnikov / Fock–Goncharov cluster `X`-coordinates `(x₁, x₂, x₃, x₄; x)` on a
 4-cycle quiver face (`ori = false` encodes incoming arrows at `(1, 3)` and outgoing at `(2, 4)`). -/
@@ -329,32 +318,27 @@ theorem plabic_face_weight_boost_invariant {R : Type*} [CommRing R] (θ₁ θ₂
   unfold plabicRapidityFaceWeight
   ring
 
-/-- Krein fundamental symmetry involution `Z² = 1` attached to an auxiliary leg. -/
-structure KreinTwist (A : Type*) [Ring A] where
-  Z : A
-  sq : Z * Z = 1
-
-/-- Yang–Baxter intertwining with Krein boundary twists on auxiliary legs `(a, b)`. -/
+/-- Yang–Baxter intertwining with Krein boundary twists `(Z_a, Z_b)` on auxiliary legs `(a, b)`. -/
 theorem krein_twisted_intertwiner {A : Type*} [Ring A]
-    (R_ab R_aq R_bq : A) (K_a K_b : KreinTwist A)
+    (R_ab R_aq R_bq Z_a Z_b : A)
     (hYB : R_ab * R_aq * R_bq = R_bq * R_aq * R_ab)
-    (hZa_comm_Zb : K_a.Z * K_b.Z = K_b.Z * K_a.Z)
-    (hZa_comm_Rbq : K_a.Z * R_bq = R_bq * K_a.Z)
-    (hZb_comm_Raq : K_b.Z * R_aq = R_aq * K_b.Z)
-    (hRab_comm_ZZ : R_ab * (K_a.Z * K_b.Z) = (K_a.Z * K_b.Z) * R_ab) :
-    R_ab * (K_a.Z * R_aq) * (K_b.Z * R_bq) =
-      (K_b.Z * R_bq) * (K_a.Z * R_aq) * R_ab := by
-  calc R_ab * (K_a.Z * R_aq) * (K_b.Z * R_bq)
-      = R_ab * K_a.Z * (R_aq * K_b.Z) * R_bq := by noncomm_ring
-    _ = R_ab * K_a.Z * (K_b.Z * R_aq) * R_bq := by rw [hZb_comm_Raq]
-    _ = (R_ab * (K_a.Z * K_b.Z)) * (R_aq * R_bq) := by noncomm_ring
-    _ = ((K_a.Z * K_b.Z) * R_ab) * (R_aq * R_bq) := by rw [hRab_comm_ZZ]
-    _ = (K_a.Z * K_b.Z) * (R_ab * R_aq * R_bq) := by noncomm_ring
-    _ = (K_a.Z * K_b.Z) * (R_bq * R_aq * R_ab) := by rw [hYB]
-    _ = ((K_b.Z * K_a.Z) * R_bq * R_aq) * R_ab := by rw [hZa_comm_Zb]; noncomm_ring
-    _ = (K_b.Z * (K_a.Z * R_bq) * R_aq) * R_ab := by noncomm_ring
-    _ = (K_b.Z * (R_bq * K_a.Z) * R_aq) * R_ab := by rw [hZa_comm_Rbq]
-    _ = (K_b.Z * R_bq) * (K_a.Z * R_aq) * R_ab := by noncomm_ring
+    (hZa_comm_Zb : Z_a * Z_b = Z_b * Z_a)
+    (hZa_comm_Rbq : Z_a * R_bq = R_bq * Z_a)
+    (hZb_comm_Raq : Z_b * R_aq = R_aq * Z_b)
+    (hRab_comm_ZZ : R_ab * (Z_a * Z_b) = (Z_a * Z_b) * R_ab) :
+    R_ab * (Z_a * R_aq) * (Z_b * R_bq) =
+      (Z_b * R_bq) * (Z_a * R_aq) * R_ab := by
+  calc R_ab * (Z_a * R_aq) * (Z_b * R_bq)
+      = R_ab * Z_a * (R_aq * Z_b) * R_bq := by noncomm_ring
+    _ = R_ab * Z_a * (Z_b * R_aq) * R_bq := by rw [hZb_comm_Raq]
+    _ = (R_ab * (Z_a * Z_b)) * (R_aq * R_bq) := by noncomm_ring
+    _ = ((Z_a * Z_b) * R_ab) * (R_aq * R_bq) := by rw [hRab_comm_ZZ]
+    _ = (Z_a * Z_b) * (R_ab * R_aq * R_bq) := by noncomm_ring
+    _ = (Z_a * Z_b) * (R_bq * R_aq * R_ab) := by rw [hYB]
+    _ = ((Z_b * Z_a) * R_bq * R_aq) * R_ab := by rw [hZa_comm_Zb]; noncomm_ring
+    _ = (Z_b * (Z_a * R_bq) * R_aq) * R_ab := by noncomm_ring
+    _ = (Z_b * (R_bq * Z_a) * R_aq) * R_ab := by rw [hZa_comm_Rbq]
+    _ = (Z_b * R_bq) * (Z_a * R_aq) * R_ab := by noncomm_ring
 
 /-- Peirce-odd anticommutation predicate relative to a Krein involution `S`. -/
 def isPeirceOdd {A : Type*} [Ring A] (S X : A) : Prop :=

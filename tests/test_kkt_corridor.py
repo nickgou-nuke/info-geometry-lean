@@ -80,7 +80,7 @@ class KKTCorridorTests(unittest.TestCase):
 
             example :
                 IsGZero X CIK.drazinCoreProj := by
-              simpa using drazinCoreProj_isGZero (X := X) (CIK := CIK) hA hAD
+              simpa using drazinCoreProj_isGZero (X := X) (CIK := CIK) hA
 
             end OperatorBridge
 

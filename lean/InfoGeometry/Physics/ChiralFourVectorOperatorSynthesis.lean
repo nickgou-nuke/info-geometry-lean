@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Physics.HestenesCuntzSpacetimeAlgebra
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.SolderingSpinConnectionBogoliubov
@@ -145,7 +151,7 @@ theorem operator_four_vector_soldering_circular_basis
 theorem pauli_four_vector_lorentz_readout
     (g : SL2C) (P : FourMomentum) :
     pauliMomentum (spinLorentzAction g P) =
-        chiralConjAct g (pauliMomentum P) ∧
+        lorentzVectorMatrixAction g (pauliMomentum P) ∧
       minkowskiSq (spinLorentzAction g P) = minkowskiSq P :=
   ⟨by rw [spinLorentzAction, pauliMomentum_fourMomentumOfMatrix],
     spinLorentzAction_preserves_minkowskiSq g P⟩
@@ -167,7 +173,7 @@ theorem finite_chiral_four_vector_synthesis
     (v : OperatorFourVector W) :
     matrixCommutator σ1 σ2 = (2 * Complex.I) • σ3 ∧
       pauliMomentum (spinLorentzAction g P) =
-        chiralConjAct g (pauliMomentum P) ∧
+        lorentzVectorMatrixAction g (pauliMomentum P) ∧
       minkowskiSq (spinLorentzAction g P) = minkowskiSq P ∧
       (JonesSpinor.stokesMinkowski4 J).q = 0 ∧
       (operatorSolderingAction v = 0 ↔ v = 0) := by

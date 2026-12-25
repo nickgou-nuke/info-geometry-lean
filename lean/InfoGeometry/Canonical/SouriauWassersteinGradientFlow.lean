@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -12,7 +18,7 @@ namespace SouriauWasserstein
 
 variable {n : ℕ}
 
-/-- The kinetic action on an arbitrary measured state space. -/
+/-- Integral of the pointwise squared real field against a measure. -/
 noncomputable def measureKineticAction {X : Type*} [MeasurableSpace X]
     (mu : Measure X) (v : X → ℝ) : ℝ :=
   ∫ x, (v x) ^ 2 ∂mu
@@ -23,7 +29,7 @@ theorem measureKineticAction_nonneg {X : Type*} [MeasurableSpace X]
   unfold measureKineticAction
   exact MeasureTheory.integral_nonneg (fun x => sq_nonneg (v x))
 
-/-- 1. Benamou-Brenier Kinetic Action Functional A(P, v) = ∑ᵢ Pᵢ vᵢ² for Optimal Transport Flows -/
+/-- Finite weighted quadratic functional `∑ᵢ Pᵢ vᵢ²`. -/
 def benamouBrenierKineticAction (P v : Fin n → ℝ) : ℝ :=
   ∑ i, P i * (v i)^2
 
@@ -249,17 +255,18 @@ theorem isClosed_massZeroDerivativeSet :
     IsClosed (massZeroDerivativeSet (n := n)) := by
   exact isClosed_singleton.preimage continuous_probabilityMass
 
-/-- 2. Finite-State Continuity Equation System ∂P/∂t = - div(P v) -/
+/-- Finite balance data. The balance and zero-total-flux equations are stored as
+hypotheses; this structure does not impose simplex conditions on `P` or encode a trajectory. -/
 structure ContinuitySystem (n : ℕ) where
-  P : Fin n → ℝ          -- Probability density vector
+  P : Fin n → ℝ          -- State vector; no probability constraint is imposed here
   dP_dt : Fin n → ℝ      -- Time derivative ∂P/∂t
   divFlux : Fin n → ℝ    -- Flux divergence ∇ · (P v)
-  -- Conservation axiom: ∂P/∂t + ∇ · (P v) = 0
+  -- Assumed finite balance equation
   h_continuity : ∀ i, dP_dt i + divFlux i = 0
-  -- Zero total divergence (boundary/closed system condition): ∑ᵢ divFluxᵢ = 0
+  -- Assumed zero total flux divergence
   h_div_sum_zero : ∑ i, divFlux i = 0
 
-/-- 🏆 THEOREM 2: Total Mass Conservation under Continuity Flow: d/dt (∑ᵢ Pᵢ) = 0 -/
+/-- The total derivative sum vanishes from the stored balance and zero-total-flux hypotheses. -/
 theorem continuity_mass_conservation (sys : ContinuitySystem n) :
     ∑ i, sys.dP_dt i = 0 := by
   have h_eq : (∑ i, sys.dP_dt i) = ∑ i, (- sys.divFlux i) := by
@@ -273,7 +280,8 @@ theorem continuitySystem_dP_dt_mem_massZeroDerivativeSet
     sys.dP_dt ∈ massZeroDerivativeSet (n := n) := by
   exact continuity_mass_conservation sys
 
-/-- 3. Wasserstein Gradient Flow Energy Dissipation: dE/dt = - ||∇_W E||²_W ≤ 0 -/
+/-- Sign of the negative of a nonnegative real. No Wasserstein structure or gradient flow
+is part of this theorem's hypotheses. -/
 theorem wasserstein_dissipation_nonneg (gradE_squared : ℝ) (hgrad : 0 ≤ gradE_squared) :
     - gradE_squared ≤ 0 := by
   linarith

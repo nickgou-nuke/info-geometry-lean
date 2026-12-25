@@ -208,12 +208,30 @@ theorem primeCelestialSamples_injective (he : IsIdempotentElem e)
   obtain ⟨h0, h1⟩ := sample_separation r hr hb
   exact projectiveSamples_injective he (h0.trans h1).ne
 
+/-- Ordered recovery with the prime sample expressed by its factorization sum. -/
+theorem primeCelestialSamples_factorization_injective (he : IsIdempotentElem e)
+    (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
+    Function.Injective (projectiveSamples he (∑' n, oddWeight r β n) probability) := by
+  simpa only [
+    InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass r hr hb,
+    InfoGeometry.Algebra.ShearMonodromy.probability] using
+      primeCelestialSamples_injective he r hr hb
+
 /-- The two sampling parameters are also distinct actual projective incidence points. -/
 theorem prime_shear_celestialPoints_ne (X : Point)
     (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
     celestialPoint X (primeOddMass (r : ℕ) β) ≠ celestialPoint X (lambdaPlus / 3) := by
   obtain ⟨h0, h1⟩ := sample_separation r hr hb
   exact (celestialPoint_injective X).ne (h0.trans h1).ne
+
+/-- The two actual projective points remain distinct with the raw factorization mass. -/
+theorem prime_shear_celestialPoints_factorization_ne (X : Point)
+    (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
+    celestialPoint X (∑' n, oddWeight r β n) ≠ celestialPoint X probability := by
+  simpa only [
+    InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass r hr hb,
+    InfoGeometry.Algebra.ShearMonodromy.probability] using
+      prime_shear_celestialPoints_ne X r hr hb
 
 /-- The uniquely specified arithmetic boost reaches the shear sampling point
 on the actual projective incidence line. -/
@@ -226,6 +244,18 @@ theorem prime_to_shear_incidence (X : Point)
   rw [incidence_projectiveBoost X _ _
     (InfoGeometry.Arithmetic.PrimeBoostCompatibility.primeMass_mem_Ioo r hr hb),
     InfoGeometry.Arithmetic.PrimeBoostCompatibility.transport_primeMass_to_shear r hr hb]
+
+/-- The incidence transport stated using the factorization-indexed prime mass. -/
+theorem prime_to_shear_incidence_factorization (X : Point)
+    (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
+    projectiveIncidenceMap X
+        (projectiveBoost (InfoGeometry.Arithmetic.PrimeBoostCompatibility.shearRapidity r β)
+          (probabilityDirection (∑' n, oddWeight r β n))) =
+      celestialPoint X probability := by
+  simpa only [
+    InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass r hr hb,
+    InfoGeometry.Algebra.ShearMonodromy.probability] using
+      prime_to_shear_incidence X r hr hb
 
 end OperatorRecovery
 

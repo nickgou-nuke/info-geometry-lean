@@ -21,7 +21,9 @@ Gibbs boost state realizing arithmetic prime-valuation parity:
    `n^2 • (exp ((a/n) • sigmaZ) * exp ((b/n) • sigmaX) - exp ((b/n) • sigmaX) * exp ((a/n) • sigmaZ)) → (2 * a * b) • massJ`.
 3. `boostState t = (trace (exp (t • sigmaZ)))⁻¹ • exp (t • sigmaZ)`,
    `boostState_00 : boostState t 0 0 = logistic (2 * t)`.
-4. `prime_mass_as_boost`: `primeOddMass r β = boostState (-(β * log r) / 2) 0 0`.
+4. `prime_mass_as_boost`: `primeOddMass r β = boostState (-(β * log r) / 2) 0 0`;
+   `prime_mass_as_boost_oddWeight` writes the factorization-indexed mass as a
+   normalized matrix-exponential entry.
 -/
 
 noncomputable section
@@ -162,6 +164,29 @@ theorem factorization_mass_as_boost (p : ℕ+) (hp : Nat.Prime p) {β : ℝ}
   rw [boostState_00, odd_mass p hp hβ]
   congr 1
   rw [neg_div, mul_neg, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), neg_mul]
+
+/-- The factorization-indexed prime mass is the normalized matrix-exponential
+entry of the corresponding real boost. This exposes the operator formula from
+`factorization_mass_as_boost` using the existing normalized-entry identity. -/
+theorem prime_mass_as_boost_oddWeight (p : ℕ+) (hp : Nat.Prime p) {β : ℝ}
+    (hβ : 1 < β) :
+    let t := -β * Real.log (p : ℝ) / 2
+    (∑' n, oddWeight p β n) =
+      NormedSpace.exp (t • sigmaZ) 0 0 /
+        Matrix.trace (NormedSpace.exp (t • sigmaZ)) := by
+  dsimp only
+  have ht : -β * Real.log (p : ℝ) / 2 =
+      -(β * Real.log (p : ℝ)) / 2 := by ring
+  rw [ht]
+  calc
+    (∑' n, oddWeight p β n) =
+        boostState (-(β * Real.log (p : ℝ)) / 2) 0 0 :=
+      factorization_mass_as_boost p hp hβ
+    _ = logistic (2 * (-(β * Real.log (p : ℝ)) / 2)) :=
+      boostState_00 _
+    _ = NormedSpace.exp ((-(β * Real.log (p : ℝ)) / 2) • sigmaZ) 0 0 /
+        Matrix.trace (NormedSpace.exp ((-(β * Real.log (p : ℝ)) / 2) • sigmaZ)) :=
+      (normalized_boost _).symm
 
 /-- Centered factorization-indexed prime mass is the hyperbolic boost
 coordinate. -/

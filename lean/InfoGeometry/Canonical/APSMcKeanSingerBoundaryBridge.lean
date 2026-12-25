@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.Normed.Algebra.Exponential
@@ -16,6 +22,12 @@ This module proves:
 3. **Finite-dimensional spectral eta-invariant `η(s)`** and vanishing `η(s) = 0` under
    chiral/spectral reflection symmetry `σ`, together with the APS boundary parity relation.
 4. Scalar APS/McKean--Singer boundary transport corollaries.
+
+Scope boundary: the heat operator is a finite real matrix and `η(s)` is a finite
+sum. This file does not prove the analytic infinite-dimensional heat-kernel or
+APS index theorem, elliptic Fredholm theory on manifolds with boundary, or
+analytic continuation of an eta function. The scalar transport results remain
+conditional on their displayed readout equalities.
 -/
 
 namespace InfoGeometry.Canonical.APSMcKeanSingerBoundaryBridge

@@ -312,8 +312,15 @@ theorem partitionFunction_eq_eval
 Witness for the finite Lee--Yang theorem applied to the prime-chain partition
 polynomial.
 
-The ordinary polynomial Lee--Yang theorem is not proved here. A later
-Asano/Grace-style formalization can replace this witness.
+This remains an input for the general `FinitePrimeChainData` family: this file
+does not derive it from the finite partition-polynomial definition. The repo's
+separate Asano owners prove contraction results under their stated hypotheses
+(in particular, `LeeYangAsanoInductiveContraction.asanoInductiveStep_closed_bounded`),
+but those results are not assembled here into this family-wide witness.
+
+`PrimeLeeYangConcreteN2.leeYangStabilityN2` proves unit-circle location for its
+explicit quadratic. It does not prove that this quadratic is the polynomial
+constructed from `FinitePrimeChainData`.
 -/
 def LeeYangPolynomialWitness : Prop :=
   ∀ {N : ℕ} (D : FinitePrimeChainData N) {lam : ℝ},

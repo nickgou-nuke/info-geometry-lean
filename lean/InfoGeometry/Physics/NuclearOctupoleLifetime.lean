@@ -64,6 +64,133 @@ theorem e3_from_conversion_inclusive_branch (rates : ι → ℝ) (j : ι)
   rw [hRate]
   field_simp [ha, ht0, hκ0, hE0]
 
+/-- The two total partial rates obtained from photon emission rates by applying
+their respective internal-conversion coefficients. Index `0` is the E3 branch;
+index `1` is the competing branch. -/
+def twoBranchInclusiveRates (photonE3 photonOther alphaE3 alphaOther : ℝ) :
+    Fin 2 → ℝ := fun j =>
+  if j = 0 then (1 + alphaE3) * photonE3
+  else (1 + alphaOther) * photonOther
+
+/-- The total rate of the two-branch model is the sum of the two
+conversion-inclusive partial rates. -/
+theorem totalRate_twoBranchInclusiveRates (photonE3 photonOther alphaE3 alphaOther : ℝ) :
+    totalRate (twoBranchInclusiveRates photonE3 photonOther alphaE3 alphaOther) =
+      (1 + alphaE3) * photonE3 + (1 + alphaOther) * photonOther := by
+  simp [totalRate, twoBranchInclusiveRates, Fin.sum_univ_succ]
+
+/-- Conditional conversion from a detector-efficiency-corrected photon-rate
+ratio of 100:5 to the E3 strength. The model has exactly two decay branches;
+`photonOther = 20 * photonE3` encodes the stated gamma-intensity ratio, and
+`alphaE3` / `alphaOther` convert photon rates to total partial rates. The E3
+rate law remains an explicit physical hypothesis. No numerical conversion
+coefficient or rate constant is supplied here. -/
+theorem e3_strength_from_two_photon_branch_ratio
+    (τ κ energy B photonE3 photonOther alphaE3 alphaOther : ℝ)
+    (hτ : 0 < τ) (hκ : 0 < κ) (hE : 0 < energy)
+    (hPhoton : 0 < photonE3)
+    (hAlphaE3 : 0 ≤ alphaE3) (hAlphaOther : 0 ≤ alphaOther)
+    (hRatio : photonOther = 20 * photonE3)
+    (hE3Rate : photonE3 = κ * energy ^ 7 * B)
+    (hLifetime : τ = meanLifetime
+      (twoBranchInclusiveRates photonE3 photonOther alphaE3 alphaOther)) :
+    B = 1 / (τ * κ * energy ^ 7 *
+      ((1 + alphaE3) + 20 * (1 + alphaOther))) := by
+  let conversionFactor := (1 + alphaE3) + 20 * (1 + alphaOther)
+  have hConversionFactor : 0 < conversionFactor := by
+    dsimp [conversionFactor]
+    positivity
+  have hTotalRate :
+      totalRate (twoBranchInclusiveRates photonE3 photonOther alphaE3 alphaOther) =
+        photonE3 * conversionFactor := by
+    rw [totalRate_twoBranchInclusiveRates, hRatio]
+    dsimp [conversionFactor]
+    ring
+  have hLifetimeRate : τ = 1 / (photonE3 * conversionFactor) := by
+    simpa [meanLifetime, hTotalRate] using hLifetime
+  have hTotalNonzero : photonE3 * conversionFactor ≠ 0 :=
+    ne_of_gt (mul_pos hPhoton hConversionFactor)
+  have hProduct : τ * (photonE3 * conversionFactor) = 1 := by
+    rw [hLifetimeRate]
+    field_simp [hTotalNonzero]
+  rw [hE3Rate] at hProduct
+  have hτne : τ ≠ 0 := ne_of_gt hτ
+  have hκEne : κ * energy ^ 7 ≠ 0 :=
+    mul_ne_zero (ne_of_gt hκ) (pow_ne_zero 7 (ne_of_gt hE))
+  have hFactorNe : conversionFactor ≠ 0 := ne_of_gt hConversionFactor
+  dsimp [conversionFactor] at hProduct ⊢
+  field_simp [hτne, hκEne, hFactorNe]
+  nlinarith [hProduct]
+
+/-- In the same two-branch model, an upper bound on the E3 strength gives a
+lower bound on the mean lifetime. The photon ratio, conversion coefficients,
+and E3 rate law are explicit hypotheses; the conclusion is symbolic and does
+not supply numerical values for the proposal's estimate `τ ≥ 20 ps`. -/
+theorem e3_lifetime_lower_bound_of_strength_upper_bound
+    (τ κ energy B photonE3 photonOther alphaE3 alphaOther Bmax : ℝ)
+    (hτ : 0 < τ) (hκ : 0 < κ) (hE : 0 < energy)
+    (hPhoton : 0 < photonE3)
+    (hAlphaE3 : 0 ≤ alphaE3) (hAlphaOther : 0 ≤ alphaOther)
+    (hRatio : photonOther = 20 * photonE3)
+    (hE3Rate : photonE3 = κ * energy ^ 7 * B)
+    (hLifetime : τ = meanLifetime
+      (twoBranchInclusiveRates photonE3 photonOther alphaE3 alphaOther))
+    (hBmax : 0 < Bmax) (hB : B ≤ Bmax) :
+    1 / (Bmax * κ * energy ^ 7 *
+      ((1 + alphaE3) + 20 * (1 + alphaOther))) ≤ τ := by
+  let conversionFactor := (1 + alphaE3) + 20 * (1 + alphaOther)
+  have hConversionFactor : 0 < conversionFactor := by
+    dsimp [conversionFactor]
+    positivity
+  have hStrength := e3_strength_from_two_photon_branch_ratio
+    τ κ energy B photonE3 photonOther alphaE3 alphaOther
+    hτ hκ hE hPhoton hAlphaE3 hAlphaOther hRatio hE3Rate hLifetime
+  rw [hStrength] at hB
+  have hLifetimeDenominator : 0 < τ * κ * energy ^ 7 * conversionFactor := by
+    positivity
+  have hBoundDenominator : 0 < Bmax * κ * energy ^ 7 * conversionFactor := by
+    positivity
+  have hProduct :
+      1 ≤ Bmax * (τ * κ * energy ^ 7 * conversionFactor) :=
+    (div_le_iff₀ hLifetimeDenominator).mp hB
+  apply (div_le_iff₀ hBoundDenominator).2
+  calc
+    1 ≤ Bmax * (τ * κ * energy ^ 7 * conversionFactor) := hProduct
+    _ = τ * (Bmax * κ * energy ^ 7 * conversionFactor) := by ring
+
+/-- The symbolic lower bound yields `τ ≥ 20` in the chosen time units if the
+rate-scale condition `20 * Bmax * κ * E^7 * conversionFactor ≤ 1` is supplied.
+This isolates the numerical input needed for the proposal's 20 ps claim; it
+does not derive that input from the proposal's rounded values. -/
+theorem e3_lifetime_at_least_twenty_of_rate_scale_bound
+    (τ κ energy B photonE3 photonOther alphaE3 alphaOther Bmax : ℝ)
+    (hτ : 0 < τ) (hκ : 0 < κ) (hE : 0 < energy)
+    (hPhoton : 0 < photonE3)
+    (hAlphaE3 : 0 ≤ alphaE3) (hAlphaOther : 0 ≤ alphaOther)
+    (hRatio : photonOther = 20 * photonE3)
+    (hE3Rate : photonE3 = κ * energy ^ 7 * B)
+    (hLifetime : τ = meanLifetime
+      (twoBranchInclusiveRates photonE3 photonOther alphaE3 alphaOther))
+    (hBmax : 0 < Bmax) (hB : B ≤ Bmax)
+    (hRateScale :
+      20 * (Bmax * κ * energy ^ 7 *
+        ((1 + alphaE3) + 20 * (1 + alphaOther))) ≤ 1) :
+    20 ≤ τ := by
+  have hConversionFactor : 0 < (1 + alphaE3) + 20 * (1 + alphaOther) := by
+    positivity
+  have hDenominator :
+      0 < Bmax * κ * energy ^ 7 *
+        ((1 + alphaE3) + 20 * (1 + alphaOther)) := by
+    positivity
+  have hTwentyLower :
+      20 ≤ 1 / (Bmax * κ * energy ^ 7 *
+        ((1 + alphaE3) + 20 * (1 + alphaOther))) :=
+    (le_div_iff₀ hDenominator).2 hRateScale
+  have hLifetimeLower := e3_lifetime_lower_bound_of_strength_upper_bound
+    τ κ energy B photonE3 photonOther alphaE3 alphaOther Bmax
+    hτ hκ hE hPhoton hAlphaE3 hAlphaOther hRatio hE3Rate hLifetime hBmax hB
+  exact le_trans hTwentyLower hLifetimeLower
+
 /-- **Direct RDDS lifetime readout**: the mean lifetime `τ` sets the total rate
 `Γ = 1/τ`; for a pure E3 channel the E3 rate law `1/τ = κ · Eγ^7 · B(E3)` gives the
 reduced strength `B(E3) = 1 / (τ · κ · Eγ^7)`. -/
@@ -123,3 +250,7 @@ theorem e3Collectivity_mul (B c A : ℝ) (hW : weisskopfE3 c A ≠ 0) :
   exact div_mul_cancel₀ B hW
 
 end InfoGeometry.Physics.NuclearOctupoleLifetime
+
+#print axioms InfoGeometry.Physics.NuclearOctupoleLifetime.e3_strength_from_two_photon_branch_ratio
+#print axioms InfoGeometry.Physics.NuclearOctupoleLifetime.e3_lifetime_lower_bound_of_strength_upper_bound
+#print axioms InfoGeometry.Physics.NuclearOctupoleLifetime.e3_lifetime_at_least_twenty_of_rate_scale_bound

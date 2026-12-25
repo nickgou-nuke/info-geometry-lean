@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Matrix.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -241,6 +247,118 @@ theorem nesterov_nemirovski_barrier_inequality (ev: Fin n → ℝ) :
   rw [abs_mul, abs_neg, abs_two]
   have h_spec := spectral_sum_cube_le_sum_sq_three_halves ev
   nlinarith
+
+section SelfConcordantParaKahlerFlow
+
+/-- Exponential-map remainder around the identity `exp x - 1 - x`. -/
+def expRemainder (x : ℝ) : ℝ :=
+  Real.exp x - 1 - x
+
+/-- Exponential-map remainder around the identity is everywhere nonnegative. -/
+theorem expRemainder_nonneg (x : ℝ) : 0 ≤ expRemainder x := by
+  unfold expRemainder
+  linarith [Real.add_one_le_exp x]
+
+@[simp]
+theorem expRemainder_zero : expRemainder 0 = 0 := by
+  simp [expRemainder]
+
+/-- Log-det / Para-Kähler potential remainder around the identity `-log(1 - x) - x`. -/
+def logRemainder (x : ℝ) : ℝ :=
+  -Real.log (1 - x) - x
+
+/-- On the open Dikin ball `x < 1`, the log-det remainder around the identity is nonnegative. -/
+theorem logRemainder_nonneg {x : ℝ} (hx : x < 1) : 0 ≤ logRemainder x := by
+  have hpos : 0 < 1 - x := sub_pos.mpr hx
+  have hlog : Real.log (1 - x) ≤ (1 - x) - 1 := Real.log_le_sub_one_of_pos hpos
+  unfold logRemainder
+  linarith
+
+@[simp]
+theorem logRemainder_zero : logRemainder 0 = 0 := by
+  simp [logRemainder]
+
+/-- Damped Nesterov–Nemirovskii Dikin step norm `λ / (1 + λ)` for step factor `α = (1 + λ)⁻¹`. -/
+def dikinDampedStep (lam : ℝ) : ℝ :=
+  lam / (1 + lam)
+
+/-- Self-concordant Nesterov auxiliary function `ω(λ) = λ - log(1 + λ)`. -/
+def nesterovOmega (lam : ℝ) : ℝ :=
+  lam - Real.log (1 + lam)
+
+/-- **Dikin Singularity-Prevention Bound:**
+for every nonnegative local Newton decrement `λ ≥ 0`, the damped step size `λ / (1 + λ)` stays
+strictly inside `[0, 1)`, preventing boundary hits on the Dikin ellipsoid. -/
+theorem dikin_damped_step_lt_one {lam : ℝ} (hlam : 0 ≤ lam) :
+    dikinDampedStep lam < 1 := by
+  unfold dikinDampedStep
+  have hden : 0 < 1 + lam := by linarith
+  exact (div_lt_one hden).mpr (by linarith)
+
+theorem dikin_damped_step_nonneg {lam : ℝ} (hlam : 0 ≤ lam) :
+    0 ≤ dikinDampedStep lam := by
+  unfold dikinDampedStep
+  exact div_nonneg hlam (by linarith)
+
+/-- Self-concordant decrement lower bound `ω(λ) = λ - log(1 + λ) ≥ 0` for `λ ≥ 0`. -/
+theorem nesterovOmega_nonneg {lam : ℝ} (hlam : 0 ≤ lam) :
+    0 ≤ nesterovOmega lam := by
+  have hpos : 0 < 1 + lam := by linarith
+  have hlog : Real.log (1 + lam) ≤ (1 + lam) - 1 := Real.log_le_sub_one_of_pos hpos
+  unfold nesterovOmega
+  linarith
+
+/-- Strictly positive self-concordant descent decrement `ω(λ) > 0` for `λ > 0`. -/
+theorem nesterovOmega_pos {lam : ℝ} (hlam : 0 < lam) :
+    0 < nesterovOmega lam := by
+  have hpos : 0 < 1 + lam := by linarith
+  have hne : 1 + lam ≠ 1 := by linarith
+  have hlog : Real.log (1 + lam) < (1 + lam) - 1 := Real.log_lt_sub_one_of_pos hpos hne
+  unfold nesterovOmega
+  linarith
+
+/-- Scalar Para-Kähler double-barrier Hessian `1/r² + 1/(1-r)²` on the occupancy interval `(0, 1)`. -/
+def paraKahlerBarrierHess (r : ℝ) : ℝ :=
+  1 / r ^ 2 + 1 / (1 - r) ^ 2
+
+/-- Scalar Para-Kähler double-barrier third derivative `2/(1-r)³ - 2/r³` on `(0, 1)`. -/
+def paraKahlerBarrierThird (r : ℝ) : ℝ :=
+  2 / (1 - r) ^ 3 - 2 / r ^ 3
+
+theorem paraKahler_barrier_hess_pos {r : ℝ} (h0 : 0 < r) (h1 : r < 1) :
+    0 < paraKahlerBarrierHess r := by
+  have hb : 0 < 1 - r := sub_pos.mpr h1
+  unfold paraKahlerBarrierHess
+  positivity
+
+/-- **Para-Kähler Occupancy Polytope Self-Concordance (`α = 2`):**
+on `(0, 1)`, `(Φ'''(r))² ≤ 4 · (Φ''(r))³` identically, certifying singularity-free damped
+Dikin-Newton steps across the entire interior `0 < r < 1`. -/
+theorem paraKahler_barrier_self_concordant_sq {r : ℝ} (h0 : 0 < r) (h1 : r < 1) :
+    (paraKahlerBarrierThird r) ^ 2 ≤ 4 * (paraKahlerBarrierHess r) ^ 3 := by
+  set a := r
+  set b := 1 - r
+  have ha : 0 < a := h0
+  have hb : 0 < b := sub_pos.mpr h1
+  have hab : a ^ 6 * b ^ 6 > 0 := by positivity
+  have hid :
+      4 * ((a ^ 2 + b ^ 2) ^ 3) - (2 * (a ^ 3 - b ^ 3)) ^ 2 =
+        4 * a ^ 2 * b ^ 2 * (2 * a ^ 2 + 2 * b ^ 2 + (a + b) ^ 2) := by
+    ring
+  have hsos : 0 ≤ 4 * a ^ 2 * b ^ 2 * (2 * a ^ 2 + 2 * b ^ 2 + (a + b) ^ 2) := by positivity
+  have hnum : (2 * (a ^ 3 - b ^ 3)) ^ 2 ≤ 4 * (a ^ 2 + b ^ 2) ^ 3 := by linarith
+  have hclear :
+      (2 / b ^ 3 - 2 / a ^ 3) ^ 2 * (a ^ 6 * b ^ 6) = (2 * (a ^ 3 - b ^ 3)) ^ 2 := by
+    field_simp [ha.ne', hb.ne']
+  have hclearR :
+      (4 * (1 / a ^ 2 + 1 / b ^ 2) ^ 3) * (a ^ 6 * b ^ 6) = 4 * (a ^ 2 + b ^ 2) ^ 3 := by
+    field_simp [ha.ne', hb.ne']
+    ring
+  unfold paraKahlerBarrierThird paraKahlerBarrierHess
+  change (2 / b ^ 3 - 2 / a ^ 3) ^ 2 ≤ 4 * (1 / a ^ 2 + 1 / b ^ 2) ^ 3
+  nlinarith [hclear, hclearR, hnum, hab]
+
+end SelfConcordantParaKahlerFlow
 
 end InfoGeometry.Analysis.SelfConcordant
 

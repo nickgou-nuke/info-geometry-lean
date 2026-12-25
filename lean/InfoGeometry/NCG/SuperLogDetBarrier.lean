@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.NCG.BerezinianSuperdeterminant
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Jordan.LogDet
@@ -54,6 +60,40 @@ theorem superLogDetBarrierDiag_eq
   unfold superLogDetBarrierDiag
   rw [Real.log_div hA.ne' hD.ne']
   ring
+
+/-- On positive real determinant blocks, the negative-log Berezinian body ratio
+turns the multiplicative determinant-ratio law into an additive potential law.
+This is the finite-dimensional diagonal/body statement; it does not define a
+fractional tensor power of a determinant line. -/
+theorem superLogDetBarrierDiag_mul
+    (A B D E : SubMat)
+    (hA : 0 < Matrix.det A) (hB : 0 < Matrix.det B)
+    (hD : 0 < Matrix.det D) (hE : 0 < Matrix.det E) :
+    superLogDetBarrierDiag (A * B) (D * E) =
+      superLogDetBarrierDiag A D + superLogDetBarrierDiag B E := by
+  have hAB : 0 < Matrix.det (A * B) := by
+    rw [Matrix.det_mul]
+    exact mul_pos hA hB
+  have hDE : 0 < Matrix.det (D * E) := by
+    rw [Matrix.det_mul]
+    exact mul_pos hD hE
+  rw [superLogDetBarrierDiag_eq (A * B) (D * E) hAB hDE,
+    superLogDetBarrierDiag_eq A D hA hD,
+    superLogDetBarrierDiag_eq B E hB hE,
+    Matrix.det_mul, Matrix.det_mul,
+    Real.log_mul hA.ne' hB.ne', Real.log_mul hD.ne' hE.ne']
+  abel
+
+/-- Scaling the body potential by a real weight preserves the additive law.
+This scalar identity alone does not construct a line-bundle tensor power. -/
+theorem weighted_superLogDetBarrierDiag_mul
+    (γ : ℝ) (A B D E : SubMat)
+    (hA : 0 < Matrix.det A) (hB : 0 < Matrix.det B)
+    (hD : 0 < Matrix.det D) (hE : 0 < Matrix.det E) :
+    γ * superLogDetBarrierDiag (A * B) (D * E) =
+      γ * superLogDetBarrierDiag A D + γ * superLogDetBarrierDiag B E := by
+  rw [superLogDetBarrierDiag_mul A B D E hA hB hD hE]
+  exact mul_add _ _ _
 
 /-- Equal positive determinants give unit volume ratio and zero super barrier. -/
 theorem superLogDetBarrierDiag_eq_zero_of_det_eq

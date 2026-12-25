@@ -1,7 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.SolderingRicciVielbeinBridge
 import InfoGeometry.Physics.FisherKreinLorentz
 import InfoGeometry.Canonical.ChiralEinsteinBridge
 import InfoGeometry.Canonical.SouriauFisherRaoMetric
+import InfoGeometry.Physics.PauliMomentumLinearEquivBridge
+import InfoGeometry.Twistor.TwistorConstituentKinematics
 
 /-!
 # Fisher-Krein, soldering vielbein, and Einstein readouts
@@ -26,7 +34,65 @@ open InfoGeometry.Canonical.ChiralEinsteinBridge
 open InfoGeometry.Canonical.KaehlerGeometry
 open InfoGeometry.Physics.FisherKreinLorentz
 open InfoGeometry.Physics.SolderingSpinConnectionBogoliubov
+open InfoGeometry.Physics.ChiralPoincareSouriauBridge
+open InfoGeometry.Physics.LorentzChiralCuntzBridge
+open InfoGeometry.Physics.PauliMomentumLinearEquivBridge
+open InfoGeometry.Twistor.PenroseIncidence
+open InfoGeometry.Twistor.TwistorKinematicTensor
+open InfoGeometry.Twistor.TwistorConstituentKinematics
 open Matrix
+open scoped BigOperators
+
+/-- Coordinates of the complexified Pauli four-momentum in the order used by
+the Fisher-Krein Lorentz form. -/
+private def pauliFourMomentumCoordinates (P : FourMomentum) : Fin 4 → ℂ :=
+  ![P.E, P.px, P.py, P.pz]
+
+/-- The complex bilinear quadratic form induced by the repository's
+`(-,+,+,+)` Fisher-Krein matrix. -/
+def fisherKreinMomentumQuadratic (P : FourMomentum) : ℂ :=
+  ∑ i : Fin 4, ∑ j : Fin 4,
+    (fisherKreinLorentz4 i j : ℂ) * pauliFourMomentumCoordinates P i *
+      pauliFourMomentumCoordinates P j
+
+/-- The Fisher-Krein quadratic form is the negative of the mostly-minus
+Pauli/Minkowski Casimir, with the sign convention already fixed by this owner. -/
+theorem fisherKreinMomentumQuadratic_eq_neg_minkowskiSq (P : FourMomentum) :
+    fisherKreinMomentumQuadratic P = -minkowskiSq P := by
+  simp [fisherKreinMomentumQuadratic, pauliFourMomentumCoordinates,
+    fisherKreinLorentz4, fisherKreinReflect4, fisherUnit4,
+    modularTimeCovector4, delta4, minkowskiSq, Fin.sum_univ_four]
+  ring
+
+/-- The four-momentum obtained from the sum of the two actual twistor
+momentum operators through the existing Pauli linear equivalence. -/
+noncomputable def twistorPairFourMomentum (Z W : Twistor4) : FourMomentum :=
+  fourMomentumOfMatrix (momentum Z + momentum W)
+
+/-- The Fisher-Krein quadratic readout of a two-constituent momentum operator
+is the negative of its existing spinor-minor mass square. -/
+theorem twistorPair_fisherKreinQuadratic_eq_neg_pairMassSq (Z W : Twistor4) :
+    fisherKreinMomentumQuadratic (twistorPairFourMomentum Z W) =
+      -((pairMassSq Z W : ℝ) : ℂ) := by
+  rw [fisherKreinMomentumQuadratic_eq_neg_minkowskiSq,
+    twistorPairFourMomentum, ← det_pauliMomentum,
+    pauliMomentum_fourMomentumOfMatrix, pairMomentum_determinant]
+
+/-- The real part of the Fisher-Krein quadratic readout is negative exactly
+when the pair's lower-spinor minor is nonzero. The mass positivity comes from
+the existing determinant theorem; no future-cone assertion is added here. -/
+theorem twistorPair_fisherKrein_negative_iff (Z W : Twistor4) :
+    Complex.re (fisherKreinMomentumQuadratic (twistorPairFourMomentum Z W)) < 0 ↔
+      spinorMinor Z.2 W.2 ≠ 0 := by
+  rw [twistorPair_fisherKreinQuadratic_eq_neg_pairMassSq]
+  simp only [Complex.neg_re, Complex.ofReal_re]
+  constructor
+  · intro h
+    apply (pairMassSq_pos_iff Z W).mp
+    linarith
+  · intro h
+    have hm := (pairMassSq_pos_iff Z W).mpr h
+    linarith
 
 /-- The soldering reference metric is the opposite-sign Fisher-Krein
 Lorentz readout. -/

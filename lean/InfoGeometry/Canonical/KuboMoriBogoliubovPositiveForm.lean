@@ -199,6 +199,26 @@ theorem bkmInnerProduct_eq_trace_integral (A B : Matrix n n ℝ) :
     intervalIntegral.integral_const_mul, ← rho.bkmWeight_eq_integral]
   rfl
 
+/-- The same transpose-corrected KMS-strip average equals the matrix trace
+interpolation formula for the BKM response, for arbitrary real matrix
+observables. -/
+theorem modularStripCorrelation_transpose_eq_trace_integral
+    (A B : Matrix n n ℝ) :
+    (∫ s in (0 : ℝ)..1, rho.modularStripCorrelation A.transpose B s) =
+      ∫ t : ℝ in (0 : ℝ)..1,
+        Matrix.trace
+          (Matrix.diagonal (fun i => rho.eigenvalues i ^ (1 - t)) * A.transpose *
+            Matrix.diagonal (fun i => rho.eigenvalues i ^ t) * B) := by
+  calc
+    (∫ s in (0 : ℝ)..1, rho.modularStripCorrelation A.transpose B s) =
+        rho.bkmInnerProduct A B :=
+      rho.modularStripCorrelation_transpose_eq_bkmInnerProduct A B
+    _ = ∫ t : ℝ in (0 : ℝ)..1,
+          Matrix.trace
+            (Matrix.diagonal (fun i => rho.eigenvalues i ^ (1 - t)) * A.transpose *
+              Matrix.diagonal (fun i => rho.eigenvalues i ^ t) * B) :=
+      rho.bkmInnerProduct_eq_trace_integral A B
+
 /-- Real orthogonal change of frame, implemented by the native algebra
 automorphism rather than a diagonal restriction of observables. -/
 def orthogonalConjugation (U : unitary (Matrix n n ℝ)) :

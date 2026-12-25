@@ -110,10 +110,9 @@ theorem grothendieck_lefschetz_formula_and_coboundary_cancellation
     lefschetzSuperTrace (anticomm D Ψ) = ⁅L_minus, ψ_plus⁆ + ⁅ψ_minus, L_plus⁆ := by
   refine ⟨?_, ?_⟩
   · rw [gradedFrobenius_pow]; rfl
-  · dsimp [lefschetzSuperTrace, anticomm]
-    simp only [Ring.lie_def, mat2, Matrix.mul_apply, Fin.sum_univ_two]
-    simp only [Fin.isValue, Matrix.of_apply, mul_zero, add_zero, zero_add]
-    noncomm_ring
+  · simp [lefschetzSuperTrace, anticomm, Ring.lie_def, mat2, Matrix.mul_apply,
+      Fin.sum_univ_two]
+    abel
 
 /-- **Cohomological Invariance under Tracial Functionals**:
 Any tracial `ℤ`-linear map `τ : A →+ R` (`∀ x y, τ (x * y) = τ (y * x)`) annihilates

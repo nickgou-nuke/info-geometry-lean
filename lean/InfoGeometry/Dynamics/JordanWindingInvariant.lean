@@ -30,8 +30,8 @@ theorem power_injective (h : ℂ) :
   change hadjiivanovMonodromy h ^ k = hadjiivanovMonodromy h ^ l at he
   have ha : lcftPhase h ^ k = lcftPhase h ^ l := by
     rw [← hadjiivanovMonodromy_pow_00, he, hadjiivanovMonodromy_pow_00]
-  have hk := hadjiivanovMonodromy_winding_readout h k
-  rw [he, ha, hadjiivanovMonodromy_winding_readout] at hk
+  have hk := read_winding h k
+  rw [he, ha, read_winding] at hk
   exact_mod_cast hk.symm
 
 /-- For positive windings with equal phase, the diagonal matrix with entries
@@ -67,7 +67,7 @@ theorem isConj_power_iff (h : ℂ) (k l : ℕ) :
     refine ⟨?_, ?_⟩
     · obtain ⟨S, hS⟩ := hc
       have ht := Matrix.trace_units_conj S (hadjiivanovMonodromy h ^ k)
-      rw [S.mul_inv_eq_iff_eq_mul.mpr hS.eq, hadjiivanovMonodromy_pow_trace, hadjiivanovMonodromy_pow_trace] at ht
+      rw [S.mul_inv_eq_iff_eq_mul.mpr hS.eq, jordan_trace, jordan_trace] at ht
       exact mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) ht.symm
     · constructor
       · intro hk
@@ -155,14 +155,14 @@ theorem invariant_decoder_iff (h : ℂ) :
       exact congrArg (Function.invFun t) htrace.symm
     · intro k
       change Function.invFun t ((hadjiivanovMonodromy h ^ k).trace) = k
-      rw [hadjiivanovMonodromy_pow_trace]
+      rw [jordan_trace]
       exact Function.leftInverse_invFun ht k
 
 /-- At weight `i/2`, even a single scalar trace distinguishes every power. -/
 theorem trace_injective_at_I_half :
     Function.Injective (fun k : ℕ => ((hadjiivanovMonodromy (Complex.I / 2)) ^ k).trace) := by
   intro k l he
-  simp only [hadjiivanovMonodromy_pow_trace, phase_at_I_half] at he
+  simp only [jordan_trace, phase_at_I_half] at he
   have hp := mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) he
   rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, Complex.ofReal_inj] at hp
   exact (pow_right_strictMono₀ (Real.one_lt_exp_iff.mpr Real.pi_pos)).injective hp

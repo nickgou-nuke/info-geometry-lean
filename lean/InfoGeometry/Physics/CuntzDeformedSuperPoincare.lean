@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Physics.SupergradedCuntzBdG
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.SuperPoincareOperatorCharges
@@ -75,17 +81,35 @@ structure ChiralOperatorPresentation where
   Pspinor : M2C
   super_poincare : antiQQbar = (2 : ℂ) • Pspinor
 
-/-- Existing Pauli-soldered chiral SUSY data gives the operator presentation. -/
-def fromChiralSUSYMomentum
-    (S : ChiralPoincareSouriauBridge.ChiralSUSYMomentum) : ChiralOperatorPresentation where
+/-- A supplied Pauli relation witness gives the corresponding matrix
+relation data.  This does not construct the odd operators that realize it. -/
+def fromChiralSUSYRelationWitness
+    (S : ChiralPoincareSouriauBridge.ChiralSUSYRelationWitness) : ChiralOperatorPresentation where
   antiQQbar := S.antiQQbar
   Pspinor := ChiralPoincareSouriauBridge.pauliMomentum S.P
-  super_poincare := S.susy_anticomm
+  super_poincare := S.relation_holds
+
+/-- Explicit nonzero rest-frame inhabitant of the relation-data structure.
+It witnesses the matrix equation and is not an odd-generator representation. -/
+def restFrameChiralOperatorRelation : ChiralOperatorPresentation :=
+  fromChiralSUSYRelationWitness
+    ChiralPoincareSouriauBridge.restFrameSUSYRelationWitness
+
+/-- The rest-frame relation carries nonzero spinor momentum. -/
+theorem restFrameChiralOperatorRelation_Pspinor_ne_zero :
+    restFrameChiralOperatorRelation.Pspinor ≠ 0 := by
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  norm_num [restFrameChiralOperatorRelation, fromChiralSUSYRelationWitness,
+    ChiralPoincareSouriauBridge.restFrameSUSYRelationWitness,
+    ChiralPoincareSouriauBridge.restFrameMomentum,
+    ChiralPoincareSouriauBridge.pauliMomentum] at h00
 
 /-- The reused Pauli presentation has the already-proved determinant/Casimir. -/
-theorem fromChiralSUSYMomentum_det
-    (S : ChiralPoincareSouriauBridge.ChiralSUSYMomentum) :
-    (fromChiralSUSYMomentum S).Pspinor.det = ChiralPoincareSouriauBridge.minkowskiSq S.P := by
+theorem fromChiralSUSYRelationWitness_det
+    (S : ChiralPoincareSouriauBridge.ChiralSUSYRelationWitness) :
+    (fromChiralSUSYRelationWitness S).Pspinor.det =
+      ChiralPoincareSouriauBridge.minkowskiSq S.P := by
   exact ChiralPoincareSouriauBridge.det_pauliMomentum S.P
 
 /-- Left/right spin transport of an operator spinor matrix. -/
@@ -180,8 +204,8 @@ theorem boostXPoincare_preserves_mass (φ : ℝ) (p : FourVector) :
 #check cuntzDeformed_odd_odd_beta_zero
 #check cuntzDeformed_odd_odd_beta_one
 #check cuntzDeformed_odd_odd_lie_jordan_split
-#check fromChiralSUSYMomentum
-#check fromChiralSUSYMomentum_det
+#check fromChiralSUSYRelationWitness
+#check fromChiralSUSYRelationWitness_det
 #check spinTransport_super_poincare
 #check transportedRelation_holds
 #check transported_central_charge_commutes

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Geometry.RealRotorCore
@@ -212,11 +218,7 @@ theorem chiralPhaseRate_mul_normSq (z : RealChiralPhase) (d : ℝ × ℝ)
   unfold chiralPhaseRate
   exact mul_div_cancel₀ _ hz
 
-private lemma hasDerivAt_comp_real {f g : ℝ → ℝ} {f' g' t : ℝ}
-    (hf : HasDerivAt f f' (g t)) (hg : HasDerivAt g g' t) :
-    HasDerivAt (fun x => f (g x)) (f' * g') t :=
-  hf.comp t hg
-
+set_option maxHeartbeats 400000 in
 theorem ancestor_log_normSq_derivative
     (Ξ Υ dΞ dΥ : ℝ → ℝ) (t : ℝ)
     (hΞ : HasDerivAt Ξ (dΞ t) t)
@@ -227,9 +229,7 @@ theorem ancestor_log_normSq_derivative
   have h_normSq : HasDerivAt (fun u => normSq (ancestor Ξ Υ u))
       (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t) t := by
     exact hasDerivAt_normSq_of_components Ξ Υ (dΞ t) (dΥ t) t hΞ hΥ
-  have h_comp : HasDerivAt (fun u => Real.log (normSq (ancestor Ξ Υ u)))
-      ((normSq (ancestor Ξ Υ t))⁻¹ * (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t)) t :=
-    hasDerivAt_comp_real (Real.hasDerivAt_log hρ) h_normSq
+  have h_comp := (Real.hasDerivAt_log hρ).comp t h_normSq
   have h_deriv : (normSq (ancestor Ξ Υ t))⁻¹ * (2 * Ξ t * dΞ t + 2 * Υ t * dΥ t) =
       2 * chiralRadialRate (ancestor Ξ Υ t) (dΞ t, dΥ t) := by
     dsimp [chiralRadialRate, radialNumerator, ancestor]
@@ -628,3 +628,39 @@ theorem finite_trace_commutator_colimit_zero
 end InfoGeometry.Canonical.FiniteMadelungTomitaQuantization
 
 end noncomputable section
+
+private theorem noncomm_witness_mat_2_Complex :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) ℂ, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00
+
+private theorem noncomm_witness_mat_2_Real :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) ℝ, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00

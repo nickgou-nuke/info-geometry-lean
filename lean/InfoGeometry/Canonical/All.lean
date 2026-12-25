@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Canonical.KleinBottleBipartiteKasteleynBridge
+import InfoGeometry.Canonical.TracialGNSAdjointInertiaBridge
 import InfoGeometry.OperatorAlgebra.IsometryCornerLocalization
 import InfoGeometry.Clifford.WeylFrameMasks
 import InfoGeometry.Analysis.MetricPorosity
@@ -2499,6 +2500,13 @@ import InfoGeometry.Canonical.EpistemicCompileDeepClosureAudit
 import InfoGeometry.Canonical.EpistemicCompileIntegrationAudit
 import InfoGeometry.Canonical.EpistemicCompileCompleteAudit
 import InfoGeometry.Canonical.GolayLeechDecoder
+
+import InfoGeometry.Canonical.Cl11ConditionalExpectationKadisonSchwarzTower
+import InfoGeometry.Canonical.VertexAlgebraDirectLimitConstruction
+import InfoGeometry.Canonical.UnifiedColimitVertexSpectralGeometryBridge
+import InfoGeometry.Canonical.CStarTowerModularFlowKMSBridge
+import InfoGeometry.Canonical.PluckerMobiusCrossRatioSpectralBridge
+import InfoGeometry.Lie.CompactZorn
 
 namespace InfoGeometry
 

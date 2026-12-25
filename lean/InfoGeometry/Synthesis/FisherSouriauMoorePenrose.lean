@@ -210,6 +210,20 @@ theorem fisherSouriauHessian_groupInverseCandidate_eq_moorePenroseInverse
       isMoorePenroseInverse_moorePenroseInverse
         (fisherHessianCLM s) (fisherHessianCLM_range_closed s)
 
+/-- The Fisher--Souriau Hessian is EP: its left and right core projectors both equal
+    the self-adjoint centering projector `centerCLM`. -/
+theorem fisherHessianCLM_isEP (s : Fin m → ℝ) :
+    (fisherHessianCLM s).comp (fisherHessianGroupInverseCandidateCLM s) =
+      (fisherHessianGroupInverseCandidateCLM s).comp (fisherHessianCLM s) := by
+  rw [fisherHessianCLM_comp_candidate, candidateCLM_comp_fisherHessian]
+
+/-- `centerCLM` is idempotent, giving the orthogonal core/constant-shift kernel split. -/
+theorem centerCLM_comp_centerCLM (s : Fin m → ℝ) :
+    (centerCLM (m := m)).comp (centerCLM (m := m)) = centerCLM (m := m) := by
+  rw [← fisherHessianCLM_comp_candidate s, ContinuousLinearMap.comp_assoc,
+      ← ContinuousLinearMap.comp_assoc (fisherHessianGroupInverseCandidateCLM s),
+      candidateCLM_triple s]
+
 end
 
 end InfoGeometry.Synthesis.FisherSouriauMoorePenrose

@@ -26,4 +26,6 @@ import InfoGeometry.Categorical.TypedPeirceArchetype
 import InfoGeometry.Categorical.LogJordanResidueCheckedRCalculation
 import InfoGeometry.Categorical.LogJordanResidueCheckedRCalculationAudit
 import InfoGeometry.Categorical.MatrixAmplificationTower
+import InfoGeometry.Categorical.Erlangen2FunctorOntology
+import InfoGeometry.Categorical.ErlangenNOperatorFrechetBridge
 

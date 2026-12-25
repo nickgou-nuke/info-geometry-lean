@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Physics.FourVectorDiracReadout
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.ChiralFourVectorOperatorSynthesis
@@ -33,7 +39,7 @@ theorem finite_four_vector_invariant_packet
         (InfoGeometry.Physics.LorentzBoostMinkowski.minkowskiSq pD : ℂ) •
           (1 : DiracMatrix) ∧
       pauliMomentum (spinLorentzAction g pM) =
-        chiralConjAct g (pauliMomentum pM) ∧
+        lorentzVectorMatrixAction g (pauliMomentum pM) ∧
       minkowskiSq (spinLorentzAction g pM) = minkowskiSq pM ∧
       (JonesSpinor.stokesMinkowski4 J).q = 0 := by
   exact ⟨diracSlash_sq pD,

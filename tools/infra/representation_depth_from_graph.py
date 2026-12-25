@@ -49,7 +49,20 @@ def node_name(row: dict[str, Any]) -> str:
 
 def node_depth_nat(row: dict[str, Any]) -> int | None:
     attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
-    return as_int(row.get("rep_depth_nat")) or as_int(row.get("rep_depth")) or as_int(attrs.get("rep_depth_nat"))
+    values = [
+        v
+        for v in (
+            as_int(row.get("rep_depth_nat")),
+            as_int(row.get("rep_depth")),
+            as_int(attrs.get("rep_depth_nat")),
+        )
+        if v is not None
+    ]
+    if not values:
+        return None
+    if len(set(values)) > 1:
+        raise ValueError(f"conflicting representation-depth values for {node_name(row)!r}: {values}")
+    return values[0]
 
 
 def node_depth_slug(row: dict[str, Any], depth_nat: int) -> str:
@@ -148,7 +161,14 @@ def closure_from(adjacency: dict[str, list[str]], root: str) -> list[str]:
 
 def build_report(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str, Any]:
     key_to_name = {str(row.get("_key")): node_name(row) for row in nodes if row.get("_key") and node_name(row)}
-    by_name = {node_name(row): row for row in nodes if node_name(row)}
+    by_name: dict[str, dict[str, Any]] = {}
+    for row in nodes:
+        name = node_name(row)
+        if not name:
+            continue
+        if name in by_name:
+            raise ValueError(f"duplicate graph node names: {name!r}")
+        by_name[name] = row
 
     tagged_depth: dict[str, int] = {}
     tagged_slug: dict[str, str] = {}
@@ -163,7 +183,7 @@ def build_report(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> di
     for edge in edges:
         pair = edge_src_dst(edge, key_to_name)
         if pair is None:
-            continue
+            raise ValueError(f"dependency edge has unresolved endpoints: {edge!r}")
         src, dst = pair
         adjacency.setdefault(src, []).append(dst)
     adjacency = {src: sorted_unique(dsts) for src, dsts in adjacency.items()}

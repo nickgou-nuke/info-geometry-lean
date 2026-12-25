@@ -11,6 +11,7 @@ import InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT
 import InfoGeometry.Canonical.FiniteTwistorCCRGeneratingFunction
 import InfoGeometry.Canonical.FiniteHeisenbergGroup
 import InfoGeometry.Streaming.FiniteTwoBoundaryWeakFunctional
+import InfoGeometry.OperatorAlgebra.RecursivePeirceTowerMartingale
 
 /-! Finite algebraic ambitwistor carrier.
 
@@ -24,6 +25,7 @@ noncomputable section
 
 open InfoGeometry.Twistor.PenroseIncidence
 open InfoGeometry.Canonical
+open InfoGeometry.OperatorAlgebra.RecursivePeirceTower
 open InfoGeometry.Streaming.FiniteTwoBoundaryWeakFunctional
 
 abbrev DualTwistor4 := Twistor4
@@ -73,6 +75,389 @@ theorem isAmbitwistor_rescaling {W : DualTwistor4} {Z : Twistor4}
   unfold IsAmbitwistor at h ⊢
   rw [ambitwistorPairing_smul_left, ambitwistorPairing_smul_right, h]
   simp
+
+/-! ## The `(1,4,1)` Peirce realization of finite ambitwistor incidence
+
+The following finite-dimensional block model realizes the existing sesquilinear pairing as a
+central coefficient in a Peirce commutator. Its central endomorphism is the nilpotent corner map
+from the last scalar summand to the first; it is not the identity operator and therefore is not a
+finite-dimensional representation of the canonical CCR `[p,x] = ℏ • 1`. The polynomial CCR
+representation below remains on its separate, infinite-dimensional carrier. This model uses the
+existing Hermitian identification of `DualTwistor4` with the dual; it does not construct the
+algebraic dual bundle, a projectivized cotangent bundle, or a `(2,2)` Hermitian form on the middle
+summand. -/
+
+/-- Carrier with scalar, twistor, and scalar summands; its complex dimension is `1 + 4 + 1`.
+No indefinite form on the twistor summand is part of this carrier. -/
+abbrev PeirceHeisenbergCarrier := ℂ × (Twistor4 × ℂ)
+
+def peirceFirstProjection : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (x.1, (0, 0))
+  map_add' x y := by
+    apply Prod.ext
+    · rfl
+    · apply Prod.ext <;> simp
+  map_smul' c x := by
+    apply Prod.ext
+    · rfl
+    · apply Prod.ext <;> simp
+
+def peirceMiddleProjection : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (0, (x.2.1, 0))
+  map_add' x y := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp
+  map_smul' c x := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp
+
+def peirceLastProjection : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (0, (0, x.2.2))
+  map_add' x y := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp
+  map_smul' c x := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp
+
+/-- The `(1,4,1)` decomposition as a complete orthogonal Peirce partition of endomorphisms. -/
+def ambitwistorPeircePartition :
+    PeircePartition (Module.End ℂ PeirceHeisenbergCarrier) (Fin 3) where
+  proj i := if i = 0 then peirceFirstProjection
+    else if i = 1 then peirceMiddleProjection else peirceLastProjection
+  idem i := by
+    fin_cases i <;> ext x <;>
+      simp [peirceFirstProjection, peirceMiddleProjection, peirceLastProjection,
+        Module.End.mul_apply]
+  orthog {i j} hij := by
+    fin_cases i
+    · fin_cases j
+      · exact False.elim (hij rfl)
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+    · fin_cases j
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+      · exact False.elim (hij rfl)
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+    · fin_cases j
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+      · apply LinearMap.ext
+        intro x
+        simp [peirceFirstProjection, peirceMiddleProjection,
+          peirceLastProjection, mul_apply_eq_comp]
+      · exact False.elim (hij rfl)
+  complete := by
+    apply LinearMap.ext
+    intro x
+    rcases x with ⟨a, z, b⟩
+    simp [Fin.sum_univ_three, peirceFirstProjection,
+      peirceMiddleProjection, peirceLastProjection]
+
+theorem ambitwistorPairing_add_right (W : DualTwistor4) (Z Z' : Twistor4) :
+    ambitwistorPairing W (Z + Z') = ambitwistorPairing W Z + ambitwistorPairing W Z' := by
+  simp [ambitwistorPairing, spinorPairing, Finset.sum_add_distrib, mul_add]
+  abel
+
+@[simp] theorem scaleTwistor_eq_smul (c : ℂ) (Z : Twistor4) :
+    scaleTwistor c Z = c • Z := rfl
+
+/-- The existing ambitwistor pairing, viewed as a linear functional in its twistor argument. -/
+def ambitwistorEvaluation (W : DualTwistor4) : Twistor4 →ₗ[ℂ] ℂ where
+  toFun := ambitwistorPairing W
+  map_add' := ambitwistorPairing_add_right W
+  map_smul' c Z := by
+    change ambitwistorPairing W (c • Z) = c • ambitwistorPairing W Z
+    rw [← scaleTwistor_eq_smul, ambitwistorPairing_smul_right]
+    simp [smul_eq_mul]
+
+/-- Raw row map from the twistor summand to the first scalar summand. -/
+def ambitwistorDualRow (W : DualTwistor4) : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (ambitwistorEvaluation W x.2.1, (0, 0))
+  map_add' x y := by
+    apply Prod.ext
+    · exact (ambitwistorEvaluation W).map_add x.2.1 y.2.1
+    · apply Prod.ext <;> simp
+  map_smul' c x := by
+    apply Prod.ext
+    · exact (ambitwistorEvaluation W).map_smul c x.2.1
+    · apply Prod.ext <;> simp
+
+/-- Raw column map from the last scalar summand into the twistor summand. -/
+def ambitwistorPrimalColumn (Z : Twistor4) : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (0, (x.2.2 • Z, 0))
+  map_add' x y := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp [add_smul]
+  map_smul' c x := by
+    apply Prod.ext
+    · simp
+    · apply Prod.ext <;> simp [smul_smul]
+
+/-- Nilpotent central corner map from the last scalar summand to the first. -/
+def ambitwistorPeirceCenter : Module.End ℂ PeirceHeisenbergCarrier where
+  toFun x := (x.2.2, (0, 0))
+  map_add' x y := by
+    apply Prod.ext
+    · rfl
+    · apply Prod.ext <;> simp
+  map_smul' c x := by
+    apply Prod.ext
+    · rfl
+    · apply Prod.ext <;> simp
+
+theorem ambitwistorDualRow_is_peirceBlock (W : DualTwistor4) :
+    ambitwistorPeircePartition.peirceBlock 0 1 (ambitwistorDualRow W) =
+      ambitwistorDualRow W := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.peirceBlock, ambitwistorPeircePartition,
+    peirceFirstProjection, peirceMiddleProjection, peirceLastProjection,
+    ambitwistorDualRow, mul_apply_eq_comp]
+
+theorem ambitwistorPrimalColumn_is_peirceBlock (Z : Twistor4) :
+    ambitwistorPeircePartition.peirceBlock 1 2 (ambitwistorPrimalColumn Z) =
+      ambitwistorPrimalColumn Z := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.peirceBlock, ambitwistorPeircePartition,
+    peirceFirstProjection, peirceMiddleProjection, peirceLastProjection,
+    ambitwistorPrimalColumn, mul_apply_eq_comp]
+
+theorem ambitwistorPeirceCenter_is_peirceBlock :
+    ambitwistorPeircePartition.peirceBlock 0 2 ambitwistorPeirceCenter =
+      ambitwistorPeirceCenter := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.peirceBlock, ambitwistorPeircePartition,
+    peirceFirstProjection, peirceMiddleProjection, peirceLastProjection,
+    ambitwistorPeirceCenter, mul_apply_eq_comp]
+
+theorem ambitwistorDualRow_grade5_neg_one (W : DualTwistor4) :
+    ambitwistorPeircePartition.grade5 (-1) (ambitwistorDualRow W) =
+      ambitwistorDualRow W := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.grade5, PeircePartition.peirceBlock,
+    ambitwistorPeircePartition, peirceFirstProjection,
+    peirceMiddleProjection, peirceLastProjection, ambitwistorDualRow,
+    mul_apply_eq_comp, Fin.sum_univ_three]
+
+theorem ambitwistorPrimalColumn_grade5_neg_one (Z : Twistor4) :
+    ambitwistorPeircePartition.grade5 (-1) (ambitwistorPrimalColumn Z) =
+      ambitwistorPrimalColumn Z := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.grade5, PeircePartition.peirceBlock,
+    ambitwistorPeircePartition, peirceFirstProjection,
+    peirceMiddleProjection, peirceLastProjection, ambitwistorPrimalColumn,
+    mul_apply_eq_comp, Fin.sum_univ_three]
+
+theorem ambitwistorPeirceCenter_grade5_neg_two :
+    ambitwistorPeircePartition.grade5 (-2) ambitwistorPeirceCenter =
+      ambitwistorPeirceCenter := by
+  apply LinearMap.ext
+  intro x
+  simp [PeircePartition.grade5, PeircePartition.peirceBlock,
+    ambitwistorPeircePartition, peirceFirstProjection,
+    peirceMiddleProjection, peirceLastProjection, ambitwistorPeirceCenter,
+    mul_apply_eq_comp, Fin.sum_univ_three]
+
+theorem ambitwistorDualRow_mul_primalColumn (W : DualTwistor4) (Z : Twistor4) :
+    ambitwistorDualRow W * ambitwistorPrimalColumn Z =
+      ambitwistorPairing W Z • ambitwistorPeirceCenter := by
+  apply LinearMap.ext
+  intro x
+  rcases x with ⟨a, z, b⟩
+  rw [mul_apply_eq_comp]
+  simp only [ambitwistorDualRow, ambitwistorPrimalColumn,
+    ambitwistorPeirceCenter, LinearMap.smul_apply]
+  apply Prod.ext
+  · change (ambitwistorEvaluation W) (b • Z) =
+      ambitwistorPairing W Z • b
+    rw [(ambitwistorEvaluation W).map_smul]
+    simp [ambitwistorEvaluation, smul_eq_mul, mul_comm]
+  · apply Prod.ext <;> simp
+
+theorem ambitwistorPrimalColumn_mul_dualRow (W : DualTwistor4) (Z : Twistor4) :
+    ambitwistorPrimalColumn Z * ambitwistorDualRow W = 0 := by
+  apply LinearMap.ext
+  intro x
+  rcases x with ⟨a, z, b⟩
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorPrimalColumn, ambitwistorDualRow]
+
+theorem ambitwistorDualRow_sq (W : DualTwistor4) :
+    ambitwistorDualRow W * ambitwistorDualRow W = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorDualRow]
+
+theorem ambitwistorPrimalColumn_sq (Z : Twistor4) :
+    ambitwistorPrimalColumn Z * ambitwistorPrimalColumn Z = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorPrimalColumn]
+
+theorem ambitwistorDualRow_mul_center (W : DualTwistor4) :
+    ambitwistorDualRow W * ambitwistorPeirceCenter = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorDualRow, ambitwistorPeirceCenter]
+
+theorem ambitwistorCenter_mul_dualRow (W : DualTwistor4) :
+    ambitwistorPeirceCenter * ambitwistorDualRow W = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorDualRow, ambitwistorPeirceCenter]
+
+theorem ambitwistorCenter_mul_primalColumn (Z : Twistor4) :
+    ambitwistorPeirceCenter * ambitwistorPrimalColumn Z = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorPrimalColumn, ambitwistorPeirceCenter]
+
+theorem ambitwistorPrimalColumn_mul_center (Z : Twistor4) :
+    ambitwistorPrimalColumn Z * ambitwistorPeirceCenter = 0 := by
+  apply LinearMap.ext
+  intro x
+  rw [mul_apply_eq_comp]
+  simp [ambitwistorPrimalColumn, ambitwistorPeirceCenter]
+
+/-- The dual/twistor Peirce commutator is the existing ambitwistor pairing times the
+nilpotent `(1,4,1)` top-right corner. Under the repository convention `grade5 k` uses `i-j=k`,
+these row and column blocks have grade `-1`, and their product has grade `-2`. -/
+theorem ambitwistorPeirce_commutator (W : DualTwistor4) (Z : Twistor4) :
+    ambitwistorDualRow W * ambitwistorPrimalColumn Z -
+      ambitwistorPrimalColumn Z * ambitwistorDualRow W =
+        ambitwistorPairing W Z • ambitwistorPeirceCenter := by
+  rw [ambitwistorDualRow_mul_primalColumn, ambitwistorPrimalColumn_mul_dualRow]
+  simp
+
+/-- Incidence is exactly vanishing of this finite Peirce commutator. Its central coefficient is
+read off by applying to the last-summand unit vector; the central map is not the identity. -/
+theorem isAmbitwistor_iff_peirce_commutator_eq_zero (W : DualTwistor4) (Z : Twistor4) :
+    IsAmbitwistor W Z ↔
+      ambitwistorDualRow W * ambitwistorPrimalColumn Z -
+        ambitwistorPrimalColumn Z * ambitwistorDualRow W = 0 := by
+  rw [ambitwistorPeirce_commutator]
+  constructor
+  · intro h
+    change ambitwistorPairing W Z = 0 at h
+    rw [h]
+    simp
+  · intro h
+    have hEval := congrArg
+      (fun f : Module.End ℂ PeirceHeisenbergCarrier => f (0, (0, 1))) h
+    have hFirst := congrArg Prod.fst hEval
+    simpa [IsAmbitwistor, ambitwistorPeirceCenter] using hFirst
+
+theorem ambitwistorPeirceCenter_sq_zero :
+    ambitwistorPeirceCenter * ambitwistorPeirceCenter = 0 := by
+  apply LinearMap.ext
+  intro x
+  rcases x with ⟨a, z, b⟩
+  change (0, (0, 0)) = 0
+  rfl
+
+theorem ambitwistorPeirceCenter_ne_one : ambitwistorPeirceCenter ≠ 1 := by
+  intro h
+  have hEval := congrArg
+    (fun f : Module.End ℂ PeirceHeisenbergCarrier => f (0, (0, 1))) h
+  have hFirst := congrArg Prod.fst hEval
+  norm_num [ambitwistorPeirceCenter] at hFirst
+
+/-! ## Exact quadratic chart on the finite Peirce radical
+
+The row, column, and top-right corner form a three-step nilpotent associative subalgebra. The
+following is the exact quadratic polynomial associated with that nilpotency. It is stated as a
+polynomial chart; this finite matrix model does not identify its central corner with the identity
+operator or claim an infinite-dimensional CCR representation. -/
+
+/-- A row, a column, and a central-corner coordinate in the `(1,4,1)` Peirce carrier. -/
+def ambitwistorPeirceRadical (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    Module.End ℂ PeirceHeisenbergCarrier :=
+  ambitwistorDualRow W + ambitwistorPrimalColumn Z + t • ambitwistorPeirceCenter
+
+theorem ambitwistorPeirceRadical_sq (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    ambitwistorPeirceRadical W Z t * ambitwistorPeirceRadical W Z t =
+      ambitwistorPairing W Z • ambitwistorPeirceCenter := by
+  simp only [ambitwistorPeirceRadical, add_mul, mul_add,
+    smul_mul_assoc, mul_smul_comm, smul_smul,
+    ambitwistorDualRow_sq, ambitwistorDualRow_mul_primalColumn,
+    ambitwistorDualRow_mul_center, ambitwistorPrimalColumn_mul_dualRow,
+    ambitwistorPrimalColumn_sq, ambitwistorPrimalColumn_mul_center,
+    ambitwistorCenter_mul_dualRow, ambitwistorCenter_mul_primalColumn,
+    ambitwistorPeirceCenter_sq_zero]
+  simp
+
+theorem ambitwistorPeirceCenter_mul_radical (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    ambitwistorPeirceCenter * ambitwistorPeirceRadical W Z t = 0 := by
+  apply LinearMap.ext
+  intro x
+  rcases x with ⟨a, z, b⟩
+  simp [ambitwistorPeirceCenter, ambitwistorPeirceRadical,
+    ambitwistorDualRow, ambitwistorPrimalColumn, LinearMap.add_apply,
+    LinearMap.smul_apply]
+
+/-- Every element in this finite Peirce radical has cube zero. -/
+theorem ambitwistorPeirceRadical_cube (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    ambitwistorPeirceRadical W Z t * ambitwistorPeirceRadical W Z t *
+      ambitwistorPeirceRadical W Z t = 0 := by
+  rw [ambitwistorPeirceRadical_sq, smul_mul_assoc,
+    ambitwistorPeirceCenter_mul_radical]
+  simp
+
+/-- The quadratic polynomial chart associated with a cube-zero Peirce radical element. -/
+def ambitwistorPeirceExp2 (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    Module.End ℂ PeirceHeisenbergCarrier :=
+  1 + ambitwistorPeirceRadical W Z t +
+    (1 / 2 : ℂ) • (ambitwistorPeirceRadical W Z t * ambitwistorPeirceRadical W Z t)
+
+/-- In exponential coordinates, the top-right corner acquires the exact half-pairing term. -/
+theorem ambitwistorPeirceExp2_eq (W : DualTwistor4) (Z : Twistor4) (t : ℂ) :
+    ambitwistorPeirceExp2 W Z t =
+      1 + ambitwistorDualRow W + ambitwistorPrimalColumn Z +
+        (t + (1 / 2 : ℂ) * ambitwistorPairing W Z) • ambitwistorPeirceCenter := by
+  unfold ambitwistorPeirceExp2
+  rw [ambitwistorPeirceRadical_sq]
+  simp only [smul_smul]
+  unfold ambitwistorPeirceRadical
+  calc
+    1 + (ambitwistorDualRow W + ambitwistorPrimalColumn Z +
+        t • ambitwistorPeirceCenter) +
+        ((1 / 2 : ℂ) * ambitwistorPairing W Z) • ambitwistorPeirceCenter
+        = 1 + ambitwistorDualRow W + ambitwistorPrimalColumn Z +
+          (t • ambitwistorPeirceCenter +
+            ((1 / 2 : ℂ) * ambitwistorPairing W Z) • ambitwistorPeirceCenter) := by
+              abel
+    _ = 1 + ambitwistorDualRow W + ambitwistorPrimalColumn Z +
+          (t + (1 / 2 : ℂ) * ambitwistorPairing W Z) • ambitwistorPeirceCenter := by
+            rw [← add_smul]
 
 /-- Concrete incidence datum for the finite ambitwistor pairing. Its incidence
 relation is the actual zero-pairing predicate, with the two projective scaling
@@ -157,6 +542,72 @@ theorem paraHyperkahler_I2_mul_I1
     (D : ParaHyperkahlerDatum V) (u : V) :
     D.opB (D.opA u) = -D.opC u := by
   exact D.opB_mul_opA u
+
+/-- Identifying `opB` with the para-Kähler operator and assuming that the
+Berry form changes sign under `opA` forces `opA` to preserve the metric. -/
+theorem opA_metric_isometry_of_berry_anti_invariance
+    {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (D : ParaHyperkahlerDatum V)
+    (hB : ∀ x, D.opB x = D.paraKahler.para.K x)
+    (hOmega : ∀ x y,
+      D.paraKahler.paraBerryTwoForm (D.opA x) (D.opA y) =
+        -D.paraKahler.paraBerryTwoForm x y)
+    (u v : V) :
+    D.paraKahler.metric (D.opA u) (D.opA v) = D.paraKahler.metric u v := by
+  have hKJ (x : V) :
+      D.paraKahler.para.K (D.opA x) = -D.opA (D.paraKahler.para.K x) := by
+    calc
+      D.paraKahler.para.K (D.opA x) = D.opB (D.opA x) := (hB _).symm
+      _ = -D.opC x := D.opB_mul_opA x
+      _ = -D.opA (D.opB x) := by rw [D.opA_mul_opB]
+      _ = -D.opA (D.paraKahler.para.K x) := by rw [hB x]
+  have hMetricK (x y : V) :
+      D.paraKahler.metric (D.opA (D.paraKahler.para.K x)) (D.opA y) =
+        D.paraKahler.metric (D.paraKahler.para.K x) y := by
+    have h := hOmega x y
+    change D.paraKahler.metric (D.paraKahler.para.K (D.opA x)) (D.opA y) =
+      -D.paraKahler.metric (D.paraKahler.para.K x) y at h
+    rw [hKJ x] at h
+    rw [D.paraKahler.metric.map_neg, LinearMap.neg_apply] at h
+    exact neg_injective h
+  have hKsq : D.paraKahler.para.K (D.paraKahler.para.K u) = u :=
+    LinearMap.congr_fun D.paraKahler.para.K_sq u
+  rw [← hKsq]
+  exact hMetricK (D.paraKahler.para.K u) v
+
+/-- With `opB` identified as the para-Kähler operator, `opA` is a metric
+isometry exactly when `opC` is a metric anti-isometry. -/
+theorem opA_metric_isometry_iff_opC_metric_anti_compat
+    {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (D : ParaHyperkahlerDatum V)
+    (hB : ∀ x, D.opB x = D.paraKahler.para.K x) :
+    (∀ u v, D.paraKahler.metric (D.opA u) (D.opA v) = D.paraKahler.metric u v) ↔
+    (∀ u v, D.paraKahler.metric (D.opC u) (D.opC v) = -D.paraKahler.metric u v) := by
+  constructor
+  · intro hA u v
+    calc
+      D.paraKahler.metric (D.opC u) (D.opC v) =
+          D.paraKahler.metric (D.opA (D.opB u)) (D.opA (D.opB v)) := by
+            rw [D.opA_mul_opB u, D.opA_mul_opB v]
+      _ = D.paraKahler.metric (D.opB u) (D.opB v) := hA _ _
+      _ = -D.paraKahler.metric u v := by
+            rw [hB u, hB v]
+            exact D.paraKahler.metric_anti_compat u v
+  · intro hC u v
+    have hCmul (x : V) : D.opC (D.opB x) = D.opA x := by
+      calc
+        D.opC (D.opB x) = D.opA (D.opB (D.opB x)) :=
+          (D.opA_mul_opB (D.opB x)).symm
+        _ = D.opA x := by rw [D.opB_sq]
+    calc
+      D.paraKahler.metric (D.opA u) (D.opA v) =
+          D.paraKahler.metric (D.opC (D.opB u)) (D.opC (D.opB v)) := by
+            rw [hCmul u, hCmul v]
+      _ = -D.paraKahler.metric (D.opB u) (D.opB v) := hC _ _
+      _ = -(-D.paraKahler.metric u v) := by
+            rw [hB u, hB v]
+            rw [D.paraKahler.metric_anti_compat u v]
+      _ = D.paraKahler.metric u v := by ring
 
 def paraBerryForm {V : Type*} [AddCommGroup V] [Module ℝ V]
     (D : Datum V) (u v : V) : ℝ :=

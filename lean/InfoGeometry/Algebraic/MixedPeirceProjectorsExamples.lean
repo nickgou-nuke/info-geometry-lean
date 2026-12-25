@@ -78,6 +78,14 @@ theorem exists_noncommuting_real_matrices :
     firstProjection_idempotent, secondProjection_idempotent, transitionWitness_eq,
     inverseWitness_mul_transition, transition_mul_inverseWitness, projections_noncommute⟩
 
+/-- A self-adjoint noncommuting idempotent pair in the native real `2 × 2` matrix algebra. -/
+theorem exists_noncommuting_selfAdjoint_idempotents :
+    ∃ P Q : Matrix2, P * P = P ∧ Q * Q = Q ∧
+      star P = P ∧ star Q = Q ∧ P * Q ≠ Q * P :=
+  ⟨firstProjection, secondProjection, firstProjection_idempotent,
+    secondProjection_idempotent, firstProjection_star, secondProjection_star,
+    projections_noncommute⟩
+
 theorem mixedProjector_value :
     mixedProjector firstProjection secondProjection inverseWitness = !![1, 1; 0, 0] := by
   ext i j

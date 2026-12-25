@@ -396,4 +396,35 @@ theorem even_odd_sum_square (D O : B)
 
 end GradedMultiplication
 
+/-- The degree-three Peirce projector obtained by dressing `P` with its two
+opposite corners. -/
+def dressedPeirceProjector (P A C : B) : B :=
+  P + genPhi P A C - genSig P A C - genV P A C * conePlus P A
+
+section DressedProjectorEquation
+
+variable {P : B}
+
+/-- Definitional normal form for the dressed Peirce projector. -/
+theorem dressedPeirceProjector_eq (A C : B) :
+    dressedPeirceProjector P A C =
+      P + genPhi P A C - genSig P A C - genV P A C * conePlus P A := by
+  rfl
+
+end DressedProjectorEquation
+
+section DressedProjectorIdempotence
+
+variable {P : B} (hP : P * P = P)
+include hP
+
+/-- The degree-three dressed Peirce element is idempotent. -/
+theorem dressedPeirceProjector_idempotent (A C : B) :
+    dressedPeirceProjector P A C * dressedPeirceProjector P A C =
+      dressedPeirceProjector P A C := by
+  unfold dressedPeirceProjector
+  peirce_nf hP
+
+end DressedProjectorIdempotence
+
 end InfoGeometry.OperatorAlgebra.PeirceSpine

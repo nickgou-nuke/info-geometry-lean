@@ -105,8 +105,9 @@ class LazyEnvTests(unittest.TestCase):
         self.assertEqual(result["user"], "")
         self.assertEqual(result["password"], "")
         result2 = pg_connect_rels()
-        self.assertEqual(result2["user"], "")
-        self.assertEqual(result2["password"], "")
+        self.assertEqual(result2, result)
+        self.assertEqual(result["connect_timeout"], 3)
+        self.assertEqual(result["options"], "-c search_path=public")
 
     def test_resolve_arango_env_does_not_crash_without_env(self):
         """_resolve_arango_env falls back to arango_env defaults without crashing."""
@@ -119,6 +120,20 @@ class LazyEnvTests(unittest.TestCase):
         endpoint2, database2, user2, password2 = resolve_arango_rels()
         self.assertIsInstance(endpoint2, str)
         self.assertEqual(database2, "infogeometry")
+        self.assertEqual(resolve_arango_rels("override-db")[1], "override-db")
+        self.assertEqual(resolve_arango(), resolve_arango_rels())
+
+    def test_actual_arango_connections_require_shared_credentials(self):
+        for module_name in ("arango_to_ontology", "arango_to_ontology_relationships"):
+            with (
+                patch(f"{module_name}._common_arango_config",
+                      side_effect=ValueError("missing credentials")),
+                patch(f"{module_name}.ArangoClient") as client,
+                self.subTest(module=module_name),
+                self.assertRaisesRegex(ValueError, "missing credentials"),
+            ):
+                __import__(module_name).connect_arango("infogeometry")
+            client.assert_not_called()
 
     def test_ontology_bridge_common_imports(self):
         """ontology_bridge_common provides lazy get_arango_config and get_pg_connect."""
@@ -132,6 +147,16 @@ class LazyEnvTests(unittest.TestCase):
         with patch("ontology_bridge_common._REPO_ROOT", Path("/nonexistent")):
             with self.assertRaises(ValueError):
                 get_arango_config()
+
+    def test_shared_environment_helpers_allow_nonconnecting_inspection(self):
+        for var in ("ARANGO_USER", "ARANGO_USERNAME", "ARANGO_PASS", "ARANGO_PASSWORD",
+                    "POSTGRES_USER", "POSTGRES_PASSWORD"):
+            os.environ.pop(var, None)
+        config = get_arango_config(require_credentials=False)
+        self.assertEqual(config.database, "infogeometry")
+        self.assertEqual((config.user, config.password), ("", ""))
+        pg_config = get_pg_connect(require_credentials=False)
+        self.assertEqual((pg_config["user"], pg_config["password"]), ("", ""))
 
 
 # ---------------------------------------------------------------------------

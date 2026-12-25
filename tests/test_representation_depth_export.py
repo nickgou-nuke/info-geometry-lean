@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.infra.representation_depth_from_graph import report_from_dir
+from tools.infra.representation_depth_from_graph import build_report, node_depth_nat, report_from_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -111,6 +111,22 @@ class RepresentationDepthExportTests(unittest.TestCase):
         self.assertIsInstance(payload["declarations"], list)
         self.assertEqual(payload["count"], len(payload["declarations"]))
         self.assertGreater(payload["count"], 0)
+
+    def test_zero_representation_depth_is_not_treated_as_missing(self):
+        self.assertEqual(node_depth_nat({"rep_depth_nat": 0}), 0)
+
+    def test_conflicting_representation_depth_fields_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "conflicting representation-depth values"):
+            node_depth_nat({"rep_depth_nat": 0, "attrs": {"rep_depth_nat": 3}})
+
+    def test_duplicate_node_names_are_rejected(self):
+        nodes = [_node("InfoGeometry.Canonical.same", 1), _node("InfoGeometry.Canonical.same", 2)]
+        with self.assertRaisesRegex(ValueError, "duplicate graph node names"):
+            build_report(nodes, [])
+
+    def test_unresolved_dependency_edge_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unresolved endpoints"):
+            build_report([_node("InfoGeometry.Canonical.owner", 1)], [{"src": "owner"}])
 
     def test_row_surface_contains_upgraded_fields(self):
         required = {

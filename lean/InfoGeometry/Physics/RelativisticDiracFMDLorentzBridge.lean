@@ -8,10 +8,13 @@ import InfoGeometry.Clifford.DaviauBertrandSpinorLorentzLift
 import InfoGeometry.OperatorAlgebra.SlaterDeterminantPairing
 import InfoGeometry.Physics.RealDiracGaussianMatrixElements
 import InfoGeometry.Physics.RealDiracHamiltonian
+import InfoGeometry.Physics.FMDGaussianWavefunction
 import InfoGeometry.Physics.RelativisticFMDGaussianCovariance
 import InfoGeometry.Physics.Candidates.RelativisticFMDForwardTube
 import InfoGeometry.Physics.FMDGaussianWidth
 import InfoGeometry.Physics.Candidates.HermitianPauliTubePositivityCandidate
+import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 set_option autoImplicit false
 
 /-!
@@ -58,6 +61,248 @@ def restUnitNormal : Event := ![1, 0, 0, 0]
 /-- The real covariant Dirac symbol contracted with a four-momentum. -/
 def diracSlash (p : Fin 4 → ℝ) : Mat8R :=
   ∑ μ : Fin 4, p μ • gammaLowR μ
+
+/-- Real complex structure selected by the `SL(2,ℂ)` spin lift.  This is
+Daviau's `P₃` (`quatPR 2`); the equal-time Hamiltonian owner has a different
+quaternionic phase convention. -/
+def lorentzComplexStructure : Mat8R := quatPR 2
+
+/-- A real form of a plane-wave mode, using the Lorentz-compatible complex
+structure. Its phase is the Lorentz scalar `-p·x`. -/
+def realPlaneWaveMode (p x : Event) (u : Vec8R) : Vec8R :=
+  Real.cos (-minkowskiPair p x) • u +
+    Real.sin (-minkowskiPair p x) • (lorentzComplexStructure *ᵥ u)
+
+/-- Actual coordinate-line derivative of a spinor field on Minkowski event
+space. This is Mathlib's derivative, not a formal momentum substitution. -/
+def eventCoordinateDerivative (f : Event → Vec8R) (μ : Fin 4) (x : Event) :
+    Vec8R :=
+  fun j => deriv (fun s : ℝ => f (Function.update x μ s) j) (x μ)
+
+/-- The real first-order Dirac differential expression, with the real complex
+structure representing multiplication by `i`. The index placement matches
+`diracSlash`: `Γ^μ J ∂_μ`. -/
+def realDiracDifferentialAction (f : Event → Vec8R) (x : Event) : Vec8R :=
+  ∑ μ : Fin 4,
+    gammaR μ *ᵥ (lorentzComplexStructure *ᵥ eventCoordinateDerivative f μ x)
+
+/-- The Dirac symbol commutes with the Lorentz-compatible real complex
+structure, since the latter commutes with each gamma matrix. -/
+theorem diracSlash_comm_lorentzComplexStructure (p : Fin 4 → ℝ) :
+    diracSlash p * lorentzComplexStructure =
+      lorentzComplexStructure * diracSlash p := by
+  have hlow (μ : Fin 4) :
+      gammaLowR μ * lorentzComplexStructure =
+        lorentzComplexStructure * gammaLowR μ := by
+    simp_rw [gammaLowR_eq]
+    rw [smul_mul_assoc, mul_smul_comm]
+    congr 1
+    exact gammaR_comm_quatPR μ 2
+  unfold diracSlash
+  rw [Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro μ hμ
+  rw [smul_mul_assoc, mul_smul_comm, hlow μ]
+
+private theorem planeWavePhase_hasDerivAt (p x : Event) (μ : Fin 4) :
+    HasDerivAt (fun s : ℝ =>
+      -minkowskiPair p (Function.update x μ s))
+      (-(minkowskiMetricR μ * p μ)) (x μ) := by
+  have hphase :
+      (fun s : ℝ => -minkowskiPair p (Function.update x μ s)) =
+        fun s => -minkowskiPair p x +
+          (-(minkowskiMetricR μ * p μ)) * (s - x μ) := by
+    funext s
+    fin_cases μ <;>
+      simp [minkowskiPair, Function.update, minkowskiMetricR, minkowskiMetricZ] <;>
+      ring
+  rw [hphase]
+  have hid : HasDerivAt (fun s : ℝ => s - x μ) 1 (x μ) := by
+    simpa using (hasDerivAt_id (x μ)).sub_const (x μ)
+  have hmul := hid.const_mul (-(minkowskiMetricR μ * p μ))
+  have hadd := hmul.const_add (-minkowskiPair p x)
+  simpa using hadd
+
+/-- The actual coordinate derivative of the real plane-wave mode. -/
+theorem eventCoordinateDerivative_realPlaneWaveMode
+    (p x : Event) (u : Vec8R) (μ : Fin 4) :
+    eventCoordinateDerivative (fun y => realPlaneWaveMode p y u) μ x =
+      (-(minkowskiMetricR μ * p μ)) •
+        (lorentzComplexStructure *ᵥ realPlaneWaveMode p x u) := by
+  funext j
+  let θ : ℝ → ℝ := fun s => -minkowskiPair p (Function.update x μ s)
+  have hθ := planeWavePhase_hasDerivAt p x μ
+  have hcos := (Real.hasDerivAt_cos (θ (x μ))).comp (x μ) hθ
+  have hsin := (Real.hasDerivAt_sin (θ (x μ))).comp (x μ) hθ
+  have hcomponent :
+      (fun s : ℝ => realPlaneWaveMode p (Function.update x μ s) u j) =
+        fun s => Real.cos (θ s) * u j +
+          Real.sin (θ s) * (lorentzComplexStructure *ᵥ u) j := by
+    funext s
+    simp [realPlaneWaveMode, θ, Pi.smul_apply, smul_eq_mul]
+  have hderiv := (hcos.mul_const (u j)).add
+    (hsin.mul_const ((lorentzComplexStructure *ᵥ u) j))
+  change deriv
+      (fun s : ℝ => realPlaneWaveMode p (Function.update x μ s) u j)
+      (x μ) = _
+  rw [hcomponent]
+  have hactualDeriv :
+      deriv (fun s : ℝ => Real.cos (θ s) * u j +
+        Real.sin (θ s) * (lorentzComplexStructure *ᵥ u) j) (x μ) =
+        -Real.sin (θ (x μ)) * -(minkowskiMetricR μ * p μ) * u j +
+          Real.cos (θ (x μ)) * -(minkowskiMetricR μ * p μ) *
+            (lorentzComplexStructure *ᵥ u) j := by
+    have hfun :
+        (fun s : ℝ => Real.cos (θ s) * u j +
+          Real.sin (θ s) * (lorentzComplexStructure *ᵥ u) j) =
+        (fun y => (Real.cos ∘ θ) y * u j) +
+          (fun y => (Real.sin ∘ θ) y * (lorentzComplexStructure *ᵥ u) j) := by
+      funext s
+      simp only [Function.comp_apply, Pi.add_apply]
+    rw [hfun]
+    exact hderiv.deriv
+  rw [hactualDeriv]
+  have hJ :
+      (lorentzComplexStructure *ᵥ realPlaneWaveMode p x u) j =
+        Real.cos (θ (x μ)) * (lorentzComplexStructure *ᵥ u) j -
+          Real.sin (θ (x μ)) * u j := by
+    have hJ2 : lorentzComplexStructure *ᵥ
+        (lorentzComplexStructure *ᵥ u) = -u := by
+      change quatPR 2 *ᵥ (quatPR 2 *ᵥ u) = -u
+      rw [Matrix.mulVec_mulVec, quatPR_sq 2, Matrix.neg_mulVec, Matrix.one_mulVec]
+    rw [realPlaneWaveMode, Matrix.mulVec_add, Matrix.mulVec_smul,
+      Matrix.mulVec_smul, hJ2]
+    have hθx : θ (x μ) = -minkowskiPair p x := by simp [θ]
+    simp only [Pi.add_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul, hθx]
+    ring
+  rw [Pi.smul_apply, smul_eq_mul, hJ]
+  ring
+
+/-- On a plane-wave mode, the coordinate Dirac differential expression is the
+momentum-space Dirac symbol contracted with the same spinor field. -/
+theorem realPlaneWaveMode_diracDifferentialAction
+    (p x : Event) (u : Vec8R) :
+    realDiracDifferentialAction (fun y => realPlaneWaveMode p y u) x =
+      diracSlash p *ᵥ realPlaneWaveMode p x u := by
+  unfold realDiracDifferentialAction diracSlash
+  rw [Matrix.sum_mulVec]
+  apply Finset.sum_congr rfl
+  intro μ hμ
+  let η := minkowskiMetricR μ
+  have hη : η ^ 2 = 1 := by
+    fin_cases μ <;> simp [η, minkowskiMetricR, minkowskiMetricZ]
+  have hgamma : gammaR μ = η • gammaLowR μ := by
+    rw [gammaLowR_eq, smul_smul]
+    change gammaR μ = (η * η) • gammaR μ
+    rw [← sq, hη, one_smul]
+  have hderiv : lorentzComplexStructure *ᵥ
+      eventCoordinateDerivative (fun y => realPlaneWaveMode p y u) μ x =
+        (η * p μ) • realPlaneWaveMode p x u := by
+    rw [eventCoordinateDerivative_realPlaneWaveMode, Matrix.mulVec_smul, Matrix.mulVec_mulVec]
+    dsimp only [lorentzComplexStructure]
+    rw [quatPR_sq 2, Matrix.neg_mulVec, Matrix.one_mulVec, smul_neg, ← neg_smul,
+      neg_neg]
+  calc
+    _ = gammaR μ *ᵥ ((η * p μ) • realPlaneWaveMode p x u) := by
+      rw [hderiv]
+    _ = (η * p μ) •
+        (gammaR μ *ᵥ realPlaneWaveMode p x u) := by
+      rw [Matrix.mulVec_smul]
+    _ = (η * p μ) •
+        (η • (gammaLowR μ *ᵥ realPlaneWaveMode p x u)) := by
+      rw [hgamma, Matrix.smul_mulVec]
+    _ = (p μ • gammaLowR μ) *ᵥ realPlaneWaveMode p x u := by
+      rw [Matrix.smul_mulVec, smul_smul]
+      congr 1
+      calc
+        (η * p μ) * η = p μ * η ^ 2 := by ring
+        _ = p μ := by rw [hη, mul_one]
+
+/-- Applying the Dirac symbol to a real plane wave is the same as applying it
+to the constant spinor coefficient. This is the algebraic Fourier-mode
+identity; the differential equation is obtained after the coordinate
+derivative of the phase is included. -/
+theorem diracSlash_realPlaneWaveMode (p x : Event) (u : Vec8R) :
+    diracSlash p *ᵥ realPlaneWaveMode p x u =
+      realPlaneWaveMode p x (diracSlash p *ᵥ u) := by
+  have hcomm := diracSlash_comm_lorentzComplexStructure p
+  have hphase :
+      diracSlash p *ᵥ (lorentzComplexStructure *ᵥ u) =
+        lorentzComplexStructure *ᵥ (diracSlash p *ᵥ u) := by
+    calc
+      _ = (diracSlash p * lorentzComplexStructure) *ᵥ u := by
+        rw [Matrix.mulVec_mulVec]
+      _ = (lorentzComplexStructure * diracSlash p) *ᵥ u := by rw [hcomm]
+      _ = _ := by rw [Matrix.mulVec_mulVec]
+  unfold realPlaneWaveMode
+  rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hphase]
+
+/-- A mass-shell coefficient solving the Dirac symbol equation gives a
+pointwise mass-shell plane-wave mode with the same mass. -/
+theorem realPlaneWaveMode_solves_massShell (p x : Event) (u : Vec8R)
+    (mass : ℝ) (hu : diracSlash p *ᵥ u = mass • u) :
+    diracSlash p *ᵥ realPlaneWaveMode p x u =
+      mass • realPlaneWaveMode p x u := by
+  rw [diracSlash_realPlaneWaveMode, hu]
+  ext i
+  simp [realPlaneWaveMode, Matrix.mulVec_smul, smul_eq_mul]
+  ring
+
+/-- Every coefficient satisfying the positive-mass Dirac symbol equation
+generates an actual coordinate-differentiable plane-wave solution of the
+real spacetime Dirac equation defined above. -/
+theorem realPlaneWaveMode_solves_covariantDiracEquation
+    (p x : Event) (u : Vec8R) (mass : ℝ)
+    (hu : diracSlash p *ᵥ u = mass • u) :
+    realDiracDifferentialAction (fun y => realPlaneWaveMode p y u) x =
+      mass • realPlaneWaveMode p x u := by
+  rw [realPlaneWaveMode_diracDifferentialAction,
+    realPlaneWaveMode_solves_massShell p x u mass hu]
+
+/-- Lorentz covariance of the real plane-wave mode. Both the phase and the
+spinor transform with the same represented `SL(2,ℂ)` element; commutation of
+the spin lift with `quatPR 2` is the required real-complex-linearity fact. -/
+theorem realPlaneWaveMode_sl2c (g : SL2C) (p x : Event) (u : Vec8R) :
+    realPlaneWaveMode
+        ((lorentzDilationMat (g⁻¹).1).mulVec p)
+        ((lorentzDilationMat (g⁻¹).1).mulVec x)
+        (lorentzDilationMat8 (g⁻¹).1 *ᵥ u) =
+      lorentzDilationMat8 (g⁻¹).1 *ᵥ realPlaneWaveMode p x u := by
+  let S := lorentzDilationMat8 (g⁻¹).1
+  have hpair := sl2cLorentz_isLorentz (g⁻¹) p x
+  have hphase :
+      -minkowskiPair ((lorentzDilationMat (g⁻¹).1).mulVec p)
+          ((lorentzDilationMat (g⁻¹).1).mulVec x) =
+        -minkowskiPair p x := congrArg Neg.neg hpair
+  have hcomm :
+      lorentzComplexStructure *ᵥ (S *ᵥ u) =
+        S *ᵥ (lorentzComplexStructure *ᵥ u) := by
+    calc
+      _ = (lorentzComplexStructure * S) *ᵥ u := by rw [Matrix.mulVec_mulVec]
+      _ = (S * lorentzComplexStructure) *ᵥ u := by
+        dsimp only [S, lorentzComplexStructure]
+        rw [← lorentzDilationMat8_comm_quatPR2]
+      _ = _ := by rw [Matrix.mulVec_mulVec]
+  change
+    Real.cos (-minkowskiPair
+        ((lorentzDilationMat (g⁻¹).1).mulVec p)
+        ((lorentzDilationMat (g⁻¹).1).mulVec x)) • (S *ᵥ u) +
+      Real.sin (-minkowskiPair
+        ((lorentzDilationMat (g⁻¹).1).mulVec p)
+        ((lorentzDilationMat (g⁻¹).1).mulVec x)) •
+        (lorentzComplexStructure *ᵥ (S *ᵥ u)) =
+    S *ᵥ (Real.cos (-minkowskiPair p x) • u +
+      Real.sin (-minkowskiPair p x) • (lorentzComplexStructure *ᵥ u))
+  rw [hphase, hcomm]
+  calc
+    _ = S *ᵥ (Real.cos (-minkowskiPair p x) • u) +
+        Real.sin (-minkowskiPair p x) •
+          (S *ᵥ (lorentzComplexStructure *ᵥ u)) := by
+      rw [← Matrix.mulVec_smul]
+    _ = S *ᵥ (Real.cos (-minkowskiPair p x) • u) +
+        S *ᵥ (Real.sin (-minkowskiPair p x) •
+          (lorentzComplexStructure *ᵥ u)) := by rw [← Matrix.mulVec_smul]
+    _ = _ := (Matrix.mulVec_add _ _ _).symm
 
 /-- Positive-shell four-momentum associated with the existing three-momentum
 Hamiltonian: `(E(p), c p)`, with the nonnegative energy branch used by its
@@ -118,6 +363,64 @@ theorem covariantGaussian_rest_eq_fmdProductEnvelope
     show Fin.cases (0 : ℝ) center 2 = center 1 by rfl,
     show Fin.cases (0 : ℝ) center 3 = center 2 by rfl]
   ring
+
+/-- The normalized FMD packet intensity is its center density times the
+rest-hypersurface covariant Gaussian. The width conversion is
+`2 / effectiveWidth`: the normalized intensity has exponent
+`-|x-r|² / effectiveWidth`, while `covariantGaussian` uses
+`-width * |x-r|² / 2`. This identifies the actual normalized FMD density
+with the rest restriction of the covariant scalar envelope. -/
+theorem fmdGaussianIntensity_eq_centerDensity_mul_covariantGaussian
+    (a : ℂ) (r k x : SpatialPosition) (ha : 0 < a.re) :
+    ‖InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianWavefunction
+        a r k ha x‖ ^ 2 =
+      InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF
+          a r r ha *
+        covariantGaussian (2 /
+          InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a)
+          restUnitNormal (restSpatialEvent r) (restSpatialEvent x) := by
+  rw [InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianWavefunction_norm_sq]
+  have hratio :=
+    InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF_centered_ratio
+      a x r ha
+  have hwidth :
+      InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a ≠ 0 :=
+    (InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth_pos a ha).ne'
+  have hprofile :
+      covariantGaussian (2 /
+          InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a)
+          restUnitNormal (restSpatialEvent r) (restSpatialEvent x) =
+        Real.exp
+          (-(InfoGeometry.Physics.NuclearFMDGaussianCoordinates.spatialDistanceSq r x) /
+            InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a) := by
+    rw [show restUnitNormal = ![1, 0, 0, 0] by rfl,
+      covariantGaussian_rest_eq_fmdProductEnvelope]
+    simp only [InfoGeometry.Analysis.RealGaussianPairIntegrals.productEnvelope,
+      InfoGeometry.Analysis.RealGaussianPairIntegrals.envelope]
+    rw [← Real.exp_sum]
+    congr 1
+    rw [InfoGeometry.Physics.NuclearFMDGaussianCoordinates.spatialDistanceSq,
+      neg_div, Finset.sum_div, ← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    field_simp [hwidth]
+  let d := InfoGeometry.Physics.NuclearFMDGaussianCoordinates.spatialDistanceSq r x /
+    InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a
+  calc
+    InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF a r x ha =
+        InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF a r x ha *
+          (Real.exp d * Real.exp (-d)) := by
+      rw [← Real.exp_add]
+      simp [d]
+    _ = (InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF a r x ha *
+          Real.exp d) * Real.exp (-d) := by ring
+    _ = InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF a r r ha *
+          Real.exp (-d) := by rw [hratio]
+    _ = InfoGeometry.Physics.NuclearFMDGaussianCoordinates.fmdGaussianProductPDF a r r ha *
+          covariantGaussian (2 /
+            InfoGeometry.Physics.NuclearFMDGaussianCoordinates.effectiveWidth a)
+            restUnitNormal (restSpatialEvent r) (restSpatialEvent x) := by
+      rw [hprofile, neg_div]
 
 /-- The one-particle real Dirac spinor field reduces on the rest slice to the
 existing FMD Gaussian packet definition. -/
@@ -658,9 +961,68 @@ theorem lorentz_transport_positiveRange_solution (g : SL2C)
   exact lorentz_transport_dirac_solution g (positiveMassShellMomentum p m c)
     (m * c ^ 2) u (positiveRange_solves_mass_shell p m c hgap u hu)
 
+/-- A momentum-space Dirac mode weighted by the covariant Gaussian form
+factor. Here `p` is the mass-shell momentum at which the Dirac spinor lives;
+the Gaussian is evaluated on that momentum as a four-vector. This is a fiber
+amplitude, not a Fourier integral or a spacetime solution of the differential
+Dirac equation. -/
+def gaussianWeightedMassShellSpinor (width : ℝ)
+    (normal center p : Event) (u : Vec8R) : Vec8R :=
+  covariantGaussian width normal center p • u
+
+/-- Multiplication by the scalar covariant Gaussian form factor preserves the
+mass-shell Dirac equation on a fixed momentum fiber. -/
+theorem gaussianWeightedMassShellSpinor_solves
+    (width mass : ℝ) (normal center p : Event) (u : Vec8R)
+    (hu : diracSlash p *ᵥ u = mass • u) :
+    diracSlash p *ᵥ gaussianWeightedMassShellSpinor width normal center p u =
+      mass • gaussianWeightedMassShellSpinor width normal center p u := by
+  change diracSlash p *ᵥ
+      (covariantGaussian width normal center p • u) =
+    mass • (covariantGaussian width normal center p • u)
+  calc
+    _ = covariantGaussian width normal center p • (diracSlash p *ᵥ u) := by
+      rw [Matrix.mulVec_smul]
+    _ = covariantGaussian width normal center p • (mass • u) := by rw [hu]
+    _ = mass • (covariantGaussian width normal center p • u) := by
+      simp only [smul_smul]
+      congr 1
+      ring
+
+/-- Lorentz transport preserves the Gaussian-weighted mass-shell Dirac
+equation on this finite momentum fiber. A continuum or integral wavepacket
+requires the separate mass-shell measure and transform theorems. -/
+theorem lorentz_transport_gaussianWeightedMassShellSpinor
+    (g : SL2C) (width mass : ℝ) (normal center p : Event)
+    (u : Vec8R) (hu : diracSlash p *ᵥ u = mass • u) :
+    diracSlash ((lorentzDilationMat (g⁻¹).1).mulVec p) *ᵥ
+        gaussianWeightedMassShellSpinor width
+          ((lorentzDilationMat (g⁻¹).1).mulVec normal)
+          ((lorentzDilationMat (g⁻¹).1).mulVec center)
+          ((lorentzDilationMat (g⁻¹).1).mulVec p)
+          (lorentzDilationMat8 (g⁻¹).1 *ᵥ u) =
+      mass • gaussianWeightedMassShellSpinor width
+        ((lorentzDilationMat (g⁻¹).1).mulVec normal)
+        ((lorentzDilationMat (g⁻¹).1).mulVec center)
+        ((lorentzDilationMat (g⁻¹).1).mulVec p)
+        (lorentzDilationMat8 (g⁻¹).1 *ᵥ u) := by
+  exact gaussianWeightedMassShellSpinor_solves width mass
+    ((lorentzDilationMat (g⁻¹).1).mulVec normal)
+    ((lorentzDilationMat (g⁻¹).1).mulVec center)
+    ((lorentzDilationMat (g⁻¹).1).mulVec p)
+    (lorentzDilationMat8 (g⁻¹).1 *ᵥ u)
+    (lorentz_transport_dirac_solution g p mass u hu)
+
 end InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge
 
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.diracSlash_comm_lorentzComplexStructure
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.diracSlash_realPlaneWaveMode
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.realPlaneWaveMode_diracDifferentialAction
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.realPlaneWaveMode_solves_massShell
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.realPlaneWaveMode_solves_covariantDiracEquation
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.realPlaneWaveMode_sl2c
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.covariantGaussian_rest_eq_fmdProductEnvelope
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.fmdGaussianIntensity_eq_centerDensity_mul_covariantGaussian
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.hypersurfaceGaussianSpinorField_rest_eq_fmdPacket
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.restHypersurfaceGaussian_eq_productEnvelope
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.integrable_restHypersurfaceGaussian_sq
@@ -681,3 +1043,5 @@ end InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.lorentz_covariant_massive_dirac_operator
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.lorentz_transport_dirac_solution
 #print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.lorentz_transport_positiveRange_solution
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.gaussianWeightedMassShellSpinor_solves
+#print axioms InfoGeometry.Physics.RelativisticDiracFMDLorentzBridge.lorentz_transport_gaussianWeightedMassShellSpinor

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Clifford.Cl55WittProjectors
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.Cl55RealSplitPinVolumeAnticommutation
@@ -27,15 +33,6 @@ private theorem cl55WittVolumeList_pairwise_operator_grading :
 private theorem cl55WittVolumeList_even_operator_grading :
     Even cl55WittVolumeList.length := by
   norm_num [cl55WittVolumeList]
-
-theorem cl55WittVolume_sq :
-    cl55WittVolume * cl55WittVolume = (1 : Cl55) := by
-  rw [cl55WittVolume,
-    cliffordVolumeElement_sq_of_pairwise cl55WittVolumeList
-      cl55WittVolumeList_pairwise_operator_grading]
-  norm_num [cl55WittVolumeList, cl55WittBasisFin,
-    cliffordVolumeSquareScalar, wittBasis, Q55_apply, e_pos, f_neg,
-    Fin.sum_univ_succ]
 
 theorem cl55WittVolume_anticommutes_hyperbolicAxis (i : Fin 5) :
     hyperbolicAxis55 i * cl55WittVolume =

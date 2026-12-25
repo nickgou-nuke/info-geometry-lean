@@ -3,6 +3,7 @@ Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
+import InfoGeometry.Arithmetic.PrimeBoostCompatibility
 import InfoGeometry.Canonical.LogitTransportIdentifiability
 import InfoGeometry.OperatorAlgebra.PeirceLogDiscrepancy
 
@@ -68,6 +69,17 @@ theorem selector_difference (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < �
   · rw [primeOddMass_eq_logistic hr hb]
     exact mul_pos (Real.rpow_pos_of_pos hr0 _) (Arithmetic.PrimeParityLogit.logistic_pos _)
 
+/-- The selector identity directly uses the factorization-indexed odd mass. -/
+theorem selector_difference_factorization (r : ℕ+) (hr : Nat.Prime r)
+    {β : ℝ} (hb : 1 < β) :
+    (∑' n : ℕ+, if r ∣ n then normalizedBostConnesWeight β n else 0) -
+      (∑' n, oddWeight r β n) =
+        (r : ℝ)^(-β) * (∑' n, oddWeight r β n) ∧
+    0 < (r : ℝ)^(-β) * (∑' n, oddWeight r β n) := by
+  simpa only [← InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass
+    r hr hb] using
+    selector_difference r hr hb
+
 theorem sample_separation (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
     primeOddMass r β < 1/2 ∧ 1/2 < lambdaPlus / 3 := by
   have hr1 : 1 < (r : ℝ) := by exact_mod_cast hr.one_lt
@@ -79,6 +91,14 @@ theorem sample_separation (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β)
     linarith [Real.exp_lt_one_iff.mpr hneg]
   · unfold lambdaPlus
     linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 5)]
+
+/-- The factorization-indexed selector is separated from the shear probability. -/
+theorem sample_separation_factorization (r : ℕ+) (hr : Nat.Prime r)
+    {β : ℝ} (hb : 1 < β) :
+    (∑' n, oddWeight r β n) < 1/2 ∧ 1/2 < probability := by
+  simpa only [← InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass
+    r hr hb, probability] using
+    sample_separation r hr hb
 
 variable {A : Type*} [Ring A] [Algebra ℝ A] {p : A}
 
@@ -109,5 +129,15 @@ theorem samples_determine_letters (hp : IsIdempotentElem p)
   have h := (two_samples_iff a b c d (hl.trans hr').ne).mp
     ⟨inj (congrArg Prod.fst he), inj (congrArg Prod.snd he)⟩
   exact Prod.ext h.1 h.2
+
+/-- Recovery stated using the defining factorization-indexed prime selector. -/
+theorem samples_determine_letters_factorization (hp : IsIdempotentElem p)
+    (r : ℕ+) (hr : Nat.Prime r) {β : ℝ} (hb : 1 < β) :
+    Function.Injective (fun xy : A × A =>
+      (observe hp (mixture xy.1 xy.2 (∑' n, oddWeight r β n)),
+       observe hp (mixture xy.1 xy.2 probability))) := by
+  simpa only [← InfoGeometry.Arithmetic.PrimeBoostCompatibility.factorizationOddMass_eq_primeOddMass
+    r hr hb, probability] using
+    samples_determine_letters hp r hr hb
 
 end InfoGeometry.Canonical.PrimeShearRecovery

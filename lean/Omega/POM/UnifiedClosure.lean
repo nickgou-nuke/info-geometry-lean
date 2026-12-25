@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import Omega.POM.DelayMin
-import Omega.POM.MomentKernelExists
 import Omega.POM.MomentMinreal
 import Omega.POM.MomentResonance
 import Omega.POM.RenyiDimensionSpectrum
@@ -14,11 +19,10 @@ open Omega.SyncKernelWeighted
 open Omega.Zeta
 
 /-- Concrete chapter-local data for the unified POM closure package. The delay witness is
-global, while the moment/minreal, resonance, Rényi, and real-input-40 spectral packages are
-recorded explicitly so the paper-facing theorem can assemble them into one closure statement. -/
+global, while the minreal, resonance, Rényi, and real-input-40 spectral packages are recorded
+explicitly so the paper-facing theorem can assemble their proved consequences. Finite-state
+moment-kernel existence is intentionally not a field of this data: that claim remains open. -/
 structure pom_unified_closure_data where
-  pom_unified_closure_momentOrder : ℕ
-  pom_unified_closure_momentOrder_ge_two : 2 ≤ pom_unified_closure_momentOrder
   pom_unified_closure_minreal : MomentMinrealData
   pom_unified_closure_resonanceVisibleDim : ℕ
   pom_unified_closure_resonanceDefect : ℕ
@@ -59,15 +63,6 @@ namespace pom_unified_closure_data
 def onlineKernelAndTimeDefect (D : pom_unified_closure_data) : Prop :=
   let _ := D
   POMDelayMinStatement
-
-/-- The finite-state moment kernel exists at the chosen order, and the minreal package identifies
-the Hankel rank with the entropy-rate realization order. -/
-def momentKernelAndEntropyRate (D : pom_unified_closure_data) : Prop :=
-  (∃ K : MomentKernel D.pom_unified_closure_momentOrder,
-      ∀ m ≥ K.m0,
-        K.count m = momentCollisionCount D.pom_unified_closure_momentOrder m) ∧
-    D.pom_unified_closure_minreal.hankelRank =
-      D.pom_unified_closure_minreal.recurrenceOrder
 
 /-- The closed realization dimension is invariant across the Hankel/minreal identification. -/
 def closedDimensionInvariant (D : pom_unified_closure_data) : Prop :=
@@ -120,16 +115,15 @@ end pom_unified_closure_data
 
 local notation "POMUnifiedClosureData" => pom_unified_closure_data
 
-/-- Paper label: `thm:pom-unified-closure`. The already formalized delay, moment/minreal,
-resonance, Rényi, and real-input-40 spectrum packages close into one audited conjunction. -/
+/-- Paper label: `thm:pom-unified-closure`. This assembles the proved minreal, delay, resonance,
+Rényi, and real-input-40 spectrum consequences. Finite-state moment-kernel existence is outside
+this theorem's statement and remains open. -/
 theorem paper_pom_unified_closure (h : POMUnifiedClosureData) :
-    h.onlineKernelAndTimeDefect /\ h.momentKernelAndEntropyRate /\
+    h.onlineKernelAndTimeDefect /\
+      h.pom_unified_closure_minreal.hankelRank =
+        h.pom_unified_closure_minreal.recurrenceOrder /\
       h.closedDimensionInvariant /\ h.resonanceCollapseCriterion /\
       h.renyiDimensionSpectrum /\ h.mechanismKernelPeriodicPrimitive := by
-  have hKernel :=
-    paper_pom_moment_kernel_exists
-      h.pom_unified_closure_momentOrder
-      h.pom_unified_closure_momentOrder_ge_two
   have hMinreal := paper_pom_moment_minreal h.pom_unified_closure_minreal
   have hResonance :=
     paper_pom_moment_resonance
@@ -152,9 +146,11 @@ theorem paper_pom_unified_closure (h : POMUnifiedClosureData) :
   have hSpectrum :=
     paper_real_input_40_nonzero_spectrum_trace_primitive h.pom_unified_closure_spectrum
   have hSplit := paper_real_input_40_triv_mech_split h.pom_unified_closure_trivMech
-  refine ⟨paper_pom_delay_min, ⟨hKernel, hMinreal.1⟩, hMinreal.2, hResonance, hRenyi, ?_⟩
+  refine ⟨paper_pom_delay_min, hMinreal.1, hMinreal.2, hResonance, hRenyi, ?_⟩
   rcases hSplit with ⟨hSplitIdentity, hTrivialClosedForm, hMechanismCarry⟩
   exact ⟨h.pom_unified_closure_trivMech_uses_spectrum, hSpectrum, hSplitIdentity,
     hTrivialClosedForm, hMechanismCarry⟩
 
 end Omega.POM
+
+#print axioms Omega.POM.paper_pom_unified_closure

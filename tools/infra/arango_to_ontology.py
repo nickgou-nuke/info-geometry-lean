@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import sys
 from datetime import datetime, timezone
+from typing import Any
 from uuid import UUID
 
 _HERE = Path(__file__).resolve().parent
@@ -34,6 +35,10 @@ try:
 except ImportError:  # pragma: no cover - offline/dry-run environments without python-arango
     ArangoClient = None  # type: ignore[assignment,misc]
 from decl_graph_generation import resolve_decl_graph_generation, validate_generation_id
+from ontology_bridge_common import (
+    get_arango_config as _common_arango_config,
+    get_pg_connect as _common_pg_connect,
+)
 
 
 ARANGO_ENDPOINT = os.environ.get("ARANGO_ENDPOINT", "")
@@ -55,44 +60,21 @@ def now_iso() -> str:
 
 
 def _resolve_arango_env(database_override: str | None = None) -> tuple[str, str, str, str]:
-    endpoint = os.environ.get("ARANGO_ENDPOINT") or ARANGO_ENDPOINT
-    database = database_override or os.environ.get("ARANGO_DATABASE") or ARANGO_DATABASE
-    user = os.environ.get("ARANGO_USER") or ARANGO_USER
-    password = os.environ.get("ARANGO_PASS") or ARANGO_PASS
-    if not (endpoint and database and user and password):
-        try:
-            from arango_env import (
-                arango_database,
-                arango_endpoint,
-                arango_password,
-                arango_username,
-                load_repo_arango_env,
-            )
-            load_repo_arango_env()
-            endpoint = endpoint or arango_endpoint()
-            database = database or arango_database()
-            user = user or arango_username()
-            password = password or arango_password()
-        except Exception:
-            pass
-    return endpoint, database or "infogeometry", user, password
+    config = _common_arango_config(require_credentials=False)
+    return config.endpoint, database_override or config.database, config.user, config.password
 
 
-def get_pg_connect() -> dict[str, str]:
-    PG_CONNECT["user"] = os.environ.get("POSTGRES_USER", PG_CONNECT.get("user", ""))
-    PG_CONNECT["password"] = os.environ.get("POSTGRES_PASSWORD", PG_CONNECT.get("password", ""))
-    PG_CONNECT["host"] = os.environ.get("POSTGRES_HOST", PG_CONNECT.get("host", "localhost"))
-    PG_CONNECT["port"] = os.environ.get("POSTGRES_PORT", PG_CONNECT.get("port", "5433"))
-    PG_CONNECT["dbname"] = os.environ.get("POSTGRES_DATABASE", PG_CONNECT.get("dbname", "auto_ontology"))
-    return PG_CONNECT
+def get_pg_connect() -> dict[str, Any]:
+    config = _common_pg_connect(require_credentials=False)
+    PG_CONNECT.update({key: config[key] for key in PG_CONNECT})
+    return config
 
 
 def connect_arango(database: str):
-    endpoint, db_name, user, password = _resolve_arango_env(database)
-    client = ArangoClient(hosts=endpoint)
-    return client.db(
-        db_name, username=user, password=password, verify=True
-    )
+    config = _common_arango_config()
+    client = ArangoClient(hosts=config.endpoint)
+    return client.db(database or config.database, username=config.user,
+                     password=config.password, verify=True)
 
 
 def ensure_catalog(cur, db_name: str) -> str:
@@ -382,7 +364,7 @@ def _run_pinned_generation_projection(args, db, generation: dict, decl_collectio
         print(json.dumps(report, sort_keys=True))
         return 0
 
-    conn = psycopg.connect(**get_pg_connect())
+    conn = psycopg.connect(**_common_pg_connect())
     try:
         conn.autocommit = False
         cur = conn.cursor()
@@ -485,7 +467,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description="Bridge ArangoDB Lean decls -> Auto-Ontology term store"
     )
-    ap.add_argument("--arango-db", default=ARANGO_DATABASE or "infogeometry",
+    ap.add_argument("--arango-db", default=None,
                     help="Arango database to read (default: ARANGO_DATABASE)")
     ap.add_argument("--decl-collection",
                     help="Explicit declaration collection for a legacy additive import")
@@ -536,6 +518,8 @@ def main() -> int:
     if (args.generation_id is not None) == (args.decl_collection is not None):
         ap.error("provide exactly one of --generation-id or explicit --decl-collection")
 
+    if args.arango_db is None:
+        args.arango_db = _common_arango_config(require_credentials=False).database
     db = connect_arango(args.arango_db)
     if args.generation_id is not None:
         try:
@@ -586,7 +570,7 @@ def main() -> int:
         print(json.dumps(report, sort_keys=True))
         return 0
 
-    conn = psycopg.connect(**get_pg_connect())
+    conn = psycopg.connect(**_common_pg_connect())
     conn.autocommit = False
     cur = conn.cursor()
 

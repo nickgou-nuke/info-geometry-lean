@@ -176,4 +176,15 @@ theorem spectral_odds : probability / (1 - probability) = larger ^ 2 := by
       rw [lambdaPlus_mul_lambdaMinus, mul_one]
     _ = _ := by ring
 
+/-- The odds identity expressed directly with the real logarithm. -/
+theorem spectral_logit_real :
+    Real.log (probability / (1 - probability)) = 2 * Real.log larger := by
+  change logit (lambdaPlus / 3) = 2 * Real.log lambdaPlus
+  exact spectral_logit
+
+/-- Compatibility spelling for the repository's `PrimeParityLogit.logit` API. -/
+theorem spectral_logit_lambdaPlus :
+    logit (lambdaPlus / 3) = 2 * Real.log lambdaPlus :=
+  spectral_logit
+
 end InfoGeometry.Algebra.ShearMonodromy

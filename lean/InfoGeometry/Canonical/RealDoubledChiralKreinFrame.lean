@@ -326,21 +326,10 @@ theorem dualConnectionWithMetric_compatibility
     (hη : IsUnit eta.det) :
     omegaPlus.transpose * eta +
         eta * dualConnectionWithMetric eta omegaPlus = 0 := by
-  rw [dualConnectionWithMetric]
-  calc
-    omegaPlus.transpose * eta +
-        eta * (-(eta⁻¹ * omegaPlus.transpose * eta)) =
-        omegaPlus.transpose * eta -
-          eta * (eta⁻¹ * omegaPlus.transpose * eta) := by
-            simp [sub_eq_add_neg]
-    _ = omegaPlus.transpose * eta -
-          (eta * eta⁻¹) * omegaPlus.transpose * eta := by
-            simp only [mul_assoc]
-    _ = omegaPlus.transpose * eta -
-          (1 : Matrix (Fin 4) (Fin 4) ℝ) * omegaPlus.transpose * eta := by
-            rw [Matrix.mul_nonsing_inv eta hη]
-    _ = 0 := by
-      simp
+  rw [dualConnectionWithMetric, mul_neg, ← sub_eq_add_neg,
+    mul_assoc eta⁻¹ omegaPlus.transpose eta,
+    ← mul_assoc eta eta⁻¹ (omegaPlus.transpose * eta),
+    Matrix.mul_nonsing_inv eta hη, one_mul, sub_self]
 
 theorem dualConnectionWithMetric_formula
     (eta omegaPlus : Matrix (Fin 4) (Fin 4) ℝ)

@@ -1,0 +1,38 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.QuantumAlgebra.FreedZ2Example
+import InfoGeometry.QuantumAlgebra.FreedMathlibCohomology
+
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.rightConj_one
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.rightConj_mul
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.mul_rightConj
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.d₃_d₂
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.cocycle_add_coboundary
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.transgress_cocycle
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.transgress_one_left
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.transgress_one_right
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.associator_pentagon
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.transgress_d₂
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.mathlib_d_two
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.mathlib_d_three
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.isThreeCocycle_iff_mathlib
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.rightConj_product
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.tensorPhase_coboundary
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.tensorPhase_one
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.tensorPhase_associator
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.PhaseArrow.ext
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.phaseGroupoid
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_cocycle
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_normalized
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.s_mul_s
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_at_generator
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_not_normalized_coboundary
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_not_coboundary
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.w₂_not_mathlib_boundary
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.transgress_generator
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.liftedS_square
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.centralSign_square
+#print axioms InfoGeometry.QuantumAlgebra.FreedFiniteTransgression.Z2Example.centralSign_ne_id

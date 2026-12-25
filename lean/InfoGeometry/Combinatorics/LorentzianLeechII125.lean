@@ -145,6 +145,23 @@ theorem lorentzNormSq_weylDual : lorentzNormSq weylDual = 0 := by
 theorem lorentzInner_weylNull_weylDual : lorentzInner weylNull weylDual = -1 := by
   simp [lorentzInner, weylNull, weylDual, innerNumerator_zero_left]
 
+/-- Rank-one operator defined by the primitive null vector `weylNull` and the
+Lorentzian pairing. This is a linear shear direction, not the Drazin core
+projection of the operator itself. -/
+def weylNullShearOperator (x : II125) : II125 :=
+  (lorentzInner weylNull x) • weylNull
+
+/-- Coordinate form of the null shear in the chosen `Λ₂₄ ⊕ II₁,₁` carrier. -/
+theorem weylNullShearOperator_apply (x : II125) :
+    weylNullShearOperator x = (0, -x.2.2, 0) := by
+  simp [weylNullShearOperator, lorentzInner, weylNull, innerNumerator_zero_left]
+
+/-- The null shear is square-zero because its image lies on the null line. -/
+theorem weylNullShearOperator_sq (x : II125) :
+    weylNullShearOperator (weylNullShearOperator x) = 0 := by
+  rw [weylNullShearOperator_apply]
+  simp [weylNullShearOperator, lorentzInner, weylNull, innerNumerator_zero_left]
+
 /-- Orthogonal complement `weylNull⊥ ⊆ II125`. -/
 def weylPerp : AddSubgroup II125 where
   carrier := {x | lorentzInner weylNull x = 0}
@@ -164,6 +181,13 @@ theorem mem_weylPerp_iff (x : II125) : x ∈ weylPerp ↔ x.2.2 = 0 := by
   rcases x with ⟨x1, x2, x3⟩
   change lorentzInner (0, 1, 0) (x1, x2, x3) = 0 ↔ x3 = 0
   simp [lorentzInner, innerNumerator_zero_left]
+
+/-- The kernel of the rank-one null shear is exactly the orthogonal complement
+of its defining null vector. -/
+theorem weylNullShearOperator_eq_zero_iff (x : II125) :
+    weylNullShearOperator x = 0 ↔ x ∈ weylPerp := by
+  rw [weylNullShearOperator_apply, mem_weylPerp_iff]
+  simp
 
 theorem weylNull_mem_weylPerp : weylNull ∈ weylPerp := by
   rw [mem_weylPerp_iff]

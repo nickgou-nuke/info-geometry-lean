@@ -1,67 +1,71 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import Mathlib.Analysis.Complex.Basic
-import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NoncommRing
 
-set_option linter.unusedSectionVars false
-set_option linter.unnecessarySeqFocus false
-set_option linter.unusedVariables false
-set_option linter.dupNamespace false
+/-!
+# Finite matrix anticommutator trace identities
 
-noncomputable section
+This owner records finite-dimensional identities in `Mₙ(ℂ)`. It does not
+define Fréchet differential forms: those live in the derivation-form owners,
+where a form has its direction arguments and its alternation/linearity laws.
+-/
 
-open Matrix Complex
+set_option autoImplicit false
 
 namespace FrechetCliffordOperatorFormBridge
 
-/-- 0-Form Operator A ∈ Mₙ(ℂ). -/
-def Form0 (n : ℕ) [DecidableEq (Fin n)] := Matrix (Fin n) (Fin n) ℂ
+noncomputable section
 
-/-- 1-Form Fréchet Differential dA(H₁) ∈ Mₙ(ℂ). -/
-structure Form1 (n : ℕ) [DecidableEq (Fin n)] where
-  frechet_differential : Matrix (Fin n) (Fin n) ℂ
+variable {n : ℕ}
 
-/-- 2-Form Second Fréchet Differential d²A(H₁, H₂) ∈ Mₙ(ℂ). -/
-structure Form2 (n : ℕ) [DecidableEq (Fin n)] where
-  frechet_second_differential : Matrix (Fin n) (Fin n) ℂ
+/-- The matrix anticommutator of two operators. -/
+def matrixAnticommutator
+    (X Y : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
+  X * Y + Y * X
 
-namespace Form1
+/-- For any matrix, its self-anticommutator is twice its square. -/
+theorem matrix_anticommutator_self
+    (X : Matrix (Fin n) (Fin n) ℂ) :
+    matrixAnticommutator X X = (2 : ℂ) • (X * X) := by
+  unfold matrixAnticommutator
+  rw [← two_smul ℂ (X * X)]
 
-variable {n : ℕ} [DecidableEq (Fin n)] (df1 df2 : Form1 n)
+/-- If `X² = c I`, the self-anticommutator is `2 c I`. -/
+theorem matrix_anticommutator_square_identity
+    (X : Matrix (Fin n) (Fin n) ℂ) (c : ℂ)
+    (hX : X * X = c • (1 : Matrix (Fin n) (Fin n) ℂ)) :
+    matrixAnticommutator X X = (2 * c) • (1 : Matrix (Fin n) (Fin n) ℂ) := by
+  rw [matrix_anticommutator_self, hX, smul_smul]
 
-/-- Clifford Algebra Anticommutator for Fréchet 1-Forms: {dA₁, dA₂} = dA₁ dA₂ + dA₂ dA₁. -/
-def frechetCliffordAnticommutator (x y : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
-  x * y + y * x
-
-/-- **Theorem**: Clifford Fréchet 1-Form Nilpotent Square:
-    If dA * dA = c · 1, then {dA, dA} = 2c · 1. -/
-theorem frechet_clifford_square_identity (x : Matrix (Fin n) (Fin n) ℂ) (c : ℂ)
-    (h_sq : x * x = c • (1 : Matrix (Fin n) (Fin n) ℂ)) :
-    frechetCliffordAnticommutator x x = (2 * c) • (1 : Matrix (Fin n) (Fin n) ℂ) := by
-  dsimp [frechetCliffordAnticommutator]
-  rw [h_sq, ← add_smul]
-  congr 1
+/-- Cyclicity of finite matrix trace gives the anticommutator trace identity. -/
+theorem matrix_trace_anticommutator
+    (X Y : Matrix (Fin n) (Fin n) ℂ) :
+    Matrix.trace (matrixAnticommutator X Y) =
+      2 * Matrix.trace (X * Y) := by
+  unfold matrixAnticommutator
+  rw [Matrix.trace_add, Matrix.trace_mul_comm Y X]
   ring
 
-/-- **Theorem**: Fréchet Form Trace Pairing Conservation:
-    Tr({dA₁, dA₂}) = 2 Tr(dA₁ dA₂). -/
-theorem frechet_clifford_trace_pairing (x y : Matrix (Fin n) (Fin n) ℂ) :
-    trace (frechetCliffordAnticommutator x y) = 2 * trace (x * y) := by
-  dsimp [frechetCliffordAnticommutator]
-  rw [trace_add, trace_mul_comm y x]
-  ring
+/-- If an anticommutator equals a scalar matrix, its trace is dimension times
+that scalar. -/
+theorem matrix_trace_anticommutator_scalar
+    (X Y : Matrix (Fin n) (Fin n) ℂ) (c : ℂ)
+    (hXY : matrixAnticommutator X Y = c • (1 : Matrix (Fin n) (Fin n) ℂ)) :
+    Matrix.trace (matrixAnticommutator X Y) = c * (n : ℂ) := by
+  rw [hXY, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin]
+  simp [smul_eq_mul]
 
-/-- **Theorem**: Scalar-Valued Fréchet Clifford Relation Trace Normalization:
-    If {dA₁, dA₂} = 2 ⟨H₁, H₂⟩ · 1, then Tr({dA₁, dA₂}) = 2 n ⟨H₁, H₂⟩. -/
-theorem frechet_clifford_inner_product_trace (x y : Matrix (Fin n) (Fin n) ℂ) (inner_prod : ℂ)
-    (h_clifford : frechetCliffordAnticommutator x y = (2 * inner_prod) • (1 : Matrix (Fin n) (Fin n) ℂ)) :
-    trace (frechetCliffordAnticommutator x y) = (2 * inner_prod) * (n : ℂ) := by
-  rw [h_clifford, trace_smul, trace_one, Fintype.card_fin]
-  dsimp [smul_eq_mul]
+#print axioms matrix_anticommutator_self
+#print axioms matrix_anticommutator_square_identity
+#print axioms matrix_trace_anticommutator
+#print axioms matrix_trace_anticommutator_scalar
 
-end Form1
+end
 
 end FrechetCliffordOperatorFormBridge

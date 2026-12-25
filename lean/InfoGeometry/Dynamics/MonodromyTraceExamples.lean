@@ -15,12 +15,13 @@ Connects the shear monodromy (`ShearMonodromy`), the spectral-disk matrix zeta
 identity (`MatrixZetaSpectralDisk`), and the Hadjiivanov logarithmic CFT
 monodromy (`LogCftMonodromy`):
 
-1. `det_one_sub_smul_shearM`: `det (1 - z • shearM) = 1 - 3 * z + z ^ 2`.
-2. `phase_at_I_half`: `lcftPhase (I / 2) = Real.exp Real.pi`.
-3. `hadjiivanovMonodromy_charpoly`: `(hadjiivanovMonodromy h).charpoly = (X - C (lcftPhase h)) ^ 2`.
-4. `hadjiivanovMonodromy_det_one_sub`: `det (1 - z • hadjiivanovMonodromy h) = (1 - z * lcftPhase h) ^ 2`.
-5. `hadjiivanovMonodromy_pow_trace`: `tr (hadjiivanovMonodromy h ^ k) = 2 * lcftPhase h ^ k`.
-6. `hadjiivanovMonodromy_winding_readout`: normalized upper-right entry recovers `k`.
+1. `det_one_sub_smul_shearM` and `shear_reverse`: determinant and reverse
+   characteristic polynomial of the integral shear roundtrip.
+2. `shear_trace_zeta`: its convergent trace-zeta identity on the spectral disk.
+3. `phase_at_I_half`: `lcftPhase (I / 2) = Real.exp Real.pi`.
+4. `hadjiivanovMonodromy_charpoly`: `(hadjiivanovMonodromy h).charpoly = (X - C (lcftPhase h)) ^ 2`.
+5. `hadjiivanovMonodromy_det_one_sub`: `det (1 - z • hadjiivanovMonodromy h) = (1 - z * lcftPhase h) ^ 2`.
+6. `hadjiivanovMonodromy_pow_trace` and `hadjiivanovMonodromy_winding_readout`.
 -/
 
 noncomputable section

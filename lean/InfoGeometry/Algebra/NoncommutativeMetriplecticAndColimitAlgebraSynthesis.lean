@@ -14,6 +14,7 @@ import Mathlib.Algebra.Star.Basic
 import Mathlib.Tactic
 import InfoGeometry.Algebra.MatrixNoncommutativity
 import InfoGeometry.Algebra.NoncommutativeTetraktysFlows
+import InfoGeometry.Algebra.NoncommutativeCliffordPrimitives
 
 /-!
 # Noncommutative Metriplectic Dynamics & The Quotient ★-Algebra Cl_∞(A)
@@ -121,23 +122,18 @@ end ArchetypeMA1_UniversalMetriplecticDynamics
 
 universe u
 
-abbrev ClTower (A : Type u) : ℕ → Type u
-  | 0     => A
-  | n + 1 => Matrix (Fin 2) (Fin 2) (ClTower A n)
+abbrev ClTower (A : Type u) : ℕ → Type u :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ClTower A
 
-instance instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n)
-  | 0     => inferInstanceAs (Ring A)
-  | n + 1 => by
-      letI : Ring (ClTower A n) := instRingClTower n
-      exact inferInstanceAs (Ring (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+/-- Compatibility name for the canonical `ClTower` ring structure. This is
+not a second typeclass instance; the primitive tower owns instance search. -/
+abbrev instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower
 
-instance instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
-    ∀ n : ℕ, StarRing (ClTower A n)
-  | 0     => inferInstanceAs (StarRing A)
-  | n + 1 => by
-      letI : Ring (ClTower A n) := instRingClTower n
-      letI : StarRing (ClTower A n) := instStarRingClTower n
-      exact inferInstanceAs (StarRing (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+/-- Compatibility name for the canonical `ClTower` star-ring structure. -/
+abbrev instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
+    ∀ n : ℕ, StarRing (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instStarRingClTower
 
 variable {A : Type u} [Ring A]
 

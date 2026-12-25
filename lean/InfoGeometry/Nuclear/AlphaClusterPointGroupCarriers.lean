@@ -546,4 +546,562 @@ def AlphaClusterCarrierBoundaries
   rotCharIsIrrepCharacter ∧ averagedCharacterIsMultiplicity ∧
     acmSpectrumAndTransitions ∧ d3hMaximalInO3
 
+/-! ## 6. Octahedral `𝒪_h`, Harmonic Invariants `β₃₂`/`λ=4`, Double Groups & `ℐ_h` Threshold -/
+
+section DoublePointGroupSpinorAndHarmonics
+
+/-! ### 6A. `𝒪_h` Band Content & Odd-Parity Extinction -/
+
+theorem oh_orthogonal : ∀ g ∈ ohList, gᵀ * g = 1 := by decide
+
+theorem oh_neg_one_mem : (-1 : Matrix (Fin 3) (Fin 3) ℤ) ∈ ohList := by decide
+
+private def negSigns : List (Fin 3 → ℤ) :=
+  [![-1, -1, -1], ![-1, 1, 1], ![1, -1, 1], ![1, 1, -1]]
+
+private theorem allSigns_eq : allSigns = evenSigns ++ negSigns := rfl
+
+private theorem negSigns_eq : negSigns = evenSigns.map (fun s => -s) := by decide
+
+private theorem spMat_neg_sign (p : Equiv.Perm (Fin 3)) (s : Fin 3 → ℤ) :
+    spMat p (-s) = -spMat p s := by
+  ext i j
+  simp only [spMat, Matrix.of_apply, Matrix.neg_apply, Pi.neg_apply]
+  split_ifs <;> simp
+
+private theorem det3_neg (g : Matrix (Fin 3) (Fin 3) ℤ) : det3 (-g) = -det3 g := by
+  simp only [det3, Matrix.neg_apply, mul_neg, neg_mul, neg_neg, sub_eq_add_neg]
+  abel
+
+private theorem trace_neg_matrix (g : Matrix (Fin 3) (Fin 3) ℤ) : (-g).trace = -g.trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.neg_apply, Fin.sum_univ_three]
+  ring
+
+private theorem td_det_pm_one : ∀ g ∈ tdList, det3 g = 1 ∨ det3 g = -1 := by decide
+
+private theorem o3Char_neg_matrix (L : ℕ) {P : ℤ} (hP : P * P = 1)
+    {g : Matrix (Fin 3) (Fin 3) ℤ} (hg : det3 g = 1 ∨ det3 g = -1) :
+    o3Char L P (-g) = P * o3Char L P g := by
+  unfold o3Char classChar detTrace
+  rw [det3_neg, trace_neg_matrix]
+  rcases hg with h1 | h1
+  · simp [h1]
+  · simp [h1]
+    calc
+      rotChar L (-g.trace - 1) = 1 * rotChar L (-g.trace - 1) := (one_mul _).symm
+      _ = (P * P) * rotChar L (-g.trace - 1) := by rw [hP]
+      _ = P * (P * rotChar L (-g.trace - 1)) := mul_assoc _ _ _
+
+private theorem map_sum_perm_split (f : Matrix (Fin 3) (Fin 3) ℤ → ℤ) :
+    (ohList.map f).sum = (tdList.map f).sum + (tdList.map (fun g => f (-g))).sum := by
+  have hcell : ∀ p : Equiv.Perm (Fin 3),
+      ((allSigns.map (fun s => spMat p s)).map f).sum =
+        ((evenSigns.map (fun s => spMat p s)).map f).sum +
+        ((evenSigns.map (fun s => spMat p s)).map (fun g => f (-g))).sum := by
+    intro p
+    rw [allSigns_eq, negSigns_eq, List.map_append, List.map_append, List.sum_append]
+    congr 1
+    rw [List.map_map, List.map_map, List.map_map]
+    congr 1
+    refine List.map_congr_left ?_
+    intro s _
+    dsimp [Function.comp_def]
+    rw [spMat_neg_sign]
+  have hflat : ∀ ps : List (Equiv.Perm (Fin 3)),
+      ((ps.flatMap fun p => allSigns.map fun s => spMat p s).map f).sum =
+        ((ps.flatMap fun p => evenSigns.map fun s => spMat p s).map f).sum +
+        ((ps.flatMap fun p => evenSigns.map fun s => spMat p s).map (fun g => f (-g))).sum := by
+    intro ps
+    induction ps with
+    | nil => simp
+    | cons p ps ih =>
+      simp only [List.flatMap_cons, List.map_append, List.sum_append, ih, hcell p]
+      abel
+  exact hflat permList
+
+theorem oh_charSum (L : ℕ) {P : ℤ} (hP : P * P = 1) :
+    charSum ohList L P = (1 + P) * charSum tdList L P := by
+  unfold charSum
+  rw [map_sum_perm_split (o3Char L P)]
+  have hmap : List.map (fun g => o3Char L P (-g)) tdList =
+      List.map (fun g => P * o3Char L P g) tdList := by
+    refine List.map_congr_left ?_
+    intro g hg
+    exact o3Char_neg_matrix L hP (td_det_pm_one g hg)
+  rw [hmap]
+  have hsum_mul : ∀ l : List (Matrix (Fin 3) (Fin 3) ℤ),
+      (l.map (fun g => P * o3Char L P g)).sum = P * (l.map (o3Char L P)).sum := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons x xs ih => simp [ih, mul_add]
+  rw [hsum_mul, add_mul, one_mul]
+
+theorem oh_band_minus_zero (L : ℕ) : charSum ohList L (-1) = 0 := by
+  rw [oh_charSum L (by norm_num)]
+  norm_num
+
+theorem oh_band_plus (L : ℕ) :
+    charSum ohList L 1 = 48 * (tdPlusTable ⟨L % 12, Nat.mod_lt _ (by norm_num)⟩ + L / 12) := by
+  rw [oh_charSum L (by norm_num), td_band_plus]
+  omega
+
+theorem oh_lowest_nontrivial_multipole_four :
+    charSum ohList 1 1 = 0 ∧ charSum ohList 2 1 = 0 ∧
+      charSum ohList 3 1 = 0 ∧ charSum ohList 4 1 = 48 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · rw [oh_band_plus]
+      decide
+
+/-! ### 6B. Exact Harmonic Polynomial Invariants (`β₃₂` and `λ = 4` Cubic) -/
+
+/-- The `𝒯_d` tetrahedral octupole harmonic `Y_{32}^{(-)} ∝ xyz`. -/
+def tetraHarmonic32 (v : Fin 3 → ℝ) : ℝ := v 0 * v 1 * v 2
+
+/-- The `𝒪_h` cubic (`λ = 4`) harmonic `x⁴ + y⁴ + z⁴ - 3(x²y² + y²z² + z²x²)`. -/
+def cubicHarmonic4 (v : Fin 3 → ℝ) : ℝ :=
+  v 0 ^ 4 + v 1 ^ 4 + v 2 ^ 4 -
+    3 * (v 0 ^ 2 * v 1 ^ 2 + v 1 ^ 2 * v 2 ^ 2 + v 2 ^ 2 * v 0 ^ 2)
+
+/-- Unnormalized solid harmonic `r⁴ Y₄₀ ∝ (35 z⁴ - 30 z² r² + 3 r⁴) / 8`. -/
+noncomputable def solidY40 (v : Fin 3 → ℝ) : ℝ :=
+  (35 * v 2 ^ 4 - 30 * v 2 ^ 2 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) +
+    3 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) ^ 2) / 8
+
+/-- Unnormalized solid harmonic `Re(r⁴ Y₄₄) ∝ x⁴ - 6 x² y² + y⁴`. -/
+def solidY44 (v : Fin 3 → ℝ) : ℝ :=
+  v 0 ^ 4 - 6 * v 0 ^ 2 * v 1 ^ 2 + v 1 ^ 4
+
+private theorem spMat_real_mulVec (p : Equiv.Perm (Fin 3)) (s : Fin 3 → ℤ)
+    (v : Fin 3 → ℝ) (i : Fin 3) :
+    ((spMat p s).map (Int.castRingHom ℝ) *ᵥ v) i = (s i : ℝ) * v (p i) := by
+  simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, spMat, Matrix.of_apply]
+  rw [Finset.sum_eq_single (p i)]
+  · simp
+  · intro j _ hj
+    simp [Ne.symm hj]
+  · intro hi
+    exact absurd (Finset.mem_univ (p i)) hi
+
+private theorem permList_eval (p : Equiv.Perm (Fin 3)) (hp : p ∈ permList) :
+    (p 0 = 0 ∧ p 1 = 1 ∧ p 2 = 2) ∨
+    (p 0 = 1 ∧ p 1 = 0 ∧ p 2 = 2) ∨
+    (p 0 = 2 ∧ p 1 = 1 ∧ p 2 = 0) ∨
+    (p 0 = 0 ∧ p 1 = 2 ∧ p 2 = 1) ∨
+    (p 0 = 2 ∧ p 1 = 0 ∧ p 2 = 1) ∨
+    (p 0 = 1 ∧ p 1 = 2 ∧ p 2 = 0) := by
+  revert p hp
+  decide
+
+theorem tetraHarmonic32_td_invariant :
+    ∀ g ∈ tdList, ∀ v : Fin 3 → ℝ,
+      tetraHarmonic32 (g.map (Int.castRingHom ℝ) *ᵥ v) = tetraHarmonic32 v := by
+  intro g hg v
+  simp only [tdList, List.mem_flatMap, List.mem_map] at hg
+  rcases hg with ⟨p, hp, s, hs, rfl⟩
+  unfold tetraHarmonic32
+  rw [spMat_real_mulVec p s v 0, spMat_real_mulVec p s v 1, spMat_real_mulVec p s v 2]
+  have hs1 : (s 0 : ℝ) * (s 1 : ℝ) * (s 2 : ℝ) = 1 := by
+    rcases (by simpa [evenSigns] using hs) with rfl | rfl | rfl | rfl <;> norm_num
+  have hp1 : v (p 0) * v (p 1) * v (p 2) = v 0 * v 1 * v 2 := by
+    rcases permList_eval p hp with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ |
+      ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ <;>
+      rw [h0, h1, h2] <;> ac_rfl
+  calc
+    (s 0 : ℝ) * v (p 0) * ((s 1 : ℝ) * v (p 1)) * ((s 2 : ℝ) * v (p 2))
+        = ((s 0 : ℝ) * (s 1 : ℝ) * (s 2 : ℝ)) * (v (p 0) * v (p 1) * v (p 2)) := by ac_rfl
+    _ = 1 * (v 0 * v 1 * v 2) := by rw [hs1, hp1]
+    _ = v 0 * v 1 * v 2 := one_mul _
+
+theorem tetraHarmonic32_neg (v : Fin 3 → ℝ) :
+    tetraHarmonic32 (-v) = -tetraHarmonic32 v := by
+  unfold tetraHarmonic32
+  simp only [Pi.neg_apply]
+  ring
+
+theorem cubicHarmonic4_oh_invariant :
+    ∀ g ∈ ohList, ∀ v : Fin 3 → ℝ,
+      cubicHarmonic4 (g.map (Int.castRingHom ℝ) *ᵥ v) = cubicHarmonic4 v := by
+  intro g hg v
+  simp only [ohList, List.mem_flatMap, List.mem_map] at hg
+  rcases hg with ⟨p, hp, s, hs, rfl⟩
+  unfold cubicHarmonic4
+  rw [spMat_real_mulVec p s v 0, spMat_real_mulVec p s v 1, spMat_real_mulVec p s v 2]
+  have hsq : ∀ i : Fin 3, (s i : ℝ) ^ 2 = 1 := by
+    intro i
+    rcases (by simpa [allSigns] using hs) with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      fin_cases i <;> norm_num
+  have hpow4 : ∀ i : Fin 3, (s i : ℝ) ^ 4 = 1 := by
+    intro i
+    rw [show (s i : ℝ) ^ 4 = ((s i : ℝ) ^ 2) ^ 2 by ring, hsq i]
+    norm_num
+  have hs_drop :
+      ((s 0 : ℝ) * v (p 0)) ^ 4 + ((s 1 : ℝ) * v (p 1)) ^ 4 + ((s 2 : ℝ) * v (p 2)) ^ 4 -
+        3 * (((s 0 : ℝ) * v (p 0)) ^ 2 * ((s 1 : ℝ) * v (p 1)) ^ 2 +
+             ((s 1 : ℝ) * v (p 1)) ^ 2 * ((s 2 : ℝ) * v (p 2)) ^ 2 +
+             ((s 2 : ℝ) * v (p 2)) ^ 2 * ((s 0 : ℝ) * v (p 0)) ^ 2) =
+      v (p 0) ^ 4 + v (p 1) ^ 4 + v (p 2) ^ 4 -
+        3 * (v (p 0) ^ 2 * v (p 1) ^ 2 + v (p 1) ^ 2 * v (p 2) ^ 2 + v (p 2) ^ 2 * v (p 0) ^ 2) := by
+    have h02 := hsq 0; have h12 := hsq 1; have h22 := hsq 2
+    have h04 := hpow4 0; have h14 := hpow4 1; have h24 := hpow4 2
+    calc
+      ((s 0 : ℝ) * v (p 0)) ^ 4 + ((s 1 : ℝ) * v (p 1)) ^ 4 + ((s 2 : ℝ) * v (p 2)) ^ 4 -
+        3 * (((s 0 : ℝ) * v (p 0)) ^ 2 * ((s 1 : ℝ) * v (p 1)) ^ 2 +
+             ((s 1 : ℝ) * v (p 1)) ^ 2 * ((s 2 : ℝ) * v (p 2)) ^ 2 +
+             ((s 2 : ℝ) * v (p 2)) ^ 2 * ((s 0 : ℝ) * v (p 0)) ^ 2)
+          = (s 0 : ℝ) ^ 4 * v (p 0) ^ 4 + (s 1 : ℝ) ^ 4 * v (p 1) ^ 4 + (s 2 : ℝ) ^ 4 * v (p 2) ^ 4 -
+              3 * ((s 0 : ℝ) ^ 2 * (s 1 : ℝ) ^ 2 * (v (p 0) ^ 2 * v (p 1) ^ 2) +
+                   (s 1 : ℝ) ^ 2 * (s 2 : ℝ) ^ 2 * (v (p 1) ^ 2 * v (p 2) ^ 2) +
+                   (s 2 : ℝ) ^ 2 * (s 0 : ℝ) ^ 2 * (v (p 2) ^ 2 * v (p 0) ^ 2)) := by
+            simp only [mul_pow]; ac_rfl
+      _ = v (p 0) ^ 4 + v (p 1) ^ 4 + v (p 2) ^ 4 -
+            3 * (v (p 0) ^ 2 * v (p 1) ^ 2 + v (p 1) ^ 2 * v (p 2) ^ 2 + v (p 2) ^ 2 * v (p 0) ^ 2) := by
+          rw [h04, h14, h24, h02, h12, h22]; simp only [one_mul]
+  rw [hs_drop]
+  rcases permList_eval p hp with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ |
+    ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ <;>
+    rw [h0, h1, h2] <;> simp only [mul_comm, add_comm, add_left_comm, add_assoc]
+
+theorem cubicHarmonic4_solid_harmonic_decomp (v : Fin 3 → ℝ) :
+    cubicHarmonic4 v = solidY40 v + (5 / 8 : ℝ) * solidY44 v := by
+  unfold cubicHarmonic4 solidY40 solidY44
+  ring
+
+theorem cubicHarmonic4_orthonormal_ratio_sq :
+    ((5 / 8 : ℝ) / (Real.sqrt 70 / 8)) ^ 2 = 5 / 14 := by
+  have hsq : Real.sqrt 70 ^ 2 = 70 := Real.sq_sqrt (by norm_num)
+  calc
+    ((5 / 8 : ℝ) / (Real.sqrt 70 / 8)) ^ 2 = 25 / Real.sqrt 70 ^ 2 := by ring
+    _ = 25 / 70 := by rw [hsq]
+    _ = 5 / 14 := by norm_num
+
+theorem tetraHarmonic32_harmonic (v : Fin 3 → ℝ) :
+    ∑ i : Fin 3, deriv (fun t => deriv (fun u => tetraHarmonic32 (Function.update v i u)) t) (v i) = 0 := by
+  rw [Fin.sum_univ_three]
+  have h0 : (fun t => deriv (fun u => tetraHarmonic32 (Function.update v 0 u)) t) =
+      fun _ => v 1 * v 2 := by
+    ext t
+    have hfun : (fun u => tetraHarmonic32 (Function.update v 0 u)) =
+        fun u => u * (v 1 * v 2) := by
+      ext u
+      simp [tetraHarmonic32, Function.update, mul_assoc]
+    rw [hfun]
+    simp [one_mul, ((hasDerivAt_id t).mul_const (v 1 * v 2)).deriv]
+  have h1 : (fun t => deriv (fun u => tetraHarmonic32 (Function.update v 1 u)) t) =
+      fun _ => v 0 * v 2 := by
+    ext t
+    have hfun : (fun u => tetraHarmonic32 (Function.update v 1 u)) =
+        fun u => u * (v 0 * v 2) := by
+      ext u
+      simp [tetraHarmonic32, Function.update]
+      ring
+    rw [hfun]
+    simp [one_mul, ((hasDerivAt_id t).mul_const (v 0 * v 2)).deriv]
+  have h2 : (fun t => deriv (fun u => tetraHarmonic32 (Function.update v 2 u)) t) =
+      fun _ => v 0 * v 1 := by
+    ext t
+    have hfun : (fun u => tetraHarmonic32 (Function.update v 2 u)) =
+        fun u => u * (v 0 * v 1) := by
+      ext u
+      simp [tetraHarmonic32, Function.update]
+      ring
+    rw [hfun]
+    simp [one_mul, ((hasDerivAt_id t).mul_const (v 0 * v 1)).deriv]
+  rw [h0, h1, h2]
+  simp
+
+private theorem second_deriv_poly4 (a b c t : ℝ) :
+    deriv (fun s => deriv (fun u => u ^ 4 + a * u ^ 2 + b * u + c) s) t = 12 * t ^ 2 + 2 * a := by
+  have hd1 : ∀ s : ℝ,
+      deriv (fun u => u ^ 4 + a * u ^ 2 + b * u + c) s = 4 * s ^ 3 + 2 * a * s + b := by
+    intro s
+    have h1 : HasDerivAt (fun u : ℝ => u ^ 4) (4 * s ^ 3) s := by
+      simpa using (hasDerivAt_pow 4 s)
+    have h2 : HasDerivAt (fun u : ℝ => a * u ^ 2) (a * (2 * s)) s := by
+      simpa using ((hasDerivAt_pow 2 s).const_mul a)
+    have h3 : HasDerivAt (fun u : ℝ => b * u) (b * 1) s := (hasDerivAt_id s).const_mul b
+    have h4 : HasDerivAt (fun _ : ℝ => c) 0 s := hasDerivAt_const s c
+    have hall : HasDerivAt (fun u => u ^ 4 + a * u ^ 2 + b * u + c)
+        (4 * s ^ 3 + a * (2 * s) + b * 1 + 0) s := ((h1.add h2).add h3).add h4
+    rw [hall.deriv]
+    ring
+  have hd_eq : (fun s => deriv (fun u => u ^ 4 + a * u ^ 2 + b * u + c) s) =
+      fun s => 4 * s ^ 3 + 2 * a * s + b := funext hd1
+  rw [hd_eq]
+  have g1 : HasDerivAt (fun s : ℝ => 4 * s ^ 3) (4 * (3 * t ^ 2)) t := by
+    simpa using ((hasDerivAt_pow 3 t).const_mul (4 : ℝ))
+  have g2 : HasDerivAt (fun s : ℝ => 2 * a * s) (2 * a * 1) t := (hasDerivAt_id t).const_mul (2 * a)
+  have g3 : HasDerivAt (fun _ : ℝ => b) 0 t := hasDerivAt_const t b
+  have gall : HasDerivAt (fun s => 4 * s ^ 3 + 2 * a * s + b) (4 * (3 * t ^ 2) + 2 * a * 1 + 0) t :=
+    (g1.add g2).add g3
+  rw [gall.deriv]
+  ring
+
+theorem cubicHarmonic4_harmonic (v : Fin 3 → ℝ) :
+    ∑ i : Fin 3, deriv (fun t => deriv (fun u => cubicHarmonic4 (Function.update v i u)) t) (v i) = 0 := by
+  rw [Fin.sum_univ_three]
+  have f0 : (fun u => cubicHarmonic4 (Function.update v 0 u)) =
+      fun u => u ^ 4 + (-3 * (v 1 ^ 2 + v 2 ^ 2)) * u ^ 2 + 0 * u +
+        (v 1 ^ 4 + v 2 ^ 4 - 3 * v 1 ^ 2 * v 2 ^ 2) := by
+    ext u; simp [cubicHarmonic4, Function.update]; ring
+  have f1 : (fun u => cubicHarmonic4 (Function.update v 1 u)) =
+      fun u => u ^ 4 + (-3 * (v 0 ^ 2 + v 2 ^ 2)) * u ^ 2 + 0 * u +
+        (v 0 ^ 4 + v 2 ^ 4 - 3 * v 2 ^ 2 * v 0 ^ 2) := by
+    ext u; simp [cubicHarmonic4, Function.update]; ring
+  have f2 : (fun u => cubicHarmonic4 (Function.update v 2 u)) =
+      fun u => u ^ 4 + (-3 * (v 0 ^ 2 + v 1 ^ 2)) * u ^ 2 + 0 * u +
+        (v 0 ^ 4 + v 1 ^ 4 - 3 * v 0 ^ 2 * v 1 ^ 2) := by
+    ext u; simp [cubicHarmonic4, Function.update]; ring
+  have d0 : deriv (fun t => deriv (fun u => cubicHarmonic4 (Function.update v 0 u)) t) (v 0) =
+      12 * v 0 ^ 2 - 6 * (v 1 ^ 2 + v 2 ^ 2) := by
+    simp only [f0, second_deriv_poly4]; ring
+  have d1 : deriv (fun t => deriv (fun u => cubicHarmonic4 (Function.update v 1 u)) t) (v 1) =
+      12 * v 1 ^ 2 - 6 * (v 0 ^ 2 + v 2 ^ 2) := by
+    simp only [f1, second_deriv_poly4]; ring
+  have d2 : deriv (fun t => deriv (fun u => cubicHarmonic4 (Function.update v 2 u)) t) (v 2) =
+      12 * v 2 ^ 2 - 6 * (v 0 ^ 2 + v 1 ^ 2) := by
+    simp only [f2, second_deriv_poly4]; ring
+  rw [d0, d1, d2]
+  ring
+
+/-! ### 6C. Double Point Groups `𝒯_d^D`, `𝒪_h^D`, `ℐ_h^D` & 4-Fold Spinor Degeneracy `G₃/₂` -/
+
+/-- Exact Burnside/Frobenius spinor-sector irrep dimension-square sums for
+`𝒯_d^D` (order 48, irreps `2, 2, 4`), `𝒪_h^D` (order 96, parity-doubled),
+and `ℐ_h^D` (order 240, irreps `2, 2, 4, 6`). -/
+theorem double_point_group_spinor_dim_sums :
+    (48 : ℕ) = 24 + (2 ^ 2 + 2 ^ 2 + 4 ^ 2) ∧
+    (96 : ℕ) = 48 + 2 * (2 ^ 2 + 2 ^ 2 + 4 ^ 2) ∧
+    (240 : ℕ) = 120 + 2 * (2 ^ 2 + 2 ^ 2 + 4 ^ 2 + 6 ^ 2) := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- Exact Weyl numerator of the spinor `C₃` character `χ_{k + 1/2}(2π/3) = sin((k+1) 2π/3) / sin(π/3)`. -/
+def spinorC3Char (k : ℕ) : ℤ :=
+  match k % 3 with
+  | 0 => 1
+  | 1 => -1
+  | _ => 0
+
+private theorem sin_add_nat_mul_two_pi (n : ℕ) (x : ℝ) :
+    Real.sin ((n : ℝ) * (2 * Real.pi) + x) = Real.sin x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [show ((n + 1 : ℕ) : ℝ) * (2 * Real.pi) + x = ((n : ℝ) * (2 * Real.pi) + x) + 2 * Real.pi by
+      push_cast; ring]
+    rw [Real.sin_add_two_pi, ih]
+
+theorem spinorC3Char_mul_sin (k : ℕ) :
+    (spinorC3Char k : ℝ) * Real.sin (Real.pi / 3) =
+      Real.sin (((k + 1 : ℕ) : ℝ) * (2 * Real.pi / 3)) := by
+  have hdiv : k = 3 * (k / 3) + k % 3 := (Nat.div_add_mod k 3).symm
+  have hr : (((k + 1 : ℕ) : ℝ) * (2 * Real.pi / 3)) =
+      ((k / 3 : ℕ) : ℝ) * (2 * Real.pi) + (((k % 3 + 1 : ℕ) : ℝ) * (2 * Real.pi / 3)) := by
+    conv_lhs => rw [hdiv]
+    push_cast
+    ring
+  rw [hr, sin_add_nat_mul_two_pi]
+  have hmod : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
+  rcases hmod with hm | hm | hm
+  · rw [spinorC3Char, hm]
+    simp only [Int.cast_one, one_mul]
+    rw [show ((0 + 1 : ℕ) : ℝ) * (2 * Real.pi / 3) = Real.pi - Real.pi / 3 by norm_num; ring,
+      Real.sin_pi_sub]
+  · rw [spinorC3Char, hm]
+    simp only [Int.cast_neg, Int.cast_one, neg_one_mul]
+    rw [show ((1 + 1 : ℕ) : ℝ) * (2 * Real.pi / 3) = Real.pi / 3 + Real.pi by norm_num; ring,
+      Real.sin_add_pi]
+  · rw [spinorC3Char, hm]
+    simp only [Int.cast_zero, zero_mul]
+    rw [show ((2 + 1 : ℕ) : ℝ) * (2 * Real.pi / 3) = 2 * Real.pi by norm_num; ring,
+      Real.sin_two_pi]
+
+/-- Exact `𝒯_d^D` character inner product `48 · m_{G₃/₂}(j = k + 1/2)`:
+`2 * 4 * (2k + 2) - 2 * 8 * spinorC3Char k` (remaining classes `6C₂, 6S₄, 6S̄₄, 12σ_d` have
+`χ_{G₃/₂} = 0`). -/
+def tdDoubleG32Num (k : ℕ) : ℤ :=
+  2 * 4 * (2 * (k : ℤ) + 2) - 2 * 8 * spinorC3Char k
+
+/-- Exact `𝒯_d^D` spinor character orthogonality relations across the 8 conjugacy classes
+`{E, Ē, 8C₃, 8C̄₃, 6C₂, 6S₄, 6S̄₄, 12σ_d}` for `G₃/₂`, `E₁/₂`, `E₅/₂`. -/
+theorem tdDouble_G32_orthogonality :
+    (1 * 4 * 4 + 1 * (-4) * (-4) + 8 * (-1) * (-1) + 8 * 1 * 1 +
+      6 * 0 * 0 + 6 * 0 * 0 + 6 * 0 * 0 + 12 * 0 * 0 : ℝ) = 48 ∧
+    (1 * 4 * 2 + 1 * (-4) * (-2) + 8 * (-1) * 1 + 8 * 1 * (-1) : ℝ) = 0 ∧
+    (1 * 2 ^ 2 + 1 * (-2) ^ 2 + 8 * 1 ^ 2 + 8 * (-1) ^ 2 +
+      6 * Real.sqrt 2 ^ 2 + 6 * (-Real.sqrt 2) ^ 2 : ℝ) = 48 ∧
+    (1 * 2 * 2 + 1 * (-2) * (-2) + 8 * 1 * 1 + 8 * (-1) * (-1) +
+      6 * Real.sqrt 2 * (-Real.sqrt 2) + 6 * (-Real.sqrt 2) * Real.sqrt 2 : ℝ) = 0 := by
+  have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · calc
+      (1 * 2 ^ 2 + 1 * (-2) ^ 2 + 8 * 1 ^ 2 + 8 * (-1) ^ 2 +
+          6 * Real.sqrt 2 ^ 2 + 6 * (-Real.sqrt 2) ^ 2 : ℝ)
+          = 24 + 12 * Real.sqrt 2 ^ 2 := by ring
+      _ = 24 + 12 * 2 := by rw [hsq]
+      _ = 48 := by norm_num
+  · calc
+      (1 * 2 * 2 + 1 * (-2) * (-2) + 8 * 1 * 1 + 8 * (-1) * (-1) +
+          6 * Real.sqrt 2 * (-Real.sqrt 2) + 6 * (-Real.sqrt 2) * Real.sqrt 2 : ℝ)
+          = 24 - 12 * Real.sqrt 2 ^ 2 := by ring
+      _ = 24 - 12 * 2 := by rw [hsq]
+      _ = 0 := by norm_num
+
+theorem tdDouble_G32_mult_eq (k : ℕ) :
+    tdDoubleG32Num k = 48 * (((k + 2) / 3 : ℕ) : ℤ) := by
+  unfold tdDoubleG32Num spinorC3Char
+  have hmod : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
+  rcases hmod with hm | hm | hm
+  · simp only [hm]
+    omega
+  · simp only [hm]
+    omega
+  · simp only [hm]
+    omega
+
+theorem tdDouble_spinor_dim_partition (k : ℕ) :
+    2 * ((k + 2) / 3) ≤ k + 1 ∧
+      4 * ((k + 2) / 3) + 2 * (k + 1 - 2 * ((k + 2) / 3)) = 2 * k + 2 := by
+  omega
+
+theorem tdDouble_low_j_splitting :
+    (List.range 6).map (fun k => (k + 2) / 3) = [0, 1, 1, 1, 2, 2] := by
+  decide
+
+/-! ### 6D. Icosahedral `ℐ_h` (`|ℐ_h| = 120`) Multipole Threshold `λ ≥ 6` -/
+
+/-- Exact integer contribution of the paired `C₅` and `C₅²` conjugacy classes
+`χ_L(2π/5) + χ_L(4π/5)` in the icosahedral group `ℐ ≅ A₅`. -/
+def icoC5PairChar (L : ℕ) : ℤ :=
+  match L % 5 with
+  | 0 => 2
+  | 1 => 1
+  | 2 => 0
+  | 3 => -1
+  | _ => -2
+
+theorem chebA_add_five_of_golden {R : Type*} [CommRing R] (s : R) (hs : s ^ 2 + s - 1 = 0)
+    (m : ℕ) :
+    chebA s (m + 5) = chebA s m := by
+  have h2 := chebA_add_two s m
+  have h3 := chebA_add_two s (m + 1)
+  have h4 := chebA_add_two s (m + 2)
+  have h5 := chebA_add_two s (m + 3)
+  linear_combination h5 + s * h4 + (s ^ 2 - 1) * h3 + (s ^ 3 - 2 * s) * h2 +
+    ((s ^ 2 - s - 1) * chebA s (m + 1) - (s - 1) * chebA s m) * hs
+
+private theorem chebA_golden_values {R : Type*} [CommRing R] (s : R) (hs : s ^ 2 + s - 1 = 0) :
+    chebA s 2 = -1 - s ∧ chebA s 3 = -1 - s ∧ chebA s 4 = s ∧ chebA s 5 = 2 := by
+  have c2 : chebA s 2 = s * chebA s 1 - chebA s 0 := chebA_add_two s 0
+  have c3 : chebA s 3 = s * chebA s 2 - chebA s 1 := chebA_add_two s 1
+  have c4 : chebA s 4 = s * chebA s 3 - chebA s 2 := chebA_add_two s 2
+  have c5 : chebA s 5 = s * chebA s 4 - chebA s 3 := chebA_add_two s 3
+  simp only [chebA_one, chebA_zero] at c2 c3 c4 c5
+  have hc2 : chebA s 2 = -1 - s := by linear_combination c2 + hs
+  have hc3 : chebA s 3 = -1 - s := by
+    rw [hc2] at c3
+    linear_combination c3 - hs
+  have hc4 : chebA s 4 = s := by
+    rw [hc2, hc3] at c4
+    linear_combination c4 - hs
+  have hc5 : chebA s 5 = 2 := by
+    rw [hc3, hc4] at c5
+    linear_combination c5 + hs
+  exact ⟨hc2, hc3, hc4, hc5⟩
+
+private theorem rotChar_add_five_of_golden_pair {R : Type*} [CommRing R] (s₁ s₂ : R)
+    (hsum : s₁ + s₂ = -1) (hprod : s₁ * s₂ = -1) (L : ℕ) :
+    rotChar (L + 5) s₁ + rotChar (L + 5) s₂ = rotChar L s₁ + rotChar L s₂ := by
+  have hs1 : s₁ ^ 2 + s₁ - 1 = 0 := by
+    calc
+      s₁ ^ 2 + s₁ - 1 = s₁ ^ 2 - (s₁ + s₂) * s₁ + s₁ * s₂ := by rw [hsum, hprod]; ring
+      _ = 0 := by ring
+  have hs2 : s₂ ^ 2 + s₂ - 1 = 0 := by
+    calc
+      s₂ ^ 2 + s₂ - 1 = s₂ ^ 2 - (s₁ + s₂) * s₂ + s₁ * s₂ := by rw [hsum, hprod]; ring
+      _ = 0 := by ring
+  have hstep : ∀ s : R, s ^ 2 + s - 1 = 0 → ∀ m : ℕ,
+      chebA s (m + 1) + chebA s (m + 2) + chebA s (m + 3) + chebA s (m + 4) + chebA s (m + 5) =
+        chebA s 1 + chebA s 2 + chebA s 3 + chebA s 4 + chebA s 5 := by
+    intro s hs m
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      have h5 := chebA_add_five_of_golden s hs (m + 1)
+      linear_combination ih + h5
+  obtain ⟨a2, a3, a4, a5⟩ := chebA_golden_values s₁ hs1
+  obtain ⟨b2, b3, b4, b5⟩ := chebA_golden_values s₂ hs2
+  have hs12_sum : chebA s₁ 1 + chebA s₁ 2 + chebA s₁ 3 + chebA s₁ 4 + chebA s₁ 5 +
+      (chebA s₂ 1 + chebA s₂ 2 + chebA s₂ 3 + chebA s₂ 4 + chebA s₂ 5) = 0 := by
+    rw [chebA_one, chebA_one, a2, a3, a4, a5, b2, b3, b4, b5]
+    ring
+  simp only [rotChar_succ]
+  have hf1 := hstep s₁ hs1 L
+  have hf2 := hstep s₂ hs2 L
+  linear_combination hf1 + hf2 + hs12_sum
+
+theorem rotChar_golden_pair (L : ℕ) {R : Type*} [CommRing R] (s₁ s₂ : R)
+    (hsum : s₁ + s₂ = -1) (hprod : s₁ * s₂ = -1) :
+    rotChar L s₁ + rotChar L s₂ = (icoC5PairChar L : R) := by
+  have hs1 : s₁ ^ 2 + s₁ - 1 = 0 := by
+    calc
+      s₁ ^ 2 + s₁ - 1 = s₁ ^ 2 - (s₁ + s₂) * s₁ + s₁ * s₂ := by rw [hsum, hprod]; ring
+      _ = 0 := by ring
+  have hs2 : s₂ ^ 2 + s₂ - 1 = 0 := by
+    calc
+      s₂ ^ 2 + s₂ - 1 = s₂ ^ 2 - (s₁ + s₂) * s₂ + s₁ * s₂ := by rw [hsum, hprod]; ring
+      _ = 0 := by ring
+  obtain ⟨a2, a3, a4, _⟩ := chebA_golden_values s₁ hs1
+  obtain ⟨b2, b3, b4, _⟩ := chebA_golden_values s₂ hs2
+  induction L using Nat.strong_induction_on with
+  | _ L ih =>
+    by_cases hL : L < 5
+    · interval_cases L
+      · simp [rotChar_zero, icoC5PairChar]; ring
+      · simp [rotChar_succ, rotChar_zero, icoC5PairChar]; linear_combination hsum
+      · simp [rotChar_succ, rotChar_zero, a2, b2, icoC5PairChar]
+      · simp [rotChar_succ, rotChar_zero, a2, a3, b2, b3, icoC5PairChar]
+        linear_combination -hsum
+      · simp [rotChar_succ, rotChar_zero, a2, a3, a4, b2, b3, b4, icoC5PairChar]
+        ring
+    · obtain ⟨k, rfl⟩ : ∃ k, L = k + 5 := ⟨L - 5, by omega⟩
+      rw [rotChar_add_five_of_golden_pair s₁ s₂ hsum hprod k, ih k (by omega)]
+      simp [icoC5PairChar]
+
+/-- Exact character sum over the proper icosahedral group `ℐ` (60 elements:
+`E + 12C₅ + 12C₅² + 20C₃ + 15C₂`) for spin `L`. -/
+def icoCharSum (L : ℕ) : ℤ :=
+  (2 * (L : ℤ) + 1) + 12 * icoC5PairChar L + 20 * rotChar L (-1) + 15 * rotChar L (-2)
+
+/-- Exact character sum over the full icosahedral point group `ℐ_h = ℐ × {±I}` (120 elements)
+for the `O(3)` irrep `L^P` (`P = 1` or `P = -1`). -/
+def ihCharSum (L : ℕ) (P : ℤ) : ℤ :=
+  (1 + P) * icoCharSum L
+
+theorem icoCharSum_add_thirty (L : ℕ) :
+    icoCharSum (L + 30) = icoCharSum L + 60 := by
+  unfold icoCharSum
+  have hc5 : icoC5PairChar (L + 30) = icoC5PairChar L := by
+    simp [icoC5PairChar, Nat.add_mod]
+  have hc3 : rotChar (L + 30) (-1 : ℤ) = rotChar L (-1) := by
+    have hr := rotChar_neg_one_add_three
+    rw [show L + 30 = L + 3 + 3 + 3 + 3 + 3 + 3 + 3 + 3 + 3 + 3 by rfl]
+    repeat rw [hr]
+  have hc2 : rotChar (L + 30) (-2 : ℤ) = rotChar L (-2) := by
+    rw [rotChar_neg_two, rotChar_neg_two, pow_add]
+    norm_num
+  rw [hc5, hc3, hc2]
+  push_cast
+  ring
+
+theorem ih_no_invariant_below_six (L : ℕ) (h1 : 1 ≤ L) (h5 : L ≤ 5) :
+    ihCharSum L 1 = 0 ∧ ihCharSum L (-1) = 0 := by
+  interval_cases L <;> refine ⟨?_, ?_⟩ <;> decide
+
+theorem ih_first_nontrivial_multipole_six :
+    ihCharSum 6 1 = 120 ∧ ihCharSum 6 (-1) = 0 := by
+  refine ⟨?_, ?_⟩ <;> decide
+
+end DoublePointGroupSpinorAndHarmonics
+
 end InfoGeometry.Nuclear.AlphaClusterPointGroupCarriers

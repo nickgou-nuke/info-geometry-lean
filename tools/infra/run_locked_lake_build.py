@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -89,8 +90,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         default=None,
         help=(
-            "CPU-affinity core cap via taskset (default: 4, or LAKE_MAX_JOBS, "
-            "clamped dynamically by MemAvailable // 16)."
+            "CPU-affinity core cap via taskset "
+            "(auto-scaled by MemAvailable and CPU cores, or LAKE_MAX_JOBS)."
         ),
     )
     parser.add_argument(
@@ -201,7 +202,16 @@ def main() -> int:
             cmd.append("--wfail")
         if args.targets:
             cmd.extend(args.targets)
-        return subprocess.run(cmd, cwd=Path(__file__).resolve().parents[2]).returncode
+        env = os.environ.copy()
+        if args.jobs is not None:
+            env["LAKE_MAX_JOBS"] = str(args.jobs)
+        if args.memory_high_gb is not None:
+            env["LAKE_MEMORY_HIGH_GB"] = str(args.memory_high_gb)
+        return subprocess.run(
+            cmd,
+            cwd=Path(__file__).resolve().parents[2],
+            env=env,
+        ).returncode
     return run_locked_lake_build(
         [*targets, *args.lake_args],
         wait_for_lock=args.wait_for_build_lock,

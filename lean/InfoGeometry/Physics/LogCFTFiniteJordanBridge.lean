@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Physics.LogCFT
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.LogCftMonodromy
@@ -40,6 +46,108 @@ theorem L0_centered_sq_zero (h : R) :
     (L0 h - h • (1 : Matrix (Fin 2) (Fin 2) R)) ^ 2 = 0 := by
   rw [L0_sub_scalar_eq_N_log]
   simpa [pow_two] using N_log_sq_zero (R := R)
+
+/-! A repeated characteristic root gives a square-zero centered matrix in
+dimension two.  The hypotheses are stated as trace and determinant identities;
+no spectral or physical interpretation is built into them. -/
+
+/-- The standard nilpotent part of a size-two Jordan block. -/
+def jordanNilpotent2 {K : Type*} [Zero K] [One K] : Matrix (Fin 2) (Fin 2) K :=
+  !![0, 1; 0, 0]
+
+/-- Trace `2λ` and determinant `λ²` force the deviation from `λ I` to square to zero. -/
+theorem repeatedRoot_centered_sq_zero {K : Type*} [CommRing K]
+    (M : Matrix (Fin 2) (Fin 2) K) (lam : K)
+    (htrace : M.trace = lam + lam) (hdet : M.det = lam * lam) :
+    (M - lam • (1 : Matrix (Fin 2) (Fin 2) K)) ^ 2 = 0 := by
+  let a := M 0 0
+  let b := M 0 1
+  let c := M 1 0
+  let d := M 1 1
+  have htr : a + d = lam + lam := by
+    simpa [a, d, Matrix.trace, Fin.sum_univ_two] using htrace
+  have hdet' : a * d - b * c = lam * lam := by
+    simpa [a, b, c, d, Matrix.det_fin_two] using hdet
+  have h00 : (a - lam) * (a - lam) + b * c = 0 := by
+    linear_combination a * htr - hdet'
+  have h01 : (a - lam) * b + b * (d - lam) = 0 := by
+    linear_combination b * htr
+  have h10 : c * (a - lam) + (d - lam) * c = 0 := by
+    linear_combination c * htr
+  have h11 : c * b + (d - lam) * (d - lam) = 0 := by
+    linear_combination d * htr - hdet'
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [pow_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply,
+      Matrix.smul_apply, Matrix.one_apply, a, b, c, d, h00, h01, h10, h11]
+
+/-- A nonzero square-zero `2 × 2` matrix has an explicit Jordan basis.  The
+columns of `P` are `N e_j` and `e_j`; `det P ≠ 0` certifies that this is a basis. -/
+theorem squareZero_fin2_has_jordan_basis {K : Type*} [Field K]
+    (N : Matrix (Fin 2) (Fin 2) K) (hN : N ^ 2 = 0) (hNne : N ≠ 0) :
+    ∃ P : Matrix (Fin 2) (Fin 2) K,
+      P.det ≠ 0 ∧ N * P = P * jordanNilpotent2 := by
+  let a := N 0 0
+  let b := N 0 1
+  let c := N 1 0
+  let d := N 1 1
+  have h00 : a * a + b * c = 0 := by
+    have h := congrArg (fun Q : Matrix (Fin 2) (Fin 2) K => Q 0 0) hN
+    simpa [a, b, c, pow_two, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have h01 : a * b + b * d = 0 := by
+    have h := congrArg (fun Q : Matrix (Fin 2) (Fin 2) K => Q 0 1) hN
+    simpa [a, b, d, pow_two, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have h10 : c * a + d * c = 0 := by
+    have h := congrArg (fun Q : Matrix (Fin 2) (Fin 2) K => Q 1 0) hN
+    simpa [a, c, d, pow_two, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have h11 : c * b + d * d = 0 := by
+    have h := congrArg (fun Q : Matrix (Fin 2) (Fin 2) K => Q 1 1) hN
+    simpa [b, c, d, pow_two, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have hbc : b ≠ 0 ∨ c ≠ 0 := by
+    by_contra h
+    push Not at h
+    have ha2 : a * a = 0 := by simpa [h.1, h.2] using h00
+    have hd2 : d * d = 0 := by simpa [h.1, h.2] using h11
+    have ha : a = 0 := mul_self_eq_zero.mp ha2
+    have hd : d = 0 := mul_self_eq_zero.mp hd2
+    apply hNne
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [a, b, c, d, ha, hd, h.1, h.2]
+  rcases hbc with hb | hc
+  · let P : Matrix (Fin 2) (Fin 2) K := !![b, 0; d, 1]
+    refine ⟨P, ?_, ?_⟩
+    · rw [Matrix.det_fin_two]
+      simpa [P] using hb
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [P, jordanNilpotent2, Matrix.mul_apply, Fin.sum_univ_two,
+          a, b, c, d, h01, h11]
+  · let P : Matrix (Fin 2) (Fin 2) K := !![a, 1; c, 0]
+    refine ⟨P, ?_, ?_⟩
+    · rw [Matrix.det_fin_two]
+      simpa [P] using (neg_ne_zero.mpr hc)
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [P, jordanNilpotent2, Matrix.mul_apply, Fin.sum_univ_two,
+          a, b, c, d, h00, h10]
+
+/-- A non-scalar `2 × 2` matrix with a repeated characteristic root is
+similar, by an explicitly invertible basis matrix, to the size-two Jordan
+nilpotent after subtracting the repeated root. -/
+theorem repeatedRoot_nonScalar_has_jordan_basis {K : Type*} [Field K]
+    (M : Matrix (Fin 2) (Fin 2) K) (lam : K)
+    (htrace : M.trace = lam + lam) (hdet : M.det = lam * lam)
+    (hscalar : M ≠ lam • (1 : Matrix (Fin 2) (Fin 2) K)) :
+    ∃ P : Matrix (Fin 2) (Fin 2) K,
+      P.det ≠ 0 ∧
+      (M - lam • (1 : Matrix (Fin 2) (Fin 2) K)) * P = P * jordanNilpotent2 := by
+  have hN2 := repeatedRoot_centered_sq_zero M lam htrace hdet
+  have hNne : M - lam • (1 : Matrix (Fin 2) (Fin 2) K) ≠ 0 := by
+    intro h
+    apply hscalar
+    exact sub_eq_zero.mp h
+  exact squareZero_fin2_has_jordan_basis
+    (M - lam • (1 : Matrix (Fin 2) (Fin 2) K)) hN2 hNne
 
 /-- The finite logarithmic flow generated by the Jordan nilpotent. -/
 def logCFTUnipotentFlow (t : R) : Matrix (Fin 2) (Fin 2) R :=
@@ -144,3 +252,39 @@ theorem real_logCFT_parity_trace_zero (t h : ℝ) :
   exact InfoGeometry.LogJordanKreinCore.parity_trace_jordanCell t h
 
 end InfoGeometry.Physics
+
+private theorem noncomm_witness_mat_2_K {K : Type*} [Ring K] [Nontrivial K] :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) K, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) K := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) K := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00
+
+private theorem noncomm_witness_mat_2_R {R : Type*} [Ring R] [Nontrivial R] :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) R, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) R := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) R := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00

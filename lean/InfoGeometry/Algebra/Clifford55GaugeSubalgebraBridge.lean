@@ -48,7 +48,7 @@ hosting the Standard Model gauge sectors:
    - The stabilizer forms a Lie subalgebra of $\mathfrak{so}(5,5)$.
 
 5. **Gauge Subalgebra Factor Commutation & Scope Fidelity**:
-   - The color factor in $e_1 \mathfrak{so}(5,5) e_1 \simeq \mathfrak{so}(3,3)$ (hosting $\mathfrak{su}(3)$),
+   - The color factor in $e_1 \mathfrak{so}(5,5) e_1 \simeq \mathfrak{so}(3,3)$ ($\simeq \mathfrak{sl}(4,\mathbb{R})$, hosting split $\mathfrak{sl}(3,\mathbb{R})$; compact $\mathfrak{su}(3)$ sits in the compact form $\mathfrak{so}(6) \simeq \mathfrak{su}(4)$ / $\mathfrak{so}(10)$),
      the weak factor in $e_2 \mathfrak{so}(5,5) e_2 \simeq \mathfrak{so}(1,1)$ (acting as the split
      isospin Cartan shadow on the real carrier slice, without overclaiming the 3-parameter compact $\mathfrak{su}(2)$),
      and the hypercharge factor in $e_3 \mathfrak{so}(5,5) e_3 \simeq \mathfrak{so}(1,1)$ (carrying the canonical

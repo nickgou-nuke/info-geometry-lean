@@ -139,6 +139,76 @@ theorem cylinder_one (n : ℕ) :
 def CylinderColimit : Set (CantorBoundary → ℂ) :=
   Set.range (fun p : Sigma DiagAlg => cylinder p.1 p.2)
 
+/-- A boundary observable depends on its first `n` bits when its value is
+determined by the length-`n` prefix. -/
+def DependsOnPrefix (n : ℕ) (g : CantorBoundary → ℂ) : Prop :=
+  ∀ ⦃x y : CantorBoundary⦄,
+    boundaryPrefix n x = boundaryPrefix n y → g x = g y
+
+/-- Extend a finite prefix to a boundary point by filling the remaining bits
+with `false`. -/
+def boundaryFromPrefix (n : ℕ) (w : BitWord n) : CantorBoundary :=
+  fun k => if hk : k < n then w ⟨k, hk⟩ else false
+
+@[simp] theorem boundaryPrefix_boundaryFromPrefix (n : ℕ) (w : BitWord n) :
+    boundaryPrefix n (boundaryFromPrefix n w) = w := by
+  funext i
+  simp [boundaryPrefix, boundaryFromPrefix, i.isLt]
+
+/-- The finite-cylinder image consists exactly of observables determined by
+some finite prefix. This identifies the concrete diagonal colimit image; it
+does not identify that algebra with the boundary space itself. -/
+theorem mem_cylinderColimit_iff_dependsOnPrefix (g : CantorBoundary → ℂ) :
+    g ∈ CylinderColimit ↔ ∃ n, DependsOnPrefix n g := by
+  constructor
+  · rintro ⟨⟨n, f⟩, rfl⟩
+    refine ⟨n, ?_⟩
+    intro x y hxy
+    simp [cylinder, hxy]
+  · rintro ⟨n, hg⟩
+    let f : DiagAlg n := fun w => g (boundaryFromPrefix n w)
+    refine ⟨⟨n, f⟩, ?_⟩
+    funext x
+    change cylinder n f x = g x
+    change g (boundaryFromPrefix n (boundaryPrefix n x)) = g x
+    apply hg
+    simp
+
+/-- Indicator of the single all-zero boundary point. -/
+noncomputable def allZeroSequenceIndicator (x : CantorBoundary) : ℂ := by
+  classical
+  exact if ∀ k, x k = false then 1 else 0
+
+/-- The finite-cylinder image is a proper subset of all functions on the
+Cantor boundary: the indicator of the all-zero sequence depends on infinitely
+many coordinates. -/
+theorem allZeroSequenceIndicator_not_mem_cylinderColimit :
+    allZeroSequenceIndicator ∉ CylinderColimit := by
+  classical
+  intro hmem
+  obtain ⟨n, hdep⟩ := (mem_cylinderColimit_iff_dependsOnPrefix
+    allZeroSequenceIndicator).mp hmem
+  let zeroes : CantorBoundary := fun _ => false
+  let firstOne (n : ℕ) : CantorBoundary := fun k => if k = n then true else false
+  have hprefix : boundaryPrefix n zeroes = boundaryPrefix n (firstOne n) := by
+    ext i
+    have hi : i.val ≠ n := by omega
+    simp [boundaryPrefix, firstOne, zeroes, hi]
+  have hallZero : ∀ k, zeroes k = false := by
+    intro k
+    rfl
+  have hnotAllZero : ¬ ∀ k, firstOne n k = false := by
+    intro h
+    have hn := h n
+    simp [firstOne] at hn
+  have heq := hdep hprefix
+  have hzero : allZeroSequenceIndicator zeroes = 1 := by
+    simp [allZeroSequenceIndicator, hallZero]
+  have hone : allZeroSequenceIndicator (firstOne n) = 0 := by
+    simp [allZeroSequenceIndicator, hnotAllZero]
+  rw [hzero, hone] at heq
+  norm_num at heq
+
 theorem cylinder_mem_colimit (n : ℕ) (f : DiagAlg n) :
     cylinder n f ∈ CylinderColimit := by
   exact ⟨⟨n, f⟩, rfl⟩

@@ -11,7 +11,7 @@ def test_generation_graph_covers_all_rows_and_edges(layout):
     if layout == 'shared':
         names |= {'raw_infotree_mctx_contexts', 'raw_infotree_lctx_contexts'}
     receipt = {'_key': generation, 'status': 'complete',
-               'schema': 'info_geometry.raw_infotree_generation.v1',
+               'schema': 'info_geometry.raw_infotree_generation.v2',
                'contextLayout': layout,
                'collections': {n: f'{n}_g_{generation}' for n in names}}
     actual_layout, definitions = graph.generation_graph_spec(receipt, generation)
@@ -19,7 +19,8 @@ def test_generation_graph_covers_all_rows_and_edges(layout):
     assert {d['collection'] for d in definitions} == {
         f'{n}_g_{generation}' for n in context_edge_collections(layout)}
     vertices = {n for d in definitions for n in d['from'] + d['to']}
-    assert vertices == {f'{n}_g_{generation}' for n in names - set(context_edge_collections(layout))}
+    expected_vertices = {f'{n}_g_{generation}' for n in names - set(context_edge_collections(layout))}
+    assert vertices == expected_vertices
     receipt['collections']['raw_infotree_nodes'] = 'raw_infotree_nodes'
     with pytest.raises(ValueError, match='collection map'):
         graph.generation_graph_spec(receipt, generation)

@@ -4,40 +4,32 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib
+import InfoGeometry.Algebra.NoncommutativeCliffordPrimitives
 
 open Matrix
 
 namespace InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis
 
 /-!
-## Foundational Infrastructure: `mat2` Constructor & Inductive Tower `ClTower A n`
+## Shared matrix primitives and inductive tower
+
+The canonical `mat2`, `ext_fin2`, entry lemmas, tower carrier, and ring instance are owned by
+`NoncommutativeCliffordPrimitives`. The `ClTower` abbreviation below preserves this module's
+existing qualified type name while using that shared carrier. The compatibility aliases likewise
+preserve the public names used by existing imports.
 -/
 
-def mat2 {A : Type*} (a b c d : A) : Matrix (Fin 2) (Fin 2) A :=
-  Matrix.of fun i j => match i, j with
-    | 0, 0 => a
-    | 0, 1 => b
-    | 1, 0 => c
-    | 1, 1 => d
+universe u
 
-private theorem matrix2_noncomm_witness {A : Type*} [Ring A] [Nontrivial A] :
-    ∃ X Y : Matrix (Fin 2) (Fin 2) A, X * Y ≠ Y * X := by
-  refine ⟨Matrix.of fun i j => match i, j with | 0, 1 => 1 | _, _ => 0,
-          Matrix.of fun i j => match i, j with | 1, 0 => 1 | _, _ => 0, ?_⟩
-  intro h
-  have h00 := congr_fun (congr_fun h 0) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
+abbrev mat2 {A : Type*} (a b c d : A) : Matrix (Fin 2) (Fin 2) A :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mat2 a b c d
 
 lemma ext_fin2 {A : Type*} {M N : Matrix (Fin 2) (Fin 2) A}
     (h00 : M 0 0 = N 0 0) (h01 : M 0 1 = N 0 1)
-    (h10 : M 1 0 = N 1 0) (h11 : M 1 1 = N 1 1) : M = N := by
-  ext i j; fin_cases i <;> fin_cases j
-  · exact h00
-  · exact h01
-  · exact h10
-  · exact h11
+    (h10 : M 1 0 = N 1 0) (h11 : M 1 1 = N 1 1) : M = N :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ext_fin2 h00 h01 h10 h11
 
-section Matrix2Simp
+section Matrix2Compatibility
 
 @[simp] lemma mat2_00 {A : Type*} (a b c d : A) : (mat2 a b c d) 0 0 = a := rfl
 @[simp] lemma mat2_01 {A : Type*} (a b c d : A) : (mat2 a b c d) 0 1 = b := rfl
@@ -47,32 +39,31 @@ section Matrix2Simp
 variable {A : Type*} [Ring A]
 
 @[simp] lemma mul2_00 (M N : Matrix (Fin 2) (Fin 2) A) :
-    (M * N) 0 0 = M 0 0 * N 0 0 + M 0 1 * N 1 0 := by rw [Matrix.mul_apply, Fin.sum_univ_two]
+    (M * N) 0 0 = M 0 0 * N 0 0 + M 0 1 * N 1 0 :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mul2_00 M N
 @[simp] lemma mul2_01 (M N : Matrix (Fin 2) (Fin 2) A) :
-    (M * N) 0 1 = M 0 0 * N 0 1 + M 0 1 * N 1 1 := by rw [Matrix.mul_apply, Fin.sum_univ_two]
+    (M * N) 0 1 = M 0 0 * N 0 1 + M 0 1 * N 1 1 :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mul2_01 M N
 @[simp] lemma mul2_10 (M N : Matrix (Fin 2) (Fin 2) A) :
-    (M * N) 1 0 = M 1 0 * N 0 0 + M 1 1 * N 1 0 := by rw [Matrix.mul_apply, Fin.sum_univ_two]
+    (M * N) 1 0 = M 1 0 * N 0 0 + M 1 1 * N 1 0 :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mul2_10 M N
 @[simp] lemma mul2_11 (M N : Matrix (Fin 2) (Fin 2) A) :
-    (M * N) 1 1 = M 1 0 * N 0 1 + M 1 1 * N 1 1 := by rw [Matrix.mul_apply, Fin.sum_univ_two]
+    (M * N) 1 1 = M 1 0 * N 0 1 + M 1 1 * N 1 1 :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mul2_11 M N
 
 @[simp] lemma one2_00 : (1 : Matrix (Fin 2) (Fin 2) A) 0 0 = 1 := rfl
 @[simp] lemma one2_01 : (1 : Matrix (Fin 2) (Fin 2) A) 0 1 = 0 := rfl
 @[simp] lemma one2_10 : (1 : Matrix (Fin 2) (Fin 2) A) 1 0 = 0 := rfl
 @[simp] lemma one2_11 : (1 : Matrix (Fin 2) (Fin 2) A) 1 1 = 1 := rfl
 
-end Matrix2Simp
+end Matrix2Compatibility
 
-universe u
+abbrev ClTower (A : Type u) : ℕ → Type u :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ClTower A
 
-@[reducible] def ClTower (A : Type u) : ℕ → Type u
-  | 0     => A
-  | n + 1 => Matrix (Fin 2) (Fin 2) (ClTower A n)
-
-@[reducible] instance instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n)
-  | 0     => inferInstanceAs (Ring A)
-  | n + 1 =>
-      let _ : Ring (ClTower A n) := instRingClTower n
-      inferInstanceAs (Ring (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+abbrev instRingClTower {A : Type u} [Ring A] :
+    ∀ n : ℕ, Ring (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower
 
 @[reducible] def instAlgebraClTower {A : Type u} [Ring A] [Algebra ℝ A] :
     ∀ n : ℕ, Algebra ℝ (ClTower A n)
@@ -406,6 +397,56 @@ lemma cantorProj_idem : ∀ (n : ℕ), cantorProj n * cantorProj n = (cantorProj
 /-- Noncommutative mass gap operator $\Delta_n(m_0) = \iota_{\mathrm{diag}}^{(n)}(m_0)(1 - \Pi_{\mathcal{C}_n}) \in \mathcal{C}\ell_n(A)$. -/
 def massGapOp (m₀ : A) (n : ℕ) : ClTower A n :=
   towerScalar n m₀ * (1 - cantorProj n)
+
+/-- The diagonal tower embedding preserves addition of mass operators. -/
+lemma towerScalar_add (n : ℕ) (a b : A) :
+    towerScalar n (a + b) = towerScalar n a + towerScalar n b := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    apply ext_fin2 <;> simp [towerScalar, ih]
+
+/-- At every finite Clifford stage, the noncommutative mass-gap operator is
+additive in its input mass operator. The projection cut is held fixed. -/
+theorem massGapOp_add (m₁ m₂ : A) (n : ℕ) :
+    massGapOp (m₁ + m₂) n = massGapOp m₁ n + massGapOp m₂ n := by
+  unfold massGapOp
+  rw [towerScalar_add]
+  exact add_mul _ _ _
+
+lemma towerScalar_zero (n : ℕ) : towerScalar n (0 : A) = 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      apply ext_fin2 <;> simp [towerScalar, ih]
+
+lemma towerScalar_one (n : ℕ) : towerScalar n (1 : A) = 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      apply ext_fin2 <;> simp [towerScalar, ih]
+
+/-- At a fixed finite Clifford stage, the mass-gap construction is an additive
+map from the base ring's additive group to the tower's additive group. -/
+def massGapOpAddHom (n : ℕ) : A →+ ClTower A n where
+  toFun m := massGapOp m n
+  map_zero' := by simp [massGapOp, towerScalar_zero]
+  map_add' m₁ m₂ := massGapOp_add m₁ m₂ n
+
+/-- The finite-stage operator mass preserves arbitrary finite sums of base
+mass contributions. -/
+theorem massGapOp_sum {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (m : ι → A) (n : ℕ) :
+    massGapOp (∑ i ∈ s, m i) n = ∑ i ∈ s, massGapOp (m i) n := by
+  induction s using Finset.induction_on with
+  | empty => simp [massGapOp, towerScalar_zero]
+  | @insert a s ha ih =>
+      calc
+        massGapOp (∑ i ∈ insert a s, m i) n =
+            massGapOp (m a + ∑ i ∈ s, m i) n := by rw [Finset.sum_insert ha]
+        _ = massGapOp (m a) n + massGapOp (∑ i ∈ s, m i) n :=
+              massGapOp_add (m a) (∑ i ∈ s, m i) n
+        _ = ∑ i ∈ insert a s, massGapOp (m i) n := by rw [ih, Finset.sum_insert ha]
 
 /-- **Two-Sided Vacuum Annihilation, Excited Coercivity & Colimit Stability ($\mathcal{C}\mathcal{L}_3$)**:
 For any mass operator $m_0 \in A$ and scale $n \in \mathbb{N}$:

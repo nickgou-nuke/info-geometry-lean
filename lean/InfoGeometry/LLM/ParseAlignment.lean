@@ -57,6 +57,24 @@ theorem coupling_mem_alignmentHull (p : StdSimplex ℝ D) (align : D → Equiv.P
     ⟨p.weights, p.nonneg, p.total_of_fintype, rfl⟩
 
 omit [DecidableEq D] in
+/-- Any parse posterior whose hard readouts are three-position cyclic shifts
+inherits the quantitative `3/8` obstruction from the restricted alignment hull.
+The condition is on every derivation's readout, so the bound applies to their
+full posterior mixture, including duplicate readouts. -/
+theorem coupling_cyclic_obstruction_gap
+    (p : StdSimplex ℝ D) (align : D → Equiv.Perm (Fin 3))
+    (halign : ∀ d, align d ∈ Set.range cyclicShift) :
+    (3 / 8 : ℝ) ≤ max
+      |cyclicObstruction 0 0 - coupling p align 0 0|
+      |cyclicObstruction 2 2 - coupling p align 2 2| := by
+  have hsubset : Set.range align ⊆ Set.range cyclicShift := by
+    rintro σ ⟨d, rfl⟩
+    exact halign d
+  have hmem : coupling p align ∈ alignmentHull (Set.range cyclicShift) :=
+    (convexHull_mono (Set.image_mono hsubset)) (coupling_mem_alignmentHull p align)
+  exact cyclicObstruction_hull_gap_ge_three_eighths (coupling p align) hmem
+
+omit [DecidableEq D] in
 /-- Convex-hull membership is equivalent to an actual posterior on the
 supplied derivation labels, even if several labels have the same readout. -/
 theorem realizable_iff (align : D → Equiv.Perm n) (P : Matrix n n ℝ) :

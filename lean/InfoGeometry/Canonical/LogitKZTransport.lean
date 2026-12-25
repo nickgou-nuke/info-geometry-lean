@@ -219,7 +219,7 @@ theorem shear_time {R : Type*} [AddCommGroup R] [Module ℝ R] (X Y : R) :
 
 section PulledBackConnection
 
-variable {R : Type*} [Ring R] [Algebra ℝ R]
+variable {R : Type*} [AddCommGroup R] [Module ℝ R]
 
 /-- The two-letter connection coefficient before the logistic pullback. -/
 def coefficient (X Y : R) (p : ℝ) : R := p⁻¹ • X + (1 - p)⁻¹ • Y
@@ -233,6 +233,26 @@ theorem pullback (X Y : R) (s : ℝ) :
   rw [(hasDerivAt_logistic s).deriv, coefficient, smul_add, smul_smul,
     smul_smul, mixture, mul_inv_cancel_right₀ hq,
     mul_comm (logistic s), mul_inv_cancel_right₀ hp]
+
+/-- The logistic pullback at a prime energy is the mixture weighted by the
+factorization-indexed odd-valuation mass. -/
+theorem prime_time_pullback (X Y : R) (p : ℕ+) (hp : Nat.Prime p)
+    {β : ℝ} (hβ : 1 < β) :
+    let s := -β * Real.log (p : ℝ)
+    deriv logistic s • coefficient X Y (logistic s) =
+      mixture X Y (∑' n, oddWeight p β n) := by
+  dsimp only
+  rw [pullback, odd_mass p hp hβ]
+
+/-- A mixture of one letter with itself is unchanged. -/
+theorem equal_generators (X : R) (p : ℝ) : mixture X X p = X := by
+  rw [mixture, ← add_smul, sub_add_cancel, one_smul]
+
+end PulledBackConnection
+
+section NoncommutativePulledBackConnection
+
+variable {R : Type*} [Ring R] [Algebra ℝ R]
 
 /-- At distinct logistic times, the mixtures commute exactly when their two
 underlying letters commute. -/
@@ -259,17 +279,13 @@ theorem distinct_times_commute_iff (X Y : R) {s t : ℝ} (hst : s ≠ t) :
     apply (mixture_commute_iff X Y hpq).mpr
     exact (hcomm X Y).mp h
 
-/-- A mixture of one letter with itself is unchanged. -/
-theorem equal_generators (X : R) (p : ℝ) : mixture X X p = X := by
-  rw [mixture, ← add_smul, sub_add_cancel, one_smul]
+end NoncommutativePulledBackConnection
 
 /-- Pauli specialization of the two-time commutator law. -/
 theorem pauli_bracket (p q : ℝ) :
     bracket (mixture sigmaZ sigmaX p) (mixture sigmaZ sigmaX q) =
       (2 * (q - p)) • massJ := by
   exact mixture_pauli_bracket p q
-
-end PulledBackConnection
 
 end NoncommutativeMixture
 

@@ -37,6 +37,9 @@ import InfoGeometry.Physics.NuclearBdGTwoLevelExact
 import InfoGeometry.Physics.NuclearFiveGradeSolovievBdGAll
 import InfoGeometry.Physics.OperatorRPABlock
 import InfoGeometry.Physics.NuclearFiveGradeParity
+import InfoGeometry.Physics.NuclearGe64ProposalAudit
+import InfoGeometry.Physics.NuclearGe64E3
+import InfoGeometry.Physics.NuclearOctupoleLifetime
 
 /-!
 # Nuclear formalization umbrella
@@ -70,6 +73,11 @@ This declaration-free umbrella exposes the current finite nuclear lane:
 * Cartan/parity dictionaries to the `SL2SpinorLadder` and `Cl(5,5)`
   Cartan-Fock owners;
 * Wigner charge-exchange amplitudes as normalized left/right Gram densities.
+* an exact rational arithmetic audit of the displayed ⁶⁴Ge AGATA proposal
+  count-rate factors and its two conflicting transition-energy transcriptions.
+* the finite ⁶⁴Ge parity/angular-momentum E3 selection model and conditional
+  octupole lifetime-to-strength rate identities, including explicit
+  conversion-corrected two-branch inference.
 
 The generic Freudenthal contact bracket is still kept distinct: its known
 mixed Jacobi obstruction must be closed by the missing triple identity before

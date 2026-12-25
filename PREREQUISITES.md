@@ -4,38 +4,28 @@
 
 ## Summary
 
-All machine-level tools, pinned `leap-tools` binaries, and Lean 4 / Mathlib services required for the `Formal Math / Lean 4 (LEMMA)` execution path are installed and operational. In install mode following `"use the defaults proceed"`, nothing was installed because all environment dependencies are already present and verified; however, the request's required LEMMA run inputs (`problem`, `root`, and a dedicated LEMMA run `folder`) cannot be defaulted or altered on the user's behalf and remain missing. **The request was not started and can be resent once these inputs are provided.**
+All `leap-tools` binaries, GNU `timeout`, and the local Lean verifier/search backend are installed and operational. However, the `Formal Math / Lean 4 (LEMMA)` (`teamwork_lean`) route requires explicit per-run inputs (`folder`, `problem`, `root`), and the current request does not supply valid `folder` or `root` inputs for a LEMMA run.
 
-## Checked Environment & Services (All Operational — Reused from Initial Audit)
+No software or packages were installed or modified.
 
-1. **Commands & GNU `timeout`**:
-   - `leap`, `state_manager_bin`, `lean_verifier_tool_bin`, `lean_search_tool_bin`, and GNU `timeout` (`timeout 5s true`) all present and exited 0.
-2. **Pinned `leap-tools` Build**:
-   - Verified `direct_url.json`: `{"url":"https://github.com/billkunghappy/LEAP-CLI","vcs_info":{"vcs":"git","commit_id":"f81ebec994884aba7dd78f903e403e3716b3787c","requested_revision":"f81ebec994884aba7dd78f903e403e3716b3787c"},"subdirectory":"packaging/leap-tools"}`
-   - Conflict / path check printed `False` (no conflicting `leap-cli` distribution, and `leap` imports from the pinned `leap-tools` install).
-3. **`leap doctor` (`timeout 900s leap doctor`)**:
-   - Exited 0; Python `3.14.0`, pydantic `2.14.3`, settings `/home/goutev/.leap/config.json`, verifier backend `local Lean`, `lake` at `/home/goutev/.elan/bin/lake`, `LEAN_PROJECT_DIR` at `/home/goutev/.leap/leap_lean`, Lean toolchain `leanprover/lean4:v4.34.0`.
-   - Probe theorem compiled (local) with axioms `['propext', 'Classical.choice', 'Quot.sound']`; Mathlib search reachable.
-4. **Verifier & Search Tool Probes**:
-   - `lean_verifier_tool_bin` smoke test: exited 0 (`"is_valid": true`, `"is_infra_failure": false`, `"backend": "local"`).
-   - `lean_search_tool_bin` smoke test: exited 0 (`"success": true`).
+## Missing Items (User Inputs Required)
 
-## Missing Items (User-Provided Request Inputs — Re-checked)
+1. **`root` (plain theorem name)**
+   - **Check output:** `missing: root: the theorem needs a plain name ([A-Za-z_][A-Za-z0-9_]*); ask the user to rename it`
+   - **Cause:** No single theorem name matching `[A-Za-z_][A-Za-z0-9_]*` was specified for the LEMMA run. The request names multiple declarations across `/home/goutev/.gemini/antigravity-cli/brain/426aef52-2294-4a4b-8b4c-18157d4c6037/scratch/ColorSuperconductingChiralGluonBall_user_draft.txt` for integration into `InfoGeometry`.
+   - **Action needed:** Specify a single plain theorem name (`[A-Za-z_][A-Za-z0-9_]*`) declared in a standalone `.lean` problem file (if using the LEMMA route).
 
-Re-running the `Formal Math / Lean 4 (LEMMA)` inputs check produced:
+2. **`folder` (dedicated LEMMA run folder)**
+   - **Check output:** `missing: folder: /home/goutev/repos/info-geometry-lean-v4.36.0 holds a run of another problem or theorem, or of an edited file; name a new or empty folder`
+   - **Cause:** `/home/goutev/repos/info-geometry-lean-v4.36.0` is an existing repository checkout rather than a new/empty LEMMA run folder (or a matching earlier LEMMA run folder with `problem.orig.lean` and `root_id.txt`).
+   - **Action needed:** Provide a new or empty writable folder path dedicated to the LEMMA run (separate from the problem file's folder and repository files).
 
-- `missing: problem: no text in its file` — No readable `.lean` problem file is named in the request. (The request provides five Google Drive / AI Studio URLs and asks to extract archetypes and formalize them in Lean 4 inside `/home/goutev/repos/info-geometry-lean`.)
-- `missing: root: the theorem needs a plain name ([A-Za-z_][A-Za-z0-9_]*); ask the user to rename it` — No plain target theorem name matching `[A-Za-z_][A-Za-z0-9_]*` is named in the request.
-- **Dedicated run `folder`:** The only folder named in the request is the repository working directory `/home/goutev/repos/info-geometry-lean`, which contains unrelated repository files and an existing `proof_graph.json` (`1959822` bytes, without `problem.orig.lean` or `root_id.txt`). A LEMMA run requires a dedicated writable folder (new, empty, or resuming a matching earlier LEMMA run whose `problem.orig.lean` and `root_id.txt` match `problem` and `root`).
+*(Note: `/home/goutev/.gemini/antigravity-cli/brain/426aef52-2294-4a4b-8b4c-18157d4c6037/scratch/ColorSuperconductingChiralGluonBall_user_draft.txt` is readable, though it is currently a `.txt` draft wrapped in `<USER_REQUEST>`/`<ADDITIONAL_METADATA>` tags rather than a standalone `.lean` problem file.)*
 
-## Installation & Remediation Notes
+## Environment & Service Probe Results (All Operational)
 
-- **Installed during this audit:** Nothing (all software packages, CLI tools, and Lean 4 / Mathlib backend services were already installed and verified; no default inputs can be invented for `problem`, `root`, or `folder`).
-- **Status:** The request was not started and can be resent once the missing inputs are supplied.
-- **What the user must provide to proceed on the `Formal Math / Lean 4 (LEMMA)` path:**
-  1. A dedicated, writable LEMMA run `folder` path (absolute or `~/`, using only `A-Za-z0-9._+-/`, new/empty or resuming the same problem/theorem run — not `/home/goutev/repos/info-geometry-lean`).
-  2. A single readable `.lean` `problem` file path.
-  3. A single plain `root` theorem name matching `[A-Za-z_][A-Za-z0-9_]*` declared in that problem file.
-  4. *(Optional)* A separate writable `solution` folder path not overlapping `folder`.
-
-Once these are in place, just send your request again.
+- **Commands & `timeout`:** `leap`, `state_manager_bin`, `lean_verifier_tool_bin`, `lean_search_tool_bin`, and GNU `timeout` all found on `PATH`.
+- **Pinned `leap-tools` check:** Verified commit `f81ebec994884aba7dd78f903e403e3716b3787c` (`https://github.com/billkunghappy/LEAP-CLI`, `subdirectory=packaging/leap-tools`); no conflicting `leap-cli` distribution (`False`).
+- **`timeout 900s leap doctor`:** Exit code `0`. Local Lean (`leanprover/lean4:v4.34.0`) at `/home/goutev/.leap/leap_lean` via `/home/goutev/.elan/bin/lake` passed verifier probe (`axioms ['propext', 'Classical.choice', 'Quot.sound']`); `mathlib search` reported `[warn]` (`leansearch.net` down, Loogle used).
+- **`lean_verifier_tool_bin` smoke test:** Exit code `0`, `is_valid: true`, `is_infra_failure: false`, `backend: "local"`.
+- **`lean_search_tool_bin` smoke test:** Exit code `0`, `success: true` (via Loogle fallback; `leansearch` returned HTTP 500).

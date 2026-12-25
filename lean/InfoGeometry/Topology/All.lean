@@ -141,6 +141,8 @@ import InfoGeometry.Topology.ChiralCuntzApollonianBridge
 import InfoGeometry.Topology.ChiralCuntzApollonianBridgeAudit
 import InfoGeometry.Topology.DirectedPathOperatorTransport
 import InfoGeometry.Topology.DirectedPathOperatorTransportAudit
+import InfoGeometry.Topology.QuaternionicHopfFiberExactness
+import InfoGeometry.Topology.QuaternionicHopfCartanBridge
 
 /-!
 # Closed finite-trace closure ledger (topology layer)

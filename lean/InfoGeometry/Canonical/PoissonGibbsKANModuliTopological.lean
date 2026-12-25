@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.KANModuliSinkhornContinuity
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.KANModuliCompact
@@ -45,16 +51,18 @@ theorem continuous_expertPoissonFreeEnergy {K : ℕ}
     (hmean : ∀ i, Continuous (fun θ => M.mean i θ))
     (ε : NonzeroTemperature) :
     Continuous (expertPoissonFreeEnergy (K := K) M ε) := by
+  have hpair : Continuous (fun θ : Theta => (θ, ε)) :=
+    continuous_id.prodMk continuous_const
+  have hfree : Continuous
+      ((fun p : Theta × NonzeroTemperature =>
+          FiniteGibbs.freeEnergy M.gibbsModel p.1 p.2.1) ∘
+        (fun θ : Theta => (θ, ε))) :=
+    (continuous_poissonFreeEnergy M hmean).comp hpair
+  have hterm : ∀ k : Fin K, Continuous (fun v : ExpertVector Theta K =>
+      FiniteGibbs.freeEnergy M.gibbsModel (v k) ε.1) :=
+    fun k => hfree.comp (continuous_apply k)
   unfold expertPoissonFreeEnergy
-  have hfree : Continuous (fun θ : Theta =>
-      FiniteGibbs.freeEnergy M.gibbsModel θ ε.1) := by
-    simpa [Function.comp_def] using
-      (continuous_poissonFreeEnergy M hmean).comp
-        (continuous_id.prodMk (continuous_const : Continuous (fun _ : Theta => ε)))
-  change Continuous (fun v : ExpertVector Theta K =>
-    ∑ k ∈ (Finset.univ : Finset (Fin K)),
-      FiniteGibbs.freeEnergy M.gibbsModel (v k) ε.1)
-  exact continuous_finsetSum Finset.univ (fun k _ => hfree.comp (continuous_apply k))
+  exact continuous_finsetSum (s := Finset.univ) (fun k _ => hterm k)
 
 noncomputable def expertPoissonFreeEnergyOnModuli {K : ℕ}
     (M : PoissonModel (Data := Data) (Theta := Theta))

@@ -34,6 +34,46 @@ def hProjJ (P A C X : B) : B :=
 def hProjSig (P A C X : B) : B :=
   derivSqSig P A C X - genV P A C * derivSqPhi P A C X - genV P A C * derivSqJ P A C X
 
+/-- The connection obtained by compressing a seed to the upper Peirce sheet. -/
+def sheetPlusConnection (P W : B) : B := P * W * P
+
+/-- The connection obtained by compressing a seed to the lower Peirce sheet. -/
+def sheetMinusConnection (P W : B) : B := (1 - P) * W * (1 - P)
+
+/-- The even, sum connection of the two Peirce sheets. -/
+def sheetConnectionSum (P W : B) : B :=
+  sheetPlusConnection P W + sheetMinusConnection P W
+
+/-- The even, difference connection of the two Peirce sheets. -/
+def sheetConnectionDiff (P W : B) : B :=
+  sheetPlusConnection P W - sheetMinusConnection P W
+
+section SheetConnectionCrossover
+
+variable {P : B} (hP : P * P = P)
+include hP
+
+/-- **Sum–difference crossover on the two Peirce sheets.** For an arbitrary
+connection seed `W`, the compressed sum and difference act on the existing
+Peirce throat `Φ,J` by exchanging commutators and anticommutators. This is a
+ring identity; it does not assume a topology, a Klein-bottle quotient, or a
+parallel-transport flow. -/
+theorem sheetConnection_sum_difference_crossover (W A C : B) :
+    comm (sheetConnectionDiff P W) (genPhi P A C) =
+        anticomm (sheetConnectionSum P W) (genJ P A C) ∧
+    anticomm (sheetConnectionDiff P W) (genPhi P A C) =
+        comm (sheetConnectionSum P W) (genJ P A C) ∧
+    comm (sheetConnectionDiff P W) (genJ P A C) =
+        anticomm (sheetConnectionSum P W) (genPhi P A C) ∧
+    anticomm (sheetConnectionDiff P W) (genJ P A C) =
+        comm (sheetConnectionSum P W) (genPhi P A C) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (unfold comm anticomm sheetConnectionDiff sheetConnectionSum
+      sheetPlusConnection sheetMinusConnection genPhi genJ;
+     peirce_nf hP)
+
+end SheetConnectionCrossover
+
 /-! ### Unconditional commutator transport and its noncommutative defect -/
 
 /-- Left scaling inside the first slot of a commutator has an exact

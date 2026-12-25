@@ -12,6 +12,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # Thermodynamic `sl₂` Möbius flow
@@ -683,5 +684,221 @@ theorem hasDerivAt_infinitesimalOrbit (v : ThermodynamicSL2Variation) (z : ℂ) 
     v.dilation.force v.specialConformal.force z
 
 end ThermodynamicSL2Variation
+
+-- ============================================================================
+-- Operator SL(2, ℝ) Cocycle Chain Rule & Siegel–Bergman Modular Kernel Law
+-- ============================================================================
+
+section OperatorSiegelModular
+
+variable {A : Type*} [Ring A]
+
+/-- Operator `SL(2, ℝ)` automorphy cocycle chain rule `J₁(M₂ Z) * J₂(Z) = J_{M₁ M₂}(Z)`. -/
+theorem sl2_automorphy_cocycle_chain_rule
+    (Z c₁ d₁ a₂ b₂ c₂ d₂ J₂_inv : A)
+    (hJ₂_left : J₂_inv * (c₂ * Z + d₂) = 1) :
+    let J₁ := fun W : A => c₁ * W + d₁
+    let J₂ := c₂ * Z + d₂
+    let MZ := (a₂ * Z + b₂) * J₂_inv
+    J₁ MZ * J₂ = (c₁ * a₂ + d₁ * c₂) * Z + (c₁ * b₂ + d₁ * d₂) := by
+  intro J₁ J₂ MZ
+  dsimp [J₁, J₂, MZ]
+  calc (c₁ * ((a₂ * Z + b₂) * J₂_inv) + d₁) * (c₂ * Z + d₂)
+      = c₁ * ((a₂ * Z + b₂) * (J₂_inv * (c₂ * Z + d₂))) + d₁ * (c₂ * Z + d₂) := by
+          noncomm_ring
+    _ = c₁ * ((a₂ * Z + b₂) * 1) + d₁ * (c₂ * Z + d₂) := by rw [hJ₂_left]
+    _ = (c₁ * a₂ + d₁ * c₂) * Z + (c₁ * b₂ + d₁ * d₂) := by noncomm_ring
+
+/-- Operator Siegel–Bergman modular kernel transformation law under `SL(2, ℝ)` Möbius action. -/
+theorem bergman_siegel_kernel_modular_law [StarRing A]
+    (Z W a b c d JZ_inv JW_inv K_ZW K_MZW : A)
+    (ha : star a = a) (hb : star b = b) (hc : star c = c) (hd : star d = d)
+    (h_center : ∀ k x : A, (k = a ∨ k = b ∨ k = c ∨ k = d) → k * x = x * k)
+    (h_det : a * d - b * c = 1)
+    (hJZ_left : JZ_inv * (c * Z + d) = 1)
+    (hJZ_right : (c * Z + d) * JZ_inv = 1)
+    (hJW_right : (c * W + d) * JW_inv = 1)
+    (hK_ZW : (Z - star W) * K_ZW = 1)
+    (hK_MZW : K_MZW * ((a * Z + b) * JZ_inv - star ((a * W + b) * JW_inv)) = 1) :
+    K_MZW = (c * Z + d) * K_ZW * star (c * W + d) := by
+  have hca := h_center a
+  have hcb := h_center b
+  have hcc := h_center c
+  have hcd := h_center d
+  have h_star_JW_right : star JW_inv * (c * star W + d) = 1 := by
+    have h_st : star (c * W + d) = c * star W + d := by
+      rw [star_add, star_mul, hc, hd, (hcc (star W) (Or.inr (Or.inr (Or.inl rfl)))).symm]
+    calc star JW_inv * (c * star W + d)
+        = star JW_inv * star (c * W + d) := by rw [h_st]
+      _ = star ((c * W + d) * JW_inv) := by rw [← star_mul]
+      _ = star (1 : A) := by rw [hJW_right]
+      _ = 1 := star_one A
+  have h_star_MW : star ((a * W + b) * JW_inv) = star JW_inv * (a * star W + b) := by
+    rw [star_mul, star_add, star_mul, ha, hb, (hca (star W) (Or.inl rfl)).symm]
+  have h_num : (c * star W + d) * (a * Z + b) - (a * star W + b) * (c * Z + d) = Z - star W := by
+    have h_caZ : (c * star W) * (a * Z) = (a * star W) * (c * Z) := by
+      calc (c * star W) * (a * Z)
+          = c * (star W * a) * Z := by noncomm_ring
+        _ = c * (a * star W) * Z := by rw [← hca (star W) (Or.inl rfl)]
+        _ = (c * a) * (star W * Z) := by noncomm_ring
+        _ = (a * c) * (star W * Z) := by rw [← hca c (Or.inl rfl)]
+        _ = a * (c * star W) * Z := by noncomm_ring
+        _ = a * (star W * c) * Z := by rw [hcc (star W) (Or.inr (Or.inr (Or.inl rfl)))]
+        _ = (a * star W) * (c * Z) := by noncomm_ring
+    have h_cbWs : (c * star W) * b = b * (c * star W) := by
+      rw [← hcb (c * star W) (Or.inr (Or.inl rfl))]
+    have h_daZ : d * (a * Z) = (a * d) * Z := by
+      calc d * (a * Z) = (d * a) * Z := by noncomm_ring
+        _ = (a * d) * Z := by rw [← hca d (Or.inl rfl)]
+    have h_adWs : (a * star W) * d = (a * d) * star W := by
+      calc (a * star W) * d = a * (star W * d) := by noncomm_ring
+        _ = a * (d * star W) := by rw [← hcd (star W) (Or.inr (Or.inr (Or.inr rfl)))]
+        _ = (a * d) * star W := by noncomm_ring
+    have h_db : d * b = b * d := hcd b (Or.inr (Or.inr (Or.inr rfl)))
+    calc (c * star W + d) * (a * Z + b) - (a * star W + b) * (c * Z + d)
+        = (c * star W) * (a * Z) + (c * star W) * b + d * (a * Z) + d * b -
+          ((a * star W) * (c * Z) + (a * star W) * d + b * (c * Z) + b * d) := by noncomm_ring
+      _ = (a * star W) * (c * Z) + (b * c) * star W + (a * d) * Z + b * d -
+          ((a * star W) * (c * Z) + (a * d) * star W + (b * c) * Z + b * d) := by
+          rw [h_caZ, h_cbWs, h_daZ, h_db, h_adWs]; noncomm_ring
+      _ = (a * d - b * c) * Z - (a * d - b * c) * star W := by noncomm_ring
+      _ = 1 * Z - 1 * star W := by rw [h_det]
+      _ = Z - star W := by noncomm_ring
+  have h_diff_factor :
+      (a * Z + b) * JZ_inv - star ((a * W + b) * JW_inv) =
+      star JW_inv * (Z - star W) * JZ_inv := by
+    rw [h_star_MW]
+    calc (a * Z + b) * JZ_inv - star JW_inv * (a * star W + b)
+        = star JW_inv * ((c * star W + d) * (a * Z + b)) * JZ_inv -
+          star JW_inv * ((a * star W + b) * (c * Z + d)) * JZ_inv := by
+            have h1 : (a * Z + b) * JZ_inv =
+                star JW_inv * ((c * star W + d) * (a * Z + b)) * JZ_inv := by
+              calc (a * Z + b) * JZ_inv
+                  = 1 * ((a * Z + b) * JZ_inv) := (one_mul _).symm
+                _ = (star JW_inv * (c * star W + d)) * ((a * Z + b) * JZ_inv) := by
+                    rw [h_star_JW_right]
+                _ = star JW_inv * ((c * star W + d) * (a * Z + b)) * JZ_inv := by noncomm_ring
+            have h2 : star JW_inv * (a * star W + b) =
+                star JW_inv * ((a * star W + b) * (c * Z + d)) * JZ_inv := by
+              calc star JW_inv * (a * star W + b)
+                  = (star JW_inv * (a * star W + b)) * 1 := (mul_one _).symm
+                _ = (star JW_inv * (a * star W + b)) * ((c * Z + d) * JZ_inv) := by rw [hJZ_right]
+                _ = star JW_inv * ((a * star W + b) * (c * Z + d)) * JZ_inv := by noncomm_ring
+            rw [← h1, ← h2]
+      _ = star JW_inv * ((c * star W + d) * (a * Z + b) -
+                        (a * star W + b) * (c * Z + d)) * JZ_inv := by noncomm_ring
+      _ = star JW_inv * (Z - star W) * JZ_inv := by rw [h_num]
+  have h_right_inv :
+      ((a * Z + b) * JZ_inv - star ((a * W + b) * JW_inv)) *
+      ((c * Z + d) * K_ZW * star (c * W + d)) = 1 := by
+    rw [h_diff_factor]
+    calc (star JW_inv * (Z - star W) * JZ_inv) * ((c * Z + d) * K_ZW * star (c * W + d))
+        = star JW_inv * (Z - star W) * (JZ_inv * (c * Z + d)) * K_ZW * star (c * W + d) := by
+            noncomm_ring
+      _ = star JW_inv * ((Z - star W) * K_ZW) * star (c * W + d) := by
+            rw [hJZ_left]; noncomm_ring
+      _ = star JW_inv * star (c * W + d) := by rw [hK_ZW]; noncomm_ring
+      _ = star ((c * W + d) * JW_inv) := by rw [← star_mul]
+      _ = star (1 : A) := by rw [hJW_right]
+      _ = 1 := star_one A
+  calc K_MZW = K_MZW * 1 := (mul_one K_MZW).symm
+    _ = K_MZW * (((a * Z + b) * JZ_inv - star ((a * W + b) * JW_inv)) *
+                 ((c * Z + d) * K_ZW * star (c * W + d))) := by rw [h_right_inv]
+    _ = (K_MZW * ((a * Z + b) * JZ_inv - star ((a * W + b) * JW_inv))) *
+        ((c * Z + d) * K_ZW * star (c * W + d)) := by noncomm_ring
+    _ = 1 * ((c * Z + d) * K_ZW * star (c * W + d)) := by rw [hK_MZW]
+    _ = (c * Z + d) * K_ZW * star (c * W + d) := one_mul _
+
+/-- Exact operator Möbius group action composition law `M₁(M₂(Z)) = (M₁ * M₂)(Z)`. -/
+theorem sl2_operator_mobius_comp
+    (Z a₁ b₁ a₂ b₂ c₂ d₂ J₁_inv J₂_inv : A)
+    (hJ₂_right : (c₂ * Z + d₂) * J₂_inv = 1) :
+    let MZ := (a₂ * Z + b₂) * J₂_inv
+    (a₁ * MZ + b₁) * J₁_inv =
+      ((a₁ * a₂ + b₁ * c₂) * Z + (a₁ * b₂ + b₁ * d₂)) * (J₂_inv * J₁_inv) := by
+  intro MZ
+  dsimp [MZ]
+  calc (a₁ * ((a₂ * Z + b₂) * J₂_inv) + b₁) * J₁_inv
+      = (a₁ * ((a₂ * Z + b₂) * J₂_inv) + b₁ * ((c₂ * Z + d₂) * J₂_inv)) * J₁_inv := by
+          rw [hJ₂_right, mul_one]
+    _ = ((a₁ * a₂ + b₁ * c₂) * Z + (a₁ * b₂ + b₁ * d₂)) * (J₂_inv * J₁_inv) := by
+          noncomm_ring
+
+/-- Operator Siegel upper half-space cone preservation:
+`M(Z) - M(Z)⋆ = J(Z)⁻¹⋆ (Z - Z⋆) J(Z)⁻¹`. -/
+theorem sl2_operator_mobius_imag_part [StarRing A]
+    (Z a b c d JZ_inv : A)
+    (ha : star a = a) (hb : star b = b) (hc : star c = c) (hd : star d = d)
+    (h_center : ∀ k x : A, (k = a ∨ k = b ∨ k = c ∨ k = d) → k * x = x * k)
+    (h_det : a * d - b * c = 1)
+    (hJZ_right : (c * Z + d) * JZ_inv = 1) :
+    (a * Z + b) * JZ_inv - star ((a * Z + b) * JZ_inv) =
+      star JZ_inv * (Z - star Z) * JZ_inv := by
+  have hca := h_center a
+  have hcb := h_center b
+  have hcc := h_center c
+  have hcd := h_center d
+  have h_star_JZ_right : star JZ_inv * (c * star Z + d) = 1 := by
+    have h_st : star (c * Z + d) = c * star Z + d := by
+      rw [star_add, star_mul, hc, hd, (hcc (star Z) (Or.inr (Or.inr (Or.inl rfl)))).symm]
+    calc star JZ_inv * (c * star Z + d)
+        = star JZ_inv * star (c * Z + d) := by rw [h_st]
+      _ = star ((c * Z + d) * JZ_inv) := by rw [← star_mul]
+      _ = star (1 : A) := by rw [hJZ_right]
+      _ = 1 := star_one A
+  have h_star_MZ : star ((a * Z + b) * JZ_inv) = star JZ_inv * (a * star Z + b) := by
+    rw [star_mul, star_add, star_mul, ha, hb, (hca (star Z) (Or.inl rfl)).symm]
+  have h_num : (c * star Z + d) * (a * Z + b) - (a * star Z + b) * (c * Z + d) = Z - star Z := by
+    have h_caZ : (c * star Z) * (a * Z) = (a * star Z) * (c * Z) := by
+      calc (c * star Z) * (a * Z)
+          = c * (star Z * a) * Z := by noncomm_ring
+        _ = c * (a * star Z) * Z := by rw [← hca (star Z) (Or.inl rfl)]
+        _ = (c * a) * (star Z * Z) := by noncomm_ring
+        _ = (a * c) * (star Z * Z) := by rw [← hca c (Or.inl rfl)]
+        _ = a * (c * star Z) * Z := by noncomm_ring
+        _ = a * (star Z * c) * Z := by rw [hcc (star Z) (Or.inr (Or.inr (Or.inl rfl)))]
+        _ = (a * star Z) * (c * Z) := by noncomm_ring
+    have h_cbZs : (c * star Z) * b = b * (c * star Z) := by
+      rw [← hcb (c * star Z) (Or.inr (Or.inl rfl))]
+    have h_daZ : d * (a * Z) = (a * d) * Z := by
+      calc d * (a * Z) = (d * a) * Z := by noncomm_ring
+        _ = (a * d) * Z := by rw [← hca d (Or.inl rfl)]
+    have h_adZs : (a * star Z) * d = (a * d) * star Z := by
+      calc (a * star Z) * d = a * (star Z * d) := by noncomm_ring
+        _ = a * (d * star Z) := by rw [← hcd (star Z) (Or.inr (Or.inr (Or.inr rfl)))]
+        _ = (a * d) * star Z := by noncomm_ring
+    have h_db : d * b = b * d := hcd b (Or.inr (Or.inr (Or.inr rfl)))
+    calc (c * star Z + d) * (a * Z + b) - (a * star Z + b) * (c * Z + d)
+        = (c * star Z) * (a * Z) + (c * star Z) * b + d * (a * Z) + d * b -
+          ((a * star Z) * (c * Z) + (a * star Z) * d + b * (c * Z) + b * d) := by noncomm_ring
+      _ = (a * star Z) * (c * Z) + (b * c) * star Z + (a * d) * Z + b * d -
+          ((a * star Z) * (c * Z) + (a * d) * star Z + (b * c) * Z + b * d) := by
+          rw [h_caZ, h_cbZs, h_daZ, h_db, h_adZs]; noncomm_ring
+      _ = (a * d - b * c) * Z - (a * d - b * c) * star Z := by noncomm_ring
+      _ = 1 * Z - 1 * star Z := by rw [h_det]
+      _ = Z - star Z := by noncomm_ring
+  rw [h_star_MZ]
+  calc (a * Z + b) * JZ_inv - star JZ_inv * (a * star Z + b)
+      = star JZ_inv * ((c * star Z + d) * (a * Z + b)) * JZ_inv -
+        star JZ_inv * ((a * star Z + b) * (c * Z + d)) * JZ_inv := by
+          have h1 : (a * Z + b) * JZ_inv =
+              star JZ_inv * ((c * star Z + d) * (a * Z + b)) * JZ_inv := by
+            calc (a * Z + b) * JZ_inv
+                = 1 * ((a * Z + b) * JZ_inv) := (one_mul _).symm
+              _ = (star JZ_inv * (c * star Z + d)) * ((a * Z + b) * JZ_inv) := by
+                  rw [h_star_JZ_right]
+              _ = star JZ_inv * ((c * star Z + d) * (a * Z + b)) * JZ_inv := by noncomm_ring
+          have h2 : star JZ_inv * (a * star Z + b) =
+              star JZ_inv * ((a * star Z + b) * (c * Z + d)) * JZ_inv := by
+            calc star JZ_inv * (a * star Z + b)
+                = (star JZ_inv * (a * star Z + b)) * 1 := (mul_one _).symm
+              _ = (star JZ_inv * (a * star Z + b)) * ((c * Z + d) * JZ_inv) := by rw [hJZ_right]
+              _ = star JZ_inv * ((a * star Z + b) * (c * Z + d)) * JZ_inv := by noncomm_ring
+          rw [← h1, ← h2]
+    _ = star JZ_inv * ((c * star Z + d) * (a * Z + b) -
+                      (a * star Z + b) * (c * Z + d)) * JZ_inv := by noncomm_ring
+    _ = star JZ_inv * (Z - star Z) * JZ_inv := by rw [h_num]
+
+end OperatorSiegelModular
 
 end InfoGeometry.Topology.ThermodynamicSL2MobiusFlow

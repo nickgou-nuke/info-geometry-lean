@@ -178,7 +178,7 @@ theorem sdp_dual_feasibility_lower_bound {S n : Type*} [Fintype n] [DecidableEq 
   intro r hr
   have htr : 0 ≤ Matrix.trace (Dual r * Primal r) :=
     trace_mul_nonneg_of_posSemidef (hDual r hr) (hPrimal r hr)
-  linarith [hgap r hr]
+  exact le_of_sub_nonneg (hgap r hr ▸ htr)
 
 /-- End-to-end dual-feasible SDP lower and variational upper bracketing. -/
 theorem v2rdm_sdp_dual_bracketing {S n : Type*} [Fintype n] [DecidableEq n]
@@ -242,6 +242,18 @@ def carGMatrix {ι R : Type*} [DecidableEq ι] [Zero R] [Add R]
   fun ⟨p, q⟩ ⟨r, s⟩ =>
     (if q = s then D1 p r else 0) + D2 p s q r
 
+/-- The particle-hole `G` matrix in explicit operator-Gram order
+`G((p,q),(r,s)) = ⟨(a_p† a_q)† (a_r† a_s)⟩`.
+
+With the repository convention `D2[a,b,c,d] = ⟨a_a† a_b† a_d a_c⟩`, the CAR
+identity gives `δ_pr D1[q,s] - D2[q,r,s,p]`.  This ordering is the simultaneous
+pair-swap reindexing of `carGMatrix`; it makes the Gram convention explicit. -/
+def carGGramMatrix {ι R : Type*} [DecidableEq ι] [CommRing R]
+    (D1 : Matrix ι ι R) (D2 : ι → ι → ι → ι → R) :
+    Matrix (ι × ι) (ι × ι) R :=
+  fun ⟨p, q⟩ ⟨r, s⟩ =>
+    (if p = r then D1 q s else 0) - D2 q r s p
+
 /-- Symmetry and fermionic antisymmetry conditions for a real 1-RDM / 2-RDM pair. -/
 structure IsHermitian2RDM {ι R : Type*} [Neg R]
     (D1 : Matrix ι ι R) (D2 : ι → ι → ι → ι → R) : Prop where
@@ -302,6 +314,61 @@ theorem carGMatrix_transpose {ι R : Type*} [DecidableEq ι] [CommRing R]
   rw [hrp, hd2]
   simp only [eq_comm]
 
+/-- The operator-Gram indexing equals the existing `G` matrix after swapping each
+ordered pair.  The only density symmetry needed is antisymmetry in the last
+two slots of `D2`. -/
+theorem carGGramMatrix_eq_reindexed_carG {ι R : Type*} [DecidableEq ι] [CommRing R]
+    (D1 : Matrix ι ι R) (D2 : ι → ι → ι → ι → R)
+    (h_antisymm : ∀ p q r s, D2 p q s r = -D2 p q r s) :
+    carGGramMatrix D1 D2 =
+      (carGMatrix D1 D2).submatrix (Equiv.prodComm ι ι) (Equiv.prodComm ι ι) := by
+  ext ⟨p, q⟩ ⟨r, s⟩
+  dsimp [carGGramMatrix, carGMatrix, Matrix.submatrix]
+  have h := h_antisymm q r p s
+  rw [h]
+  simp only [eq_comm]
+  ring
+
+/-- Reindexing the pair labels by `Equiv.prodComm` preserves positive
+semidefiniteness, so the explicit operator-Gram convention inherits PSD from
+the existing particle-hole matrix. -/
+theorem carGGramMatrix_posSemidef_of_carG {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {D1 : Matrix ι ι ℝ} {D2 : ι → ι → ι → ι → ℝ}
+    (h_antisymm : ∀ p q r s, D2 p q s r = -D2 p q r s)
+    (hG : (carGMatrix D1 D2).PosSemidef) :
+    (carGGramMatrix D1 D2).PosSemidef := by
+  rw [carGGramMatrix_eq_reindexed_carG D1 D2 h_antisymm]
+  exact (Matrix.posSemidef_submatrix_equiv (Equiv.prodComm ι ι)).2 hG
+
+/-! ### 2b. Antisymmetric two-body tensor normalization -/
+
+/-- In a full ordered four-index sum, antisymmetry of both the coefficient
+tensor and the fermionic monomial makes the four pair permutations equal.
+Thus a `1/4` prefactor recovers one representative term (over a coefficient
+field where `4` is invertible). -/
+theorem antisym_pairing_four_permutations {ι R : Type*} [CommRing R]
+    (V A : ι → ι → ι → ι → R) (p q r s : ι)
+    (hVleft : ∀ p q r s, V q p r s = -V p q r s)
+    (hVright : ∀ p q r s, V p q s r = -V p q r s)
+    (hAleft : ∀ p q r s, A q p r s = -A p q r s)
+    (hAright : ∀ p q r s, A p q s r = -A p q r s) :
+    V p q r s * A p q r s + V q p r s * A q p r s +
+      V p q s r * A p q s r + V q p s r * A q p s r =
+        4 * (V p q r s * A p q r s) := by
+  have hVboth : V q p s r = V p q r s := by
+    calc
+      V q p s r = -V q p r s := hVright q p r s
+      _ = -(-V p q r s) := by rw [hVleft p q r s]
+      _ = V p q r s := by ring
+  have hAboth : A q p s r = A p q r s := by
+    calc
+      A q p s r = -A q p r s := hAright q p r s
+      _ = -(-A p q r s) := by rw [hAleft p q r s]
+      _ = A p q r s := by ring
+  rw [hVleft p q r s, hAleft p q r s,
+    hVright p q r s, hAright p q r s, hVboth, hAboth]
+  ring
+
 end CARMatrices
 
 section SlaterContractions
@@ -323,13 +390,13 @@ theorem slaterD2_isHermitian2RDM {ι R : Type*} [CommRing R]
     have hps : D1 s p = D1 p s := congr_fun (congr_fun h1 p) s
     have hqr : D1 r q = D1 q r := congr_fun (congr_fun h1 q) r
     rw [hpr, hqs, hps, hqr]
-    ring
+    rw [mul_comm (D1 p s) (D1 q r)]
   d2_antisymm_left p q r s := by
     dsimp [slaterD2]
-    ring
+    rw [← neg_sub, mul_comm (D1 q r) (D1 p s), mul_comm (D1 q s) (D1 p r)]
   d2_antisymm_right p q r s := by
     dsimp [slaterD2]
-    ring
+    rw [← neg_sub]
 
 /-- Partial contraction of an idempotent Slater 2-RDM:
 `∑ q, slaterD2 D1 p q r q = (D1.trace - 1) * D1 p r`. -/
@@ -374,7 +441,8 @@ theorem carG_contraction {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing 
     have hneg : ∀ q : ι, D2 p q q r = -D2 p q r q := fun q => h_herm.d2_antisymm_right p q r q
     simp_rw [hneg, Finset.sum_neg_distrib, hD2 p r]
   rw [h0, h1, h2]
-  ring
+  simp only [sub_eq_add_neg, add_mul, mul_add, neg_mul, one_mul]
+  abel
 
 /-- Partial contraction of `carQMatrix`:
 `∑ q, Q((p, q), (r, q)) = (|ι| - N_e) * δ_{pr} + (N_e + 1 - |ι|) * D1[p, r]`. -/
@@ -413,7 +481,8 @@ theorem carQ_contraction {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing 
   have h5 : (∑ q : ι, (if q = r then D1 p q else 0)) = D1 p r :=
     Fintype.sum_ite_eq' r (fun q => D1 p q)
   rw [hsplit, h1, h2, h3, h4, h5, hD2 p r]
-  ring
+  simp only [sub_eq_add_neg, add_mul, mul_add, neg_mul, one_mul]
+  abel
 
 /-- Partial contraction of `carQAntisymMatrix`:
 `∑ q, Q_asym((p, q), (r, q)) = (|ι| - N_e - 1) * δ_{pr} + (N_e + 1 - |ι|) * D1[p, r]`. -/
@@ -431,7 +500,7 @@ theorem carQAntisym_contraction {ι R : Type*} [Fintype ι] [DecidableEq ι] [Co
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun q _ => ?_
     dsimp [carQAntisymMatrix, carQMatrix]
-    ring
+    abel
   have hextra : (∑ q : ι, (if p = q ∧ q = r then (1 : R) else 0)) =
       (if p = r then 1 else 0) := by
     by_cases hpr : p = r
@@ -449,7 +518,8 @@ theorem carQAntisym_contraction {ι R : Type*} [Fintype ι] [DecidableEq ι] [Co
         · simp [h]
       simp [hzero, hpr]
   rw [hsplit, carQ_contraction D1 D2 N_e htr hD2 p r, hextra]
-  ring
+  simp only [sub_eq_add_neg, add_mul, mul_add, neg_mul, one_mul]
+  abel
 
 end SlaterContractions
 
@@ -520,7 +590,8 @@ private lemma sum_sum_kron_proj_mul {ι : Type*} [Fintype ι]
           rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
           refine Finset.sum_congr rfl fun a _ => ?_
           rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun b _ => by ring
+          refine Finset.sum_congr rfl fun b _ => ?_
+          ac_rfl
         rw [Fintype.sum_prod_type
           (fun ab : ι × ι =>
             (A ab.1 pq.1 * B ab.2 pq.2 * u pq) * (A ab.1 rs.1 * B ab.2 rs.2 * v rs)),
@@ -573,7 +644,7 @@ theorem slaterP_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
       dsimp [xSwap]
-      ring
+      ac_rfl
     have hRHS :
         (∑ a : ι, ∑ b : ι,
             (∑ p : ι, ∑ q : ι, D1 a p * D1 b q * (x (p, q) - x (q, p))) ^ 2) =
@@ -591,7 +662,8 @@ theorem slaterP_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
                 (∑ p : ι, ∑ q : ι, D1 a p * D1 b q * xSwap (p, q)) := by
         simp_rw [mul_assoc, ← Finset.mul_sum]
       rw [hmid, hR1, hR2, hR4, hS2, hS4]
-      ring
+      rw [two_mul, two_mul]
+      abel
     have hLHS :
         star x ⬝ᵥ (twoRDMMatrix (slaterD2 D1) *ᵥ x) =
           (∑ p : ι, ∑ q : ι, ∑ r : ι, ∑ s : ι,
@@ -610,14 +682,16 @@ theorem slaterP_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
         refine Finset.sum_congr rfl fun r _ => ?_
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun s _ => ?_
-        ring
+        simp only [sub_mul, mul_sub]
+        ac_rfl
       simp_rw [hsplit, Finset.sum_sub_distrib]
     rw [hLHS, hRHS]
   have hnonneg :
       0 ≤ ∑ a : ι, ∑ b : ι,
         (∑ p : ι, ∑ q : ι, D1 a p * D1 b q * (x (p, q) - x (q, p))) ^ 2 :=
     Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  linarith
+  exact le_of_mul_le_mul_left (by rw [mul_zero, hquad]; exact hnonneg)
+    (by norm_num : (0 : ℝ) < 2)
 
 /-- For any symmetric idempotent real 1-RDM `D1`, the particle-hole matrix
 `carGMatrix D1 (slaterD2 D1)` is positive semidefinite. -/
@@ -642,7 +716,7 @@ theorem slaterG_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hqs : D1 s q = D1 q s := congr_fun (congr_fun h_symm q) s
     dsimp [carGMatrix, slaterD2, B]
     rw [Matrix.one_apply, hrs, hqs]
-    by_cases h : q = s <;> simp [h] <;> ring
+    by_cases h : q = s <;> simp [h, sub_eq_add_neg, mul_add, add_mul, mul_assoc] <;> abel
   have hquad :
       star x ⬝ᵥ (carGMatrix D1 (slaterD2 D1) *ᵥ x) =
         (∑ a : ι, ∑ b : ι, (∑ p : ι, ∑ q : ι, D1 a p * B b q * x (p, q)) ^ 2) +
@@ -657,7 +731,7 @@ theorem slaterG_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
       simp_rw [Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
         Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
-      ring
+      ac_rfl
     rw [h1, h2]
     simp only [dotProduct, Matrix.mulVec, star_trivial]
     rw [Fintype.sum_prod_type]
@@ -671,7 +745,8 @@ theorem slaterG_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun s _ => ?_
-      ring
+      simp only [add_mul, mul_add]
+      ac_rfl
     simp_rw [hsplit, Finset.sum_add_distrib]
   rw [hquad]
   exact add_nonneg
@@ -745,7 +820,8 @@ theorem slaterQ_ordered_quadForm_nonneg {ι : Type*} [Fintype ι] [LinearOrder �
               (if p = rs.2 ∧ q = rs.1 then 1 else 0) * x rs := by
         intro ⟨r, s⟩
         dsimp [carQMatrix, carQAntisymMatrix]
-        ring
+        simp only [sub_mul, add_mul]
+        abel
       simp_rw [hdiff, Finset.sum_add_distrib, mul_add]
       congr 1
       rw [Fintype.sum_prod_type]

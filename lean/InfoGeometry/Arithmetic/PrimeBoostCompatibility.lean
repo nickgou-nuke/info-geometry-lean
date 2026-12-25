@@ -99,6 +99,17 @@ theorem primeMass_eq_one_div (r : ℕ+) (hr : Nat.Prime r)
     primeOddMass (r : ℕ) β = 1 / (1 + (r : ℝ) ^ β) :=
   primeOddMass_eq hr hβ
 
+/-- The factorization-indexed parity mass and the p-adic valuation mass are
+the same normalized prime marginal. This connects the independent definitions
+used by the two parity constructions under the summability hypothesis `β > 1`.
+-/
+theorem factorizationOddMass_eq_primeOddMass (r : ℕ+) (hr : Nat.Prime r)
+    {β : ℝ} (hβ : 1 < β) :
+    (∑' n, oddWeight r β n) = primeOddMass (r : ℕ) β := by
+  rw [InfoGeometry.Arithmetic.PrimeParityLogit.odd_mass r hr hβ,
+    InfoGeometry.Arithmetic.PrimeParityLogit.primeOddMass_eq_logistic
+      (r := (r : ℕ)) hr hβ]
+
 /-- The mass at a fixed prime identifies the admissible inverse temperature. -/
 theorem primeMass_eq_iff (r : ℕ+) (hr : Nat.Prime r)
     {β γ : ℝ} (hβ : 1 < β) (hγ : 1 < γ) :

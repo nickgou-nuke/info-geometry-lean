@@ -1,4 +1,9 @@
-import Mathlib
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.KK.RealCl55KasparovCycleBridge
 import InfoGeometry.Canonical.Cl55MasterChiralHodgeBlockBridge
@@ -14,6 +19,8 @@ This module makes clear the theoretical distinction between:
 - Infinitesimal $\mathfrak{g}_{2(2)}$ Lie algebra equivariance (Layer III, fully proved in-repo).
 - Integrated group-action covariance for a Lie group $G$ (Layer IV, formulated as a covariance contract datum).
 -/
+
+set_option autoImplicit false
 
 noncomputable section
 
@@ -210,5 +217,43 @@ def canonicalIntegratedGroupKasparovDatum {G : Type*} [Group G]
   anticomm := normalizedMasterHodgeDirac_anticomm_chirality
   cov_gamma g := covariance_chirality X g
   cov_F g := covariance_normalized_hodge X g
+
+/-- Trivial group action witness for `IntegratedCl55ActionDatum G`. -/
+def trivialIntegratedCl55ActionDatum (G : Type*) [Group G] :
+    IntegratedCl55ActionDatum G where
+  U := 1
+  preserves_chirality g := by simp
+  preserves_hodge g := by simp
+
+instance instInhabitedIntegratedCl55ActionDatum (G : Type*) [Group G] :
+    Inhabited (IntegratedCl55ActionDatum G) :=
+  ⟨trivialIntegratedCl55ActionDatum G⟩
+
+instance instInhabitedIntegratedGroupKasparovDatum (G : Type*) [Group G] :
+    Inhabited (IntegratedGroupKasparovDatum G) :=
+  ⟨canonicalIntegratedGroupKasparovDatum (trivialIntegratedCl55ActionDatum G)⟩
+
+/-- Explicit T16 non-commutativity witness on `Mat32`: `F * Γ ≠ Γ * F`. -/
+theorem mat32_noncomm_hodge_chirality :
+    normalizedMasterHodgeDirac * MasterChirality ≠
+      MasterChirality * normalizedMasterHodgeDirac := by
+  intro hcomm
+  have hanti := normalizedMasterHodgeDirac_anticomm_chirality
+  rw [← hcomm] at hanti
+  have h2 : (2 : ℝ) • (normalizedMasterHodgeDirac * MasterChirality) = 0 := by
+    rw [two_smul]
+    exact hanti
+  have hzero : normalizedMasterHodgeDirac * MasterChirality = 0 :=
+    (smul_eq_zero.mp h2).resolve_left two_ne_zero
+  have h1 : (1 : Mat32) = 0 := by
+    calc
+      (1 : Mat32) = (normalizedMasterHodgeDirac * normalizedMasterHodgeDirac) *
+          (MasterChirality * MasterChirality) := by
+            rw [normalizedMasterHodgeDirac_sq, masterChirality_sq, mul_one]
+      _ = normalizedMasterHodgeDirac *
+            (normalizedMasterHodgeDirac * MasterChirality) * MasterChirality := by
+            simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hzero, mul_zero, zero_mul]
+  exact one_ne_zero h1
 
 end InfoGeometry.KK.G2IntegratedKasparovEquivarianceBridge

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.Matrix.Trace
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Tactic

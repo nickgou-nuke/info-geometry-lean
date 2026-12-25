@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Algebra.Lie.Basic
+import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.Tactic
 
 /-!
@@ -276,6 +277,38 @@ Barbaresco Slide 166 & 170). -/
 def affineLiePoissonBracket {g : Type*} [LieRing g] [Module ℝ g]
     (μ : g →ₗ[ℝ] ℝ) (Θ : g → g → ℝ) (X Y : g) : ℝ :=
   μ ⁅X, Y⁆ + Θ X Y
+
+/-- The linear functional whose vanishing is the affine Lie–Poisson Casimir
+equation at a fixed covector `μ` and element `β`.  Its first term uses the
+bracket convention already fixed by `affineLiePoissonBracket`, namely
+`Y ↦ μ ⁅β, Y⁆`; this makes the convention explicit rather than identifying it
+silently with a coadjoint action defined using the opposite sign. -/
+def affineLiePoissonDefect {g : Type*} [LieRing g] [LieAlgebra ℝ g]
+    (μ : Module.Dual ℝ g) (Θ : g →ₗ[ℝ] Module.Dual ℝ g) (β : g) : Module.Dual ℝ g where
+  toFun Y := μ ⁅β, Y⁆ + Θ β Y
+  map_add' Y₁ Y₂ := by
+    rw [lie_add, μ.map_add, (Θ β).map_add]
+    abel
+  map_smul' c Y := by
+    rw [lie_smul, μ.map_smul, (Θ β).map_smul, smul_add]
+    simp
+
+/-- The affine Casimir condition at `β` is equivalent to vanishing of the
+corresponding covector-valued defect.  This is the dual-space form of the
+Casimir differential equation: the bracket vanishes against every direction
+exactly when its coefficient functional is zero. -/
+theorem affineLiePoisson_casimir_iff_defect_eq_zero
+    {g : Type*} [LieRing g] [LieAlgebra ℝ g]
+    (μ : Module.Dual ℝ g) (Θ : g →ₗ[ℝ] Module.Dual ℝ g) (β : g) :
+    (∀ Y : g, affineLiePoissonBracket μ (fun X Y => Θ X Y) β Y = 0) ↔
+      affineLiePoissonDefect μ Θ β = 0 := by
+  constructor
+  · intro h
+    ext Y
+    simpa [affineLiePoissonBracket, affineLiePoissonDefect] using h Y
+  · intro h Y
+    have hY := congrArg (fun f : Module.Dual ℝ g => f Y) h
+    simpa [affineLiePoissonBracket, affineLiePoissonDefect] using hY
 
 /-- Antisymmetry of the Souriau affine Lie–Poisson bracket for any skew 2-cocycle `Θ`. -/
 theorem affineLiePoissonBracket_antisymm {g : Type*} [LieRing g] [Module ℝ g]

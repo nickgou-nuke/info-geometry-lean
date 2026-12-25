@@ -1,9 +1,29 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.Twistor.FiniteAmbitwistorParaKahler
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 
 namespace InfoGeometry.Twistor.FiniteAmbitwistorParaKahler.Audit
 
 #print axioms isAmbitwistor_rescaling
+#print axioms ambitwistorPeircePartition
+#print axioms ambitwistorDualRow_is_peirceBlock
+#print axioms ambitwistorPrimalColumn_is_peirceBlock
+#print axioms ambitwistorPeirceCenter_is_peirceBlock
+#print axioms ambitwistorDualRow_grade5_neg_one
+#print axioms ambitwistorPrimalColumn_grade5_neg_one
+#print axioms ambitwistorPeirceCenter_grade5_neg_two
+#print axioms ambitwistorPeirce_commutator
+#print axioms isAmbitwistor_iff_peirce_commutator_eq_zero
+#print axioms ambitwistorPeirceCenter_sq_zero
+#print axioms ambitwistorPeirceCenter_ne_one
+#print axioms ambitwistorPeirceRadical_sq
+#print axioms ambitwistorPeirceCenter_mul_radical
+#print axioms ambitwistorPeirceRadical_cube
+#print axioms ambitwistorPeirceExp2_eq
 #print axioms paraBerryForm_skew
 #print axioms paraProjectorPlus_add_minus
 #print axioms quantized_coordinate_commutator_boundary_defect

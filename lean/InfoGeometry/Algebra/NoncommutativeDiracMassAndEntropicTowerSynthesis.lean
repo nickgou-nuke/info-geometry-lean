@@ -30,9 +30,9 @@ and all-scales mass/entropy summability over arbitrary noncommutative rings
    on the sink corner through its projected operator sum, and is stable under
    the Bott corner embedding.
 
-The dependency order is `DM₁ → DM₂`; `DM₃` and `DM₄` are separate tower
-constructions over the inductive matrix algebra. No implication between the
-two tower constructions is asserted.
+The dependency order is `DM₁ → DM₂`; `DM₃` and `DM₄` are distinct operator
+recursions on the shared canonical inductive matrix carrier. No implication
+between their respective mass and defect laws is asserted.
 -/
 
 open Matrix
@@ -181,16 +181,15 @@ section ArchetypeDM3_DM4_InductiveMassAndEntropyTowers
 
 universe u
 
-/-- Inductive $2^n \times 2^n$ matrix tower $\mathcal{C}\ell_n(A)$. -/
-@[reducible] def ClTower (A : Type u) : ℕ → Type u
-  | 0     => A
-  | n + 1 => Matrix (Fin 2) (Fin 2) (ClTower A n)
+/-- The Dirac and entropy operators use the canonical recursive matrix carrier
+owned by `NoncommutativeCliffordPrimitives`. -/
+abbrev ClTower (A : Type u) : ℕ → Type u :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ClTower A
 
-instance instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n)
-  | 0     => inferInstanceAs (Ring A)
-  | n + 1 => by
-      letI : Ring (ClTower A n) := instRingClTower n
-      exact inferInstanceAs (Ring (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+/-- Compatibility name for the canonical tower ring structure; not a competing
+global instance. -/
+abbrev instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower
 
 variable {A : Type u} [Ring A]
 

@@ -83,6 +83,18 @@ class TestArangoDagAlgorithms(unittest.TestCase):
         self.assertTrue(result["idempotence"], "Kuratowski Axiom 4 (idempotence) failed")
         self.assertTrue(result["all_axioms_hold"])
 
+    def test_transitive_closures_reject_invalid_indices(self):
+        from tools.infra.arango_dag_algorithms import downward_closure, upward_closure
+        with self.assertRaisesRegex(ValueError, "closure seed"):
+            downward_closure([[]], [1])
+        with self.assertRaisesRegex(ValueError, "outside"):
+            upward_closure([[2], []], [0])
+
+    def test_corridor_requires_consistent_forward_and_predecessor_edges(self):
+        from tools.infra.arango_dag_algorithms import causal_corridor
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            causal_corridor([[1], []], [[], []], 0, 1)
+
     def test_aleksandrov_duality(self):
         from tools.infra.arango_dag_algorithms import verify_aleksandrov_duality
         forward = [

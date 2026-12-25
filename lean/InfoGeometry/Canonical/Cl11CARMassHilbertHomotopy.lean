@@ -9,7 +9,6 @@ import InfoGeometry.Canonical.CuntzGNSFilteredSystem
 import InfoGeometry.Canonical.FilteredGNSGlobalStageRepresentation
 import InfoGeometry.Canonical.Cl11CuntzCoherentIndexTopologicalBridge
 import InfoGeometry.OperatorAlgebra.Candidates.RectangularHomotopyCoercivity
-import Mathlib.Analysis.InnerProductSpace.StandardSubspace
 
 set_option synthInstance.maxHeartbeats 500000
 set_option maxHeartbeats 5000000

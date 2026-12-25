@@ -33,6 +33,10 @@ open LieAlgebra
 open LieAlgebra.LoopAlgebra
 
 universe u
+-- `HasUniqueDiv` is needed by Mathlib's central-extension construction, but
+-- for this commutative additive carrier it follows directly from additive
+-- torsion-freeness. Keep the conversion local so callers need no extra public
+-- typeclass parameter and no global instance loop is introduced.
 local instance {R : Type*} [CommRing R] [IsAddTorsionFree R] : HasUniqueDiv R where
   nsmul_right_injective _ hn _ _ h :=
     IsAddTorsionFree.eq_of_nsmul_eq_nsmul_of_addCommute hn (AddCommute.all _ _) h

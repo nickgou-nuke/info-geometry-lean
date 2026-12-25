@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 import InfoGeometry.OperatorAlgebra.G2TwoAutomorphismTheorem
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.Zorn.G2UnipotentRootSubgroup
@@ -765,85 +770,175 @@ theorem finite_g2_carrier_card_lower_bound_eight :
     (Fintype.card_subtype_le (fun f : SplitOctF2Aut =>
       f ∈ simpleRootSubgroup))
 
-set_option maxHeartbeats 3000000
+section DihedralFourReduction
+
+private def d4Word {G : Type*} [Group G] (s t : G) : Bool → Fin 4 → G
+  | false, k => (s * t) ^ k.val
+  | true, k => s * (s * t) ^ k.val
+
+private def d4Inv : Bool → Fin 4 → Bool × Fin 4
+  | false, k => (false, ⟨(4 - k.val) % 4, Nat.mod_lt _ (by decide)⟩)
+  | true, k => (true, k)
+
+private def d4Mul : Bool × Fin 4 → Bool × Fin 4 → Bool × Fin 4
+  | (false, a), (false, b) => (false, ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
+  | (false, a), (true, b) =>
+      (true, ⟨((4 - a.val) + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
+  | (true, a), (false, b) => (true, ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
+  | (true, a), (true, b) =>
+      (false, ⟨((4 - a.val) + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
+
+private lemma r_pow_mod4 {G : Type*} [Group G] (r : G) (hr4 : r ^ 4 = 1) (n : ℕ) :
+    r ^ n = r ^ (n % 4) := by
+  calc
+    r ^ n = r ^ (4 * (n / 4) + n % 4) := by rw [Nat.div_add_mod]
+    _ = (r ^ 4) ^ (n / 4) * r ^ (n % 4) := by rw [pow_add, pow_mul]
+    _ = r ^ (n % 4) := by rw [hr4, one_pow, one_mul]
+
+private lemma r_conj_s {G : Type*} [Group G] (s t : G) (hs : s * s = 1) (ht : t * t = 1)
+    (hr4 : (s * t) ^ 4 = 1) : (s * t) * s = s * (s * t) ^ 3 := by
+  have hrt : (s * t) * s * (s * t) = s := by
+    calc
+      (s * t) * s * (s * t) = s * t * (s * s) * t := by simp only [mul_assoc]
+      _ = s * (t * t) := by rw [hs]; simp only [mul_one, mul_assoc]
+      _ = s := by rw [ht, mul_one]
+  have h4 : (s * t) * (s * t) ^ 3 = 1 := by
+    rw [← pow_succ', hr4]
+  calc
+    (s * t) * s = (s * t) * s * ((s * t) * (s * t) ^ 3) := by rw [h4, mul_one]
+    _ = ((s * t) * s * (s * t)) * (s * t) ^ 3 := by simp only [mul_assoc]
+    _ = s * (s * t) ^ 3 := by rw [hrt]
+
+private lemma r_pow_mul_s {G : Type*} [Group G] (s t : G) (hs : s * s = 1) (ht : t * t = 1)
+    (hr4 : (s * t) ^ 4 = 1) (a : Fin 4) :
+    (s * t) ^ a.val * s = s * (s * t) ^ ((4 - a.val) % 4) := by
+  have hconj := r_conj_s s t hs ht hr4
+  fin_cases a
+  · simp
+  · simpa using hconj
+  · calc
+      (s * t) ^ 2 * s = (s * t) * ((s * t) * s) := by rw [pow_two, mul_assoc]
+      _ = (s * t) * (s * (s * t) ^ 3) := by rw [hconj]
+      _ = ((s * t) * s) * (s * t) ^ 3 := by rw [← mul_assoc]
+      _ = s * ((s * t) ^ 3 * (s * t) ^ 3) := by rw [hconj, mul_assoc]
+      _ = s * (s * t) ^ 6 := by rw [← pow_add]
+      _ = s * (s * t) ^ 2 := by rw [r_pow_mod4 _ hr4 6]
+  · have h2 : (s * t) ^ 2 * s = s * (s * t) ^ 2 := by
+      calc
+        (s * t) ^ 2 * s = (s * t) * ((s * t) * s) := by rw [pow_two, mul_assoc]
+        _ = (s * t) * (s * (s * t) ^ 3) := by rw [hconj]
+        _ = ((s * t) * s) * (s * t) ^ 3 := by rw [← mul_assoc]
+        _ = s * ((s * t) ^ 3 * (s * t) ^ 3) := by rw [hconj, mul_assoc]
+        _ = s * (s * t) ^ 6 := by rw [← pow_add]
+        _ = s * (s * t) ^ 2 := by rw [r_pow_mod4 _ hr4 6]
+    calc
+      (s * t) ^ 3 * s = (s * t) * ((s * t) ^ 2 * s) := by
+        rw [show (3 : ℕ) = 1 + 2 by rfl, pow_add, pow_one, mul_assoc]
+      _ = ((s * t) * s) * (s * t) ^ 2 := by rw [h2, ← mul_assoc]
+      _ = s * ((s * t) ^ 3 * (s * t) ^ 2) := by rw [hconj, mul_assoc]
+      _ = s * (s * t) ^ 5 := by rw [← pow_add]
+      _ = s * (s * t) ^ 1 := by rw [r_pow_mod4 _ hr4 5]
+
+private lemma d4Word_mul {G : Type*} [Group G] (s t : G) (hs : s * s = 1) (ht : t * t = 1)
+    (hr4 : (s * t) ^ 4 = 1) (x y : Bool × Fin 4) :
+    d4Word s t x.1 x.2 * d4Word s t y.1 y.2 =
+      d4Word s t (d4Mul x y).1 (d4Mul x y).2 := by
+  rcases x with ⟨fx, ax⟩
+  rcases y with ⟨fy, by_⟩
+  cases fx <;> cases fy <;> simp only [d4Word, d4Mul]
+  · rw [← pow_add, r_pow_mod4 _ hr4]
+  · calc
+      (s * t) ^ ax.val * (s * (s * t) ^ by_.val)
+          = ((s * t) ^ ax.val * s) * (s * t) ^ by_.val := by rw [mul_assoc]
+      _ = s * ((s * t) ^ ((4 - ax.val) % 4) * (s * t) ^ by_.val) := by
+          rw [r_pow_mul_s s t hs ht hr4 ax, mul_assoc]
+      _ = s * (s * t) ^ (((4 - ax.val) % 4) + by_.val) := by rw [← pow_add]
+      _ = s * (s * t) ^ ((((4 - ax.val) % 4) + by_.val) % 4) := by
+          rw [r_pow_mod4 _ hr4]
+      _ = s * (s * t) ^ (((4 - ax.val) + by_.val) % 4) := by
+          rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+  · calc
+      (s * (s * t) ^ ax.val) * (s * t) ^ by_.val
+          = s * ((s * t) ^ ax.val * (s * t) ^ by_.val) := by rw [mul_assoc]
+      _ = s * (s * t) ^ (ax.val + by_.val) := by rw [← pow_add]
+      _ = s * (s * t) ^ ((ax.val + by_.val) % 4) := by rw [r_pow_mod4 _ hr4]
+  · calc
+      (s * (s * t) ^ ax.val) * (s * (s * t) ^ by_.val)
+          = s * (((s * t) ^ ax.val * s) * (s * t) ^ by_.val) := by simp only [mul_assoc]
+      _ = (s * s) * ((s * t) ^ ((4 - ax.val) % 4) * (s * t) ^ by_.val) := by
+          rw [r_pow_mul_s s t hs ht hr4 ax]; simp only [mul_assoc]
+      _ = (s * t) ^ (((4 - ax.val) % 4) + by_.val) := by rw [hs, one_mul, ← pow_add]
+      _ = (s * t) ^ ((((4 - ax.val) % 4) + by_.val) % 4) := by rw [r_pow_mod4 _ hr4]
+      _ = (s * t) ^ (((4 - ax.val) + by_.val) % 4) := by
+          rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+
+private lemma d4Word_inv {G : Type*} [Group G] (s t : G) (hs : s * s = 1) (ht : t * t = 1)
+    (hr4 : (s * t) ^ 4 = 1) (f : Bool) (a : Fin 4) :
+    (d4Word s t f a)⁻¹ = d4Word s t (d4Inv f a).1 (d4Inv f a).2 := by
+  apply inv_eq_of_mul_eq_one_right
+  have hmul := d4Word_mul s t hs ht hr4 (f, a) (d4Inv f a)
+  rw [hmul]
+  cases f <;> simp only [d4Inv, d4Mul, d4Word]
+  · fin_cases a <;> simp [hr4]
+  · fin_cases a <;> simp [hr4]
+
+private def wordMap : Fin 8 → Bool × Fin 4
+  | 0 => (false, 0)
+  | 1 => (false, 1)
+  | 2 => (false, 2)
+  | 3 => (false, 3)
+  | 4 => (true, 0)
+  | 5 => (true, 2)
+  | 6 => (true, 3)
+  | 7 => (true, 1)
+
+private def wordUnmap : Bool → Fin 4 → Fin 8
+  | false, 0 => 0
+  | false, 1 => 1
+  | false, 2 => 2
+  | false, 3 => 3
+  | true, 0 => 4
+  | true, 1 => 7
+  | true, 2 => 5
+  | true, 3 => 6
+
+private lemma wordMap_wordUnmap (f : Bool) (k : Fin 4) :
+    wordMap (wordUnmap f k) = (f, k) := by
+  cases f <;> fin_cases k <;> rfl
+
+private lemma eightRootSubgroupWords_val_eq_d4 (i : Fin 8) :
+    (eightRootSubgroupWords i : SplitOctF2Aut) =
+      d4Word (unipotentShortAut true) (unipotentLongAut true)
+        (wordMap i).1 (wordMap i).2 := by
+  fin_cases i
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap]
+  · simp [eightRootSubgroupWords, d4Word, wordMap, ← mul_assoc, unipotentShortAut_order true]
+
+end DihedralFourReduction
 
 lemma word_inv (i : Fin 8) : ∃ j : Fin 8, (eightRootSubgroupWords i)⁻¹ = eightRootSubgroupWords j := by
-  fin_cases i
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
+  let invPair := d4Inv (wordMap i).1 (wordMap i).2
+  refine ⟨wordUnmap invPair.1 invPair.2, ?_⟩
+  apply Subtype.ext
+  rw [Subgroup.coe_inv, eightRootSubgroupWords_val_eq_d4, eightRootSubgroupWords_val_eq_d4,
+    wordMap_wordUnmap]
+  exact d4Word_inv _ _ (unipotentShortAut_order true) (unipotentLongAut_order true)
+    simpleRootProduct_four _ _
 
 lemma word_mul (i j : Fin 8) : ∃ k : Fin 8, eightRootSubgroupWords i * eightRootSubgroupWords j = eightRootSubgroupWords k := by
-  fin_cases i <;> fin_cases j
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨7, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨5, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨6, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨4, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨3, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨1, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨2, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
-  · refine ⟨0, ?_⟩; apply Subtype.ext; apply Subtype.ext; apply Equiv.ext; intro ⟨a,b,x0,x1,x2,y0,y1,y2⟩; revert a b x0 x1 x2 y0 y1 y2; decide
+  let mulPair := d4Mul (wordMap i) (wordMap j)
+  refine ⟨wordUnmap mulPair.1 mulPair.2, ?_⟩
+  apply Subtype.ext
+  rw [Subgroup.coe_mul, eightRootSubgroupWords_val_eq_d4, eightRootSubgroupWords_val_eq_d4,
+    eightRootSubgroupWords_val_eq_d4, wordMap_wordUnmap]
+  exact d4Word_mul _ _ (unipotentShortAut_order true) (unipotentLongAut_order true)
+    simpleRootProduct_four _ _
 
 theorem eightRootSubgroupWords_surjective :
     Function.Surjective eightRootSubgroupWords := by

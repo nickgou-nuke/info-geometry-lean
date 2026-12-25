@@ -990,6 +990,42 @@ theorem ozaki_ii_matrix_gemm_exact_recovery {M K N : ℕ}
     ms hpos hpair ((A * B) i j) (h_bound i j)
     (fun m => (A_res m * B_res m) i j) hmod
 
+/-- Finite input certificate for one integer CRT matrix GEMM.  It records the
+actual per-modulus factor matrices, their entrywise residue conditions, and
+the output range condition needed for unique symmetric Garner recovery. -/
+structure GarnerMatrixGemmCertificate {M K N : ℕ} (ms : List ℕ)
+    (A : Matrix (Fin M) (Fin K) ℤ) (B : Matrix (Fin K) (Fin N) ℤ) where
+  moduliPositive : ∀ m ∈ ms, 0 < m
+  moduliPairwiseCoprime : ms.Pairwise Nat.Coprime
+  leftResidues : ℕ → Matrix (Fin M) (Fin K) ℤ
+  rightResidues : ℕ → Matrix (Fin K) (Fin N) ℤ
+  leftCongruent : ∀ m ∈ ms, ∀ i k,
+    leftResidues m i k ≡ A i k [ZMOD (m : ℤ)]
+  rightCongruent : ∀ m ∈ ms, ∀ k j,
+    rightResidues m k j ≡ B k j [ZMOD (m : ℤ)]
+  outputBound : ∀ i j, 2 * |(A * B) i j| < (ms.prod : ℤ)
+
+/-- The matrix produced by per-modulus integer GEMMs followed by Garner
+reconstruction and symmetric centering. -/
+def garnerMatrixGemm {M K N : ℕ} {ms : List ℕ}
+    {A : Matrix (Fin M) (Fin K) ℤ} {B : Matrix (Fin K) (Fin N) ℤ}
+    (cert : GarnerMatrixGemmCertificate ms A B) : Matrix (Fin M) (Fin N) ℤ :=
+  Matrix.of fun i j =>
+    symmetricCenter ms.prod
+      (garnerReconstruct ms
+        (ms.map fun m => ((cert.leftResidues m * cert.rightResidues m) i j) % (m : ℤ)))
+
+/-- Under the certificate's residue and range hypotheses, the actual finite
+CRT/Garner matrix computation equals integer matrix multiplication entrywise. -/
+theorem garnerMatrixGemm_eq_mul {M K N : ℕ} {ms : List ℕ}
+    {A : Matrix (Fin M) (Fin K) ℤ} {B : Matrix (Fin K) (Fin N) ℤ}
+    (cert : GarnerMatrixGemmCertificate ms A B) :
+    garnerMatrixGemm cert = A * B := by
+  ext i j
+  exact ozaki_ii_matrix_gemm_exact_recovery ms cert.moduliPositive
+    cert.moduliPairwiseCoprime A B cert.leftResidues cert.rightResidues
+    cert.leftCongruent cert.rightCongruent cert.outputBound i j
+
 /-- **BLIS / FAMLIES K-Panel Matrix Accumulation Identity**: partitions a `P * B`
 inner dimension into `P` panels of width `B`, showing exact noncommutative
 associativity of panel-blocked matrix multiplication. -/

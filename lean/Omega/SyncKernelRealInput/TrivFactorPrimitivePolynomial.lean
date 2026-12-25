@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic
@@ -34,9 +40,9 @@ lemma triv_factor_primitive_polynomial_ptriv_closed_form :
 `-z + 3 z²`, so only the first two coefficients are nonzero. -/
 theorem paper_triv_factor_primitive_polynomial :
     triv_factor_primitive_polynomial_ptriv = -X + C 3 * X ^ 2 ∧
-      coeff triv_factor_primitive_polynomial_ptriv 1 = -1 ∧
-      coeff triv_factor_primitive_polynomial_ptriv 2 = 3 ∧
-      ∀ n : ℕ, 3 ≤ n → coeff triv_factor_primitive_polynomial_ptriv n = 0 := by
+      triv_factor_primitive_polynomial_ptriv.coeff 1 = -1 ∧
+      triv_factor_primitive_polynomial_ptriv.coeff 2 = 3 ∧
+      ∀ n : ℕ, 3 ≤ n → triv_factor_primitive_polynomial_ptriv.coeff n = 0 := by
   refine ⟨triv_factor_primitive_polynomial_ptriv_closed_form, ?_, ?_, ?_⟩
   · rw [triv_factor_primitive_polynomial_ptriv_closed_form]
     simp [Polynomial.coeff_X, Polynomial.coeff_X_pow]

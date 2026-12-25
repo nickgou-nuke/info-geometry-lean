@@ -4,7 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Arithmetic.ActualRiemannZetaVonMangoldtBridge
+import InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff
 import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.Analysis.Calculus.LogDeriv
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -700,5 +703,467 @@ theorem markushevich_regular_unbounded_dual_exists :
     linarith
 
 end MarkushevichCounterexample
+
+/-! ## Part 5: Dirichlet L-Function GRH Extension & Primitive Dual-Strip Companion -/
+
+section DirichletGRH
+
+open scoped Classical in
+/-- Right-of-critical-line domain for a Dirichlet character `χ`:
+`{s : ℂ | 1 / 2 < s.re}` when `χ ≠ 1`, and `masulloStrip = {s : ℂ | 1 / 2 < s.re ∧ s ≠ 1}`
+when `χ = 1`. -/
+def dirichletStrip {N : ℕ} (χ : DirichletCharacter ℂ N) : Set ℂ :=
+  if χ = 1 then masulloStrip else {s : ℂ | (1 / 2 : ℝ) < s.re}
+
+theorem masulloStrip_subset_dirichletStrip {N : ℕ} (χ : DirichletCharacter ℂ N) :
+    masulloStrip ⊆ dirichletStrip χ := by
+  intro s hs
+  by_cases hχ : χ = 1
+  · simp [dirichletStrip, hχ, hs]
+  · simpa [dirichletStrip, hχ] using hs.1
+
+theorem isOpen_dirichletStrip {N : ℕ} (χ : DirichletCharacter ℂ N) :
+    IsOpen (dirichletStrip χ) := by
+  by_cases hχ : χ = 1
+  · simp [dirichletStrip, hχ, isOpen_masulloStrip]
+  · simp [dirichletStrip, hχ]
+    exact isOpen_lt continuous_const Complex.continuous_re
+
+theorem isPreconnected_dirichletStrip {N : ℕ} (χ : DirichletCharacter ℂ N) :
+    IsPreconnected (dirichletStrip χ) := by
+  by_cases hχ : χ = 1
+  · simp [dirichletStrip, hχ, isPreconnected_masulloStrip]
+  · simp only [dirichletStrip, hχ, ↓reduceIte]
+    have hconv : Convex ℝ {s : ℂ | (1 / 2 : ℝ) < s.re} := by
+      intro x hx y hy a b ha hb hab
+      simp only [Set.mem_ofPred_eq, real_smul, add_re, mul_re, ofReal_re, ofReal_im,
+        zero_mul, sub_zero] at hx hy ⊢
+      exact convex_combo_gt hx hy ha hb hab
+    exact hconv.isPreconnected
+
+/-- `χ.LFunction` is complex-analytic on `masulloStrip = {s : ℂ | 1 / 2 < s.re ∧ s ≠ 1}`. -/
+theorem analyticOnNhd_LFunction_masulloStrip {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    AnalyticOnNhd ℂ χ.LFunction masulloStrip := by
+  refine DifferentiableOn.analyticOnNhd (fun s hs => ?_) isOpen_masulloStrip
+  exact (DirichletCharacter.differentiableAt_LFunction χ s (.inl hs.2)).differentiableWithinAt
+
+/-- `χ.LFunction` is complex-analytic on `dirichletStrip χ`. -/
+theorem analyticOnNhd_LFunction_dirichletStrip {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    AnalyticOnNhd ℂ χ.LFunction (dirichletStrip χ) := by
+  by_cases hχ : χ = 1
+  · simp [dirichletStrip, hχ, analyticOnNhd_LFunction_masulloStrip]
+  · simp only [dirichletStrip, hχ, ↓reduceIte]
+    refine DifferentiableOn.analyticOnNhd (fun s _ => ?_)
+      (isOpen_lt continuous_const Complex.continuous_re)
+    exact (DirichletCharacter.differentiableAt_LFunction χ s (.inr hχ)).differentiableWithinAt
+
+section
+open scoped LSeries.notation
+
+/-- On `1 < s.re`, `-logDeriv χ.LFunction s` equals the Dirichlet `L`-series of the twisted
+von Mangoldt function `n ↦ χ n * Λ n`. -/
+theorem dirichlet_logDeriv_eq_twist_vonMangoldt {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : 1 < s.re) :
+    -logDeriv χ.LFunction s =
+      LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s := by
+  have hL : χ.LFunction s = LSeries (χ ·) s := DirichletCharacter.LFunction_eq_LSeries χ hs
+  have hd : deriv χ.LFunction s = deriv (LSeries (χ ·)) s :=
+    DirichletCharacter.deriv_LFunction_eq_deriv_LSeries χ hs
+  have htwist := DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hs
+  rw [logDeriv_apply, hL, hd, ← neg_div]
+  exact htwist.symm
+
+end
+
+/-- **Conditional Dirichlet Masullo GRH Theorem (`masulloStrip`)**:
+if `LSeries (fun n => χ n * Λ n)` admits a complex-differentiable continuation `G` on
+`masulloStrip = {s : ℂ | 1 / 2 < s.re ∧ s ≠ 1}`, then `χ.LFunction` has no zeros on
+`masulloStrip`. -/
+theorem dirichlet_masullo_grh_of_holomorphic_trace_extension
+    {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (G : ℂ → ℂ)
+    (hG_diff : DifferentiableOn ℂ G masulloStrip)
+    (hG_eq : ∀ s : ℂ, 1 < s.re →
+      G s = LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s) :
+    ∀ s ∈ masulloStrip, χ.LFunction s ≠ 0 := by
+  let H : ℂ → ℂ := fun s => G s * χ.LFunction s + deriv χ.LFunction s
+  have hL_an : AnalyticOnNhd ℂ χ.LFunction masulloStrip :=
+    analyticOnNhd_LFunction_masulloStrip χ
+  have hdL_an : AnalyticOnNhd ℂ (deriv χ.LFunction) masulloStrip := hL_an.deriv
+  have hG_an : AnalyticOnNhd ℂ G masulloStrip := hG_diff.analyticOnNhd isOpen_masulloStrip
+  have hH_an : AnalyticOnNhd ℂ H masulloStrip := (hG_an.mul hL_an).add hdL_an
+  have h2_mem : (2 : ℂ) ∈ masulloStrip := by norm_num [masulloStrip]
+  have hH_ev : ∀ᶠ s in 𝓝 (2 : ℂ), H s = 0 := by
+    have h1_open : IsOpen {s : ℂ | (1 : ℝ) < s.re} :=
+      isOpen_lt continuous_const Complex.continuous_re
+    have h2_re : (2 : ℂ) ∈ {s : ℂ | (1 : ℝ) < s.re} := by norm_num
+    filter_upwards [h1_open.mem_nhds h2_re] with s hs1
+    have hs_ne_one : s ≠ 1 := by
+      intro h1
+      rw [h1, one_re] at hs1
+      exact lt_irrefl 1 hs1
+    have hLs : χ.LFunction s ≠ 0 :=
+      DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (.inr hs_ne_one) hs1.le
+    have hGs : G s = -logDeriv χ.LFunction s := by
+      rw [hG_eq s hs1, dirichlet_logDeriv_eq_twist_vonMangoldt χ hs1]
+    simp only [H, hGs, logDeriv_apply]
+    field_simp [hLs]
+    ring
+  have hH_zero : EqOn H 0 masulloStrip :=
+    hH_an.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_masulloStrip h2_mem hH_ev
+  have hG_log : ∀ s ∈ masulloStrip, χ.LFunction s ≠ 0 → G s = -logDeriv χ.LFunction s := by
+    intro s hs hLs
+    have hHs : G s * χ.LFunction s + deriv χ.LFunction s = 0 := hH_zero hs
+    rw [logDeriv_apply]
+    field_simp [hLs]
+    linear_combination hHs
+  have hL2 : χ.LFunction 2 ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ
+      (.inr (by norm_num)) (by norm_num)
+  exact no_zeros_of_analytic_and_continuous_neg_logDeriv
+    isOpen_masulloStrip isPreconnected_masulloStrip hL_an
+    ⟨(2 : ℂ), h2_mem, hL2⟩ hG_diff.continuousOn hG_log
+
+/-- Variant of `dirichlet_masullo_grh_of_holomorphic_trace_extension` on `dirichletStrip χ`,
+covering `s = 1` as well when `χ ≠ 1`. -/
+theorem dirichlet_masullo_grh_of_holomorphic_trace_extension_dirichletStrip
+    {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (G : ℂ → ℂ)
+    (hG_diff : DifferentiableOn ℂ G (dirichletStrip χ))
+    (hG_eq : ∀ s : ℂ, 1 < s.re →
+      G s = LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s) :
+    ∀ s ∈ dirichletStrip χ, χ.LFunction s ≠ 0 := by
+  have h_mas : ∀ s ∈ masulloStrip, χ.LFunction s ≠ 0 :=
+    dirichlet_masullo_grh_of_holomorphic_trace_extension χ G
+      (hG_diff.mono (masulloStrip_subset_dirichletStrip χ)) hG_eq
+  intro s hs
+  by_cases hχ : χ = 1
+  · simp only [dirichletStrip, hχ, ↓reduceIte] at hs
+    exact h_mas s hs
+  · by_cases hs1 : s = 1
+    · subst hs1
+      exact DirichletCharacter.LFunction_apply_one_ne_zero hχ
+    · simp only [dirichletStrip, hχ, ↓reduceIte] at hs
+      exact h_mas s ⟨hs, hs1⟩
+
+/-- Inside `0 < s.re`, the Archimedean gamma factor is non-zero, so `χ.completedLFunction`
+and `χ.LFunction` have the exact same zeros. -/
+theorem completedLFunction_eq_zero_iff_LFunction_eq_zero_of_re_pos
+    {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : 0 < s.re) :
+    χ.completedLFunction s = 0 ↔ χ.LFunction s = 0 := by
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h, zero_re] at hs
+    exact lt_irrefl 0 hs
+  have hgamma : χ.gammaFactor s ≠ 0 := by
+    rcases χ.even_or_odd with hχ | hχ
+    · rw [hχ.gammaFactor_def]
+      exact Complex.Gammaℝ_ne_zero_of_re_pos hs
+    · rw [hχ.gammaFactor_def]
+      exact Complex.Gammaℝ_ne_zero_of_re_pos (by rw [add_re, one_re]; linarith)
+  rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s (.inl hs0)]
+  simp [div_eq_zero_iff, hgamma]
+
+/-- For a primitive Dirichlet character `χ`, functional-equation reflection pairs zeros of
+`χ.completedLFunction` at `s` with zeros of `χ⁻¹.completedLFunction` at `1 - s`. -/
+theorem completedLFunction_zero_iff_inv_one_sub
+    {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive) (s : ℂ) :
+    χ.completedLFunction s = 0 ↔ χ⁻¹.completedLFunction (1 - s) = 0 := by
+  have hfe := hχ.completedLFunction_one_sub (1 - s)
+  have h11 : 1 - (1 - s) = s := sub_sub_cancel 1 s
+  rw [h11] at hfe
+  have hN : (N : ℂ) ^ ((1 - s) - 1 / 2) ≠ 0 :=
+    Complex.cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (NeZero.ne N)))
+  have hroot : DirichletCharacter.rootNumber χ ≠ 0 :=
+    DirichletCharacter.rootNumber_ne_zero hχ
+  rw [hfe, mul_eq_zero, mul_eq_zero]
+  simp only [hN, hroot, false_or]
+
+/-- If both `χ.LFunction` and `χ⁻¹.LFunction` are zero-free on `1 / 2 < s.re < 1` for primitive
+`χ`, then every critical-strip zero of `χ.completedLFunction` lies on `s.re = 1 / 2`. -/
+theorem dirichlet_critical_line_of_dual_right_half_zero_free
+    {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive)
+    (hright : ∀ s : ℂ, (1 / 2 : ℝ) < s.re → s.re < 1 → χ.LFunction s ≠ 0)
+    (hright_inv : ∀ s : ℂ, (1 / 2 : ℝ) < s.re → s.re < 1 → χ⁻¹.LFunction s ≠ 0) :
+    ∀ ρ : ℂ, χ.completedLFunction ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.re = 1 / 2 := by
+  intro ρ hρ h0 h1
+  rcases lt_trichotomy ρ.re (1 / 2 : ℝ) with hlt | heq | hgt
+  · have hinv : χ⁻¹.completedLFunction (1 - ρ) = 0 :=
+      (completedLFunction_zero_iff_inv_one_sub hχ ρ).mp hρ
+    have h1ρ_pos : 0 < (1 - ρ).re := by rw [sub_re, one_re]; linarith
+    have hinv_L : χ⁻¹.LFunction (1 - ρ) = 0 :=
+      (completedLFunction_eq_zero_iff_LFunction_eq_zero_of_re_pos χ⁻¹ h1ρ_pos).mp hinv
+    have hre1 : (1 / 2 : ℝ) < (1 - ρ).re := by rw [sub_re, one_re]; linarith
+    have hre2 : (1 - ρ).re < 1 := by rw [sub_re, one_re]; linarith
+    exact absurd hinv_L (hright_inv (1 - ρ) hre1 hre2)
+  · exact heq
+  · have hL : χ.LFunction ρ = 0 :=
+      (completedLFunction_eq_zero_iff_LFunction_eq_zero_of_re_pos χ h0).mp hρ
+    exact absurd hL (hright ρ hgt h1)
+
+/-- **Primitive Dual-Strip Companion (`completedLFunction`)**:
+for primitive `χ`, if both `χ` and `χ⁻¹` admit holomorphic trace extensions on `masulloStrip`,
+then every zero of `χ.completedLFunction` in `0 < ρ.re < 1` satisfies `ρ.re = 1 / 2`. -/
+theorem dirichlet_completedLFunction_grh_of_dual_holomorphic_trace_extension
+    {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive)
+    (G G_inv : ℂ → ℂ)
+    (hG_diff : DifferentiableOn ℂ G masulloStrip)
+    (hG_eq : ∀ s : ℂ, 1 < s.re →
+      G s = LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s)
+    (hG_inv_diff : DifferentiableOn ℂ G_inv masulloStrip)
+    (hG_inv_eq : ∀ s : ℂ, 1 < s.re →
+      G_inv s = LSeries (fun n : ℕ => χ⁻¹ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s) :
+    ∀ ρ : ℂ, χ.completedLFunction ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.re = 1 / 2 := by
+  have h1 := dirichlet_masullo_grh_of_holomorphic_trace_extension χ G hG_diff hG_eq
+  have h2 := dirichlet_masullo_grh_of_holomorphic_trace_extension χ⁻¹ G_inv hG_inv_diff hG_inv_eq
+  refine dirichlet_critical_line_of_dual_right_half_zero_free hχ ?_ ?_
+  · intro s hs_half hs_lt
+    exact h1 s ⟨hs_half, fun hs1 => by rw [hs1, one_re] at hs_lt; exact lt_irrefl 1 hs_lt⟩
+  · intro s hs_half hs_lt
+    exact h2 s ⟨hs_half, fun hs1 => by rw [hs1, one_re] at hs_lt; exact lt_irrefl 1 hs_lt⟩
+
+/-- **Primitive Dual-Strip Companion (`LFunction`)**:
+for primitive `χ`, if both `χ` and `χ⁻¹` admit holomorphic trace extensions on `masulloStrip`,
+then every zero of `χ.LFunction` in `0 < ρ.re < 1` satisfies `ρ.re = 1 / 2`. -/
+theorem dirichlet_LFunction_grh_of_dual_holomorphic_trace_extension
+    {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive)
+    (G G_inv : ℂ → ℂ)
+    (hG_diff : DifferentiableOn ℂ G masulloStrip)
+    (hG_eq : ∀ s : ℂ, 1 < s.re →
+      G s = LSeries (fun n : ℕ => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s)
+    (hG_inv_diff : DifferentiableOn ℂ G_inv masulloStrip)
+    (hG_inv_eq : ∀ s : ℂ, 1 < s.re →
+      G_inv s = LSeries (fun n : ℕ => χ⁻¹ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s) :
+    ∀ ρ : ℂ, χ.LFunction ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.re = 1 / 2 := by
+  intro ρ hρ h0 h1
+  have hcomp : χ.completedLFunction ρ = 0 :=
+    (completedLFunction_eq_zero_iff_LFunction_eq_zero_of_re_pos χ h0).mpr hρ
+  exact dirichlet_completedLFunction_grh_of_dual_holomorphic_trace_extension
+    hχ G G_inv hG_diff hG_eq hG_inv_diff hG_inv_eq ρ hcomp h0 h1
+
+end DirichletGRH
+
+/-! ## Part 6: Prime-2 Euler Factor Truncation (`Re(s) = 0` Boundary Zeros) -/
+
+section PrimeTwoEulerTruncation
+
+/-- The prime-2 Euler factor `1 - χ(2) * 2^(-s)` for a Dirichlet character `χ`. -/
+def primeTwoEulerFactor {N : ℕ} (χ : DirichletCharacter ℂ N) (s : ℂ) : ℂ :=
+  1 - χ 2 * (2 : ℂ) ^ (-s)
+
+/-- **Prime-2 Euler Cutoff Zeros Lie Strictly on `Re(s) = 0`**:
+if `1 - χ(2) * 2^(-s) = 0`, then necessarily `s.re = 0` and `‖χ 2‖ = 1`. -/
+theorem primeTwoEulerFactor_eq_zero_imp_re_eq_zero {N : ℕ} (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (h : primeTwoEulerFactor χ s = 0) :
+    s.re = 0 ∧ ‖χ 2‖ = 1 := by
+  have hmul : χ 2 * (2 : ℂ) ^ (-s) = 1 := (sub_eq_zero.mp h).symm
+  have hχ2_ne : χ 2 ≠ 0 := by
+    intro hz
+    simp [hz] at hmul
+  have hunit : IsUnit (2 : ZMod N) := by
+    by_contra hnu
+    exact hχ2_ne (by simpa using MulChar.map_nonunit χ hnu)
+  have hnormχ : ‖χ 2‖ = 1 := by
+    rw [← hunit.unit_spec]
+    exact DirichletCharacter.unit_norm_eq_one χ hunit.unit
+  have hnorm_mul : ‖χ 2‖ * ‖(2 : ℂ) ^ (-s)‖ = 1 := by
+    rw [← norm_mul, hmul, norm_one]
+  have hnorm2 : ‖(2 : ℂ) ^ (-s)‖ = (2 : ℝ) ^ (-s.re) := by
+    rw [← Complex.ofReal_ofNat 2, Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num) (-s), neg_re]
+  rw [hnormχ, one_mul, hnorm2] at hnorm_mul
+  have hpow : (2 : ℝ) ^ (-s.re) = (2 : ℝ) ^ (0 : ℝ) := by
+    simpa [Real.rpow_zero] using hnorm_mul
+  have hneg : -s.re = 0 := (Real.rpow_right_inj (by norm_num) (by norm_num)).mp hpow
+  exact ⟨by linarith, hnormχ⟩
+
+/-- Off the imaginary axis (`s.re ≠ 0`), the prime-2 Euler factor never vanishes. -/
+theorem primeTwoEulerFactor_ne_zero_of_re_ne_zero {N : ℕ} (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs : s.re ≠ 0) :
+    primeTwoEulerFactor χ s ≠ 0 := by
+  intro h
+  exact hs (primeTwoEulerFactor_eq_zero_imp_re_eq_zero χ h).1
+
+/-- For `0 < s.re` (in particular on the open critical strip `0 < s.re < 1`), the prime-2 Euler
+factor never vanishes. -/
+theorem primeTwoEulerFactor_ne_zero_of_strip {N : ℕ} (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs0 : 0 < s.re) :
+    primeTwoEulerFactor χ s ≠ 0 :=
+  primeTwoEulerFactor_ne_zero_of_re_ne_zero χ hs0.ne'
+
+/-- Conversely, whenever `‖χ 2‖ = 1`, dropping/multiplying the prime-2 Euler factor produces
+zeros on the boundary `s.re = 0`. -/
+theorem exists_re_zero_primeTwoEulerFactor_eq_zero {N : ℕ} (χ : DirichletCharacter ℂ N)
+    (hnorm : ‖χ 2‖ = 1) :
+    ∃ s : ℂ, s.re = 0 ∧ primeTwoEulerFactor χ s = 0 := by
+  let r : ℝ := Complex.arg (χ 2) / Real.log 2
+  let s : ℂ := (r : ℂ) * Complex.I
+  refine ⟨s, by simp [s, Complex.mul_re], ?_⟩
+  have h2_ne : (2 : ℂ) ≠ 0 := by norm_num
+  have hlog2 : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) := by
+    rw [← Complex.ofReal_ofNat 2, Complex.ofReal_log (by norm_num)]
+  have hlog2_ne : (Real.log 2 : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.zero_ne_log_two.symm
+  have hexp_arg : χ 2 = Complex.exp ((Complex.arg (χ 2) : ℂ) * Complex.I) := by
+    have h := Complex.norm_mul_exp_arg_mul_I (χ 2)
+    rw [hnorm, Complex.ofReal_one, one_mul] at h
+    exact h.symm
+  have hcpow : (2 : ℂ) ^ (-s) = Complex.exp (-((Complex.arg (χ 2) : ℂ) * Complex.I)) := by
+    rw [Complex.cpow_def_of_ne_zero h2_ne, hlog2]
+    congr 1
+    dsimp [s, r]
+    push_cast
+    field_simp [hlog2_ne]
+  have hprod : χ 2 * (2 : ℂ) ^ (-s) = 1 := by
+    rw [hcpow]
+    nth_rw 1 [hexp_arg]
+    rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
+  rw [primeTwoEulerFactor, hprod, sub_self]
+
+/-- Multiplying or truncating by the prime-2 Euler factor preserves exact zero equivalence for
+`0 < s.re` (in particular on the open critical strip `0 < s.re < 1`). -/
+theorem primeTwo_truncated_LFunction_zero_iff_of_strip {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs0 : 0 < s.re) :
+    primeTwoEulerFactor χ s * χ.LFunction s = 0 ↔ χ.LFunction s = 0 := by
+  have hne := primeTwoEulerFactor_ne_zero_of_strip χ hs0
+  simp [mul_eq_zero, hne]
+
+/-- For an odd modulus `M`, lifting `χ : DirichletCharacter ℂ M` to level `M * 2` multiplies
+`χ.LFunction` precisely by the prime-2 Euler factor `primeTwoEulerFactor χ s`. -/
+theorem LFunction_mul_two_eq_of_odd {M : ℕ} [NeZero M] (hM : Odd M)
+    (χ : DirichletCharacter ℂ M) {s : ℂ} (hs : χ ≠ 1 ∨ s ≠ 1) :
+    (DirichletCharacter.changeLevel (dvd_mul_right M 2) χ).LFunction s =
+      χ.LFunction s * primeTwoEulerFactor χ s := by
+  rw [DirichletCharacter.LFunction_changeLevel (dvd_mul_right M 2) χ hs]
+  congr 1
+  have hM0 : M ≠ 0 := NeZero.ne M
+  have h2_not_dvd : ¬ 2 ∣ M := by
+    intro hdvd
+    rcases hM with ⟨k, rfl⟩
+    omega
+  have h2_not_mem : 2 ∉ M.primeFactors := by
+    simp [Nat.mem_primeFactors, h2_not_dvd]
+  have hpf : (M * 2).primeFactors = insert 2 M.primeFactors := by
+    rw [Nat.primeFactors_mul hM0 (by norm_num), Nat.Prime.primeFactors Nat.prime_two]
+    ext p
+    simp [or_comm]
+  rw [hpf, Finset.prod_insert h2_not_mem]
+  have hprod_one :
+      (∏ p ∈ M.primeFactors, (1 - χ p * (p : ℂ) ^ (-s))) = 1 := by
+    refine Finset.prod_eq_one fun p hp => ?_
+    have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors hp
+    have hp_dvd : p ∣ M := Nat.dvd_of_mem_primeFactors hp
+    have hnotunit : ¬ IsUnit (p : ZMod M) := by
+      rw [ZMod.isUnit_prime_iff_not_dvd hp_prime]
+      exact not_not.mpr hp_dvd
+    rw [MulChar.map_nonunit χ hnotunit, zero_mul, sub_zero]
+  rw [hprod_one, mul_one]
+  rfl
+
+/-- On the open critical strip `0 < s.re < 1`, lifting an odd-modulus character `χ` to level
+`M * 2` preserves exact zero equivalence, while creating zeros on `s.re = 0`. -/
+theorem LFunction_mul_two_zero_iff_of_strip_of_odd {M : ℕ} [NeZero M] (hM : Odd M)
+    (χ : DirichletCharacter ℂ M) {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1) :
+    (DirichletCharacter.changeLevel (dvd_mul_right M 2) χ).LFunction s = 0 ↔
+      χ.LFunction s = 0 := by
+  have hs_ne : s ≠ 1 := by
+    intro h1
+    rw [h1, one_re] at hs1
+    exact lt_irrefl 1 hs1
+  rw [LFunction_mul_two_eq_of_odd hM χ (.inr hs_ne), mul_comm]
+  exact primeTwo_truncated_LFunction_zero_iff_of_strip χ hs0
+
+/-- For any odd modulus `M`, lifting `χ` to level `M * 2` introduces zeros on the boundary
+`s.re = 0` coming from the prime-2 Euler factor. -/
+theorem exists_re_zero_LFunction_mul_two_eq_zero_of_odd {M : ℕ} [NeZero M] (hM : Odd M)
+    (χ : DirichletCharacter ℂ M) :
+    ∃ s : ℂ, s.re = 0 ∧
+      (DirichletCharacter.changeLevel (dvd_mul_right M 2) χ).LFunction s = 0 := by
+  have h2_not_dvd : ¬ 2 ∣ M := by
+    intro hdvd
+    rcases hM with ⟨k, rfl⟩
+    omega
+  have hunit : IsUnit (2 : ZMod M) :=
+    (ZMod.isUnit_prime_iff_not_dvd Nat.prime_two).mpr h2_not_dvd
+  have hnorm : ‖χ 2‖ = 1 := by
+    rw [← hunit.unit_spec]
+    exact DirichletCharacter.unit_norm_eq_one χ hunit.unit
+  obtain ⟨s, hs_re, hs_fac⟩ := exists_re_zero_primeTwoEulerFactor_eq_zero χ hnorm
+  have hs_ne : s ≠ 1 := by
+    intro h1
+    rw [h1, one_re] at hs_re
+    exact one_ne_zero hs_re
+  refine ⟨s, hs_re, ?_⟩
+  rw [LFunction_mul_two_eq_of_odd hM χ (.inr hs_ne), hs_fac, mul_zero]
+
+end PrimeTwoEulerTruncation
+
+/-! ## Part 7: Baez Prime-2 Incompatible-Support Cutoff & Spectral Obstruction Bridge -/
+
+section BaezPrimeTwoCutoffBridge
+
+/-- Inside the strip `s.re < 1` (in particular on `0 < s.re < 1`), Masullo's unsmoothed Mellin
+cutoff norm at the pole/abscissa `z = 1` diverges to `+∞`. -/
+theorem masullo_critical_strip_mellin_diverges {s : ℂ} (hs1 : s.re < 1) :
+    Tendsto (fun R : ℝ => ‖(R : ℂ) ^ ((1 : ℂ) - s)‖) atTop atTop :=
+  masullo_cutoff_norm_diverges (by simpa using hs1)
+
+/-- **Operator-Ring Trace-Formula Prime-2 Cutoff Obstruction**:
+over any genuine noncommutative ring `[Ring B] [Module ℝ B]` with an additive trace
+`τ : B →+ ℝ` and operator family `T : ℕ → B` satisfying `τ (T 2) ≠ 0`, any cutoff `φ`
+supported in `(-Real.log 2, Real.log 2)` (or disjoint from `{Real.log 2}`) annihilates the
+prime-2 trace contribution and cannot match `Λ 2 * τ (T 2)`. -/
+theorem masullo_operator_ring_prime_two_cutoff_obstruction
+    {B : Type*} [Ring B] [Module ℝ B]
+    (τ : B →+ ℝ) (T : ℕ → B) (hT2 : τ (T 2) ≠ 0)
+    {φ : ℝ → ℝ} (hsupp : Function.support φ ⊆ Set.Ioo (-Real.log 2) (Real.log 2))
+    (N : ℕ) :
+    (∑ n ∈ Finset.range N,
+      τ ((ArithmeticFunction.vonMangoldt n * φ (Real.log (n : ℝ))) • T n)) = 0 ∧
+    (∑ n ∈ Finset.range N,
+      τ ((ArithmeticFunction.vonMangoldt n * φ (Real.log (n : ℝ))) • T n)) ≠
+      ArithmeticFunction.vonMangoldt 2 * τ (T 2) :=
+  InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.operator_ring_prime_two_cutoff_obstruction τ T hT2 hsupp N
+
+/-- **Unified Baez Prime-2 Incompatible-Support, Markushevich-Schauder & Mellin Obstruction**:
+connects:
+1. the prime-2 von Mangoldt atom `Λ 2 = Real.log 2 ≠ 0` (`0 < Real.log 2`),
+2. incompatible support on `Ioo (-Real.log 2) (Real.log 2)` killing `φ (Real.log 2)` and
+   preventing matching `Λ 2`,
+3. failure of uniform Schauder boundedness in `L2Seq →L[ℝ] L2Seq` both for the unscaled
+   Markushevich system (`markushevich_not_schauder`) and its prime-2 weighted counterpart, and
+4. divergence of Masullo's unsmoothed Mellin boundary norm `‖R ^ (1 - s)‖` across `s.re < 1`. -/
+theorem masullo_baez_prime_two_spectral_obstruction
+    {φ : ℝ → ℝ} (hsupp : Function.support φ ⊆ Set.Ioo (-Real.log 2) (Real.log 2))
+    {s : ℂ} (hs1 : s.re < 1) :
+    (ArithmeticFunction.vonMangoldt 2 = Real.log 2 ∧ (0 : ℝ) ≠ Real.log 2) ∧
+    (φ (Real.log 2) ≠ ArithmeticFunction.vonMangoldt 2) ∧
+    (¬ ∃ (P : ℕ → (InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.L2Seq →L[ℝ]
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.L2Seq)) (M : ℝ),
+      (∀ x, P 0 x = InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichCoord 0 x •
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichVec 0) ∧
+      (∀ n x, (P (n + 1) - P n) x =
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichCoord (n + 1) x •
+          InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichVec (n + 1)) ∧
+      0 ≤ M ∧ (∀ n, ‖P n‖ ≤ M)) ∧
+    (¬ ∃ (P : ℕ → (InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.L2Seq →L[ℝ]
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.L2Seq)) (M : ℝ),
+      (∀ x, P 0 x = InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.primeTwoScaledCoord 0 x •
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichVec 0) ∧
+      (∀ n x, (P (n + 1) - P n) x =
+        InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.primeTwoScaledCoord (n + 1) x •
+          InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevichVec (n + 1)) ∧
+      0 ≤ M ∧ (∀ n, ‖P n‖ ≤ M)) ∧
+    Tendsto (fun R : ℝ => ‖(R : ℂ) ^ ((1 : ℂ) - s)‖) atTop atTop := by
+  refine ⟨⟨InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.vonMangoldt_two_eq_log_two,
+      InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.zero_ne_log_two⟩,
+    InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.cutoff_ne_vonMangoldt_two_of_support_Ioo hsupp,
+    InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.markushevich_not_schauder,
+    InfoGeometry.Analysis.SchauderMarkushevichMellinCutoff.primeTwoScaled_markushevich_not_schauder,
+    masullo_critical_strip_mellin_diverges hs1⟩
+
+end BaezPrimeTwoCutoffBridge
 
 end InfoGeometry.Arithmetic.MasulloTraceFormulaRHBridge

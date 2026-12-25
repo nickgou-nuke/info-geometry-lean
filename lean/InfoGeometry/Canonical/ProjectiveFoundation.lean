@@ -18,6 +18,9 @@ This file keeps the base symmetry / carrier / cocycle split explicit:
 
 import Mathlib.Algebra.Group.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Canonical.FreedProjectiveAnomalyBridge
+import InfoGeometry.Canonical.MajoranaSpinCoherentVietaBridge
+import InfoGeometry.Topology.TwistedKTheoryAndOrientifolds
 import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Algebra.Group.End
@@ -43,6 +46,13 @@ the existence of an indefinite quadratic form, not a concrete signature.
 class KreinSpace (V : Type u) [AddCommGroup V] [Module ℝ V] where
   form : QuadraticForm ℝ V
 
+/-- Concrete non-parametric witness for `KreinSpace`. -/
+@[instance_reducible]
+def trivialKreinSpace : KreinSpace ℝ where
+  form := 0
+
+instance : Inhabited (KreinSpace ℝ) := ⟨trivialKreinSpace⟩
+
 /--
 A rotor-valued cocycle over a group action.
 
@@ -55,6 +65,12 @@ structure ProjectiveRotorCocycle
   toFun : Γ → X → R
   map_one : ∀ x, toFun 1 x = 1
   map_mul : ∀ γ δ x, toFun (γ * δ) x = toFun γ (δ • x) * toFun δ x
+
+/-- Concrete non-parametric witness for `ProjectiveRotorCocycle`. -/
+def trivialProjectiveRotorCocycle : ProjectiveRotorCocycle Unit Unit Unit where
+  toFun _ _ := ()
+  map_one _ := rfl
+  map_mul _ _ _ := rfl
 
 instance {Γ X R : Type*} [Group Γ] [MulAction Γ X] [Group R] :
     CoeFun (ProjectiveRotorCocycle Γ X R) (fun _ ↦ Γ → X → R) where
@@ -93,6 +109,16 @@ structure ProjectiveRepresentation
   one_left : ∀ g : G, multiplier 1 g = 1
   /-- Normalization on the right identity. -/
   one_right : ∀ g : G, multiplier g 1 = 1
+
+/-- Concrete non-parametric witness for `ProjectiveRepresentation`. -/
+def trivialProjectiveRepresentation : ProjectiveRepresentation ℝ Unit ℝ where
+  toLinearEquiv _ := LinearEquiv.refl ℝ ℝ
+  multiplier _ _ := 1
+  map_one := rfl
+  map_mul _ _ _ := (one_smul ℝ _).symm
+  cocycle _ _ _ := rfl
+  one_left _ := rfl
+  one_right _ := rfl
 
 namespace ProjectiveRepresentation
 
@@ -590,6 +616,10 @@ end centralExtension
 
 end CentralExtension
 
+/-- Concrete non-parametric witness for `centralExtension`. -/
+noncomputable def trivialCentralExtension : centralExtension trivialProjectiveRepresentation :=
+  ⟨(), 1⟩
+
 end ProjectiveRepresentation
 
 namespace ProjectiveRepresentation
@@ -853,6 +883,16 @@ structure KreinProjectiveCarrier
         (((phase (cocycle g (h • x)) : Units Op) : Op)
           * op g (h • x) * op h x)
 
+/-- Concrete non-parametric witness for `KreinProjectiveCarrier`. -/
+def trivialKreinProjectiveCarrier : KreinProjectiveCarrier Unit Unit Unit ℝ where
+  cocycle := trivialProjectiveRotorCocycle
+  phase := 1
+  op _ _ := 1
+  KreinPreserving x := x = 1
+  op_preserves _ _ := rfl
+  op_one _ := rfl
+  op_mul _ _ _ := by simp
+
 namespace KreinProjectiveCarrier
 
 variable
@@ -868,5 +908,423 @@ theorem projective_comp
   K.op_mul g h x
 
 end KreinProjectiveCarrier
+
+/-! ## R2.1 Freed ↔ Projective Geometry of Counting Bridges -/
+
+section FreedCohomologyBridge
+
+local instance freedTrivialUnitsMulDistribMulAction
+    (G : Type) [Group G] (K : Type) [Field K] : MulDistribMulAction G Kˣ where
+  smul := fun _ x => x
+  mul_smul _ _ _ := rfl
+  one_smul _ := rfl
+  smul_mul _ _ _ := rfl
+  smul_one _ := rfl
+
+/-- Every Freed normalized 2-cocycle `NormTwoCocycle G K` satisfies Mathlib's
+    `groupCohomology.IsMulCocycle₂` for the trivial `G`-action on `Kˣ`. -/
+theorem normTwoCocycle_isMulCocycle₂
+    {G : Type} [Group G] {K : Type} [Field K]
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K) :
+    groupCohomology.IsMulCocycle₂ (fun p : G × G => α.c p.1 p.2) := by
+  intro g h l
+  change α.c (g * h) l * α.c g h = α.c h l * α.c g (h * l)
+  rw [mul_comm (α.c (g * h) l) (α.c g h)]
+  exact α.cocycle g h l
+
+/-- Canonical cohomology class `[α] ∈ H²(G; Kˣ)` attached to a Freed `NormTwoCocycle G K`. -/
+noncomputable def normTwoCocycleToH2
+    {G : Type} [Group G] {K : Type} [Field K]
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K) :
+    groupCohomology.H2 (Rep.ofMulDistribMulAction G Kˣ) :=
+  groupCohomology.H2π _
+    (groupCohomology.cocyclesOfIsMulCocycle₂ (G := G) (M := Kˣ)
+      (f := fun p : G × G => α.c p.1 p.2)
+      (normTwoCocycle_isMulCocycle₂ α))
+
+/-- A Freed 2-cocycle `α` vanishes in `groupCohomology.H2` **iff** its central
+    extension `CentralExt G K α` admits a group-homomorphism splitting.
+
+    **Finite-dimensional scope boundary:** This equivalence is purely algebraic for
+    finite/discrete group actions with scalar `Kˣ` fibers, without analytic continuity
+    or infinite-dimensional Fredholm bundle assumptions. -/
+theorem normTwoCocycleToH2_eq_zero_iff_splitting
+    {G : Type} [Group G] {K : Type} [Field K]
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K) :
+    normTwoCocycleToH2 α = 0 ↔
+      ∃ s : G →* FreedProjectiveAnomalyBridge.CentralExt G K α,
+        ∀ g : G, FreedProjectiveAnomalyBridge.CentralExt.proj (s g) = g := by
+  rw [FreedProjectiveAnomalyBridge.splitting_iff_coboundary α]
+  have hmem :
+      normTwoCocycleToH2 α = 0 ↔
+        ⇑(groupCohomology.cocyclesOfIsMulCocycle₂ (G := G) (M := Kˣ)
+            (f := fun p : G × G => α.c p.1 p.2) (normTwoCocycle_isMulCocycle₂ α)) ∈
+          groupCohomology.coboundaries₂ (Rep.ofMulDistribMulAction G Kˣ) := by
+    simpa [normTwoCocycleToH2] using
+      (groupCohomology.H2π_eq_zero_iff
+        (A := Rep.ofMulDistribMulAction G Kˣ)
+        (x := groupCohomology.cocyclesOfIsMulCocycle₂ (G := G) (M := Kˣ)
+          (f := fun p : G × G => α.c p.1 p.2) (normTwoCocycle_isMulCocycle₂ α)))
+  rw [hmem]
+  constructor
+  · intro hm
+    have hcob : groupCohomology.IsMulCoboundary₂ (f := fun p : G × G => α.c p.1 p.2) :=
+      groupCohomology.isMulCoboundary₂_of_mem_coboundaries₂
+        (f := fun p : G × G => α.c p.1 p.2) hm
+    rcases hcob with ⟨x, hx⟩
+    have hx1 : x 1 = 1 := by
+      have h11 := hx 1 1
+      change x 1 / x (1 * 1) * x 1 = α.c 1 1 at h11
+      rw [one_mul, α.one_left, div_eq_mul_inv, mul_inv_cancel, one_mul] at h11
+      exact h11
+    refine ⟨fun g => (x g)⁻¹, ?_, ?_⟩
+    · simp [hx1]
+    · intro g₁ g₂
+      have h12 := hx g₁ g₂
+      change x g₂ / x (g₁ * g₂) * x g₁ = α.c g₁ g₂ at h12
+      rw [← h12, inv_inv, inv_inv, div_eq_mul_inv]
+      ac_rfl
+  · rintro ⟨lam, _, hcob⟩
+    refine (groupCohomology.coboundariesOfIsMulCoboundary₂
+      (f := fun p : G × G => α.c p.1 p.2) ?_).2
+    refine ⟨fun g => (lam g)⁻¹, ?_⟩
+    intro g h
+    change (lam h)⁻¹ / (lam (g * h))⁻¹ * (lam g)⁻¹ = α.c g h
+    rw [hcob g h, div_eq_mul_inv, inv_inv]
+    ac_rfl
+
+/-- Explicit `MulEquiv` identifying `ProjectiveRepresentation.centralExtension`
+    with Freed's `CentralExt G K α` whenever `P.multiplier = α.c`, intertwining
+    their projections to `G`. -/
+def centralExtensionEquivFreed
+    {K G V : Type} [Group G] [Field K] [AddCommGroup V] [Module K V]
+    (P : ProjectiveRepresentation K G V)
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K)
+    (hmult : P.multiplier = α.c) :
+    P.centralExtension ≃* FreedProjectiveAnomalyBridge.CentralExt G K α where
+  toFun x := ⟨x.2, x.1⟩
+  invFun y := ⟨y.g, y.z⟩
+  left_inv x := by cases x; rfl
+  right_inv y := by cases y; rfl
+  map_mul' x y := by
+    ext
+    · simp [ProjectiveRepresentation.centralExtension.mul_snd, hmult,
+        FreedProjectiveAnomalyBridge.CentralExt.mul_z]
+    · rfl
+
+@[simp]
+theorem centralExtensionEquivFreed_proj
+    {K G V : Type} [Group G] [Field K] [AddCommGroup V] [Module K V]
+    (P : ProjectiveRepresentation K G V)
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K)
+    (hmult : P.multiplier = α.c) (x : P.centralExtension) :
+    FreedProjectiveAnomalyBridge.CentralExt.proj (centralExtensionEquivFreed P α hmult x) =
+      ProjectiveRepresentation.centralExtension.proj P x :=
+  rfl
+
+@[simp]
+theorem centralExtensionEquivFreed_symm_proj
+    {K G V : Type} [Group G] [Field K] [AddCommGroup V] [Module K V]
+    (P : ProjectiveRepresentation K G V)
+    (α : FreedProjectiveAnomalyBridge.NormTwoCocycle G K)
+    (hmult : P.multiplier = α.c) (y : FreedProjectiveAnomalyBridge.CentralExt G K α) :
+    ProjectiveRepresentation.centralExtension.proj P
+        ((centralExtensionEquivFreed P α hmult).symm y) =
+      FreedProjectiveAnomalyBridge.CentralExt.proj y :=
+  rfl
+
+end FreedCohomologyBridge
+
+section RayTransitionProbBridge
+
+private lemma unit_smul_ray_eq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (a b : { v : H // v ≠ 0 }) (t : ℂ) (hab : (a : H) = t • (b : H)) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧ ‖(a : H)‖⁻¹ • (a : H) = z • (‖(b : H)‖⁻¹ • (b : H)) := by
+  have ht : t ≠ 0 := by
+    intro h0
+    apply a.2
+    rw [hab, h0, zero_smul]
+  have hnt : ‖t‖ ≠ 0 := norm_ne_zero_iff.mpr ht
+  have hreal : ∀ (r : ℝ) (v : H), r • v = (r : ℂ) • v :=
+    fun r v => (algebraMap_smul ℂ r v).symm
+  refine ⟨t / (‖t‖ : ℂ), ?_, ?_⟩
+  · rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg t), div_self hnt]
+  · calc ‖(a : H)‖⁻¹ • (a : H)
+        = (‖t‖ * ‖(b : H)‖)⁻¹ • (t • (b : H)) := by rw [hab, norm_smul]
+      _ = (‖t‖⁻¹ * ‖(b : H)‖⁻¹) • (t • (b : H)) := by rw [mul_inv]
+      _ = ((‖t‖⁻¹ * ‖(b : H)‖⁻¹ : ℝ) : ℂ) • (t • (b : H)) := hreal _ _
+      _ = ((t / (‖t‖ : ℂ)) * ((‖(b : H)‖⁻¹ : ℝ) : ℂ)) • (b : H) := by
+          rw [smul_smul]
+          congr 1
+          push_cast
+          have hntC : (‖t‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hnt
+          field_simp [hntC]
+      _ = (t / (‖t‖ : ℂ)) • (((‖(b : H)‖⁻¹ : ℝ) : ℂ) • (b : H)) :=
+          (smul_smul _ _ _).symm
+      _ = (t / (‖t‖ : ℂ)) • (‖(b : H)‖⁻¹ • (b : H)) := by rw [← hreal]
+
+/-- Freed §2 projective transition probability `p([ψ₀], [ψ₁])` descended to `ℙ ℂ H`
+    by normalizing representatives `‖v‖⁻¹ • v`. Genuinely `ℂˣ`-invariant via
+    `FreedProjectiveAnomalyBridge.projTransitionProb_phase_invariant`. -/
+noncomputable def rayTransitionProb
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
+    ℙ ℂ H → ℙ ℂ H → ℝ :=
+  Projectivization.lift
+    (fun v₀ =>
+      Projectivization.lift
+        (fun v₁ =>
+          FreedProjectiveAnomalyBridge.projTransitionProb
+            (‖(v₀ : H)‖⁻¹ • (v₀ : H)) (‖(v₁ : H)‖⁻¹ • (v₁ : H)))
+        (fun a b t hab => by
+          obtain ⟨z, hz, hnorm⟩ := unit_smul_ray_eq a b t hab
+          rw [hnorm]
+          simpa using
+            FreedProjectiveAnomalyBridge.projTransitionProb_phase_invariant
+              (‖(v₀ : H)‖⁻¹ • (v₀ : H)) (‖(b : H)‖⁻¹ • (b : H))
+              (z₀ := 1) (z₁ := z) (by simp) hz))
+    (fun a b t hab => by
+      funext p₁
+      refine Projectivization.ind (fun v₁ hv₁ => ?_) p₁
+      change
+        FreedProjectiveAnomalyBridge.projTransitionProb
+          (‖(a : H)‖⁻¹ • (a : H)) (‖v₁‖⁻¹ • v₁) =
+        FreedProjectiveAnomalyBridge.projTransitionProb
+          (‖(b : H)‖⁻¹ • (b : H)) (‖v₁‖⁻¹ • v₁)
+      obtain ⟨z, hz, hnorm⟩ := unit_smul_ray_eq a b t hab
+      rw [hnorm]
+      simpa using
+        FreedProjectiveAnomalyBridge.projTransitionProb_phase_invariant
+          (‖(b : H)‖⁻¹ • (b : H)) (‖v₁‖⁻¹ • v₁)
+          (z₀ := z) (z₁ := 1) hz (by simp))
+
+@[simp]
+theorem rayTransitionProb_mk
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (ψ₀ ψ₁ : H) (h₀ : ψ₀ ≠ 0) (h₁ : ψ₁ ≠ 0) :
+    rayTransitionProb (Projectivization.mk ℂ ψ₀ h₀) (Projectivization.mk ℂ ψ₁ h₁) =
+      FreedProjectiveAnomalyBridge.projTransitionProb (‖ψ₀‖⁻¹ • ψ₀) (‖ψ₁‖⁻¹ • ψ₁) :=
+  rfl
+
+theorem rayTransitionProb_unit_eq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {ψ₀ ψ₁ : H} (h₀ : ‖ψ₀‖ = 1) (h₁ : ‖ψ₁‖ = 1)
+    (hne₀ : ψ₀ ≠ 0) (hne₁ : ψ₁ ≠ 0) :
+    rayTransitionProb (Projectivization.mk ℂ ψ₀ hne₀) (Projectivization.mk ℂ ψ₁ hne₁) =
+      FreedProjectiveAnomalyBridge.projTransitionProb ψ₀ ψ₁ := by
+  rw [rayTransitionProb_mk, h₀, h₁, inv_one, one_smul, one_smul]
+
+theorem rayTransitionProb_nonneg
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (p₀ p₁ : ℙ ℂ H) : 0 ≤ rayTransitionProb p₀ p₁ := by
+  refine Projectivization.ind (fun ψ₀ h₀ => ?_) p₀
+  refine Projectivization.ind (fun ψ₁ h₁ => ?_) p₁
+  rw [rayTransitionProb_mk]
+  exact FreedProjectiveAnomalyBridge.projTransitionProb_nonneg _ _
+
+theorem rayTransitionProb_le_one
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (p₀ p₁ : ℙ ℂ H) : rayTransitionProb p₀ p₁ ≤ 1 := by
+  refine Projectivization.ind (fun ψ₀ h₀ => ?_) p₀
+  refine Projectivization.ind (fun ψ₁ h₁ => ?_) p₁
+  rw [rayTransitionProb_mk]
+  apply FreedProjectiveAnomalyBridge.projTransitionProb_le_one
+  · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr h₀)]
+  · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr h₁)]
+
+end RayTransitionProbBridge
+
+section ProjectiveCountingAndDoubleCoverBridge
+
+/-- Projective Bloch vector map `ℂℙ¹ → S² ⊂ ℝ³`, genuinely well-defined modulo `ℂˣ`
+    via `MajoranaSpinCoherentVietaBridge.blochVec_unit_scale_invariant`. -/
+noncomputable def projectiveSpinorBloch : ℙ ℂ (Fin 2 → ℂ) → ℝ × ℝ × ℝ :=
+  Projectivization.lift
+    (fun v =>
+      (Complex.normSq (v.1 0) + Complex.normSq (v.1 1))⁻¹ •
+        MajoranaSpinCoherentVietaBridge.blochVec (v.1 0) (v.1 1))
+    (fun a b t hab => by
+      have ht : t ≠ 0 := by
+        intro h0
+        apply a.2
+        rw [hab, h0, zero_smul]
+      have ha0 : a.1 0 = t * b.1 0 := congrFun hab 0
+      have ha1 : a.1 1 = t * b.1 1 := congrFun hab 1
+      rw [ha0, ha1]
+      exact MajoranaSpinCoherentVietaBridge.blochVec_unit_scale_invariant ht)
+
+@[simp]
+theorem projectiveSpinorBloch_mk (ψ : Fin 2 → ℂ) (hψ : ψ ≠ 0) :
+    projectiveSpinorBloch (Projectivization.mk ℂ ψ hψ) =
+      (Complex.normSq (ψ 0) + Complex.normSq (ψ 1))⁻¹ •
+        MajoranaSpinCoherentVietaBridge.blochVec (ψ 0) (ψ 1) :=
+  rfl
+
+/-- On the affine chart `ψ 0 ≠ 0`, `projectiveSpinorBloch` coincides identically with
+    stereographic projection `stereoS2 (ψ 1 / ψ 0)`. -/
+theorem projectiveSpinorBloch_mk_eq_stereoS2 (ψ : Fin 2 → ℂ) (hψ : ψ ≠ 0) (h0 : ψ 0 ≠ 0) :
+    projectiveSpinorBloch (Projectivization.mk ℂ ψ hψ) =
+      MajoranaSpinCoherentVietaBridge.stereoS2 (ψ 1 / ψ 0) := by
+  have hns_pos : 0 < Complex.normSq (ψ 0) + Complex.normSq (ψ 1) := by
+    have h0pos : 0 < Complex.normSq (ψ 0) := Complex.normSq_pos.mpr h0
+    linarith [Complex.normSq_nonneg (ψ 1)]
+  set r : ℝ := Real.sqrt (Complex.normSq (ψ 0) + Complex.normSq (ψ 1))
+  have hr_pos : 0 < r := Real.sqrt_pos.mpr hns_pos
+  have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
+  have hinv_ne : ((r⁻¹ : ℝ) : ℂ) ≠ 0 := by
+    simpa using inv_ne_zero hr_ne
+  have hscale := MajoranaSpinCoherentVietaBridge.blochVec_unit_scale_invariant
+    (c := ((r⁻¹ : ℝ) : ℂ)) (α := ψ 0) (β := ψ 1) hinv_ne
+  have hr_sq : r * r = Complex.normSq (ψ 0) + Complex.normSq (ψ 1) :=
+    Real.mul_self_sqrt hns_pos.le
+  have hnorm1 : Complex.normSq (((r⁻¹ : ℝ) : ℂ) * ψ 0) +
+      Complex.normSq (((r⁻¹ : ℝ) : ℂ) * ψ 1) = 1 := by
+    rw [Complex.normSq_mul, Complex.normSq_mul, Complex.normSq_ofReal, ← mul_add, ← hr_sq]
+    field_simp [hr_pos.ne']
+  rw [projectiveSpinorBloch_mk, ← hscale, hnorm1, inv_one, one_smul]
+  have hratio : (((r⁻¹ : ℝ) : ℂ) * ψ 1) / (((r⁻¹ : ℝ) : ℂ) * ψ 0) = ψ 1 / ψ 0 := by
+    field_simp [hr_ne, h0]
+  rw [MajoranaSpinCoherentVietaBridge.blochVec_eq_stereoS2_ratio hnorm1
+    (mul_ne_zero hinv_ne h0), hratio]
+
+/-- Majorana star zero-locus predicate on `ℙ ℂ (Fin (n + 1) → ℂ)`: well-defined modulo
+    `ℂˣ` scaling by homogeneity of `majoranaPoly`. -/
+noncomputable def projectiveMajoranaZeroSet (n : ℕ) (z : ℂ) :
+    ℙ ℂ (Fin (n + 1) → ℂ) → Prop :=
+  Projectivization.lift
+    (fun v => MajoranaSpinCoherentVietaBridge.majoranaPoly n v.1 z = 0)
+    (fun a b t hab => by
+      have ht : t ≠ 0 := by
+        intro h0
+        apply a.2
+        rw [hab, h0, zero_smul]
+      have ha : a.1 = fun k => t * b.1 k := by
+        ext k
+        exact congrFun hab k
+      rw [ha, MajoranaSpinCoherentVietaBridge.majoranaPoly_scale_homog]
+      exact propext (by simp [ht]))
+
+/-- Every Vieta Dicke ket `vietaKet n r` is nonzero (its `0`-th coefficient is `1`). -/
+theorem vietaKet_ne_zero (n : ℕ) (r : Fin n → ℂ) :
+    MajoranaSpinCoherentVietaBridge.vietaKet n r ≠ 0 := by
+  intro h
+  have h0 := congrFun h 0
+  simp [MajoranaSpinCoherentVietaBridge.vietaKet] at h0
+
+/-- Projective Majorana constellation theorem: `[vietaKet n r]` vanishes at `z`
+    **iff** `z` is one of the `n` Majorana roots `r i`. -/
+theorem projectiveMajoranaZeroSet_vietaKet_iff (n : ℕ) (r : Fin n → ℂ) (z : ℂ) :
+    projectiveMajoranaZeroSet n z
+        (Projectivization.mk ℂ (MajoranaSpinCoherentVietaBridge.vietaKet n r)
+          (vietaKet_ne_zero n r)) ↔
+      ∃ i : Fin n, z = r i := by
+  change MajoranaSpinCoherentVietaBridge.majoranaPoly n
+    (MajoranaSpinCoherentVietaBridge.vietaKet n r) z = 0 ↔ _
+  exact MajoranaSpinCoherentVietaBridge.majoranaPoly_vietaKet_eq_zero_iff_root n r z
+
+/-- Winding-number parity `ZMod 2` double cover on the classifying groupoid `Bℤ`,
+    recording the `(-1)^k` sign flip of `chiralYrastKet2` around a diabolical degeneracy
+    while the projective density `chiralYrastProj2` remains `2π`-periodic. -/
+def diabolicalDoubleCover :
+    InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover
+      (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.classifyingGroupoid (Multiplicative ℤ)) where
+  φ g := ((Multiplicative.toAdd g.1 : ℤ) : ZMod 2)
+  map_comp f₂ f₁ := by
+    change ((Multiplicative.toAdd (f₂.1 * f₁.1) : ℤ) : ZMod 2) =
+      ((Multiplicative.toAdd f₂.1 : ℤ) : ZMod 2) +
+        ((Multiplicative.toAdd f₁.1 : ℤ) : ZMod 2)
+    rw [toAdd_mul, Int.cast_add]
+
+@[simp]
+theorem diabolicalDoubleCover_sign_one :
+    diabolicalDoubleCover.sign
+        (⟨Multiplicative.ofAdd (1 : ℤ), rfl⟩ :
+          (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.classifyingGroupoid
+            (Multiplicative ℤ)).Hom () ()) =
+      -1 := by
+  apply Units.ext
+  have h10 : (1 : ZMod 2) ≠ 0 := by decide
+  simp [diabolicalDoubleCover,
+    InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover.sign,
+    InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.signOfZMod2Hom, h10]
+
+/-- Under a single `2π`-encirclement (`k = 1`), `chiralYrastKet2` acquires the `-1`
+    double-cover sign of `diabolicalDoubleCover`, while `chiralYrastProj2` is invariant. -/
+theorem diabolicalDoubleCover_yrast_shift (θ : ℝ) :
+    MajoranaSpinCoherentVietaBridge.chiralYrastKet2 (θ + 2 * Real.pi) =
+      ((diabolicalDoubleCover.sign
+        (⟨Multiplicative.ofAdd (1 : ℤ), rfl⟩ :
+          (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.classifyingGroupoid
+            (Multiplicative ℤ)).Hom () ()) :
+          ℂˣ) : ℂ).re •
+        MajoranaSpinCoherentVietaBridge.chiralYrastKet2 θ ∧
+    MajoranaSpinCoherentVietaBridge.chiralYrastProj2 (θ + 2 * Real.pi) =
+      MajoranaSpinCoherentVietaBridge.chiralYrastProj2 θ := by
+  rw [diabolicalDoubleCover_sign_one]
+  refine ⟨?_, MajoranaSpinCoherentVietaBridge.chiralYrastProj2_add_two_pi θ⟩
+  simpa using MajoranaSpinCoherentVietaBridge.chiralYrastKet2_add_two_pi θ
+
+/-- At a fixed point `x` of a `Γ`-action, a `ZMod 2` double cover on `quotientGroupoid X Γ`
+    restricts to an honest `±1 ∈ ℂˣ` character `stab →* ℂˣ` via `DoubleCover.sign`. -/
+def stabilizerDoubleCoverSign
+    {Γ X : Type*} [Group Γ] [MulAction Γ X]
+    (D : InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover
+      (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ))
+    (x : X) (stab : Subgroup Γ) (h_stab : ∀ γ ∈ stab, γ • x = x) :
+    stab →* ℂˣ where
+  toFun γ := D.sign (⟨γ.1, h_stab γ.1 γ.2⟩ :
+    (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).Hom x x)
+  map_one' := by
+    let x₀ : (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).Obj := x
+    change D.sign ((InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).id x₀) = 1
+    unfold InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover.sign
+    rw [D.map_id x₀, ofAdd_zero, map_one, map_one]
+  map_mul' γ δ := by
+    let x₀ : (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).Obj := x
+    let fγ : (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).Hom x₀ x₀ :=
+      ⟨γ.1, h_stab γ.1 γ.2⟩
+    let fδ : (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).Hom x₀ x₀ :=
+      ⟨δ.1, h_stab δ.1 δ.2⟩
+    change D.sign ((InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ).comp fγ fδ) =
+      D.sign fγ * D.sign fδ
+    exact D.sign_comp fγ fδ
+
+/-- `stabilizerDoubleCoverSign` factors identically through `DoubleCover.toSignFunctor`. -/
+theorem stabilizerDoubleCoverSign_eq_toSignFunctor
+    {Γ X : Type*} [Group Γ] [MulAction Γ X]
+    (D : InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover
+      (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ))
+    (x : X) (stab : Subgroup Γ) (h_stab : ∀ γ ∈ stab, γ • x = x) (γ : stab) :
+    stabilizerDoubleCoverSign D x stab h_stab γ =
+      D.toSignFunctor.map
+        (⟨γ.1, h_stab γ.1 γ.2⟩ :
+          (⟨x⟩ : InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.CatObj
+            (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ)) ⟶ ⟨x⟩) :=
+  rfl
+
+/-- Promote a `ZMod 2`-valued `ProjectiveRotorCocycle` over `Γ ↺ X` to a `DoubleCover`
+    on `quotientGroupoid X Γ`, matching `extractStabilizerHom` with `stabilizerDoubleCoverSign`. -/
+def rotorZMod2DoubleCover
+    {Γ X : Type*} [Group Γ] [MulAction Γ X]
+    (C : ProjectiveRotorCocycle Γ X (Multiplicative (ZMod 2))) :
+    InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.DoubleCover
+      (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.quotientGroupoid X Γ) where
+  φ {x _} f := Multiplicative.toAdd (C f.1 x)
+  map_comp {x y z} f₂ f₁ := by
+    change Multiplicative.toAdd (C (f₂.1 * f₁.1) x) =
+      Multiplicative.toAdd (C f₂.1 y) + Multiplicative.toAdd (C f₁.1 x)
+    rw [C.map_mul f₂.1 f₁.1 x, f₁.2, toAdd_mul]
+
+theorem stabilizerDoubleCoverSign_rotorZMod2_eq_extractStabilizerHom
+    {Γ X : Type*} [Group Γ] [MulAction Γ X]
+    (C : ProjectiveRotorCocycle Γ X (Multiplicative (ZMod 2)))
+    (x : X) (stab : Subgroup Γ) (h_stab : ∀ γ ∈ stab, γ • x = x) (γ : stab) :
+    stabilizerDoubleCoverSign (rotorZMod2DoubleCover C) x stab h_stab γ =
+      Units.map (Int.castRingHom ℂ).toMonoidHom
+        (InfoGeometry.Topology.TwistedKTheoryAndOrientifolds.signOfZMod2Hom
+          (extractStabilizerHom C x stab h_stab γ)) :=
+  rfl
+
+end ProjectiveCountingAndDoubleCoverBridge
 
 end InfoGeometry.Canonical.ProjectiveFoundation

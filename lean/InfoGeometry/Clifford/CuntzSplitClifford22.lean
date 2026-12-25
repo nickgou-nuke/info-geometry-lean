@@ -124,28 +124,6 @@ theorem chiral_projectors_orthogonal_sum :
       smul_eq_mul]
     ring
 
-set_option maxHeartbeats 2000000 in
-/-- All sixteen Clifford relations, including their diagonal signs. -/
-theorem gamma_anticommutator (a b : Fin 4) :
-    gamma a * gamma b + gamma b * gamma a =
-      if a = b then (2 * signature a) • (1 : Block) else 0 := by
-  fin_cases a <;> fin_cases b <;> ext i j k l <;>
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    norm_num [gamma, gamma0, gamma1, gamma2, gamma3, signature,
-      u, v, w, Cl11Matrix.J1, Cl11Matrix.Eplus, Cl11Matrix.Eminus,
-      Matrix.mul_apply, Fin.sum_univ_two]
-
-set_option maxHeartbeats 2000000 in
-/-- Every represented vector generator anticommutes with the volume element.
-This is the grading law that exchanges the two real chiral sectors. -/
-theorem gamma_volumeElement_anticommute (a : Fin 4) :
-    gamma a * volumeElement = -(volumeElement * gamma a) := by
-  fin_cases a <;> ext i j k l <;>
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    norm_num [gamma, volumeElement, gamma0, gamma1, gamma2, gamma3,
-      u, v, w, Cl11Matrix.J1, Cl11Matrix.Eplus, Cl11Matrix.Eminus,
-      Matrix.mul_apply, Fin.sum_univ_two]
-
 /-- The represented Clifford generators witness genuine noncommutativity of
 the explicit `(2,2)` operator algebra. -/
 theorem gamma0_gamma1_noncommute :
@@ -186,6 +164,176 @@ theorem generator_sq (x : Vector22) :
     simp [generator, q22_apply, gamma0, gamma1, gamma2, gamma3,
       u, v, w, Cl11Matrix.J1, Cl11Matrix.Eplus, Cl11Matrix.Eminus,
       Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+/-- The four coordinate vectors used to read the represented generators back
+from the linear map `generator`. -/
+def basisVector22 : Fin 4 → Vector22
+  | 0 => (1, 0, 0, 0)
+  | 1 => (0, 1, 0, 0)
+  | 2 => (0, 0, 1, 0)
+  | 3 => (0, 0, 0, 1)
+
+/-- The coordinate generator agrees with the corresponding explicit block. -/
+theorem generator_basis (a : Fin 4) : generator (basisVector22 a) = gamma a := by
+  fin_cases a <;> simp [basisVector22, generator, gamma]
+
+private theorem q22_basis_polarization (a b : Fin 4) :
+    q22 (basisVector22 a + basisVector22 b) - q22 (basisVector22 a) -
+        q22 (basisVector22 b) =
+      if a = b then 2 * signature a else 0 := by
+  fin_cases a <;> fin_cases b <;>
+    norm_num [basisVector22, q22_apply, signature]
+
+/-- All sixteen Clifford anticommutators follow by polarizing the quadratic
+identity for `generator`; no matrix-entry expansion is needed. -/
+theorem gamma_anticommutator (a b : Fin 4) :
+    gamma a * gamma b + gamma b * gamma a =
+      if a = b then (2 * signature a) • (1 : Block) else 0 := by
+  rw [← generator_basis a, ← generator_basis b]
+  have hsum :
+      (generator (basisVector22 a) + generator (basisVector22 b)) *
+          (generator (basisVector22 a) + generator (basisVector22 b)) =
+        q22 (basisVector22 a + basisVector22 b) • (1 : Block) := by
+    simpa only [map_add] using generator_sq (basisVector22 a + basisVector22 b)
+  calc
+    generator (basisVector22 a) * generator (basisVector22 b) +
+        generator (basisVector22 b) * generator (basisVector22 a) =
+        generator (basisVector22 a + basisVector22 b) *
+            generator (basisVector22 a + basisVector22 b) -
+          generator (basisVector22 a) * generator (basisVector22 a) -
+          generator (basisVector22 b) * generator (basisVector22 b) := by
+      simp only [map_add]
+      noncomm_ring
+    _ = (q22 (basisVector22 a + basisVector22 b) -
+          q22 (basisVector22 a) - q22 (basisVector22 b)) • (1 : Block) := by
+      rw [map_add, hsum, generator_sq, generator_sq]
+      rw [sub_smul, sub_smul]
+    _ = if a = b then (2 * signature a) • (1 : Block) else 0 := by
+      rw [q22_basis_polarization]
+      split_ifs <;> simp
+
+/-- Generator squares read directly from the quadratic form on the coordinate
+basis. -/
+theorem gamma_square (a : Fin 4) : gamma a * gamma a = signature a • (1 : Block) := by
+  rw [← generator_basis a, generator_sq, q22_apply]
+  fin_cases a <;> simp [basisVector22, signature]
+
+private theorem gamma_anticommute_of_ne {a b : Fin 4} (h : a ≠ b) :
+    gamma a * gamma b = -(gamma b * gamma a) := by
+  have hsum : gamma a * gamma b + gamma b * gamma a = 0 := by
+    simpa [h] using gamma_anticommutator a b
+  calc
+    gamma a * gamma b =
+        (gamma a * gamma b + gamma b * gamma a) - gamma b * gamma a := by abel
+    _ = 0 - gamma b * gamma a := by rw [hsum]
+    _ = -(gamma b * gamma a) := by simp
+
+private theorem move_across_three {A : Type*} [Ring A]
+    (x b c d : A)
+    (hxb : x * b = -(b * x)) (hxc : x * c = -(c * x))
+    (hxd : x * d = -(d * x)) :
+    x * (b * c * d) = -((b * c * d) * x) := by
+  calc
+    x * (b * c * d) = (x * b) * c * d := by noncomm_ring
+    _ = (-(b * x)) * c * d := by rw [hxb]
+    _ = -(b * (x * c) * d) := by noncomm_ring
+    _ = -(b * (-(c * x)) * d) := by rw [hxc]
+    _ = b * c * x * d := by noncomm_ring
+    _ = b * c * (x * d) := by noncomm_ring
+    _ = b * c * (-(d * x)) := by rw [hxd]
+    _ = -((b * c * d) * x) := by noncomm_ring
+
+private theorem volume_anticommutes_of_clifford4 {A : Type*} [Ring A]
+    (g0 g1 g2 g3 : A)
+    (h01 : g0 * g1 = -(g1 * g0)) (h02 : g0 * g2 = -(g2 * g0))
+    (h03 : g0 * g3 = -(g3 * g0)) (h12 : g1 * g2 = -(g2 * g1))
+    (h13 : g1 * g3 = -(g3 * g1)) (h23 : g2 * g3 = -(g3 * g2)) :
+    g0 * (g0 * g1 * g2 * g3) = -((g0 * g1 * g2 * g3) * g0) ∧
+    g1 * (g0 * g1 * g2 * g3) = -((g0 * g1 * g2 * g3) * g1) ∧
+    g2 * (g0 * g1 * g2 * g3) = -((g0 * g1 * g2 * g3) * g2) ∧
+    g3 * (g0 * g1 * g2 * g3) = -((g0 * g1 * g2 * g3) * g3) := by
+  have h10 : g1 * g0 = -(g0 * g1) := by
+    simpa using (congrArg (fun z : A => -z) h01).symm
+  have h20 : g2 * g0 = -(g0 * g2) := by
+    simpa using (congrArg (fun z : A => -z) h02).symm
+  have h30 : g3 * g0 = -(g0 * g3) := by
+    simpa using (congrArg (fun z : A => -z) h03).symm
+  have h21 : g2 * g1 = -(g1 * g2) := by
+    simpa using (congrArg (fun z : A => -z) h12).symm
+  have h31 : g3 * g1 = -(g1 * g3) := by
+    simpa using (congrArg (fun z : A => -z) h13).symm
+  have h32 : g3 * g2 = -(g2 * g3) := by
+    simpa using (congrArg (fun z : A => -z) h23).symm
+  constructor
+  · have hmove := move_across_three g0 g1 g2 g3 h01 h02 h03
+    calc
+      g0 * (g0 * g1 * g2 * g3) = g0 * (g0 * (g1 * g2 * g3)) := by noncomm_ring
+      _ = -(g0 * ((g1 * g2 * g3) * g0)) := by rw [hmove]; simp
+      _ = -((g0 * g1 * g2 * g3) * g0) := by noncomm_ring
+  constructor
+  · calc
+      g1 * (g0 * g1 * g2 * g3) = (g1 * g0) * g1 * g2 * g3 := by noncomm_ring
+      _ = (-(g0 * g1)) * g1 * g2 * g3 := by rw [h10]
+      _ = -(g0 * g1 * g1 * g2 * g3) := by noncomm_ring
+      _ = -((g0 * g1 * g2 * g3) * g1) := by
+        have hr : (g0 * g1 * g2 * g3) * g1 = g0 * g1 * g1 * g2 * g3 := by
+          calc
+            _ = g0 * g1 * g2 * (g3 * g1) := by noncomm_ring
+            _ = g0 * g1 * g2 * (-(g1 * g3)) := by rw [h31]
+            _ = -(g0 * g1 * g2 * g1 * g3) := by noncomm_ring
+            _ = -(g0 * g1 * (g2 * g1) * g3) := by noncomm_ring
+            _ = -(g0 * g1 * (-(g1 * g2)) * g3) := by rw [h21]
+            _ = g0 * g1 * g1 * g2 * g3 := by noncomm_ring
+        rw [hr]
+  constructor
+  · calc
+      g2 * (g0 * g1 * g2 * g3) = g2 * g0 * g1 * g2 * g3 := by noncomm_ring
+      _ = (-(g0 * g2)) * g1 * g2 * g3 := by rw [h20]
+      _ = -(g0 * (g2 * g1) * g2 * g3) := by noncomm_ring
+      _ = -(g0 * (-(g1 * g2)) * g2 * g3) := by rw [h21]
+      _ = g0 * g1 * g2 * g2 * g3 := by noncomm_ring
+      _ = -((g0 * g1 * g2 * g3) * g2) := by
+        have hr : (g0 * g1 * g2 * g3) * g2 = -(g0 * g1 * g2 * g2 * g3) := by
+          calc
+            _ = g0 * g1 * g2 * (g3 * g2) := by noncomm_ring
+            _ = g0 * g1 * g2 * (-(g2 * g3)) := by rw [h32]
+            _ = -(g0 * g1 * g2 * g2 * g3) := by noncomm_ring
+        rw [hr]
+        simp
+  · calc
+      g3 * (g0 * g1 * g2 * g3) = g3 * g0 * g1 * g2 * g3 := by noncomm_ring
+      _ = (-(g0 * g3)) * g1 * g2 * g3 := by rw [h30]
+      _ = -(g0 * (g3 * g1) * g2 * g3) := by noncomm_ring
+      _ = -(g0 * (-(g1 * g3)) * g2 * g3) := by rw [h31]
+      _ = g0 * g1 * g3 * g2 * g3 := by noncomm_ring
+      _ = g0 * g1 * (g3 * g2) * g3 := by noncomm_ring
+      _ = g0 * g1 * (-(g2 * g3)) * g3 := by rw [h32]
+      _ = -(g0 * g1 * g2 * g3 * g3) := by noncomm_ring
+      _ = -((g0 * g1 * g2 * g3) * g3) := by noncomm_ring
+
+/-- Every represented vector generator anticommutes with the volume element.
+This is the grading law that exchanges the two real chiral sectors. -/
+theorem gamma_volumeElement_anticommute (a : Fin 4) :
+    gamma a * volumeElement = -(volumeElement * gamma a) := by
+  have h01 : gamma0 * gamma1 = -(gamma1 * gamma0) := by
+    simpa using (gamma_anticommute_of_ne (a := 0) (b := 1) (by decide))
+  have h02 : gamma0 * gamma2 = -(gamma2 * gamma0) := by
+    simpa using (gamma_anticommute_of_ne (a := 0) (b := 2) (by decide))
+  have h03 : gamma0 * gamma3 = -(gamma3 * gamma0) := by
+    simpa using (gamma_anticommute_of_ne (a := 0) (b := 3) (by decide))
+  have h12 : gamma1 * gamma2 = -(gamma2 * gamma1) := by
+    simpa using (gamma_anticommute_of_ne (a := 1) (b := 2) (by decide))
+  have h13 : gamma1 * gamma3 = -(gamma3 * gamma1) := by
+    simpa using (gamma_anticommute_of_ne (a := 1) (b := 3) (by decide))
+  have h23 : gamma2 * gamma3 = -(gamma3 * gamma2) := by
+    simpa using (gamma_anticommute_of_ne (a := 2) (b := 3) (by decide))
+  have hvol := volume_anticommutes_of_clifford4 gamma0 gamma1 gamma2 gamma3
+    h01 h02 h03 h12 h13 h23
+  fin_cases a
+  · simpa [volumeElement] using hvol.1
+  · simpa [volumeElement] using hvol.2.1
+  · simpa [volumeElement] using hvol.2.2.1
+  · simpa [volumeElement] using hvol.2.2.2
 
 /-- A genuine universal Clifford algebra representation over the real numbers. -/
 def matrixRepresentation : CliffordAlgebra q22 →ₐ[ℝ] Block :=
@@ -327,9 +475,7 @@ theorem cuntzQuotient_matrix_noncommute :
   simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 @[simp] theorem gamma0_sq : gamma0 * gamma0 = 1 := by
-  ext i j k l
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    simp [gamma0, Matrix.mul_apply, Fin.sum_univ_two]
+  simpa [signature] using gamma_square 0
 
 @[simp] theorem gamma0_star : star gamma0 = gamma0 := by
   ext i j k l
@@ -349,10 +495,11 @@ theorem kreinAdjoint_involutive (T : Block) :
 theorem kreinAdjoint_mul (T U : Block) :
     kreinAdjoint (T * U) = kreinAdjoint U * kreinAdjoint T := by
   simp only [kreinAdjoint, star_mul]
-  symm
   calc
-    (gamma0 * star U * gamma0) * (gamma0 * star T * gamma0) =
-        gamma0 * star U * (gamma0 * gamma0) * star T * gamma0 := by noncomm_ring
-    _ = gamma0 * (star U * star T) * gamma0 := by simp [mul_assoc]
+    gamma0 * (star U * star T) * gamma0 =
+        gamma0 * star U * (gamma0 * gamma0) * star T * gamma0 := by
+      rw [gamma0_sq]
+      noncomm_ring
+    _ = (gamma0 * star U * gamma0) * (gamma0 * star T * gamma0) := by noncomm_ring
 
 end InfoGeometry.Clifford.CuntzSplitClifford22

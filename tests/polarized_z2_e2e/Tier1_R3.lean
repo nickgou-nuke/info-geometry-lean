@@ -295,7 +295,7 @@ theorem t1_f9_mat3_nonabelian_gauge_split_nonzero_curvature :
     ext i j
     fin_cases i <;> fin_cases j <;>
       (simp [oddGrade, mat3PIdemp, mat3CoupledUnit, mat3BlockMat, D₁,
-        Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct]; try norm_num)
+        Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct])
   have he2 : peirceOddOneForm K mat3PIdemp (gaugeForm K mat3CoupledUnit) D₂ =
       !![0, 0, -1; 0, 0, 0; 0, 0, 0] := by
     change oddGrade mat3PIdemp (mat3CoupledUnit.inv *
@@ -304,7 +304,7 @@ theorem t1_f9_mat3_nonabelian_gauge_split_nonzero_curvature :
     ext i j
     fin_cases i <;> fin_cases j <;>
       (simp [oddGrade, mat3PIdemp, mat3CoupledUnit, mat3BlockMat, D₂,
-        Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct]; try norm_num)
+        Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct] <;> norm_num)
   have hne : connectionCurvature K (peirceEvenOneForm K mat3PIdemp (gaugeForm K mat3CoupledUnit)) D₁ D₂ ≠ 0 := by
     rw [hsplit.2.1]
     intro hzero

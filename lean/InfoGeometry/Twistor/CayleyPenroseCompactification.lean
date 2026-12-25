@@ -451,4 +451,288 @@ theorem unitaryCover_surjective : Function.Surjective unitaryCover := by
   apply Subtype.ext
   simp [unitaryCover, z, smul_smul, mul_inv_cancel₀ hw_ne]
 
+section FutureTubeAndObstruction
+
+/-- Hermitian imaginary part `Y_im(Z) := (1 / (2i)) (Z - Zᴴ)`, matching `Y` when `Z = X + i Y`. -/
+noncomputable def imagPartMat (Z : ComplexSpacetime) : ComplexSpacetime :=
+  (-(Complex.I / 2)) • (Z - Zᴴ)
+
+theorem imagPartMat_isHermitian (Z : ComplexSpacetime) : (imagPartMat Z).IsHermitian := by
+  change (imagPartMat Z)ᴴ = imagPartMat Z
+  unfold imagPartMat
+  rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, Matrix.conjTranspose_conjTranspose]
+  simp only [star_neg, Complex.star_def]
+  ext i j
+  simp [Complex.conj_I, map_ofNat]
+  ring
+
+/-- Congruence identity on the future tube:
+`I - Wᴴ W = 4 ((Z + iI)⁻¹)ᴴ Y_im(Z) (Z + iI)⁻¹` for `W = cayleyPenrose Z`. -/
+theorem one_sub_cayleyPenrose_conj_mul {Z : ComplexSpacetime}
+    (hplus : IsUnit (Z + Complex.I • (1 : ComplexSpacetime)).det) :
+    (1 : ComplexSpacetime) - (cayleyPenrose Z)ᴴ * cayleyPenrose Z =
+      (4 : ℂ) • (((Z + Complex.I • (1 : ComplexSpacetime))⁻¹)ᴴ *
+        imagPartMat Z * (Z + Complex.I • (1 : ComplexSpacetime))⁻¹) := by
+  let A : ComplexSpacetime := Z + Complex.I • (1 : ComplexSpacetime)
+  let B : ComplexSpacetime := Z - Complex.I • (1 : ComplexSpacetime)
+  have hA_mul : A⁻¹ * A = 1 := Matrix.nonsing_inv_mul A hplus
+  have hA_conj : (A⁻¹)ᴴ * Aᴴ = 1 := by
+    calc (A⁻¹)ᴴ * Aᴴ = (A * A⁻¹)ᴴ := (Matrix.conjTranspose_mul A A⁻¹).symm
+      _ = (1 : ComplexSpacetime)ᴴ := by rw [Matrix.mul_nonsing_inv A hplus]
+      _ = 1 := Matrix.conjTranspose_one
+  have hmid : Aᴴ * A - Bᴴ * B = (4 : ℂ) • imagPartMat Z := by
+    have hAstar : Aᴴ = Zᴴ - Complex.I • (1 : ComplexSpacetime) := by
+      dsimp [A]
+      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_one]
+      simp [sub_eq_add_neg, neg_smul]
+    have hBstar : Bᴴ = Zᴴ + Complex.I • (1 : ComplexSpacetime) := by
+      dsimp [B]
+      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Matrix.conjTranspose_one]
+      simp [sub_eq_add_neg]
+    rw [hAstar, hBstar]
+    dsimp [A, B, imagPartMat]
+    have hlhs : (Zᴴ - Complex.I • (1 : ComplexSpacetime)) * (Z + Complex.I • 1) -
+        (Zᴴ + Complex.I • 1) * (Z - Complex.I • 1) =
+        (2 * Complex.I) • (Zᴴ - Z) := by
+      simp only [sub_mul, mul_sub, add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul,
+        one_mul, mul_one]
+      rw [two_mul, add_smul, smul_sub]
+      noncomm_ring
+    have hrhs : (4 : ℂ) • (-(Complex.I / 2)) • (Z - Zᴴ) = (2 * Complex.I) • (Zᴴ - Z) := by
+      rw [smul_smul]
+      have hc : (4 : ℂ) * -(Complex.I / 2) = -(2 * Complex.I) := by ring
+      rw [hc, neg_smul, ← smul_neg, neg_sub]
+    rw [hlhs, hrhs]
+  calc (1 : ComplexSpacetime) - (cayleyPenrose Z)ᴴ * cayleyPenrose Z
+      = (A⁻¹)ᴴ * (Aᴴ * A) * A⁻¹ - (A⁻¹)ᴴ * (Bᴴ * B) * A⁻¹ := by
+          dsimp [cayleyPenrose, A, B]
+          rw [Matrix.conjTranspose_mul]
+          calc (1 : ComplexSpacetime) - (A⁻¹)ᴴ * Bᴴ * (B * A⁻¹)
+              = ((A⁻¹)ᴴ * Aᴴ) * (A * A⁻¹) - (A⁻¹)ᴴ * (Bᴴ * B) * A⁻¹ := by
+                  rw [hA_conj, Matrix.mul_nonsing_inv A hplus, mul_one]; noncomm_ring
+            _ = (A⁻¹)ᴴ * (Aᴴ * A) * A⁻¹ - (A⁻¹)ᴴ * (Bᴴ * B) * A⁻¹ := by noncomm_ring
+    _ = (A⁻¹)ᴴ * (Aᴴ * A - Bᴴ * B) * A⁻¹ := by noncomm_ring
+    _ = (A⁻¹)ᴴ * ((4 : ℂ) • imagPartMat Z) * A⁻¹ := by rw [hmid]
+    _ = (4 : ℂ) • ((A⁻¹)ᴴ * imagPartMat Z * A⁻¹) := by
+          rw [Matrix.mul_smul, Matrix.smul_mul]
+
+/-- Inverse congruence identity on the Cartan domain `D_{2,2}`:
+`4 Y_im(invCayleyPenrose W) = 4 ((I - W)⁻¹)ᴴ (I - Wᴴ W) (I - W)⁻¹`. -/
+theorem imagPart_invCayleyPenrose {W : ComplexSpacetime}
+    (hsub : IsUnit ((1 : ComplexSpacetime) - W).det) :
+    (4 : ℂ) • imagPartMat (invCayleyPenrose W) =
+      (4 : ℂ) • ((((1 : ComplexSpacetime) - W)⁻¹)ᴴ *
+        ((1 : ComplexSpacetime) - Wᴴ * W) *
+        ((1 : ComplexSpacetime) - W)⁻¹) := by
+  let D : ComplexSpacetime := (1 : ComplexSpacetime) - W
+  let N : ComplexSpacetime := (1 : ComplexSpacetime) + W
+  have hD_conj : (D⁻¹)ᴴ * Dᴴ = 1 := by
+    calc (D⁻¹)ᴴ * Dᴴ = (D * D⁻¹)ᴴ := (Matrix.conjTranspose_mul D D⁻¹).symm
+      _ = (1 : ComplexSpacetime)ᴴ := by rw [Matrix.mul_nonsing_inv D hsub]
+      _ = 1 := Matrix.conjTranspose_one
+  have h4Y : (4 : ℂ) • imagPartMat (invCayleyPenrose W) =
+      (2 : ℂ) • (N * D⁻¹ + (D⁻¹)ᴴ * Nᴴ) := by
+    unfold imagPartMat invCayleyPenrose
+    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul]
+    simp only [Complex.star_def, Complex.conj_I, neg_smul, sub_neg_eq_add]
+    have hI2 : Complex.I / 2 * Complex.I = -(1 / 2 : ℂ) := by
+      calc Complex.I / 2 * Complex.I = (Complex.I * Complex.I) / 2 := by ring
+        _ = -1 / 2 := by rw [Complex.I_mul_I]
+        _ = -(1 / 2) := by ring
+    rw [smul_add, smul_smul, smul_smul, hI2]
+    simp only [neg_smul, neg_add, neg_neg, smul_add, smul_smul]
+    norm_num
+    dsimp [D, N]
+    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one]
+  have hmid : (2 : ℂ) • (Dᴴ * N + Nᴴ * D) = (4 : ℂ) • ((1 : ComplexSpacetime) - Wᴴ * W) := by
+    dsimp [D, N]
+    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_add, Matrix.conjTranspose_one]
+    have halg : ((1 : ComplexSpacetime) - Wᴴ) * (1 + W) + (1 + Wᴴ) * (1 - W) =
+        (2 : ℂ) • ((1 : ComplexSpacetime) - Wᴴ * W) := by
+      rw [two_smul]
+      noncomm_ring
+    rw [halg, smul_smul]
+    norm_num
+  have hscaled : (D⁻¹)ᴴ * ((2 : ℂ) • (Dᴴ * N + Nᴴ * D)) * D⁻¹ =
+      (4 : ℂ) • ((D⁻¹)ᴴ * ((1 : ComplexSpacetime) - Wᴴ * W) * D⁻¹) := by
+    rw [hmid, Matrix.mul_smul, Matrix.smul_mul]
+  have hleft_inner : (D⁻¹)ᴴ * (Dᴴ * N + Nᴴ * D) * D⁻¹ = N * D⁻¹ + (D⁻¹)ᴴ * Nᴴ := by
+    calc (D⁻¹)ᴴ * (Dᴴ * N + Nᴴ * D) * D⁻¹
+        = ((D⁻¹)ᴴ * Dᴴ) * (N * D⁻¹) + ((D⁻¹)ᴴ * Nᴴ) * (D * D⁻¹) := by noncomm_ring
+      _ = N * D⁻¹ + (D⁻¹)ᴴ * Nᴴ := by
+            rw [hD_conj, Matrix.mul_nonsing_inv D hsub, one_mul, mul_one]
+  have hleft : (D⁻¹)ᴴ * ((2 : ℂ) • (Dᴴ * N + Nᴴ * D)) * D⁻¹ =
+      (2 : ℂ) • (N * D⁻¹ + (D⁻¹)ᴴ * Nᴴ) := by
+    rw [Matrix.mul_smul, Matrix.smul_mul, hleft_inner]
+  rw [h4Y, ← hleft, hscaled]
+
+private theorem quadraticForm_hermitian_congr {A H : ComplexSpacetime}
+    (v : Fin 2 → ℂ) :
+    (star v ⬝ᵥ (Aᴴ * H * A).mulVec v).re =
+      (star (A.mulVec v) ⬝ᵥ H.mulVec (A.mulVec v)).re := by
+  have h1 : (Aᴴ * H * A).mulVec v = Aᴴ.mulVec (H.mulVec (A.mulVec v)) := by
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+  have h2 : star v ⬝ᵥ Aᴴ.mulVec (H.mulVec (A.mulVec v)) =
+      star (A.mulVec v) ⬝ᵥ H.mulVec (A.mulVec v) := by
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_conjTranspose, star_star]
+  rw [h1, h2]
+
+private theorem quadraticForm_four_congr (A H : ComplexSpacetime) (v : Fin 2 → ℂ) :
+    (star v ⬝ᵥ (((4 : ℂ) • (Aᴴ * H * A))).mulVec v).re =
+      4 * (star (A.mulVec v) ⬝ᵥ H.mulVec (A.mulVec v)).re := by
+  rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, Complex.mul_re]
+  have h4 : (4 : ℂ).re = 4 ∧ (4 : ℂ).im = 0 := by simp
+  rw [h4.1, h4.2, zero_mul, sub_zero, quadraticForm_hermitian_congr]
+
+/-- Positive-definiteness of a `2×2` complex matrix via its quadratic form. -/
+def IsStrictPosDef2 (H : ComplexSpacetime) : Prop :=
+  ∀ v : Fin 2 → ℂ, v ≠ 0 → 0 < (star v ⬝ᵥ H.mulVec v).re
+
+private theorem isStrictPosDef2_congr (B H : ComplexSpacetime)
+    (hB : ∀ v : Fin 2 → ℂ, v ≠ 0 → B.mulVec v ≠ 0)
+    (hH : IsStrictPosDef2 H) :
+    IsStrictPosDef2 ((4 : ℂ) • (Bᴴ * H * B)) := by
+  intro v hv
+  have hq := quadraticForm_four_congr B H v
+  have hpos := hH (B.mulVec v) (hB v hv)
+  linarith only [hpos, hq]
+
+private theorem isStrictPosDef2_of_congr (A B H : ComplexSpacetime)
+    (hBA : ∀ u : Fin 2 → ℂ, B.mulVec (A.mulVec u) = u)
+    (h4 : IsStrictPosDef2 ((4 : ℂ) • (Bᴴ * H * B))) :
+    IsStrictPosDef2 H := by
+  intro u hu
+  have hv : A.mulVec u ≠ 0 := fun h0 =>
+    hu ((hBA u).symm.trans ((congrArg B.mulVec h0).trans (Matrix.mulVec_zero B)))
+  have hpos := h4 (A.mulVec u) hv
+  have hq := (quadraticForm_four_congr B H (A.mulVec u)).trans
+    (congrArg (fun x : Fin 2 → ℂ => 4 * (star x ⬝ᵥ H.mulVec x).re) (hBA u))
+  linarith only [hpos, hq]
+
+private theorem mulVec_nonsing_inv_mulVec (A : ComplexSpacetime) (hA : IsUnit A.det)
+    (v : Fin 2 → ℂ) : A.mulVec (A⁻¹.mulVec v) = v := by
+  have h1 : (A * A⁻¹).mulVec v = A.mulVec (A⁻¹.mulVec v) := by rw [Matrix.mulVec_mulVec]
+  calc A.mulVec (A⁻¹.mulVec v) = (A * A⁻¹).mulVec v := h1.symm
+    _ = (1 : ComplexSpacetime).mulVec v := by rw [Matrix.mul_nonsing_inv A hA]
+    _ = v := Matrix.one_mulVec v
+
+private theorem nonsing_inv_mulVec_mulVec (A : ComplexSpacetime) (hA : IsUnit A.det)
+    (u : Fin 2 → ℂ) : A⁻¹.mulVec (A.mulVec u) = u := by
+  have h1 : (A⁻¹ * A).mulVec u = A⁻¹.mulVec (A.mulVec u) := by rw [Matrix.mulVec_mulVec]
+  calc A⁻¹.mulVec (A.mulVec u) = (A⁻¹ * A).mulVec u := h1.symm
+    _ = (1 : ComplexSpacetime).mulVec u := by rw [Matrix.nonsing_inv_mul A hA]
+    _ = u := Matrix.one_mulVec u
+
+/-- **Future Tube ↔ Cartan Domain `D_{2,2}`:**
+Under `W = cayleyPenrose Z` (with `Z + iI` invertible), `Y_im(Z) ≻ 0` iff `I - Wᴴ W ≻ 0`. -/
+theorem futureTube_iff_cartanDomain {Z : ComplexSpacetime}
+    (hplus : IsUnit (Z + Complex.I • (1 : ComplexSpacetime)).det) :
+    IsStrictPosDef2 (imagPartMat Z) ↔
+      IsStrictPosDef2 ((1 : ComplexSpacetime) - (cayleyPenrose Z)ᴴ * cayleyPenrose Z) := by
+  rw [one_sub_cayleyPenrose_conj_mul hplus]
+  constructor
+  · exact isStrictPosDef2_congr _ (imagPartMat Z) fun v hv h0 =>
+      hv ((mulVec_nonsing_inv_mulVec _ hplus v).symm.trans
+        ((congrArg _ h0).trans (Matrix.mulVec_zero _)))
+  · exact isStrictPosDef2_of_congr _ _ (imagPartMat Z)
+      (nonsing_inv_mulVec_mulVec _ hplus)
+
+/-- If `Aᴴ * A = 0` for any complex `n × n` matrix, then `A = 0`. -/
+theorem conjTranspose_mul_self_eq_zero {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    (h : Aᴴ * A = 0) : A = 0 := by
+  ext i j
+  have hjj : (Aᴴ * A) j j = 0 := by rw [h]; rfl
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def] at hjj
+  have hre : (∑ k : Fin n, (starRingEnd ℂ (A k j) * A k j).re) = 0 := by
+    have := congrArg Complex.re hjj
+    simpa [Complex.add_re] using this
+  have hnonneg : ∀ k ∈ (Finset.univ : Finset (Fin n)),
+      0 ≤ (starRingEnd ℂ (A k j) * A k j).re := by
+    intro k _
+    have hc : (starRingEnd ℂ (A k j) * A k j).re = (A k j).re ^ 2 + (A k j).im ^ 2 := by
+      simp [Complex.mul_re]; ring
+    rw [hc]
+    positivity
+  have hi0 := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hre i (Finset.mem_univ i)
+  have hc : (starRingEnd ℂ (A i j) * A i j).re = (A i j).re ^ 2 + (A i j).im ^ 2 := by
+    simp [Complex.mul_re]; ring
+  rw [hc] at hi0
+  have hre0 : (A i j).re = 0 := by nlinarith
+  have him0 : (A i j).im = 0 := by nlinarith
+  exact Complex.ext hre0 him0
+
+theorem hermitian_sq_zero_eq_zero {n : ℕ} {H : Matrix (Fin n) (Fin n) ℂ}
+    (hH : Hᴴ = H) (hsq : H * H = 0) : H = 0 :=
+  conjTranspose_mul_self_eq_zero (by rw [hH, hsq])
+
+theorem hermitian_pow_zero_eq_zero {n : ℕ} {H : Matrix (Fin n) (Fin n) ℂ}
+    (hH : Hᴴ = H) : ∀ k : ℕ, 1 ≤ k → H ^ k = 0 → H = 0 := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro hk hpow
+    rcases Nat.lt_trichotomy k 2 with hk2 | rfl | hk2
+    · have : k = 1 := by omega
+      subst this
+      simpa using hpow
+    · rw [pow_two] at hpow
+      exact hermitian_sq_zero_eq_zero hH hpow
+    · by_cases heven : k % 2 = 0
+      · let m := k / 2
+        have hm1 : 1 ≤ m := by omega
+        have hmk : m < k := by omega
+        have h2m : 2 * m = k := by omega
+        have hHm : (H ^ m)ᴴ = H ^ m := by
+          rw [Matrix.conjTranspose_pow, hH]
+        have hsq : H ^ m * H ^ m = 0 := by
+          rw [← pow_add, show m + m = k by omega, hpow]
+        exact ih m hmk hm1 (hermitian_sq_zero_eq_zero hHm hsq)
+      · let m := k / 2 + 1
+        have hm1 : 1 ≤ m := by omega
+        have hmk : m < k := by omega
+        have hHm : (H ^ m)ᴴ = H ^ m := by
+          rw [Matrix.conjTranspose_pow, hH]
+        have hsq : H ^ m * H ^ m = 0 := by
+          have hge : k ≤ m + m := by omega
+          have : m + m = k + (m + m - k) := by omega
+          rw [← pow_add, this, pow_add, hpow, zero_mul]
+        exact ih m hmk hm1 (hermitian_sq_zero_eq_zero hHm hsq)
+
+/-- **Skew-Hermitian Nilpotent Obstruction:**
+No nonzero skew-Hermitian (`Aᴴ = -A`) matrix over `ℂ` can be nilpotent (`A ^ k = 0`).
+In particular, compact/unitary representations (`su(4)`) cannot carry nonzero nilpotent
+translations `P_μ`, separating them from Krein-unitary `su(2,2) ⊃ iso(3,1)`. -/
+theorem skewHermitian_nilpotent_eq_zero {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    (hA : Aᴴ = -A) {k : ℕ} (hk : 1 ≤ k) (hnil : A ^ k = 0) : A = 0 := by
+  let H : Matrix (Fin n) (Fin n) ℂ := Aᴴ * A
+  have hH : Hᴴ = H := by
+    dsimp [H]
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+  have hcomm : Aᴴ * A = A * Aᴴ := by
+    rw [hA]; noncomm_ring
+  have hcomm_pow : ∀ m : ℕ, A ^ m * Aᴴ = Aᴴ * A ^ m := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ s ihs =>
+      rw [pow_succ, mul_assoc, ← hcomm, ← mul_assoc, ihs, mul_assoc]
+  have hpow_all : ∀ m : ℕ, H ^ m = (Aᴴ) ^ m * A ^ m := by
+    intro m
+    dsimp [H]
+    induction m with
+    | zero => simp
+    | succ r ihr =>
+      rw [pow_succ, ihr]
+      calc (Aᴴ) ^ r * A ^ r * (Aᴴ * A)
+          = (Aᴴ) ^ r * (A ^ r * Aᴴ) * A := by noncomm_ring
+        _ = (Aᴴ) ^ r * (Aᴴ * A ^ r) * A := by rw [hcomm_pow r]
+        _ = ((Aᴴ) ^ r * Aᴴ) * (A ^ r * A) := by noncomm_ring
+        _ = (Aᴴ) ^ (r + 1) * A ^ (r + 1) := by rw [← pow_succ, ← pow_succ]
+  have hHpow : H ^ k = 0 := by
+    rw [hpow_all k, hnil, mul_zero]
+  have hH0 : H = 0 := hermitian_pow_zero_eq_zero hH k hk hHpow
+  exact conjTranspose_mul_self_eq_zero hH0
+
+end FutureTubeAndObstruction
+
 end InfoGeometry.Twistor.CayleyPenroseCompactification

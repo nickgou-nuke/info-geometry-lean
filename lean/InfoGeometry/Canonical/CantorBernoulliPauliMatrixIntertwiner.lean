@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.SpinorCantorL2HilbertIntertwinerBridge
@@ -154,7 +160,7 @@ theorem solderedPauliCuntzRepresentation_intertwines
   exact pauliCuntzMatrixRepresentation_intertwines (pauliMomentum P) x
 
 /-- Finite Lorentz covariance of the soldered Cantor action: the induced
-    four-vector action agrees with chiral conjugation after transport. -/
+    four-vector action agrees with spin-matrix congruence after transport. -/
 theorem pauliCuntzMomentumRepresentation_lorentz_intertwines
     (g : InfoGeometry.Physics.LorentzChiralCuntzBridge.SL2C)
     (P : FourMomentum) (x : SpinorSpace) :
@@ -163,7 +169,7 @@ theorem pauliCuntzMomentumRepresentation_lorentz_intertwines
         (spinorToCantorL2 x) =
       spinorToCantorL2
         (Matrix.toEuclideanLin
-          (InfoGeometry.Physics.LorentzChiralCuntzBridge.chiralConjAct g
+          (InfoGeometry.Physics.LorentzChiralCuntzBridge.lorentzVectorMatrixAction g
             (pauliMomentum P)) x) := by
   calc
     pauliCuntzMomentumRepresentation
@@ -178,31 +184,30 @@ theorem pauliCuntzMomentumRepresentation_lorentz_intertwines
         (InfoGeometry.Physics.LorentzChiralCuntzBridge.spinLorentzAction g P) x
     _ = spinorToCantorL2
         (Matrix.toEuclideanLin
-          (InfoGeometry.Physics.LorentzChiralCuntzBridge.chiralConjAct g
+          (InfoGeometry.Physics.LorentzChiralCuntzBridge.lorentzVectorMatrixAction g
             (pauliMomentum P)) x) := by
       rw [InfoGeometry.Physics.LorentzChiralCuntzBridge.spinLorentzAction,
         InfoGeometry.Physics.LorentzChiralCuntzBridge.pauliMomentum_fourMomentumOfMatrix]
 
-/-- The Cantor matrix action of the momentum extracted from a chiral
-    supercharge anticommutator.  This packages the existing finite
-    soldering theorem without claiming four independent translation
-    generators on the full Cantor carrier. -/
-def pauliCuntzSuperchargeMomentumRepresentation
-    (S : ChiralSUSYMomentum) : BoundedL2Operator :=
+/-- The Cantor matrix action of the momentum in a supplied Pauli relation
+    witness. This does not construct a supercharge representation or four
+    independent translation generators on the full Cantor carrier. -/
+def pauliCuntzRelationMomentumRepresentation
+    (S : ChiralSUSYRelationWitness) : BoundedL2Operator :=
   pauliCuntzMomentumRepresentation S.P
 
-theorem pauliCuntzSuperchargeMomentumRepresentation_intertwines
-    (S : ChiralSUSYMomentum)
+theorem pauliCuntzRelationMomentumRepresentation_intertwines
+    (S : ChiralSUSYRelationWitness)
     (x : SpinorSpace) :
-    pauliCuntzSuperchargeMomentumRepresentation S (spinorToCantorL2 x) =
+    pauliCuntzRelationMomentumRepresentation S (spinorToCantorL2 x) =
       spinorToCantorL2
-        (Matrix.toEuclideanLin (momentumSpinorFromSupercharges S) x) := by
+        (Matrix.toEuclideanLin (momentumSpinorFromRelationWitness S) x) := by
   calc
-    pauliCuntzSuperchargeMomentumRepresentation S (spinorToCantorL2 x) =
+    pauliCuntzRelationMomentumRepresentation S (spinorToCantorL2 x) =
         spinorToCantorL2 (Matrix.toEuclideanLin (pauliMomentum S.P) x) := by
       exact pauliCuntzMomentumRepresentation_intertwines S.P x
     _ = spinorToCantorL2
-        (Matrix.toEuclideanLin (momentumSpinorFromSupercharges S) x) := by
-      rw [momentum_from_supercharges S]
+        (Matrix.toEuclideanLin (momentumSpinorFromRelationWitness S) x) := by
+      rw [momentum_from_relation_witness S]
 
 end InfoGeometry.Canonical.CantorBernoulliPauliMatrixIntertwiner

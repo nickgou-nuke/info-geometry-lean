@@ -152,4 +152,104 @@ theorem triaxial_rotor_energy_gammaTriality (H : HydrodynamicInertia) (hbar I : 
   unfold triaxial_rotor_energy
   exact ⟨by rw [h1], by rw [h2], by rw [h0]⟩
 
+section MajoranaBECNuclearBridge
+
+/-- Spin-`2` BEC time-reversal singlet-pair amplitude `A₀₀ = g₀² - 2 g₁ g₋₁ + 2 g₂ g₋₂`. -/
+def becSingletPair (g2 g1 g0 gm1 gm2 : ℝ) : ℝ :=
+  g0 ^ 2 - 2 * g1 * gm1 + 2 * g2 * gm2
+
+/-- Across the entire static time-reversal-even Bohr `(β₂, γ)` sextant
+(`g₀ = cos γ`, `g±₂ = sin γ / √2`, `g±₁ = 0`), the nuclear `2⁺` quadrupole state
+identically saturates the `F = 2` spinor-BEC nematic manifold `A₀₀ = 1`. -/
+theorem becSingletPair_bohr_sextant_eq_one (γ : ℝ) :
+    becSingletPair (Real.sin γ / Real.sqrt 2) 0 (Real.cos γ) 0 (Real.sin γ / Real.sqrt 2) = 1 := by
+  unfold becSingletPair
+  have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  calc
+    Real.cos γ ^ 2 - 2 * 0 * 0 + 2 * (Real.sin γ / Real.sqrt 2) * (Real.sin γ / Real.sqrt 2)
+        = Real.cos γ ^ 2 + Real.sin γ ^ 2 * (2 / Real.sqrt 2 ^ 2) := by ring
+    _ = Real.cos γ ^ 2 + Real.sin γ ^ 2 * (2 / 2) := by rw [hsq]
+    _ = Real.cos γ ^ 2 + Real.sin γ ^ 2 := by ring
+    _ = 1 := Real.cos_sq_add_sin_sq γ
+
+/-- The `T`-breaking cyclic tetrahedral `J = 2` state `(1/2, 0, √2/2, 0, -1/2)`
+is normalized and has vanishing singlet-pair invariant `A₀₀ = 0`. -/
+theorem cyclic_tetrahedron_singlet_eq_zero :
+    becSingletPair (1 / 2) 0 (Real.sqrt 2 / 2) 0 (-1 / 2) = 0 ∧
+      (1 / 2 : ℝ) ^ 2 + (Real.sqrt 2 / 2) ^ 2 + (-1 / 2 : ℝ) ^ 2 = 1 := by
+  have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  refine ⟨?_, ?_⟩
+  · unfold becSingletPair
+    calc
+      (Real.sqrt 2 / 2) ^ 2 - 2 * 0 * 0 + 2 * (1 / 2) * (-1 / 2)
+          = Real.sqrt 2 ^ 2 / 4 - 1 / 2 := by ring
+      _ = 2 / 4 - 1 / 2 := by rw [hsq]
+      _ = 0 := by norm_num
+  · calc
+      (1 / 2 : ℝ) ^ 2 + (Real.sqrt 2 / 2) ^ 2 + (-1 / 2 : ℝ) ^ 2
+          = 1 / 2 + Real.sqrt 2 ^ 2 / 4 := by ring
+      _ = 1 / 2 + 2 / 4 := by rw [hsq]
+      _ = 1 := by norm_num
+
+/-- Time-reversal phase rule `(-1)^(J - K)` for `K = 2`:
+`|2, +2⟩ - |2, -2⟩` is `T`-odd (`(-1)^(2-2) = +1` swaps signs under `T`),
+whereas `|3, +2⟩ - |3, -2⟩` is `T`-even (`(-1)^(3-2) = -1` preserves relative sign). -/
+theorem time_reversal_K2_selection :
+    ((-1 : ℤ) ^ (2 - 2 : ℕ) = 1) ∧ ((-1 : ℤ) ^ (3 - 2 : ℕ) = -1) := by
+  constructor <;> norm_num
+
+/-- Legendre polynomial `P₁(x) = x`. -/
+def legendreP1 (x : ℝ) : ℝ := x
+
+/-- Legendre polynomial `P₂(x) = (3 x² - 1) / 2`. -/
+def legendreP2 (x : ℝ) : ℝ := (3 * x ^ 2 - 1) / 2
+
+/-- Legendre polynomial `P₃(x) = (5 x³ - 3 x) / 2`. -/
+def legendreP3 (x : ℝ) : ℝ := (5 * x ^ 3 - 3 * x) / 2
+
+/-- Legendre polynomial `P₄(x) = (35 x⁴ - 30 x² + 3) / 8`. -/
+def legendreP4 (x : ℝ) : ℝ := (35 * x ^ 4 - 30 * x ^ 2 + 3) / 8
+
+/-- Exact `SO(3)`-invariant Legendre multipole moments `(T₁, T₂, T₃, T₄)` for an axial
+`K = 0` (`2 + 2` polar) constellation: `(0, 1, 0, 1)`. -/
+theorem axial_K0_multipoles :
+    (1 / 16 : ℝ) * (8 * legendreP1 1 + 8 * legendreP1 (-1)) = 0 ∧
+    (1 / 16 : ℝ) * (8 * legendreP2 1 + 8 * legendreP2 (-1)) = 1 ∧
+    (1 / 16 : ℝ) * (8 * legendreP3 1 + 8 * legendreP3 (-1)) = 0 ∧
+    (1 / 16 : ℝ) * (8 * legendreP4 1 + 8 * legendreP4 (-1)) = 1 := by
+  dsimp [legendreP1, legendreP2, legendreP3, legendreP4]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- Exact `SO(3)`-invariant multipoles for a strong triaxial `K = ±2` equatorial square:
+`(0, 1/4, 0, 11/16)`. -/
+theorem triaxial_equatorial_square_multipoles :
+    (1 / 16 : ℝ) * (4 * legendreP1 1 + 8 * legendreP1 0 + 4 * legendreP1 (-1)) = 0 ∧
+    (1 / 16 : ℝ) * (4 * legendreP2 1 + 8 * legendreP2 0 + 4 * legendreP2 (-1)) = 1 / 4 ∧
+    (1 / 16 : ℝ) * (4 * legendreP3 1 + 8 * legendreP3 0 + 4 * legendreP3 (-1)) = 0 ∧
+    (1 / 16 : ℝ) * (4 * legendreP4 1 + 8 * legendreP4 0 + 4 * legendreP4 (-1)) = 11 / 16 := by
+  dsimp [legendreP1, legendreP2, legendreP3, legendreP4]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- Exact `SO(3)`-invariant multipoles for the 2-anticoherent regular Platonic tetrahedron:
+`(0, 0, 5/9, 7/27)`. -/
+theorem platonic_tetrahedron_multipoles :
+    (1 / 16 : ℝ) * (4 * legendreP1 1 + 12 * legendreP1 (-1 / 3)) = 0 ∧
+    (1 / 16 : ℝ) * (4 * legendreP2 1 + 12 * legendreP2 (-1 / 3)) = 0 ∧
+    (1 / 16 : ℝ) * (4 * legendreP3 1 + 12 * legendreP3 (-1 / 3)) = 5 / 9 ∧
+    (1 / 16 : ℝ) * (4 * legendreP4 1 + 12 * legendreP4 (-1 / 3)) = 7 / 27 := by
+  dsimp [legendreP1, legendreP2, legendreP3, legendreP4]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- Exact `SO(3)`-invariant multipoles for the 3-anticoherent regular Platonic octahedron
+(tetrahedral `3⁻` octupole): `(0, 0, 0, 7/12)`. -/
+theorem platonic_octahedron_multipoles :
+    (1 / 36 : ℝ) * (6 * legendreP1 1 + 24 * legendreP1 0 + 6 * legendreP1 (-1)) = 0 ∧
+    (1 / 36 : ℝ) * (6 * legendreP2 1 + 24 * legendreP2 0 + 6 * legendreP2 (-1)) = 0 ∧
+    (1 / 36 : ℝ) * (6 * legendreP3 1 + 24 * legendreP3 0 + 6 * legendreP3 (-1)) = 0 ∧
+    (1 / 36 : ℝ) * (6 * legendreP4 1 + 24 * legendreP4 0 + 6 * legendreP4 (-1)) = 7 / 12 := by
+  dsimp [legendreP1, legendreP2, legendreP3, legendreP4]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+end MajoranaBECNuclearBridge
+
 end InfoGeometry.Physics.NuclearTriaxialRotor

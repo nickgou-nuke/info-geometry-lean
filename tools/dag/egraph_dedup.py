@@ -520,6 +520,15 @@ def stream_export_kernel_pairs(
     return written
 
 
+_EXPECTED_CERTIFICATE_KIND = "lean_kernel_equivalence"
+_EXPECTED_AUTHORITY = "Lean.Meta.isDefEq"
+_TIER_BY_MODE = {
+    "type": "lean_kernel_type_defeq",
+    "value": "lean_kernel_value_defeq",
+    "type-and-value": "lean_kernel_type_and_value_defeq",
+}
+
+
 def apply_kernel_certificates(
     conn: sqlite3.Connection,
     cert_path: Path,
@@ -528,6 +537,7 @@ def apply_kernel_certificates(
     cur = conn.cursor()
     verified_count = 0
     rejected_count = 0
+    seen_pairs: set[Tuple[str, str]] = set()
 
     conn.execute("SAVEPOINT apply_lean_certificates")
     try:
@@ -551,33 +561,79 @@ def apply_kernel_certificates(
                 verified = row.get("leanVerified")
                 authority = row.get("proofAuthority")
                 checker = row.get("checker")
+                cert_kind = row.get("certificateKind")
+                tier = row.get("verificationTier")
                 mode = row.get("mode")
+                source_found = row.get("sourceFound")
+                target_found = row.get("targetFound")
+                source_has_value = row.get("sourceHasValue")
+                target_has_value = row.get("targetHasValue")
                 type_defeq = row.get("kernelTypeDefEq")
                 value_defeq = row.get("kernelValueDefEq")
+                safe_for_auto_rewrite = row.get("safeForAutoRewrite")
                 certificate_hash = row.get("certificateHash")
-                if not isinstance(src, str) or not src:
+                if not isinstance(src, str) or not src.strip() or src != src.strip():
                     raise ValueError(
                         f"Missing or invalid sourceDecl in kernel certificate at line {line_no}"
                     )
-                if not isinstance(dst, str) or not dst:
+                if not isinstance(dst, str) or not dst.strip() or dst != dst.strip():
                     raise ValueError(
                         f"Missing or invalid targetDecl in kernel certificate at line {line_no}"
                     )
-                if not isinstance(verified, bool):
+                if src == dst:
                     raise ValueError(
-                        f"Missing or non-bool leanVerified in kernel certificate at line {line_no}"
+                        f"Self-referential sourceDecl == targetDecl in kernel certificate at line {line_no}"
                     )
-                if authority != "Lean.Meta.isDefEq" or checker != "Lean.Meta.isDefEq":
+                pair_key = (src, dst) if src < dst else (dst, src)
+                if pair_key in seen_pairs:
+                    raise ValueError(
+                        f"Duplicate unordered candidate pair in kernel certificate at line {line_no}"
+                    )
+                seen_pairs.add(pair_key)
+
+                if authority != _EXPECTED_AUTHORITY or checker != _EXPECTED_AUTHORITY:
                     raise ValueError(
                         f"Untrusted checker provenance in kernel certificate at line {line_no}"
                     )
-                if mode not in ("type", "value", "type-and-value"):
+                if cert_kind != _EXPECTED_CERTIFICATE_KIND:
+                    raise ValueError(
+                        f"Missing or invalid certificateKind in kernel certificate at line {line_no}"
+                    )
+                if not isinstance(mode, str) or mode not in _TIER_BY_MODE:
                     raise ValueError(
                         f"Invalid verification mode in kernel certificate at line {line_no}"
                     )
-                if not isinstance(type_defeq, bool) or not isinstance(value_defeq, bool):
+                if tier != _TIER_BY_MODE[mode]:
                     raise ValueError(
-                        f"Missing defeq results in kernel certificate at line {line_no}"
+                        f"Mismatched verificationTier in kernel certificate at line {line_no}"
+                    )
+                for field_name, val in (
+                    ("sourceFound", source_found),
+                    ("targetFound", target_found),
+                    ("sourceHasValue", source_has_value),
+                    ("targetHasValue", target_has_value),
+                    ("kernelTypeDefEq", type_defeq),
+                    ("kernelValueDefEq", value_defeq),
+                    ("leanVerified", verified),
+                    ("safeForAutoRewrite", safe_for_auto_rewrite),
+                ):
+                    if not isinstance(val, bool):
+                        raise ValueError(
+                            f"Missing or non-bool {field_name} in kernel certificate at line {line_no}"
+                        )
+                if not source_found and source_has_value:
+                    raise ValueError(
+                        f"Missing sourceDecl cannot have sourceHasValue=true at line {line_no}"
+                    )
+                if not target_found and target_has_value:
+                    raise ValueError(
+                        f"Missing targetDecl cannot have targetHasValue=true at line {line_no}"
+                    )
+                if (not source_found or not target_found) and (
+                    verified or type_defeq or value_defeq or safe_for_auto_rewrite
+                ):
+                    raise ValueError(
+                        f"Unresolved declaration cannot be verified or defeq at line {line_no}"
                     )
                 expected_verified = (
                     type_defeq if mode == "type" else
@@ -586,6 +642,20 @@ def apply_kernel_certificates(
                 )
                 if verified != expected_verified:
                     raise ValueError(f"Inconsistent verification result at line {line_no}")
+                expected_safe = (
+                    False
+                    if mode == "type"
+                    else (
+                        type_defeq
+                        and value_defeq
+                        and source_has_value
+                        and target_has_value
+                    )
+                )
+                if safe_for_auto_rewrite != expected_safe:
+                    raise ValueError(
+                        f"Inconsistent safeForAutoRewrite in kernel certificate at line {line_no}"
+                    )
                 hash_payload = (
                     f"lean-kernel-equivalence|{src}|{dst}|{mode}|"
                     f"{str(type_defeq).lower()}|{str(value_defeq).lower()}|{str(verified).lower()}"
@@ -593,7 +663,7 @@ def apply_kernel_certificates(
                 expected_hash = "lean-kernel-hash:" + hashlib.sha256(
                     hash_payload.encode("utf-8")
                 ).hexdigest()
-                if certificate_hash != expected_hash:
+                if not isinstance(certificate_hash, str) or certificate_hash != expected_hash:
                     raise ValueError(f"Invalid certificate hash at line {line_no}")
 
                 status = "kernel_verified" if verified else "kernel_rejected"
@@ -875,9 +945,16 @@ def run_self_test() -> int:
                                 "sourceDecl": pr["sourceDecl"],
                                 "targetDecl": pr["targetDecl"],
                                 "mode": mode,
+                                "sourceFound": True,
+                                "targetFound": True,
                                 "kernelTypeDefEq": type_defeq,
                                 "kernelValueDefEq": value_defeq,
+                                "sourceHasValue": True,
+                                "targetHasValue": True,
                                 "leanVerified": verified,
+                                "safeForAutoRewrite": verified,
+                                "certificateKind": "lean_kernel_equivalence",
+                                "verificationTier": "lean_kernel_type_and_value_defeq",
                                 "proofAuthority": "Lean.Meta.isDefEq",
                                 "checker": "Lean.Meta.isDefEq",
                                 "certificateHash": "lean-kernel-hash:" + hashlib.sha256(payload.encode("utf-8")).hexdigest(),

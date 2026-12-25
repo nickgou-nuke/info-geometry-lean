@@ -288,22 +288,29 @@ theorem modularStripCorrelation_interval_integral (A B : Matrix n n ℝ) :
 def bkmInnerProduct (A B : Matrix n n ℝ) : ℝ :=
   ∑ i : n, ∑ j : n, A j i * B j i * rho.bkmWeight i j
 
+/-- The finite KMS-strip average and the full-matrix BKM pairing agree for
+arbitrary real observables when the first strip observable is transposed. The
+transpose matches the repository's entry-order convention in `bkmInnerProduct`;
+no symmetry or commutation hypothesis on either observable is needed. -/
+theorem modularStripCorrelation_transpose_eq_bkmInnerProduct
+    (A B : Matrix n n ℝ) :
+    (∫ s in (0 : ℝ)..1, rho.modularStripCorrelation A.transpose B s) =
+      rho.bkmInnerProduct A B := by
+  rw [rho.modularStripCorrelation_interval_integral]
+  unfold bkmInnerProduct
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [Matrix.transpose_apply]
+
 /-- For a symmetric first observable, the spectral strip average is the
 repository's BKM pairing convention. -/
 theorem modularStripCorrelation_eq_bkmInnerProduct
     (A B : Matrix n n ℝ) (hA : Aᵀ = A) :
     (∫ s in (0 : ℝ)..1, rho.modularStripCorrelation A B s) =
       rho.bkmInnerProduct A B := by
-  rw [rho.modularStripCorrelation_interval_integral]
-  unfold bkmInnerProduct
-  apply Finset.sum_congr rfl
-  intro i hi
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hentry : A i j = A j i := by
-    have h := congrArg (fun M : Matrix n n ℝ => M j i) hA
-    simpa using h
-  rw [hentry]
+  simpa [hA] using rho.modularStripCorrelation_transpose_eq_bkmInnerProduct A B
 
 /-- **Theorem**: Genuine BKM Metric Symmetry: <A, B>_{BKM, ρ} = <B, A>_{BKM, ρ}. -/
 theorem bkm_metric_symmetry (A B : Matrix n n ℝ) :

@@ -603,7 +603,8 @@ theorem krein_peirce_clSplit_colimit_bridge
     (hP_sq : P * P = P) (hP_star : star P = P)
     (hP_pos : kroneckerGamma γ₀ n * P = P) :
     (kreinAdjoint γ₀ n (peirce11 P X) = star (peirce11 P X) ∧
-      (0 : B) ≤ towerTrace (kreinAdjoint γ₀ n (peirce11 P X) * peirce11 P X) ∧
+      (0 : B) ≤ InfoGeometry.Algebra.TwoSheetDiracMassEntropy.towerTrace
+        (kreinAdjoint γ₀ n (peirce11 P X) * peirce11 P X) ∧
       peirce11 P (idempotencyDefect X) - idempotencyDefect (peirce11 P X) = qgtPlus P X X ∧
       peirceCovariantDeriv P A C (genV P A C) = 0) ∧
     (∀ (k : ℕ) (h : n ≤ k),

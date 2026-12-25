@@ -146,6 +146,7 @@ import InfoGeometry.Clifford.Cl55PinPlusMinusNative
 import InfoGeometry.Clifford.Cl55IntertwinerFrontier
 import InfoGeometry.Clifford.Cl55RoPESplitTorusBridge
 import InfoGeometry.Clifford.Cl55CayleyRoPEBridge
+import InfoGeometry.Clifford.Cl55SpinorVacuum
 import InfoGeometry.Clifford.Cl55SpinorZornReadout
 import InfoGeometry.Clifford.FanoProjectedAssociator
 import InfoGeometry.Clifford.Cl11ProjectiveMobiusBridge
@@ -177,9 +178,11 @@ import InfoGeometry.Clifford.RealConformalGeometry
 import InfoGeometry.Clifford.RealConformalIncidence
 import InfoGeometry.Clifford.RealConformalWitt
 import InfoGeometry.Clifford.Cl44SpinTriality
-
 import InfoGeometry.Clifford.ActiveWedgeCliffordFactorization
 import InfoGeometry.Clifford.ChiralSheetInseparability
+import InfoGeometry.Clifford.DiracCl13KreinCayleyCPT
+import InfoGeometry.Clifford.BKMMetricLadderBridge
+import InfoGeometry.Clifford.Pin55KleinGlideExplicit
 
 namespace InfoGeometry
 

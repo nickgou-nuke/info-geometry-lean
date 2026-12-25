@@ -1,5 +1,12 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.PrimeLeeYangBooleanIsingCoherenceBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
+import InfoGeometry.Canonical.LeeYangStabilityPacket
 
 /-!
 # Prime Lee--Yang coherence interface
@@ -9,9 +16,10 @@ partition function and the coarse one-variable polynomial projection.
 
 The multivariate Lee--Yang witness in `PrimePartitionPolynomials` is not, by
 itself, a theorem about `partitionPolynomial`: the two readouts use different
-weights.  We therefore make the missing equality an explicit hypothesis and
-prove only the consequence that follows from it.  No general Lee--Yang
-stability theorem is asserted here.
+weights.  This module proves their exact finite normalization identity, then
+transfers the already-proved multivariate Asano--Ruelle zero-freeness to the
+coarse univariate polynomial.  The generic witness-parameterized adapter is
+kept alongside its unconditional finite-stage corollary.
 -/
 
 noncomputable section
@@ -234,5 +242,17 @@ theorem positivePolynomialWitness_of_polydisc_concrete
       0 < lam →
         ∀ z : ℂ, (partitionPolynomial D lam).IsRoot z → OnUnitCircle z := by
   exact positivePolynomialWitness_of_polydisc LY concreteNormalizedGlobalFugacityCoherence
+
+/-- Unconditional finite-stage Lee--Yang circle theorem for the coarse
+partition polynomial.  The multivariate zero-free theorem is supplied by the
+proved Asano--Ruelle packet, and the exact normalization identity above
+transfers it to `partitionPolynomial`. -/
+theorem partitionPolynomial_root_on_unitCircle
+    {N : ℕ} (D : FinitePrimeChainData N) {lam : ℝ} (hlam : 0 < lam)
+    (z : ℂ) (hz : (partitionPolynomial D lam).IsRoot z) :
+    OnUnitCircle z := by
+  exact positivePolynomialWitness_of_polydisc_concrete
+    InfoGeometry.Canonical.LeeYangStabilityPacket.leeYangPolydiscWitness_proved
+    D hlam z hz
 
 end InfoGeometry.Canonical.PrimeLeeYangCoherence

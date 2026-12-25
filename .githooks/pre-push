@@ -101,6 +101,18 @@ while read -r local_ref local_oid remote_ref remote_oid || [[ -n "${local_ref:-}
     fi
 done
 
+run_fast_python_lane() {
+    if [[ -f "$repo_root/scripts/quality/run_fast_python_tests.py" ]]; then
+        echo "[pre-push] running fast pure-Python unittest lane"
+        python3 scripts/quality/run_fast_python_tests.py
+    elif [[ -d "$repo_root/tests" ]]; then
+        echo "[pre-push] missing scripts/quality/run_fast_python_tests.py in repository with tests/" >&2
+        exit 1
+    else
+        echo "[pre-push] skipping fast pure-Python unittest lane (no scripts/quality/run_fast_python_tests.py or tests/ in fixture)"
+    fi
+}
+
 if [[ "$has_update" == false ]]; then
     echo "[pre-push] no ref updates; nothing to certify"
 elif [[ "$has_code_update" == false ]]; then
@@ -120,12 +132,14 @@ elif [[ "$has_new_ref" == true ]]; then
         exit 1
     fi
     checked_bases["$merge_base"]=1
+    run_fast_python_lane
     echo "[pre-push] new ref detected; incrementally classifying every pushed range and $canonical_base ancestry"
     for base_ref in "${!checked_bases[@]}"; do
         echo "[pre-push] classifying $base_ref..$current_head"
         bash scripts/quality/post_build_gate.sh --incremental --base="$base_ref" --head="$current_head"
     done
 else
+    run_fast_python_lane
     for base_ref in "${!checked_bases[@]}"; do
         echo "[pre-push] running quality gate for $base_ref..$current_head"
         bash scripts/quality/post_build_gate.sh --incremental --base="$base_ref" --head="$current_head"

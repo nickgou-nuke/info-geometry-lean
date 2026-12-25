@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Physics.ChiralPoincareSouriauBridge
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Physics.CuntzDeformedSuperPoincare
@@ -27,6 +33,10 @@ structure ChiralPoincareElement where
   lorentz : SL2C
   translation : FourMomentum
 
+/-- Identity element of the affine Lorentz action. -/
+def chiralPoincareIdentity : ChiralPoincareElement :=
+  ⟨1, InfoGeometry.Physics.LorentzChiralCuntzBridge.zeroFourMomentum⟩
+
 /-- Composition in the complexified Poincaré semidirect product. -/
 def chiralPoincareComp (G H : ChiralPoincareElement) : ChiralPoincareElement :=
   ⟨G.lorentz * H.lorentz, addFourMomentum G.translation (spinLorentzAction G.lorentz H.translation)⟩
@@ -35,20 +45,30 @@ def chiralPoincareComp (G H : ChiralPoincareElement) : ChiralPoincareElement :=
 def chiralPoincareAct (G : ChiralPoincareElement) (P : FourMomentum) : FourMomentum :=
   addFourMomentum (spinLorentzAction G.lorentz P) G.translation
 
+/-- The explicit affine identity acts trivially on complexified momenta. -/
+theorem chiralPoincareIdentity_act (P : FourMomentum) :
+    chiralPoincareAct chiralPoincareIdentity P = P := by
+  cases P with
+  | mk E px py pz =>
+    simp [chiralPoincareAct, chiralPoincareIdentity, addFourMomentum,
+      spinLorentzAction_one,
+      InfoGeometry.Physics.LorentzChiralCuntzBridge.zeroFourMomentum]
+
 /-- The Poincaré action respects composition. -/
 theorem chiralPoincareAct_comp (G H : ChiralPoincareElement) (P : FourMomentum) :
     chiralPoincareAct (chiralPoincareComp G H) P = chiralPoincareAct G (chiralPoincareAct H P) := by
   have h₁ : pauliMomentum (chiralPoincareAct (chiralPoincareComp G H) P) = pauliMomentum (chiralPoincareAct G (chiralPoincareAct H P)) := by
     simp only [chiralPoincareAct, chiralPoincareComp, pauliMomentum_add]
     have hspin : ∀ (g : SL2C) (Q : FourMomentum),
-        pauliMomentum (spinLorentzAction g Q) = chiralConjAct g (pauliMomentum Q) := by
+        pauliMomentum (spinLorentzAction g Q) =
+          lorentzVectorMatrixAction g (pauliMomentum Q) := by
       intro g Q
       rw [spinLorentzAction, pauliMomentum_fourMomentumOfMatrix]
     have houter := hspin G.lorentz (addFourMomentum (spinLorentzAction H.lorentz P) H.translation)
     rw [houter, pauliMomentum_add, hspin]
     rw [hspin, hspin]
-    rw [chiralConjAct_add, chiralConjAct_mul]
-    simp [Matrix.mul_assoc, add_assoc, add_comm, add_left_comm]
+    rw [lorentzVectorMatrixAction_add, lorentzVectorMatrixAction_mul]
+    simp [add_assoc, add_comm]
   -- Use extensionality via pauliMomentum
   have h₂ : chiralPoincareAct (chiralPoincareComp G H) P = chiralPoincareAct G (chiralPoincareAct H P) := by
     apply InfoGeometry.Physics.LorentzChiralCuntzBridge.fourMomentum_ext_of_pauliMomentum_eq

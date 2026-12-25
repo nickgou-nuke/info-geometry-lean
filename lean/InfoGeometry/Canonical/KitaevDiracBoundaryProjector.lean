@@ -80,11 +80,15 @@ theorem boundaryDiracProjector_idempotent :
 theorem boundaryDiracProjector_metric_adjoint :
     particleHole4 * boundaryDiracProjector.conjTranspose * particleHole4 =
       boundaryDiracProjector := by
-  rw [boundaryDiracProjector_explicit]
+  have hH : boundaryDiracProjector.conjTranspose = boundaryDiracProjector := by
+    rw [boundaryDiracProjector_explicit]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.conjTranspose_apply]
+  rw [hH, boundaryDiracProjector_explicit]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [particleHole4, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.vecMul, dotProduct, Fin.sum_univ_four, map_ofNat]; try norm_num)
+    norm_num [particleHole4, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem boundaryDiracProjector_fixed_iff (v : Vec4C) :
     boundaryDiracProjector *ᵥ v = v ↔ v 2 = -v 0 ∧ v 3 = v 1 := by

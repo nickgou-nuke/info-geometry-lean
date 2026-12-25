@@ -233,6 +233,18 @@ theorem exceptional_horizon_strictness :
   rintro ⟨S, hS⟩
   exact exceptional_diagonal_not_sandwich S hS
 
+/-- The sandwich range is a strict subset of the exceptional horizon. -/
+theorem exceptional_horizon_range_strictSubset :
+    Set.range (fun S : Matrix2 => nilpotentGenerator * S * nilpotentGenerator) ⊂
+      (horizon (0 : ℝ) nilpotentGenerator : Set Matrix2) := by
+  rw [Set.ssubset_def]
+  constructor
+  · rintro X ⟨S, rfl⟩
+    exact exceptional_sandwich_mem_horizon S
+  · intro h
+    obtain ⟨S, hS⟩ := h exceptional_mem_horizon
+    exact exceptional_diagonal_not_sandwich S hS.symm
+
 theorem exceptional_upperEntry_commutator :
     commutatorPair upperEntryReadout splitGrading nilpotentGenerator = 2 := by
   rw [commutatorPair_apply, upperEntryReadout_apply]

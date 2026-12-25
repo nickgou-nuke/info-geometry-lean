@@ -126,33 +126,15 @@ theorem projZero_excursion_sheet_split {T : A} (x y : A) :
   rw [one_sub_projZero_eq_projPos_add_projNeg]
   noncomm_ring
 
+omit [Algebra ℝ A] in
 /-- The exact failure of an idempotent compression to preserve the commutator.
 This is the commutator analogue of `compression_mul_defect`. -/
 lemma compression_commutator_defect (p x y : A) (hp : p * p = p) :
     (p * x * p) * (p * y * p) - (p * y * p) * (p * x * p) =
       p * (x * y - y * x) * p - p * x * (1 - p) * y * p + p * y * (1 - p) * x * p := by
-  have h1 : (p * x * p) * (p * y * p) = p * (x * y) * p - p * x * (1 - p) * y * p := by
-    have h1₁ : p * (x * y) * p - (p * x * p) * (p * y * p) = p * x * (1 - p) * y * p := by
-      apply compression_mul_defect p x y hp
-    have h1₂ : (p * x * p) * (p * y * p) = p * (x * y) * p - p * x * (1 - p) * y * p := by
-      rw [← h1₁]
-      noncomm_ring
-    exact h1₂
-  have h2 : (p * y * p) * (p * x * p) = p * (y * x) * p - p * y * (1 - p) * x * p := by
-    have h2₁ : p * (y * x) * p - (p * y * p) * (p * x * p) = p * y * (1 - p) * x * p := by
-      apply compression_mul_defect p y x hp
-    have h2₂ : (p * y * p) * (p * x * p) = p * (y * x) * p - p * y * (1 - p) * x * p := by
-      rw [← h2₁]
-      noncomm_ring
-    exact h2₂
-  calc
-    (p * x * p) * (p * y * p) - (p * y * p) * (p * x * p)
-      = (p * (x * y) * p - p * x * (1 - p) * y * p) - (p * (y * x) * p - p * y * (1 - p) * x * p) := by
-        rw [h1, h2]
-      _ = p * (x * y) * p - p * x * (1 - p) * y * p - p * (y * x) * p + p * y * (1 - p) * x * p := by
-        noncomm_ring
-      _ = p * (x * y - y * x) * p - p * x * (1 - p) * y * p + p * y * (1 - p) * x * p := by
-        noncomm_ring
+  have h := InfoGeometry.Core.PeirceCompressionDefect.compression_commutator_defect p x y hp
+  rw [h]
+  abel
 
 /-- The `P₀`-compressed commutator retains the ambient commutator up to the
 difference of the ordered `P₊`/`P₋` sheet excursions. -/

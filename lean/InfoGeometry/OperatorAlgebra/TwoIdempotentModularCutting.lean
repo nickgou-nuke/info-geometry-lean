@@ -200,7 +200,7 @@ theorem katoW_unit_inv_right {u : Aˣ} (hu : (u : A) = upsilon P Q)
     _ = 1 := by
           rw [katoW_product P Q hP hQ, ← hu, Units.mul_inv]
 
-theorem T_eq_D_mul_B_inv {u : Aˣ} (_hu : (u : A) = upsilon P Q)
+theorem T_eq_D_mul_B_inv {P Q : A} {u : Aˣ}
     (hP : P * P = P) (hQ : Q * Q = Q) :
     (P * Q - Q * P) * ↑u⁻¹ = D P Q * (B P Q * ↑u⁻¹) := by
   rw [← mul_assoc, D_mul_B P Q hP hQ]
@@ -311,6 +311,72 @@ theorem longos_cutting_delta_form {u w : Aˣ} (hu : (u : A) = upsilon P Q)
       _ = ((B P Q * ↑u⁻¹) * (1 - Δ)) * ↑w⁻¹ := by rw [← hw, ← mul_assoc]
       _ = (1 + Δ) * ↑w⁻¹ := by rw [← h1]
   rw [(longos_cutting_algebraic hu hP hQ).1, hBinv, mul_assoc]
+
+/-- Cayley modular coordinate `Δ = (1 - B) (1 + B)⁻¹`, with the unit
+certificate for `1 + B` supplied explicitly. -/
+def cayleyDelta (P Q : A) (v : Aˣ) : A :=
+  (1 - B P Q) * (↑(v⁻¹) : A)
+
+/-- In the Cayley coordinate, `1 - Δ = 2 B (1 + B)⁻¹`; multiplication order
+is retained in the noncommutative ring. -/
+theorem one_sub_cayleyDelta_eq (P Q : A) (v : Aˣ)
+    (hv : (v : A) = 1 + B P Q) :
+    1 - cayleyDelta P Q v = (2 : A) * B P Q * (↑(v⁻¹) : A) := by
+  have hv_inv : (1 + B P Q) * (↑(v⁻¹) : A) = 1 := by
+    rw [← hv, Units.mul_inv]
+  change 1 - ((1 - B P Q) * (↑(v⁻¹) : A)) = _
+  calc
+    1 - ((1 - B P Q) * (↑(v⁻¹) : A)) =
+        (1 + B P Q) * (↑(v⁻¹) : A) - (1 - B P Q) * (↑(v⁻¹) : A) := by
+          rw [hv_inv]
+    _ = ((1 + B P Q) - (1 - B P Q)) * (↑(v⁻¹) : A) := by noncomm_ring
+    _ = (2 : A) * B P Q * (↑(v⁻¹) : A) := by noncomm_ring
+
+/-- For the Cayley coordinate, `1 - Δ` is a unit exactly when `Υ = B²` is a
+unit, provided `2` is a unit. -/
+theorem isUnit_one_sub_cayleyDelta_iff_upsilon (P Q : A) (v : Aˣ)
+    (hv : (v : A) = 1 + B P Q) (h2 : IsUnit (2 : A)) :
+    IsUnit (1 - cayleyDelta P Q v) ↔ IsUnit (upsilon P Q) := by
+  have hcentral : Commute (2 : A) (B P Q) := by
+    change (2 : A) * B P Q = B P Q * 2
+    noncomm_ring
+  have hscalar : IsUnit ((2 : A) * B P Q) ↔ IsUnit (B P Q) := by
+    rw [hcentral.isUnit_mul_iff]
+    simp [h2]
+  have hsquare : IsUnit (B P Q) ↔ IsUnit (upsilon P Q) := by
+    change IsUnit (B P Q) ↔ IsUnit (B P Q * B P Q)
+    exact isUnit_mul_self_iff.symm
+  rw [one_sub_cayleyDelta_eq P Q v hv, Units.isUnit_mul_units, hscalar, hsquare]
+
+/-- The Cayley coordinate satisfies the modular factorization used by Longo's
+cutting formula. -/
+theorem B_mul_one_add_cayleyDelta_eq (P Q : A) (v : Aˣ)
+    (hv : (v : A) = 1 + B P Q) :
+    B P Q * (1 + cayleyDelta P Q v) = 1 - cayleyDelta P Q v := by
+  have hv_inv : (v : A) * (↑(v⁻¹) : A) = 1 := Units.mul_inv v
+  have hplus : 1 + cayleyDelta P Q v = (2 : A) * (↑(v⁻¹) : A) := by
+    change 1 + (1 - B P Q) * (↑(v⁻¹) : A) = _
+    calc
+      1 + (1 - B P Q) * (↑(v⁻¹) : A) =
+          (v : A) * (↑(v⁻¹) : A) + (1 - B P Q) * (↑(v⁻¹) : A) := by
+            rw [hv_inv]
+      _ = ((v : A) + (1 - B P Q)) * (↑(v⁻¹) : A) := by rw [add_mul]
+      _ = (2 : A) * (↑(v⁻¹) : A) := by rw [hv]; noncomm_ring
+  rw [hplus, one_sub_cayleyDelta_eq P Q v hv]
+  noncomm_ring
+
+/-- Cayley-specialized Longo cutting formula. The two gap conditions are
+equivalent by `isUnit_one_sub_cayleyDelta_iff_upsilon`. -/
+theorem longos_cutting_cayley_form {u v : Aˣ} (hu : (u : A) = upsilon P Q)
+    (hv : (v : A) = 1 + B P Q) (h2 : IsUnit (2 : A))
+    (hP : P * P = P) (hQ : Q * Q = Q) :
+    P * ↑u⁻¹ * Q = P * (1 + cayleyDelta P Q v) *
+      ↑(((isUnit_one_sub_cayleyDelta_iff_upsilon P Q v hv h2).2
+        (⟨u, hu⟩ : IsUnit (upsilon P Q))).unit⁻¹) := by
+  have hgap : IsUnit (1 - cayleyDelta P Q v) :=
+    (isUnit_one_sub_cayleyDelta_iff_upsilon P Q v hv h2).2 ⟨u, hu⟩
+  exact longos_cutting_delta_form hu (cayleyDelta P Q v) hgap.unit_spec
+    (B_mul_one_add_cayleyDelta_eq P Q v hv) hP hQ
 
 end InvertibleUpsilon
 

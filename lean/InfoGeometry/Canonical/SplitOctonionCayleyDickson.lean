@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import InfoGeometry.Algebra.AnyonBraidGA
 import InfoGeometry.Canonical.ZornSpinor
 import InfoGeometry.Canonical.ZornCliffordRepresentation
 import InfoGeometry.Algebra.Zorn.Basic
@@ -1093,6 +1094,85 @@ theorem sevenAnticommOps_sq (a : Fin 7) :
       sevenAnticommSig a • (1 : Matrix (Fin 8) (Fin 8) ℝ) := by
   unfold sevenAnticommOps
   rw [leftMulMat_sq, sevenAnticommGen_sq, leftMulMat_smul, leftMulMat_one]
+
+/-- The three quaternionic generators act as square-minus-one operators on the
+actual eight-dimensional real split-octonion carrier. -/
+theorem leftMulMat_iCD_sq (k : Fin 3) :
+    leftMulMat (iCD k) * leftMulMat (iCD k) =
+      -(1 : Matrix (Fin 8) (Fin 8) ℝ) := by
+  calc
+    leftMulMat (iCD k) * leftMulMat (iCD k) =
+        leftMulMat (iCD k * iCD k) := leftMulMat_sq _
+    _ = leftMulMat (-oneCD) := by rw [iCD_sq]
+    _ = -leftMulMat oneCD := leftMulMat_neg _
+    _ = -(1 : Matrix (Fin 8) (Fin 8) ℝ) := by
+      change -leftMulMat (1 : SplitOctCD) = -(1 : Matrix (Fin 8) (Fin 8) ℝ)
+      rw [leftMulMat_one]
+
+/-- Left multiplication by the split unit `ℓ` is an involution on the
+eight-dimensional real carrier. -/
+theorem leftMulMat_ellCD_sq :
+    leftMulMat ellCD * leftMulMat ellCD =
+      (1 : Matrix (Fin 8) (Fin 8) ℝ) := by
+  calc
+    leftMulMat ellCD * leftMulMat ellCD = leftMulMat (ellCD * ellCD) :=
+      leftMulMat_sq _
+    _ = leftMulMat oneCD := by rw [ellCD_sq]
+    _ = (1 : Matrix (Fin 8) (Fin 8) ℝ) := by
+      change leftMulMat (1 : SplitOctCD) = (1 : Matrix (Fin 8) (Fin 8) ℝ)
+      exact leftMulMat_one
+
+/-- In the associative matrix algebra `M₈(ℝ)`, left multiplication by `ℓ`
+anticommutes with each `iₖ`. The proof uses the polarized left-alternative law;
+it does not assert that `x ↦ leftMulMat x` preserves products. -/
+theorem leftMulMat_ellCD_iCD_anticomm (k : Fin 3) :
+    leftMulMat ellCD * leftMulMat (iCD k) +
+      leftMulMat (iCD k) * leftMulMat ellCD = 0 := by
+  calc
+    leftMulMat ellCD * leftMulMat (iCD k) +
+        leftMulMat (iCD k) * leftMulMat ellCD =
+      leftMulMat (ellCD * iCD k + iCD k * ellCD) :=
+        leftMulMat_anticommutator _ _
+    _ = leftMulMat 0 := by rw [ellCD_anticomm_iCD]
+    _ = 0 := leftMulMat_zero
+
+/-- The fourth split unit converts each complex-structure operator `L_{iₖ}`
+to a square-one product `L_{iₖ}L_ℓ` in the concrete associative algebra
+`M₈(ℝ)`. Conjugation by `L_ℓ` sends `L_{iₖ}` to its negative. These are
+finite-dimensional left-multiplication operator identities; they do not use
+or imply an associative algebra homomorphism from the nonassociative
+split-octonions to `M₈(ℝ)`. -/
+theorem leftMulMat_fourth_split_unit_flip (k : Fin 3) :
+    (leftMulMat (iCD k) * leftMulMat ellCD) *
+        (leftMulMat (iCD k) * leftMulMat ellCD) =
+      (1 : Matrix (Fin 8) (Fin 8) ℝ) ∧
+    leftMulMat ellCD * leftMulMat (iCD k) * leftMulMat ellCD =
+      -leftMulMat (iCD k) := by
+  let Iₖ := leftMulMat (iCD k)
+  let Lℓ := leftMulMat ellCD
+  have hI : Iₖ * Iₖ = -(1 : Matrix (Fin 8) (Fin 8) ℝ) :=
+    leftMulMat_iCD_sq k
+  have hL : Lℓ * Lℓ = (1 : Matrix (Fin 8) (Fin 8) ℝ) :=
+    leftMulMat_ellCD_sq
+  have hanti : Iₖ * Lℓ + Lℓ * Iₖ = 0 := by
+    dsimp [Iₖ, Lℓ]
+    simpa [add_comm] using leftMulMat_ellCD_iCD_anticomm k
+  have hprod := InfoGeometry.Algebra.AnyonBraidGA.bivector_sq_of_anticommute_ring
+    (u := Iₖ) (v := Lℓ) hanti
+  have hprod' : (Iₖ * Lℓ) * (Iₖ * Lℓ) =
+      (1 : Matrix (Fin 8) (Fin 8) ℝ) := by
+    rw [hI, hL] at hprod
+    norm_num at hprod
+    exact hprod
+  have hswap : Lℓ * Iₖ = -(Iₖ * Lℓ) := eq_neg_of_add_eq_zero_right hanti
+  have hconj : Lℓ * Iₖ * Lℓ = -Iₖ := by
+    calc
+      Lℓ * Iₖ * Lℓ = (Lℓ * Iₖ) * Lℓ := rfl
+      _ = (-(Iₖ * Lℓ)) * Lℓ := by rw [hswap]
+      _ = -(Iₖ * (Lℓ * Lℓ)) := by simp only [neg_mul, mul_assoc]
+      _ = -(Iₖ * 1) := by rw [hL]
+      _ = -Iₖ := by simp
+  exact ⟨by simpa [Iₖ, Lℓ] using hprod', by simpa [Iₖ, Lℓ] using hconj⟩
 
 /-! ## Section 6: Non-Commutativity and Non-Associativity Witnesses (Trap T16) -/
 

@@ -1224,7 +1224,7 @@ private theorem end_smul_one_pow_apply (c x : ℂ) (m : ℕ) :
   induction m generalizing x with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, one_apply_eq_self,
       smul_eq_mul, ih (c * x), pow_succ']
     rw [← mul_assoc, mul_comm (c ^ m) c]
 
@@ -1565,7 +1565,7 @@ def cl55ModelContinuumHypothesis : ContinuumQCDConfinementHypothesis where
         (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin')
         ((Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin'
           (Pi.single cl55BaryonDiagIdx (1 : ℂ))) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     have hidem :
         (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin'
             ((Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin'
@@ -1591,7 +1591,7 @@ def cl55ModelContinuumHypothesis : ContinuumQCDConfinementHypothesis where
     change ((1 : Module.End ℂ (InfoGeometry.Clifford.TowerMatrix.Idx 5 → ℂ)) -
         (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin')
         ((Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin' v) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     have hidem :
         (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin'
             ((Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin' v) =
@@ -1636,7 +1636,7 @@ def cl55ModelContinuumHypothesis : ContinuumQCDConfinementHypothesis where
     change (if (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin' ψ = ψ then (0 : ℝ) else 1) = 0 ↔
       ((1 : Module.End ℂ (InfoGeometry.Clifford.TowerMatrix.Idx 5 → ℂ)) -
         (Matrix.map colorBaryonSingletProj Complex.ofRealHom).toLin') ψ = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     split_ifs with h
     · constructor
       · intro _
@@ -1965,8 +1965,8 @@ private theorem liftThreeStrandOp_mul (U V : ThreeStrandOperator) :
   intro v
   have hret : ∀ φ : ThreeStrandState, cl55ToThreeStrand (threeStrandToCl55 φ) = φ := by
     intro φ
-    exact LinearMap.congr_fun cl55ToThreeStrand_comp_threeStrandToCl55 φ
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.comp_apply,
+    exact congrFun (congrArg DFunLike.coe cl55ToThreeStrand_comp_threeStrandToCl55) φ
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.comp_apply,
     LinearMap.sub_apply, map_add, map_sub, hret]
   abel
 
@@ -1977,20 +1977,17 @@ private theorem liftThreeStrandOp_comm_singlet (U : ThreeStrandOperator) :
       (liftThreeStrandOp U).comp cl55SingletProjEnd = cl55SingletProjEnd := by
     apply LinearMap.ext
     intro v
-    have h0 : cl55ToThreeStrand (cl55SingletProjEnd v) = 0 := by
-      simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
-        LinearMap.congr_fun cl55ToThreeStrand_comp_singletProjector v
-    rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, Module.End.one_apply,
+    have h0 : cl55ToThreeStrand (cl55SingletProjEnd v) = 0 :=
+      LinearMap.congr_fun cl55ToThreeStrand_comp_singletProjector v
+    rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.comp_apply, LinearMap.comp_apply, h0, map_zero, map_zero, add_zero]
   have hR :
       cl55SingletProjEnd.comp (liftThreeStrandOp U) = cl55SingletProjEnd := by
     apply LinearMap.ext
     intro v
-    have h0 : cl55SingletProjEnd (threeStrandToCl55 ((U - 1) (cl55ToThreeStrand v))) = 0 := by
-      simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
-        LinearMap.congr_fun singletProjector_comp_threeStrandToCl55
-          ((U - 1) (cl55ToThreeStrand v))
-    rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, Module.End.one_apply,
+    have h0 : cl55SingletProjEnd (threeStrandToCl55 ((U - 1) (cl55ToThreeStrand v))) = 0 :=
+      congrFun (congrArg DFunLike.coe singletProjector_comp_threeStrandToCl55) _
+    rw [LinearMap.comp_apply, liftThreeStrandOp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.comp_apply, LinearMap.comp_apply, map_add, h0, add_zero]
   rw [hL, hR]
 

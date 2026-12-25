@@ -4,38 +4,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib
+import InfoGeometry.Algebra.NoncommutativeCliffordPrimitives
 
 open Matrix
 
 namespace InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis
 
 /-!
-## Foundational Infrastructure: `mat2` Constructor & Simp Lemmas
+## Shared matrix primitive API
+
+The qualified Hodge names below preserve this module's interface while delegating the matrix
+constructor, extensionality, and tower carrier to `NoncommutativeCliffordPrimitives`.
 -/
 
-def mat2 {A : Type*} (a b c d : A) : Matrix (Fin 2) (Fin 2) A :=
-  Matrix.of fun i j => match i, j with
-    | 0, 0 => a
-    | 0, 1 => b
-    | 1, 0 => c
-    | 1, 1 => d
-
-private theorem matrix2_noncomm_witness {A : Type*} [Ring A] [Nontrivial A] :
-    ∃ X Y : Matrix (Fin 2) (Fin 2) A, X * Y ≠ Y * X := by
-  refine ⟨Matrix.of fun i j => match i, j with | 0, 1 => 1 | _, _ => 0,
-          Matrix.of fun i j => match i, j with | 1, 0 => 1 | _, _ => 0, ?_⟩
-  intro h
-  have h00 := congr_fun (congr_fun h 0) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
+abbrev mat2 {A : Type*} (a b c d : A) : Matrix (Fin 2) (Fin 2) A :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.mat2 a b c d
 
 lemma ext_fin2 {A : Type*} {M N : Matrix (Fin 2) (Fin 2) A}
     (h00 : M 0 0 = N 0 0) (h01 : M 0 1 = N 0 1)
-    (h10 : M 1 0 = N 1 0) (h11 : M 1 1 = N 1 1) : M = N := by
-  ext i j; fin_cases i <;> fin_cases j
-  · exact h00
-  · exact h01
-  · exact h10
-  · exact h11
+    (h10 : M 1 0 = N 1 0) (h11 : M 1 1 = N 1 1) : M = N :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ext_fin2 h00 h01 h10 h11
 
 section Matrix2Simp
 
@@ -73,41 +61,16 @@ end Matrix2Simp
 
 universe u
 
-@[reducible] def ClTower (A : Type u) : ℕ → Type u
-  | 0     => A
-  | n + 1 => Matrix (Fin 2) (Fin 2) (ClTower A n)
+abbrev ClTower (A : Type u) : ℕ → Type u :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ClTower A
 
-@[reducible] instance instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower A n)
-  | 0     => inferInstanceAs (Ring A)
-  | n + 1 =>
-      let _ : Ring (ClTower A n) := instRingClTower n
-      inferInstanceAs (Ring (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+abbrev instRingClTower {A : Type u} [Ring A] :
+    ∀ n : ℕ, Ring (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower
 
-private theorem cltower_noncomm_witness {A : Type u} [Ring A] [Nontrivial A] (n : ℕ) :
-    ∃ X Y : Matrix (Fin 2) (Fin 2) (ClTower A n), X * Y ≠ Y * X := by
-  let _ : Ring (ClTower A n) := instRingClTower n
-  have : Nontrivial (ClTower A n) := by
-    induction n with
-    | zero => infer_instance
-    | succ n ih =>
-        let _ : Ring (ClTower A n) := instRingClTower n
-        exact ⟨⟨Matrix.of fun _ _ => 0, Matrix.of fun i j => if i = 0 ∧ j = 0 then 1 else 0, by
-          intro h
-          have h00 := congr_fun (congr_fun h 0) 0
-          simp at h00⟩⟩
-  refine ⟨Matrix.of fun i j => match i, j with | 0, 1 => 1 | _, _ => 0,
-          Matrix.of fun i j => match i, j with | 1, 0 => 1 | _, _ => 0, ?_⟩
-  intro h
-  have h00 := congr_fun (congr_fun h 0) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
-
-@[reducible] instance instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
-    ∀ n : ℕ, StarRing (ClTower A n)
-  | 0     => inferInstanceAs (StarRing A)
-  | n + 1 =>
-      let _ : Ring (ClTower A n) := instRingClTower n
-      let _ : StarRing (ClTower A n) := instStarRingClTower n
-      inferInstanceAs (StarRing (Matrix (Fin 2) (Fin 2) (ClTower A n)))
+abbrev instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
+    ∀ n : ℕ, StarRing (ClTower A n) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instStarRingClTower
 
 variable {A : Type u} [Ring A]
 
@@ -392,3 +355,21 @@ theorem all_scales_trace_blindness_vs_supertrace_winding_detection (n k : ℕ) :
 end ArchetypeHP4_TraceBlindnessVsSupertraceWinding
 
 end InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis
+
+private theorem noncomm_witness_mat_2_A {A : Type*} [Ring A] [Nontrivial A] :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) A, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) A := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) A := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) A => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00

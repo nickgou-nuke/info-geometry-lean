@@ -1,7 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Core.PeirceDecomposition
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 namespace InfoGeometry.Core.JordanPeirceDecomposition
@@ -134,6 +140,7 @@ theorem component00_is_jordan_zero (f x : A) (hf : f * f = f) :
     IsJordanPeirceZero f (component00 f x) :=
   peirce00_is_jordan_zero hf (component00_mem f x)
 
+omit [Algebra ℝ A] in
 theorem jordan_peirce_decomposition (f x : A) :
     x = component11 f x +
         (component10 f x + component01 f x) +

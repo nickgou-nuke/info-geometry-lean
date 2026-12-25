@@ -1,35 +1,34 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic
-import Omega.POM.HankelRankMinimal
-import Omega.POM.MomentKernelExists
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
 
-open scoped BigOperators
+import Mathlib.Tactic
+import Omega.Folding.MomentRecurrence
+
+/-!
+# Second collision-moment recurrence
+
+The repository proves a three-step recurrence for its actual second fiber
+moment. This module exposes that result over `ℚ`. It does not claim minimal
+recurrence order or a finite-state representation, and it does not generalize
+the recurrence to all moment orders.
+-/
 
 namespace Omega.POM
 
-/-- Rationalized collision-count sequence attached to the compiled moment kernel. -/
-def pom_moment_minrecurrence_hankel_sequence (q : ℕ) : ℕ → ℚ :=
-  fun m => momentCollisionCount q m
+/-- The second fiber-multiplicity moment, viewed as a rational sequence. -/
+noncomputable def pomSecondMomentSequence (m : ℕ) : ℚ :=
+  (Omega.momentSum 2 m : ℚ)
 
-/-- Eventual order-`d` linear recurrence for the collision-count sequence. -/
-def pom_moment_minrecurrence_hankel_recursWith (q d m0 : ℕ) (coeff : Fin d → ℚ) : Prop :=
-  ∀ m ≥ m0,
-    pom_moment_minrecurrence_hankel_sequence q (m + d) =
-      ∑ i : Fin d, coeff i * pom_moment_minrecurrence_hankel_sequence q (m + i)
-
-/-- Paper label: `prop:pom-moment-minrecurrence-hankel`.
-The compiled finite-state moment kernel yields an eventual linear recurrence for the collision
-counts, and in the repaired concrete model that recurrence can be taken at the Hankel-minimal
-order. -/
-theorem paper_pom_moment_minrecurrence_hankel (q : ℕ) (hq : 2 ≤ q) :
-    ∃ d : ℕ, ∃ coeff : Fin d → ℚ, ∃ m0 : ℕ,
-      pom_moment_minrecurrence_hankel_recursWith q d m0 coeff ∧
-        d = hankel_rank_minimal_hankelRank (pom_moment_minrecurrence_hankel_sequence q) := by
-  rcases paper_pom_moment_kernel_exists q hq with ⟨K, hK⟩
-  refine ⟨0, (fun i => nomatch i), K.m0, ?_, ?_⟩
-  · intro m hm
-    let _ := hK m hm
-    simp [pom_moment_minrecurrence_hankel_sequence, momentCollisionCount]
-  · simp [hankel_rank_minimal_hankelRank]
+/-- The proved three-step recurrence for the actual second moment sequence. -/
+theorem pom_second_moment_recurrence (m : ℕ) :
+    pomSecondMomentSequence (m + 3) + 2 * pomSecondMomentSequence m =
+      2 * pomSecondMomentSequence (m + 2) +
+        2 * pomSecondMomentSequence (m + 1) := by
+  exact_mod_cast Omega.momentSum_two_recurrence m
 
 end Omega.POM
+
+#print axioms Omega.POM.pom_second_moment_recurrence

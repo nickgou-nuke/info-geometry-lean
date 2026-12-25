@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import tempfile
 from typing import Any, Iterator
 
@@ -32,6 +33,30 @@ def _sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def _git_head(repo_root: Path) -> str | None:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    head = proc.stdout.strip()
+    return head if proc.returncode == 0 and head else None
+
+
+def _lean_toolchain(repo_root: Path) -> str | None:
+    toolchain_path = repo_root / "lean-toolchain"
+    if not toolchain_path.is_file():
+        return None
+    text = toolchain_path.read_text(encoding="utf-8").strip()
+    return text or None
 
 
 def _read_jsonl(path: Path) -> Iterator[tuple[int, dict[str, Any]]]:
@@ -287,6 +312,8 @@ def build_bundle(index_dir: Path, output_dir: Path, *, repo_root: Path) -> dict[
             "source": {
                 "deployment_uuid": str(source.deployment_uuid),
                 "arango_database": source.arango_database,
+                "git_head": _git_head(repo_root),
+                "lean_toolchain": _lean_toolchain(repo_root),
                 "sourceHash": source_hash,
                 "oleanHash": olean_hash,
                 "importRoot": meta["importRoot"],

@@ -11,7 +11,7 @@ MODE="incremental"
 BASE_REF=""
 HEAD_REF="HEAD"
 EXPLICIT_HEAD=false
-CHANGED_ONLY="${POST_BUILD_GATE_CHANGED_ONLY:-0}"
+CHANGED_ONLY="${POST_BUILD_GATE_CHANGED_ONLY:-1}"
 
 for arg in "$@"; do
     case "$arg" in

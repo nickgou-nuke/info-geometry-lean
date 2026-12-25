@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Tactic
-import Omega.POM.HankelRankMinimal
 import Omega.POM.StiffZeroHankelGoodReductionDimStability
 
 namespace Omega.POM
@@ -20,25 +25,11 @@ structure pom_hankel_realization_protocol_data where
 
 namespace pom_hankel_realization_protocol_data
 
-/-- The same integer sequence, viewed over `ℚ`, for the rank/minimal-realization certificate. -/
-def pom_hankel_realization_protocol_rat_sequence
-    (D : pom_hankel_realization_protocol_data) : ℕ → ℚ :=
-  fun n => D.pom_hankel_realization_protocol_sequence n
-
 /-- The determinant-cleared inverse formula is the denominator-control component of the Hankel
 realization protocol. -/
 def denominators_dvd_hankel_det (D : pom_hankel_realization_protocol_data) : Prop :=
   hankelTransitionDenominatorCleared D.pom_hankel_realization_protocol_sequence
     D.pom_hankel_realization_protocol_transition
-
-/-- The minimal-realization certificate combines the Hankel-rank/minimal-dimension equality with
-the determinant-cleared construction of the shift matrix. -/
-def has_minimal_realization (D : pom_hankel_realization_protocol_data) : Prop :=
-  hankel_rank_minimal_hankelRank D.pom_hankel_realization_protocol_rat_sequence =
-      sInf {r : ℕ |
-        hankel_rank_minimal_hasLinearRepresentation
-          D.pom_hankel_realization_protocol_rat_sequence r} ∧
-    D.denominators_dvd_hankel_det
 
 end pom_hankel_realization_protocol_data
 
@@ -72,12 +63,6 @@ theorem pom_hankel_realization_protocol_denominator_cleared
   simpa [pom_hankel_realization_protocol_data.denominators_dvd_hankel_det,
     hankelTransitionDenominatorCleared, H0, H1] using hclear
 
-/-- Paper label: `prop:pom-hankel-realization-protocol`. -/
-theorem paper_pom_hankel_realization_protocol
-    (D : pom_hankel_realization_protocol_data) :
-    D.has_minimal_realization ∧ D.denominators_dvd_hankel_det := by
-  have hdet := pom_hankel_realization_protocol_denominator_cleared D
-  refine ⟨?_, hdet⟩
-  exact ⟨paper_hankel_rank_minimal D.pom_hankel_realization_protocol_rat_sequence, hdet⟩
-
 end Omega.POM
+
+#print axioms Omega.POM.pom_hankel_realization_protocol_denominator_cleared

@@ -111,6 +111,59 @@ theorem leibniz_entropy_eq_metric_right
   unfold leibniz
   rw [h_casimir_right x, zero_add]
 
+/-- Energy conservation for the sum argument, assuming the two brackets are
+additive in that argument. The Poisson diagonal and the metric Casimir
+hypotheses are explicit because the owner structure does not postulate
+additivity or alternation. -/
+theorem leibniz_energy_conservation
+    (h_poisson_add : ∀ x y z, M.poisson x (y + z) = M.poisson x y + M.poisson x z)
+    (h_metric_add : ∀ x y z, M.metric x (y + z) = M.metric x y + M.metric x z)
+    (h_poisson_diag : M.poisson M.Hamiltonian M.Hamiltonian = 0) :
+    M.leibniz M.Hamiltonian (M.Hamiltonian + M.Entropy) = 0 := by
+  unfold leibniz
+  rw [h_poisson_add, h_metric_add, h_poisson_diag,
+    M.entropy_casimir M.Hamiltonian]
+  have hmetricHH : M.metric M.Hamiltonian M.Hamiltonian = 0 :=
+    M.hamiltonian_conserved M.Hamiltonian
+  have hmetricHS : M.metric M.Hamiltonian M.Entropy = 0 := by
+    rw [M.metric_symm]
+    exact M.hamiltonian_conserved M.Entropy
+  simp [hmetricHH, hmetricHS]
+
+/-- The Poisson contribution to the entropy direction vanishes exactly.
+Thus any nonzero entropy production in a combined bracket must come from the
+symmetric bracket term. -/
+theorem poisson_entropy_H_zero :
+    M.poisson M.Entropy M.Hamiltonian = 0 :=
+  M.poisson_entropy_zero_right M.Hamiltonian
+
+/-- Entropy production for an additive metriplectic bracket is precisely its
+diagonal metric term. This is the algebraic identity behind monotonicity; the
+nonnegativity premise is kept separate from the bracket axioms. -/
+theorem leibniz_entropy_production
+    (h_poisson_add : ∀ x y z, M.poisson x (y + z) = M.poisson x y + M.poisson x z)
+    (h_metric_add : ∀ x y z, M.metric x (y + z) = M.metric x y + M.metric x z)
+    (h_entropy_diag : M.poisson M.Entropy M.Entropy = 0) :
+    M.leibniz M.Entropy (M.Hamiltonian + M.Entropy) =
+      M.metric M.Entropy M.Entropy := by
+  unfold leibniz
+  rw [h_poisson_add, h_metric_add, M.poisson_entropy_zero_right,
+    h_entropy_diag]
+  have hmetricSH : M.metric M.Entropy M.Hamiltonian = 0 :=
+    M.hamiltonian_conserved M.Entropy
+  simp [hmetricSH]
+
+/-- Monotonicity follows from the entropy-production identity and an explicit
+positive-semidefinite diagonal hypothesis. -/
+theorem leibniz_entropy_monotone [Preorder A]
+    (h_poisson_add : ∀ x y z, M.poisson x (y + z) = M.poisson x y + M.poisson x z)
+    (h_metric_add : ∀ x y z, M.metric x (y + z) = M.metric x y + M.metric x z)
+    (h_entropy_diag : M.poisson M.Entropy M.Entropy = 0)
+    (h_metric_psd : 0 ≤ M.metric M.Entropy M.Entropy) :
+    0 ≤ M.leibniz M.Entropy (M.Hamiltonian + M.Entropy) := by
+  rw [M.leibniz_entropy_production h_poisson_add h_metric_add h_entropy_diag]
+  exact h_metric_psd
+
 theorem entropy_eq_hamiltonian_collapses_channels
     (hSH : M.Entropy = M.Hamiltonian) :
     (∀ x, M.poisson x M.Hamiltonian = 0) ∧

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -16,9 +22,11 @@ namespace InfoGeometry.Canonical.SouriauBostConnesColimit
 /-!
 # Souriau-Bost-Connes Colimit Transition
 
-This module provides the analytic construction of the Bost-Connes partition function
-and the zero-temperature ($\beta \to \infty$) limit over the `UHFInductiveColimitBoundary`.
-It strictly satisfies the Colimit Continuum Mandate.
+This module defines a finite-cutoff diagonal state on `DiagAlg n` and proves its
+zero-temperature ($\beta \to \infty$) limit for each fixed `n`. Here
+`DiagAlg n = (Fin n \to Bool) \to \mathbb{C}`. It does not take a limit in `n`
+or construct a state on the UHF/tensor colimit; those require separate compatibility
+and colimit-universal-property theorems.
 -/
 
 lemma tendsto_rpow_neg_beta {c : ℝ} (hc : 1 < c) :

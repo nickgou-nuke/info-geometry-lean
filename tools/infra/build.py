@@ -321,6 +321,8 @@ def _path_identity(path: Path, root: Path) -> str:
 
 
 _DEFAULT_MAX_LAKE_JOBS = 4
+_DEFAULT_RAM_PER_JOB_SCOPED_GB = 5
+_DEFAULT_RAM_PER_JOB_UNSCOPED_GB = 6
 
 
 def _read_proc_meminfo_gb(field: str) -> int | None:
@@ -375,7 +377,10 @@ def resolve_lake_jobs(requested_jobs: int | None = None) -> int:
     when Lake spawns multiple concurrent `lean` processes.
 
     Precedence: explicit `requested_jobs`, else `LAKE_MAX_JOBS` env var, else
-    `_DEFAULT_MAX_LAKE_JOBS` (4) clamped dynamically by `MemAvailable // 16`.
+    dynamic CPU/RAM auto-scaling (`min(auto_cpu_cap, max(1, avail_gb // ram_per_job))`
+    where `auto_cpu_cap = max(1, cpu_total - 2)` if `cpu_total > 4` else `cpu_total`,
+    using `5` GiB/job with systemd scope or `6` GiB/job without), falling back to
+    `_DEFAULT_MAX_LAKE_JOBS` (4) if `/proc/meminfo` is unavailable.
     """
     cpu_total = max(1, os.cpu_count() or 1)
     env_raw = os.environ.get("LAKE_MAX_JOBS")
@@ -391,13 +396,17 @@ def resolve_lake_jobs(requested_jobs: int | None = None) -> int:
         if jobs < 1:
             raise ValueError(f"LAKE_MAX_JOBS must be >= 1, got {env_raw!r}")
     else:
-        jobs = _DEFAULT_MAX_LAKE_JOBS
-        avail_gb = _available_ram_gb()
-        if avail_gb is not None:
-            # A Lean compiler process can have a substantial working set.
-            # Leave more headroom per concurrent job, especially on hosts
-            # where the optional systemd MemoryHigh scope is unavailable.
-            jobs = min(jobs, max(1, avail_gb // 16))
+        auto_cpu_cap = max(1, cpu_total - 2) if cpu_total > 4 else cpu_total
+        if (avail_gb := _available_ram_gb()) is not None:
+            ram_per_job = (
+                _DEFAULT_RAM_PER_JOB_SCOPED_GB
+                if _systemd_user_scope_available()
+                else _DEFAULT_RAM_PER_JOB_UNSCOPED_GB
+            )
+            ram_jobs = max(1, avail_gb // ram_per_job)
+            jobs = min(auto_cpu_cap, ram_jobs)
+        else:
+            jobs = _DEFAULT_MAX_LAKE_JOBS
     return max(1, min(jobs, cpu_total))
 
 

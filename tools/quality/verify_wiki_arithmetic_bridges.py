@@ -217,8 +217,8 @@ def main() -> int:
                 before, roots = source_scope()
                 report["source_sha256"] = before
                 version = run(["env", "lean", "--version"], "version", lock)
-                if re.search(r"\bversion 4\.34\.1(?:,|\s|\))", version) is None:
-                    raise ValueError("The executable is not the pinned Lean 4.34.1")
+                if re.search(r"\bversion 4\.36\.0(?:,|\s|\))", version) is None:
+                    raise ValueError("The executable is not the pinned Lean 4.36.0")
                 if args.cache:
                     run(["exe", "cache", "get", *roots], "cache", lock)
                 run(["--rehash", "build", *OWNERS], "build", lock)

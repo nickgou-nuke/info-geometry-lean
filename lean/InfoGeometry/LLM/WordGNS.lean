@@ -21,7 +21,8 @@ noncomputable section
 
 namespace InfoGeometry.LLM.WordGNS
 
-open Matrix FiniteParse
+open Matrix Convexity FiniteParse
+open scoped symmDiff
 open InfoGeometry.QuantumContext
 
 variable {D : Type*} [Fintype D] [DecidableEq D]
@@ -67,6 +68,10 @@ variable (w : D → ℝ)
 def eventKet (s : Finset D) : CorpusGNS.Space w :=
   CorpusGNS.ket w (eventProjector s)
 
+@[simp] theorem eventKet_univ :
+    eventKet w Finset.univ = CorpusGNS.vacuum w := by
+  simp [eventKet, eventProjector_univ, CorpusGNS.vacuum]
+
 /-- The overlap of two event vectors measures their shared mass. -/
 theorem event_inner (hw : ∀ d, 0 ≤ w d) (s t : Finset D) :
     inner ℝ (eventKet w s) (eventKet w t) = eventMass w (s ∩ t) := by
@@ -82,6 +87,145 @@ theorem event_inner (hw : ∀ d, 0 ≤ w d) (s t : Finset D) :
 theorem eventKet_norm_sq (hw : ∀ d, 0 ≤ w d) (s : Finset D) :
     ‖eventKet w s‖ ^ 2 = eventMass w s := by
   simpa only [real_inner_self_eq_norm_sq, Finset.inter_self] using event_inner w hw s s
+
+/-- Center an event vector by its probability times the cyclic vacuum. The
+simplex normalization is part of the input, so this is the usual zero-mean
+event fluctuation in the real GNS Hilbert space. -/
+def centeredEventKet (p : StdSimplex ℝ D) (s : Finset D) :
+    CorpusGNS.Space p.weights :=
+  eventKet p.weights s - eventMass p.weights s • CorpusGNS.vacuum p.weights
+
+private theorem centeredEventKet_eq_ket (p : StdSimplex ℝ D) (s : Finset D) :
+    centeredEventKet p s =
+      CorpusGNS.ket p.weights
+        (Matrix.diagonal fun d => (if d ∈ s then (1 : ℝ) else 0) - eventMass p.weights s) := by
+  have hsmul : eventMass p.weights s • CorpusGNS.vacuum p.weights =
+      CorpusGNS.ket p.weights (eventMass p.weights s • (1 : Matrix D D ℝ)) :=
+    (map_smul (CorpusGNS.ket p.weights) (eventMass p.weights s) (1 : Matrix D D ℝ)).symm
+  rw [centeredEventKet, eventKet, hsmul, ← map_sub (CorpusGNS.ket p.weights)]
+  congr 1
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp [eventProjector, Matrix.diagonal_apply]
+  · simp [eventProjector, hij, Matrix.diagonal_apply]
+
+/-- The Gram pairing of centered event vectors is the classical covariance of
+their indicators. This identifies the event-intersection geometry already
+present in the GNS representation with covariance under the normalized parse
+law. -/
+theorem centeredEvent_inner (p : StdSimplex ℝ D) (s t : Finset D) :
+    inner ℝ (centeredEventKet p s) (centeredEventKet p t) =
+      eventMass p.weights (s ∩ t) -
+        eventMass p.weights s * eventMass p.weights t := by
+  rw [centeredEventKet_eq_ket, centeredEventKet_eq_ket,
+    CorpusGNS.ket_inner p.weights p.nonneg,
+    MatrixGNS.gnsInner_eq_trace, Matrix.diagonal_transpose,
+    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
+    Matrix.trace_diagonal]
+  have hterm : ∀ d : D,
+      p.weights d *
+        (((if d ∈ s then (1 : ℝ) else 0) - eventMass p.weights s) *
+         ((if d ∈ t then (1 : ℝ) else 0) - eventMass p.weights t)) =
+      (if d ∈ s ∩ t then p.weights d else 0) -
+        eventMass p.weights t * (if d ∈ s then p.weights d else 0) -
+        eventMass p.weights s * (if d ∈ t then p.weights d else 0) +
+        (eventMass p.weights s * eventMass p.weights t) * p.weights d := by
+    intro d
+    by_cases hs : d ∈ s <;> by_cases ht : d ∈ t <;> simp [hs, ht] <;> ring
+  simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  have htot : ∑ d : D, p.weights d = 1 := p.total_of_fintype
+  change eventMass p.weights (s ∩ t) -
+      eventMass p.weights t * eventMass p.weights s -
+      eventMass p.weights s * eventMass p.weights t +
+      (eventMass p.weights s * eventMass p.weights t) * (∑ d : D, p.weights d) =
+    eventMass p.weights (s ∩ t) -
+      eventMass p.weights s * eventMass p.weights t
+  rw [htot]
+  ring
+
+/-- The GNS vector of a real diagonal observable on the finite label space. -/
+def diagonalObservableKet (w : D → ℝ) (f : D → ℝ) :
+    CorpusGNS.Space w :=
+  CorpusGNS.ket w (Matrix.diagonal f)
+
+/-- The expectation of a diagonal observable under a simplex state. -/
+def observableMean (p : StdSimplex ℝ D) (f : D → ℝ) : ℝ :=
+  ∑ d, p.weights d * f d
+
+/-- The centered GNS vector of a diagonal observable, with its expectation
+subtracted along the cyclic vacuum. -/
+def centeredObservableKet (p : StdSimplex ℝ D) (f : D → ℝ) :
+    CorpusGNS.Space p.weights :=
+  diagonalObservableKet p.weights f -
+    observableMean p f • CorpusGNS.vacuum p.weights
+
+/-- The uncentered diagonal GNS pairing is the corresponding weighted second
+moment. Zero-weight labels are retained in the finite carrier. -/
+theorem diagonalObservable_inner (w : D → ℝ) (hw : ∀ d, 0 ≤ w d)
+    (f g : D → ℝ) :
+    inner ℝ (diagonalObservableKet w f) (diagonalObservableKet w g) =
+      ∑ d, w d * (f d * g d) := by
+  rw [diagonalObservableKet, diagonalObservableKet, CorpusGNS.ket_inner w hw,
+    MatrixGNS.gnsInner_eq_trace, Matrix.diagonal_transpose,
+    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
+    Matrix.trace_diagonal]
+
+private theorem centeredObservableKet_eq_ket (p : StdSimplex ℝ D) (f : D → ℝ) :
+    centeredObservableKet p f =
+      CorpusGNS.ket p.weights
+        (Matrix.diagonal fun d => f d - observableMean p f) := by
+  have hsmul : observableMean p f • CorpusGNS.vacuum p.weights =
+      CorpusGNS.ket p.weights (observableMean p f • (1 : Matrix D D ℝ)) :=
+    (map_smul (CorpusGNS.ket p.weights) (observableMean p f) (1 : Matrix D D ℝ)).symm
+  rw [centeredObservableKet, diagonalObservableKet, hsmul,
+    ← map_sub (CorpusGNS.ket p.weights)]
+  congr 1
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp [Matrix.diagonal_apply]
+  · simp [hij, Matrix.diagonal_apply]
+
+/-- Centered diagonal GNS vectors have Gram pairing equal to the classical
+finite covariance formula. This is the score-function extension of the event
+projection identity above. -/
+theorem centeredObservable_inner (p : StdSimplex ℝ D) (f g : D → ℝ) :
+    inner ℝ (centeredObservableKet p f) (centeredObservableKet p g) =
+      (∑ d, p.weights d * (f d * g d)) -
+        observableMean p f * observableMean p g := by
+  rw [centeredObservableKet_eq_ket, centeredObservableKet_eq_ket,
+    CorpusGNS.ket_inner p.weights p.nonneg,
+    MatrixGNS.gnsInner_eq_trace, Matrix.diagonal_transpose,
+    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
+    Matrix.trace_diagonal]
+  have hterm : ∀ d : D,
+      p.weights d * ((f d - observableMean p f) * (g d - observableMean p g)) =
+      p.weights d * (f d * g d) -
+        observableMean p g * (p.weights d * f d) -
+        observableMean p f * (p.weights d * g d) +
+        (observableMean p f * observableMean p g) * p.weights d := by
+    intro d
+    ring
+  simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  have htot : ∑ d : D, p.weights d = 1 := p.total_of_fintype
+  change (∑ d, p.weights d * (f d * g d)) -
+      observableMean p g * observableMean p f -
+      observableMean p f * observableMean p g +
+      (observableMean p f * observableMean p g) * (∑ d : D, p.weights d) =
+    (∑ d, p.weights d * (f d * g d)) -
+      observableMean p f * observableMean p g
+  rw [htot]
+  ring
+
+/-- The squared GNS distance between event vectors is exactly the mass of the
+alternatives on which the two events disagree. This uses the real Hilbert
+norm in the existing null-quotient representation. -/
+theorem eventKet_dist_sq (hw : ∀ d, 0 ≤ w d) (s t : Finset D) :
+    ‖eventKet w s - eventKet w t‖ ^ 2 = eventMass w (s ∆ t) := by
+  rw [norm_sub_sq_real, eventKet_norm_sq w hw s, event_inner w hw s t,
+    eventKet_norm_sq w hw t, eventMass_symmDiff]
+  abel
 
 /-- The cyclic vacuum expectation is the same unnormalized mass. -/
 theorem event_expectation (hw : ∀ d, 0 ≤ w d) (s : Finset D) :

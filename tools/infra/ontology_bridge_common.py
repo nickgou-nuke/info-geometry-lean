@@ -26,22 +26,23 @@ from igf.config.env_aliases import (  # noqa: E402
 from igf.config.model import ArangoConfig  # noqa: E402
 
 
-def get_arango_config() -> ArangoConfig:
+def get_arango_config(*, require_credentials: bool = True) -> ArangoConfig:
     """Resolve Arango connection config lazily.
 
     Loads repo-local env (``configs/local/hive_arango.env`` if present) without
     overriding explicitly set variables, then normalizes aliases.  Returns an
     :class:`ArangoConfig`; raises :class:`ValueError` if user/password are
-    missing.
+    missing unless ``require_credentials=False`` is used for configuration
+    inspection before connecting.
     """
     load_repo_arango_env(_REPO_ROOT)
     raw = normalized_arango_env()
-    if not raw["user"]:
+    if require_credentials and not raw["user"]:
         raise ValueError(
             "ARANGO_USER / ARANGO_USERNAME not set (and no repo-local "
             "hive_arango.env found supplying them)"
         )
-    if not raw["password"]:
+    if require_credentials and not raw["password"]:
         raise ValueError(
             "ARANGO_PASS / ARANGO_PASSWORD not set (and no repo-local "
             "hive_arango.env found supplying them)"
@@ -54,18 +55,19 @@ def get_arango_config() -> ArangoConfig:
     )
 
 
-def get_pg_connect() -> dict[str, Any]:
+def get_pg_connect(*, require_credentials: bool = True) -> dict[str, Any]:
     """Resolve PostgreSQL connection params lazily.
 
     Reads POSTGRES_* variables from the environment at call time (not import
     time) so that ``--help`` and offline ``--dry-run`` do not crash on missing
-    credentials.  Missing required fields raise :class:`ValueError`.
+    credentials. Missing required fields raise :class:`ValueError` unless
+    ``require_credentials=False`` is used for configuration inspection.
     """
-    user = os.environ.get("POSTGRES_USER")
-    password = os.environ.get("POSTGRES_PASSWORD")
-    if not user:
+    user = os.environ.get("POSTGRES_USER", "")
+    password = os.environ.get("POSTGRES_PASSWORD", "")
+    if require_credentials and not user:
         raise ValueError("POSTGRES_USER not set")
-    if not password:
+    if require_credentials and not password:
         raise ValueError("POSTGRES_PASSWORD not set")
     return {
         "user": user,

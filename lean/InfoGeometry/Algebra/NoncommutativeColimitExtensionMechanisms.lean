@@ -279,6 +279,19 @@ lemma towerScalar_bottEmbed (n : ℕ) (m₀ : A) (X : ClTower A n) :
     towerScalar (n + 1) m₀ * bottEmbed X = bottEmbed (towerScalar n m₀ * X) := by
   apply ext_fin2 <;> simp [towerScalar, diagEmbed, bottEmbed]
 
+/-- The next-stage mass gap splits exactly into the previous mass gap in the
+upper-left Bott corner and the complementary lower-right scalar mass block.
+This Peirce decomposition is valid over arbitrary rings, including
+noncommutative coefficient rings. -/
+theorem mass_gap_one_step_peirce_decomposition
+    (m₀ : A) (n : ℕ) :
+    massGapOp m₀ (n + 1) =
+      bottEmbed (massGapOp m₀ n) +
+        (diagEmbed (towerScalar n m₀) - bottEmbed (towerScalar n m₀)) := by
+  dsimp [massGapOp, cantorProj]
+  apply InfoGeometry.Algebra.NoncommutativeHodgeParabolicTowerSynthesis.ext_fin2 <;>
+    simp [towerScalar, diagEmbed, bottEmbed, Matrix.mul_apply, Fin.sum_univ_two]
+
 lemma massGap_one_step_stability (m₀ : A) (n : ℕ) (Ψ : ClTower A n)
     (h_orth : cantorProj n * Ψ = 0) :
     cantorProj (n + 1) * bottEmbed Ψ = 0 ∧
@@ -325,6 +338,112 @@ theorem mass_gap_bott_iter_stability
         rw [h_stab_succ, ih_gap]
   refine ⟨h_ind.1, h_ind.2, ?_⟩
   rw [h_ind.2, h_base]
+
+/-- At one step, the mass-gap operator restricts to the previous-stage mass-gap
+operator on the Bott corner. This holds for every tower element; it does not
+require vacuum orthogonality. -/
+theorem mass_gap_one_step_action_stability
+    (m₀ : A) (n : ℕ) (Ψ : ClTower A n) :
+    massGapOp m₀ (n + 1) * bottEmbed Ψ =
+      bottEmbed (massGapOp m₀ n * Ψ) := by
+  dsimp [massGapOp, cantorProj]
+  change (towerScalar (n + 1) m₀ *
+    (1 - bottEmbed (cantorProj n))) * bottEmbed Ψ =
+      bottEmbed (towerScalar n m₀ * (1 - cantorProj n) * Ψ)
+  have hcorner : (1 - bottEmbed (cantorProj n)) * bottEmbed Ψ =
+      bottEmbed ((1 - cantorProj n) * Ψ) := by
+    apply ext_fin2 <;> simp [bottEmbed, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [mul_assoc, hcorner, towerScalar_bottEmbed]
+  congr 1
+  noncomm_ring
+
+/-- Every natural power of the one-step mass-gap action is compatible with the
+Bott corner embedding, for arbitrary (possibly noncommuting) ring coefficients. -/
+theorem mass_gap_one_step_power_action_stability
+    (m₀ : A) (n r : ℕ) (Ψ : ClTower A n) :
+    massGapOp m₀ (n + 1) ^ r * bottEmbed Ψ =
+      bottEmbed (massGapOp m₀ n ^ r * Ψ) := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+      rw [pow_succ']
+      calc
+        (massGapOp m₀ (n + 1) * massGapOp m₀ (n + 1) ^ r) * bottEmbed Ψ =
+            massGapOp m₀ (n + 1) *
+              (massGapOp m₀ (n + 1) ^ r * bottEmbed Ψ) := by rw [mul_assoc]
+        _ = massGapOp m₀ (n + 1) * bottEmbed (massGapOp m₀ n ^ r * Ψ) := by rw [ih]
+        _ = bottEmbed (massGapOp m₀ n * (massGapOp m₀ n ^ r * Ψ)) :=
+            mass_gap_one_step_action_stability m₀ n _
+        _ = bottEmbed (massGapOp m₀ n ^ (r + 1) * Ψ) := by
+            congr 1
+            rw [pow_succ']
+            noncomm_ring
+
+/-- **Unrestricted finite-stage Bott stability of the mass-gap power action**:
+every natural power intertwines with every finite iterate of the Bott corner
+embedding, with no orthogonality assumption on the state. This is an algebraic
+finite-stage result over an arbitrary ring; it does not assert analytic
+exponential continuity or topological KO-periodicity. -/
+theorem mass_gap_bott_iter_power_action_stability
+    (m₀ : A) (n k r : ℕ) (Ψ : ClTower A n) :
+    massGapOp m₀ (n + k) ^ r * bottEmbedIter k Ψ =
+      bottEmbedIter k (massGapOp m₀ n ^ r * Ψ) := by
+  induction k with
+  | zero => simp [bottEmbedIter]
+  | succ k ih =>
+      have hstep := mass_gap_one_step_power_action_stability m₀ (n + k) r
+        (bottEmbedIter k Ψ)
+      calc
+        massGapOp m₀ (n + (k + 1)) ^ r * bottEmbedIter (k + 1) Ψ =
+            bottEmbed (massGapOp m₀ (n + k) ^ r * bottEmbedIter k Ψ) := by
+              change massGapOp m₀ ((n + k) + 1) ^ r *
+                bottEmbed (bottEmbedIter k Ψ) = _
+              exact hstep
+        _ = bottEmbed (bottEmbedIter k (massGapOp m₀ n ^ r * Ψ)) := by rw [ih]
+        _ = bottEmbedIter (k + 1) (massGapOp m₀ n ^ r * Ψ) := rfl
+
+private def bottEmbedIterAddHom {n : ℕ} (k : ℕ) :
+    ClTower A n →+ ClTower A (n + k) where
+  toFun := bottEmbedIter k
+  map_zero' := bottEmbedIter_zero k
+  map_add' := bottEmbedIter_add k
+
+/-- Every polynomial with natural coefficients in the finite-stage mass-gap
+operator has an action compatible with every finite iterate of the Bott corner
+embedding. The proof uses only the noncommutative ring action and additivity of
+the corner map; it does not assert convergence of an analytic exponential. -/
+theorem mass_gap_bott_iter_polynomial_action_stability
+    (p : Polynomial ℕ) (m₀ : A) (n k : ℕ) (Ψ : ClTower A n) :
+    Polynomial.eval₂ (Nat.castRingHom (ClTower A (n + k)))
+        (massGapOp m₀ (n + k)) p * bottEmbedIter k Ψ =
+      bottEmbedIter k
+        (Polynomial.eval₂ (Nat.castRingHom (ClTower A n))
+          (massGapOp m₀ n) p * Ψ) := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq =>
+      simp only [Polynomial.eval₂_add, add_mul, bottEmbedIter_add, hp, hq]
+  | monomial r a =>
+      rw [Polynomial.eval₂_monomial, Polynomial.eval₂_monomial]
+      have hscale (Z : ClTower A n) :
+          bottEmbedIter k ((a : ClTower A n) * Z) =
+            (a : ClTower A (n + k)) * bottEmbedIter k Z := by
+        have h : bottEmbedIter k (a • Z) = a • bottEmbedIter k Z := by
+          exact (bottEmbedIterAddHom (A := A) (n := n) k).map_nsmul a Z
+        simpa only [nsmul_eq_mul] using h
+      calc
+        ((a : ClTower A (n + k)) * massGapOp m₀ (n + k) ^ r) * bottEmbedIter k Ψ =
+            (a : ClTower A (n + k)) *
+              (massGapOp m₀ (n + k) ^ r * bottEmbedIter k Ψ) := by rw [mul_assoc]
+        _ = (a : ClTower A (n + k)) *
+              bottEmbedIter k (massGapOp m₀ n ^ r * Ψ) := by
+                rw [mass_gap_bott_iter_power_action_stability]
+        _ = bottEmbedIter k
+              ((a : ClTower A n) * (massGapOp m₀ n ^ r * Ψ)) := by
+                rw [← hscale]
+        _ = bottEmbedIter k
+              (((a : ClTower A n) * massGapOp m₀ n ^ r) * Ψ) := by
+                congr 1
+                rw [mul_assoc]
 
 end ArchetypeE4_MultiStepMassGapCutoffIndependence
 

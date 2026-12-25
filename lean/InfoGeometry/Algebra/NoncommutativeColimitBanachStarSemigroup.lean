@@ -429,7 +429,8 @@ theorem cohSemigroupCompletion_zero [NormedAlgebra ℝ A] (m₀ : A) (z : ClInfO
       have hx' : x = toClInfOp n X := hx
       rw [hx', cohSemigroupCompletion_coe, coherenceProjCompletion_coe,
           cohSemigroupOp_toClInfOp, coherenceProjOp_toClInfOp]
-      simp [NormedSpace.exp_zero, towerScalar_one]
+      simp [NormedSpace.exp_zero,
+        InfoGeometry.Algebra.NoncommutativeCliffordColimitMassGapSynthesis.towerScalar_one]
 
 /-- **Global Semigroup Composition Law on `ClInfOpCompletion A`**: `T_{s+t}(z) = T_s(T_t(z))`. -/
 theorem cohSemigroupCompletion_add [NormedAlgebra ℝ A] [CompleteSpace A] (m₀ : A) (s t : ℝ)

@@ -5,6 +5,7 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import Mathlib
+import InfoGeometry.Algebra.NoncommutativeCliffordPrimitives
 
 /-!
 # Noncommutative Future Horizons Tower (`N₁`–`N₅`)
@@ -95,24 +96,19 @@ section HorizonN1_N5_InductiveCliffordTower
 
 universe u
 
-/-- The `n`-scale inductive dyadic operator tower `ClTower n A ≅ M_{2^n}(A) ≅ Cl(n,n) ⊗ A`. -/
-@[reducible] def ClTower : ℕ → Type u → Type u
-  | 0, A     => A
-  | n + 1, A => Matrix (Fin 2) (Fin 2) (ClTower n A)
+/-- Reordered-name view of the canonical dyadic matrix tower. -/
+abbrev ClTower (n : ℕ) (A : Type u) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.ClTower A n
 
-@[reducible] instance instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower n A)
-  | 0     => inferInstance
-  | n + 1 =>
-      let _ : Ring (ClTower n A) := instRingClTower n
-      inferInstanceAs (Ring (Matrix (Fin 2) (Fin 2) (ClTower n A)))
+/-- Compatibility name for the canonical tower ring structure; instance search
+uses the primitive owner's single global instance. -/
+abbrev instRingClTower {A : Type u} [Ring A] : ∀ n : ℕ, Ring (ClTower n A) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instRingClTower
 
-@[reducible] instance instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
-    ∀ n : ℕ, StarRing (ClTower n A)
-  | 0     => inferInstance
-  | n + 1 =>
-      let _ : Ring (ClTower n A) := instRingClTower n
-      let _ : StarRing (ClTower n A) := instStarRingClTower n
-      inferInstanceAs (StarRing (Matrix (Fin 2) (Fin 2) (ClTower n A)))
+/-- Compatibility name for the canonical tower star-ring structure. -/
+abbrev instStarRingClTower {A : Type u} [Ring A] [StarRing A] :
+    ∀ n : ℕ, StarRing (ClTower n A) :=
+  InfoGeometry.Algebra.NoncommutativeCliffordPrimitives.instStarRingClTower
 
 variable {A : Type u} [Ring A]
 

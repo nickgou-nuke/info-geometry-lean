@@ -2151,6 +2151,15 @@ private theorem g2_f0_y4_aux : g2F0 * g2Y4 - g2Y4 * g2F0 = (2 : ℝ) • g2Y3 :=
 private theorem g2_y3_y4_aux : g2Y3 * g2Y4 - g2Y4 * g2Y3 = (3 : ℝ) • g2Zneg2 := by
   rw [g2Y3_nf, g2Y4_nf, g2Zneg2_nf]; simp; module
 
+/-- Exact root brackets needed to identify the center of the five-dimensional
+positive nilradical for the `g2AlphaWeight` parabolic. The entries are stated
+in the existing `g2Basis` matrix carrier. -/
+theorem g2_p1_nilradical_bracket_data :
+    (g2X4 * g2E0 - g2E0 * g2X4 = (-3 : ℝ) • g2X1) ∧
+    (g2E0 * g2Y4 - g2Y4 * g2E0 = (3 : ℝ) • g2Y2) ∧
+    (g2X4 * g2Y4 - g2Y4 * g2X4 = (-2 : ℝ) • g2E0) :=
+  ⟨g2_x4_e0_aux, g2_e0_y4_aux, g2_x4_y4_aux⟩
+
 end MatrixUnitExpand
 
 private theorem g2Basis_mem_stabilizer_aux (k : Fin 14) :
@@ -3143,6 +3152,43 @@ private theorem g2Bracket_row_ge8 (i j : Fin 14) (hi : 8 ≤ i.val) (hij : i < j
   · have hH := g2H2_comm_basis 11; simp only [g2Basis] at hH; rw [← neg_sub, hH]
     exact Submodule.neg_mem _ (Submodule.smul_mem _ _ (hmem 11))
   · rw [g2_five_grading_and_cartan.1]; exact Submodule.zero_mem _
+
+/-- The compact generator `Zneg2 - Zpos2` rotates the two-dimensional center
+of the `g2AlphaWeight` positive nilradical, while the center translations
+commute. This is the exact `so(2) ⋉ ℝ²` bracket table in the declared
+`16 × 16` real matrix representation of split `g₂`. -/
+theorem g2_p1_wigner_e2_bracket_data :
+    ((g2Zneg2 - g2Zpos2) * g2X1 - g2X1 * (g2Zneg2 - g2Zpos2) = g2Y2) ∧
+    ((g2Zneg2 - g2Zpos2) * g2Y2 - g2Y2 * (g2Zneg2 - g2Zpos2) = -g2X1) ∧
+    (g2X1 * g2Y2 - g2Y2 * g2X1 = 0) := by
+  have hE1 : g2Zpos2 * g2X1 - g2X1 * g2Zpos2 = 0 := by
+    rw [g2Zpos2_nf, g2X1_nf]
+    simp
+  have hF1 : g2Zneg2 * g2X1 - g2X1 * g2Zneg2 = g2Y2 := by
+    rw [g2Zneg2_nf, g2X1_nf, g2Y2_nf]
+    simp
+    module
+  have hE2 : g2Zpos2 * g2Y2 - g2Y2 * g2Zpos2 = g2X1 := by
+    rw [g2Zpos2_nf, g2Y2_nf, g2X1_nf]
+    simp
+    module
+  have hF2 : g2Zneg2 * g2Y2 - g2Y2 * g2Zneg2 = 0 := by
+    rw [g2Zneg2_nf, g2Y2_nf]
+    simp
+  have h12 : g2X1 * g2Y2 - g2Y2 * g2X1 = 0 := by
+    rw [g2X1_nf, g2Y2_nf]
+    simp
+  refine ⟨?_, ?_, h12⟩
+  · calc
+      (g2Zneg2 - g2Zpos2) * g2X1 - g2X1 * (g2Zneg2 - g2Zpos2) =
+          (g2Zneg2 * g2X1 - g2X1 * g2Zneg2) -
+            (g2Zpos2 * g2X1 - g2X1 * g2Zpos2) := by noncomm_ring
+      _ = g2Y2 := by rw [hF1, hE1]; simp
+  · calc
+      (g2Zneg2 - g2Zpos2) * g2Y2 - g2Y2 * (g2Zneg2 - g2Zpos2) =
+          (g2Zneg2 * g2Y2 - g2Y2 * g2Zneg2) -
+            (g2Zpos2 * g2Y2 - g2Y2 * g2Zpos2) := by noncomm_ring
+      _ = -g2X1 := by rw [hF2, hE2]; simp
 
 end MatrixUnitExpand2
 

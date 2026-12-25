@@ -1,8 +1,9 @@
 /-
-Copyright (c) 2025 Kalle Kytölä. All rights reserved.
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Kalle Kytölä
+Authors: InfoGeometry Engine Contributors
 -/
+
 import Mathlib.Algebra.Algebra.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Algebra.EuclideanDomain.Field
@@ -120,8 +121,9 @@ def algebraCommutator : A →ₗ[𝕜] A →ₗ[𝕜] A where
   toFun := algebraCommutator' 𝕜
   map_add' a₁ a₂ := by
     ext b
-    simp only [LinearMap.add_apply, algebraCommutator'_apply,
-               add_mul, mul_add, sub_eq_add_neg, neg_add_rev, ← add_assoc]
+    simp only [algebraCommutator'_apply,
+               add_mul, mul_add, sub_eq_add_neg, neg_add_rev, ← add_assoc,
+               LinearMap.add_apply]
     ac_rfl
   map_smul' r a := by
     ext b

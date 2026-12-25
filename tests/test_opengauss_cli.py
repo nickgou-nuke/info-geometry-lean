@@ -165,13 +165,32 @@ def test_command_5_review(tmp_path: Optional[Path] = None):
         "theorem add_comm_test (x y : ℝ) : x + y = y + x := by ring\n",
         encoding="utf-8",
     )
-    rep2 = review_file(clean_file, gate="GATE_2")
+    unverified_file = tmp_path / "Unverified.lean"
+    unverified_file.write_text(
+        "axiom made_up : False\ntheorem false_claim : False := made_up\n",
+        encoding="utf-8",
+    )
+    dirty_file = tmp_path / "Dirty.lean"
+    dirty_file.write_text(
+        "-- This file proves quantum gravity completely!\n"
+        "theorem dirty_unification : True := by sorry\n",
+        encoding="utf-8",
+    )
+    # The staged hook has separate integration coverage. Keep this file-local
+    # review test independent of the repository's potentially large Git index.
+    with patch(
+        "tools.infra.opengauss_cli.subprocess.run",
+        return_value=SimpleNamespace(returncode=0, stderr="", stdout=""),
+    ):
+        rep2 = review_file(clean_file, gate="GATE_2")
+        rep4 = review_file(clean_file, gate="GATE_4")
+        rep_unverified = review_file(unverified_file, gate="GATE_4")
+        rep_dirty = review_file(dirty_file, gate="GATE_4")
     assert rep2.verdict == "PASS"
     assert rep2.sorry_count == 0
     assert rep2.review_authority == "automated_source_preflight"
     assert rep2.independent_semantic_audit_performed is False
 
-    rep4 = review_file(clean_file, gate="GATE_4")
     assert rep4.verdict == "STATIC_REVIEW_PASSED_KERNEL_UNVERIFIED"
     assert rep4.kernel_checked is False
     assert rep4.custom_axioms is None
@@ -179,25 +198,12 @@ def test_command_5_review(tmp_path: Optional[Path] = None):
     assert rep4.independent_semantic_audit_performed is False
 
     # Static screening rejects repo-authored axiom declarations immediately via QMS_AXIOM.
-    unverified_file = tmp_path / "Unverified.lean"
-    unverified_file.write_text(
-        "axiom made_up : False\ntheorem false_claim : False := made_up\n",
-        encoding="utf-8",
-    )
-    rep_unverified = review_file(unverified_file, gate="GATE_4")
     assert rep_unverified.verdict == "REJECTED"
     assert any(t["trap_id"] == "QMS_AXIOM" for t in rep_unverified.trap_violations)
     assert rep_unverified.kernel_checked is False
     assert rep_unverified.custom_axioms is None
 
     # Test file with sorry and hype
-    dirty_file = tmp_path / "Dirty.lean"
-    dirty_file.write_text(
-        "-- This file proves quantum gravity completely!\n"
-        "theorem dirty_unification : True := by sorry\n",
-        encoding="utf-8",
-    )
-    rep_dirty = review_file(dirty_file, gate="GATE_4")
     assert rep_dirty.verdict == "REJECTED"
     assert rep_dirty.sorry_count == 1
     assert len(rep_dirty.scope_inflation_warnings) >= 1
@@ -224,7 +230,17 @@ def test_review_json_distinguishes_automated_preflight_from_independent_audit(tm
 
 def test_command_6_checkpoint():
     """Verify checkpoint captures state without staging unrelated work."""
-    receipt = execute_checkpoint(message="Unit test checkpoint verification", dry_run=False)
+    def run_git_or_gate(command, **_kwargs):
+        if command == ["git", "status", "--porcelain"]:
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        if command == ["git", "rev-parse", "--short", "HEAD"]:
+            return SimpleNamespace(returncode=0, stdout="testhead\n", stderr="")
+        if command[-1:] == ["tools/quality/proof_proxy_staged_gate.py"]:
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        raise AssertionError(f"unexpected checkpoint subprocess: {command!r}")
+
+    with patch("tools.infra.opengauss_cli.subprocess.run", side_effect=run_git_or_gate):
+        receipt = execute_checkpoint(message="Unit test checkpoint verification", dry_run=False)
     assert receipt.status == "CHECKPOINT_SAVED"
     assert receipt.git_head != ""
     assert isinstance(receipt.staged_files, list)

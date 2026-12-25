@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.ExteriorSpinorChiralityBridge
@@ -23,8 +29,6 @@ namespace InfoGeometry.Clifford.ExteriorDegreeFourierClock
 open InfoGeometry.Algebra.FourthRootSpectralProjectors
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
-local instance : MulAction ℂ (ExteriorAlgebra ℂ V) := Algebra.toModule.toMulAction
 
 /-- A scalar change of generators extended by the native exterior universal property. -/
 def phaseMap (z : ℂ) : ExteriorAlgebra ℂ V →ₐ[ℂ] ExteriorAlgebra ℂ V :=
@@ -121,35 +125,33 @@ theorem degreeClock_wedgeWord (vs : List V) :
   change phaseMap Complex.I (wedgeWord vs) = _
   rw [phaseMap_wedgeWord, I_pow_degreeResidue]
 
-private theorem degreeProjector_eq (k : Fin 4) :
-    degreeProjector (V := V) k = projector (degreeClock (V := V)) k :=
-  rfl
-
 /-- The requested degree-mod-four selection is valid for this clock. -/
 theorem degreeProjector_wedgeWord (k : Fin 4) (vs : List V) :
     degreeProjector k (wedgeWord vs) =
       if k = degreeResidue vs.length then wedgeWord vs else 0 := by
-  have h := projector_on_eigenvector degreeClock k (degreeResidue vs.length)
-    (wedgeWord vs) (degreeClock_wedgeWord vs)
-  rw [degreeProjector_eq]
-  exact h
+  have hclk := degreeClock_wedgeWord vs
+  unfold degreeProjector
+  generalize degreeClock (V := V) = U at hclk ⊢
+  exact projector_on_eigenvector U k (degreeResidue vs.length) (wedgeWord vs) hclk
 
 theorem degreeProjector_idempotent (k : Fin 4) :
     degreeProjector (V := V) k * degreeProjector k = degreeProjector k := by
-  have h := projector_idempotent (degreeClock (V := V)) degreeClock_fourth k
-  simp only [degreeProjector_eq]
-  exact h
+  have h4 := degreeClock_fourth (V := V)
+  unfold degreeProjector
+  generalize degreeClock (V := V) = U at h4 ⊢
+  exact projector_idempotent U h4 k
 
 theorem degreeProjector_orthogonal (k l : Fin 4) (hkl : k ≠ l) :
     degreeProjector (V := V) k * degreeProjector l = 0 := by
-  have h := projector_orthogonal (degreeClock (V := V)) degreeClock_fourth k l hkl
-  simp only [degreeProjector_eq]
-  exact h
+  have h4 := degreeClock_fourth (V := V)
+  unfold degreeProjector
+  generalize degreeClock (V := V) = U at h4 ⊢
+  exact projector_orthogonal U h4 k l hkl
 
 theorem degreeProjector_complete : (∑ k, degreeProjector (V := V) k) = 1 := by
-  have h := projector_sum (degreeClock (V := V))
-  simp only [degreeProjector_eq]
-  exact h
+  unfold degreeProjector
+  generalize degreeClock (V := V) = U
+  exact projector_sum U
 
 @[simp] theorem degreeClock_one : degreeClock (V := V) 1 = 1 := by
   change phaseMap Complex.I 1 = 1

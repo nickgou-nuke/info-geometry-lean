@@ -73,25 +73,27 @@ def finitePrimeWaveCosine (S : Finset ℕ) (t : ℝ) : ℝ :=
   S.sum (fun n =>
     primeWeight n * (2 * Real.cos (t * logFrequency n)))
 
-/-- Finite prime-power cosine potential in logarithmic frequency.  The
-factor `1/2` removes the duplicated `± log n` phase contribution in
-`finitePrimeWaveCosine`. -/
-def finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) : ℝ :=
-  -(1 / 2 : ℝ) * finitePrimeWaveCosine (Finset.Icc 2 cutoff) t
+/-! ### Finite-support cosine potential -/
 
-/-- The derivative of the finite prime-power potential is an owned finite
-sum of sine modes.  This is a calculus identity for the defined finite
+/-- Finite prime-power cosine potential for an arbitrary finite support in
+logarithmic frequency. The factor `1/2` removes the duplicated `± log n`
+phase contribution in `finitePrimeWaveCosine`. -/
+def finitePrimeWavePotentialOn (S : Finset ℕ) (t : ℝ) : ℝ :=
+  -(1 / 2 : ℝ) * finitePrimeWaveCosine S t
+
+/-- The derivative of the finite-support prime-wave potential is an owned
+finite sum of sine modes. This is a calculus identity for the defined finite
 potential; it does not assert a Guinand--Weil formula or that this sum peaks
 at zeta-zero heights. -/
-theorem deriv_finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) :
-    deriv (finitePrimeWavePotential cutoff) t =
-      ∑ n ∈ Finset.Icc 2 cutoff,
+theorem deriv_finitePrimeWavePotentialOn (S : Finset ℕ) (t : ℝ) :
+    deriv (finitePrimeWavePotentialOn S) t =
+      ∑ n ∈ S,
         primeWeight n * logFrequency n * Real.sin (t * logFrequency n) := by
   have hsum : HasDerivAt
       (fun y : ℝ =>
-        ∑ n ∈ Finset.Icc 2 cutoff,
+        ∑ n ∈ S,
           primeWeight n * (2 * Real.cos (y * logFrequency n)))
-      (∑ n ∈ Finset.Icc 2 cutoff,
+      (∑ n ∈ S,
         primeWeight n * (2 * (-Real.sin (t * logFrequency n) * logFrequency n))) t := by
     apply HasDerivAt.fun_sum
     intro n hn
@@ -109,18 +111,15 @@ theorem deriv_finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) :
     · ring
   have hderiv := hsum.deriv
   change deriv (fun y : ℝ => -(1 / 2 : ℝ) *
-    finitePrimeWaveCosine (Finset.Icc 2 cutoff) y) t = _
-  rw [show (fun y : ℝ => -(1 / 2 : ℝ) *
-      finitePrimeWaveCosine (Finset.Icc 2 cutoff) y) =
+    finitePrimeWaveCosine S y) t = _
+  rw [show (fun y : ℝ => -(1 / 2 : ℝ) * finitePrimeWaveCosine S y) =
       fun y : ℝ => -(1 / 2 : ℝ) *
-        (∑ n ∈ Finset.Icc 2 cutoff,
-          primeWeight n * (2 * Real.cos (y * logFrequency n))) by
-        rfl]
+        (∑ n ∈ S, primeWeight n * (2 * Real.cos (y * logFrequency n))) by rfl]
   rw [show deriv (fun y : ℝ => -(1 / 2 : ℝ) *
-      (∑ n ∈ Finset.Icc 2 cutoff,
+      (∑ n ∈ S,
         primeWeight n * (2 * Real.cos (y * logFrequency n)))) t =
       -(1 / 2 : ℝ) * deriv (fun y : ℝ =>
-        ∑ n ∈ Finset.Icc 2 cutoff,
+        ∑ n ∈ S,
           primeWeight n * (2 * Real.cos (y * logFrequency n))) t by
         simp only [deriv_const_mul_field]]
   rw [hderiv]
@@ -128,6 +127,23 @@ theorem deriv_finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) :
   apply Finset.sum_congr rfl
   intro n hn
   ring
+
+/-- Finite prime-power cosine potential on the standard interval `[2, cutoff]`.
+The arbitrary-support construction is `finitePrimeWavePotentialOn`. -/
+def finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) : ℝ :=
+  finitePrimeWavePotentialOn (Finset.Icc 2 cutoff) t
+
+/-- The standard cutoff derivative is the arbitrary finite-support theorem
+specialized to `[2, cutoff]`. This theorem remains the stable interface used by
+the dynamics layer. -/
+theorem deriv_finitePrimeWavePotential (cutoff : ℕ) (t : ℝ) :
+    deriv (finitePrimeWavePotential cutoff) t =
+      ∑ n ∈ Finset.Icc 2 cutoff,
+        primeWeight n * logFrequency n * Real.sin (t * logFrequency n) := by
+  have hfn : finitePrimeWavePotential cutoff = finitePrimeWavePotentialOn (Finset.Icc 2 cutoff) :=
+    rfl
+  rw [hfn]
+  exact deriv_finitePrimeWavePotentialOn (Finset.Icc 2 cutoff) t
 
 /-- A finite spectral notch is an explicit zero of the finite wave amplitude. -/
 def absorptionNotch (S : Finset ℕ) (t : ℝ) : Prop :=

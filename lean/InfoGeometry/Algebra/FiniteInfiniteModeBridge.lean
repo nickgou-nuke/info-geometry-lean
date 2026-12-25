@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Algebra.FiniteN2Induction
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Algebra.N2ModeCentralExtension
@@ -288,7 +294,7 @@ Affine Kac-Moody current closure: shifted loop-current bracket plus the
 explicit residue central cocycle.
 -/
 theorem affine_current_bracket_structural_plus_central
-    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜]
+    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜] [HasUniqueDiv 𝕜]
     (𝓰 : Type u) [LieRing 𝓰] [LieAlgebra 𝕜 𝓰]
     (Φ : LinearMap.BilinForm 𝕜 𝓰)
     (hΦ : Φ.lieInvariant 𝓰)
@@ -312,7 +318,7 @@ Affine Kac-Moody central-extension readback for arbitrary loop-current
 elements: loop bracket plus residue cocycle.
 -/
 theorem affine_bracket_eq_loop_bracket_plus_cocycle
-    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜]
+    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜] [HasUniqueDiv 𝕜]
     (𝓰 : Type u) [LieRing 𝓰] [LieAlgebra 𝕜 𝓰]
     (Φ : LinearMap.BilinForm 𝕜 𝓰)
     (hΦ : Φ.lieInvariant 𝓰)

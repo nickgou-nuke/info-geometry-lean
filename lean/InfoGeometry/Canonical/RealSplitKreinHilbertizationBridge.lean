@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.Cl55MasterWittSpinorEnvelopeBridge
@@ -341,8 +347,8 @@ theorem masterBoundedTransform_chiral_transitions :
     exact congrArg ((1 / 2 : ℝ) • ·) masterHodgeDirac_comp_projectorMinus
 
 /-- Algebraic spectral polynomial and resolvent identity for `masterBoundedTransform`:
-`(F - r I)(F + r I) = (3/4 - r^2) I`, yielding an explicit two-sided inverse whenever
-`r^2 ≠ 3/4`. -/
+`(F - r I)(F + r I) = (3/4 - r^2) I`. This factorization gives the displayed left inverse
+away from `r^2 = 3/4`. -/
 theorem masterBoundedTransform_resolvent_identity (r : ℝ) :
     (masterBoundedTransform - r • (1 : Mat32)) *
         (masterBoundedTransform + r • (1 : Mat32)) =
@@ -363,7 +369,7 @@ theorem masterBoundedTransform_resolvent_identity (r : ℝ) :
           rw [sub_smul]
           abel
 
-/-- Explicit two-sided resolvent inverse of `masterBoundedTransform - r • 1` off `r^2 = 3/4`. -/
+/-- Explicit left inverse of `masterBoundedTransform - r • 1` off `r^2 = 3/4`. -/
 theorem masterBoundedTransform_sub_smul_inv {r : ℝ} (hr : r ^ 2 ≠ (3 / 4 : ℝ)) :
     (masterBoundedTransform - r • (1 : Mat32)) *
         (((3 / 4 : ℝ) - r ^ 2)⁻¹ • (masterBoundedTransform + r • (1 : Mat32))) =

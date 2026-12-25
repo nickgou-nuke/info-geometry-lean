@@ -72,6 +72,7 @@ class RelationshipIdentityTests(unittest.TestCase):
         cur.fetchall.return_value = []
         with patch.object(sys, "argv", ["importer", "--generation-id", "example",
                                         "--legacy-additive"]), \
+             patch.dict(os.environ, {"POSTGRES_USER": "test", "POSTGRES_PASSWORD": "test"}), \
              patch.object(self.importer, "connect_arango", return_value=db), \
              patch.object(self.importer, "resolve_decl_graph_generation", return_value={
                  "declCollection": "decls_example", "edgeCollection": "edges_example",

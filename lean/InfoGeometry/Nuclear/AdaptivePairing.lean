@@ -13,9 +13,10 @@ set_option autoImplicit false
 /-!
 # Twelve-Orbital Pairing Hierarchy and Adaptive Equitable Synthesis
 
-Unifies nuclear pair-space combinatorics, constant-interaction (Richardson–Gaudin)
-pair-hopping modes, equitable partition refinement, and variational Rayleigh
-energy bracketing:
+Unifies nuclear pair-space combinatorics, a uniform all-to-all pair-hopping
+matrix, equitable partition refinement, and variational Rayleigh energy
+bracketing. The constant matrix model below is not a Richardson–Gaudin Bethe
+Hamiltonian or an exact solution of the nuclear pairing spectrum:
 
 1. `twelveOrbital_card_identities`:
    exact cardinalities for the 12-orbital pairing hierarchy (`C(12, 2) = 66`,

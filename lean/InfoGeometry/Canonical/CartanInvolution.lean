@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.QuaternionCondensate
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Clifford.DiracPauliGamma
@@ -685,8 +691,9 @@ theorem cl13CToDiracMatrix_bijective :
 def cl13CDiracEquiv : CliffordAlgebra Q13C ≃ₐ[ℂ] DiracMatrix :=
   AlgEquiv.ofBijective cl13CToDiracMatrix cl13CToDiracMatrix_bijective
 
-/-- Cross-owner bridge: the real spacetime quaternion algebra `Cl(1, 3)` embeds cleanly
-alongside its complexification `Cl(1, 3; ℂ) ≃ₐ[ℂ] M₄(ℂ)`. -/
+/-- Re-export of the real `Cl(1, 3) ≃ M₂(ℍ)` equivalence owned by
+`RealSpacetimeQuaternion`. This declaration does not assert a scalar-extension
+comparison with the complex `Cl(1, 3; ℂ) ≃ M₄(ℂ)` equivalence above. -/
 def realSpacetimeQuaternionBridge :
     HestenesCl14.Cl14 ≃ₐ[ℝ] InfoGeometry.Clifford.RealSpacetimeQuaternion.QuaternionMatrix :=
   InfoGeometry.Clifford.RealSpacetimeQuaternion.cl13QuaternionEquiv

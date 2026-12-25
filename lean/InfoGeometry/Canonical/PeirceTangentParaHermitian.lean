@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.MatrixPeirceZorn.MatrixGeometry
 import InfoGeometry.Core.PeirceMatrixPerfectPairing
 import InfoGeometry.Canonical.LieJordanMatrixGeometry
+import InfoGeometry.ModularForms.OperatorSiegelModularForms
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
@@ -522,5 +523,511 @@ theorem realSymplecticForm_orthogonal_negative (p : Mat n) (hp : p * p = p) :
       (negativeTangent p).restrictScalars ℝ := by
   change (realPartBilin (symplecticForm p hp)).orthogonal _ = _
   rw [realPartBilin_orthogonal, symplecticForm_orthogonal_negative p hp]
+
+/-! ## Noncommutative `*`-ring Peirce tangent and three-slice separation -/
+
+section PeirceTangentNC
+
+namespace PeirceTangentNC
+
+open InfoGeometry.ModularForms.OperatorSiegel
+
+section RingPeirce
+
+variable {B : Type*} [Ring B]
+
+/-- Additive tangent subgroup `{x : B | p * x + x * p = x}` at an idempotent `p : B`. -/
+def tangentSpace (p : B) : AddSubgroup B where
+  carrier := {x : B | p * x + x * p = x}
+  zero_mem' := by simp
+  add_mem' {x y} hx hy := by
+    change p * (x + y) + (x + y) * p = x + y
+    calc p * (x + y) + (x + y) * p = (p * x + x * p) + (p * y + y * p) := by noncomm_ring
+      _ = x + y := by rw [hx, hy]
+  neg_mem' {x} hx := by
+    change p * (-x) + (-x) * p = -x
+    calc p * (-x) + (-x) * p = -(p * x + x * p) := by noncomm_ring
+      _ = -x := by rw [hx]
+
+@[simp] theorem mem_tangentSpace (p x : B) :
+    x ∈ tangentSpace p ↔ p * x + x * p = x := Iff.rfl
+
+private lemma idemp_tangent_diag_zero {p x : B} (hp : p * p = p) (hx : p * x + x * p = x) :
+    p * x * p = 0 := by
+  have hleft := congrArg (fun y => p * y) hx
+  rw [mul_add, ← mul_assoc p p x, hp, ← mul_assoc p x p] at hleft
+  exact add_left_cancel (hleft.trans (add_zero (p * x)).symm)
+
+/-- Para-complex involution `K(x) = p * x - x * p` on `tangentSpace p` for `p * p = p`. -/
+def paraMap (p : B) (hp : p * p = p) : tangentSpace p →+ tangentSpace p where
+  toFun x := ⟨p * x.val - x.val * p, by
+    change p * (p * x.val - x.val * p) + (p * x.val - x.val * p) * p = p * x.val - x.val * p
+    calc p * (p * x.val - x.val * p) + (p * x.val - x.val * p) * p
+        = (p * p) * x.val - x.val * (p * p) := by noncomm_ring
+      _ = p * x.val - x.val * p := by rw [hp]⟩
+  map_zero' := by apply Subtype.ext; simp
+  map_add' x y := by
+    apply Subtype.ext
+    change p * (x.val + y.val) - (x.val + y.val) * p =
+      (p * x.val - x.val * p) + (p * y.val - y.val * p)
+    noncomm_ring
+
+@[simp] theorem paraMap_val (p : B) (hp : p * p = p) (x : tangentSpace p) :
+    (paraMap p hp x).val = p * x.val - x.val * p := rfl
+
+theorem paraMap_val_eq_grading_mul (p : B) (hp : p * p = p) (x : tangentSpace p) :
+    (paraMap p hp x).val = (2 * p - 1) * x.val := by
+  have hx := (mem_tangentSpace p x.val).mp x.property
+  calc (paraMap p hp x).val = p * x.val - x.val * p := rfl
+    _ = 2 * (p * x.val) - (p * x.val + x.val * p) := by noncomm_ring
+    _ = 2 * (p * x.val) - x.val := by rw [hx]
+    _ = (2 * p - 1) * x.val := by noncomm_ring
+
+theorem paraMap_involutive (p : B) (hp : p * p = p) :
+    Function.Involutive (paraMap p hp) := by
+  intro x
+  have hx := (mem_tangentSpace p x.val).mp x.property
+  have hpxp := idemp_tangent_diag_zero hp hx
+  apply Subtype.ext
+  change p * (p * x.val - x.val * p) - (p * x.val - x.val * p) * p = x.val
+  calc p * (p * x.val - x.val * p) - (p * x.val - x.val * p) * p
+      = (p * p) * x.val + x.val * (p * p) - (p * x.val * p + p * x.val * p) := by noncomm_ring
+    _ = p * x.val + x.val * p - (0 + 0) := by rw [hp, hpxp]
+    _ = x.val := by rw [hx, add_zero, sub_zero]
+
+/-- Para involution as an additive equivalence on `tangentSpace p`. -/
+def paraEquiv (p : B) (hp : p * p = p) : tangentSpace p ≃+ tangentSpace p where
+  toFun := paraMap p hp
+  invFun := paraMap p hp
+  left_inv := paraMap_involutive p hp
+  right_inv := paraMap_involutive p hp
+  map_add' := (paraMap p hp).map_add
+
+/-- Positive Peirce corner `p B (1 - p)` inside `tangentSpace p`. -/
+def positiveTangent (p : B) : AddSubgroup (tangentSpace p) where
+  carrier := {x : tangentSpace p | p * x.val * (1 - p) = x.val}
+  zero_mem' := by simp
+  add_mem' {x y} hx hy := by
+    change p * (x.val + y.val) * (1 - p) = x.val + y.val
+    calc p * (x.val + y.val) * (1 - p) = p * x.val * (1 - p) + p * y.val * (1 - p) := by
+          noncomm_ring
+      _ = x.val + y.val := by rw [hx, hy]
+  neg_mem' {x} hx := by
+    change p * (-x.val) * (1 - p) = -x.val
+    calc p * (-x.val) * (1 - p) = -(p * x.val * (1 - p)) := by noncomm_ring
+      _ = -x.val := by rw [hx]
+
+/-- Negative Peirce corner `(1 - p) B p` inside `tangentSpace p`. -/
+def negativeTangent (p : B) : AddSubgroup (tangentSpace p) where
+  carrier := {x : tangentSpace p | (1 - p) * x.val * p = x.val}
+  zero_mem' := by simp
+  add_mem' {x y} hx hy := by
+    change (1 - p) * (x.val + y.val) * p = x.val + y.val
+    calc (1 - p) * (x.val + y.val) * p = (1 - p) * x.val * p + (1 - p) * y.val * p := by
+          noncomm_ring
+      _ = x.val + y.val := by rw [hx, hy]
+  neg_mem' {x} hx := by
+    change (1 - p) * (-x.val) * p = -x.val
+    calc (1 - p) * (-x.val) * p = -((1 - p) * x.val * p) := by noncomm_ring
+      _ = -x.val := by rw [hx]
+
+@[simp] theorem mem_positiveTangent (p : B) (x : tangentSpace p) :
+    x ∈ positiveTangent p ↔ p * x.val * (1 - p) = x.val := Iff.rfl
+
+@[simp] theorem mem_negativeTangent (p : B) (x : tangentSpace p) :
+    x ∈ negativeTangent p ↔ (1 - p) * x.val * p = x.val := Iff.rfl
+
+/-- Positive Peirce corner projection into `tangentSpace p`. -/
+def posPart (p : B) (hp : p * p = p) (x : B) : tangentSpace p :=
+  ⟨p * x * (1 - p), by
+    change p * (p * x * (1 - p)) + (p * x * (1 - p)) * p = p * x * (1 - p)
+    calc p * (p * x * (1 - p)) + (p * x * (1 - p)) * p
+        = (p * p) * x * (1 - p) + p * x * (p - p * p) := by noncomm_ring
+      _ = p * x * (1 - p) := by rw [hp, sub_self, mul_zero, add_zero]⟩
+
+/-- Negative Peirce corner projection into `tangentSpace p`. -/
+def negPart (p : B) (hp : p * p = p) (x : B) : tangentSpace p :=
+  ⟨(1 - p) * x * p, by
+    change p * ((1 - p) * x * p) + ((1 - p) * x * p) * p = (1 - p) * x * p
+    calc p * ((1 - p) * x * p) + ((1 - p) * x * p) * p
+        = (p - p * p) * x * p + (1 - p) * x * (p * p) := by noncomm_ring
+      _ = (1 - p) * x * p := by rw [hp, sub_self]; simp only [zero_mul, zero_add]⟩
+
+theorem posPart_mem_positiveTangent (p : B) (hp : p * p = p) (x : B) :
+    posPart p hp x ∈ positiveTangent p := by
+  change p * (p * x * (1 - p)) * (1 - p) = p * x * (1 - p)
+  calc p * (p * x * (1 - p)) * (1 - p)
+      = (p * p) * x * ((1 - p) * (1 - p)) := by noncomm_ring
+    _ = p * x * (1 - p) := by
+        have hq : (1 - p) * (1 - p) = 1 - p := by noncomm_ring [hp]
+        rw [hp, hq]
+
+theorem negPart_mem_negativeTangent (p : B) (hp : p * p = p) (x : B) :
+    negPart p hp x ∈ negativeTangent p := by
+  change (1 - p) * ((1 - p) * x * p) * p = (1 - p) * x * p
+  calc (1 - p) * ((1 - p) * x * p) * p
+      = ((1 - p) * (1 - p)) * x * (p * p) := by noncomm_ring
+    _ = (1 - p) * x * p := by
+        have hq : (1 - p) * (1 - p) = 1 - p := by noncomm_ring [hp]
+        rw [hp, hq]
+
+theorem tangent_eq_posPart_add_negPart (p : B) (hp : p * p = p) (x : tangentSpace p) :
+    posPart p hp x.val + negPart p hp x.val = x := by
+  have hx := (mem_tangentSpace p x.val).mp x.property
+  have hpxp := idemp_tangent_diag_zero hp hx
+  apply Subtype.ext
+  change p * x.val * (1 - p) + (1 - p) * x.val * p = x.val
+  calc p * x.val * (1 - p) + (1 - p) * x.val * p
+      = p * x.val + x.val * p - (p * x.val * p + p * x.val * p) := by noncomm_ring
+    _ = x.val := by rw [hx, hpxp, add_zero, sub_zero]
+
+theorem paraMap_positive (p : B) (hp : p * p = p) (x : tangentSpace p)
+    (hx : x ∈ positiveTangent p) : paraMap p hp x = x := by
+  have hfix : p * x.val * (1 - p) = x.val := hx
+  apply Subtype.ext
+  change p * x.val - x.val * p = x.val
+  rw [← hfix]
+  calc p * (p * x.val * (1 - p)) - (p * x.val * (1 - p)) * p
+      = (p * p) * x.val * (1 - p) - p * x.val * (p - p * p) := by noncomm_ring
+    _ = p * x.val * (1 - p) := by rw [hp, sub_self, mul_zero, sub_zero]
+
+theorem paraMap_negative (p : B) (hp : p * p = p) (x : tangentSpace p)
+    (hx : x ∈ negativeTangent p) : paraMap p hp x = -x := by
+  have hfix : (1 - p) * x.val * p = x.val := hx
+  apply Subtype.ext
+  change p * x.val - x.val * p = -x.val
+  rw [← hfix]
+  calc p * ((1 - p) * x.val * p) - ((1 - p) * x.val * p) * p
+      = (p - p * p) * x.val * p - (1 - p) * x.val * (p * p) := by noncomm_ring
+    _ = -((1 - p) * x.val * p) := by rw [hp, sub_self]; simp only [zero_mul, zero_sub]
+
+/-- Trace bilinear pairing on `tangentSpace p` over `[Ring B]`. -/
+def traceForm {R : Type*} [AddCommGroup R] (τ : B →+ R) (p : B) :
+    tangentSpace p →+ tangentSpace p →+ R where
+  toFun x :=
+    { toFun := fun y => τ (x.val * y.val)
+      map_zero' := by simp
+      map_add' := fun y z => by simp [mul_add, map_add] }
+  map_zero' := by ext y; simp
+  map_add' x y := by ext z; simp [add_mul, map_add]
+
+@[simp] theorem traceForm_apply {R : Type*} [AddCommGroup R] (τ : B →+ R) (p : B)
+    (x y : tangentSpace p) :
+    traceForm τ p x y = τ (x.val * y.val) := rfl
+
+theorem traceForm_symmetric {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (x y : tangentSpace p) :
+    traceForm τ p x y = traceForm τ p y x :=
+  hcyc x.val y.val
+
+/-- Left-`K` symplectic pairing `ω(x, y) = τ((p * x - x * p) * y)` on `tangentSpace p`. -/
+def symplecticForm {R : Type*} [AddCommGroup R] (τ : B →+ R) (p : B) (hp : p * p = p) :
+    tangentSpace p →+ tangentSpace p →+ R :=
+  (traceForm τ p).comp (paraMap p hp)
+
+@[simp] theorem symplecticForm_apply {R : Type*} [AddCommGroup R] (τ : B →+ R) (p : B)
+    (hp : p * p = p) (x y : tangentSpace p) :
+    symplecticForm τ p hp x y = traceForm τ p (paraMap p hp x) y := rfl
+
+theorem traceForm_para_skew {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x y : tangentSpace p) :
+    traceForm τ p (paraMap p hp x) y + traceForm τ p x (paraMap p hp y) = 0 := by
+  simp only [traceForm_apply, paraMap_val, sub_mul, mul_sub, map_sub]
+  have h1 : τ (x.val * (y.val * p)) = τ (p * x.val * y.val) := by
+    calc τ (x.val * (y.val * p)) = τ ((x.val * y.val) * p) := by rw [mul_assoc]
+      _ = τ (p * (x.val * y.val)) := hcyc _ _
+      _ = τ (p * x.val * y.val) := by rw [mul_assoc]
+  have h2 : τ (x.val * p * y.val) = τ (x.val * (p * y.val)) := by rw [mul_assoc]
+  rw [h1, h2]
+  abel
+
+theorem traceForm_para_anti_isometry {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x y : tangentSpace p) :
+    traceForm τ p (paraMap p hp x) (paraMap p hp y) = -traceForm τ p x y := by
+  have h := traceForm_para_skew τ hcyc p hp x (paraMap p hp y)
+  rw [paraMap_involutive p hp y] at h
+  exact eq_neg_of_add_eq_zero_left h
+
+theorem symplecticForm_skew {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x y : tangentSpace p) :
+    symplecticForm τ p hp x y = -symplecticForm τ p hp y x := by
+  have h := traceForm_para_skew τ hcyc p hp x y
+  rw [traceForm_symmetric τ hcyc p x (paraMap p hp y)] at h
+  exact eq_neg_of_add_eq_zero_left h
+
+theorem symplecticForm_self_eq_zero {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x : tangentSpace p) :
+    symplecticForm τ p hp x x = 0 := by
+  simp only [symplecticForm_apply, traceForm_apply, paraMap_val, sub_mul, map_sub]
+  have h : τ (x.val * p * x.val) = τ (p * x.val * x.val) := by
+    calc τ (x.val * p * x.val) = τ (x.val * (p * x.val)) := by rw [mul_assoc]
+      _ = τ ((p * x.val) * x.val) := hcyc _ _
+      _ = τ (p * x.val * x.val) := by rw [mul_assoc]
+  rw [h, sub_self]
+
+/-- **Peirce Tangent ↔ Global Para-Kähler Bridge:**
+In the positive/negative corner splitting `x = x₊ + x₋`, `traceForm` equals `paraMetric τ 1`
+and `symplecticForm` equals `paraSymp τ 1`. -/
+theorem traceForm_eq_paraMetric {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x y : tangentSpace p) :
+    traceForm τ p x y =
+      paraMetric τ 1 ((posPart p hp x.val).val, (negPart p hp x.val).val)
+        ((posPart p hp y.val).val, (negPart p hp y.val).val) := by
+  have hx := tangent_eq_posPart_add_negPart p hp x
+  have hy := tangent_eq_posPart_add_negPart p hp y
+  have hpp : (posPart p hp x.val).val * (posPart p hp y.val).val = 0 := by
+    change (p * x.val * (1 - p)) * (p * y.val * (1 - p)) = 0
+    calc (p * x.val * (1 - p)) * (p * y.val * (1 - p))
+        = p * x.val * ((1 - p) * p) * y.val * (1 - p) := by noncomm_ring
+      _ = 0 := by
+          have hqp : (1 - p) * p = 0 := by noncomm_ring [hp]
+          rw [hqp, mul_zero, zero_mul, zero_mul]
+  have hnn : (negPart p hp x.val).val * (negPart p hp y.val).val = 0 := by
+    change ((1 - p) * x.val * p) * ((1 - p) * y.val * p) = 0
+    calc ((1 - p) * x.val * p) * ((1 - p) * y.val * p)
+        = (1 - p) * x.val * (p * (1 - p)) * y.val * p := by noncomm_ring
+      _ = 0 := by
+          have hpq : p * (1 - p) = 0 := by noncomm_ring [hp]
+          rw [hpq, mul_zero, zero_mul, zero_mul]
+  calc traceForm τ p x y
+      = traceForm τ p (posPart p hp x.val + negPart p hp x.val)
+          (posPart p hp y.val + negPart p hp y.val) := by rw [hx, hy]
+    _ = τ ((posPart p hp x.val).val * (posPart p hp y.val).val) +
+          τ ((posPart p hp x.val).val * (negPart p hp y.val).val) +
+          (τ ((negPart p hp x.val).val * (posPart p hp y.val).val) +
+          τ ((negPart p hp x.val).val * (negPart p hp y.val).val)) := by
+          simp only [map_add, AddMonoidHom.add_apply, traceForm_apply]
+          abel
+    _ = τ ((posPart p hp x.val).val * (negPart p hp y.val).val) +
+          τ ((posPart p hp y.val).val * (negPart p hp x.val).val) := by
+          rw [hpp, hnn, map_zero, zero_add, add_zero, hcyc (negPart p hp x.val).val _]
+    _ = paraMetric τ 1 ((posPart p hp x.val).val, (negPart p hp x.val).val)
+          ((posPart p hp y.val).val, (negPart p hp y.val).val) := by
+          simp only [paraMetric, paraHessian, one_mul, mul_one]
+
+theorem symplecticForm_eq_paraSymp {R : Type*} [AddCommGroup R] (τ : B →+ R)
+    (hcyc : ∀ a b : B, τ (a * b) = τ (b * a)) (p : B) (hp : p * p = p)
+    (x y : tangentSpace p) :
+    symplecticForm τ p hp x y =
+      paraSymp τ 1 ((posPart p hp x.val).val, (negPart p hp x.val).val)
+        ((posPart p hp y.val).val, (negPart p hp y.val).val) := by
+  have hx := tangent_eq_posPart_add_negPart p hp x
+  have hy := tangent_eq_posPart_add_negPart p hp y
+  have hKpos := paraMap_positive p hp (posPart p hp x.val) (posPart_mem_positiveTangent p hp x.val)
+  have hKneg := paraMap_negative p hp (negPart p hp x.val) (negPart_mem_negativeTangent p hp x.val)
+  have hpp : (posPart p hp x.val).val * (posPart p hp y.val).val = 0 := by
+    change (p * x.val * (1 - p)) * (p * y.val * (1 - p)) = 0
+    calc (p * x.val * (1 - p)) * (p * y.val * (1 - p))
+        = p * x.val * ((1 - p) * p) * y.val * (1 - p) := by noncomm_ring
+      _ = 0 := by
+          have hqp : (1 - p) * p = 0 := by noncomm_ring [hp]
+          rw [hqp, mul_zero, zero_mul, zero_mul]
+  have hnn : (negPart p hp x.val).val * (negPart p hp y.val).val = 0 := by
+    change ((1 - p) * x.val * p) * ((1 - p) * y.val * p) = 0
+    calc ((1 - p) * x.val * p) * ((1 - p) * y.val * p)
+        = (1 - p) * x.val * (p * (1 - p)) * y.val * p := by noncomm_ring
+      _ = 0 := by
+          have hpq : p * (1 - p) = 0 := by noncomm_ring [hp]
+          rw [hpq, mul_zero, zero_mul, zero_mul]
+  have hK : paraMap p hp (posPart p hp x.val + negPart p hp x.val) =
+      posPart p hp x.val - negPart p hp x.val := by
+    rw [map_add, hKpos, hKneg, sub_eq_add_neg]
+  calc symplecticForm τ p hp x y
+      = traceForm τ p (paraMap p hp (posPart p hp x.val + negPart p hp x.val))
+          (posPart p hp y.val + negPart p hp y.val) := by rw [hx, hy]; rfl
+    _ = traceForm τ p (posPart p hp x.val - negPart p hp x.val)
+          (posPart p hp y.val + negPart p hp y.val) := by rw [hK]
+    _ = τ ((posPart p hp x.val).val * (posPart p hp y.val).val) +
+          τ ((posPart p hp x.val).val * (negPart p hp y.val).val) -
+          (τ ((negPart p hp x.val).val * (posPart p hp y.val).val) +
+          τ ((negPart p hp x.val).val * (negPart p hp y.val).val)) := by
+          simp only [map_sub, map_add, AddMonoidHom.sub_apply, traceForm_apply]
+          abel
+    _ = τ ((posPart p hp x.val).val * (negPart p hp y.val).val) -
+          τ ((posPart p hp y.val).val * (negPart p hp x.val).val) := by
+          rw [hpp, hnn, map_zero, zero_add, add_zero, hcyc (negPart p hp x.val).val _]
+    _ = paraSymp τ 1 ((posPart p hp x.val).val, (negPart p hp x.val).val)
+          ((posPart p hp y.val).val, (negPart p hp y.val).val) := by
+          simp only [paraSymp, paraHessian, one_mul, mul_one]
+
+end RingPeirce
+
+section StarPeirce
+
+variable {B : Type*} [Ring B] [StarRing B]
+
+/-- Involution `star` preserves `tangentSpace p` for any self-adjoint idempotent `star p = p`. -/
+def starTangent (p : B) (hps : star p = p) : tangentSpace p →+ tangentSpace p where
+  toFun x := ⟨star x.val, by
+    change p * star x.val + star x.val * p = star x.val
+    calc p * star x.val + star x.val * p
+        = star x.val * star p + star p * star x.val := by rw [hps, add_comm]
+      _ = star (p * x.val + x.val * p) := by simp only [star_add, star_mul]
+      _ = star x.val := by rw [(mem_tangentSpace p x.val).mp x.property]⟩
+  map_zero' := by apply Subtype.ext; simp
+  map_add' x y := by apply Subtype.ext; simp
+
+@[simp] theorem starTangent_val (p : B) (hps : star p = p) (x : tangentSpace p) :
+    (starTangent p hps x).val = star x.val := rfl
+
+theorem paraMap_starTangent (p : B) (hp : p * p = p) (hps : star p = p) (x : tangentSpace p) :
+    paraMap p hp (starTangent p hps x) = -(starTangent p hps (paraMap p hp x)) := by
+  apply Subtype.ext
+  change p * star x.val - star x.val * p = -star (p * x.val - x.val * p)
+  simp only [star_sub, star_mul, hps]
+  abel
+
+theorem starTangent_positive_iff_negative (p : B) (hps : star p = p) (x : tangentSpace p) :
+    starTangent p hps x ∈ positiveTangent p ↔ x ∈ negativeTangent p := by
+  simp only [mem_positiveTangent, mem_negativeTangent, starTangent_val]
+  constructor
+  · intro h
+    have hs := congrArg star h
+    simpa only [star_mul, star_sub, star_one, star_star, hps, mul_assoc] using hs
+  · intro h
+    have hs := congrArg star h
+    simpa only [star_mul, star_sub, star_one, hps, mul_assoc] using hs
+
+theorem selfAdjoint_negPart_eq_star_posPart (p : B) (hp : p * p = p) (hps : star p = p)
+    {x : tangentSpace p} (hx : star x.val = x.val) :
+    (negPart p hp x.val).val = star (posPart p hp x.val).val := by
+  change (1 - p) * x.val * p = star (p * x.val * (1 - p))
+  simp only [star_mul, star_sub, star_one, hps, hx, mul_assoc]
+
+end StarPeirce
+
+section MatrixThreeSliceWitness
+
+open Matrix
+
+private def p₀Mat : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, 0]
+private def e₂Mat : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
+private def I₂Mat : Matrix (Fin 2) (Fin 2) ℂ := Complex.I • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+
+private lemma e₂Mat_star : star e₂Mat = !![(0 : ℂ), 0; 1, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [e₂Mat, Matrix.star_apply]
+
+private lemma I₂Mat_mul_e₂Mat : I₂Mat * e₂Mat = !![(0 : ℂ), Complex.I; 0, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [I₂Mat, e₂Mat, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma Ie₂Mat_star : star (I₂Mat * e₂Mat) = !![(0 : ℂ), 0; -Complex.I, 0] := by
+  rw [I₂Mat_mul_e₂Mat]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [Matrix.star_apply]
+
+private lemma p₀Mat_idemp : p₀Mat * p₀Mat = p₀Mat := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma p₀Mat_star : star p₀Mat = p₀Mat := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, Matrix.star_apply]
+
+private lemma one_sub_p₀Mat : (1 : Matrix (Fin 2) (Fin 2) ℂ) - p₀Mat = !![0, 0; 0, 1] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]
+
+private lemma I₂Mat_star : star I₂Mat = -I₂Mat := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [I₂Mat, Matrix.star_apply]
+
+private lemma e₂Mat_mem_tangent : e₂Mat + star e₂Mat ∈ tangentSpace p₀Mat := by
+  rw [mem_tangentSpace, e₂Mat_star]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, e₂Mat]
+
+private lemma Ie₂Mat_mem_tangent :
+    I₂Mat * e₂Mat + star (I₂Mat * e₂Mat) ∈ tangentSpace p₀Mat := by
+  rw [mem_tangentSpace, Ie₂Mat_star, I₂Mat_mul_e₂Mat]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]
+
+/-- **Concrete `Matrix (Fin 2) (Fin 2) ℂ` Three-Slice Separation Witness** using the genuine
+cyclic matrix trace `Matrix.traceAddMonoidHom (Fin 2) ℂ`:
+1. Slice 1 (Real Fisher–Rao diagonal graph): `paraSymp = 0`.
+2. Slice 2 (Kähler–Bergman Hermitian slice `d = +star c`): `paraSymp = -2 * Complex.I ≠ 0`, and
+   `PeirceTangentNC.symplecticForm` on the Hermitian tangents `x₁ = e₂ + e₂⋆`, `x₂ = (I e₂) + (I e₂)⋆`
+   also evaluates to `-2 * Complex.I ≠ 0`.
+3. Slice 3 (Elliptic Quillen `d = -star c`): denominator flips to `1 + e₂ * star e₂` and
+   `paraSymp` negates to `2 * Complex.I`. -/
+theorem three_slice_matrix_separation (U δX₁ δX₂ : Matrix (Fin 2) (Fin 2) ℂ) :
+    let τ := Matrix.traceAddMonoidHom (Fin 2) ℂ
+    let x₁ : tangentSpace p₀Mat := ⟨e₂Mat + star e₂Mat, e₂Mat_mem_tangent⟩
+    let x₂ : tangentSpace p₀Mat := ⟨I₂Mat * e₂Mat + star (I₂Mat * e₂Mat), Ie₂Mat_mem_tangent⟩
+    paraSymp τ U (δX₁, δX₁) (δX₂, δX₂) = 0 ∧
+    paraSymp τ 1 (e₂Mat, star e₂Mat) (I₂Mat * e₂Mat, star (I₂Mat * e₂Mat)) = -2 * Complex.I ∧
+    paraSymp τ 1 (e₂Mat, star e₂Mat) (I₂Mat * e₂Mat, star (I₂Mat * e₂Mat)) ≠ 0 ∧
+    (star p₀Mat = p₀Mat ∧ star x₁.val = x₁.val ∧ star x₂.val = x₂.val) ∧
+    symplecticForm τ p₀Mat p₀Mat_idemp x₁ x₂ = -2 * Complex.I ∧
+    symplecticForm τ p₀Mat p₀Mat_idemp x₁ x₂ ≠ 0 ∧
+    (1 - e₂Mat * (-star e₂Mat) = 1 + e₂Mat * star e₂Mat ∧
+      paraSymp τ 1 (e₂Mat, -star e₂Mat) (I₂Mat * e₂Mat, -star (I₂Mat * e₂Mat)) =
+        2 * Complex.I) := by
+  intro τ x₁ x₂
+  have hcyc : ∀ a b : Matrix (Fin 2) (Fin 2) ℂ, τ (a * b) = τ (b * a) :=
+    fun a b => Matrix.trace_mul_comm a b
+  have hSlice1 : paraSymp τ U (δX₁, δX₁) (δX₂, δX₂) = 0 :=
+    paraSymp_diag_graph τ hcyc U δX₁ δX₂
+  have htr : τ (I₂Mat * (e₂Mat * star e₂Mat)) = Complex.I := by
+    rw [e₂Mat_star]
+    simp [τ, I₂Mat, e₂Mat, Matrix.trace, Matrix.diag]
+  have hSlice2_para :
+      paraSymp τ 1 (e₂Mat, star e₂Mat) (I₂Mat * e₂Mat, star (I₂Mat * e₂Mat)) = -2 * Complex.I := by
+    rw [paraSymp_conj_slice_skew_witness τ hcyc I₂Mat_star e₂Mat, htr, two_zsmul,
+      ← two_mul, neg_mul]
+  have hne : (-2 * Complex.I : ℂ) ≠ 0 := by
+    intro h
+    have him := congrArg Complex.im h
+    norm_num at him
+  have hx1_sa : star x₁.val = x₁.val := by
+    change star (e₂Mat + star e₂Mat) = e₂Mat + star e₂Mat
+    simp only [star_add, star_star, add_comm]
+  have hx2_sa : star x₂.val = x₂.val := by
+    change star (I₂Mat * e₂Mat + star (I₂Mat * e₂Mat)) = I₂Mat * e₂Mat + star (I₂Mat * e₂Mat)
+    simp only [star_add, star_star, add_comm]
+  have hpos1 : posPart p₀Mat p₀Mat_idemp x₁.val = ⟨e₂Mat, by
+      rw [mem_tangentSpace]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, e₂Mat]⟩ := by
+    apply Subtype.ext
+    change p₀Mat * (e₂Mat + star e₂Mat) * (1 - p₀Mat) = e₂Mat
+    rw [e₂Mat_star, one_sub_p₀Mat]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, e₂Mat]
+  have hneg1 : negPart p₀Mat p₀Mat_idemp x₁.val = ⟨star e₂Mat, by
+      rw [mem_tangentSpace, e₂Mat_star]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]⟩ := by
+    apply Subtype.ext
+    change (1 - p₀Mat) * (e₂Mat + star e₂Mat) * p₀Mat = star e₂Mat
+    rw [e₂Mat_star, one_sub_p₀Mat]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat, e₂Mat]
+  have hpos2 : posPart p₀Mat p₀Mat_idemp x₂.val = ⟨I₂Mat * e₂Mat, by
+      rw [mem_tangentSpace, I₂Mat_mul_e₂Mat]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]⟩ := by
+    apply Subtype.ext
+    change p₀Mat * (I₂Mat * e₂Mat + star (I₂Mat * e₂Mat)) * (1 - p₀Mat) = I₂Mat * e₂Mat
+    rw [Ie₂Mat_star, I₂Mat_mul_e₂Mat, one_sub_p₀Mat]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]
+  have hneg2 : negPart p₀Mat p₀Mat_idemp x₂.val = ⟨star (I₂Mat * e₂Mat), by
+      rw [mem_tangentSpace, Ie₂Mat_star]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]⟩ := by
+    apply Subtype.ext
+    change (1 - p₀Mat) * (I₂Mat * e₂Mat + star (I₂Mat * e₂Mat)) * p₀Mat = star (I₂Mat * e₂Mat)
+    rw [Ie₂Mat_star, I₂Mat_mul_e₂Mat, one_sub_p₀Mat]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [p₀Mat]
+  have hSlice2_symp : symplecticForm τ p₀Mat p₀Mat_idemp x₁ x₂ = -2 * Complex.I := by
+    rw [symplecticForm_eq_paraSymp τ hcyc p₀Mat p₀Mat_idemp x₁ x₂,
+      hpos1, hneg1, hpos2, hneg2]
+    exact hSlice2_para
+  have hSlice3 := cayley_quillen_sign_flip τ 1 e₂Mat e₂Mat (I₂Mat * e₂Mat)
+  refine ⟨hSlice1, hSlice2_para, ?_, ⟨p₀Mat_star, hx1_sa, hx2_sa⟩, hSlice2_symp, ?_,
+    hSlice3.1.1, ?_⟩
+  · rw [hSlice2_para]; exact hne
+  · rw [hSlice2_symp]; exact hne
+  · rw [hSlice3.2.2, hSlice2_para]; ring
+
+end MatrixThreeSliceWitness
+
+end PeirceTangentNC
+
+end PeirceTangentNC
 
 end InfoGeometry.Canonical.MatrixPeirceZorn.PeirceTangentParaHermitian

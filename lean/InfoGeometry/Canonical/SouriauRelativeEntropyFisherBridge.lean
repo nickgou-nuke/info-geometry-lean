@@ -187,8 +187,8 @@ theorem fisherMetricNumerator_nonneg (P dP : Fin n → ℝ) (hP : ∀ i, 0 < P i
   have hp : 0 < P i := hP i
   exact div_nonneg hsq (le_of_lt hp)
 
-/-- 3. Quadratic Variation Identity connecting Relative Entropy Expansion to Fisher Information:
-    (P + ε dP) log((P + ε dP) / P) ≈ ε (dP) + (ε² / 2) (dP²/P) -/
+/-- Elementary cancellation of a scalar increment. This identity alone does not state a
+second-order expansion of relative entropy or identify its Hessian with the Fisher metric. -/
 theorem relativeEntropy_second_order_cleared (P dP : ℝ) :
     (P + dP) - P = dP := by
   ring

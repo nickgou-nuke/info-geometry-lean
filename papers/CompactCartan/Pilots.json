@@ -1,0 +1,179 @@
+{
+  "source_revision": "55e224179b085d45a51301e6f82792162f7534fa",
+  "source_toolchain": "leanprover/lean4:v4.34.1",
+  "source_mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "target_workspace": "ws-stable-4360",
+  "target_version": "v4.36.0",
+  "target_status": "port not run",
+  "pilots": {
+    "1A": {
+      "roots": [
+        "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic"
+      ],
+      "topological_order": [
+        {
+          "module": "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic",
+          "file": "lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+          "sha256": "6657ac06e9dfde8930808192b874c3c7d7738ad89a22d18c06c207d47a949327",
+          "requires": []
+        }
+      ],
+      "mathlib_direct_imports": [
+        "Mathlib/Algebra/Module/Defs.lean",
+        "Mathlib/Algebra/Ring/Idempotent.lean",
+        "Mathlib/Tactic/Abel.lean",
+        "Mathlib/Tactic/NoncommRing.lean"
+      ]
+    },
+    "1B": {
+      "roots": [
+        "InfoGeometry.Lie.CompactZornLie",
+        "InfoGeometry.Lie.CompactZornGeometry",
+        "InfoGeometry.Lie.CompactZornCohomology",
+        "InfoGeometry.Lie.CompactZornQuaternion",
+        "InfoGeometry.Lie.CompactZornForms",
+        "InfoGeometry.Lie.CompactZornSpinDynamics",
+        "InfoGeometry.Lie.CompactZornObstruction"
+      ],
+      "topological_order": [
+        {
+          "module": "InfoGeometry.Algebra.ZornVectorMatrix",
+          "file": "lean/InfoGeometry/Algebra/ZornVectorMatrix.lean",
+          "sha256": "d957700954286ae7baa0abfd7654721e4ffb5c2addd71d458c98a6480157095b",
+          "requires": []
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornLie",
+          "file": "lean/InfoGeometry/Lie/CompactZornLie.lean",
+          "sha256": "fb6f942e718382b40d1f2ed162524d600298d0ac8e67fbd94f8e24fc514332d2",
+          "requires": [
+            "InfoGeometry.Algebra.ZornVectorMatrix"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornGeometry",
+          "file": "lean/InfoGeometry/Lie/CompactZornGeometry.lean",
+          "sha256": "c8c5d9330a154b6c5b6f6dfa4bd34160786cdfef052ca2ed9df395b2675a79e1",
+          "requires": [
+            "InfoGeometry.Lie.CompactZornLie"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornCohomology",
+          "file": "lean/InfoGeometry/Lie/CompactZornCohomology.lean",
+          "sha256": "fb96668cf7fe488c4795f5772d206f20f7fdc3cdba3d37e8fa69931e756d4e76",
+          "requires": [
+            "InfoGeometry.Lie.CompactZornLie"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Algebra.FiniteSpinAlgebra",
+          "file": "lean/InfoGeometry/Algebra/FiniteSpinAlgebra.lean",
+          "sha256": "9007f5e058a9662df00bce7cc59df337754013c271ec26ac446e139442de1567",
+          "requires": []
+        },
+        {
+          "module": "InfoGeometry.Algebra.ZornPinorReconstruction",
+          "file": "lean/InfoGeometry/Algebra/ZornPinorReconstruction.lean",
+          "sha256": "0418a3d7d0d8ead22337d7408dfde060e4c8733968b04aec428fc50ffa8b79a6",
+          "requires": [
+            "InfoGeometry.Algebra.FiniteSpinAlgebra",
+            "InfoGeometry.Algebra.ZornVectorMatrix"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornQuaternion",
+          "file": "lean/InfoGeometry/Lie/CompactZornQuaternion.lean",
+          "sha256": "66929c61969070fa2199945d556559ab7276745ca214748f096e7314ef36bc19",
+          "requires": [
+            "InfoGeometry.Algebra.ZornPinorReconstruction",
+            "InfoGeometry.Lie.CompactZornLie"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornForms",
+          "file": "lean/InfoGeometry/Lie/CompactZornForms.lean",
+          "sha256": "13f87fbd6d1366693a58e434608bc4ebd2d0c147f854fce0bfc0ce473802b9cb",
+          "requires": [
+            "InfoGeometry.Lie.CompactZornCohomology",
+            "InfoGeometry.Lie.CompactZornGeometry"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornSpinDynamics",
+          "file": "lean/InfoGeometry/Lie/CompactZornSpinDynamics.lean",
+          "sha256": "25fd3167ea6a4bc0c411701df99f9b8b60ed6a941f41928132a757bddc4b714c",
+          "requires": [
+            "InfoGeometry.Lie.CompactZornGeometry"
+          ]
+        },
+        {
+          "module": "InfoGeometry.Algebra.AlternativeDerivations",
+          "file": "lean/InfoGeometry/Algebra/AlternativeDerivations.lean",
+          "sha256": "9a80b0be567dbd76d414146e4db2cdcd820b3dec3d30eb05a631a55abb12e8ee",
+          "requires": []
+        },
+        {
+          "module": "InfoGeometry.Algebra.ZornDerivationBridge",
+          "file": "lean/InfoGeometry/Algebra/ZornDerivationBridge.lean",
+          "sha256": "79fa41c493dfaba77f470271a4c9b906c27800839203af6676d2448bcf496cf6",
+          "requires": [
+            "InfoGeometry.Algebra.AlternativeDerivations",
+            "InfoGeometry.Algebra.ZornVectorMatrix"
+          ]
+        },
+        {
+          "module": "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic",
+          "file": "lean/InfoGeometry/OperatorAlgebra/PeirceSpine/Basic.lean",
+          "sha256": "6657ac06e9dfde8930808192b874c3c7d7738ad89a22d18c06c207d47a949327",
+          "requires": []
+        },
+        {
+          "module": "InfoGeometry.Lie.CompactZornObstruction",
+          "file": "lean/InfoGeometry/Lie/CompactZornObstruction.lean",
+          "sha256": "dfb038b3634350763429f29c670828a2760efaf956f5dc3b2478722bb2ce9156",
+          "requires": [
+            "InfoGeometry.Algebra.ZornDerivationBridge",
+            "InfoGeometry.Lie.CompactZornGeometry",
+            "InfoGeometry.OperatorAlgebra.PeirceSpine.Basic"
+          ]
+        }
+      ],
+      "mathlib_direct_imports": [
+        "Mathlib/Algebra/BigOperators/Fin.lean",
+        "Mathlib/Algebra/Lie/Basic.lean",
+        "Mathlib/Algebra/Lie/Cochain.lean",
+        "Mathlib/Algebra/Lie/TraceForm.lean",
+        "Mathlib/Algebra/Module/Defs.lean",
+        "Mathlib/Algebra/Module/LinearMap/End.lean",
+        "Mathlib/Algebra/Quaternion.lean",
+        "Mathlib/Algebra/Ring/Associator.lean",
+        "Mathlib/Algebra/Ring/Basic.lean",
+        "Mathlib/Algebra/Ring/Idempotent.lean",
+        "Mathlib/Algebra/Ring/MinimalAxioms.lean",
+        "Mathlib/Algebra/Star/UnitaryStarAlgAut.lean",
+        "Mathlib/Analysis/Calculus/Deriv/Mul.lean",
+        "Mathlib/Analysis/Calculus/MeanValue.lean",
+        "Mathlib/Basic/Real/Basic.lean",
+        "Mathlib/Data/Fin/Basic.lean",
+        "Mathlib/LinearAlgebra/Determinant.lean",
+        "Mathlib/LinearAlgebra/Dimension/Constructions.lean",
+        "Mathlib/LinearAlgebra/Dual/Lemmas.lean",
+        "Mathlib/LinearAlgebra/Matrix/Notation.lean",
+        "Mathlib/LinearAlgebra/Matrix/Trace.lean",
+        "Mathlib/LinearAlgebra/Quotient/Basic.lean",
+        "Mathlib/LinearAlgebra/Span/Basic.lean",
+        "Mathlib/LinearAlgebra/StdBasis.lean",
+        "Mathlib/Tactic.lean",
+        "Mathlib/Tactic/Abel.lean",
+        "Mathlib/Tactic/FieldSimp.lean",
+        "Mathlib/Tactic/FinCases.lean",
+        "Mathlib/Tactic/Linarith.lean",
+        "Mathlib/Tactic/LinearCombination.lean",
+        "Mathlib/Tactic/NoncommRing.lean",
+        "Mathlib/Tactic/NormNum.lean",
+        "Mathlib/Tactic/Ring.lean"
+      ]
+    }
+  }
+}

@@ -100,24 +100,44 @@ theorem cayley_hamilton_fin2 {R : Type*} [CommRing R]
     simp [sq, Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace, Matrix.det_fin_two] <;>
     ring
 
+/-- For a two-by-two matrix over a commutative ring, Cayley--Hamilton gives a
+second-order recurrence for the traces of its powers. -/
+theorem trace_power_two_step {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R)
+    (k : ℕ) :
+    (M ^ (k + 2)).trace =
+      M.trace * (M ^ (k + 1)).trace - M.det * (M ^ k).trace := by
+  calc
+    (M ^ (k + 2)).trace = (M ^ 2 * M ^ k).trace := by
+      rw [← pow_add, Nat.add_comm]
+    _ = ((M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) R)) * M ^ k).trace := by
+      rw [cayley_hamilton_fin2]
+    _ = (M.trace • (M * M ^ k) - M.det • M ^ k).trace := by
+      rw [sub_mul, smul_mul_assoc, smul_mul_assoc, one_mul]
+    _ = M.trace * (M ^ (k + 1)).trace - M.det * (M ^ k).trace := by
+      rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul,
+        smul_eq_mul, ← pow_succ']
+
+/-- In any commutative coefficient ring, trace powers of a two-by-two matrix
+are determined by its trace and determinant (the two-root Vieta recurrence). -/
+theorem trace_pow_of_vieta {R : Type*} [CommRing R]
+    (M : Matrix (Fin 2) (Fin 2) R) {a b : R}
+    (ht : M.trace = a + b) (hd : M.det = a * b) (k : ℕ) :
+    (M ^ k).trace = a ^ k + b ^ k := by
+  induction k using Nat.twoStepInduction with
+  | zero => simp [Matrix.trace]; ring
+  | one => simpa using ht
+  | more k ih ih' =>
+      rw [trace_power_two_step, ht, hd, ih, ih']
+      simp only [pow_add, pow_one]
+      ring
+
 /-- Power-trace identity `tr (M ^ k) = l₁ ^ k + l₂ ^ k` for characteristic roots `l₁, l₂`
 (including repeated / defective Jordan cases). -/
 theorem trace_pow_eq_sum_roots (M : Matrix (Fin 2) (Fin 2) ℂ)
     {l₁ l₂ : ℂ} (hsum : l₁ + l₂ = M.trace) (hprod : l₁ * l₂ = M.det) :
     ∀ k : ℕ, (M ^ k).trace = l₁ ^ k + l₂ ^ k := by
   intro k
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-    match k with
-    | 0 => simp [Matrix.trace]; norm_num
-    | 1 => simpa using hsum.symm
-    | m + 2 =>
-      have hpow : M ^ (m + 2) = M ^ 2 * M ^ m := by rw [← pow_add, add_comm 2 m]
-      rw [hpow, cayley_hamilton_fin2 M, sub_mul, smul_mul_assoc, smul_mul_assoc, one_mul,
-        ← pow_succ', Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_smul]
-      rw [ih (m + 1) (by omega), ih m (by omega), ← hsum, ← hprod]
-      simp only [smul_eq_mul]
-      ring
+  exact trace_pow_of_vieta M hsum.symm hprod.symm k
 
 /-- Spectral-disk matrix zeta determinant identity for arbitrary complex 2×2 matrices:
 whenever `‖z * l₁‖ < 1` and `‖z * l₂‖ < 1`,
@@ -194,3 +214,56 @@ theorem matrix_zeta_spectral_disk (M : Matrix (Fin 2) (Fin 2) ℂ) (z : ℂ)
 end SpectralDiskDetZeta
 
 end InfoGeometry.Dynamics.MatrixZetaSpectralDisk
+
+/-! Compatibility names retained from the earlier `DynamicalZetaFunction` API.
+The proofs live in `MatrixZetaSpectralDisk`; these declarations preserve the old
+namespace while exposing the more general `CommRing` results above. -/
+
+namespace InfoGeometry.Dynamics.DynamicalZetaFunction
+
+open Matrix
+
+theorem trace_radius_counterexample :
+    ¬ matrix_zeta_identity_prop (!![(2 : ℂ), 0; 0, -2] : Matrix (Fin 2) (Fin 2) ℂ) :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.trace_radius_counterexample
+
+theorem eval_reverse_charpoly {ι R : Type*} [Fintype ι] [DecidableEq ι]
+    [CommRing R] (M : Matrix ι ι R) (z : R) :
+    M.charpoly.reverse.eval z = (1 - z • M).det :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.eval_reverse_charpoly M z
+
+theorem noncommuting_same_denominator {R : Type*} [CommRing R] [Nontrivial R] :
+    ∃ A B : Matrix (Fin 2) (Fin 2) R, A * B ≠ B * A ∧
+      ∀ z : R, (1 - z • (A * B)).det = (1 - z • (B * A)).det :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.noncommuting_same_denominator
+
+section Algebra
+
+variable {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R)
+
+theorem det_one_sub_smul_two (z : R) :
+    (1 - z • M).det = 1 - M.trace * z + M.det * z ^ 2 := by
+  rw [InfoGeometry.Dynamics.MatrixZetaSpectralDisk.det_one_sub_smul_fin2 M z]
+  ring
+
+theorem trace_power_two_step (k : ℕ) :
+    (M ^ (k + 2)).trace =
+      M.trace * (M ^ (k + 1)).trace - M.det * (M ^ k).trace :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.trace_power_two_step M k
+
+theorem trace_pow_of_vieta {a b : R}
+    (ht : M.trace = a + b) (hd : M.det = a * b) (k : ℕ) :
+    (M ^ k).trace = a ^ k + b ^ k :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.trace_pow_of_vieta M ht hd k
+
+end Algebra
+
+theorem matrix_zeta_spectral_disk (M : Matrix (Fin 2) (Fin 2) ℂ) (z : ℂ)
+    (hz : ∀ a ∈ M.charpoly.roots, ‖z * a‖ < 1) :
+    Summable (fun k : ℕ =>
+      (z ^ (k + 1) / (k + 1 : ℂ)) * (M ^ (k + 1)).trace) ∧
+    (1 - z • M).det = Complex.exp
+      (- ∑' k : ℕ, (z ^ (k + 1) / (k + 1 : ℂ)) * (M ^ (k + 1)).trace) :=
+  InfoGeometry.Dynamics.MatrixZetaSpectralDisk.matrix_zeta_spectral_disk M z hz
+
+end InfoGeometry.Dynamics.DynamicalZetaFunction

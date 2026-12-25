@@ -139,17 +139,100 @@ the relevant parity obstruction.
 
 ### Explicit boundaries
 
-Exact multiplication of integer mantissas does not recover information lost in
-shared-exponent truncation. For original real matrices with
-`A = A_q + E_A`, `B = B_q + E_B`,
+Exact multiplication of integer mantissas does not by itself bound the error
+introduced before the integer GEMM. The Lean owner
+`Canonical.OzakiBinary64DyadicBridge` now defines floor quantization
+`q_p(x) = floor(2^p x) / 2^p` and proves
+`0 ≤ x - q_p(x) < 2^-p`. It also proves the finite dot-product estimate
+
+\[
+\left|\sum_{i<K} a_i b_i-\sum_{i<K}q_p(a_i)q_p(b_i)\right|
+\le K\bigl(\delta B+(A+\delta)\delta\bigr),
+\quad \delta=2^{-p},\quad |a_i|\le A,\ |b_i|\le B.
+\]
+
+This adds a proved error contract for the specified uniform floor quantizer;
+it does not assert that cuBLAS uses this exact quantizer or fixed scale. The
+Julia `ozaki_fixedpoint_gemm` reference converts each finite binary floating
+input to its exact rational value, applies the same integer-floor quantizer,
+performs the existing checked CRT product, and returns the exact rational
+represented product and the bound. Its tests check the bound against exact
+rational products. These are CPU reference calculations, not cuBLAS or Tensor
+Core launches.
+
+For any different fixed-point conversion, write the inputs as
+`A = A_q + E_A`, `B = B_q + E_B`; then
 
 \[
 AB-A_qB_q=A_qE_B+E_AB_q+E_AE_B.
 \]
 
-Those conversion errors, final binary64 rounding, exceptional values, actual
-PTX execution, memory layouts and measured throughput are further obligations.
-They are not assumptions hidden inside the integer theorem.
+The particular conversion-error bound, final binary64 rounding, exceptional
+values, actual PTX execution, memory layouts and measured throughput remain
+separate obligations. They are not assumptions hidden inside either integer
+theorem. NVIDIA describes automatic dynamic precision and native-FP64 fallback
+when a requested mantissa budget is exceeded in its [cuBLAS algorithm
+overview](https://developer.nvidia.com/blog/faster-scientific-simulations-with-new-fp64-algorithms-in-nvidia-cublas/).
+
+## Two-product modular complex multiplication
+
+The NVIDIA cuBLAS update describes two distinct algorithmic ingredients:
+Ozaki-II uses CRT to multiply quantized integer operands, while the 2M method
+reduces a complex product to two real products when the modulus admits a square
+root of `-1`. The 2M source contract is an odd modulus `m`, an element `s` with
+`s² = -1 (mod m)`, and the inverse of `2 (mod m)`. With
+`A± = Ar ± s Ai` and `B± = Br ± s Bi`, the two modular products reconstruct
+
+\[
+\operatorname{Re}(AB)=2^{-1}(A_+B_+ + A_-B_-),\qquad
+\operatorname{Im}(AB)=2^{-1}s(A_-B_- - A_+B_+).
+\]
+
+The Lean theorem `twoM_matrix_product_reconstruct` proves this identity for
+rectangular matrices over a commutative ring, conditional on the stated square
+root and half-inverse equations. It keeps matrix multiplication order intact.
+It does not prove that every modulus admits such an `s`, or that `2` is
+invertible in a particular coefficient ring. The Julia routine
+`ozaki_crt_gemm_2m` takes the per-modulus roots explicitly, checks these
+conditions, performs BigInt modular products, and separately CRT-decodes the
+real and imaginary entries under centered bounds. Its tests use moduli 5, 13,
+and 17. `ozaki_cline_drazin_lift_2m` feeds this multiplication into finite
+Newton--Schulz/Cline iteration, including its matrix powers and outer products.
+These are reference calculations, not cuBLAS or Tensor Core launches.
+
+The Lean composition is explicit as well. `OzakiTwoMCRTProduct` reduces
+integer matrix entries into each `ZMod m`, proves the two channel products
+congruent to the real and imaginary coordinates of the Gaussian-integer matrix
+product, and applies the existing Garner theorem independently to recover each
+coordinate under its centered bound. `OzakiTwoMComplexDrazin` feeds that
+Gaussian-integer GEMM into the finite Newton--Schulz iteration and Cline lift.
+Its hypotheses include valid roots of `-1`, inverses of two, pairwise-coprime
+positive moduli, and componentwise range certificates for every visited product
+in the finite orbit. It composes exact finite arithmetic; it does not establish
+that those certificates hold automatically for arbitrary inputs, nor does it
+prove a floating-point or device refinement.
+
+The finite CRT route now has a separate exact refinement theorem to the native
+Cline--Schulz lift, under the per-product range premises. The companion residual
+theorem applies to arbitrary seeds and identifies its exact finite error as a
+Drazin sandwich of the Newton--Schulz residual power. The equality-to-Drazin
+theorem additionally assumes a reflexive/inner seed for the selected power;
+the existing Newton--Schulz owner proves such a seed is fixed at every finite
+iterate. Neither theorem establishes convergence from an approximate seed,
+automatic satisfaction of the range premises, or a device implementation.
+The Julia BigInt reference now evaluates the same finite residual through 2M
+CRT and tests a zero seed against the nonzero Drazin inverse at steps 0, 1,
+and 4; it checks the exact error remains `-1`, rather than treating iteration
+count as a convergence guarantee.
+
+The integer identity is also separate from the floating-point error analysis:
+the cuBLAS post combines 2M with Ozaki-II after input scaling and quantization,
+and describes automatic dynamic precision plus native-FP64 fallback when a
+mantissa budget is exceeded. Neither those library policies, binary64
+correct-rounding claims, nor vendor performance results follow from the Lean
+matrix identity or the Julia BigInt test. See NVIDIA's [cuBLAS algorithm
+overview](https://developer.nvidia.com/blog/faster-scientific-simulations-with-new-fp64-algorithms-in-nvidia-cublas/)
+and Caday's [2M multiplication paper](https://arxiv.org/html/2609.05419v2).
 
 ## Practical evaluation route
 
@@ -170,6 +253,37 @@ matrix dimensions, dynamic range, effective precision, workspace, conversion
 and reconstruction time, and end-to-end error. Compare the actual `(4,N,4)`
 workload separately from balanced large GEMMs.
 
+## Later workbench GPU execution (2026-12-23)
+
+The separate `ge64-model` CUDA test lane was subsequently run with
+`julia --project=dmrg_env test/gpu/run_gpu_tests.jl` from that checkout. The
+runner reported `NVIDIA GB10` and completed with 5,117 passed, zero failed,
+zero errors, zero broken, and zero skipped. Its in-process suite included the
+128-by-128 index-2 Drazin iteration through `backend=:gpu_ozaki2`, followed by
+five further hyperpower updates checking radical invariance. The algebraic
+stress subprocess also reported a relative error of `4.39e-16` for a 512-cubed
+Ozaki GEMM and `4.98e-16` for its 256-square complex GPU-dispatch comparison.
+These are observed results for the test inputs, not general error bounds or
+throughput claims.
+
+This run used the custom `ge64-model` Ozaki library and its CUDA extension, not
+NVIDIA's cuBLAS 13.4.2 automatic 2M/Ozaki-II implementation described above.
+The test source was modified in the dirty workbench checkout at revision
+`0c4e83b85cd160140babdd8ab2e9c13a959c8168`. The checked-in source calls the
+native Ozaki C API with CUDA device pointers, but its referenced kernel header
+is absent; no device trace or disassembly was captured to verify the emitted
+Tensor Core instruction or operand format. The iterative solver transfers
+matrices between host and device for individual products rather than keeping
+the full iteration resident on the device.
+
+This execution validates the workbench's tested finite floating-point path on
+the observed GB10 setup. It does not refine the Gaussian-integer 2M/CRT Lean
+theorems to that FFI, prove input quantization and rounding behavior, or show
+that the separately tested Gaussian-integer reference is the algorithm used by
+the GPU solver. The earlier “no GPU execution” note above describes the
+2026-12-03 source-review snapshot; this later run supersedes that runtime status
+for the `ge64-model` test lane only.
+
 ## Primary sources
 
 1. [NVIDIA CUDA compute capabilities](https://developer.nvidia.com/cuda/gpus).
@@ -184,6 +298,7 @@ workload separately from balanced large GEMMs.
 10. [cuBLAS floating-point emulation documentation](https://docs.nvidia.com/cuda/cublas/index.html#floating-point-emulation).
 11. [Kouya, Ozaki Scheme II Is Fast on CPUs Too, arXiv:2609.27831](https://arxiv.org/abs/2609.27831).
 12. [RIKEN-RCCS/GEMMul8 source and documentation](https://github.com/RIKEN-RCCS/GEMMul8).
+13. [Caday, The 2M Multiplication Algorithm for Complex Matrices, arXiv:2609.05419v2](https://arxiv.org/html/2609.05419v2).
 
 The original intake is retained in `docs/intake/20261203-dgx-spark-ozaki.md`.
 The seven native theorems compiled with warnings treated as errors under the

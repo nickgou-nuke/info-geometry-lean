@@ -106,20 +106,17 @@ end FiniteSpinors
 
 section FiniteDyadDecomposition
 
-variable {Scalar Index : Type*} [CommRing Scalar] [StarRing Scalar]
+variable {Scalar Index : Type*} [Ring Scalar] [StarRing Scalar]
   [Fintype Index]
 
-/-! ### Rank-one dyads span every finite operator matrix
+/-! ### Coordinate solderings span the finite operator matrices
 
-The spinor soldering is rank one by construction.  The following coordinate
-identity is the finite-dimensional completion of that construction: arbitrary
-matrices are finite sums of rank-one solderings.  It is independent of the
-chosen dimension and uses the identity metric, so it makes no claim that a
-general bilinear metric is nondegenerate. -/
+The identity-metric reconstruction is valid over an arbitrary, possibly
+noncommutative coefficient ring.  The separate matrix-rank estimate below
+retains the commutative-ring hypotheses required by the rank API. -/
 
-/-- Every finite matrix is the finite sum of its identity-metric solderings of
-coordinate spinors.  In particular, rank-one spinor solderings linearly span
-the entire finite endomorphism space at every finite dimension. -/
+/-- Every finite matrix is a finite sum of identity-metric coordinate spinor
+solderings, without a commutativity assumption on the coefficient ring. -/
 theorem matrix_eq_sum_coordinate_solderings [DecidableEq Index] (A : Matrix Index Index Scalar) :
     A = ∑ i : Index, ∑ j : Index,
       A i j • solder (1 : Matrix Index Index Scalar)
@@ -127,6 +124,13 @@ theorem matrix_eq_sum_coordinate_solderings [DecidableEq Index] (A : Matrix Inde
   ext i j
   simp [solder, diracRow, Matrix.vecMulVec, Matrix.sum_apply,
     smul_eq_mul, Pi.single_apply]
+
+end FiniteDyadDecomposition
+
+section FiniteDyadRank
+
+variable {Scalar Index : Type*} [CommRing Scalar] [StarRing Scalar]
+  [Fintype Index]
 
 /-- Over a commutative ring with strong rank condition, each spinor
 soldering has matrix rank at most one.  Combined with the preceding
@@ -138,6 +142,6 @@ theorem solder_rank_le_one [StrongRankCondition Scalar]
   unfold solder
   exact Matrix.rank_vecMulVec_le left (diracRow metric right)
 
-end FiniteDyadDecomposition
+end FiniteDyadRank
 
 end InfoGeometry.CliffordWeyl.SpinorBilinearSoldering

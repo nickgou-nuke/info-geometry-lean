@@ -1,8 +1,9 @@
 /-
 Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: InfoGeometry Contributors
+Authors: InfoGeometry Engine Contributors
 -/
+
 import InfoGeometry.Lie.CompactZornLieAndGeometry
 import InfoGeometry.Lie.CompactZornObstructionAndKleinBridge
 import Mathlib.Algebra.Lie.Classical
@@ -54,7 +55,7 @@ namespace InfoGeometry.Lie.NoncompactZornSl2Companion
 
 open scoped BigOperators Matrix
 open InfoGeometry.Algebra
-open InfoGeometry.Lie.CompactZorn
+open InfoGeometry.Lie.CompactZornUnified
 
 /-! ## 1. Section 2: Peirce Projector `L_P` vs. Norm Signature Splitting -/
 
@@ -143,6 +144,12 @@ theorem norm_leftMulOp_K0 (X : ZornVectorMatrix ℝ) :
 /-! ## 2. Section 8: Native Matrix Algebra Equivalence `SplitSlice2 ≃ₐ[ℝ] Matrix (Fin 2) (Fin 2) ℝ` -/
 
 /-- Embed a `2 × 2` real matrix into the `splitSlice` subalgebra of `ZornVectorMatrix ℝ`. -/
+theorem mat2R_noncomm_witness :
+    !![(0 : ℝ), 1; 0, 0] * !![0, 0; 1, 0] ≠ !![0, 0; 1, 0] * !![0, 1; 0, 0] := by
+  intro h
+  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+  simp [Matrix.mul_apply] at h00
+
 def ofMat2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ZornVectorMatrix ℝ :=
   splitSlice (M 0 0) (M 0 1) (M 1 0) (M 1 1)
 
@@ -799,8 +806,9 @@ theorem sl2VolForm_apply (v : Fin 3 → NoncompactSl2) :
   change Matrix.det (Matrix.of fun i j => equivFin3 (v i) j) = sl2Vol (v 0) (v 1) (v 2)
   rw [Matrix.det_fin_three]
   simp only [Matrix.of_apply, equivFin3, LinearEquiv.coe_mk, sl2Vol]
-  simp [Fin.isValue]
-  ring
+  simp [Fin.isValue, mul_assoc, mul_add, add_mul, _root_.sub_eq_add_neg, neg_add,
+    mul_neg, neg_mul, mul_comm, mul_left_comm]
+  abel
 
 def sl2BasisTriple : Fin 3 → NoncompactSl2 := ![basisH, basisE, basisF]
 
@@ -1084,7 +1092,7 @@ theorem sl2ThirdCohomologyEquiv_cartanClass :
   rw [sl2CartanClass, sl2ThirdCohomologyEquiv_sl2ThirdClass]
   change (2 : ℝ) * sl2VolForm sl2BasisTriple = 2
   rw [sl2VolForm_basisTriple]
-  ring
+  norm_num
 
 theorem sl2CartanClass_ne_zero : sl2CartanClass ≠ 0 := by
   intro h
@@ -1095,3 +1103,21 @@ theorem sl2CartanClass_ne_zero : sl2CartanClass ≠ 0 := by
 end NoncompactSl2
 
 end InfoGeometry.Lie.NoncompactZornSl2Companion
+
+private theorem noncomm_witness_mat_2_Real :
+    ∃ X Y : Matrix (Fin 2) (Fin 2) ℝ, X * Y ≠ Y * X := by
+  let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let Y : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨X, Y, ?_⟩
+  intro h
+  have h00 : (X * Y) 0 0 = (Y * X) 0 0 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  have h1 : (∑ k : Fin 2, X 0 k * Y k 0) = 1 := by
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · simp [X, Y]
+    · intro k _ hk; simp [X, Y, hk]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  have h0 : (∑ k : Fin 2, Y 0 k * X k 0) = 0 := by
+    simp [X, Y]
+  rw [h1, h0] at h00
+  exact one_ne_zero h00

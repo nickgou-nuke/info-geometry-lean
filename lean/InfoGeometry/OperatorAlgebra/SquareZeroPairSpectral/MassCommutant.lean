@@ -131,6 +131,58 @@ theorem lie_spin_difference (hu : u * u = 0) (hv : v * v = 0) :
 
 end Elements
 
+/-! ### Additivity across annihilating pairs -/
+
+section Additivity
+
+variable {A : Type*} [Ring A]
+
+/-- The square of a sum of mutually annihilating generators is zero. -/
+lemma sq_zero_add_of_cross_annihilation {a b : A}
+    (ha : a * a = 0) (hb : b * b = 0)
+    (hab : a * b = 0) (hba : b * a = 0) :
+    (a + b) * (a + b) = 0 := by
+  calc
+    (a + b) * (a + b) = a * a + a * b + b * a + b * b := by noncomm_ring
+    _ = 0 := by rw [ha, hb, hab, hba]; simp
+
+/-- The Jordan mass `u * v + v * u` is additive across two sectors when every
+cross-product between their generators vanishes. No commutativity within a
+sector or scalar restriction is assumed. -/
+theorem mass_add_of_cross_annihilation {u₁ v₁ u₂ v₂ : A}
+    (huv₁₂ : u₁ * v₂ = 0) (huv₂₁ : u₂ * v₁ = 0)
+    (hvu₁₂ : v₁ * u₂ = 0) (hvu₂₁ : v₂ * u₁ = 0) :
+    (u₁ + u₂) * (v₁ + v₂) + (v₁ + v₂) * (u₁ + u₂) =
+      (u₁ * v₁ + v₁ * u₁) + (u₂ * v₂ + v₂ * u₂) := by
+  calc
+    (u₁ + u₂) * (v₁ + v₂) + (v₁ + v₂) * (u₁ + u₂) =
+        (u₁ * v₁ + u₁ * v₂ + u₂ * v₁ + u₂ * v₂) +
+          (v₁ * u₁ + v₁ * u₂ + v₂ * u₁ + v₂ * u₂) := by noncomm_ring
+    _ = (u₁ * v₁ + 0 + 0 + u₂ * v₂) +
+          (v₁ * u₁ + 0 + 0 + v₂ * u₂) := by
+            rw [huv₁₂, huv₂₁, hvu₁₂, hvu₂₁]
+    _ = (u₁ * v₁ + v₁ * u₁) + (u₂ * v₂ + v₂ * u₂) := by abel
+
+/-- Under square-zero and cross-annihilation hypotheses, the summed Jordan
+mass commutes with each summed generator. -/
+theorem mass_commute_add_of_cross_annihilation {u₁ v₁ u₂ v₂ : A}
+    (hu₁ : u₁ * u₁ = 0) (hu₂ : u₂ * u₂ = 0)
+    (hv₁ : v₁ * v₁ = 0) (hv₂ : v₂ * v₂ = 0)
+    (hu₁₂ : u₁ * u₂ = 0) (hu₂₁ : u₂ * u₁ = 0)
+    (hv₁₂ : v₁ * v₂ = 0) (hv₂₁ : v₂ * v₁ = 0)
+    (huv₁₂ : u₁ * v₂ = 0) (huv₂₁ : u₂ * v₁ = 0)
+    (hvu₁₂ : v₁ * u₂ = 0) (hvu₂₁ : v₂ * u₁ = 0) :
+    Commute ((u₁ * v₁ + v₁ * u₁) + (u₂ * v₂ + v₂ * u₂)) (u₁ + u₂) ∧
+      Commute ((u₁ * v₁ + v₁ * u₁) + (u₂ * v₂ + v₂ * u₂)) (v₁ + v₂) := by
+  have hu : (u₁ + u₂) * (u₁ + u₂) = 0 :=
+    sq_zero_add_of_cross_annihilation hu₁ hu₂ hu₁₂ hu₂₁
+  have hv : (v₁ + v₂) * (v₁ + v₂) = 0 :=
+    sq_zero_add_of_cross_annihilation hv₁ hv₂ hv₁₂ hv₂₁
+  rw [← mass_add_of_cross_annihilation huv₁₂ huv₂₁ hvu₁₂ hvu₂₁]
+  exact ⟨mass_commute_left hu, mass_commute_right hv⟩
+
+end Additivity
+
 /-! ### Operator level: `L_V` lies in the commutant of the inner derivations -/
 
 section Operators

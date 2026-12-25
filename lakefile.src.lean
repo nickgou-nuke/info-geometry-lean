@@ -8,19 +8,16 @@ import Lake
 open Lake DSL
 
 /-!
-# Isolated Lake workspace for the `src/` Lean transition tree.
+# Supplemental build view of the canonical Lean source tree.
 
-The root `lakefile.lean` compiles `lean/`. This workspace uses the same pinned
-manifest and dependencies, but sends its artifacts to `.lake/src-build` so
-duplicate Lean module names in `src/` and `lean/` are compiled independently.
-The globs select every Lean module rooted in a source-bearing top-level
-directory plus every top-level Lean file. They deliberately avoid an
-anonymous catch-all, which would capture dependency modules such as `Mathlib`
-as if they lived under `src/`.
+The former `src/` transition tree has been folded into `lean/`: files unique to
+that tree now live in the canonical source tree, and overlapping paths use the
+v4.36.0-ported canonical files. This target keeps the broader source-lane root
+set while sharing `.lake/build` and the same dependency cache.
 -/
 
 package infogeometrySrc where
-  buildDir := ".lake/src-build"
+  buildDir := ".lake/build"
 
 require InfoGeometryCore from "lib" / "InfoGeometryCore"
 require Paperproof from git "https://github.com/nickgou-nuke/paperproof.git"
@@ -92,7 +89,7 @@ lean_lib Coxeter where
 
 @[default_target]
 lean_lib SrcLane where
-  srcDir := "src"
+  srcDir := "lean"
   globs := #[
     .andSubmodules `Agent,
     .andSubmodules `DAG,
@@ -148,5 +145,5 @@ lean_lib SrcLane where
 -- out of ordinary source compilation: the audit is a policy gate whose
 -- findings are maintained independently of whether source modules typecheck.
 lean_lib AuditRun where
-  srcDir := "src"
+  srcDir := "lean"
   roots := #[`AuditNativeRun]

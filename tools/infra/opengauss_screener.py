@@ -2081,7 +2081,10 @@ def _has_resolved_import_witness(
 
 
 _IMPORT_STRIP_CACHE: dict[bytes, tuple[str, tuple[str, ...]]] = {}
-_IMPORT_LINE_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_. ]+)\s*$", re.MULTILINE)
+_IMPORT_LINE_RE = re.compile(
+    r"^\s*(?:public\s+|meta\s+)*import(?:\s+all)?\s+([A-Za-z0-9_. ]+)\s*$",
+    re.MULTILINE,
+)
 
 
 def _cached_stripped_import_text(candidate: Path) -> tuple[str, tuple[str, ...]] | None:

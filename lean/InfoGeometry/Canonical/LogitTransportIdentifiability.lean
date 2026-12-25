@@ -74,14 +74,14 @@ theorem pauli_bracket_iff_scalar_shift (F : ℝ → Mat2R)
   constructor
   · intro h p
     apply pauli_difference_scalar
-    · have e := (h p 0).trans (mixture_pauli_bracket p 0).symm
+    · have e := (h p 0).trans (pauli_bracket p 0).symm
       rwa [h0, show mixture sigmaZ sigmaX 0 = sigmaZ by simp [mixture]] at e
-    · have e := (h p 1).trans (mixture_pauli_bracket p 1).symm
+    · have e := (h p 1).trans (pauli_bracket p 1).symm
       rwa [h1, show mixture sigmaZ sigmaX 1 = sigmaX by simp [mixture]] at e
   · intro h p q
     obtain ⟨c, hc⟩ := h p
     obtain ⟨d, hd⟩ := h q
-    rw [hc, hd, bracket_scalar_shifts, mixture_pauli_bracket]
+    rw [hc, hd, bracket_scalar_shifts, pauli_bracket]
 
 /-- A trace normalization removes the full ambiguity without assuming affinity. -/
 theorem pauli_unique_iff_traceless (F : ℝ → Mat2R)
@@ -112,7 +112,7 @@ theorem pauli_bracket_nonunique :
   let F := fun p : ℝ => mixture sigmaZ sigmaX p + (p * (1-p)) • (1 : Mat2R)
   have hb (p q : ℝ) : bracket (F p) (F q) = (2*(q-p)) • massJ := by
     dsimp [F]
-    rw [bracket_scalar_shifts, mixture_pauli_bracket]
+    rw [bracket_scalar_shifts, pauli_bracket]
   refine ⟨F, by simp [F, mixture], by simp [F, mixture], hb, ?_, ?_⟩
   · intro p q hpq
     have hj : massJ ≠ 0 := by

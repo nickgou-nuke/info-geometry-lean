@@ -85,6 +85,11 @@ theorem P_D_add_Q₀ :
   rw [D.Q₀_def]
   noncomm_ring
 
+/-- Readback name retained for the defect-support complement identity. -/
+theorem defectSupport_eq_one_sub_regularSupport :
+    D.Q₀ = 1 - D.P_D :=
+  D.Q₀_def
+
 end DrazinData
 
 /--
@@ -144,6 +149,17 @@ structure DilationGapData
 
   G_def :
     G = halfScalar • (mp.P_range - mp.P_domain)
+
+namespace DilationGapData
+
+variable {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (G : DilationGapData Op)
+
+/-- Readback name retained for the Moore--Penrose range/domain formula. -/
+theorem eq_scaled_range_sub_domain :
+    G.G = G.halfScalar • (G.mp.P_range - G.mp.P_domain) :=
+  G.G_def
+
+end DilationGapData
 
 def commutator
     {Op : Type*}
@@ -276,6 +292,18 @@ theorem Q_alg_sq_comm_P_D :
 
 end DrazinSuperchargeData
 
+namespace DrazinSuperchargeData
+
+variable {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op]
+  (Q : DrazinSuperchargeData Op)
+
+/-- Readback name retained for the defining commutator formula. -/
+theorem eq_two_smul_commutator :
+    Q.Q_alg = (2 : ℝ) • commutator Q.drazin.P_D Q.gap.G :=
+  Q.Q_alg_def
+
+end DrazinSuperchargeData
+
 /--
 Kinetic/defect split of the squared Drazin supercharge.
 
@@ -334,6 +362,26 @@ def ofSupercharge
     simp only [mul_assoc, Q.drazin.Q₀_idempotent]
 
 variable {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (S : DrazinKineticDefectSplit Op)
+
+/-- Compatibility readback for the former structure-field name. -/
+theorem split_True :
+    S.supercharge.Q_alg * S.supercharge.Q_alg = S.T_D + (0.5 : ℝ) • S.Z_D :=
+  S.square_split
+
+/-- Readback of the normalized square split. -/
+theorem supercharge_square_split :
+    S.supercharge.Q_alg * S.supercharge.Q_alg = S.T_D + (0.5 : ℝ) • S.Z_D :=
+  S.square_split
+
+/-- Readback that the kinetic term is supported on the regular sector. -/
+theorem translation_regular_support :
+    S.supercharge.drazin.P_D * S.T_D * S.supercharge.drazin.P_D = S.T_D :=
+  S.T_D_regular
+
+/-- Readback that the defect term is supported on the complementary sector. -/
+theorem defect_supported :
+    S.supercharge.drazin.Q₀ * S.Z_D * S.supercharge.drazin.Q₀ = S.Z_D :=
+  S.Z_D_supported
 
 /-- The regular projector annihilates the defect component `Z_D` on the left. -/
 theorem P_D_mul_Z_D :
@@ -495,6 +543,14 @@ theorem drazinKineticDefectSplit_ofSupercharge
   rw [hhalf]
   exact S.square_split
 
+/-- Compatibility theorem for reading the square split from any supplied
+kinetic/defect decomposition. -/
+theorem drazin_supercharge_square_split
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op]
+    (S : DrazinKineticDefectSplit Op) :
+    S.supercharge.Q_alg * S.supercharge.Q_alg = S.T_D + (0.5 : ℝ) • S.Z_D :=
+  S.square_split
+
 /--
 If the Moore--Penrose range and domain supports agree, the dilation gap
 vanishes.
@@ -631,5 +687,51 @@ def fierzKleinInvariantsWitness : FierzKleinInvariants (Matrix (Fin 2) (Fin 2) �
   coords := fun _ =>
     drazinHodgeEnvelopeWitness.x_phys 0 0 + drazinHodgeEnvelopeWitness.x_phys 1 1
   coords_def := fun _ => rfl
+
+end InfoGeometry.Canonical.DrazinDilationGap
+
+namespace InfoGeometry.Canonical.DrazinDilationGap
+
+/-- Export compatibility name for the Drazin defect-support readback. -/
+theorem defectSupport_eq_one_sub_regularSupport
+    {Op : Type*} [Ring Op] [Star Op] (D : DrazinData Op) :
+    D.Q₀ = 1 - D.P_D :=
+  DrazinData.defectSupport_eq_one_sub_regularSupport D
+
+/-- Export compatibility name for the dilation-gap readback. -/
+theorem eq_scaled_range_sub_domain
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (G : DilationGapData Op) :
+    G.G = G.halfScalar • (G.mp.P_range - G.mp.P_domain) :=
+  DilationGapData.eq_scaled_range_sub_domain G
+
+/-- Export compatibility name for the supercharge commutator readback. -/
+theorem eq_two_smul_commutator
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (Q : DrazinSuperchargeData Op) :
+    Q.Q_alg = (2 : ℝ) • commutator Q.drazin.P_D Q.gap.G :=
+  DrazinSuperchargeData.eq_two_smul_commutator Q
+
+/-- Export compatibility name for the kinetic/defect square split. -/
+theorem supercharge_square_split
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (S : DrazinKineticDefectSplit Op) :
+    S.supercharge.Q_alg * S.supercharge.Q_alg = S.T_D + (0.5 : ℝ) • S.Z_D :=
+  DrazinKineticDefectSplit.supercharge_square_split S
+
+/-- Export compatibility name for regular-sector support. -/
+theorem translation_regular_support
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (S : DrazinKineticDefectSplit Op) :
+    S.supercharge.drazin.P_D * S.T_D * S.supercharge.drazin.P_D = S.T_D :=
+  DrazinKineticDefectSplit.translation_regular_support S
+
+/-- Export compatibility name for defect-sector support. -/
+theorem defect_supported
+    {Op : Type*} [Ring Op] [Star Op] [SMul ℝ Op] (S : DrazinKineticDefectSplit Op) :
+    S.supercharge.drazin.Q₀ * S.Z_D * S.supercharge.drazin.Q₀ = S.Z_D :=
+  DrazinKineticDefectSplit.defect_supported S
+
+/-- Export compatibility name for modular noise-support invariance. -/
+theorem noiseSupport_invariant
+    {Op : Type*} [Ring Op] (M : ModularRegularSupport Op) :
+    ∀ t : ℝ, M.modularFlow t M.noiseSupport = M.noiseSupport :=
+  ModularRegularSupport.noiseSupport_invariant M
 
 end InfoGeometry.Canonical.DrazinDilationGap

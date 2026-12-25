@@ -140,7 +140,9 @@ theorem suspended_glide_action (s : Spinor) :
   simp only [glidePin, NormalizedVectorPin.pinVector_coe,
     positiveRepresentation_vector]
   rw [reflection_false_native]
-  congr 1
+  exact congrArg (fun M : Mat => M.mulVec s) (by
+    rw [← positiveRepresentation_vector, positiveRepresentation_e0_eq_reflectionPlus]
+    rfl)
 
 /-- The differential operator's coefficients are exactly the represented
 ordered suspension products. Its Fréchet derivatives and spinor carrier are

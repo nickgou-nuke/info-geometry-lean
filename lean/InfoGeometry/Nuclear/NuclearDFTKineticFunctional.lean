@@ -29,13 +29,15 @@ Pauli/Dirac spin-orbit linearization without vacuous global-commutativity assump
    - `dirac_clifford_laplacian_square` using strictly pairwise commutation between momenta `pᵢ`
      and Clifford generators `αⱼ` (never global commutativity of `A`).
 
-4. **Noncommutative Pauli Spin-Orbit Unification & Characteristic-0 Witness (`PauliSpinOrbit`):**
-   - `PauliBasis A`: 3D Pauli/Clifford generators `(σ₁, σ₂, σ₃)` in an associative ring.
+4. **Noncommutative Pauli Spin-Orbit Unification (`PauliSpinOrbit`):**
+   - Plain Pauli/Clifford generators `(σ₁, σ₂, σ₃)` in an associative ring `[Ring A]` (zero wrapper structures).
    - `pauli_dot_product_noncomm`: `(σ · p)(σ · q) = p · q + ∑_{i<j} σᵢ σⱼ (pᵢ qⱼ - pⱼ qᵢ)`,
      retaining the antisymmetric spin-orbit curl term without assuming `pᵢ` commutes with `qⱼ`.
    - `pauli_dot_product_orthogonal`: orthogonal 2D specialization for commuting `p₁, p₂`.
-   - `pauliBasisComplexMat : PauliBasis (Matrix (Fin 2) (Fin 2) ℂ)`: concrete witness over `ℂ`
-     establishing non-vacuity of `PauliBasis`.
+   - Concrete `Matrix (Fin 2) (Fin 2) ℂ` Pauli matrices `pauliMat1`, `pauliMat2`, `pauliMat3` with
+     verified square and anticommutation identities (`pauliMat1_sq`, …, `pauliMat23_anticomm`).
+   - `pauli_effective_mass_spin_orbit_split_3d`, `resolvent_gradient_difference_relation`, and
+     `pauli_operator_kinetic_spin_orbit_split`.
 
 5. **1-RDM Idempotency & Tracial Kinetic Factorization (`TracialKineticFactorization`):**
    - `kinetic_energy_manifest_square`: `D * R * D = (D * R) * star (D * R)` for pure self-adjoint
@@ -192,178 +194,190 @@ end DiracLaplacian
 
 section PauliSpinOrbit
 
-/-- Pauli/Clifford 3D generators `(σ₁, σ₂, σ₃)` in an associative ring `A`. -/
-structure PauliBasis (A : Type*) [Ring A] where
-  σ₁ : A
-  σ₂ : A
-  σ₃ : A
-  sq₁ : σ₁ * σ₁ = 1
-  sq₂ : σ₂ * σ₂ = 1
-  sq₃ : σ₃ * σ₃ = 1
-  anticomm12 : σ₁ * σ₂ + σ₂ * σ₁ = 0
-  anticomm13 : σ₁ * σ₃ + σ₃ * σ₁ = 0
-  anticomm23 : σ₂ * σ₃ + σ₃ * σ₂ = 0
-
 /-- Full noncommutative Pauli spin-orbit identity `(σ · p)(σ · q)`:
 without assuming that `pᵢ` commutes with `qⱼ`, the product decomposes cleanly into the
 scalar dot product `p · q` plus the antisymmetric spin-orbit curl terms
 `σᵢ σⱼ (pᵢ qⱼ - pⱼ qᵢ)`. -/
 theorem pauli_dot_product_noncomm {A : Type*} [Ring A]
-    (P : PauliBasis A) (p₁ p₂ p₃ q₁ q₂ q₃ : A)
-    (hp₁σ₁ : p₁ * P.σ₁ = P.σ₁ * p₁) (hp₁σ₂ : p₁ * P.σ₂ = P.σ₂ * p₁) (hp₁σ₃ : p₁ * P.σ₃ = P.σ₃ * p₁)
-    (hp₂σ₁ : p₂ * P.σ₁ = P.σ₁ * p₂) (hp₂σ₂ : p₂ * P.σ₂ = P.σ₂ * p₂) (hp₂σ₃ : p₂ * P.σ₃ = P.σ₃ * p₂)
-    (hp₃σ₁ : p₃ * P.σ₁ = P.σ₁ * p₃) (hp₃σ₂ : p₃ * P.σ₂ = P.σ₂ * p₃) (hp₃σ₃ : p₃ * P.σ₃ = P.σ₃ * p₃) :
-    (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) * (P.σ₁ * q₁ + P.σ₂ * q₂ + P.σ₃ * q₃) =
+    (σ₁ σ₂ σ₃ p₁ p₂ p₃ q₁ q₂ q₃ : A)
+    (hsq₁ : σ₁ * σ₁ = 1) (hsq₂ : σ₂ * σ₂ = 1) (hsq₃ : σ₃ * σ₃ = 1)
+    (hanti₁₂ : σ₁ * σ₂ + σ₂ * σ₁ = 0)
+    (hanti₁₃ : σ₁ * σ₃ + σ₃ * σ₁ = 0)
+    (hanti₂₃ : σ₂ * σ₃ + σ₃ * σ₂ = 0)
+    (hp₁σ₁ : p₁ * σ₁ = σ₁ * p₁) (hp₁σ₂ : p₁ * σ₂ = σ₂ * p₁) (hp₁σ₃ : p₁ * σ₃ = σ₃ * p₁)
+    (hp₂σ₁ : p₂ * σ₁ = σ₁ * p₂) (hp₂σ₂ : p₂ * σ₂ = σ₂ * p₂) (hp₂σ₃ : p₂ * σ₃ = σ₃ * p₂)
+    (hp₃σ₁ : p₃ * σ₁ = σ₁ * p₃) (hp₃σ₂ : p₃ * σ₂ = σ₂ * p₃) (hp₃σ₃ : p₃ * σ₃ = σ₃ * p₃) :
+    (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) * (σ₁ * q₁ + σ₂ * q₂ + σ₃ * q₃) =
       (p₁ * q₁ + p₂ * q₂ + p₃ * q₃) +
-        P.σ₁ * P.σ₂ * (p₁ * q₂ - p₂ * q₁) +
-        P.σ₁ * P.σ₃ * (p₁ * q₃ - p₃ * q₁) +
-        P.σ₂ * P.σ₃ * (p₂ * q₃ - p₃ * q₂) := by
-  have h21 : P.σ₂ * P.σ₁ = -(P.σ₁ * P.σ₂) := eq_neg_of_add_eq_zero_right P.anticomm12
-  have h31 : P.σ₃ * P.σ₁ = -(P.σ₁ * P.σ₃) := eq_neg_of_add_eq_zero_right P.anticomm13
-  have h32 : P.σ₃ * P.σ₂ = -(P.σ₂ * P.σ₃) := eq_neg_of_add_eq_zero_right P.anticomm23
-  have hd1 : P.σ₁ * p₁ * (P.σ₁ * q₁) = p₁ * q₁ := by
-    calc P.σ₁ * p₁ * (P.σ₁ * q₁)
-        = P.σ₁ * (p₁ * P.σ₁) * q₁ := by noncomm_ring
-      _ = P.σ₁ * (P.σ₁ * p₁) * q₁ := by rw [hp₁σ₁]
-      _ = (P.σ₁ * P.σ₁) * (p₁ * q₁) := by noncomm_ring
-      _ = p₁ * q₁ := by rw [P.sq₁, one_mul]
-  have hd2 : P.σ₂ * p₂ * (P.σ₂ * q₂) = p₂ * q₂ := by
-    calc P.σ₂ * p₂ * (P.σ₂ * q₂)
-        = P.σ₂ * (p₂ * P.σ₂) * q₂ := by noncomm_ring
-      _ = P.σ₂ * (P.σ₂ * p₂) * q₂ := by rw [hp₂σ₂]
-      _ = (P.σ₂ * P.σ₂) * (p₂ * q₂) := by noncomm_ring
-      _ = p₂ * q₂ := by rw [P.sq₂, one_mul]
-  have hd3 : P.σ₃ * p₃ * (P.σ₃ * q₃) = p₃ * q₃ := by
-    calc P.σ₃ * p₃ * (P.σ₃ * q₃)
-        = P.σ₃ * (p₃ * P.σ₃) * q₃ := by noncomm_ring
-      _ = P.σ₃ * (P.σ₃ * p₃) * q₃ := by rw [hp₃σ₃]
-      _ = (P.σ₃ * P.σ₃) * (p₃ * q₃) := by noncomm_ring
-      _ = p₃ * q₃ := by rw [P.sq₃, one_mul]
-  have hc12 : P.σ₁ * p₁ * (P.σ₂ * q₂) + P.σ₂ * p₂ * (P.σ₁ * q₁) =
-      P.σ₁ * P.σ₂ * (p₁ * q₂ - p₂ * q₁) := by
-    calc P.σ₁ * p₁ * (P.σ₂ * q₂) + P.σ₂ * p₂ * (P.σ₁ * q₁)
-        = P.σ₁ * (p₁ * P.σ₂) * q₂ + P.σ₂ * (p₂ * P.σ₁) * q₁ := by noncomm_ring
-      _ = P.σ₁ * (P.σ₂ * p₁) * q₂ + P.σ₂ * (P.σ₁ * p₂) * q₁ := by rw [hp₁σ₂, hp₂σ₁]
-      _ = (P.σ₁ * P.σ₂) * (p₁ * q₂) + (P.σ₂ * P.σ₁) * (p₂ * q₁) := by noncomm_ring
-      _ = (P.σ₁ * P.σ₂) * (p₁ * q₂) + (-(P.σ₁ * P.σ₂)) * (p₂ * q₁) := by rw [h21]
-      _ = P.σ₁ * P.σ₂ * (p₁ * q₂ - p₂ * q₁) := by noncomm_ring
-  have hc13 : P.σ₁ * p₁ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₁ * q₁) =
-      P.σ₁ * P.σ₃ * (p₁ * q₃ - p₃ * q₁) := by
-    calc P.σ₁ * p₁ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₁ * q₁)
-        = P.σ₁ * (p₁ * P.σ₃) * q₃ + P.σ₃ * (p₃ * P.σ₁) * q₁ := by noncomm_ring
-      _ = P.σ₁ * (P.σ₃ * p₁) * q₃ + P.σ₃ * (P.σ₁ * p₃) * q₁ := by rw [hp₁σ₃, hp₃σ₁]
-      _ = (P.σ₁ * P.σ₃) * (p₁ * q₃) + (P.σ₃ * P.σ₁) * (p₃ * q₁) := by noncomm_ring
-      _ = (P.σ₁ * P.σ₃) * (p₁ * q₃) + (-(P.σ₁ * P.σ₃)) * (p₃ * q₁) := by rw [h31]
-      _ = P.σ₁ * P.σ₃ * (p₁ * q₃ - p₃ * q₁) := by noncomm_ring
-  have hc23 : P.σ₂ * p₂ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₂ * q₂) =
-      P.σ₂ * P.σ₃ * (p₂ * q₃ - p₃ * q₂) := by
-    calc P.σ₂ * p₂ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₂ * q₂)
-        = P.σ₂ * (p₂ * P.σ₃) * q₃ + P.σ₃ * (p₃ * P.σ₂) * q₂ := by noncomm_ring
-      _ = P.σ₂ * (P.σ₃ * p₂) * q₃ + P.σ₃ * (P.σ₂ * p₃) * q₂ := by rw [hp₂σ₃, hp₃σ₂]
-      _ = (P.σ₂ * P.σ₃) * (p₂ * q₃) + (P.σ₃ * P.σ₂) * (p₃ * q₂) := by noncomm_ring
-      _ = (P.σ₂ * P.σ₃) * (p₂ * q₃) + (-(P.σ₂ * P.σ₃)) * (p₃ * q₂) := by rw [h32]
-      _ = P.σ₂ * P.σ₃ * (p₂ * q₃ - p₃ * q₂) := by noncomm_ring
-  calc (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) * (P.σ₁ * q₁ + P.σ₂ * q₂ + P.σ₃ * q₃)
-      = (P.σ₁ * p₁ * (P.σ₁ * q₁) + P.σ₂ * p₂ * (P.σ₂ * q₂) + P.σ₃ * p₃ * (P.σ₃ * q₃)) +
-          (P.σ₁ * p₁ * (P.σ₂ * q₂) + P.σ₂ * p₂ * (P.σ₁ * q₁)) +
-          (P.σ₁ * p₁ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₁ * q₁)) +
-          (P.σ₂ * p₂ * (P.σ₃ * q₃) + P.σ₃ * p₃ * (P.σ₂ * q₂)) := by noncomm_ring
+        σ₁ * σ₂ * (p₁ * q₂ - p₂ * q₁) +
+        σ₁ * σ₃ * (p₁ * q₃ - p₃ * q₁) +
+        σ₂ * σ₃ * (p₂ * q₃ - p₃ * q₂) := by
+  have h21 : σ₂ * σ₁ = -(σ₁ * σ₂) := eq_neg_of_add_eq_zero_right hanti₁₂
+  have h31 : σ₃ * σ₁ = -(σ₁ * σ₃) := eq_neg_of_add_eq_zero_right hanti₁₃
+  have h32 : σ₃ * σ₂ = -(σ₂ * σ₃) := eq_neg_of_add_eq_zero_right hanti₂₃
+  have hd1 : σ₁ * p₁ * (σ₁ * q₁) = p₁ * q₁ := by
+    calc σ₁ * p₁ * (σ₁ * q₁)
+        = σ₁ * (p₁ * σ₁) * q₁ := by noncomm_ring
+      _ = σ₁ * (σ₁ * p₁) * q₁ := by rw [hp₁σ₁]
+      _ = (σ₁ * σ₁) * (p₁ * q₁) := by noncomm_ring
+      _ = p₁ * q₁ := by rw [hsq₁, one_mul]
+  have hd2 : σ₂ * p₂ * (σ₂ * q₂) = p₂ * q₂ := by
+    calc σ₂ * p₂ * (σ₂ * q₂)
+        = σ₂ * (p₂ * σ₂) * q₂ := by noncomm_ring
+      _ = σ₂ * (σ₂ * p₂) * q₂ := by rw [hp₂σ₂]
+      _ = (σ₂ * σ₂) * (p₂ * q₂) := by noncomm_ring
+      _ = p₂ * q₂ := by rw [hsq₂, one_mul]
+  have hd3 : σ₃ * p₃ * (σ₃ * q₃) = p₃ * q₃ := by
+    calc σ₃ * p₃ * (σ₃ * q₃)
+        = σ₃ * (p₃ * σ₃) * q₃ := by noncomm_ring
+      _ = σ₃ * (σ₃ * p₃) * q₃ := by rw [hp₃σ₃]
+      _ = (σ₃ * σ₃) * (p₃ * q₃) := by noncomm_ring
+      _ = p₃ * q₃ := by rw [hsq₃, one_mul]
+  have hc12 : σ₁ * p₁ * (σ₂ * q₂) + σ₂ * p₂ * (σ₁ * q₁) =
+      σ₁ * σ₂ * (p₁ * q₂ - p₂ * q₁) := by
+    calc σ₁ * p₁ * (σ₂ * q₂) + σ₂ * p₂ * (σ₁ * q₁)
+        = σ₁ * (p₁ * σ₂) * q₂ + σ₂ * (p₂ * σ₁) * q₁ := by noncomm_ring
+      _ = σ₁ * (σ₂ * p₁) * q₂ + σ₂ * (σ₁ * p₂) * q₁ := by rw [hp₁σ₂, hp₂σ₁]
+      _ = (σ₁ * σ₂) * (p₁ * q₂) + (σ₂ * σ₁) * (p₂ * q₁) := by noncomm_ring
+      _ = (σ₁ * σ₂) * (p₁ * q₂) + (-(σ₁ * σ₂)) * (p₂ * q₁) := by rw [h21]
+      _ = σ₁ * σ₂ * (p₁ * q₂ - p₂ * q₁) := by noncomm_ring
+  have hc13 : σ₁ * p₁ * (σ₃ * q₃) + σ₃ * p₃ * (σ₁ * q₁) =
+      σ₁ * σ₃ * (p₁ * q₃ - p₃ * q₁) := by
+    calc σ₁ * p₁ * (σ₃ * q₃) + σ₃ * p₃ * (σ₁ * q₁)
+        = σ₁ * (p₁ * σ₃) * q₃ + σ₃ * (p₃ * σ₁) * q₁ := by noncomm_ring
+      _ = σ₁ * (σ₃ * p₁) * q₃ + σ₃ * (σ₁ * p₃) * q₁ := by rw [hp₁σ₃, hp₃σ₁]
+      _ = (σ₁ * σ₃) * (p₁ * q₃) + (σ₃ * σ₁) * (p₃ * q₁) := by noncomm_ring
+      _ = (σ₁ * σ₃) * (p₁ * q₃) + (-(σ₁ * σ₃)) * (p₃ * q₁) := by rw [h31]
+      _ = σ₁ * σ₃ * (p₁ * q₃ - p₃ * q₁) := by noncomm_ring
+  have hc23 : σ₂ * p₂ * (σ₃ * q₃) + σ₃ * p₃ * (σ₂ * q₂) =
+      σ₂ * σ₃ * (p₂ * q₃ - p₃ * q₂) := by
+    calc σ₂ * p₂ * (σ₃ * q₃) + σ₃ * p₃ * (σ₂ * q₂)
+        = σ₂ * (p₂ * σ₃) * q₃ + σ₃ * (p₃ * σ₂) * q₂ := by noncomm_ring
+      _ = σ₂ * (σ₃ * p₂) * q₃ + σ₃ * (σ₂ * p₃) * q₂ := by rw [hp₂σ₃, hp₃σ₂]
+      _ = (σ₂ * σ₃) * (p₂ * q₃) + (σ₃ * σ₂) * (p₃ * q₂) := by noncomm_ring
+      _ = (σ₂ * σ₃) * (p₂ * q₃) + (-(σ₂ * σ₃)) * (p₃ * q₂) := by rw [h32]
+      _ = σ₂ * σ₃ * (p₂ * q₃ - p₃ * q₂) := by noncomm_ring
+  calc (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) * (σ₁ * q₁ + σ₂ * q₂ + σ₃ * q₃)
+      = (σ₁ * p₁ * (σ₁ * q₁) + σ₂ * p₂ * (σ₂ * q₂) + σ₃ * p₃ * (σ₃ * q₃)) +
+          (σ₁ * p₁ * (σ₂ * q₂) + σ₂ * p₂ * (σ₁ * q₁)) +
+          (σ₁ * p₁ * (σ₃ * q₃) + σ₃ * p₃ * (σ₁ * q₁)) +
+          (σ₂ * p₂ * (σ₃ * q₃) + σ₃ * p₃ * (σ₂ * q₂)) := by noncomm_ring
     _ = (p₁ * q₁ + p₂ * q₂ + p₃ * q₃) +
-          P.σ₁ * P.σ₂ * (p₁ * q₂ - p₂ * q₁) +
-          P.σ₁ * P.σ₃ * (p₁ * q₃ - p₃ * q₁) +
-          P.σ₂ * P.σ₃ * (p₂ * q₃ - p₃ * q₂) := by
+          σ₁ * σ₂ * (p₁ * q₂ - p₂ * q₁) +
+          σ₁ * σ₃ * (p₁ * q₃ - p₃ * q₁) +
+          σ₂ * σ₃ * (p₂ * q₃ - p₃ * q₂) := by
         rw [hd1, hd2, hd3, hc12, hc13, hc23]
 
 /-- Non-vacuous 2D specialization of `pauli_dot_product_noncomm` when `p₁` and `p₂` commute. -/
 theorem pauli_dot_product_orthogonal {A : Type*} [Ring A]
-    (P : PauliBasis A) (p₁ p₂ : A)
-    (hp₁σ₁ : p₁ * P.σ₁ = P.σ₁ * p₁) (hp₁σ₂ : p₁ * P.σ₂ = P.σ₂ * p₁)
-    (hp₂σ₁ : p₂ * P.σ₁ = P.σ₁ * p₂) (hp₂σ₂ : p₂ * P.σ₂ = P.σ₂ * p₂)
+    (σ₁ σ₂ p₁ p₂ : A)
+    (hsq₁ : σ₁ * σ₁ = 1) (hsq₂ : σ₂ * σ₂ = 1) (hanti₁₂ : σ₁ * σ₂ + σ₂ * σ₁ = 0)
+    (hp₁σ₁ : p₁ * σ₁ = σ₁ * p₁) (hp₁σ₂ : p₁ * σ₂ = σ₂ * p₁)
+    (hp₂σ₁ : p₂ * σ₁ = σ₁ * p₂) (hp₂σ₂ : p₂ * σ₂ = σ₂ * p₂)
     (hp₁₂ : p₁ * p₂ = p₂ * p₁) :
-    (P.σ₁ * p₁ + P.σ₂ * p₂) * (P.σ₁ * p₁ + P.σ₂ * p₂) = p₁ * p₁ + p₂ * p₂ := by
-  have h1 : P.σ₁ * p₁ * (P.σ₁ * p₁) = p₁ * p₁ := by
-    calc P.σ₁ * p₁ * (P.σ₁ * p₁) = P.σ₁ * (p₁ * P.σ₁) * p₁ := by noncomm_ring
-      _ = P.σ₁ * (P.σ₁ * p₁) * p₁ := by rw [hp₁σ₁]
-      _ = (P.σ₁ * P.σ₁) * (p₁ * p₁) := by noncomm_ring
-      _ = p₁ * p₁ := by rw [P.sq₁, one_mul]
-  have h2 : P.σ₂ * p₂ * (P.σ₂ * p₂) = p₂ * p₂ := by
-    calc P.σ₂ * p₂ * (P.σ₂ * p₂) = P.σ₂ * (p₂ * P.σ₂) * p₂ := by noncomm_ring
-      _ = P.σ₂ * (P.σ₂ * p₂) * p₂ := by rw [hp₂σ₂]
-      _ = (P.σ₂ * P.σ₂) * (p₂ * p₂) := by noncomm_ring
-      _ = p₂ * p₂ := by rw [P.sq₂, one_mul]
-  have h12 : P.σ₁ * p₁ * (P.σ₂ * p₂) + P.σ₂ * p₂ * (P.σ₁ * p₁) = 0 := by
-    calc P.σ₁ * p₁ * (P.σ₂ * p₂) + P.σ₂ * p₂ * (P.σ₁ * p₁)
-        = P.σ₁ * (p₁ * P.σ₂) * p₂ + P.σ₂ * (p₂ * P.σ₁) * p₁ := by noncomm_ring
-      _ = P.σ₁ * (P.σ₂ * p₁) * p₂ + P.σ₂ * (P.σ₁ * p₂) * p₁ := by rw [hp₁σ₂, hp₂σ₁]
-      _ = (P.σ₁ * P.σ₂) * (p₁ * p₂) + (P.σ₂ * P.σ₁) * (p₂ * p₁) := by noncomm_ring
-      _ = (P.σ₁ * P.σ₂ + P.σ₂ * P.σ₁) * (p₁ * p₂) := by rw [← hp₁₂]; noncomm_ring
-      _ = 0 := by rw [P.anticomm12, zero_mul]
-  calc (P.σ₁ * p₁ + P.σ₂ * p₂) * (P.σ₁ * p₁ + P.σ₂ * p₂)
-      = P.σ₁ * p₁ * (P.σ₁ * p₁) + P.σ₂ * p₂ * (P.σ₂ * p₂) +
-          (P.σ₁ * p₁ * (P.σ₂ * p₂) + P.σ₂ * p₂ * (P.σ₁ * p₁)) := by noncomm_ring
+    (σ₁ * p₁ + σ₂ * p₂) * (σ₁ * p₁ + σ₂ * p₂) = p₁ * p₁ + p₂ * p₂ := by
+  have h1 : σ₁ * p₁ * (σ₁ * p₁) = p₁ * p₁ := by
+    calc σ₁ * p₁ * (σ₁ * p₁) = σ₁ * (p₁ * σ₁) * p₁ := by noncomm_ring
+      _ = σ₁ * (σ₁ * p₁) * p₁ := by rw [hp₁σ₁]
+      _ = (σ₁ * σ₁) * (p₁ * p₁) := by noncomm_ring
+      _ = p₁ * p₁ := by rw [hsq₁, one_mul]
+  have h2 : σ₂ * p₂ * (σ₂ * p₂) = p₂ * p₂ := by
+    calc σ₂ * p₂ * (σ₂ * p₂) = σ₂ * (p₂ * σ₂) * p₂ := by noncomm_ring
+      _ = σ₂ * (σ₂ * p₂) * p₂ := by rw [hp₂σ₂]
+      _ = (σ₂ * σ₂) * (p₂ * p₂) := by noncomm_ring
+      _ = p₂ * p₂ := by rw [hsq₂, one_mul]
+  have h12 : σ₁ * p₁ * (σ₂ * p₂) + σ₂ * p₂ * (σ₁ * p₁) = 0 := by
+    calc σ₁ * p₁ * (σ₂ * p₂) + σ₂ * p₂ * (σ₁ * p₁)
+        = σ₁ * (p₁ * σ₂) * p₂ + σ₂ * (p₂ * σ₁) * p₁ := by noncomm_ring
+      _ = σ₁ * (σ₂ * p₁) * p₂ + σ₂ * (σ₁ * p₂) * p₁ := by rw [hp₁σ₂, hp₂σ₁]
+      _ = (σ₁ * σ₂) * (p₁ * p₂) + (σ₂ * σ₁) * (p₂ * p₁) := by noncomm_ring
+      _ = (σ₁ * σ₂ + σ₂ * σ₁) * (p₁ * p₂) := by rw [← hp₁₂]; noncomm_ring
+      _ = 0 := by rw [hanti₁₂, zero_mul]
+  calc (σ₁ * p₁ + σ₂ * p₂) * (σ₁ * p₁ + σ₂ * p₂)
+      = σ₁ * p₁ * (σ₁ * p₁) + σ₂ * p₂ * (σ₂ * p₂) +
+          (σ₁ * p₁ * (σ₂ * p₂) + σ₂ * p₂ * (σ₁ * p₁)) := by noncomm_ring
     _ = p₁ * p₁ + p₂ * p₂ + 0 := by rw [h1, h2, h12]
     _ = p₁ * p₁ + p₂ * p₂ := add_zero _
 
-/-- Concrete characteristic-0 witness `PauliBasis (Matrix (Fin 2) (Fin 2) ℂ)` given by the
-standard Pauli matrices, proving non-vacuity of `PauliBasis` and the anticommuting theorems. -/
-noncomputable def pauliBasisComplexMat : PauliBasis (Matrix (Fin 2) (Fin 2) ℂ) where
-  σ₁ := !![(0 : ℂ), 1; 1, 0]
-  σ₂ := !![0, -Complex.I; Complex.I, 0]
-  σ₃ := !![(1 : ℂ), 0; 0, -1]
-  sq₁ := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  sq₂ := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  sq₃ := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  anticomm12 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  anticomm13 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  anticomm23 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
+/-- First standard `2 × 2` complex Pauli matrix `σ₁`. -/
+noncomputable def pauliMat1 : Matrix (Fin 2) (Fin 2) ℂ := !![(0 : ℂ), 1; 1, 0]
+
+/-- Second standard `2 × 2` complex Pauli matrix `σ₂`. -/
+noncomputable def pauliMat2 : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
+
+/-- Third standard `2 × 2` complex Pauli matrix `σ₃`. -/
+noncomputable def pauliMat3 : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 0; 0, -1]
+
+theorem pauliMat1_sq : pauliMat1 * pauliMat1 = 1 := by
+  unfold pauliMat1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem pauliMat2_sq : pauliMat2 * pauliMat2 = 1 := by
+  unfold pauliMat2
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem pauliMat3_sq : pauliMat3 * pauliMat3 = 1 := by
+  unfold pauliMat3
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem pauliMat12_anticomm : pauliMat1 * pauliMat2 + pauliMat2 * pauliMat1 = 0 := by
+  unfold pauliMat1 pauliMat2
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+theorem pauliMat13_anticomm : pauliMat1 * pauliMat3 + pauliMat3 * pauliMat1 = 0 := by
+  unfold pauliMat1 pauliMat3
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+theorem pauliMat23_anticomm : pauliMat2 * pauliMat3 + pauliMat3 * pauliMat2 = 0 := by
+  unfold pauliMat2 pauliMat3
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
 
 /-- 3D Pauli effective-mass and spin-orbit operator split `(σ · p) * D * (σ · p)`
 for a scalar effective-mass weight `D` (e.g. `1 / (2 M*)`) commuting with Pauli matrices `σᵢ`
 but without assuming `D` commutes with spatial derivatives `pᵢ`. -/
 theorem pauli_effective_mass_spin_orbit_split_3d {A : Type*} [Ring A]
-    (P : PauliBasis A) (D p₁ p₂ p₃ : A)
-    (hDσ₁ : D * P.σ₁ = P.σ₁ * D) (hDσ₂ : D * P.σ₂ = P.σ₂ * D) (hDσ₃ : D * P.σ₃ = P.σ₃ * D)
-    (hp₁σ₁ : p₁ * P.σ₁ = P.σ₁ * p₁) (hp₁σ₂ : p₁ * P.σ₂ = P.σ₂ * p₁) (hp₁σ₃ : p₁ * P.σ₃ = P.σ₃ * p₁)
-    (hp₂σ₁ : p₂ * P.σ₁ = P.σ₁ * p₂) (hp₂σ₂ : p₂ * P.σ₂ = P.σ₂ * p₂) (hp₂σ₃ : p₂ * P.σ₃ = P.σ₃ * p₂)
-    (hp₃σ₁ : p₃ * P.σ₁ = P.σ₁ * p₃) (hp₃σ₂ : p₃ * P.σ₂ = P.σ₂ * p₃) (hp₃σ₃ : p₃ * P.σ₃ = P.σ₃ * p₃) :
-    (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) * D * (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) =
+    (σ₁ σ₂ σ₃ D p₁ p₂ p₃ : A)
+    (hsq₁ : σ₁ * σ₁ = 1) (hsq₂ : σ₂ * σ₂ = 1) (hsq₃ : σ₃ * σ₃ = 1)
+    (hanti₁₂ : σ₁ * σ₂ + σ₂ * σ₁ = 0)
+    (hanti₁₃ : σ₁ * σ₃ + σ₃ * σ₁ = 0)
+    (hanti₂₃ : σ₂ * σ₃ + σ₃ * σ₂ = 0)
+    (hDσ₁ : D * σ₁ = σ₁ * D) (hDσ₂ : D * σ₂ = σ₂ * D) (hDσ₃ : D * σ₃ = σ₃ * D)
+    (hp₁σ₁ : p₁ * σ₁ = σ₁ * p₁) (hp₁σ₂ : p₁ * σ₂ = σ₂ * p₁) (hp₁σ₃ : p₁ * σ₃ = σ₃ * p₁)
+    (hp₂σ₁ : p₂ * σ₁ = σ₁ * p₂) (hp₂σ₂ : p₂ * σ₂ = σ₂ * p₂) (hp₂σ₃ : p₂ * σ₃ = σ₃ * p₂)
+    (hp₃σ₁ : p₃ * σ₁ = σ₁ * p₃) (hp₃σ₂ : p₃ * σ₂ = σ₂ * p₃) (hp₃σ₃ : p₃ * σ₃ = σ₃ * p₃) :
+    (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) * D * (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) =
       (p₁ * D * p₁ + p₂ * D * p₂ + p₃ * D * p₃) +
-        P.σ₁ * P.σ₂ * (p₁ * D * p₂ - p₂ * D * p₁) +
-        P.σ₁ * P.σ₃ * (p₁ * D * p₃ - p₃ * D * p₁) +
-        P.σ₂ * P.σ₃ * (p₂ * D * p₃ - p₃ * D * p₂) := by
-  have hR : D * (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) =
-      P.σ₁ * (D * p₁) + P.σ₂ * (D * p₂) + P.σ₃ * (D * p₃) := by
-    calc D * (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃)
-        = (D * P.σ₁) * p₁ + (D * P.σ₂) * p₂ + (D * P.σ₃) * p₃ := by noncomm_ring
-      _ = (P.σ₁ * D) * p₁ + (P.σ₂ * D) * p₂ + (P.σ₃ * D) * p₃ := by rw [hDσ₁, hDσ₂, hDσ₃]
-      _ = P.σ₁ * (D * p₁) + P.σ₂ * (D * p₂) + P.σ₃ * (D * p₃) := by noncomm_ring
-  calc (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) * D * (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃)
-      = (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) * (D * (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃)) := by
+        σ₁ * σ₂ * (p₁ * D * p₂ - p₂ * D * p₁) +
+        σ₁ * σ₃ * (p₁ * D * p₃ - p₃ * D * p₁) +
+        σ₂ * σ₃ * (p₂ * D * p₃ - p₃ * D * p₂) := by
+  have hR : D * (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) =
+      σ₁ * (D * p₁) + σ₂ * (D * p₂) + σ₃ * (D * p₃) := by
+    calc D * (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃)
+        = (D * σ₁) * p₁ + (D * σ₂) * p₂ + (D * σ₃) * p₃ := by noncomm_ring
+      _ = (σ₁ * D) * p₁ + (σ₂ * D) * p₂ + (σ₃ * D) * p₃ := by rw [hDσ₁, hDσ₂, hDσ₃]
+      _ = σ₁ * (D * p₁) + σ₂ * (D * p₂) + σ₃ * (D * p₃) := by noncomm_ring
+  calc (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) * D * (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃)
+      = (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) * (D * (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃)) := by
         rw [mul_assoc]
-    _ = (P.σ₁ * p₁ + P.σ₂ * p₂ + P.σ₃ * p₃) *
-          (P.σ₁ * (D * p₁) + P.σ₂ * (D * p₂) + P.σ₃ * (D * p₃)) := by rw [hR]
+    _ = (σ₁ * p₁ + σ₂ * p₂ + σ₃ * p₃) *
+          (σ₁ * (D * p₁) + σ₂ * (D * p₂) + σ₃ * (D * p₃)) := by rw [hR]
     _ = (p₁ * (D * p₁) + p₂ * (D * p₂) + p₃ * (D * p₃)) +
-          P.σ₁ * P.σ₂ * (p₁ * (D * p₂) - p₂ * (D * p₁)) +
-          P.σ₁ * P.σ₃ * (p₁ * (D * p₃) - p₃ * (D * p₁)) +
-          P.σ₂ * P.σ₃ * (p₂ * (D * p₃) - p₃ * (D * p₂)) :=
-        pauli_dot_product_noncomm P p₁ p₂ p₃ (D * p₁) (D * p₂) (D * p₃)
+          σ₁ * σ₂ * (p₁ * (D * p₂) - p₂ * (D * p₁)) +
+          σ₁ * σ₃ * (p₁ * (D * p₃) - p₃ * (D * p₁)) +
+          σ₂ * σ₃ * (p₂ * (D * p₃) - p₃ * (D * p₂)) :=
+        pauli_dot_product_noncomm σ₁ σ₂ σ₃ p₁ p₂ p₃ (D * p₁) (D * p₂) (D * p₃)
+          hsq₁ hsq₂ hsq₃ hanti₁₂ hanti₁₃ hanti₂₃
           hp₁σ₁ hp₁σ₂ hp₁σ₃ hp₂σ₁ hp₂σ₂ hp₂σ₃ hp₃σ₁ hp₃σ₂ hp₃σ₃
     _ = (p₁ * D * p₁ + p₂ * D * p₂ + p₃ * D * p₃) +
-          P.σ₁ * P.σ₂ * (p₁ * D * p₂ - p₂ * D * p₁) +
-          P.σ₁ * P.σ₃ * (p₁ * D * p₃ - p₃ * D * p₁) +
-          P.σ₂ * P.σ₃ * (p₂ * D * p₃ - p₃ * D * p₂) := by
+          σ₁ * σ₂ * (p₁ * D * p₂ - p₂ * D * p₁) +
+          σ₁ * σ₃ * (p₁ * D * p₃ - p₃ * D * p₁) +
+          σ₂ * σ₃ * (p₂ * D * p₃ - p₃ * D * p₂) := by
         simp only [← mul_assoc]
 
 /-- Relativistic resolvent gradient difference sign identity:

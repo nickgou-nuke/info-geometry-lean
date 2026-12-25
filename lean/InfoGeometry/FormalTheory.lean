@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Tactic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.External.Virasoro.WittAlgebraCohomology
@@ -90,7 +96,7 @@ theorem legendre_souriau_duality
 -- See external/lean/atlas-lean/ for examples
 
 theorem kac_moody_root_decomposition
-    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜]
+    (𝕜 : Type u) [CommRing 𝕜] [IsAddTorsionFree 𝕜] [HasUniqueDiv 𝕜]
     (𝓰 : Type u) [LieRing 𝓰] [LieAlgebra 𝕜 𝓰]
     (Φ : LinearMap.BilinForm 𝕜 𝓰)
     (hΦ : Φ.lieInvariant 𝓰) (hΦs : Φ.IsSymm)

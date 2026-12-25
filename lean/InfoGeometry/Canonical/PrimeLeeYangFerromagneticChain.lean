@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import Mathlib.Data.Real.Basic
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import Mathlib.Data.Nat.Prime.Basic
@@ -173,6 +179,49 @@ def pairEnergy
     (σ : SpinConfiguration (n := n)) : ℝ :=
   -∑ i : Fin n, ∑ j : Fin n,
     C.coupling i j * IsingSpin.sign (σ i) * IsingSpin.sign (σ j)
+
+/-- Weighted magnetization for the rank-one prime-log interaction. -/
+def weightedMagnetization
+    (σ : SpinConfiguration (n := n)) : ℝ :=
+  ∑ i : Fin n, C.siteEnergy i * IsingSpin.sign (σ i)
+
+/-- The finite pair interaction is exactly a rank-one quadratic form.
+
+This identity uses the repository's actual unnormalized coupling
+`Jᵢⱼ = κ log(pᵢ) log(pⱼ)`. It is a finite algebraic factorization; it does
+not assert a Hubbard--Stratonovich integral or a thermodynamic limit. -/
+theorem pairEnergy_eq_neg_kappa_mul_weightedMagnetization_sq
+    (σ : SpinConfiguration (n := n)) :
+    C.pairEnergy σ = -C.kappa * (C.weightedMagnetization σ) ^ 2 := by
+  unfold pairEnergy coupling weightedMagnetization
+  have hsum :
+      (∑ i : Fin n, C.siteEnergy i * IsingSpin.sign (σ i)) *
+        (∑ j : Fin n, C.siteEnergy j * IsingSpin.sign (σ j)) =
+      ∑ i : Fin n, ∑ j : Fin n,
+        (C.siteEnergy i * IsingSpin.sign (σ i)) *
+          (C.siteEnergy j * IsingSpin.sign (σ j)) := by
+    rw [Finset.sum_mul_sum]
+  have hfactor :
+      (∑ i : Fin n, ∑ j : Fin n,
+        (C.kappa * C.siteEnergy i * C.siteEnergy j) *
+          IsingSpin.sign (σ i) * IsingSpin.sign (σ j)) =
+      C.kappa *
+        ((∑ i : Fin n, C.siteEnergy i * IsingSpin.sign (σ i)) *
+          (∑ j : Fin n, C.siteEnergy j * IsingSpin.sign (σ j))) := by
+    calc
+      _ = C.kappa *
+          (∑ i : Fin n, ∑ j : Fin n,
+            (C.siteEnergy i * IsingSpin.sign (σ i)) *
+              (C.siteEnergy j * IsingSpin.sign (σ j))) := by
+            simp only [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+            ring
+      _ = C.kappa *
+          ((∑ i : Fin n, C.siteEnergy i * IsingSpin.sign (σ i)) *
+            (∑ j : Fin n, C.siteEnergy j * IsingSpin.sign (σ j))) := by
+            rw [← hsum]
+  rw [pow_two, hfactor]
+  ring
 
 /-- External-field energy `-Σᵢ hᵢ σᵢ`. -/
 def fieldEnergy

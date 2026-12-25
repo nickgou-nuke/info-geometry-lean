@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -15,10 +16,95 @@ from unittest.mock import patch
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from tools.dag import egraph_dedup
 from tools.infra import build as infra_build
+from tools.infra import ingest_kernel_equivalence_certificates as ingest_certs
 from tools.quality import proof_proxy_staged_gate as staged_gate
+
+
+_TIER_BY_MODE = {
+    "type": "lean_kernel_type_defeq",
+    "value": "lean_kernel_value_defeq",
+    "type-and-value": "lean_kernel_type_and_value_defeq",
+}
+
+
+def _cert_row_dict(
+    src: str,
+    dst: str,
+    *,
+    mode: str = "type-and-value",
+    source_found: bool = True,
+    target_found: bool = True,
+    type_defeq: bool = True,
+    value_defeq: bool = True,
+    source_has_value: bool = True,
+    target_has_value: bool = True,
+    verified: bool | None = None,
+    safe_for_auto_rewrite: bool | None = None,
+    authority: str = "Lean.Meta.isDefEq",
+    checker: str = "Lean.Meta.isDefEq",
+    certificate_kind: str = "lean_kernel_equivalence",
+    verification_tier: str | None = None,
+    certificate_hash: str | None = None,
+) -> dict:
+    if verified is None:
+        if not source_found or not target_found:
+            verified = False
+        elif mode == "type":
+            verified = type_defeq
+        elif mode == "value":
+            verified = value_defeq
+        else:
+            verified = type_defeq and value_defeq
+    if safe_for_auto_rewrite is None:
+        safe_for_auto_rewrite = (
+            False
+            if mode == "type"
+            else (
+                source_found
+                and target_found
+                and type_defeq
+                and value_defeq
+                and source_has_value
+                and target_has_value
+            )
+        )
+    if verification_tier is None:
+        verification_tier = _TIER_BY_MODE.get(mode, "lean_kernel_invalid_mode")
+    if certificate_hash is None:
+        payload = (
+            f"lean-kernel-equivalence|{src}|{dst}|{mode}|"
+            f"{str(type_defeq).lower()}|{str(value_defeq).lower()}|{str(verified).lower()}"
+        )
+        certificate_hash = "lean-kernel-hash:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return {
+        "sourceDecl": src,
+        "targetDecl": dst,
+        "sourceKey": f"k_{src}",
+        "targetKey": f"k_{dst}",
+        "mode": mode,
+        "sourceFound": source_found,
+        "targetFound": target_found,
+        "sourceKind": "theorem" if source_found else "missing",
+        "targetKind": "theorem" if target_found else "missing",
+        "sameKind": source_found and target_found,
+        "kernelTypeDefEq": type_defeq,
+        "kernelValueDefEq": value_defeq,
+        "sourceHasValue": source_has_value,
+        "targetHasValue": target_has_value,
+        "leanVerified": verified,
+        "safeForAutoRewrite": safe_for_auto_rewrite,
+        "certificateKind": certificate_kind,
+        "verificationTier": verification_tier,
+        "proofAuthority": authority,
+        "checker": checker,
+        "certificateHash": certificate_hash,
+        "error": "",
+    }
 
 
 def _mk_rule(
@@ -220,34 +306,22 @@ class TestEGraphDedupAdversarial(unittest.TestCase):
                 )
                 self.assertTrue(all(p["sourceDecl"] < p["targetDecl"] for p in pairs))
 
-                import hashlib
-
                 def _cert_row(
                     src: str,
                     dst: str,
                     verified: bool,
                     authority: str = "Lean.Meta.isDefEq",
                 ) -> str:
-                    mode = "type-and-value"
-                    type_defeq = True
-                    value_defeq = verified
-                    payload = (
-                        f"lean-kernel-equivalence|{src}|{dst}|{mode}|"
-                        f"{str(type_defeq).lower()}|{str(value_defeq).lower()}|{str(verified).lower()}"
-                    )
-                    cert_hash = "lean-kernel-hash:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
                     return json.dumps(
-                        {
-                            "sourceDecl": src,
-                            "targetDecl": dst,
-                            "leanVerified": verified,
-                            "proofAuthority": authority,
-                            "checker": "Lean.Meta.isDefEq",
-                            "mode": mode,
-                            "kernelTypeDefEq": type_defeq,
-                            "kernelValueDefEq": value_defeq,
-                            "certificateHash": cert_hash,
-                        }
+                        _cert_row_dict(
+                            src,
+                            dst,
+                            mode="type-and-value",
+                            type_defeq=True,
+                            value_defeq=verified,
+                            verified=verified,
+                            authority=authority,
+                        )
                     )
 
                 certs_path.write_text(
@@ -279,41 +353,256 @@ class TestEGraphDedupAdversarial(unittest.TestCase):
                     ],
                 )
 
-                bad_auth_path.write_text(
-                    json.dumps(
-                        {
-                            "sourceDecl": "Alpha.dup_a",
-                            "targetDecl": "Alpha.dup_b",
-                            "leanVerified": True,
-                            "proofAuthority": "heuristic-only",
-                        }
-                    )
-                    + "\n",
-                    encoding="utf-8",
-                )
-                with self.assertRaises(ValueError):
+                bad_auth_row = _cert_row_dict("Alpha.dup_a", "Alpha.dup_b", authority="heuristic-only")
+                bad_auth_path.write_text(json.dumps(bad_auth_row) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Untrusted checker provenance"):
                     egraph_dedup.apply_kernel_certificates(conn, bad_auth_path)
 
-                bad_bool_path.write_text(
-                    json.dumps(
-                        {
-                            "sourceDecl": "Alpha.dup_a",
-                            "targetDecl": "Alpha.dup_b",
-                            "leanVerified": "yes",
-                            "proofAuthority": "lean-kernel-isDefEq",
-                        }
-                    )
-                    + "\n",
-                    encoding="utf-8",
-                )
-                with self.assertRaises(ValueError):
+                bad_bool_row = _cert_row_dict("Alpha.dup_a", "Alpha.dup_b", verified=True)
+                bad_bool_row["leanVerified"] = "yes"
+                bad_bool_path.write_text(json.dumps(bad_bool_row) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Missing or non-bool leanVerified"):
                     egraph_dedup.apply_kernel_certificates(conn, bad_bool_path)
 
                 bad_json_path.write_text("{corrupt\n", encoding="utf-8")
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "Malformed JSON"):
                     egraph_dedup.apply_kernel_certificates(conn, bad_json_path)
             finally:
                 conn.close()
+
+    def _setup_pending_db(self, tmp: Path) -> tuple[Path, egraph_dedup.sqlite3.Connection]:
+        rules = [
+            _mk_rule("k1", "Alpha.dup_b", "dig_l", "dig_r", "lhs", "rhs", binder_count=1),
+            _mk_rule("k2", "Alpha.dup_a", "dig_l", "dig_r", "lhs", "rhs", binder_count=1),
+            _mk_rule("k3", "Beta.dup_b", "dig_x", "dig_y", "x", "y", binder_count=1),
+            _mk_rule("k4", "Beta.dup_a", "dig_x", "dig_y", "x", "y", binder_count=1),
+        ]
+        db = tmp / "adv_cert.sqlite"
+        conn = egraph_dedup.init_db(db)
+        egraph_dedup.ingest_stream(conn, io.StringIO("\n".join(json.dumps(r) for r in rules) + "\n"))
+        egraph_dedup.materialize_eclasses_and_duplicates(conn)
+        return db, conn
+
+    def _pending_statuses(self, conn: egraph_dedup.sqlite3.Connection) -> list[tuple[str, str, str]]:
+        return list(
+            conn.execute(
+                "SELECT decl_name, dup_decl_name, proof_anchor_status "
+                "FROM dag_duplicate_candidates ORDER BY decl_name, dup_decl_name"
+            )
+        )
+
+    def test_apply_kernel_certificates_fail_closed_matrix_and_atomic_rollback(self) -> None:
+        cases: list[tuple[str, dict, str]] = [
+            (
+                "tampered_hash",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", certificate_hash="lean-kernel-hash:" + "0" * 64),
+                "Invalid certificate hash",
+            ),
+            (
+                "untrusted_checker",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", checker="external-llm"),
+                "Untrusted checker provenance",
+            ),
+            (
+                "invalid_mode",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", mode="structural", verification_tier="lean_kernel_type_defeq"),
+                "Invalid verification mode",
+            ),
+            (
+                "mismatched_lean_verified",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", type_defeq=True, value_defeq=False, verified=True),
+                "Inconsistent verification result",
+            ),
+            (
+                "invalid_certificate_kind",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", certificate_kind="heuristic_equivalence"),
+                "certificateKind",
+            ),
+            (
+                "missing_certificate_kind",
+                {k: v for k, v in _cert_row_dict("Beta.dup_a", "Beta.dup_b").items() if k != "certificateKind"},
+                "certificateKind",
+            ),
+            (
+                "mismatched_verification_tier",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", mode="type", verification_tier="lean_kernel_type_and_value_defeq"),
+                "verificationTier",
+            ),
+            (
+                "type_mode_cannot_be_rewrite_safe",
+                _cert_row_dict("Beta.dup_a", "Beta.dup_b", mode="type", value_defeq=True, safe_for_auto_rewrite=True),
+                "safeForAutoRewrite",
+            ),
+            (
+                "missing_value_cannot_be_rewrite_safe",
+                _cert_row_dict(
+                    "Beta.dup_a",
+                    "Beta.dup_b",
+                    mode="type-and-value",
+                    source_has_value=False,
+                    safe_for_auto_rewrite=True,
+                ),
+                "safeForAutoRewrite",
+            ),
+            (
+                "missing_source_cannot_claim_verified",
+                _cert_row_dict(
+                    "Beta.dup_a",
+                    "Beta.dup_b",
+                    source_found=False,
+                    source_has_value=False,
+                    type_defeq=True,
+                    value_defeq=True,
+                    verified=True,
+                    safe_for_auto_rewrite=True,
+                ),
+                "Unresolved declaration",
+            ),
+            (
+                "non_bool_source_found",
+                {**_cert_row_dict("Beta.dup_a", "Beta.dup_b"), "sourceFound": 1},
+                "non-bool sourceFound",
+            ),
+            (
+                "non_bool_safe_for_auto_rewrite",
+                {**_cert_row_dict("Beta.dup_a", "Beta.dup_b"), "safeForAutoRewrite": "true"},
+                "non-bool safeForAutoRewrite",
+            ),
+            (
+                "whitespace_only_source_decl",
+                _cert_row_dict("   ", "Beta.dup_b"),
+                "Missing or invalid sourceDecl",
+            ),
+            (
+                "tab_newline_target_decl",
+                _cert_row_dict("Beta.dup_a", "\t\n "),
+                "Missing or invalid targetDecl",
+            ),
+            (
+                "padded_source_decl",
+                _cert_row_dict(" A.foo ", "Beta.dup_b"),
+                "Missing or invalid sourceDecl",
+            ),
+            (
+                "padded_target_decl",
+                _cert_row_dict("Beta.dup_a", " B.bar "),
+                "Missing or invalid targetDecl",
+            ),
+        ]
+        valid_first = _cert_row_dict("Alpha.dup_a", "Alpha.dup_b")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            _, conn = self._setup_pending_db(tmp)
+            try:
+                expected_initial = [
+                    ("Alpha.dup_a", "Alpha.dup_b", "candidate_requires_kernel_check"),
+                    ("Alpha.dup_b", "Alpha.dup_a", "candidate_requires_kernel_check"),
+                    ("Beta.dup_a", "Beta.dup_b", "candidate_requires_kernel_check"),
+                    ("Beta.dup_b", "Beta.dup_a", "candidate_requires_kernel_check"),
+                ]
+                self.assertEqual(self._pending_statuses(conn), expected_initial)
+
+                for name, bad_row, expected_msg in cases:
+                    with self.subTest(case=name):
+                        cert_file = tmp / f"{name}.jsonl"
+                        cert_file.write_text(
+                            json.dumps(valid_first) + "\n" + json.dumps(bad_row) + "\n",
+                            encoding="utf-8",
+                        )
+                        with self.assertRaisesRegex(ValueError, expected_msg):
+                            egraph_dedup.apply_kernel_certificates(conn, cert_file)
+                        # Atomic SAVEPOINT rollback must leave Alpha.dup_* untouched.
+                        self.assertEqual(self._pending_statuses(conn), expected_initial)
+
+                dup_pair_file = tmp / "duplicate_unordered_pair.jsonl"
+                dup_pair_file.write_text(
+                    json.dumps(valid_first)
+                    + "\n"
+                    + json.dumps(_cert_row_dict("Alpha.dup_b", "Alpha.dup_a"))
+                    + "\n",
+                    encoding="utf-8",
+                )
+                with self.assertRaisesRegex(ValueError, "Duplicate unordered candidate pair"):
+                    egraph_dedup.apply_kernel_certificates(conn, dup_pair_file)
+                self.assertEqual(self._pending_statuses(conn), expected_initial)
+
+                missing_pair_file = tmp / "missing_pending_pair.jsonl"
+                missing_pair_file.write_text(
+                    json.dumps(valid_first)
+                    + "\n"
+                    + json.dumps(_cert_row_dict("Gamma.missing_a", "Gamma.missing_b"))
+                    + "\n",
+                    encoding="utf-8",
+                )
+                with self.assertRaisesRegex(ValueError, "no pending candidate pair"):
+                    egraph_dedup.apply_kernel_certificates(conn, missing_pair_file)
+                self.assertEqual(self._pending_statuses(conn), expected_initial)
+            finally:
+                conn.close()
+
+    def test_ingest_kernel_equivalence_certificates_fail_closed(self) -> None:
+        valid_type_only = _cert_row_dict(
+            "A.left",
+            "A.right",
+            mode="type",
+            type_defeq=True,
+            value_defeq=False,
+        )
+        edge_type = ingest_certs.normalize_certificate_edge(valid_type_only)
+        self.assertEqual(edge_type["status"], "verified_not_rewrite_safe")
+        self.assertEqual(edge_type["graphUse"], "verified-equivalence-only")
+
+        valid_rewrite = _cert_row_dict(
+            "A.left",
+            "A.clone",
+            mode="type-and-value",
+            type_defeq=True,
+            value_defeq=True,
+        )
+        edge_rewrite = ingest_certs.normalize_certificate_edge(valid_rewrite)
+        self.assertEqual(edge_rewrite["status"], "rewrite_safe")
+        self.assertEqual(edge_rewrite["graphUse"], "rewrite-safe-scc")
+
+        valid_missing_decl = _cert_row_dict(
+            "A.left",
+            "A.missing",
+            mode="type-and-value",
+            source_found=True,
+            target_found=False,
+            type_defeq=False,
+            value_defeq=False,
+            source_has_value=True,
+            target_has_value=False,
+        )
+        edge_missing = ingest_certs.normalize_certificate_edge(valid_missing_decl)
+        self.assertEqual(edge_missing["status"], "rejected")
+        self.assertEqual(edge_missing["graphUse"], "rejected-candidate")
+
+        base = _cert_row_dict("A.left", "A.right")
+        invalid_rows: list[tuple[str, dict]] = [
+            ("missing_proofAuthority", {k: v for k, v in base.items() if k != "proofAuthority"}),
+            ("untrusted_proofAuthority", {**base, "proofAuthority": "lean-kernel-isDefEq"}),
+            ("missing_checker", {k: v for k, v in base.items() if k != "checker"}),
+            ("untrusted_checker", {**base, "checker": "heuristic"}),
+            ("missing_certificateKind", {k: v for k, v in base.items() if k != "certificateKind"}),
+            ("invalid_certificateKind", {**base, "certificateKind": "other"}),
+            ("invalid_mode", {**base, "mode": "unknown"}),
+            ("mismatched_tier", _cert_row_dict("A.left", "A.right", mode="type", verification_tier="lean_kernel_value_defeq")),
+            ("missing_hash", {k: v for k, v in base.items() if k != "certificateHash"}),
+            ("tampered_hash", _cert_row_dict("A.left", "A.right", certificate_hash="lean-kernel-hash:bad")),
+            ("self_loop", _cert_row_dict("A.left", "A.left")),
+            ("non_bool_leanVerified", {**base, "leanVerified": 1}),
+            ("missing_source_claimed_verified", _cert_row_dict("A.left", "A.right", source_found=False, source_has_value=False, verified=True)),
+            ("whitespace_source", _cert_row_dict("   ", "A.right")),
+            ("whitespace_target", _cert_row_dict("A.left", "\t\n ")),
+            ("padded_source", _cert_row_dict(" A.foo ", "A.right")),
+            ("padded_target", _cert_row_dict("A.left", " A.right ")),
+        ]
+        for label, bad in invalid_rows:
+            with self.subTest(case=label):
+                with self.assertRaises(ValueError):
+                    ingest_certs.normalize_certificate_edge(bad)
 
 
 class TestStagedGateAdversarial(unittest.TestCase):

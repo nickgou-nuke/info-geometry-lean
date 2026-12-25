@@ -9,8 +9,6 @@ import Mathlib.Algebra.Ring.Idempotent
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
 
-set_option maxHeartbeats 5000000
-
 /-!
 # Pure Non-Commutative Operator Spine: Archetypes A₁–A₂₅
 # Complete causal poset of non-commutative operator algebra over a ring B with idempotent P (P*P=P).
@@ -119,8 +117,7 @@ lemma conePlus_mul_P {P : B} (hP : P * P = P) (A : B) : conePlus P A * P = 0 := 
     conePlus P A * P = P * A * (1 - P) * P := by rw [conePlus]
     _ = P * A * ((1 - P) * P) := by rw [mul_assoc]
     _ = P * A * (P - P * P) := by
-      simp [mul_sub, sub_mul, mul_one, one_mul]
-      <;> abel
+      simp [mul_sub, sub_mul, one_mul]
     _ = P * A * (P - P) := by rw [hP]
     _ = P * A * 0 := by simp [sub_self]
     _ = 0 := by simp
@@ -130,11 +127,10 @@ lemma P_mul_coneMinus {P : B} (hP : P * P = P) (C : B) : P * coneMinus P C = 0 :
     P * coneMinus P C = P * ((1 - P) * C * P) := by rw [coneMinus]
     _ = (P * (1 - P)) * C * P := by noncomm_ring
     _ = (P - P * P) * C * P := by
-      simp [mul_sub, sub_mul, mul_one, one_mul]
-      <;> abel
+      simp [mul_sub, sub_mul, mul_one]
     _ = (P - P) * C * P := by rw [hP]
     _ = 0 * C * P := by simp [sub_self]
-    _ = 0 := by simp [mul_zero]
+    _ = 0 := by simp
 
 lemma P_mul_conePlus {P : B} (hP : P * P = P) (A : B) : P * conePlus P A = conePlus P A := by
   calc
@@ -157,12 +153,9 @@ lemma conePlus_sq_zero {P : B} (hP : P * P = P) (A : B) : conePlus P A * conePlu
     calc
       conePlus P A * conePlus P A = (P * A * (1 - P)) * (P * A * (1 - P)) := by rw [conePlus]
       _ = P * A * ((1 - P) * P) * A * (1 - P) := by
-        rw [mul_assoc, mul_assoc]
-        <;> simp [mul_assoc]
-        <;> abel
+        simp only [mul_assoc]
       _ = P * A * (P - P * P) * A * (1 - P) := by
         simp [mul_sub, sub_mul, mul_one, one_mul]
-        <;> abel
       _ = P * A * (P - P) * A * (1 - P) := by rw [hP]
       _ = P * A * 0 * A * (1 - P) := by simp [sub_self]
       _ = 0 := by simp [mul_zero]
@@ -173,12 +166,9 @@ lemma coneMinus_sq_zero {P : B} (hP : P * P = P) (C : B) : coneMinus P C * coneM
     calc
       coneMinus P C * coneMinus P C = ((1 - P) * C * P) * ((1 - P) * C * P) := by rw [coneMinus]
       _ = (1 - P) * C * (P * (1 - P)) * C * P := by
-        rw [mul_assoc, mul_assoc]
-        <;> simp [mul_assoc]
-        <;> abel
+        simp only [mul_assoc]
       _ = (1 - P) * C * (P - P * P) * C * P := by
         simp [mul_sub, sub_mul, mul_one, one_mul]
-        <;> abel
       _ = (1 - P) * C * (P - P) * C * P := by rw [hP]
       _ = (1 - P) * C * 0 * C * P := by simp [sub_self]
       _ = 0 := by simp [mul_zero]
@@ -188,12 +178,9 @@ lemma conePlus_mul_conePlus {P : B} (hP : P * P = P) (A X : B) : conePlus P A * 
   calc
     conePlus P A * conePlus P X = (P * A * (1 - P)) * (P * X * (1 - P)) := by rw [conePlus, conePlus]
     _ = P * A * ((1 - P) * P) * X * (1 - P) := by
-      rw [mul_assoc, mul_assoc]
-      <;> simp [mul_assoc]
-      <;> abel
+      simp only [mul_assoc]
     _ = P * A * (P - P * P) * X * (1 - P) := by
       simp [mul_sub, sub_mul, mul_one, one_mul]
-      <;> abel
     _ = P * A * (P - P) * X * (1 - P) := by rw [hP]
     _ = P * A * 0 * X * (1 - P) := by simp [sub_self]
     _ = 0 := by simp [mul_zero]
@@ -202,40 +189,12 @@ lemma coneMinus_mul_coneMinus {P : B} (hP : P * P = P) (C Y : B) : coneMinus P C
   calc
     coneMinus P C * coneMinus P Y = ((1 - P) * C * P) * ((1 - P) * Y * P) := by rw [coneMinus, coneMinus]
     _ = (1 - P) * C * (P * (1 - P)) * Y * P := by
-      rw [mul_assoc, mul_assoc]
-      <;> simp [mul_assoc]
-      <;> abel
+      simp only [mul_assoc]
     _ = (1 - P) * C * (P - P * P) * Y * P := by
       simp [mul_sub, sub_mul, mul_one, one_mul]
-      <;> abel
     _ = (1 - P) * C * (P - P) * Y * P := by rw [hP]
     _ = (1 - P) * C * 0 * Y * P := by simp [sub_self]
     _ = 0 := by simp [mul_zero]
-
-macro "peirce_abel" hP:ident : tactic =>
-  `(tactic| (
-    simp [-zsmul_eq_mul,
-          weylJ, weylJInv, weylPhi, steinbergBraid,
-          steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-          hProjV, hProjPhi, hProjJ, hProjSig,
-          conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-          projV, projPhi, projJ, projSig, derivCasimir,
-          derivSqPhi, derivSqJ, derivSqSig,
-          ladderSum, ladderMinus, ladderPlus,
-          sandwichCross, sandwichSame,
-          genPhi, genJ, genV, genSig,
-          evenGrade, oddGrade, peirce11, peirce00,
-          invS, comm, anticomm, conePlus, coneMinus,
-          smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-          sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-          add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-          mul_assoc, $hP:ident, P_assoc $hP:ident, P_assoc_right $hP:ident,
-          conePlus_mul_P $hP:ident, P_mul_coneMinus $hP:ident,
-          P_mul_conePlus $hP:ident, coneMinus_mul_P $hP:ident,
-          conePlus_sq_zero $hP:ident, coneMinus_sq_zero $hP:ident,
-          conePlus_mul_conePlus $hP:ident, coneMinus_mul_coneMinus $hP:ident]
-    <;>
-    abel))
 
 /-! ========================================================================
    ARCHETYPES A₁–A₁₆ (from the established spine)
@@ -271,17 +230,16 @@ theorem archetype_A2_peirce_cartan_grading_and_tangent_closure
     invS P * A * invS P = evenGrade P A - oddGrade P A := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [invS, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
-    <;> abel
   · simp [comm, oddGrade, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
-    <;> abel
+    ; abel
   · simp [comm, evenGrade, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
-    <;> abel
+    ; abel
   · simp [comm, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
   · simp [comm, anticomm, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
   · simp [comm, mul_sub, sub_mul, mul_add, add_mul, mul_assoc, hP]
   · simp [invS, comm, evenGrade, oddGrade, mul_sub, sub_mul, mul_add, add_mul,
       mul_assoc, hP]
-    <;> abel
+    ; abel
 
 /--
 For an idempotent cut, the two off-diagonal Peirce corners are square-zero.
@@ -306,28 +264,8 @@ theorem archetype_A3_nilpotent_cones_and_tetraktys_table
     comm (coneMinus P C) (genV P A C) = 0 ∧
     anticomm (conePlus P A) (genSig P A C) = 0 ∧
     anticomm (coneMinus P C) (genSig P A C) = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp only [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A3_nilpotent_cones_and_tetraktys_table
+    (P := P) hP A C
 
 /--
 The cross and same Peirce sandwiches split the product through the two corners.
@@ -352,28 +290,44 @@ theorem archetype_A4_sandwich_complementarity_and_trinity
     sandwichSame P A C (genSig P A C) = 0 ∧
     sandwichSame P A C (genPhi P A C) = genV P A C * genPhi P A C ∧
     sandwichSame P A C (genJ P A C) = -(genV P A C * genJ P A C) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp only [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A4_sandwich_complementarity_and_trinity
+    (P := P) hP A C X
+
+private theorem comm_antisymm (x y : B) : comm x y = -comm y x := by
+  dsimp [comm]
+  noncomm_ring
+
+private theorem comm_mul_right (x y z : B) :
+    comm x (y * z) = comm x y * z + y * comm x z := by
+  dsimp [comm]
+  noncomm_ring
+
+private theorem comm_zsmul_right (x y : B) (n : ℤ) :
+    comm x (n • y) = n • comm x y := by
+  dsimp [comm]
+  simp only [mul_smul_comm, smul_mul_assoc, smul_sub]
+
+private theorem comm_zsmul_left (x y : B) (n : ℤ) :
+    comm (n • x) y = n • comm x y := by
+  dsimp [comm]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_sub]
+
+private theorem comm_jacobi_left (x y z : B) :
+    comm x (comm y z) - comm y (comm x z) = comm (comm x y) z := by
+  dsimp [comm]
+  noncomm_ring
+
+private theorem archetype_generator_commutator_table
+    {P : B} (hP : P * P = P) (A C : B) :
+    comm (genPhi P A C) (genJ P A C) = -((2 : ℤ) • genSig P A C) ∧
+    comm (genSig P A C) (genPhi P A C) = (2 : ℤ) • (genV P A C * genJ P A C) ∧
+    comm (genSig P A C) (genJ P A C) = (2 : ℤ) • (genV P A C * genPhi P A C) ∧
+    comm (genPhi P A C) (genV P A C) = 0 ∧
+    comm (genJ P A C) (genV P A C) = 0 ∧
+    comm (genSig P A C) (genV P A C) = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [comm, genPhi, genJ, genV, genSig, anticomm, conePlus, coneMinus] <;>
+    peirce_nf hP
 
 /--
 The four double-commutator operators sum to the scaled identity operator, and
@@ -396,28 +350,107 @@ theorem archetype_A5_klein_hadamard_spectra_and_partition
     derivSqSig P A C (genV P A C) = 0 ∧
     derivSqSig P A C (genPhi P A C) = -((4 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C)) ∧
     derivSqSig P A C (genJ P A C) = -((4 : ℤ) • ((genV P A C * genV P A C) * genJ P A C)) := by
+  rcases archetype_generator_commutator_table hP A C with
+    ⟨hPhiJ, hSigPhi, hSigJ, hPhiV, hJV, hSigV⟩
+  have hPhiPhi : comm (genPhi P A C) (genPhi P A C) = 0 := by
+    dsimp [comm]
+    noncomm_ring
+  have hJPhi : comm (genJ P A C) (genPhi P A C) =
+      (2 : ℤ) • genSig P A C := by
+    rw [comm_antisymm, hPhiJ]
+    simp
+  have hPhiSig : comm (genPhi P A C) (genSig P A C) =
+      -((2 : ℤ) • (genV P A C * genJ P A C)) := by
+    rw [comm_antisymm, hSigPhi]
+  have hPhiJ' : comm (genPhi P A C) (genJ P A C) =
+      (-2 : ℤ) • genSig P A C := by
+    rw [hPhiJ]
+    simp
+  have hPhiSig' : comm (genPhi P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genJ P A C) := by
+    rw [hPhiSig]
+    simp
+  have hJSig : comm (genJ P A C) (genSig P A C) =
+      -((2 : ℤ) • (genV P A C * genPhi P A C)) := by
+    rw [comm_antisymm, hSigJ]
+  have hJSig' : comm (genJ P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genPhi P A C) := by
+    rw [hJSig]
+    simp
+  have hPhiVJ : comm (genPhi P A C) (genV P A C * genJ P A C) =
+      (-2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hPhiV, hPhiJ']
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hJVJ : comm (genJ P A C) (genV P A C * genPhi P A C) =
+      (2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hJV, hJPhi]
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hSigVJ : comm (genSig P A C) (genV P A C * genJ P A C) =
+      (2 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    rw [comm_mul_right, hSigV, hSigJ]
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
+  have hSigVPhi : comm (genSig P A C) (genV P A C * genPhi P A C) =
+      (2 : ℤ) • ((genV P A C * genV P A C) * genJ P A C) := by
+    rw [comm_mul_right, hSigV, hSigPhi]
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp only [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  · simp only [projV, projPhi, projJ, projSig, derivCasimir]
+    abel
+  · simp [derivSqPhi, comm]
+  · change -comm (genPhi P A C) (comm (genPhi P A C) (genV P A C)) = 0
+    rw [hPhiV]
+    simp [comm]
+  · change -comm (genPhi P A C) (comm (genPhi P A C) (genJ P A C)) =
+      -((4 : ℤ) • (genV P A C * genJ P A C))
+    rw [hPhiJ', comm_zsmul_right, hPhiSig']
+    abel_nf
+  · change -comm (genPhi P A C) (comm (genPhi P A C) (genSig P A C)) =
+      -((4 : ℤ) • (genV P A C * genSig P A C))
+    rw [hPhiSig', comm_zsmul_right, hPhiVJ]
+    simp only [neg_smul]
+    abel
+  · change comm (genJ P A C) (comm (genJ P A C) (genJ P A C)) = 0
+    simp [comm]
+  · change comm (genJ P A C) (comm (genJ P A C) (genV P A C)) = 0
+    rw [hJV]
+    simp [comm]
+  · change comm (genJ P A C) (comm (genJ P A C) (genPhi P A C)) =
+      -((4 : ℤ) • (genV P A C * genPhi P A C))
+    rw [hJPhi, comm_zsmul_right, hJSig']
+    abel_nf
+  · change comm (genJ P A C) (comm (genJ P A C) (genSig P A C)) =
+      -((4 : ℤ) • (genV P A C * genSig P A C))
+    rw [hJSig', comm_zsmul_right, hJVJ]
+    simp only [smul_smul]
+    norm_num
+  · change -comm (genSig P A C) (comm (genSig P A C) (genSig P A C)) = 0
+    simp [comm]
+  · change -comm (genSig P A C) (comm (genSig P A C) (genV P A C)) = 0
+    rw [hSigV]
+    simp [comm]
+  · change -comm (genSig P A C) (comm (genSig P A C) (genPhi P A C)) =
+      -((4 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C))
+    rw [hSigPhi, comm_zsmul_right, hSigVJ]
+    simp only [smul_smul]
+    norm_num
+  · change -comm (genSig P A C) (comm (genSig P A C) (genJ P A C)) =
+      -((4 : ℤ) • ((genV P A C * genV P A C) * genJ P A C))
+    rw [hSigJ, comm_zsmul_right, hSigVPhi]
+    simp only [smul_smul]
+    norm_num
+
+/-- The two nested commutator operators are additive in their argument. -/
+private theorem ladderMinus_zsmul (P A C X : B) (n : ℤ) :
+    ladderMinus P A C (n • X) = n • ladderMinus P A C X := by
+  simp only [ladderMinus, comm_zsmul_right]
+
+private theorem ladderPlus_zsmul (P A C X : B) (n : ℤ) :
+    ladderPlus P A C (n • X) = n • ladderPlus P A C X := by
+  simp only [ladderPlus, comm_zsmul_right]
+
+private theorem ladderSum_zsmul (P A C X : B) (n : ℤ) :
+    ladderSum P A C (n • X) = n • ladderSum P A C X := by
+  simp only [ladderSum, ladderMinus_zsmul, ladderPlus_zsmul, smul_add]
 
 /--
 The second-level ladder operators act on the generated Peirce elements with the
@@ -439,28 +472,135 @@ theorem archetype_A6_superoperator_ladder_recursion
       -((16 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C)) ∧
     ladderSum P A C (ladderSum P A C (genJ P A C)) =
       -((16 : ℤ) • ((genV P A C * genV P A C) * genJ P A C)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  rcases archetype_generator_commutator_table hP A C with
+    ⟨hPhiJ, hSigPhi, hSigJ, hPhiV, hJV, hSigV⟩
+  have hJPhi : comm (genJ P A C) (genPhi P A C) =
+      (2 : ℤ) • genSig P A C := by
+    rw [comm_antisymm, hPhiJ]
+    simp
+  have hPhiJ' : comm (genPhi P A C) (genJ P A C) =
+      (-2 : ℤ) • genSig P A C := by rw [hPhiJ]; simp
+  have hPhiSig' : comm (genPhi P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genJ P A C) := by
+    rw [comm_antisymm, hSigPhi]
+    simp
+  have hJSig' : comm (genJ P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genPhi P A C) := by
+    rw [comm_antisymm, hSigJ]
+    simp
+  have hPhiVJ : comm (genPhi P A C) (genV P A C * genJ P A C) =
+      (-2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hPhiV, hPhiJ']
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hJVJ : comm (genJ P A C) (genV P A C * genJ P A C) = 0 := by
+    rw [comm_mul_right, hJV]
+    simp [comm]
+  have hPhiVPhi : comm (genPhi P A C) (genV P A C * genPhi P A C) = 0 := by
+    rw [comm_mul_right, hPhiV]
+    simp [comm]
+  have hPhiVSig : comm (genPhi P A C) (genV P A C * genSig P A C) =
+      (-2 : ℤ) • ((genV P A C * genV P A C) * genJ P A C) := by
+    rw [comm_mul_right, hPhiV, hPhiSig']
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
+  have hJVSig : comm (genJ P A C) (genV P A C * genSig P A C) =
+      (-2 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    rw [comm_mul_right, hJV, hJSig']
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
+  have hJVphi : comm (genJ P A C) (genV P A C * genPhi P A C) =
+      (2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hJV, hJPhi]
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hLmPhi : ladderMinus P A C (genPhi P A C) =
+      -((4 : ℤ) • (genV P A C * genJ P A C)) := by
+    change comm (genPhi P A C) (comm (genJ P A C) (genPhi P A C)) = _
+    rw [hJPhi, comm_zsmul_right, hPhiSig']
+    abel_nf
+  have hLmPhiZ : ladderMinus P A C (genPhi P A C) =
+      (-4 : ℤ) • (genV P A C * genJ P A C) := by
+    calc
+      ladderMinus P A C (genPhi P A C) =
+          -((4 : ℤ) • (genV P A C * genJ P A C)) := hLmPhi
+      _ = (-4 : ℤ) • (genV P A C * genJ P A C) :=
+        (neg_smul _ _).symm
+  have hLmJ : ladderMinus P A C (genJ P A C) = 0 := by
+    change comm (genPhi P A C) (comm (genJ P A C) (genJ P A C)) = 0
+    simp [comm]
+  have hLpJ : ladderPlus P A C (genJ P A C) =
+      (4 : ℤ) • (genV P A C * genPhi P A C) := by
+    change comm (genJ P A C) (comm (genPhi P A C) (genJ P A C)) = _
+    rw [hPhiJ', comm_zsmul_right, hJSig']
+    abel_nf
+  have hLpPhi : ladderPlus P A C (genPhi P A C) = 0 := by
+    change comm (genJ P A C) (comm (genPhi P A C) (genPhi P A C)) = 0
+    simp [comm]
+  have hLminusVJ : ladderMinus P A C (genV P A C * genJ P A C) = 0 := by
+    change comm (genPhi P A C) (comm (genJ P A C)
+      (genV P A C * genJ P A C)) = 0
+    rw [hJVJ]
+    simp [comm]
+  have hLplusVJ : ladderPlus P A C (genV P A C * genJ P A C) =
+      (4 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    change comm (genJ P A C) (comm (genPhi P A C)
+      (genV P A C * genJ P A C)) = _
+    rw [hPhiVJ, comm_zsmul_right, hJVSig]
+    simp only [smul_smul]
+    norm_num
+  have hLSumVJ : ladderSum P A C (genV P A C * genJ P A C) =
+      (4 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    rw [ladderSum, hLminusVJ, hLplusVJ, zero_add]
+  have hLminusVphi : ladderMinus P A C (genV P A C * genPhi P A C) =
+      -((4 : ℤ) • ((genV P A C * genV P A C) * genJ P A C)) := by
+    change comm (genPhi P A C) (comm (genJ P A C)
+      (genV P A C * genPhi P A C)) = _
+    rw [hJVphi, comm_zsmul_right, hPhiVSig]
+    simp only [smul_smul]
+    norm_num
+  have hLplusVphi : ladderPlus P A C (genV P A C * genPhi P A C) = 0 := by
+    change comm (genJ P A C) (comm (genPhi P A C)
+      (genV P A C * genPhi P A C)) = 0
+    rw [hPhiVPhi]
+    simp [comm]
+  have hLSumVphi : ladderSum P A C (genV P A C * genPhi P A C) =
+      -((4 : ℤ) • ((genV P A C * genV P A C) * genJ P A C)) := by
+    rw [ladderSum, hLminusVphi, hLplusVphi, add_zero]
+  have hSumV : ladderSum P A C (genV P A C) = 0 := by
+    change comm (genPhi P A C) (comm (genJ P A C) (genV P A C)) +
+      comm (genJ P A C) (comm (genPhi P A C) (genV P A C)) = 0
+    rw [hJV, hPhiV]
+    simp [comm]
+  have hLminusSig : ladderMinus P A C (genSig P A C) = 0 := by
+    change comm (genPhi P A C) (comm (genJ P A C) (genSig P A C)) = 0
+    rw [hJSig', comm_zsmul_right, hPhiVPhi]
+    simp
+  have hLplusSig : ladderPlus P A C (genSig P A C) = 0 := by
+    change comm (genJ P A C) (comm (genPhi P A C) (genSig P A C)) = 0
+    rw [hPhiSig', comm_zsmul_right, hJVJ]
+    simp
+  have hSumSig : ladderSum P A C (genSig P A C) = 0 := by
+    rw [ladderSum, hLminusSig, hLplusSig, add_zero]
+  have hSumPhiZ : ladderSum P A C (genPhi P A C) =
+      (-4 : ℤ) • (genV P A C * genJ P A C) := by
+    rw [ladderSum, hLmPhiZ, hLpPhi]
+    simp
+  have hSumJZ : ladderSum P A C (genJ P A C) =
+      (4 : ℤ) • (genV P A C * genPhi P A C) := by
+    rw [ladderSum, hLmJ, hLpJ, zero_add]
+  refine ⟨hLmPhi, hLmJ, hLpJ, hLpPhi, ?_, ?_, ?_, hSumV, hSumSig, ?_, ?_⟩
+  · rw [hLmPhiZ, ladderMinus_zsmul, hLminusVJ]
+    simp
+  · rw [hLpJ, ladderPlus_zsmul, hLplusVphi]
+    simp
+  · change comm (genPhi P A C) (comm (genJ P A C) X) -
+      comm (genJ P A C) (comm (genPhi P A C) X) =
+      -((2 : ℤ) • comm (genSig P A C) X)
+    rw [comm_jacobi_left, hPhiJ', comm_zsmul_left]
+    simp only [neg_smul]
+  · rw [hSumPhiZ, ladderSum_zsmul, hLSumVJ]
+    simp only [smul_smul]
+    norm_num
+  · rw [hSumJZ, ladderSum_zsmul, hLSumVphi]
+    simp only [smul_neg, smul_smul]
+    norm_num
 
 /--
 The Peirce-generated vielbein, current, and spin satisfy the stated Lie brackets
@@ -478,28 +618,8 @@ theorem archetype_A7_so12_lie_brackets_and_cubic_inversions
     genPhi P A C * coneMinus P C * genPhi P A C = conePlus P A * genV P A C ∧
     genPhi P A C * genPhi P A C * genPhi P A C = genV P A C * genPhi P A C ∧
     genJ P A C * genJ P A C * genJ P A C = -(genV P A C * genJ P A C) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A7_so12_lie_brackets_and_cubic_inversions
+    (P := P) hP A C
 
 /--
 Products within either Peirce off-diagonal corner vanish. Expanding the mixed
@@ -516,28 +636,8 @@ theorem archetype_A8_same_cone_commutativity_and_superposition
       genV P A₁ C₁ + genV P A₂ C₂ +
       (anticomm (conePlus P A₁) (coneMinus P C₂) +
        anticomm (conePlus P A₂) (coneMinus P C₁)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A8_same_cone_annihilation_and_superposition
+    (P := P) hP A₁ A₂ C₁ C₂
 
 /--
 Every element splits into its four Peirce corners. The metric and spin are even,
@@ -561,28 +661,36 @@ theorem archetype_A9_peirce_block_diagonal_splits
     oddGrade P (genPhi P A C) = genPhi P A C ∧
     evenGrade P (genJ P A C) = 0 ∧
     oddGrade P (genJ P A C) = genJ P A C := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A9_peirce_block_diagonal_splits
+    (P := P) hP A C X
+
+private theorem comm_double_left_mul (x v y : B) (h : comm x v = 0) :
+    comm x (comm x (v * y)) = v * comm x (comm x y) := by
+  rw [comm_mul_right, h]
+  simp only [zero_mul, zero_add]
+  rw [comm_mul_right, h]
+  simp only [zero_mul, zero_add]
+
+private theorem derivSqPhi_zsmul (P A C X : B) (n : ℤ) :
+    derivSqPhi P A C (n • X) = n • derivSqPhi P A C X := by
+  simp only [derivSqPhi, comm_zsmul_right, smul_neg]
+
+private theorem derivSqJ_zsmul (P A C X : B) (n : ℤ) :
+    derivSqJ P A C (n • X) = n • derivSqJ P A C X := by
+  simp only [derivSqJ, comm_zsmul_right]
+
+private theorem derivSqPhi_left_mul (P A C Y : B)
+    (h : comm (genPhi P A C) (genV P A C) = 0) :
+    derivSqPhi P A C (genV P A C * Y) = genV P A C * derivSqPhi P A C Y := by
+  simp only [derivSqPhi]
+  rw [comm_double_left_mul _ _ _ h]
+  simp only [mul_neg]
+
+private theorem derivSqJ_left_mul (P A C Y : B)
+    (h : comm (genJ P A C) (genV P A C) = 0) :
+    derivSqJ P A C (genV P A C * Y) = genV P A C * derivSqJ P A C Y := by
+  simp only [derivSqJ]
+  rw [comm_double_left_mul _ _ _ h]
 
 /--
 The sum of the three double-commutator operators has the stated action on the
@@ -607,28 +715,119 @@ theorem archetype_A10_casimir_and_superoperator_commutators
       (16 : ℤ) • ((genV P A C * genV P A C) * genSig P A C) ∧
     derivSqJ P A C (derivSqPhi P A C (genSig P A C)) =
       (16 : ℤ) • ((genV P A C * genV P A C) * genSig P A C) := by
+  rcases archetype_A5_klein_hadamard_spectra_and_partition hP A C (0 : B) with
+    ⟨_, hPhiPhi, hPhiV, hPhiJ, hPhiSig, hJJ, hJV, hJPhi, hJSig,
+      hSigSig, hSigV, hSigPhi, hSigJ⟩
+  rcases archetype_A6_superoperator_ladder_recursion hP A C (0 : B) with
+    ⟨hLmPhi, _, hLpJ, _, _, _, _, _, _, _, _⟩
+  rcases archetype_generator_commutator_table hP A C with
+    ⟨hPhiJComm, hSigPhiComm, hSigJComm, hPhiVComm, hJVComm, hSigVComm⟩
+  have hJPhiComm : comm (genJ P A C) (genPhi P A C) =
+      (2 : ℤ) • genSig P A C := by
+    rw [comm_antisymm, hPhiJComm]
+    simp
+  have hPhiJComm' : comm (genPhi P A C) (genJ P A C) =
+      (-2 : ℤ) • genSig P A C := by
+    rw [hPhiJComm]
+    simp
+  have hPhiSigComm' : comm (genPhi P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genJ P A C) := by
+    rw [comm_antisymm, hSigPhiComm]
+    rw [← neg_smul (2 : ℤ) (genV P A C * genJ P A C)]
+  have hJSigComm' : comm (genJ P A C) (genSig P A C) =
+      (-2 : ℤ) • (genV P A C * genPhi P A C) := by
+    rw [comm_antisymm, hSigJComm]
+    rw [← neg_smul (2 : ℤ) (genV P A C * genPhi P A C)]
+  have hPhiJZ : derivSqPhi P A C (genJ P A C) =
+      (-4 : ℤ) • (genV P A C * genJ P A C) := by
+    calc
+      derivSqPhi P A C (genJ P A C) =
+          -((4 : ℤ) • (genV P A C * genJ P A C)) := hPhiJ
+      _ = (-4 : ℤ) • (genV P A C * genJ P A C) := (neg_smul _ _).symm
+  have hPhiSigZ : derivSqPhi P A C (genSig P A C) =
+      (-4 : ℤ) • (genV P A C * genSig P A C) := by
+    calc
+      derivSqPhi P A C (genSig P A C) =
+          -((4 : ℤ) • (genV P A C * genSig P A C)) := hPhiSig
+      _ = (-4 : ℤ) • (genV P A C * genSig P A C) := (neg_smul _ _).symm
+  have hJPhiZ : derivSqJ P A C (genPhi P A C) =
+      (-4 : ℤ) • (genV P A C * genPhi P A C) := by
+    calc
+      derivSqJ P A C (genPhi P A C) =
+          -((4 : ℤ) • (genV P A C * genPhi P A C)) := hJPhi
+      _ = (-4 : ℤ) • (genV P A C * genPhi P A C) := (neg_smul _ _).symm
+  have hJSigZ : derivSqJ P A C (genSig P A C) =
+      (-4 : ℤ) • (genV P A C * genSig P A C) := by
+    calc
+      derivSqJ P A C (genSig P A C) =
+          -((4 : ℤ) • (genV P A C * genSig P A C)) := hJSig
+      _ = (-4 : ℤ) • (genV P A C * genSig P A C) := (neg_smul _ _).symm
+  have hPhiVJ : comm (genPhi P A C) (genV P A C * genJ P A C) =
+      (-2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hPhiVComm, hPhiJComm']
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hJVSig : comm (genJ P A C) (genV P A C * genSig P A C) =
+      (-2 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    rw [comm_mul_right, hJVComm, hJSigComm']
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
+  have hJVphi : comm (genJ P A C) (genV P A C * genPhi P A C) =
+      (2 : ℤ) • (genV P A C * genSig P A C) := by
+    rw [comm_mul_right, hJVComm, hJPhiComm]
+    simp only [zero_mul, zero_add, mul_smul_comm]
+  have hPhiVSig : comm (genPhi P A C) (genV P A C * genSig P A C) =
+      (-2 : ℤ) • ((genV P A C * genV P A C) * genJ P A C) := by
+    rw [comm_mul_right, hPhiVComm, hPhiSigComm']
+    simp only [zero_mul, zero_add, mul_smul_comm, mul_assoc]
+  have hLplusVJ : ladderPlus P A C (genV P A C * genJ P A C) =
+      (4 : ℤ) • ((genV P A C * genV P A C) * genPhi P A C) := by
+    change comm (genJ P A C) (comm (genPhi P A C)
+      (genV P A C * genJ P A C)) = _
+    rw [hPhiVJ, comm_zsmul_right, hJVSig]
+    simp only [smul_smul]
+    norm_num
+  have hLminusVphi : ladderMinus P A C (genV P A C * genPhi P A C) =
+      -((4 : ℤ) • ((genV P A C * genV P A C) * genJ P A C)) := by
+    change comm (genPhi P A C) (comm (genJ P A C)
+      (genV P A C * genPhi P A C)) = _
+    rw [hJVphi, comm_zsmul_right, hPhiVSig]
+    simp only [smul_smul]
+    norm_num
+  have hLmPhiZ : ladderMinus P A C (genPhi P A C) =
+      (-4 : ℤ) • (genV P A C * genJ P A C) := by
+    calc
+      _ = -((4 : ℤ) • (genV P A C * genJ P A C)) := hLmPhi
+      _ = (-4 : ℤ) • (genV P A C * genJ P A C) := (neg_smul _ _).symm
+  have hLplusJZ : ladderPlus P A C (genJ P A C) =
+      (4 : ℤ) • (genV P A C * genPhi P A C) := hLpJ
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  · rw [derivCasimir, hPhiV, hJV, hSigV]
+    simp
+  · rw [derivCasimir, hPhiSig, hJSig, hSigSig]
+    abel
+  · rw [derivCasimir, hPhiPhi, hJPhi, hSigPhi]
+    abel
+  · rw [derivCasimir, hPhiJ, hJJ, hSigJ]
+    abel
+  · rw [hLmPhiZ, ladderPlus_zsmul, hLplusVJ]
+    simp only [smul_smul]
+    norm_num
+  · rw [hLplusJZ, ladderMinus_zsmul, hLminusVphi]
+    simp only [smul_smul, smul_neg]
+    norm_num
+  · rw [hJPhiZ, derivSqPhi_zsmul,
+      derivSqPhi_left_mul P A C _ hPhiVComm, hPhiPhi]
+    simp
+  · rw [hPhiJZ, derivSqJ_zsmul,
+      derivSqJ_left_mul P A C _ hJVComm, hJJ]
+    simp
+  · rw [hJSigZ, derivSqPhi_zsmul,
+      derivSqPhi_left_mul P A C _ hPhiVComm, hPhiSigZ]
+    simp only [mul_smul_comm, smul_smul, mul_assoc]
+    norm_num
+  · rw [hPhiSigZ, derivSqJ_zsmul,
+      derivSqJ_left_mul P A C _ hJVComm, hJSigZ]
+    simp only [mul_smul_comm, smul_smul, mul_assoc]
+    norm_num
 
 /--
 The four double-commutator combinations act as the stated character selectors
@@ -657,28 +856,40 @@ theorem archetype_A11_klein_hadamard_character_selection
       (4 : ℤ) • (genV P A C * genPhi P A C - (genV P A C * genV P A C) * genPhi P A C) ∧
     projSig P A C (genJ P A C) =
       (4 : ℤ) • (genV P A C * genJ P A C - (genV P A C * genV P A C) * genJ P A C) := by
+  rcases archetype_A5_klein_hadamard_spectra_and_partition hP A C (0 : B) with
+    ⟨_, hPhiPhi, hPhiV, hPhiJ, hPhiSig, hJJ, hJV, hJPhi, hJSig,
+      hSigSig, hSigV, hSigPhi, hSigJ⟩
+  rcases archetype_A10_casimir_and_superoperator_commutators hP A C with
+    ⟨hCasV, hCasSig, _, _, _, _, _, _, _, _⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  · rw [projV, hCasV]
+    simp
+  · rw [projPhi, hPhiV, hJV, hSigV]
+    simp
+  · rw [projPhi, hPhiSig, hJSig, hSigSig]
+    abel
+  · rw [projJ, hJV, hPhiV, hSigV]
+    simp
+  · rw [projJ, hJSig, hPhiSig, hSigSig]
+    abel
+  · rw [projSig, hSigV, hPhiV, hJV]
+    simp
+  · rw [projSig, hSigSig, hPhiSig, hJSig]
+    abel
+  · rw [projV, hCasSig]
+    abel
+  · rw [projPhi, hPhiPhi, hJPhi, hSigPhi]
+    abel
+  · rw [projJ, hJJ, hPhiJ, hSigJ]
+    abel
+  · rw [projPhi, hPhiJ, hJJ, hSigJ]
+    abel
+  · rw [projJ, hJPhi, hPhiPhi, hSigPhi]
+    abel
+  · rw [projSig, hSigPhi, hPhiPhi, hJPhi]
+    abel
+  · rw [projSig, hSigJ, hPhiJ, hJJ]
+    abel
 
 /--
 The nilpotent Peirce shears act by the stated finite conjugation formulas. Their
@@ -699,28 +910,8 @@ theorem archetype_A12_nilpotent_bch_conjugation_group
     conjMinus P C₁ P = P + coneMinus P C₁ ∧
     conjPlus P A₁ (invS P) = invS P - (2 : ℤ) • conePlus P A₁ ∧
     conjMinus P C₁ (invS P) = invS P + (2 : ℤ) • coneMinus P C₁ := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A12_nilpotent_conjugation_group
+    (P := P) hP A₁ A₂ C₁ C₂ X
 
 /--
 The four homogenized superoperator projectors sum to the stated metric-weighted
@@ -747,124 +938,74 @@ theorem archetype_A13_universal_off_shell_homogenized_projectors
     hProjSig P A C (genV P A C) = 0 ∧
     hProjSig P A C (genPhi P A C) = 0 ∧
     hProjSig P A C (genJ P A C) = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid,
-      steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig,
-      ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-      mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A13_homogenized_projectors
+    (P := P) hP A C X
 
 /-! ### Archetype A₁₄: Unipotent BCH Conjugation of the Tetraktys & Exact Invariance of `V` -/
 
 /-- The positive nilpotent shear fixes the metric generator. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c1 {P : B} (hP : P * P = P) (A C : B) :
     conjPlus P A (genV P A C) = genV P A C := by
-  simp only [conjPlus, genV, anticomm, conePlus, coneMinus, sub_neg_eq_add, neg_mul,
-    mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).1
 
 /-- The inverse positive nilpotent shear also fixes the metric generator. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c2 {P : B} (hP : P * P = P) (A C : B) :
     conjPlusInv P A (genV P A C) = genV P A C := by
-  simp only [conjPlusInv, genV, anticomm, conePlus, coneMinus, sub_neg_eq_add, neg_mul,
-    mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.1
 
 /-- The negative nilpotent shear fixes the metric generator. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c3 {P : B} (hP : P * P = P) (A C : B) :
     conjMinus P C (genV P A C) = genV P A C := by
-  simp only [conjMinus, genV, anticomm, conePlus, coneMinus, sub_neg_eq_add, neg_mul,
-    mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.1
 
 /-- The inverse negative nilpotent shear fixes the metric generator. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c4 {P : B} (hP : P * P = P) (A C : B) :
     conjMinusInv P C (genV P A C) = genV P A C := by
-  simp only [conjMinusInv, genV, anticomm, conePlus, coneMinus, sub_neg_eq_add, neg_mul,
-    mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.1
 
 /-- The positive shear after the negative shear fixes the metric generator. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c5 {P : B} (hP : P * P = P) (A C : B) :
     conjPlus P A (conjMinus P C (genV P A C)) = genV P A C := by
-  simp only [conjPlus, conjMinus, genV, anticomm, conePlus, coneMinus, sub_neg_eq_add,
-    neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.1
 
 /-- The positive shear translates the spin generator by its metric-weighted corner. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c6 {P : B} (hP : P * P = P) (A C : B) :
     conjPlus P A (genSig P A C) =
       genSig P A C - (2 : ℤ) • (genV P A C * conePlus P A) := by
-  simp only [conjPlus, genSig, genV, comm, anticomm, conePlus, coneMinus, sub_neg_eq_add,
-    neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.2.1
 
 /-- The negative shear translates the spin generator by its metric-weighted corner. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c7 {P : B} (hP : P * P = P) (A C : B) :
     conjMinus P C (genSig P A C) =
       genSig P A C + (2 : ℤ) • (genV P A C * coneMinus P C) := by
-  simp only [conjMinus, genSig, genV, comm, anticomm, conePlus, coneMinus, sub_neg_eq_add,
-    neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
-    mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.2.2.1
 
 /-- The positive shear acts on the vielbein by adding its spin and metric corner. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c8 {P : B} (hP : P * P = P) (A C : B) :
     conjPlus P A (genPhi P A C) =
       genPhi P A C + genSig P A C - genV P A C * conePlus P A := by
-  simp only [conjPlus, genPhi, genSig, genV, comm, anticomm, conePlus, coneMinus,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub,
-    one_mul, mul_one, mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP,
-    P_assoc_right hP, conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP,
-    coneMinus_mul_P hP, conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.2.2.2.1
 
 /-- The negative shear acts on the vielbein by subtracting its spin and metric corner. -/
 theorem archetype_A14_unipotent_bch_tetraktys_action_c9 {P : B} (hP : P * P = P) (A C : B) :
     conjMinus P C (genPhi P A C) =
       genPhi P A C - genSig P A C - genV P A C * coneMinus P C := by
-  simp only [conjMinus, genPhi, genSig, genV, comm, anticomm, conePlus, coneMinus,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub,
-    one_mul, mul_one, mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP,
-    P_assoc_right hP, conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP,
-    coneMinus_mul_P hP, conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.2.2.2.2.1
 
 theorem archetype_A14_unipotent_bch_tetraktys_action_c10 {P : B} (hP : P * P = P) (A C : B) :
     conjPlus P A (conjMinus P C P) - conjMinus P C (conjPlus P A P) =
       -(genV P A C * genPhi P A C) := by
-  simp only [conjPlus, conjMinus, genPhi, genV, comm, anticomm, conePlus, coneMinus,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg, add_mul, mul_add, sub_mul, mul_sub,
-    one_mul, mul_one, mul_zero, zero_mul, sub_self, mul_assoc, hP, P_assoc hP,
-    P_assoc_right hP, conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP,
-    coneMinus_mul_P hP, conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+  exact (InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A14_unipotent_tetraktys_action
+    (P := P) hP A C).2.2.2.2.2.2.2.2.2
 
 /-! ### Archetype A₁₆: Cayley–Weyl Reflection `W = J + 1 - V` & Steinberg Cross-Cone Braid -/
 
@@ -913,25 +1054,8 @@ theorem archetype_A17_lie_to_group_fourier_duality_diamond
     hProjPhi P A C (genPhi P A C) = fourierPhi P A C (genPhi P A C) ∧
     hProjJ P A C (genJ P A C) = fourierJ P A C (genJ P A C) ∧
     hProjSig P A C (genSig P A C) = fourierSig P A C (genSig P A C) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid, steinbergBraidInv,
-      steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame, genPhi, genJ, genV, genSig,
-      grpId, grpPhi, grpJ, grpSig, fourierV, fourierPhi, fourierJ, fourierSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A17_group_sandwich_character_table
+    (P := P) hP A C
 
 /-! ### Archetype A₁₈: Unipotent Shear Tomography on Homogenized Projectors -/
 
@@ -951,24 +1075,8 @@ theorem archetype_A18_unipotent_shear_tomography
       (8 : ℤ) • ((genV P A C * genV P A C) * genSig P A C) ∧
     hProjJ P A C (conjPlus P A (genPhi P A C)) =
       -((4 : ℤ) • ((genV P A C * genV P A C * genV P A C) * genJ P A C)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid, steinbergBraidInv,
-      steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame, genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-      add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  exact InfoGeometry.OperatorAlgebra.PeirceSpine.archetype_A18_unipotent_shear_tomography
+    (P := P) hP A C
 
 /-! ### Archetype A₁₉: Dual Steinberg Braid Difference & Exact Two-Sided Invertibility -/
 
@@ -1037,16 +1145,14 @@ def operatorCrossRatio (P X₁ X₂ Y₁ Y₂ : B) : B :=
 theorem archetype_A21_chart_idempotent_plus {P : B} (hP : P * P = P) (X : B) :
     projChartPlus P X * projChartPlus P X = projChartPlus P X := by
   simp [projChartPlus]
-  <;> simp [conePlus_mul_P hP, P_mul_conePlus hP, conePlus_sq_zero hP, hP,
-            add_mul, mul_add, sub_mul, mul_sub, mul_assoc]
-  <;> abel
+  ; simp [conePlus_mul_P hP, P_mul_conePlus hP, conePlus_sq_zero hP, hP,
+          sub_mul, mul_sub]
 
 theorem archetype_A21_chart_idempotent_minus {P : B} (hP : P * P = P) (C : B) :
     projChartMinus P C * projChartMinus P C = projChartMinus P C := by
   simp [projChartMinus]
-  <;> simp [coneMinus_mul_P hP, P_mul_coneMinus hP, coneMinus_sq_zero hP, hP,
-            add_mul, mul_add, sub_mul, mul_sub, mul_assoc]
-  <;> abel
+  ; simp [coneMinus_mul_P hP, P_mul_coneMinus hP, coneMinus_sq_zero hP, hP,
+          sub_mul, mul_sub]
 
 theorem archetype_A21_conjPlus_translation {P : B} (hP : P * P = P) (A X : B) :
     conjPlus P A (projChartPlus P X) = projChartPlus P (X + A) := by
@@ -1055,15 +1161,10 @@ theorem archetype_A21_conjPlus_translation {P : B} (hP : P * P = P) (A X : B) :
       conePlus P (X + A) = P * (X + A) * (1 - P) := by rw [conePlus]
       _ = (P * X + P * A) * (1 - P) := by
         rw [mul_add]
-        <;> simp [mul_assoc]
-        <;> abel
       _ = P * X * (1 - P) + P * A * (1 - P) := by
         rw [add_mul]
-        <;> simp [mul_assoc]
-        <;> abel
       _ = conePlus P X + conePlus P A := by
         simp [conePlus]
-        <;> abel
   calc
     conjPlus P A (projChartPlus P X)
       = (1 + conePlus P A) * (P - conePlus P X) * (1 - conePlus P A) := by
@@ -1072,7 +1173,6 @@ theorem archetype_A21_conjPlus_translation {P : B} (hP : P * P = P) (A X : B) :
         simp [conePlus_mul_P hP, P_mul_conePlus hP, conePlus_sq_zero hP,
               conePlus_mul_conePlus hP, hP,
               add_mul, mul_add, sub_mul, mul_sub, mul_assoc]
-        <;> abel
       _ = P - conePlus P (X + A) := by
         rw [h_add]
         <;> abel
@@ -1086,56 +1186,34 @@ theorem archetype_A21_conjMinus_translation {P : B} (hP : P * P = P) (C X : B) :
       coneMinus P (X + C) = (1 - P) * (X + C) * P := by rw [coneMinus]
       _ = ((1 - P) * X + (1 - P) * C) * P := by
         rw [mul_add]
-        <;> simp [mul_assoc]
-        <;> abel
       _ = (1 - P) * X * P + (1 - P) * C * P := by
         rw [add_mul]
-        <;> simp [mul_assoc]
-        <;> abel
       _ = coneMinus P X + coneMinus P C := by
         simp [coneMinus]
-        <;> abel
   calc
     conjMinus P C (projChartMinus P X)
       = (1 + coneMinus P C) * ((1 - P) - coneMinus P X) *
           (1 - coneMinus P C) := by rw [conjMinus, projChartMinus]
     _ = (1 - P) - coneMinus P X - coneMinus P C := by
       simp [coneMinus_mul_P hP, P_mul_coneMinus hP, coneMinus_sq_zero hP,
-        coneMinus_mul_coneMinus hP, hP, add_mul, mul_add, sub_mul, mul_sub, mul_assoc]
-      <;> abel
+        coneMinus_mul_coneMinus hP, hP,
+        add_mul, mul_add, sub_mul, mul_sub, mul_assoc]
     _ = (1 - P) - coneMinus P (X + C) := by rw [h_add]; abel
     _ = projChartMinus P (X + C) := by rfl
 
 /-- Decompose the reflected spin generator into the two Peirce corners. -/
 theorem archetype_A21_pole_interpolation {P : B} (hP : P * P = P) (A C : B) :
     P - genSig P A C = (1 - P) * genV P A C + P * (1 - genV P A C) := by
-  simp [-zsmul_eq_mul,
-    weylJ, weylJInv, weylPhi, steinbergBraid, steinbergBraidInv,
-    steinbergBraidDual, steinbergBraidDualInv,
-    hProjV, hProjPhi, hProjJ, hProjSig,
-    conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-    projV, projPhi, projJ, projSig, derivCasimir,
-    derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-    sandwichCross, sandwichSame, genPhi, genJ, genV, genSig,
-    evenGrade, oddGrade, peirce11, peirce00,
-    invS, comm, anticomm, conePlus, coneMinus,
-    smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-    add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-    hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP,
-    conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+  simp [
+    genV, genSig, comm, anticomm, conePlus, coneMinus,
+    mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, P_assoc hP]
+  abel
 
 theorem archetype_A21_pole_interpolation_dual {P : B} (hP : P * P = P) (A C : B) :
     (1 - P) + genSig P A C = P * genV P A C + (1 - P) * (1 - genV P A C) := by
   simp only [genSig, genV, comm, anticomm, conePlus, coneMinus,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
-    add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-    hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP,
-    P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+    mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, P_assoc hP]
+  abel
 
 /-- The Steinberg braid conjugates the north pole to its explicit operator-valued image. -/
 theorem archetype_A21_steinberg_north_to_south {P : B} (hP : P * P = P) (A C : B) :
@@ -1143,23 +1221,13 @@ theorem archetype_A21_steinberg_north_to_south {P : B} (hP : P * P = P) (A C : B
       P - (2 : ℤ) • conePlus P A - coneMinus P C - (2 : ℤ) • genSig P A C +
       (3 : ℤ) • (genV P A C * conePlus P A) + genV P A C * coneMinus P C +
       genV P A C * genSig P A C - genV P A C * genV P A C * conePlus P A := by
-  simp [-zsmul_eq_mul,
-    weylJ, weylJInv, weylPhi, steinbergBraid, steinbergBraidInv,
-    steinbergBraidDual, steinbergBraidDualInv,
-    hProjV, hProjPhi, hProjJ, hProjSig,
-    conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-    projV, projPhi, projJ, projSig, derivCasimir,
-    derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-    sandwichCross, sandwichSame, genPhi, genJ, genV, genSig,
-    evenGrade, oddGrade, peirce11, peirce00,
-    invS, comm, anticomm, conePlus, coneMinus,
-    smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-    sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
+  simp [
+    steinbergBraid, steinbergBraidInv, genV, genSig,
+    comm, anticomm, conePlus, coneMinus,
+    smul_sub,
     add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-    hP, P_assoc hP, P_assoc_right hP,
-    conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-    conePlus_sq_zero hP, coneMinus_sq_zero hP,
-    conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+    hP, P_assoc hP]
+  noncomm_ring
 
 /-! === A₂₂ Individual Conjunct Theorems === -/
 
@@ -1172,22 +1240,21 @@ theorem archetype_A22_hua_bertram_distance {P : B} (hP : P * P = P) (X C : B) :
       (projChartPlus P X - projChartMinus P C) =
       1 - genV P X C := by
   simp only [projChartPlus, projChartMinus, genV, anticomm, conePlus, coneMinus]
-  peirce_abel hP
+  peirce_nf hP
 
 /-- The operator cross-ratio reduces to the metric generator of the two chart differences. -/
 theorem archetype_A22_cross_ratio_definition {P : B} (hP : P * P = P) (X₁ X₂ Y₁ Y₂ : B) :
     operatorCrossRatio P X₁ X₂ Y₁ Y₂ = genV P (X₁ - X₂) (Y₁ - Y₂) := by
   simp only [operatorCrossRatio, projChartPlus, projChartMinus, genV,
     anticomm, conePlus, coneMinus]
-  peirce_abel hP
+  peirce_nf hP
 
 theorem archetype_A22_cross_ratio_origin {P : B} (hP : P * P = P) (A C : B) :
     operatorCrossRatio P A 0 C 0 = genV P A C := by
   have h₁ : operatorCrossRatio P A 0 C 0 = genV P (A - 0) (C - 0) := by
     exact archetype_A22_cross_ratio_definition hP A 0 C 0
   rw [h₁]
-  <;> simp [zero_sub, sub_zero]
-  <;> rfl
+  simp [sub_zero]
 
 theorem archetype_A22_cross_ratio_shift_invariance {P : B} (hP : P * P = P)
     (A C X₁ X₂ Y₁ Y₂ : B) :
@@ -1199,8 +1266,7 @@ theorem archetype_A22_cross_ratio_shift_invariance {P : B} (hP : P * P = P)
   have h₂ : operatorCrossRatio P X₁ X₂ Y₁ Y₂ = genV P (X₁ - X₂) (Y₁ - Y₂) := by
     exact archetype_A22_cross_ratio_definition hP X₁ X₂ Y₁ Y₂
   rw [h₁, h₂]
-  <;> simp [add_assoc, add_comm, add_left_comm, add_sub_cancel, sub_add_cancel]
-  <;> rfl
+  simp
 
 theorem archetype_A22_cross_ratio_conjPlus_invariance {P : B} (hP : P * P = P)
     (X₁ X₂ Y₁ Y₂ : B) :
@@ -1213,7 +1279,6 @@ theorem archetype_A22_cross_ratio_conjPlus_invariance {P : B} (hP : P * P = P)
     have h₃ := archetype_A14_unipotent_bch_tetraktys_action_c1 hP (X₁ - X₂) (Y₁ - Y₂)
     exact h₃
   rw [h₂]
-  <;> rw [h₁]
 
 theorem archetype_A22_cross_ratio_conjMinus_invariance {P : B} (hP : P * P = P)
     (X₁ X₂ Y₁ Y₂ : B) :
@@ -1226,7 +1291,6 @@ theorem archetype_A22_cross_ratio_conjMinus_invariance {P : B} (hP : P * P = P)
     have h₃ := archetype_A14_unipotent_bch_tetraktys_action_c3 hP (X₁ - X₂) (Y₁ - Y₂)
     exact h₃
   rw [h₂]
-  <;> rw [h₁]
 
 /-! ========================================================================
    ARCHETYPES A23–A25: Division-Free Hua, Symplectic Form, Jordan Triple & Zorn–Krein Norm
@@ -1257,8 +1321,7 @@ lemma qgtPlus_mul_qgtMinus {P : B} (hP : P * P = P) (A C : B) : qgtPlus P A C * 
     qgtPlus P A C * qgtMinus P A C = (conePlus P A * coneMinus P C) * (coneMinus P C * conePlus P A) := by rw [qgtPlus, qgtMinus]
     _ = conePlus P A * (coneMinus P C * coneMinus P C) * conePlus P A := by
       rw [mul_assoc, mul_assoc]
-      <;> simp [mul_assoc]
-      <;> abel
+      simp only [mul_assoc]
     _ = conePlus P A * 0 * conePlus P A := by rw [coneMinus_sq_zero hP]
     _ = 0 := by simp [mul_zero]
 
@@ -1267,8 +1330,7 @@ lemma qgtMinus_mul_qgtPlus {P : B} (hP : P * P = P) (A C : B) : qgtMinus P A C *
     qgtMinus P A C * qgtPlus P A C = (coneMinus P C * conePlus P A) * (conePlus P A * coneMinus P C) := by rw [qgtMinus, qgtPlus]
     _ = coneMinus P C * (conePlus P A * conePlus P A) * coneMinus P C := by
       rw [mul_assoc, mul_assoc]
-      <;> simp [mul_assoc]
-      <;> abel
+      simp only [mul_assoc]
     _ = coneMinus P C * 0 * coneMinus P C := by rw [conePlus_sq_zero hP]
     _ = 0 := by simp [mul_zero]
 
@@ -1276,15 +1338,13 @@ lemma invS_sq_one {P : B} (hP : P * P = P) : invS P * invS P = 1 := by
   have h₁ : P * (1 - P) = 0 := by
     calc
       P * (1 - P) = P - P * P := by
-        simp [mul_sub, sub_mul, mul_one, one_mul]
-        <;> abel
+        simp [mul_sub, mul_one]
       _ = P - P := by rw [hP]
       _ = 0 := by simp [sub_self]
   have h₂ : (1 - P) * P = 0 := by
     calc
       (1 - P) * P = P - P * P := by
-        simp [mul_sub, sub_mul, mul_one, one_mul]
-        <;> abel
+        simp [sub_mul, one_mul]
       _ = P - P := by rw [hP]
       _ = 0 := by simp [sub_self]
   have h₃ : (1 - P) * (1 - P) = 1 - P := by
@@ -1301,8 +1361,7 @@ lemma invS_sq_one {P : B} (hP : P * P = P) : invS P * invS P = 1 := by
       <;> abel
     _ = P - 0 - 0 + (1 - P) := by
       rw [h₁, h₂, h₃]
-      <;> simp [hP]
-      <;> abel
+      simp [hP]
     _ = 1 := by abel
 
 macro "peirce_abel_zorn" hP:ident : tactic =>
@@ -1348,25 +1407,10 @@ theorem archetype_A23_division_free_hua_and_bergman_kernel
     conjMinusInv P C (1 - conePlus P A * coneMinus P C) =
       1 - conePlus P A * coneMinus P C + genV P A C * coneMinus P C := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [bergmanOp, operatorSymplecticForm, jordanTriple, zornConj,
-      operatorCrossRatio, projChartPlus, projChartMinus,
-      weylJ, weylJInv, weylPhi,
-      steinbergBraid, steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
-      genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
+    simp only [bergmanOp, conjPlus, conjMinusInv, genPhi, genV, anticomm, conePlus, coneMinus,
       add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
       mul_zero, zero_mul, sub_self, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+      P_assoc hP] <;> abel
 
 /-! ### Archetype A24: Operator Symplectic 2-Form on `ℙ¹(B)` & Möbius Laws -/
 
@@ -1383,25 +1427,14 @@ theorem archetype_A24_operator_symplectic_form_moebius_laws
     genJ P A C * operatorSymplecticForm P A 0 C 0 * (-genJ P A C) =
       -(genV P A C * operatorSymplecticForm P A 0 C 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [bergmanOp, operatorSymplecticForm, jordanTriple, zornConj,
+    simp only [operatorSymplecticForm,
       operatorCrossRatio, projChartPlus, projChartMinus,
-      weylJ, weylJInv, weylPhi,
-      steinbergBraid, steinbergBraidInv, steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame,
       genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
       invS, comm, anticomm, conePlus, coneMinus,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
+      mul_neg,
       add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
       mul_zero, zero_mul, sub_self, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP] <;> abel
+      hP, P_assoc hP, P_assoc_right hP] <;> abel
 
 /-! ### Archetype A25: JB-Algebra Triple Product & Zorn–Krein Split-Octonion Norm -/
 
@@ -1511,20 +1544,12 @@ theorem archetype_A26_amari_nagaoka_dually_flat_connections
     connPlus P A C (genPhi P A C) = genV P A C * genJ P A C ∧
     connMinus P A C (genPhi P A C) = -(genV P A C * genJ P A C) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [superDerivPhi, superDerivJ, superDerivPlus, superDerivMinus,
-      superDerivPlusBar, superDerivMinusBar, parityConj,
+    simp only [
       connV, connSig, connPlus, connMinus, qgtPlus, qgtMinus,
-      genPhi, genJ, genV, genSig, evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
+      genPhi, genJ, genV, genSig, comm, anticomm, conePlus, coneMinus,
       add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
       mul_zero, zero_mul, sub_self, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      qgtPlus_mul_qgtMinus hP, qgtMinus_mul_qgtPlus hP,
-      invS_sq_one hP] <;> abel
+      P_assoc hP] <;> abel
 
 /-! ### Archetype A₂₇: Chiral Parity Supercharge Algebra (`S = 2P - 1`, `N_±`, `Φ`, `J`, `Q_±`) -/
 
@@ -1567,20 +1592,12 @@ theorem archetype_A27_chiral_parity_supercharge_algebra
     parityConj P (genPhi P A C) = -genPhi P A C ∧
     parityConj P (genJ P A C) = -genJ P A C := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [superDerivPhi, superDerivJ, superDerivPlus, superDerivMinus,
-      superDerivPlusBar, superDerivMinusBar, parityConj,
-      connV, connSig, connPlus, connMinus, qgtPlus, qgtMinus,
-      genPhi, genJ, genV, genSig, evenGrade, oddGrade, peirce11, peirce00,
+    simp only [parityConj, qgtPlus, qgtMinus,
+      genPhi, genJ, genV, genSig,
       invS, comm, anticomm, conePlus, coneMinus,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
       add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
       mul_zero, zero_mul, sub_self, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP,
-      P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      qgtPlus_mul_qgtMinus hP, qgtMinus_mul_qgtPlus hP,
-      invS_sq_one hP] <;> abel
+      P_assoc hP, P_assoc_right hP] <;> abel
 
 /-! ### Archetype A₂₈: Graded Super-Derivations and Operator Identities -/
 
@@ -1690,23 +1707,12 @@ theorem sigma_sandwich_generator_actions
     (1 + genSig P A C) * genSig P A C * (1 - genSig P A C) =
       (1 - genV P A C * genV P A C) * genSig P A C := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [-zsmul_eq_mul,
-      weylJ, weylJInv, weylPhi, steinbergBraid, steinbergBraidInv,
-      steinbergBraidDual, steinbergBraidDualInv,
-      hProjV, hProjPhi, hProjJ, hProjSig,
-      conjPlus, conjPlusInv, conjMinus, conjMinusInv,
-      projV, projPhi, projJ, projSig, derivCasimir,
-      derivSqPhi, derivSqJ, derivSqSig, ladderSum, ladderMinus, ladderPlus,
-      sandwichCross, sandwichSame, genPhi, genJ, genV, genSig,
-      evenGrade, oddGrade, peirce11, peirce00,
-      invS, comm, anticomm, conePlus, coneMinus,
-      smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, smul_neg, smul_smul, smul_zero,
-      sub_neg_eq_add, neg_mul, mul_neg, neg_neg,
+    simp [
+      genPhi, genJ, genV, genSig, comm, anticomm, conePlus, coneMinus,
+      smul_add, smul_sub,
       add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc,
-      hP, P_assoc hP, P_assoc_right hP,
-      conePlus_mul_P hP, P_mul_coneMinus hP, P_mul_conePlus hP, coneMinus_mul_P hP,
-      conePlus_sq_zero hP, coneMinus_sq_zero hP,
-      conePlus_mul_conePlus hP, coneMinus_mul_coneMinus hP] <;> abel
+      P_assoc hP] <;>
+      noncomm_ring
 
 theorem genJ_conjugation_transports_corner_correlations
     {P : B} (hP : P * P = P) (A C X : B) :

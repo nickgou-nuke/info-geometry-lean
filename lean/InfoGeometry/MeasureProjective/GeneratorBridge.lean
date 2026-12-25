@@ -18,7 +18,7 @@ open MeasureProjective
 open InfoGeometry.Measure.DiscreteRN
 open InfoGeometry.MeasureProjective.Normalized
 
-variable {α : Type*} [MeasurableSpace α] [Countable α] [Nonempty α]
+variable {α : Type*} [MeasurableSpace α] [Nonempty α]
   [MeasurableSingletonClass α]
 
 /--

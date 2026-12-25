@@ -51,6 +51,43 @@ theorem affineLiePoissonBracket_zero_eq_neg_coadjointAction {L : Type*} [LieRing
   change SouriauKKS.kksForm μ X Y + 0 = _
   rw [add_zero, kksForm_eq_neg_coadjointAction]
 
+/-- The affine Lie–Poisson Casimir equation is exactly the infinitesimal fixed-point
+equation for the affine coadjoint action: `ad*_β μ = Θ(β)`, with the sign convention
+`ad*_β μ(Y) = -μ([β,Y])` fixed by `coadjointAction`. -/
+theorem affineLiePoisson_casimir_iff_affineCoadjointFixedPoint
+    {L : Type*} [LieRing L] [LieAlgebra ℝ L]
+    (μ : Module.Dual ℝ L) (θ : L →ₗ[ℝ] L →ₗ[ℝ] ℝ) (β : L) :
+    (∀ Y : L, affineLiePoissonBracket μ (fun X Y => θ X Y) β Y = 0) ↔
+      coadjointAction β μ = θ β := by
+  constructor
+  · intro h
+    ext Y
+    have hY := h Y
+    change μ ⁅β, Y⁆ + θ β Y = 0 at hY
+    change -μ ⁅β, Y⁆ = θ β Y
+    linarith
+  · intro h Y
+    have hY := congrArg (fun f : Module.Dual ℝ L => f Y) h
+    change -μ ⁅β, Y⁆ = θ β Y at hY
+    change μ ⁅β, Y⁆ + θ β Y = 0
+    linarith
+
+/-- Cyclic Jacobi closure of the affine bracket, transported from the KKS form
+under the explicit Chevalley–Eilenberg 2-cocycle identity for `θ`. -/
+theorem affineLiePoissonBracket_cyclic
+    {L : Type*} [LieRing L] [LieAlgebra ℝ L]
+    (μ : Module.Dual ℝ L) (θ : L →ₗ[ℝ] L →ₗ[ℝ] ℝ)
+    (hθ : ∀ X Y Z : L,
+      θ X ⁅Y, Z⁆ + θ Y ⁅Z, X⁆ + θ Z ⁅X, Y⁆ = 0)
+    (X Y Z : L) :
+    affineLiePoissonBracket μ (fun A B => θ A B) X ⁅Y, Z⁆ +
+      affineLiePoissonBracket μ (fun A B => θ A B) Y ⁅Z, X⁆ +
+      affineLiePoissonBracket μ (fun A B => θ A B) Z ⁅X, Y⁆ = 0 := by
+  rw [affineLiePoissonBracket_eq_affineKksForm,
+    affineLiePoissonBracket_eq_affineKksForm,
+    affineLiePoissonBracket_eq_affineKksForm]
+  exact SouriauKKS.affineKksForm_cocycle μ θ hθ X Y Z
+
 /-! ### Part 2: Souriau Onsager–Casimir System & QGT Powered by `sl₂(ℝ)` Massieu Capacity -/
 
 /-- Rank-one Souriau–Fisher bilinear metric on a Lie algebra induced by the `sl₂(ℝ)` elliptic
@@ -179,9 +216,10 @@ theorem su11_J1_re_ge_rho {rho : ℝ} (hrho : 0 < rho) {z : ℂ} (hz : Complex.n
     div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hrho.le) hns) hden.le
   linarith
 
-/-- Shifted-ray Laplace integral on `Ioi rho` matching both the shifted `SU(1,1)` moment lower
-bound `rho` and `Neeb.neeb_ex614_sl2_elliptic_laplace`. -/
-theorem su11_disk_laplace_partition (rho : ℝ) {t : ℝ} (ht : 0 < t) :
+/-- Shifted-ray Laplace integral on `Ioi rho`, matching the lower bound for the first
+`SU(1,1)` moment coordinate and Neeb's half-line formula. This is a half-line integral;
+it does not assert an integral over the disk with its symplectic measure. -/
+theorem su11_shifted_ray_laplace_integral (rho : ℝ) {t : ℝ} (ht : 0 < t) :
     (∫ x in Ioi rho, Real.exp (-t * x)) = ∫ r in Ioi (0 : ℝ), Real.exp (-t * (rho + r)) ∧
       (∫ x in Ioi rho, Real.exp (-t * x)) = Real.exp (-t * rho) / t := by
   let F : ℝ → ℝ := fun x => -Real.exp (-t * x) / t

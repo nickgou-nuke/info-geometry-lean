@@ -2283,3 +2283,4 @@ import InfoGeometry.Algebra.ChiralPlabicBridge
 import InfoGeometry.Algebra.GlideFiveGrade
 import InfoGeometry.Algebra.TwistedPlabic
 import InfoGeometry.ChiralPlabic.All
+import InfoGeometry.Physics.MannheimPseudoHermitianLogDetBridge

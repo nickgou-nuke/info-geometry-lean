@@ -510,8 +510,8 @@ theorem dissipative_cavity_eigenvalue_im_nonpos
   refine ⟨?_, fun hε_pos => ⟨fun hz0 => ?_, fun hw0 => ?_⟩⟩
   · have hprod_nonpos : z.im * (∑ i : nQ, ((u i).re ^ 2 + (u i).im ^ 2)) ≤ 0 := by
       rw [← him_rel]
-      nlinarith
-    nlinarith
+      exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hε) hw_nn
+    nlinarith [hu_pos, hprod_nonpos]
   · rw [hz0, zero_mul] at him_rel
     have hw_sum0 : ∑ p : nP, ((w p).re ^ 2 + (w p).im ^ 2) = 0 := by nlinarith
     have hall0 :=

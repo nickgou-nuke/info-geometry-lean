@@ -212,6 +212,64 @@ theorem incompressible_droplet_characterization [Nonempty n] (X : Matrix n n ℝ
 
 end IncompressibleDropletDecomposition
 
+section StrutinskyPeirceShellDroplet
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **Macroscopic Bulk / Droplet Energy `E_macro_droplet = Tr(P H P)`** on the Peirce bulk projector `P`. -/
+def peirceBulkDropletEnergy (P H : Matrix n n ℝ) : ℝ :=
+  Matrix.trace (P * H * P)
+
+/-- **Microscopic Shell + Off-Diagonal Pairing Correction `E_shell_pairing = Tr(Q H Q) + Tr(P H Q + Q H P)`.** -/
+def peirceShellPairingEnergy (P Q H : Matrix n n ℝ) : ℝ :=
+  Matrix.trace (Q * H * Q) + Matrix.trace (P * H * Q + Q * H * P)
+
+/-- **Theorem 6 (Strutinsky Peirce Bulk–Cavity Shell-Plus-Droplet Decomposition):**
+For any complementary Peirce idempotents `P, Q` (`P + Q = 1`, `P * P = P`, `Q * Q = Q`):
+1. **Exact Additive Decomposition:** `E_macro_droplet + E_shell_pairing = Tr(H)`,
+2. **Trace-Cyclic Compression:** `E_macro_droplet = Tr(P H)` and `Tr(Q H Q) = Tr(Q H)`,
+3. **Zero-Pairing Limit:** if `P * H * Q = 0` and `Q * H * P = 0`, then
+   `peirceShellPairingEnergy P Q H = Matrix.trace (Q * H * Q)`. -/
+theorem strutinsky_peirce_shell_droplet_decomposition
+    (P Q H : Matrix n n ℝ) (hPQ : P + Q = 1) (hP2 : P * P = P) (hQ2 : Q * Q = Q) :
+    peirceBulkDropletEnergy P H + peirceShellPairingEnergy P Q H = Matrix.trace H ∧
+    peirceBulkDropletEnergy P H = Matrix.trace (P * H) ∧
+    Matrix.trace (Q * H * Q) = Matrix.trace (Q * H) ∧
+    (P * H * Q = 0 → Q * H * P = 0 →
+      peirceShellPairingEnergy P Q H = Matrix.trace (Q * H * Q)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold peirceBulkDropletEnergy peirceShellPairingEnergy
+    have hsplit : P * H * P + (Q * H * Q + (P * H * Q + Q * H * P)) = (P + Q) * H * (P + Q) := by
+      simp only [add_mul, mul_add]
+      abel
+    rw [← Matrix.trace_add, ← Matrix.trace_add, hsplit, hPQ, Matrix.one_mul, Matrix.mul_one]
+  · unfold peirceBulkDropletEnergy
+    rw [Matrix.trace_mul_comm (P * H) P, ← Matrix.mul_assoc, hP2]
+  · rw [Matrix.trace_mul_comm (Q * H) Q, ← Matrix.mul_assoc, hQ2]
+  · intro hPHQ hQHP
+    unfold peirceShellPairingEnergy
+    rw [hPHQ, hQHP, add_zero, Matrix.trace_zero, add_zero]
+
+end StrutinskyPeirceShellDroplet
+
+section McWeenyPurification
+
+/-- **Division-Free McWeeny Cubic Purification `M(P) = 3P² - 2P³`.** -/
+def mcweenyPurify {R : Type*} [Ring R] (P : R) : R :=
+  3 * P ^ 2 - 2 * P ^ 3
+
+/-- **Theorem 7 (Quadratic McWeeny Contraction Identity):**
+Over any associative ring `R` (including `Matrix n n ℝ` and `Matrix n n ℂ`), the idempotency
+defect contracts quadratically under McWeeny purification:
+`(3P² - 2P³)² - (3P² - 2P³) = (P² - P)² * (4P² - 4P - 3)`. -/
+theorem mcweeny_quadratic_contraction {R : Type*} [Ring R] (P : R) :
+    (mcweenyPurify P) ^ 2 - mcweenyPurify P =
+      (P ^ 2 - P) ^ 2 * (4 * P ^ 2 - 4 * P - 3) := by
+  unfold mcweenyPurify
+  noncomm_ring
+
+end McWeenyPurification
+
 end
 
 end InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge

@@ -293,6 +293,7 @@ import InfoGeometry.Physics.ModularBlockSpectralGaloisBridge
 import InfoGeometry.Physics.PrimeOperatorCurvatureJet
 import InfoGeometry.Physics.SouriauWeilFaithfulnessBridge
 import InfoGeometry.Physics.SpectralJetRankWallExample
+import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample
 
 /-!
 # Physics Umbrella

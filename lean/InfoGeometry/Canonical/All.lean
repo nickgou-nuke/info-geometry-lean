@@ -2538,6 +2538,7 @@ import InfoGeometry.Canonical.SynthesisFaithfulnessCriterion
 import InfoGeometry.Canonical.SynthesisGrassmannianBundle
 import InfoGeometry.Canonical.SynthesisProjectorCurvature
 import InfoGeometry.Canonical.SynthesisQuotientGeometry
+import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
 
 namespace InfoGeometry
 

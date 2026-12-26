@@ -1069,7 +1069,8 @@ lean_lib InfoGeometryTestSuite where
     .one `CyclicSpectralSchemeSynthesisAcceptanceTests,
     .one `BismutQuillenExprelFamilyIndexTests,
     .one `PolarizedChiralCurvatureWeilChallengerTests,
-    .one `SevenModuleTheoryAcceptanceTests
+    .one `SevenModuleTheoryAcceptanceTests,
+    .one `OneillPeirceGaussCodazziRicciTests
   ]
 
 lean_lib MathArchetypes where

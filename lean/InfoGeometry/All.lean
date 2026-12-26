@@ -2430,3 +2430,5 @@ import InfoGeometry.Canonical.SynthesisProjectorCurvature
 import InfoGeometry.Canonical.SynthesisQuotientGeometry
 import InfoGeometry.Synthesis.UnifiedPQSKUmbrella
 import InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics
+import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
+import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample

@@ -2539,6 +2539,7 @@ import InfoGeometry.Canonical.SynthesisGrassmannianBundle
 import InfoGeometry.Canonical.SynthesisProjectorCurvature
 import InfoGeometry.Canonical.SynthesisQuotientGeometry
 import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
+import InfoGeometry.Canonical.SouriauWeylContactMetriplectic
 
 namespace InfoGeometry
 

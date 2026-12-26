@@ -1070,7 +1070,8 @@ lean_lib InfoGeometryTestSuite where
     .one `BismutQuillenExprelFamilyIndexTests,
     .one `PolarizedChiralCurvatureWeilChallengerTests,
     .one `SevenModuleTheoryAcceptanceTests,
-    .one `OneillPeirceGaussCodazziRicciTests
+    .one `OneillPeirceGaussCodazziRicciTests,
+    .one `SouriauWeylContactMetriplecticTests
   ]
 
 lean_lib MathArchetypes where

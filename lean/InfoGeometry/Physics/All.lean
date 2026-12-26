@@ -294,6 +294,7 @@ import InfoGeometry.Physics.PrimeOperatorCurvatureJet
 import InfoGeometry.Physics.SouriauWeilFaithfulnessBridge
 import InfoGeometry.Physics.SpectralJetRankWallExample
 import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample
+import InfoGeometry.Physics.SouriauWeylContactMetriplecticWitness
 
 /-!
 # Physics Umbrella

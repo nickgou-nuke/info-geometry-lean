@@ -2432,3 +2432,5 @@ import InfoGeometry.Synthesis.UnifiedPQSKUmbrella
 import InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics
 import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
 import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample
+import InfoGeometry.Canonical.SouriauWeylContactMetriplectic
+import InfoGeometry.Physics.SouriauWeylContactMetriplecticWitness

@@ -53,6 +53,14 @@ import InfoGeometry.Arithmetic.RealDoubledCenteredXiReadout
 import InfoGeometry.Arithmetic.RealDoubledDirichletReadout
 import InfoGeometry.Arithmetic.RealDoubledReadoutInverse
 import InfoGeometry.Arithmetic.WeightedMangoldtLogCoordinates
+import InfoGeometry.Arithmetic.AdelicTensorMeasurement
+import InfoGeometry.Arithmetic.TensorCutCapacityBridge
+import InfoGeometry.Arithmetic.IntegralDeterminantalIdeal
+import InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight
+import InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge
+import InfoGeometry.Arithmetic.WeilPurityAdelicDrazinBridge
+import InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge
+import InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification
 
 namespace InfoGeometry.Arithmetic.All
 

@@ -304,6 +304,11 @@ import InfoGeometry.Physics.KreinMannheimIwasawaSpectralBridge
 import InfoGeometry.Physics.SpectralCoverBerezinianHolonomyBridge
 import InfoGeometry.Physics.ArithmeticSpectralMonodromyExplicitFormula
 import InfoGeometry.Physics.FrechetLeibnizOnsagerModularPolarizationBridge
+import InfoGeometry.Physics.ConfluentMellinPronyWeil
+import InfoGeometry.Physics.ConfluentOnsagerWeilPolarization
+import InfoGeometry.Physics.AdelicDrazinKuboBerezinian
+import InfoGeometry.Physics.AdelicKleinPinWeilDescent
+import InfoGeometry.Physics.AdelicSmithExamples
 
 /-!
 # Physics Umbrella

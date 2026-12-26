@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge
+
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.completedLFunction_inv_conj
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.symCompletedL
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.symCompletedL_one_sub
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.symCompletedL_schwarz_dual
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.dirichletCompletedArtinLSystem
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.dirichlet_completedL_norm_criticalMirror
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.dirichlet_completedL_zero_mirror
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.dirichlet_hardyZ_real_on_criticalLine
+#print axioms InfoGeometry.NumberTheory.CyclotomicDirichletCompletedLBridge.completedLFunction_zero_in_criticalStrip

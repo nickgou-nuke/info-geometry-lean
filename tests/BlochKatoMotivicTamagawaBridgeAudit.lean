@@ -1,0 +1,18 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge
+
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.weilWeightMetric_implies_isPureOfWeight
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.weilWeightMetric_tensor_isPureOfWeight
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.weilWeightMetric_tateTwist_shift
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.weilWeightMetric_subrep_isPureOfWeight
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.motivicLocalZetaInv
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.motivicLocalZetaInv_eq_spectralBerezinian
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.motivicLocalZetaInv_tateTwist
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.tamagawaDeligneFactor
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.tamagawaDeligneFactor_is_rational
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.tamagawaDeligneFactor_eq_smith_prod
+#print axioms InfoGeometry.Arithmetic.BlochKatoMotivicTamagawaBridge.tamagawaDeligneFactor_unimodular_invariant

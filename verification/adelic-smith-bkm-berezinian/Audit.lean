@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/- #print axioms audit for all public declarations in AdelicSmithBKMBerezinianLoss. -/
+import InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.SmithDecomposition
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.unimodular_det_natAbs_eq_one
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.smith_det_natAbs
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.smith_factor_ne_zero
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.smith_first_dvd_entries
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.smith_first_pow_dvd_det
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.primeLoss
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.primeLoss_unimodular_left
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.primeLoss_unimodular_right
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.primeLoss_mul
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.primeLoss_eq_sum_smith
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.prime_pow_dvd_det_iff
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.log_abs_det_eq_sum_primeLoss
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.log_abs_det_eq_sum_smith
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.gramMatrix
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.det_gramMatrix
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.log_det_gramMatrix_eq_adelic_loss
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.gradedBerezinian
+#print axioms InfoGeometry.Canonical.AdelicSmithBKMBerezinianLoss.log_gradedBerezinian_gramMatrix_eq_signed_adelic_loss

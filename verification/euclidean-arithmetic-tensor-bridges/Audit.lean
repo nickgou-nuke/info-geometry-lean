@@ -1,0 +1,77 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/- #print axioms audit for all public declarations in the 4 Euclidean/arithmetic tensor bridge modules. -/
+import InfoGeometry.Canonical.ThreeWirePriceSeparation
+import InfoGeometry.Canonical.TriangleExactSixImpossibility
+import InfoGeometry.Canonical.TwoErrorDeterminantRankFloor
+import InfoGeometry.Canonical.GaloisTraceSheetTransfer
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.pairWireRaw
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.ghzWireRaw
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.pairWire_and_ghzWire_same_cut_ranks
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.crossover_nat_ineq
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.crossover_witness_32
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.crossover_sharp_24
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.crossover_log_price_sep
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.tri345_sum_of_wires_strictly_cheaper
+#print axioms InfoGeometry.Canonical.ThreeWirePriceSeparation.cut_rank_blind_price_separation
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.triangle_345_lp_lower
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.triangle_345_lp_eq_iff
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.ghzSlice
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.ghzSlice_rank
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.wireSlice
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.wireSlice_rank
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.wireSlice_linearCombo_rank_ge
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.rank_mul_units_eq
+#print axioms InfoGeometry.Canonical.TriangleExactSixImpossibility.exact_six_n_impossible
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.int_congr_one_det_mod
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.det_add_eq_sum_finset
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.det_eq_zero_of_rank_lt_card
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.two_error_det_dyadic_dvd
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.two_error_rank_floor_exact
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.two_error_rank_floor_ratio
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.two_error_rank_floor_with_small_error
+#print axioms InfoGeometry.Canonical.TwoErrorDeterminantRankFloor.transcript_rank_floor_benchmarks
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.zero_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.zero_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.one_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.one_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.add_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.add_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.neg_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.neg_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.sub_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.sub_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.mul_a
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.mul_b
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.conj
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.tr
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.nm
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.facePos
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.faceNeg
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.faceNeg_eq_facePos_conj
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.face_sum_eq_tr
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.face_prod_eq_nm
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_nm
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_tr
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.sqrt2_bounds
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_face_bounds
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_pow4_exact
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_pow4_tr
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.pellU_pow4_face_bounds
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.tensor_trace_transfer
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.transcriptMul
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.transcriptMul_bounds
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.QSqrt2.trace_two_face_decomp
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.SheetPoly
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.evalSheet
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.sqrtSheetConfig
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.sqrtSheetConfig_are_roots
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.sheet_trace_recovery
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.sheet_diff_recovery
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.sheet_branch_collapse
+#print axioms InfoGeometry.Canonical.GaloisTraceSheetTransfer.transcript_sheet_example

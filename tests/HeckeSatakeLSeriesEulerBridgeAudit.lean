@@ -1,0 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge
+
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.geomFactor
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.localHeckeFactor
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.norm_mul_natCast_cpow_neg_lt_one
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.LSeriesHasSum_geomFactor
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.LSeriesHasSum_localHeckeFactor
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.LSeries_localHeckeFactor_eq_and_ne_zero
+#print axioms InfoGeometry.Arithmetic.HeckeSatakeLSeriesEulerBridge.LSeriesHasSum_finset_localHeckeFactor

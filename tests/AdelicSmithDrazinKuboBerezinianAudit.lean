@@ -1,0 +1,102 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.IntegralDeterminantalIdeal
+import InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight
+import InfoGeometry.Physics.AdelicDrazinKuboBerezinian
+import InfoGeometry.Physics.AdelicKleinPinWeilDescent
+import InfoGeometry.Physics.AdelicSmithExamples
+
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.minorSet
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.determinantalIdeal
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.minor_mem
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_le_iff
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_zero
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_succ_le
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_transpose
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_left_mul_le
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_right_mul_le
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_left_equiv
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_right_equiv
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_baseChange
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.top_ideal
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.ideal_reindex
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.top_ideal_card
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.norm
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.norm_span
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.norm_dvd_of_le
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.divisor
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.divisor_chain
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.divisor_top
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.divisor_top_card
+#print axioms InfoGeometry.Arithmetic.IntegralDeterminantalIdeal.all_minors_zero_iff_ideal_le_ker
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.height
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.localLoss
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.primeBudget
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.height_primeBudget
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.height_mul
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.localLoss_mul
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.localLoss_prod
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.height_nonnegative
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorHeight
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorLoss
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorHeight_primeBudget
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorLoss_mono
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minors_modulus_iff
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.primePower_minor_threshold
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.smithJump
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.smithJump_add
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.smith_factor_valuation
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorHeight_equiv
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.minorLoss_equiv
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.native_smith_index
+#print axioms InfoGeometry.Arithmetic.SmithAdelicSynthesisHeight.native_smith_index_height
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.realMatrix
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.realMatrix_det
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.detIndex
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.detHeight
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.detHeight_eq_log_det
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.detIndex_mul
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.detHeight_add
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.gram
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.gram_det
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.gram_logdet_adelic
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.kubo_det_positive
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.drazin_kubo_adelic
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.real_synthesis_injective
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.real_synthesis_injective_of_minor
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.logBer
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.logBer_adelic
+#print axioms InfoGeometry.Physics.AdelicDrazinKuboBerezinian.logBer_relative
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.ideal_invariant
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descendedIdeal
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descendedDivisor
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descendedHeight
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descendedLoss
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descended_height_primeBudget
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.IntegralFamily.descended_height_mk
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.GradedIntegralPinFamily
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.GradedIntegralPinFamily.descendedSignedHeight
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.GradedIntegralPinFamily.signedHeight_mk
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.GradedIntegralPinFamily.descended_logBer_comparison
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.GradedIntegralPinFamily.strictFactor
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.minor_relative_faithfulness
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.minor_weil_positive_iff
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modeBKM
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modeBKM_matrix
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modeBKM_zero
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modeBKM_neg
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modeBKM_pos
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.modular_minor_weil_positive_iff
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.adelic_weil_reflection
+#print axioms InfoGeometry.Physics.AdelicKleinPinWeilDescent.adelic_modular_weil_from_minor
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.exampleS
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.example_det
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.example_top_divisor
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.example_first_divisor
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.scalarTwoDrazin
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.scalar_two_radical_zero
+#print axioms InfoGeometry.Physics.AdelicSmithExamples.scalar_two_mod_two

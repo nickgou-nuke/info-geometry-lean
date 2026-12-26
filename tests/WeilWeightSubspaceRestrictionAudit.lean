@@ -1,0 +1,13 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction
+
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.weilWeight_eigenvalue_norm
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.restrictedMetric
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.restrictedMetric_posDef
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.restrictedMetric_scaled
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.weilWeight_subspace_eigenvalue_norm
+#print axioms InfoGeometry.NumberTheory.WeilWeightSubspaceRestriction.weilWeight_orthogonal_complement_invariant

@@ -1,0 +1,27 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.TensorCutCapacityBridge
+import InfoGeometry.Arithmetic.AdelicTensorMeasurement
+
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.log_rank_kronecker
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.triangle_cut_lower_bound
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.triangle_cut_lp_exact
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.triangle_one_bit_lower_bound
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.triangle_one_bit_attained
+#print axioms InfoGeometry.Arithmetic.TensorCutCapacityBridge.weighted_triangle_cut_lower_bound
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.readout
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.readout_zero
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.readout_injective
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.readout_bad_prime
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.modNineImage
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.modNine_image_card
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.readoutMatrix
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.det_readoutMatrix
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.det_readout_modThree
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.gram_determinant_identity
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.determinant_squared_le_row_norms
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.certified_divisor_budget
+#print axioms InfoGeometry.Arithmetic.AdelicTensorMeasurement.certified_squared_budget

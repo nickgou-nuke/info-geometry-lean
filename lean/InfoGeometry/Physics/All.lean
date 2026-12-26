@@ -310,6 +310,7 @@ import InfoGeometry.Physics.AdelicDrazinKuboBerezinian
 import InfoGeometry.Physics.AdelicKleinPinWeilDescent
 import InfoGeometry.Physics.AdelicSmithExamples
 import InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge
+import InfoGeometry.Physics.ChiralBirefringentLaxMadelungGrassmannianBridge
 import InfoGeometry.Canonical.SU3LeviCivitaTriangleTensor
 
 /-!

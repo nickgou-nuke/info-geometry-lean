@@ -156,6 +156,62 @@ theorem metriplectic_double_bracket_dissipation
 
 end LaxAndMetriplecticFlow
 
+section IncompressibleDropletDecomposition
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **Division-Free Arnold–SDiff Skew Rotation `Ω_rot(X) = |n| • (X - Xᵀ)`.** -/
+def dropletSkewRotation (X : Matrix n n ℝ) : Matrix n n ℝ :=
+  (Fintype.card n : ℝ) • (X - Xᵀ)
+
+/-- **Division-Free Traceless Quadrupole Shear `Σ_shear(X) = |n| • (X + Xᵀ) - (2 * Tr X) • 1`.** -/
+def dropletQuadrupoleShear (X : Matrix n n ℝ) : Matrix n n ℝ :=
+  (Fintype.card n : ℝ) • (X + Xᵀ) - (2 * Matrix.trace X) • (1 : Matrix n n ℝ)
+
+/-- **Weyl Conformal Volume Dilation `Δ_weyl(X) = (2 * Tr X) • 1`.** -/
+def dropletWeylDilation (X : Matrix n n ℝ) : Matrix n n ℝ :=
+  (2 * Matrix.trace X) • (1 : Matrix n n ℝ)
+
+/-- **Theorem 5 (Division-Free Incompressible Droplet Characterization):**
+Over `Matrix n n ℝ` without any division or matrix inversion:
+1. **Exact Decomposition:** `Ω_rot(X) + Σ_shear(X) + Δ_weyl(X) = (2 * |n|) • X`,
+2. **Arnold–SDiff Skew-Symmetry:** `(Ω_rot(X))ᵀ = -Ω_rot(X)`,
+3. **Traceless Quadrupole Shear:** `Tr(Σ_shear(X)) = 0`,
+4. **Incompressible Droplet Criterion:** `Δ_weyl(X) = 0 ↔ Matrix.trace X = 0` (for `Nonempty n`). -/
+theorem incompressible_droplet_characterization [Nonempty n] (X : Matrix n n ℝ) :
+    dropletSkewRotation X + dropletQuadrupoleShear X + dropletWeylDilation X =
+      (2 * (Fintype.card n : ℝ)) • X ∧
+    (dropletSkewRotation X)ᵀ = -dropletSkewRotation X ∧
+    Matrix.trace (dropletQuadrupoleShear X) = 0 ∧
+    (dropletWeylDilation X = 0 ↔ Matrix.trace X = 0) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold dropletSkewRotation dropletQuadrupoleShear dropletWeylDilation
+    ext i j
+    simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.transpose_apply]
+    ring
+  · unfold dropletSkewRotation
+    rw [Matrix.transpose_smul, Matrix.transpose_sub, Matrix.transpose_transpose]
+    ext i j
+    simp [Matrix.sub_apply, Matrix.smul_apply, Matrix.neg_apply]
+    ring
+  · unfold dropletQuadrupoleShear
+    rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_transpose,
+      Matrix.trace_smul, Matrix.trace_one, smul_eq_mul, smul_eq_mul]
+    ring
+  · unfold dropletWeylDilation
+    constructor
+    · intro h0
+      have htr := congr_arg Matrix.trace h0
+      rw [Matrix.trace_smul, Matrix.trace_zero, Matrix.trace_one, smul_eq_mul] at htr
+      have hcard_ne : (Fintype.card n : ℝ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+      have h2 : (2 : ℝ) ≠ 0 := by norm_num
+      exact (mul_eq_zero.mp ((mul_eq_zero.mp htr).resolve_right hcard_ne)).resolve_left h2
+    · intro htr0
+      rw [htr0, mul_zero, zero_smul]
+
+end IncompressibleDropletDecomposition
+
 end
 
 end InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge

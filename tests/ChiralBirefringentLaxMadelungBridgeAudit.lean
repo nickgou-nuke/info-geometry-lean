@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge
+
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.ringComm
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.chiralPsiPlus
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.chiralPsiMinus
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.chiral_double_commutator_decoupling
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.chiralDiracBdGMatrix
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.birefringent_dirac_bdg_dispersion
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.birefringent_index_split_dispersion
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.isospectral_lax_flow_invariants
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.metriplectic_double_bracket_dissipation
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.dropletSkewRotation
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.dropletQuadrupoleShear
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.dropletWeylDilation
+#print axioms InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge.incompressible_droplet_characterization

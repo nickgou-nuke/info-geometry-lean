@@ -413,24 +413,28 @@ if [ "$MODE" = "incremental" ]; then
 
     # Test files are compiled as the InfoGeometryTestSuite Lake library. Build
     # changed test module targets incrementally unless test deletions or root
-    # build-config changes require the full test suite umbrella.
+    # build-config changes require the full test suite umbrella. A test source
+    # is not necessarily a named Lake target (many are plain Lean files), so
+    # changed files are kernel-checked directly rather than guessed as target
+    # names and rejected as `unknown target`.
     if [ -n "$DELETED_TEST_LEAN_FILES" ] || { [ -n "$BUILD_CONFIG_FILES" ] && [ -n "$TEST_LEAN_FILES" ]; }; then
         run_check "Locked Lake build (InfoGeometryTestSuite)" \
             python3 tools/infra/run_locked_lake_build.py \
               --wait-for-build-lock InfoGeometryTestSuite
     elif [ -n "$TEST_LEAN_FILES" ] || [ -n "$ADDED_LAKEFILE_TEST_TARGETS" ]; then
-        TEST_TARGETS=""
         if [ -n "$TEST_LEAN_FILES" ]; then
-            TEST_TARGETS=$(sed -e 's|^tests/||' -e 's|\.lean$||' -e 's|/|.|g' <<<"$TEST_LEAN_FILES")
+            while IFS= read -r test_file; do
+                [ -n "$test_file" ] || continue
+                run_check "Kernel check ($test_file)" \
+                    python3 tools/infra/run_locked_lean.py \
+                      --wait-for-build-lock "$test_file"
+            done <<<"$TEST_LEAN_FILES"
         fi
+        TEST_TARGETS="$ADDED_LAKEFILE_TEST_TARGETS"
         if [ -n "$ADDED_LAKEFILE_TEST_TARGETS" ]; then
-            TEST_TARGETS="${TEST_TARGETS:+$TEST_TARGETS }$ADDED_LAKEFILE_TEST_TARGETS"
-        fi
-        TEST_TARGETS="$(tr ' ' '\n' <<<"$TEST_TARGETS" | awk 'NF && !seen[$0]++' | paste -sd' ' - || true)"
-        if [ -n "$TEST_TARGETS" ]; then
             run_check "Locked Lake build (test incremental targets)" \
                 python3 tools/infra/run_locked_lake_build.py \
-                  --wait-for-build-lock $TEST_TARGETS
+                  --wait-for-build-lock $ADDED_LAKEFILE_TEST_TARGETS
         fi
     fi
 

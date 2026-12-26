@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian
+
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.weilWeight_logDet_eq
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.weilWeight_adelicHeight_eq
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.graded_weilWeight_logBerezinian_eq
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.adelic_superdimension_valuation_formula
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.logBerezinian_deriv_eq_maurerCartan_supertrace
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.modular_supertrace_eq_logBerezinian
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.superdimension_pin_multiplier
+#print axioms InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian.balanced_grading_central_anomaly_cancellation

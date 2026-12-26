@@ -26,8 +26,8 @@ open GradedSpectralBerezinian
     `k₀` zero-modes in the even sector, `k₁` zero-modes in the odd sector,
     and `m` paired nonzero eigenvalues `λ : Fin m → ℂ`. -/
 def susyHeatSupertrace {k₀ k₁ m : ℕ} (lam : Fin m → ℂ) (t : ℂ) : ℂ :=
-  ((k₀ : ℂ) + ∑ _ : Fin m, Complex.exp (-t * lam _)) -
-    ((k₁ : ℂ) + ∑ _ : Fin m, Complex.exp (-t * lam _))
+  ((k₀ : ℂ) + ∑ i : Fin m, Complex.exp (-t * lam i)) -
+    ((k₁ : ℂ) + ∑ i : Fin m, Complex.exp (-t * lam i))
 
 /-- **McKean–Singer Cancellation Theorem**:
     Paired nonzero eigenvalues cancel identically in the supertrace, leaving the

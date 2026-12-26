@@ -1082,8 +1082,8 @@ private lemma aDag_aAnn_comm_number_block (i j : Fin 5)
     rcases hblock with ⟨hi, hj⟩ | ⟨hi, hj⟩
     · fin_cases i <;> fin_cases j <;>
         first
-        | exact absurd hi (by omega)
-        | exact absurd hj (by omega)
+        | exact absurd hi (by dsimp at hi; omega)
+        | exact absurd hj (by dsimp at hj; omega)
         | simp
     · have hi0 : (0 : Fin 5) ≠ i := by intro h; subst h; omega
       have hi1 : (1 : Fin 5) ≠ i := by intro h; subst h; omega
@@ -1108,8 +1108,8 @@ private lemma aDag_aAnn_comm_number_block (i j : Fin 5)
       simp [hi3, hi4, hj3, hj4]
     · fin_cases i <;> fin_cases j <;>
         first
-        | exact absurd hi (by omega)
-        | exact absurd hj (by omega)
+        | exact absurd hi (by dsimp at hi; omega)
+        | exact absurd hj (by dsimp at hj; omega)
         | simp
 
 private lemma numC_idemp_and_comm (a b : Fin 5) :

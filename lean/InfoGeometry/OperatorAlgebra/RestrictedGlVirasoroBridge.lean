@@ -6,7 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.AlgebraicSchattenSchwingerCocycle
 import InfoGeometry.OperatorAlgebra.RestrictedGlCentralExtension
 import InfoGeometry.OperatorAlgebra.PeirceTangentTraceForm
-import VirasoroProject.IsCentralExtension
+import InfoGeometry.External.Virasoro.IsCentralExtension
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
 

@@ -1678,9 +1678,6 @@ import InfoGeometry.LLM.GrammarAttention
 import InfoGeometry.LLM.ParseAlignment
 import InfoGeometry.LLM.ParseSemantics
 import InfoGeometry.LLM.WordGNS
-import InfoGeometry.Restored436.Digit436
-import InfoGeometry.Restored436.Operator436
-import InfoGeometry.Restored436.GKP436
 import InfoGeometry.ModularForms.OperatorSiegelModularForms
 import InfoGeometry.Algebraic.AtiyahDedekindSignatureCocycle
 import InfoGeometry.Canonical.AlgebraicSchattenSchwingerCocycle
@@ -1921,6 +1918,7 @@ import InfoGeometry.Canonical.TypedCategoryInductiveColimitInverseLimitPoset
 import InfoGeometry.Canonical.ZornUnifiedCategory
 import InfoGeometry.Clifford.Cl11ProjectiveMobiusCycle
 import InfoGeometry.Clifford.Cl11ProjectiveVarianceBounds
+import InfoGeometry.Digit436
 import InfoGeometry.Digit436.Audit
 import InfoGeometry.Digit436.RelativeVirtual
 import InfoGeometry.Epistemology.CoagulatedArchetypeSynthesisAudit

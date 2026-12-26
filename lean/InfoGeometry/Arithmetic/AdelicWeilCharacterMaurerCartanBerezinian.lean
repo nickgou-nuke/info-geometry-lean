@@ -152,4 +152,91 @@ theorem balanced_grading_central_anomaly_cancellation {d : ℕ}
       sub_self, zero_mul, zero_div, zero_mul]
   · rw [central_pin_det_sign, div_self (pow_ne_zero d (by norm_num))]
 
+/-- 9. Weighted Euler characteristic `χ_w(V) = n_+ w_+ - n_- w_-` for independent sector
+    Weil weights `w_+` and `w_-`. -/
+def weightedEulerChar (n_pos n_neg : ℕ) (w_pos w_neg : ℝ) : ℝ :=
+  (n_pos : ℝ) * w_pos - (n_neg : ℝ) * w_neg
+
+/-- 10. Independent-weight graded Berezinian law:
+    `log ‖det F_+ / det F_-‖ = χ_w(V) * log q / 2`. Equal dimensions alone do not cancel
+    the conformal anomaly when `w_+ ≠ w_-`. -/
+theorem graded_independent_weights_logBerezinian_eq {n_pos n_neg : ℕ}
+    (F_pos H_pos : Matrix (Fin n_pos) (Fin n_pos) ℂ) (hH_pos : H_pos.PosDef)
+    (F_neg H_neg : Matrix (Fin n_neg) (Fin n_neg) ℂ) (hH_neg : H_neg.PosDef)
+    (q : ℝ) (hq : 0 < q) (w_pos w_neg : ℝ)
+    (hs_pos : F_posᴴ * H_pos * F_pos = ((q ^ w_pos : ℝ) : ℂ) • H_pos)
+    (hs_neg : F_negᴴ * H_neg * F_neg = ((q ^ w_neg : ℝ) : ℂ) • H_neg) :
+    Real.log ‖F_pos.det / F_neg.det‖ =
+      weightedEulerChar n_pos n_neg w_pos w_neg * Real.log q / 2 := by
+  have hpos := weilWeight_logDet_eq F_pos H_pos hH_pos q hq w_pos hs_pos
+  have hneg := weilWeight_logDet_eq F_neg H_neg hH_neg q hq w_neg hs_neg
+  have hdet_pos : F_pos.det ≠ 0 := by
+    intro hz
+    have hp := hH_pos.det_pos
+    have hmul : (F_posᴴ * H_pos * F_pos).det = 0 := by
+      simp [Matrix.det_mul, hz]
+    rw [hs_pos, Matrix.det_smul, Fintype.card_fin] at hmul
+    have hqw : (((q ^ w_pos : ℝ) : ℂ) ^ n_pos) ≠ 0 :=
+      pow_ne_zero n_pos (Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hq w_pos).ne')
+    have hHd : H_pos.det = 0 := (mul_eq_zero.mp hmul).resolve_left hqw
+    rw [hHd] at hp
+    exact lt_irrefl 0 hp
+  have hdet_neg : F_neg.det ≠ 0 := by
+    intro hz
+    have hp := hH_neg.det_pos
+    have hmul : (F_negᴴ * H_neg * F_neg).det = 0 := by
+      simp [Matrix.det_mul, hz]
+    rw [hs_neg, Matrix.det_smul, Fintype.card_fin] at hmul
+    have hqw : (((q ^ w_neg : ℝ) : ℂ) ^ n_neg) ≠ 0 :=
+      pow_ne_zero n_neg (Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hq w_neg).ne')
+    have hHd : H_neg.det = 0 := (mul_eq_zero.mp hmul).resolve_left hqw
+    rw [hHd] at hp
+    exact lt_irrefl 0 hp
+  rw [norm_div, Real.log_div (norm_ne_zero_iff.mpr hdet_pos) (norm_ne_zero_iff.mpr hdet_neg),
+    hpos, hneg]
+  simp only [Fintype.card_fin]
+  unfold weightedEulerChar
+  rw [← sub_mul, ← sub_div, div_mul_eq_mul_div]
+
+section Witness
+
+/-- Concrete integral Frobenius witness at `q = 4 = 2²`, `w = 1`: `F = 2` on `Fin 1`. -/
+def witnessF : Matrix (Fin 1) (Fin 1) ℂ := Matrix.of fun _ _ => 2
+
+/-- Identity Hermitian metric `H = 1` on `Fin 1`. -/
+def witnessH : Matrix (Fin 1) (Fin 1) ℂ := 1
+
+theorem witness_pure :
+    witnessFᴴ * witnessH * witnessF = (((4 : ℝ) ^ (1 : ℝ) : ℝ) : ℂ) • witnessH := by
+  ext i j
+  fin_cases i
+  fin_cases j
+  simp [witnessF, witnessH, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  norm_num
+
+theorem witness_det : witnessF.det = 2 := by
+  simp [witnessF]
+
+theorem witness_balanced :
+    Real.log ‖witnessF.det / witnessF.det‖ = 0 ∧
+      ((-1 : Matrix (Fin 1) (Fin 1) ℂ).det /
+        (-1 : Matrix (Fin 1) (Fin 1) ℂ).det) = 1 :=
+  balanced_grading_central_anomaly_cancellation
+    witnessF witnessH Matrix.PosDef.one
+    witnessF witnessH Matrix.PosDef.one
+    4 (by norm_num) 1 witness_pure witness_pure
+
+/-- Nonzero single-grade arithmetic height `log 2 = (1 * 1 / 2) * log 4`, even though
+    the paired graded Berezinian height cancels. -/
+theorem witness_adelic_height :
+    ∑ pr ∈ ({2} : Finset ℕ), ((2 : ℕ).factorization pr : ℝ) * Real.log (pr : ℝ) =
+      ((1 : ℕ) : ℝ) * 1 * Real.log 4 / 2 := by
+  have h2 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.log_pow]
+    norm_num
+  rw [Finset.sum_singleton, Nat.prime_two.factorization_self, Nat.cast_one, one_mul, h2]
+  norm_num
+
+end Witness
+
 end InfoGeometry.Arithmetic.AdelicWeilCharacterMaurerCartanBerezinian

@@ -1,0 +1,47 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Physics.ChiralBirefringentLaxMadelungGrassmannianBridge
+
+namespace InfoGeometry.Physics.ChiralBirefringentLaxMadelungGrassmannianBridge
+
+#print axioms chiral_schrodinger_real_split
+#print axioms chiral_schrodinger_imag_split
+#print axioms birefDirac_trace
+#print axioms birefDirac_det
+#print axioms birefDirac_shifted_sq
+#print axioms birefringent_dirac_bdg_dispersion
+#print axioms birefringent_index_split_dispersion
+#print axioms maurer_cartan_lax_zero_curvature
+#print axioms lax_tangent_off_diag_left
+#print axioms lax_tangent_off_diag_right
+#print axioms lax_transport_preserves_idempotent
+#print axioms lax_tangent_trace_zero
+#print axioms lax_transport_preserves_trace
+#print axioms lax_tangent_manifold_invariance
+#print axioms metriplectic_double_bracket_dissipation
+#print axioms mcweeny_quadratic_contraction
+#print axioms mcweeny_defect_factorization
+#print axioms cayley_unitary_left
+#print axioms cayley_unitary_right
+#print axioms cayley_double_bracket_preserves_grassmannian
+#print axioms newton_schulz_quadratic_contraction
+#print axioms cayley_imaginary_axis_unit_circle
+#print axioms droplet_three_channel_decomp
+#print axioms dropRot_ortho_sym
+#print axioms dropShear_trace_zero
+#print axioms dropShear_ortho_dropVol
+#print axioms incompressible_iff_dropVol_zero
+#print axioms incompressible_droplet_characterization
+#print axioms peirce_offdiag_trace_zero_pq
+#print axioms peirce_offdiag_trace_zero_qp
+#print axioms peirce_trace_bulk_cavity_split
+#print axioms strutinsky_peirce_energy_decomp
+#print axioms strutinsky_normal_state_zero_pairing
+#print axioms strutinsky_second_order_stationarity
+#print axioms strutinsky_shell_weyl_invariant_of_incompressible
+#print axioms chiral_birefringent_lax_madelung_grassmannian_bridge
+
+end InfoGeometry.Physics.ChiralBirefringentLaxMadelungGrassmannianBridge

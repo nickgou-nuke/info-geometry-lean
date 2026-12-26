@@ -223,6 +223,7 @@ if [ "$MODE" = "incremental" ]; then
     VERIFICATION_PIN_PACKAGES=$(grep -E '^verification/[^/]+/(lakefile\.(toml|lean)|lake-manifest\.json|lean-toolchain)$' <<<"$CHANGED_FILES" \
         | grep -Ev '^verification/(clifford-peirce-walsh|spinorial-core|unrouted-package)/' \
         | sed -E 's|/[^/]+$||' | sort -u | paste -sd' ' - || true)
+    VERIFICATION_AUDIT_FILES=$(grep -E '^verification/(adelic-smith-bkm-berezinian|euclidean-arithmetic-tensor-bridges)/Audit\.lean$' <<<"$CHANGED_FILES" || true)
     UNSUPPORTED_PACKAGE_CONFIGS=$(grep -E '.+/(lakefile\.(toml|lean)|lake-manifest\.json|lean-toolchain)$' <<<"$CHANGED_FILES" \
         | grep -Ev '^(lib/InfoGeometryCore|verification/clifford-peirce-walsh|integrations/grh|integrations/grh/native|lean|lean_sandbox|proofs|verification/spinorial-core)/(lakefile\.(toml|lean)|lake-manifest\.json|lean-toolchain)$' \
         | grep -Ev '^verification/([^/]+)/(lakefile\.(toml|lean)|lake-manifest\.json|lean-toolchain)$' || true)
@@ -233,6 +234,7 @@ if [ "$MODE" = "incremental" ]; then
     UNROUTED_LEAN_FILES=$(grep -Ev '^(lakefile\.(src\.)?lean|lean-toolchain|MathArchetypes\.lean|lean/(Agent|AuditNative|AuditNativeRun|AuditStrict|B3PresentedGroup|CheckBasis|CheckTemp|DAG|Docs|Experimental|GrandPartitionAll|GrandPartitionEuler|GrandPartitionOnline|GrandPartitionPolynomial|GrandPartitionProbability|GrandPartitionRational|GrandPartitionRobustPoisson|GrandPartitionTransform|GrandUnifiedNoncommutativeOperatorSynthesis|InfoGeometry|KaplanskyCliffordBridge|NonIsoConf3OrlikSolomon|NoncommutativeGaugeAndBraidedHolonomy|Omega|PrimitiveSetsAboveX|SelfReference|Socratic|SplitOctonionBraidSU3|Test|TestFin|VirasoroProject|YangBaxterQSwap|YangBaxterZornBridge|ZornScalingFlow|ast_export_test|temp_test|test_fixes2|test_reflection|test_rpow|test_selfconcordance|lakefile)\.lean|lean_sandbox/lakefile\.lean|proofs/lakefile\.lean|src/(Agent|AuditNative|AuditNativeRun|AuditStrict|B3PresentedGroup|CheckBasis|CheckTemp|DAG|Docs|Experimental|GrandPartitionAll|GrandPartitionEuler|GrandPartitionOnline|GrandPartitionPolynomial|GrandPartitionProbability|GrandPartitionRational|GrandPartitionRobustPoisson|GrandPartitionTransform|InfoGeometry|KaplanskyCliffordBridge|NonIsoConf3OrlikSolomon|Omega|PrimitiveSetsAboveX|SelfReference|Socratic|SplitOctonionBraidSU3|Test|TestFin|VirasoroProject|YangBaxterQSwap|YangBaxterZornBridge|ZornScalingFlow|ast_export_test|temp_test|test_fixes2|test_reflection|test_rpow|test_selfconcordence|lakefile)\.lean|verification/clifford-peirce-walsh/lakefile\.lean|verification/spinorial-core/lakefile\.lean|verification/attention-query/AttentionDeclarationAudit\.lean|verification/chiral-stress/Audit\.lean|verification/clifford-spectral/DeclarationAudit\.lean|verification/courant-dirac/CapstoneDeclarationAudit\.lean|verification/contract-gap-regressions/GapRegression\.lean|verification/operatorial-mass-tower/DeclarationAudit\.lean|verification/(klein-operator-hierarchy|supplied-zorn-counterexample|witt-born-null-exactness|zorn-primal-dual)/Audit\.lean|verification/(cyclic-spectral-scheme|determinant-berezinian-line-bundle|equivariant-spectral-jet-bundle-chern-weil|polarized-chiral-curvature-weil)/Audit\.lean|verification/(souriau-kubo-mori-oneill-peirce|souriau-weyl-entropodynamics)/(Audit|OptionalAudit)\.lean|tools/quality/(Alpoge41TargetAxiomAudit|OperatorGeometryDeclarationAudit|TwoBoundaryDeclarationAudit|ArnoldKleinOperatorDeclarationAudit|ArnoldSDiffErlangenDeclarationAudit|ArnoldKohnoJordanDeclarationAudit|ReductiveShearDeclarationAudit|ResidueMatrixDeclarationAudit|ThreePunctureCelestialDeclarationAudit|SpinCoefficientDeclarationAudit|BreathingConeDeclarationAudit|RelativisticFMDDeclarationAudit|FMDDeclarationAudit|NoncommutativeCRTDeclarationAudit|HomogeneousQuasiPeirceDeclarationAudit|MixedPeirceProjectorsDeclarationAudit|PolarizedEvolutionDeclarationAudit)\.lean|tools/infra/axiom_index\.lean)$|^lean/(InfoGeometry|DAG|GRR|Agent|Docs|Socratic|Omega|VirasoroProject|PrimitiveSetsAboveX|SelfReference|scripts|Experimental|sandbox|lean)/.*\.lean$|^src/(InfoGeometry|DAG|Agent|Docs|Socratic|Omega|VirasoroProject|SelfReference|scripts|Experimental|sandbox)/.*\.lean$|^proofs/.*\.lean$|^lib/InfoGeometryCore/.*\.lean$|^contributions/(wilson|wilson-gaussian)/.*\.lean$|^scratch/.*\.lean$|^tests/.*\.lean$|^integrations/grh/(InfoGeometryGRH(\.lean|/(VerifiedGRH|PrimeRemainderBridge|RealDoubledGRH|AxiomAudit)\.lean)|native/NativeAxiomAudit\.lean)$' <<<"$ALL_CHANGED_LEAN_FILES" || true)
     # Keep the historical root test spelling accepted by the same allowlist.
     UNROUTED_LEAN_FILES=$(grep -v '^lean/test_selfconcordance\.lean$' <<<"$UNROUTED_LEAN_FILES" || true)
+    UNROUTED_LEAN_FILES=$(grep -vE '^verification/(adelic-smith-bkm-berezinian|euclidean-arithmetic-tensor-bridges)/Audit\.lean$' <<<"$UNROUTED_LEAN_FILES" || true)
 
     if [ -n "$UNSUPPORTED_PACKAGE_CONFIGS" ]; then
         echo "  ❌ Nested Lake project configuration changed, but this root gate has no package-specific locked build route:" >&2
@@ -442,6 +444,14 @@ if [ "$MODE" = "incremental" ]; then
                 python3 tools/infra/run_locked_lean.py \
                   --wait-for-build-lock "$audit_file"
         done <<<"$AUDIT_TOOL_LEAN_FILES"
+    fi
+
+    if [ -n "$VERIFICATION_AUDIT_FILES" ]; then
+        while IFS= read -r audit_file; do
+            [ -n "$audit_file" ] || continue
+            run_check "Kernel check ($audit_file)" \
+                python3 tools/infra/run_locked_lean.py --wait-for-build-lock "$audit_file"
+        done <<<"$VERIFICATION_AUDIT_FILES"
     fi
 
     # Keep this package audit in addition to every existing root/source route.

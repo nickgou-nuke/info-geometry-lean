@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.ParaKahlerFisherQGT
+
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.fisherMetric_symm
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.fisherMetric_nonneg
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.fisherMetric_pos_iff
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.berryForm_skew
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.berryForm_self
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.HermitianBKMSusceptibility.qgt_eq_fisher_add_I_mul_berry
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.grassmann_curvature_from_soldering
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.amariFisherRiemannCurvature_symmetries
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.soldering_amari_fisher_curvature_unification
+#print axioms InfoGeometry.Canonical.ParaKahlerFisherQGT.soldering_amari_fisher_curvature_unification

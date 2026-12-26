@@ -1071,7 +1071,8 @@ lean_lib InfoGeometryTestSuite where
     .one `PolarizedChiralCurvatureWeilChallengerTests,
     .one `SevenModuleTheoryAcceptanceTests,
     .one `OneillPeirceGaussCodazziRicciTests,
-    .one `SouriauWeylContactMetriplecticTests
+    .one `SouriauWeylContactMetriplecticTests,
+    .one `MellinArtinianSchemeFullJetTests
   ]
 
 lean_lib MathArchetypes where

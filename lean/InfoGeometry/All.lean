@@ -2434,3 +2434,4 @@ import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
 import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample
 import InfoGeometry.Canonical.SouriauWeylContactMetriplectic
 import InfoGeometry.Physics.SouriauWeylContactMetriplecticWitness
+import InfoGeometry.Physics.MellinArtinianSchemeFullJetBridge

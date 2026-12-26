@@ -377,6 +377,40 @@ theorem mcweeny_osp_j_symmetry_preserved {n : Type*} [Fintype n] [DecidableEq n]
 
 end KKTGrassmannianAndMcWeenyOSp
 
+section McWeenyKleinFactorization
+
+/-- **Theorem 15 (Linear Operator Factorizations of `mcweenyPurify`):**
+1. `M(P) = P^2 * (3 - 2 * P)` (double root at `0`, basin edge at `3/2`),
+2. `1 - M(P) = (1 - P)^2 * (1 + 2 * P)` (double root at `1`, basin edge at `-1/2`),
+3. `M(P) - P = P * (1 - P) * (2 * P - 1)` (fixed points at `0`, `1`, and Fermi horizon `1/2`). -/
+theorem mcweeny_linear_factorizations {R : Type*} [Ring R] (P : R) :
+    mcweenyPurify P = P ^ 2 * (3 - 2 * P) ∧
+    1 - mcweenyPurify P = (1 - P) ^ 2 * (1 + 2 * P) ∧
+    mcweenyPurify P - P = P * (1 - P) * (2 * P - 1) := by
+  unfold mcweenyPurify
+  refine ⟨?_, ?_, ?_⟩ <;> noncomm_ring
+
+/-- **Theorem 16 (Particle–Hole `ℤ₂` Involution Equivariance `M(1 - P) = 1 - M(P)`):**
+Certifies that McWeeny purification commutes with particle–hole duality `P ↦ 1 - P`
+across any associative ring `R`. -/
+theorem mcweeny_particle_hole_equivariant {R : Type*} [Ring R] (P : R) :
+    mcweenyPurify (1 - P) = 1 - mcweenyPurify P := by
+  unfold mcweenyPurify
+  noncomm_ring
+
+/-- **Theorem 17 (Ising / Spin Variable `S = 2P - 1` Odd Cubic Form):**
+Under `S = 2P - 1`, `2 * (2 * M(P) - 1) = 3 * S - S ^ 3` and
+`(3 * S - S ^ 3) ^ 2 - 4 = (S ^ 2 - 1) ^ 2 * (S ^ 2 - 4)`. -/
+theorem mcweeny_ising_odd_cubic {R : Type*} [Ring R] (P : R) :
+    let S := 2 * P - 1
+    2 * (2 * mcweenyPurify P - 1) = 3 * S - S ^ 3 ∧
+    (3 * S - S ^ 3) ^ 2 - 4 = (S ^ 2 - 1) ^ 2 * (S ^ 2 - 4) := by
+  intro S
+  dsimp [S, mcweenyPurify]
+  refine ⟨?_, ?_⟩ <;> (noncomm_ring; try (simp; abel))
+
+end McWeenyKleinFactorization
+
 end
 
 end InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge

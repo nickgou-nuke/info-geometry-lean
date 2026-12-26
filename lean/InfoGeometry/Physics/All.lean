@@ -312,6 +312,7 @@ import InfoGeometry.Physics.AdelicSmithExamples
 import InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge
 import InfoGeometry.Physics.ChiralBirefringentLaxMadelungGrassmannianBridge
 import InfoGeometry.Physics.StrutinskyPeirceDropletBridge
+import InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge
 import InfoGeometry.Canonical.SU3LeviCivitaTriangleTensor
 
 /-!

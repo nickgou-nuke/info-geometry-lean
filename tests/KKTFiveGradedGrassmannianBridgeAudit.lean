@@ -1,0 +1,19 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge
+
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.adP
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.adP_annihilates_little_group
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.adP_sq_eq_peirce_tangent
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.adP_cube_eq_adP
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.adP_sq_id_on_tangent
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_equivariant_conj
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_preserves_commutant
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_preserves_g_hermitian
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.cayley_preserves_bilinear_metric
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_linear_factorizations
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_particle_hole_equivariant
+#print axioms InfoGeometry.Physics.KKTFiveGradedGrassmannianBridge.mcweeny_ising_odd_cubic

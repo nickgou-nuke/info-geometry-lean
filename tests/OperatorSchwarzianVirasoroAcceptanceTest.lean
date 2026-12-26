@@ -437,7 +437,7 @@ theorem m3_witt_virasoro_and_schwinger_bridge :
       (VirasoroProject.LieTwoCocycle.CentralExtension.proj
         (schwingerLieTwoCocycle mat2SchattenLinearData)) := by
   have hbridge := virasoro_sl2_projective_bridge ℂ (B := Mat2C)
-  exact ⟨fun _ hm _ hn => witt_virasoroCocycle_sl2_zero ℂ hm hn,
+  exact ⟨fun _ hm _ _ => witt_virasoroCocycle_sl2_zero ℂ hm,
     witt_virasoroCocycle_two_neg_two ℂ,
     hbridge.2.2.1,
     hbridge.2.2.2,

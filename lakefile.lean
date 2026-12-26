@@ -1035,7 +1035,31 @@ lean_lib InfoGeometryTestSuite where
     .one `MathArchetypesAcceptanceTests,
     .one `TwoLevelNuclearSpacetimeAcceptanceTests,
     .one `GaloisDrazinPicardVessiotAcceptanceTests,
-    .one `SplitG22DerivationsAxiomAudit
+    .one `SplitG22DerivationsAxiomAudit,
+    .one `BismutFreedBandGluingAudit,
+    .one `DrazinTwistorBakamjianAcceptanceTests,
+    .one `EightArchetypesAxiomAudit,
+    .one `EllipsoidKleinDrazinAcceptanceTests,
+    .one `ErlangenOperatorModularAcceptanceTests,
+    .one `ErlangenOperatorModularChallengerTests,
+    .one `FeshbachTripotentUnifiedTheoryAudit,
+    .one `FreedFiniteGaugeAudit,
+    .one `FreedProjectiveGrassmannianDetBridgesTests,
+    .one `G22WignerOrbitsAxiomAudit,
+    .one `GaloisDrazinPicardVessiotChallengerTests,
+    .one `GaloisDrazinPicardVessiotTests,
+    .one `GoldstoneThoulessValatinDrazinAcceptanceTests,
+    .one `GoldstoneThoulessValatinDrazinChallengerTests,
+    .one `LittleGroupStabilizerSelectionAxiomAudit,
+    .one `MajoranaEquatorZitterbewegungDrazinBridgeAcceptanceTests,
+    .one `NoncommClosureAcceptanceTest,
+    .one `OperatorSchwarzianVirasoroAcceptanceTest,
+    .one `ParaKahlerFirstQuantPureMathAcceptanceTests,
+    .one `QuantumInfoFrechetAcceptanceTest,
+    .one `StabilizerSelectionSynthesisTests,
+    .one `TopologicalSymmetryAudit,
+    .one `TripotentDrazinBoundaryAcceptanceTests,
+    .one `WignerSouriauErlangenAxiomAudit
   ]
 
 lean_lib MathArchetypes where

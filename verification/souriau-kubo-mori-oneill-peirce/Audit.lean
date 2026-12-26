@@ -1,0 +1,79 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.EquivariantOneillBerezinian
+import InfoGeometry.Canonical.OneillMetricReduction
+import InfoGeometry.Canonical.OneillPeirceCurvature
+import InfoGeometry.Canonical.SouriauBKMPeirceReduction
+import InfoGeometry.Physics.OneillHeisenbergExample
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.comm_adjoint
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_adjoint
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_neg_lift
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.gradedPeirce
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.gradedPeirce_adjoint
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.orbitSetoid
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_observable_scheme
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_scalar_pin_factor
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_vertical
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.pair_horizontal
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.pair_vertical
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.vertical_pair
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.horizontal_orthogonal
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.mixed_connection
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_skew_sum
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_skew
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_self
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.vertical_bracket
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.fullCurvature
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.horizontalCurvature
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.curvature_difference
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.mixed_A_energy
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.vertical_bracket_energy
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_sectional
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_nonnegative_correction
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_equality_iff
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmannCurvature
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.projection_idempotent
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.secondFundamental
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.secondFundamental_apply
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_action
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_pair
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_sectional
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_reduction_correspondence
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_sectional_nonneg
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_compression_defect
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.meanScore
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.mean_identity
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.center
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.mean_center_zero
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.center_idempotent
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility_identity
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility_nonneg
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility_zero_iff_scalar
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.souriau_kubo_mori_oneill_peirce
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.M
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.DX
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.DY
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.DZ
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.P
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.Gamma
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.F
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.Rambient
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.projector_idem
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.connection_skew
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.peirce_value
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.full_sectional
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.compressed_sectional
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.peirce_sectional
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.factor_three
+#print axioms InfoGeometry.Physics.OneillHeisenbergExample.graded_trace_zero

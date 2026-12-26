@@ -1,0 +1,66 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.EntropodynamicThreeWaySplit
+import InfoGeometry.Canonical.SouriauWeylEntropodynamics
+import InfoGeometry.Canonical.WeylBerezinianCharacter
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.BlockSupported
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.centralizer_support
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.gradient_support
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.block_commutes
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.orbit_block_orthogonal
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.radialCoefficient
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.radialPart
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.isoPart
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.radial_support
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.iso_support
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.gradient_pair_radial
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.centralizer_gradient_pair
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.iso_gradient_orthogonal
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.iso_radial_orthogonal
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.three_way_sum
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.trace_centralizer
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.trace_orbit
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.trace_radial
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.trace_iso
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropy_orbit_zero
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropy_iso_zero
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropy_radial_matches
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropodynamic_three_way
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropy_ascent
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.entropy_ascent_strict
+#print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.radial_zero_at_equilibrium
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.entropy
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.modularScore
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.entropyGradient
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.gradient_diagonal
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.center_gauge_invariant
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.modularScore_is_centered
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.gradient_trace_zero
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.entropyDifferential
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.densityMetric_gradient
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.gradient_is_entropy_dual
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.diagonal_entropy_derivative
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.densityMetric_strict
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_symm
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_add_right
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_sub_left
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_smul_right
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_smul_left
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.metric_zero_right
+#print axioms InfoGeometry.Canonical.SouriauWeylEntropodynamics.gradient_zero_iff_constant
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.normalize_scale
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.raw_gibbs_scale
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.partition_scale
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.scalarCharacter
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.exp_nat_power
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.scalarCharacter_ratio
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.scalarCharacter_product
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.scalarCharacter_derivative
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.graded_frame_weyl
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.cyclic_signed_index
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.cyclic_weyl_character
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.cyclic_weyl_pin
+#print axioms InfoGeometry.Canonical.WeylBerezinianCharacter.cyclic_weyl_pin_frame

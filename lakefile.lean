@@ -1059,7 +1059,17 @@ lean_lib InfoGeometryTestSuite where
     .one `StabilizerSelectionSynthesisTests,
     .one `TopologicalSymmetryAudit,
     .one `TripotentDrazinBoundaryAcceptanceTests,
-    .one `WignerSouriauErlangenAxiomAudit
+    .one `WignerSouriauErlangenAxiomAudit,
+    .one `PolarizedChiralCurvatureWeilAcceptanceTests,
+    .one `SouriauWeylEntropodynamicsTests,
+    .one `ArithmeticExplicitFormulaMellinTests,
+    .one `CrossLanePolarizedWeilFaithfulnessTests,
+    .one `UnifiedPQSKAndSouriauWeylTests,
+    .one `CyclicSpectralSchemeAcceptanceTests,
+    .one `CyclicSpectralSchemeSynthesisAcceptanceTests,
+    .one `BismutQuillenExprelFamilyIndexTests,
+    .one `PolarizedChiralCurvatureWeilChallengerTests,
+    .one `SevenModuleTheoryAcceptanceTests
   ]
 
 lean_lib MathArchetypes where

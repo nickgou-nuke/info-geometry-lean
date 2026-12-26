@@ -1,0 +1,55 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.HermitianBKMSynthesis
+import InfoGeometry.Canonical.SynthesisFaithfulnessCriterion
+import InfoGeometry.Physics.ArithmeticModularWeilRealization
+import InfoGeometry.Physics.PrimeOperatorCurvatureJet
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.reMatrix
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.imMatrix
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.realBKM
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitianBKM
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_re
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_entry_sum
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_symm
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_add_right
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_smul_right
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_smul_left
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.realBKM_zero
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.realBKM_neg_right
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.realBKM_pos
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.kuboAction
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_eq_trace
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.kuboAction_mul_right
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.block_support_of_commute_density
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.orthogonal_right_support
+#print axioms InfoGeometry.Canonical.HermitianBKMSynthesis.hermitian_twisted_nonneg_iff
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.twisted
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.twisted_nonneg_iff_synthesis
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.synthesis_invariant_iff_difference
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.Transverse
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.transverse_iff_ker_range
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.transverse_twisted_nonneg_iff
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.FamilyTransverse
+#print axioms InfoGeometry.Canonical.SynthesisFaithfulnessCriterion.family_twisted_nonneg_iff
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.spectralReflection
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.spectralReflection_involutive
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.spectralReflection_eq_id_iff
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.criticalMirror
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.mirror_fixed_iff
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.reflection_identity_iff_critical
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.evaluation_reflection
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.poleTerm
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.finite_arithmetic_modular_weil_realization
+#print axioms InfoGeometry.Physics.ArithmeticModularWeilRealization.family_arithmetic_modular_weil_realization
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.primePowerShift
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.primePowerShift_reflect
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.finitePrimeContribution
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.finitePrimeContribution_reflect
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.shiftedRadical
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.jetFeature
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.jetFeature_truncates
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.jetSynthesis
+#print axioms InfoGeometry.Physics.PrimeOperatorCurvatureJet.jetSynthesis_stable

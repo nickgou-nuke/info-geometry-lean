@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+/- Audit all explicit new top-level definitions/theorems. -/
+import InfoGeometry.Canonical.BerezinianBraidCharacter
+import InfoGeometry.Canonical.DeterminantBerezinianLineBundle
+import InfoGeometry.Canonical.DeterminantPeirceConnection
+import InfoGeometry.Canonical.JaynesDeterminantNormalization
+import InfoGeometry.Physics.DeterminantKleinPinDescent
+import InfoGeometry.Physics.DeterminantRankWallExample
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.Word
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.letter
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.exponent
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.wordValue
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.writhe
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.wordValue_append
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.writhe_append
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.ArtinRelations
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.adjacent_character
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.all_generator_characters
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.word_character
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.artin_writhe_character
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.determinantUnits
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.berezinianUnits
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.graded_artin_writhe
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.ProjectiveLine
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.multiplier_cocycle
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.twist
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.twist_preserves_multiplier
+#print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.combined_cyclic_frame
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.assemble
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_mulVec
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_kernel_iff
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_det_zero_iff
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.changeFrame
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_changeFrame
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.determinant_metric_change
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_quadratic
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_posSemidef
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.gram_det_nonneg
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.cyclicFrame
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.bkmDeterminantMetric
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.cyclic_assemble
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.cyclic_metric_ne_zero
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.cyclic_metric_pos
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.cyclic_metric_zero_of_last
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.bkm_determinant_wall_iff
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.ber
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.ber_mul
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.ber_nonzero
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.ber_transition
+#print axioms InfoGeometry.Canonical.DeterminantBerezinianLineBundle.graded_metric_change
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.trace_projector_tangent_zero
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.determinant_peirce_curvature
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.connectionCurvature
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.line_curvature_trace
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.line_curvature_transport
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.determinant_logarithmic_jet
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.berezinian_jacobi
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.berezinian_logarithmic_jet
+#print axioms InfoGeometry.Canonical.DeterminantPeirceConnection.graded_line_curvature_trace
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.partition
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.probability
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.entropy
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.expectation
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.relativeEntropy
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.partition_pos
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.probability_pos
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.probability_sum
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.log_probability
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.gibbs_relative_identity
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.relative_nonneg
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.entropy_gibbs
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.jaynes_max_entropy
+#print axioms InfoGeometry.Canonical.JaynesDeterminantNormalization.negative_entropy_dual
+#print axioms InfoGeometry.Physics.DeterminantKleinPinDescent.tensorFactor
+#print axioms InfoGeometry.Physics.DeterminantKleinPinDescent.characterFactor
+#print axioms InfoGeometry.Physics.DeterminantKleinPinDescent.tensor_transition
+#print axioms InfoGeometry.Physics.DeterminantKleinPinDescent.tensorBundleCore
+#print axioms InfoGeometry.Physics.DeterminantKleinPinDescent.cyclicTwistedFactor
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.faithful_volume_wall
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.faithful_volume_away
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.faithful_reduced_volume
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.frameCoordinates
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.frame_det
+#print axioms InfoGeometry.Physics.DeterminantRankWallExample.frame_gram_det

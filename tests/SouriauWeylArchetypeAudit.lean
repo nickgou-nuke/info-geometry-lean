@@ -1,0 +1,48 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.SouriauWeylEntropodynamics
+import InfoGeometry.Canonical.CoarseGrainedEntropodynamicFibration
+import InfoGeometry.Physics.ChiralHodgeWeylBerezinianBridge
+import InfoGeometry.Canonical.ArchetypePoset
+import InfoGeometry.Physics.CantorArchetypeTowerBridge
+
+#print axioms InfoGeometry.Canonical.weylCenter_gauge_invariant
+#print axioms InfoGeometry.Canonical.trace_mul_weylCenter_eq_zero
+#print axioms InfoGeometry.Canonical.entropodynamic_three_way_orthogonality
+#print axioms InfoGeometry.Canonical.trace_gradedChiralOp
+#print axioms InfoGeometry.Canonical.weyl_berezinian_conformal_anomaly
+#print axioms InfoGeometry.Canonical.weyl_berezinian_anomaly_free_of_balanced
+#print axioms InfoGeometry.Canonical.gradedGibbsBerezinian_pos
+#print axioms InfoGeometry.Canonical.massieu_berezinian_weyl_variation
+#print axioms InfoGeometry.Canonical.massieu_berezinian_weyl_variation_of_drazin_index
+
+#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.trace_L_dil_mul_isoEntropicHorizontal_eq_zero
+#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.dilCoeff_weylCenter_gauge_invariant
+#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.three_way_foliation_decomposition
+#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.coarse_graining_preserves_dilatation_direction
+#print axioms InfoGeometry.Canonical.witnessEntropodynamicFrame2
+
+#print axioms InfoGeometry.Physics.trace_gradedChiralOp_eq_drazin_cavity_index_of_trace_eq
+#print axioms InfoGeometry.Physics.chiralHodge_weyl_berezinian_conformal_anomaly
+#print axioms InfoGeometry.Physics.chiralHodge_massieu_berezinian_weyl_variation
+#print axioms InfoGeometry.Physics.chiralHodge_weyl_anomaly_free_of_cavity_index_zero
+#print axioms InfoGeometry.Physics.witnessTriple5R
+#print axioms InfoGeometry.Physics.witnessTriple5_weyl_berezinian_anomaly
+
+#print axioms InfoGeometry.Canonical.ArchetypePoset.archetypeAnnihilator_anti
+#print axioms InfoGeometry.Canonical.ArchetypePoset.archetypeAnnihilator_strictAnti
+#print axioms InfoGeometry.Canonical.ArchetypePoset.archetypeAnnihilator_inf
+#print axioms InfoGeometry.Canonical.ArchetypePoset.archetypeAnnihilator_sup
+#print axioms InfoGeometry.Canonical.ArchetypePoset.observableArchetype_spec
+#print axioms InfoGeometry.Canonical.ArchetypePoset.coarse_grain_archetype_le
+#print axioms InfoGeometry.Canonical.ArchetypePoset.ArchetypeCocone.desc_fac
+#print axioms InfoGeometry.Canonical.ArchetypePoset.ArchetypeCocone.desc_unique
+#print axioms InfoGeometry.Canonical.ArchetypePoset.iInf_archetypeAnnihilator_eq_bot
+#print axioms InfoGeometry.Canonical.ArchetypePoset.iSup_annihilatorLimitMap_eq_top
+
+#print axioms InfoGeometry.Physics.cantorMaxSeed_mul_pow_ne_zero_of_le
+#print axioms InfoGeometry.Physics.cantorObservableArchetype_maxSeed_eq
+#print axioms InfoGeometry.Physics.cantorMaxSeed_filtered_tower_progression

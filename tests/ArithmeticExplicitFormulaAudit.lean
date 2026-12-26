@@ -1,0 +1,36 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization
+import InfoGeometry.Physics.ArithmeticModularNormalizationBridge
+import InfoGeometry.Physics.MellinPrimeJetSynthesis
+
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.difference_odd
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.OddTestRealization
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.odd_energy_nonpos
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.odd_observation_zero
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.weil_positivity_implies_reflection_id
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.ofNonpositive
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.invariant_family_obstruction
+#print axioms InfoGeometry.Canonical.ArithmeticExplicitFormulaNormalization.positive_correction_masks_odd
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.convolutionSquare
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.arithmeticValue
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.ofArithmeticFormula
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.positive_scale_for_weight
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.real_rescale_energy
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.normalize_multiplicity
+#print axioms InfoGeometry.Physics.ArithmeticModularNormalizationBridge.arithmetic_explicit_formula_modular_susceptibility
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.exponentialKernel
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.exponentialDerivative
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.kernel_hasDerivAt
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.exponentialDerivative_succ
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.exponentialCoefficient
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.coefficient_zero
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.kernel_reflection
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.coefficient_reflection
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.primeCoefficient
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.primeCoefficient_reflection
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.packetSynthesis
+#print axioms InfoGeometry.Physics.MellinPrimeJetSynthesis.packet_cutoff_stable

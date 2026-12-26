@@ -1,0 +1,43 @@
+from fractions import Fraction as Q
+def mat(rows): return tuple(tuple(Q(x) for x in row) for row in rows)
+def mul(a,b): return tuple(tuple(sum(x*y for x,y in zip(r,c)) for c in zip(*b)) for r in a)
+def add(a,b): return tuple(tuple(x+y for x,y in zip(r,s)) for r,s in zip(a,b))
+def neg(a): return tuple(tuple(-x for x in r) for r in a)
+def sub(a,b): return add(a,neg(b))
+def comm(a,b): return sub(mul(a,b),mul(b,a))
+def tr(a): return sum(a[i][i] for i in range(len(a)))
+def mv(a,v): return tuple(sum(x*y for x,y in zip(r,v)) for r in a)
+def dot(a,b): return sum(x*y for x,y in zip(a,b))
+def scale(a,v): return tuple(a*x for x in v)
+def vadd(a,b): return tuple(x+y for x,y in zip(a,b))
+def vsub(a,b): return vadd(a,scale(-1,b))
+h=Q(1,2)
+DX=mat([[0,0,0],[0,0,-h],[0,h,0]])
+DY=mat([[0,0,h],[0,0,0],[-h,0,0]])
+DZ=mat([[0,h,0],[-h,0,0],[0,0,0]])
+P=mat([[1,0,0],[0,1,0],[0,0,0]])
+I=mat([[1,0,0],[0,1,0],[0,0,1]])
+V=sub(I,P)
+Gamma=mat([[1,0,0],[0,1,0],[0,0,-1]])
+def D(x):
+    return tuple(tuple(x[0]*DX[i][j]+x[1]*DY[i][j]+x[2]*DZ[i][j] for j in range(3)) for i in range(3))
+def A(x,y): return mv(V,mv(D(x),y))
+def bracket(x,y): return (Q(0),Q(0),x[0]*y[1]-x[1]*y[0])
+def full(x,y): return sub(comm(D(x),D(y)),D(bracket(x,y)))
+def base(x,y): return sub(comm(mul(mul(P,D(x)),P),mul(mul(P,D(y)),P)),mul(mul(P,D(mv(P,bracket(x,y)))),P))
+def peirce(x,y): return mul(mul(P,comm(comm(D(x),P),comm(D(y),P))),P)
+for x in [(Q(1),Q(0),Q(0)),(Q(2),Q(3),Q(0)),(Q(-5,7),Q(11,3),Q(0))]:
+ for y in [(Q(0),Q(1),Q(0)),(Q(1),Q(-2),Q(0)),x]:
+    ax=A(x,y)
+    assert vadd(ax,A(y,x))==(0,0,0)
+    assert mv(V,bracket(x,y))==scale(2,ax)
+    assert dot(mv(peirce(x,y),y),x)==dot(ax,ax)
+    assert dot(mv(base(x,y),y),x)==dot(mv(full(x,y),y),x)+3*dot(ax,ax)
+    assert tr(mul(Gamma,peirce(x,y)))==0
+x=(Q(1),Q(0),Q(0));y=(Q(0),Q(1),Q(0))
+assert full(x,y)[0][1]==-Q(3,4) and peirce(x,y)[0][1]==Q(1,4)
+# centered classical commuting score, normalized BKM reduces to covariance.
+p=[Q(1,3),Q(2,3)]; u=[Q(2),Q(5)];v=[Q(-1),Q(7)]
+mean=lambda u:sum(a*b for a,b in zip(p,u))
+assert sum(a*(b-mean(u))*(c-mean(v)) for a,b,c in zip(p,u,v))==sum(a*b*c for a,b,c in zip(p,u,v))-mean(u)*mean(v)
+print("Exact rational Heisenberg O'Neill–Peirce factor 3 and centered covariance checks passed.")

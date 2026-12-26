@@ -2373,3 +2373,6 @@ import InfoGeometry.Canonical.RealHodgeHarmonicProjector
 import InfoGeometry.Canonical.ChiralHodgeGreen
 import InfoGeometry.Canonical.ChiralHodgeIndexTrace
 import InfoGeometry.Canonical.ChiralHodgeKleinEquivariance
+import InfoGeometry.Canonical.SpectralBirmanKreinLivsicErlangenBridge
+import InfoGeometry.Canonical.SouriauDrazinExprelBismutBridge
+import InfoGeometry.Canonical.UnifiedSevenModuleTheoryBridge

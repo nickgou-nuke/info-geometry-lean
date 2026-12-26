@@ -482,4 +482,12 @@ def jordanPolarizedPinFamily : PolarizedPinFamily Unit (Fin 1) (Fin 1) where
   O_sign := fun t => by by_cases ht : t = 0 <;> simp [unitOneProjectiveLift, scalarSign, sign, ht]
   same_defect := rfl
 
+@[simp] theorem jordanPolarizedPinFamily_even_U (g : KleinGroup) :
+    (↑(jordanPolarizedPinFamily.E.U g) : Matrix (Fin 1) (Fin 1) ℝ) = 1 := by
+  simp [jordanPolarizedPinFamily, unitOneProjectiveLift]
+
+@[simp] theorem jordanPolarizedPinFamily_odd_U (g : KleinGroup) :
+    (↑(jordanPolarizedPinFamily.O.U g) : Matrix (Fin 1) (Fin 1) ℝ) = 1 := by
+  simp [jordanPolarizedPinFamily, unitOneProjectiveLift]
+
 end InfoGeometry.Physics.KleinPinPolarizedWeilDescent

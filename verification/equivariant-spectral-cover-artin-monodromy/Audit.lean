@@ -1,0 +1,114 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- Audit all explicit named top-level definitions/theorems. -/
+import InfoGeometry.Canonical.ArtinSpectralMonodromy
+import InfoGeometry.Canonical.BerezinianHolonomyTransport
+import InfoGeometry.Canonical.CharacteristicSpectralCover
+import InfoGeometry.Canonical.DrazinMonodromyCurvature
+import InfoGeometry.Canonical.EquivariantSpectralCover
+import InfoGeometry.Canonical.EquivariantWeilTransport
+import InfoGeometry.Physics.MonodromyWeilCounterexample
+import InfoGeometry.Physics.SpectralCoverWeilCorrespondence
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.adjacentRel
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.remoteRel
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.relators
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.ArtinGroup
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.generator
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.relators_killed
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.representation
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.representation_generator
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.constant_relations
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.scalarRepresentation
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.braidWord
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.representation_word
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.writheHom
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.scalar_word
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.same_braid_same_writhe
+#print axioms InfoGeometry.Canonical.ArtinSpectralMonodromy.sheetMonodromy
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_pos
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_self
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_comp
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_reverse
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_ode
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_gauge
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineTransport_periodic_gauge
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.FlatRealization
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineHolonomy
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineHolonomy_reverse
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.lineHolonomy_conjugacy
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.flat_holonomy_writhe
+#print axioms InfoGeometry.Canonical.BerezinianHolonomyTransport.reversing_loop_binary
+#print axioms InfoGeometry.Canonical.CharacteristicSpectralCover.root
+#print axioms InfoGeometry.Canonical.CharacteristicSpectralCover.RootFamily
+#print axioms InfoGeometry.Canonical.CharacteristicSpectralCover.liftedRoots
+#print axioms InfoGeometry.Canonical.CharacteristicSpectralCover.liftedRoots_exact
+#print axioms InfoGeometry.Canonical.CharacteristicSpectralCover.liftedRoots_endpoint_permutation
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet_transport
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet_trace_transport
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet_truncates
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.chiral_owner_jet
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet_pin_sign
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.jet_gram_transport
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.synthesis
+#print axioms InfoGeometry.Canonical.DrazinMonodromyCurvature.synthesis_transport
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.Ordered
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.labelSetoid
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.Unordered
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.forget
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.forget_eq_iff
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.exists_unique_matching
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.relabel
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.relabel_forget
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.action_free
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.forget_eq_orbit
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.continuous_relabel
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.forget_quotientMap
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.configuration_cover
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.native_covering_map
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.liftConfigurationPath
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.liftConfigurationPath_projects
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.liftConfigurationPath_start
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.labelMonodromyOpp
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.lift_endpoint_homotopy
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.lift_eq_of_initial
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.matching_constant
+#print axioms InfoGeometry.Canonical.EquivariantSpectralCover.reflection_endpoint_commutes
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.twisted_transport
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.positivity_transport_iff
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.transversality_transport
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.descendedTwisted
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.descended_positive_iff
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.evenProjector
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.evenProjector_invariant
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.evenProjector_odd_zero
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.even_synthesis_positive
+#print axioms InfoGeometry.Canonical.EquivariantWeilTransport.even_synthesis_not_transverse
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.U
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.holonomy_det_one
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.holonomy_not_identity
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.swap
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.dot
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.odd_form_negative
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.coarse_form_masks_odd
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.sheet
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.sheet_injective
+#print axioms InfoGeometry.Physics.MonodromyWeilCounterexample.sheet_off_critical
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.mirror
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.mirror_involutive
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.mirror_fixed_iff
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.reflection
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.reflection_involutive
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.reflection_id_iff
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.reflection_critical_iff
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.BKMRealization
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.weil_positivity_critical_sheets
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.curvature_jet_weil_critical
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.equivariant_spectral_cover_artin_berezinian_weil
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.holonomyFactor
+#print axioms InfoGeometry.Physics.SpectralCoverWeilCorrespondence.holonomyTwistedBundle

@@ -1,0 +1,65 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Physics.ConfluentOnsagerWeilPolarization
+import InfoGeometry.Canonical.ReflectionWeilPolarization
+import InfoGeometry.Canonical.EquivariantReflectionWeilTransport
+
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.bkm_symm
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.bkm_add_right
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.bkm_smul_right
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.bkmForm
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.bkmForm_apply
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.stageGram
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.polarizedWeil
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.stageGram_apply
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.polarizedWeil_diagonal
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.polarizedWeil_signed
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.combined_polarized_positive_iff
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.centered_hessian_polarization
+#print axioms InfoGeometry.Physics.ConfluentOnsagerWeilPolarization.conditional_weil_reflection
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.raw
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.transpose
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_apply
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_apply
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_comm
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_comm
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_diagonal
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_diagonal
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.raw_split
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.quadratic_polarization
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.even
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.odd
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.even_fixed
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.odd_fixed
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.even_of_fixed
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.odd_of_anti
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.even_of_anti
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.odd_of_fixed
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.reconstruct
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.signed_bilinear
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_cross
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.casimir_reciprocity
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_parity
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_parity
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.mixed_symmetric_zero
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.raw_symmetric_iff_isometry
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.positive_iff_odd_radical
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_radical_iff
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.pullback
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.pullback_apply
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.pullback_symm
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.synthesis_radical_iff
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_transport
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_transport
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.symmetric_anti_transport
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.skew_anti_transport
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.central_sign_symmetric
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.central_sign_skew
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.descendedSymmetric
+#print axioms InfoGeometry.Canonical.ReflectionWeilPolarization.descendedSymmetric_mk

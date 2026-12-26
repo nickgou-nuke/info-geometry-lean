@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+/- #print axioms audit for all public declarations in the 7 polarization modules. -/
+import InfoGeometry.Canonical.FrechetJetPolarization
+import InfoGeometry.Canonical.LieJordanLeibnizDerivation
+import InfoGeometry.Canonical.OnsagerCasimirPolarization
+import InfoGeometry.Canonical.ModularFrechetKuboMori
+import InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus
+import InfoGeometry.Canonical.PeirceQuantumGeometricTensor
+import InfoGeometry.Physics.ArithmeticWeilPolarization
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.symPart
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.skewPart
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.symPart_add_skewPart
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.symPart_symm
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.skewPart_skew
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.skewPart_diag_zero
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.diag_eq_symPart_diag
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.bilinear_polarization
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.symPart_eq_polarization
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.parallelogram_law
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.eq_of_symm_of_diag_eq
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.cubic_polarization
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.iteratedFDeriv_two_symm
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.frechet_hessian_polarization
+#print axioms InfoGeometry.Canonical.FrechetJetPolarization.continuousMultilinear_cubic_polarization
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.jordanProd
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.lieBracket
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.jordanProd_comm
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.lieBracket_skew
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.lieBracket_self
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.mul_eq_jordan_add_lie
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.operatorJordan_eq_polarization
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.lieBracket_jacobi
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.innerDeriv
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.innerDeriv_leibniz
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.innerDeriv_lie
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.innerDeriv_jordan
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.iterated_leibniz
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.innerDeriv_iterated_leibniz
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.adFlow
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.adFlow_zero
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.adFlow_mul
+#print axioms InfoGeometry.Canonical.LieJordanLeibnizDerivation.adFlow_add
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerSym
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerSkew
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.entropyProd
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsager_decomp
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerSym_transpose
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerSkew_transpose
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.entropyProd_skew_zero
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.entropyProd_eq_sym
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerSym_polarization
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.parityMat
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.parityMat_sq
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.parityMat_transpose
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.OnsagerCasimir
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerCasimir_entry_iff
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerCasimir_same_parity
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerCasimir_opp_parity
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerCasimir_sym_commutes
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.onsagerCasimir_skew_anticommutes
+#print axioms InfoGeometry.Canonical.OnsagerCasimirPolarization.entropyProd_timeReversal_invariant
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelExp
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelLog
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelExp_apply
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.bkmWeight_eq_logMean
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.bkmWeight_eq_exprel
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelExp_duhamelLog
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelLog_duhamelExp
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelBilin
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelBilin_eq_bkmBilinForm
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelBilin_symm
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelBilin_pos
+#print axioms InfoGeometry.Canonical.ModularFrechetKuboMori.duhamelBilin_polarization
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.leibnizConv
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalJetEval
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalExp
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalExprel
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalJetEval_add
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalJetEval_smul
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.radicalJetEval_mul
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.mul_radicalExprel
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.mellinResponse
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.hasDerivAt_mellinResponse
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.iteratedDeriv_mellinResponse
+#print axioms InfoGeometry.Canonical.DrazinPolarizedFunctionalCalculus.mellinResponse_radicalJet
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgt
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtSym
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtSkew
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtCurvature
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgt_decomp
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtSkew_self
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtSym_comm
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtCurvature_skew
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtSym_eq_polarization
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgt_supported
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtCurvature_eq_curvature
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtMetric
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtMetric_symm
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtMetric_diag_eq_sum_sq
+#print axioms InfoGeometry.Canonical.PeirceQuantumGeometricTensor.qgtMetric_nonneg
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.polarizedWeil
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.polarizedWeil_symm
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.polarizedWeil_diag
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.polarizedWeil_eq_polarization
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.twisted_odd_eq_neg
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.twisted_even_eq
+#print axioms InfoGeometry.Physics.ArithmeticWeilPolarization.frechet_leibniz_onsager_modular_polarization_correspondence

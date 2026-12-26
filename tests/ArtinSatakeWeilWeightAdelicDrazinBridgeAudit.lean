@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge
+
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.scaled_metric_det_sq_real
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.scaled_metric_det_normSq_complex
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.weilWeight_det_norm
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.integral_weil_det_natAbs_sq
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.integral_weil_log_smith_prod
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.integral_weil_weight_zero_unimodular
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.graded_weil_berezinian_norm
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.graded_weil_berezinian_log
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.central_pin_det_sign
+#print axioms InfoGeometry.Arithmetic.ArtinSatakeWeilWeightAdelicDrazinBridge.weilWeight_no_nilpotent_jordan_index_two

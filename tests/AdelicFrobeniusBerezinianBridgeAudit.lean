@@ -1,0 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge
+
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.weilWeightChar
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.weilWeightChar_mul
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.weilWeightChar_inv
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.weilWeightChar_eq_iff_isPureOfWeight
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.weilWeightChar_critical_line_iff
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.graded_frobenius_berezinian_weight_formula
+#print axioms InfoGeometry.Arithmetic.AdelicFrobeniusBerezinianBridge.frobenius_weyl_berezinian_correspondence

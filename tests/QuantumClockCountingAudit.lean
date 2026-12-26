@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Quantum.ClockVisibilityInference
+import InfoGeometry.Probability.LossBackgroundInference
+
+#print axioms InfoGeometry.Quantum.ClockVisibilityInference.linearEntropy_eq_visibility
+#print axioms InfoGeometry.Quantum.ClockVisibilityInference.purity_eq_iff_visibility_eq
+#print axioms InfoGeometry.Quantum.ClockVisibilityInference.purity_independent_of_mass
+#print axioms InfoGeometry.Quantum.ClockVisibilityInference.purity_revival
+#print axioms InfoGeometry.Probability.LossBackgroundInference.firstFactorialMoment_mul
+#print axioms InfoGeometry.Probability.LossBackgroundInference.secondFactorialMoment_mul
+#print axioms InfoGeometry.Probability.LossBackgroundInference.attenuate_eval_one
+#print axioms InfoGeometry.Probability.LossBackgroundInference.factorialCumulant₂_mul
+#print axioms InfoGeometry.Probability.LossBackgroundInference.factorialCumulant₂_attenuate
+#print axioms InfoGeometry.Probability.LossBackgroundInference.factorialCumulant₂_loss_background
+#print axioms InfoGeometry.Probability.LossBackgroundInference.subPoissonian_attenuate
+#print axioms InfoGeometry.Probability.LossBackgroundInference.subPoissonian_loss_background
+#print axioms InfoGeometry.Probability.LossBackgroundInference.fockLoss_factorialCumulant₂
+#print axioms InfoGeometry.Probability.LossBackgroundInference.fockLoss_background_subPoissonian

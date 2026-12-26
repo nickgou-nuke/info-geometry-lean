@@ -10,6 +10,14 @@ import InfoGeometry.Canonical.DeterminantPeirceConnection
 import InfoGeometry.Canonical.JaynesDeterminantNormalization
 import InfoGeometry.Physics.DeterminantKleinPinDescent
 import InfoGeometry.Physics.DeterminantRankWallExample
+
+/-!
+# Determinant–Berezinian Line Bundle Axiom Audit
+
+Verifies that all 77 declarations across the 6 `DeterminantBerezinianLineBundle` modules
+depend only on standard Lean foundational axioms.
+-/
+
 #print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.Word
 #print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.letter
 #print axioms InfoGeometry.Canonical.BerezinianBraidCharacter.exponent

@@ -8,6 +8,15 @@ import InfoGeometry.Canonical.OneillMetricReduction
 import InfoGeometry.Canonical.OneillPeirceCurvature
 import InfoGeometry.Canonical.SouriauBKMPeirceReduction
 import InfoGeometry.Physics.OneillHeisenbergExample
+
+/-!
+# O'Neill–Peirce Axiom Audit
+
+Verifies foundational-axiom cleanliness (`propext`, `Classical.choice`, `Quot.sound`) across the
+O'Neill metric reduction, Peirce curvature, Souriau BKM reduction, equivariant Berezinian, and
+Heisenberg witness modules.
+-/
+
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.comm_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_neg_lift
@@ -15,10 +24,13 @@ import InfoGeometry.Physics.OneillHeisenbergExample
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.gradedPeirce_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.orbitSetoid
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_observable_scheme
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_scalar_pin_factor
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction

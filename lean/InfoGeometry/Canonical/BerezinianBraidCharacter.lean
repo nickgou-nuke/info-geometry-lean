@@ -5,6 +5,13 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Canonical.DeterminantPeirceConnection
 
+/-!
+# Berezinian Braid Character and Multipliers
+
+Signed Artin generator words, adjacent and remote braid relations, writhe characters,
+projective multiplier invariance, and combined Pin–Weyl–braid frame factors.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Canonical.BerezinianBraidCharacter

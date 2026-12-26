@@ -6,6 +6,14 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.EntropodynamicThreeWaySplit
 import InfoGeometry.Canonical.SouriauWeylEntropodynamics
 import InfoGeometry.Canonical.WeylBerezinianCharacter
+
+/-!
+# Souriau–Weyl–Entropodynamics Axiom Audit
+
+Verifies foundational-axiom cleanliness across `EntropodynamicThreeWaySplit`,
+`SouriauWeylEntropodynamics`, and `WeylBerezinianCharacter`.
+-/
+
 #print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.BlockSupported
 #print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.centralizer_support
 #print axioms InfoGeometry.Canonical.EntropodynamicThreeWaySplit.gradient_support

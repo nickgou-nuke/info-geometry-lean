@@ -1072,7 +1072,14 @@ lean_lib InfoGeometryTestSuite where
     .one `SevenModuleTheoryAcceptanceTests,
     .one `OneillPeirceGaussCodazziRicciTests,
     .one `SouriauWeylContactMetriplecticTests,
-    .one `MellinArtinianSchemeFullJetTests
+    .one `MellinArtinianSchemeFullJetTests,
+    .one `OneillPeirceAudit,
+    .one `OneillPeirceOptionalAudit,
+    .one `SouriauWeylEntropodynamicsAudit,
+    .one `SouriauWeylEntropodynamicsOptionalAudit,
+    .one `JaynesBraidBerezinianQuillenAudit,
+    .one `DeterminantBerezinianLineBundleAudit,
+    .one `ArithmeticSpectralMonodromyExplicitFormulaAudit
   ]
 
 lean_lib MathArchetypes where

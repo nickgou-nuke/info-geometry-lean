@@ -2540,6 +2540,16 @@ import InfoGeometry.Canonical.SynthesisProjectorCurvature
 import InfoGeometry.Canonical.SynthesisQuotientGeometry
 import InfoGeometry.Canonical.SouriauOneillGaussCodazziRicciBridge
 import InfoGeometry.Canonical.SouriauWeylContactMetriplectic
+import InfoGeometry.Canonical.ArchetypePoset
+import InfoGeometry.Canonical.ONeillPeirceSubmersion
+import InfoGeometry.Canonical.CoarseGrainedONeillPeirceBridge
+import InfoGeometry.Canonical.SouriauBKMPeirceReduction
+import InfoGeometry.Canonical.EquivariantOneillBerezinian
+import InfoGeometry.Canonical.DiracRicciBridge
+import InfoGeometry.Canonical.HestenesDirac
+import InfoGeometry.Canonical.RefinementLoopShadow
+import InfoGeometry.Canonical.DeepHorizon
+import InfoGeometry.Canonical.SuperOnsagerCentralChargeSplit
 
 namespace InfoGeometry
 

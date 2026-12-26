@@ -13,6 +13,13 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
+/-!
+# Jaynes Legendre Duality
+
+Equilibrium modular identity, Jaynes maximum-entropy optimality bound, and global
+Legendre-Fenchel duality correspondence on Gibbs families.
+-/
+
 set_option autoImplicit false
 
 namespace InfoGeometry.Canonical.JaynesLegendreDuality

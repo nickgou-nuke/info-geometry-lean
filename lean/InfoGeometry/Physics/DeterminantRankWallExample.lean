@@ -6,6 +6,13 @@ Authors: InfoGeometry Engine Contributors
 import InfoGeometry.Canonical.DeterminantBerezinianLineBundle
 import InfoGeometry.Physics.SpectralJetRankWallExample
 
+/-!
+# Determinant Rank-Wall Example
+
+Explicit 5×5 Jordan–Drazin rank-wall witness showing positive BKM determinant away from
+the wall, vanishing on the wall, and nonzero reduced length-one determinant.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Physics.DeterminantRankWallExample
@@ -31,7 +38,8 @@ theorem faithful_volume_away (rho : FaithfulDensityState (Fin 5))
     (t : ℝ) (ht : t≠0) : 0 < bkmDeterminantMetric rho (W t) N 3 := by
   have he := exact_away t ht
   exact cyclic_metric_pos rho (W t) N 3
-    (⟨he.1, he.2⟩ : InfoGeometry.Canonical.EquivariantSpectralJetBundleChernWeil.ExactOrder (W t) N 3)
+    (⟨he.1, he.2⟩ :
+      InfoGeometry.Canonical.EquivariantSpectralJetBundleChernWeil.ExactOrder (W t) N 3)
 
 theorem faithful_reduced_volume (rho : FaithfulDensityState (Fin 5)) :
     0 < bkmDeterminantMetric rho (W 0) N 1 :=

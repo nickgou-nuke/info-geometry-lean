@@ -68,6 +68,9 @@ import InfoGeometry.Krein.FundamentalSymmetrySpectralProjectors
 import InfoGeometry.Krein.CarrierTransport
 import InfoGeometry.Krein.CarrierWithGenerator
 import InfoGeometry.Krein.TomitaMatrixAtom
+import InfoGeometry.Krein.SymmetricChainObstruction
+import InfoGeometry.Krein.JordanOscillatorFlow
+import InfoGeometry.Krein.MannheimPseudoUnitaryFlow
 import InfoGeometry.Krein.README
 
 namespace InfoGeometry

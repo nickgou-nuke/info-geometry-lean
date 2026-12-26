@@ -79,6 +79,7 @@ import InfoGeometry.Quantum.FockKMSModularBridge
 import InfoGeometry.Quantum.GolayLogical
 import InfoGeometry.Quantum.GolayPauli
 import InfoGeometry.Quantum.GolayCartan
+import InfoGeometry.Quantum.OscillatorGaugeReduction
 
 namespace InfoGeometry
 

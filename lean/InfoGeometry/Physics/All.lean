@@ -296,6 +296,14 @@ import InfoGeometry.Physics.SpectralJetRankWallExample
 import InfoGeometry.Physics.WarpedOneillGaussCodazziRicciExample
 import InfoGeometry.Physics.SouriauWeylContactMetriplecticWitness
 import InfoGeometry.Physics.MellinArtinianSchemeFullJetBridge
+import InfoGeometry.Physics.FerromagneticBond
+import InfoGeometry.Physics.TwistorTensorSpinFerromagneticBridge
+import InfoGeometry.Physics.MaurerCartanDeterminantTower
+import InfoGeometry.Physics.MaurerCartanKleinHolonomyBridge
+import InfoGeometry.Physics.KreinMannheimIwasawaSpectralBridge
+import InfoGeometry.Physics.SpectralCoverBerezinianHolonomyBridge
+import InfoGeometry.Physics.ArithmeticSpectralMonodromyExplicitFormula
+import InfoGeometry.Physics.FrechetLeibnizOnsagerModularPolarizationBridge
 
 /-!
 # Physics Umbrella

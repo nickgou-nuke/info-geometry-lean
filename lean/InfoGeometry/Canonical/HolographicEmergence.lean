@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
 import InfoGeometry.Canonical.AnomalyInflow
 import InfoGeometry.Algebra.FiniteSpinAlgebra
 import InfoGeometry.Canonical.SinkhornFoundation
@@ -70,6 +76,24 @@ theorem pathDependence_of_twistedInference
     (T : TwistedInference E) :
     UpdateOrderPathDependent T.dual.nabla :=
   twistedInference_updateOrderPathDependent (T := T)
+
+theorem exists_orderHysteresis_witness :
+    ∃ (M : Coupling 2)
+      (hrow : HasPositiveRowSums 2 M)
+      (hcolRow : HasPositiveColSums 2 (rowNormalize 2 M hrow))
+      (hcol : HasPositiveColSums 2 M)
+      (hrowCol : HasPositiveRowSums 2 (colNormalize 2 M hcol)),
+      UpdateOrderHysteresis 2 M hrow hcolRow hcol hrowCol := by
+  refine ⟨weylOrderWitnessMatrix2,
+    weylOrderWitnessMatrix2_positiveRows,
+    weylOrderWitnessMatrix2_positiveCols_afterRow,
+    weylOrderWitnessMatrix2_positiveCols,
+    weylOrderWitnessMatrix2_positiveRows_afterCol,
+    ?_⟩
+  unfold UpdateOrderHysteresis rowThenColUpdate colThenRowUpdate
+  intro hEq
+  have h00 := congrArg (fun A => A (0 : Fin 2) (0 : Fin 2)) hEq
+  norm_num [colNormalize, rowNormalize, rowSum, colSum, weylOrderWitnessMatrix2] at h00
 
 /-- Lemma 1: the explicit 2×2 Weyl witness has the required row positivity. -/
 theorem weylWitness_has_positive_rows :

@@ -5,6 +5,13 @@ Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Canonical.DeterminantBerezinianLineBundle
 
+/-!
+# Jaynes Determinant Normalization
+
+Commuting finite strictly positive Gibbs distributions, logarithmic normalization,
+relative entropy identity, entropy maximization, and negative-expectation Legendre sign.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Canonical.JaynesDeterminantNormalization

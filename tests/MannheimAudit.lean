@@ -1,0 +1,21 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Conformal.WeylDensityScaling
+import InfoGeometry.Conformal.DiracMassShellFactorization
+import InfoGeometry.Krein.JordanPositiveMetricObstruction
+
+#print axioms InfoGeometry.Conformal.WeylDensityScaling.volumeDensity_scale
+#print axioms InfoGeometry.Conformal.WeylDensityScaling.contraction_scale
+#print axioms InfoGeometry.Conformal.WeylDensityScaling.inverse_scale
+#print axioms InfoGeometry.Conformal.WeylDensityScaling.contraction_weyl_weight
+#print axioms InfoGeometry.Conformal.WeylDensityScaling.density_weyl_invariant
+#print axioms InfoGeometry.Conformal.DiracMassShellFactorization.dirac_mass_factorization
+#print axioms InfoGeometry.Conformal.DiracMassShellFactorization.minkowski_apply
+#print axioms InfoGeometry.Conformal.DiracMassShellFactorization.minkowski_mass_shell
+#print axioms InfoGeometry.Krein.JordanPositiveMetricObstruction.jordan_indefinite_selfAdjoint
+#print axioms InfoGeometry.Krein.JordanPositiveMetricObstruction.nullMetric_det
+#print axioms InfoGeometry.Krein.JordanPositiveMetricObstruction.jordan_metric_zero_entry
+#print axioms InfoGeometry.Krein.JordanPositiveMetricObstruction.jordan_no_positive_metric

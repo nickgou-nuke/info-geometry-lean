@@ -1,0 +1,29 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Algebra.ChiralPlabicBridge
+import InfoGeometry.Algebra.ChiralDiracHodge
+import InfoGeometry.Algebra.GlideFiveGrade
+import InfoGeometry.Algebra.TwistedPlabic
+
+set_option maxHeartbeats 400000
+
+#print axioms ChiralDiracHodgePlabicBridge.ext4_binomial_grade_counts
+#print axioms ChiralDiracHodgePlabicBridge.hodgeStar4_reverses_grade
+#print axioms ChiralDiracHodgePlabicBridge.hodgeStar4_sq_on_grade
+#print axioms ChiralDiracHodgePlabicBridge.bivector_wignerSU4_hodge_klein
+#print axioms ChiralDiracHodgePlabicBridge.bivector_wedge_self_eq_two_kleinQ_vol4
+#print axioms ChiralDiracHodgePlabicBridge.extWedge_extContract_car
+#print axioms ChiralDiracHodgePlabicBridge.chiralDirac_splitting_and_laplacian
+#print axioms ChiralDiracHodgePlabicBridge.glideReflect_kleinBottle_and_narain_invariance
+#print axioms ChiralDiracHodgePlabicBridge.tripotent_fiveGraded_peirce_decomposition
+#print axioms ChiralDiracHodgePlabicBridge.superPoincare_lightcone_positivity
+#print axioms ChiralDiracHodgePlabicBridge.plucker_exchange_relation
+#print axioms ChiralDiracHodgePlabicBridge.twisted_plucker_exchange_and_cyclicTwist_involution
+#print axioms ChiralDiracHodgePlabicBridge.cyclicTwist_fourfold_id
+#print axioms ChiralDiracHodgePlabicBridge.clusterMutate_properties
+#print axioms ChiralDiracHodgePlabicBridge.faceSquareMove_urban_renewal
+#print axioms ChiralDiracHodgePlabicBridge.hodge_balance_iff_plucker
+#print axioms ChiralDiracHodgePlabicBridge.twisted_hodge_balance_iff

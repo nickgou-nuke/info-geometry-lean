@@ -7,6 +7,13 @@ import InfoGeometry.Canonical.BerezinianBraidCharacter
 import InfoGeometry.Physics.ChiralCyclicSpectralSchemeBridge
 import InfoGeometry.Canonical.KleinBerezinianVectorBundleCore
 
+/-!
+# Determinant Klein–Pin Descent
+
+Tensor products of strict line factors, deck characters, continuous `VectorBundleCore`
+on the supplied free Klein atlas, and cyclic `H²` anomaly descent.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Physics.DeterminantKleinPinDescent

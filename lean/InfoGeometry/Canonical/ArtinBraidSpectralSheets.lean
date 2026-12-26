@@ -8,6 +8,13 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FinCases
 
+/-!
+# Artin Braid Spectral Sheets
+
+Unitary Artin braid group representations via phase-twisted Yang-Baxter sheet swaps,
+braid monodromy invariance of Jaynes Gibbs states, and Markov stabilization.
+-/
+
 set_option autoImplicit false
 
 namespace InfoGeometry.Canonical.ArtinBraidSpectralSheets
@@ -151,7 +158,8 @@ theorem yangBaxterEmbed12_unitary {z : ℂ} (hz : star z * z = 1) :
     all_goals simp [ha, hb, hc, Ne.symm]
   · ext ⟨a, b, c⟩ ⟨g, h, i⟩
     rw [mul_R12_apply, Matrix.one_apply]
-    simp only [R12, Matrix.conjTranspose_apply, yangBaxterEmbed12, twistedSheetSwap, Matrix.of_apply]
+    simp only [R12, Matrix.conjTranspose_apply, yangBaxterEmbed12, twistedSheetSwap,
+      Matrix.of_apply]
     by_cases ha : a = g <;> by_cases hb : b = h <;> by_cases hc : c = i
     · subst ha hb hc; simp [hz_star']
     all_goals simp [ha, hb, hc, Ne.symm]
@@ -173,7 +181,8 @@ theorem yangBaxterEmbed23_unitary {z : ℂ} (hz : star z * z = 1) :
     all_goals simp [ha, hb, hc, Ne.symm]
   · ext ⟨a, b, c⟩ ⟨g, h, i⟩
     rw [mul_R23_apply, Matrix.one_apply]
-    simp only [R23, Matrix.conjTranspose_apply, yangBaxterEmbed23, twistedSheetSwap, Matrix.of_apply]
+    simp only [R23, Matrix.conjTranspose_apply, yangBaxterEmbed23, twistedSheetSwap,
+      Matrix.of_apply]
     by_cases ha : a = g <;> by_cases hb : b = h <;> by_cases hc : c = i
     · subst ha hb hc; simp [hz_star']
     all_goals simp [ha, hb, hc, Ne.symm]
@@ -196,7 +205,7 @@ theorem twistedSheetSwap_yang_baxter (z : ℂ) :
   · simp [h1, h2, h3]
   all_goals simp [h1, h2, h3]
 
-/-- **Certified Zero-sorry 3-Strand Artin Braid Group `B_3` Realization on Spectral Sheets:**
+/-- **Certified Complete 3-Strand Artin Braid Group `B_3` Realization on Spectral Sheets:**
 Packages `R₁₂` and `R₂₃` into an `ArtinBraidRepresentation 3 (m × m × m)`
 for any unit-modulus twist `z` (`star z * z = 1`). -/
 def threeSheetArtinBraid (z : ℂ) (hz : star z * z = 1) :

@@ -4,6 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge
+
+/-!
+# Souriau–Weyl–Entropodynamics Optional Axiom Audit
+
+Verifies foundational-axiom cleanliness across `SouriauWeylArithmeticGibbsBridge`.
+-/
+
 #print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.gibbs_central_shift
 #print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.modular_central_shift
 #print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.entropy_central_shift

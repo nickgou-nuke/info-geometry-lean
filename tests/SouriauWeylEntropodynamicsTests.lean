@@ -31,6 +31,14 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
+/-!
+# Souriau–Weyl–Entropodynamics Acceptance & Axiom Suite
+
+Black-box acceptance, non-vacuity, and foundational-axiom audit checks across the
+O'Neill–Peirce, Jaynes–Braid–Berezinian–Quillen, Souriau–Weyl–Entropodynamics,
+and Archetype Poset Synthesis stacks.
+-/
+
 set_option autoImplicit false
 
 namespace SouriauWeylEntropodynamicsTests
@@ -129,10 +137,14 @@ theorem tests_matrix2_noncomm_witness :
   souriauWeyl_matrix2_noncomm_witness
 
 /-- Concrete acceptance check covering Sections 5–7:
-- `QuillenBKMDeterminantMetric.witnessJetFamily_quillenBKM_det` (`det(G(t)) = (1/125) t⁶`, wall at `t = 0`),
-- `BerezinianAnomalyCocycle.witnessK5_berezinianAnomalyCocycle` (`k = 3`, `Tr(Γ * Q) = 1`, cocycle `-1`),
-- `JaynesLegendreDuality.quadraticJaynesWitness` (strict Legendre injectivity & Fenchel–Young uniqueness),
-- `ArtinBraidSpectralSheets.witnessThreeSheetBraid2` (3-strand braid relation & normalized Markov stabilization). -/
+- `QuillenBKMDeterminantMetric.witnessJetFamily_quillenBKM_det`
+  (`det(G(t)) = (1/125) t⁶`, wall at `t = 0`),
+- `BerezinianAnomalyCocycle.witnessK5_berezinianAnomalyCocycle`
+  (`k = 3`, `Tr(Γ * Q) = 1`, cocycle `-1`),
+- `JaynesLegendreDuality.quadraticJaynesWitness`
+  (strict Legendre injectivity & Fenchel–Young uniqueness),
+- `ArtinBraidSpectralSheets.witnessThreeSheetBraid2`
+  (3-strand braid relation & normalized Markov stabilization). -/
 theorem sections_6_7_acceptance (t : ℝ) :
     (QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric
         QuillenBKMDeterminantMetric.witnessBKMForm3
@@ -178,7 +190,8 @@ theorem sections_6_7_acceptance (t : ℝ) :
 - `OneillHeisenbergExample.factor_three`,
 - `ArchetypePosetSynthesis.oneill_peirce_archive_correspondence`,
 - `ArchetypePosetSynthesis.souriauBKMPeirce_center_eq_weylCenter` on `Fin 2`,
-- `WeylBerezinianCharacter.cyclic_weyl_pin` and `SouriauWeylEntropodynamics.gradient_zero_iff_constant`. -/
+- `WeylBerezinianCharacter.cyclic_weyl_pin` and
+  `SouriauWeylEntropodynamics.gradient_zero_iff_constant`. -/
 theorem sections_5_8_acceptance :
     (SynthesisProjectorCurvature.comm
         (OneillHeisenbergExample.P * OneillHeisenbergExample.DX * OneillHeisenbergExample.P)
@@ -201,7 +214,8 @@ theorem sections_5_8_acceptance :
    WeylBerezinianCharacter.cyclic_weyl_pin 3 (-1) 1 (by norm_num)⟩
 
 /-- Black-box R1.1 & R1.2 acceptance check:
-- `QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen` (`0 ∈ Σ₂`, `t ≠ 0` strict),
+- `QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen`
+  (`0 ∈ Σ₂`, `t ≠ 0` strict),
 - `BerezinianAnomalyCocycle.witnessK5_majorana_pin_anomaly_cocycle` (`r = 3`, `z = -1`,
   orthogonal Majorana rotation `U₊`, nontrivial cocycle `-exp(-β c) * (det U₊ / det U₋) ≠ 1`),
 - `BerezinianAnomalyCocycle.witness_r2_anomaly_free` and `witness_balanced_cavity_anomaly_free`. -/
@@ -322,20 +336,21 @@ theorem r3_jaynes_braid_berezinian_acceptance :
        -(1 / 2 : ℂ) ∧
      ArtinBraidSpectralSheets.closedBraidPartitionFn ρ3 (B_neg.σ 0 * B_neg.σ 0) = 1) := by
   intro rho 𝒪 β E Y Y_iso
-  have hw := InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_jaynes_souriau_witness
+  have hw :=
+    InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_jaynes_souriau_witness
   dsimp only at hw
   have hZ : JaynesLegendreDuality.jaynesPartitionFn 𝒪 β ≠ 0 := by
     intro h0
     have h1 := InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.trace_densityMatrix_eq_one rho
-    rw [InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState] at h1
+    rw [CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState] at h1
     change JaynesLegendreDuality.jaynesPartitionFn
-      InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
-      InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.jaynesBeta2 = 0 at h0
+      CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
+      CoarseGrainedSouriauWeylBridge.jaynesBeta2 = 0 at h0
     simp [JaynesLegendreDuality.jaynesGibbsState, h0] at h1
   have hweyl :=
     InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.weylCenter_modularGenerator_eq 𝒪 β hZ
   dsimp only at hweyl
-  rw [← InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState] at hweyl
+  rw [← CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState] at hweyl
   have hχ :
       InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.densityMetricEntropo rho
         (InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.kuboResponseOp rho
@@ -367,10 +382,12 @@ theorem r3_jaynes_braid_berezinian_acceptance :
       Matrix.transpose_mul, Matrix.transpose_transpose, hLT]
     exact E.dil_susceptibility_ne_zero
   have hYiso_tr : Matrix.trace Y_iso = 0 := hw.2.2.2.2.2.2.2.2.2.1
-  have hdil_iff :=
-    InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.jaynesRadialDilatation_eq_zero_iff_isoEntropic
+  have hdil_iff := by
+    open InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics
+      (jaynesRadialDilatation_eq_zero_iff_isoEntropic) in
+    exact jaynesRadialDilatation_eq_zero_iff_isoEntropic
       rho 𝒪 β Y_iso
-      InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState
+      CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState
       hYiso_tr hχ
   have hYiso_zero :
       InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.jaynesRadialDilatation
@@ -386,6 +403,165 @@ theorem r3_jaynes_braid_berezinian_acceptance :
   have hbraid_wit := BerezinianAnomalyCocycle.witness_threeSheetArtinBraid_fin2_cocycle
   refine ⟨hweyl.2.2, hYiso_zero, ⟨hw.2.2.2.2.2.2.1, hw.2.2.2.2.2.2.2.2.2.2.1,
     hw.2.2.2.2.2.2.2.2.2.2.2⟩, hbraid_bridge.1, hbraid_wit.2.2.2.1, hbraid_wit.2.2.2.2.1⟩
+
+/-- Concrete acceptance check for O'Neill correction/equality, Souriau BKM susceptibility,
+equivariant Peirce moments & observable scheme, Klein Pin Drazin bridge, and prime Gibbs
+log-temperature entropy derivative. -/
+theorem oneill_peirce_souriau_bridge_acceptance
+    {G X : Type*} [Group G] [MulAction G X]
+    (F : EquivariantOneillBerezinian.EquivariantPeirceFamily G X (Fin 2))
+    (j : ℕ) (g : G) (x : X)
+    (H : Matrix (Fin 2) (Fin 2) ℝ)
+    (D : DrazinPeirceSpectralResolvent.DrazinWitness H)
+    (a b : Matrix (Fin 2) (Fin 2) ℝ) (r : ℕ)
+    (hr : DrazinCyclicModule.ExactOrder
+      (OneillKleinPinDrazinBridge.radicalSeed H D a b) (H * D.radical) r)
+    (U : KleinPinProjectiveLift.ProjectiveLift
+      (Matrix (Fin (CyclicEquivariantBerezinian.evenRank r))
+        (Fin (CyclicEquivariantBerezinian.evenRank r)) ℝ)ˣ)
+    (V : KleinPinProjectiveLift.ProjectiveLift
+      (Matrix (Fin (CyclicEquivariantBerezinian.oddRank r))
+        (Fin (CyclicEquivariantBerezinian.oddRank r)) ℝ)ˣ)
+    (hdef : KleinPinMultiplierComparison.defect U.multiplier =
+      KleinPinMultiplierComparison.defect V.multiplier)
+    (Y Z : Matrix (Fin 2) (Fin 2) ℝ) :
+    let R := OneillMetricReduction.solvableReduction
+    let C := OneillMetricReduction.solvableCoarseGraining
+    let B := OneillMetricReduction.solvableBilin
+    let e0 := OneillMetricReduction.SolvableFiberLie.e0
+    let rho := InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2
+    let P_prime : PrimeCavityEnsembleLegendre.CavityEnsemble :=
+      ⟨{2}, by simp [Nat.prime_two], ⟨2, by simp⟩⟩
+    (B (R.fullCurvature e0 e0 e0) e0 ≤ B (R.horizontalCurvature e0 e0 e0) e0 ∧
+      (B (R.fullCurvature e0 e0 e0) e0 = B (R.horizontalCurvature e0 e0 e0) e0 ↔
+        C.vertical ⁅e0, e0⁆ = 0)) ∧
+    (SouriauBKMPeirceReduction.susceptibility rho Y Z =
+        rho.bkmBilinForm Y Z -
+          SouriauBKMPeirceReduction.meanScore rho Y *
+            SouriauBKMPeirceReduction.meanScore rho Z ∧
+      (SouriauBKMPeirceReduction.susceptibility rho Y Y = 0 ↔
+        Y = SouriauBKMPeirceReduction.meanScore rho Y • (1 : Matrix (Fin 2) (Fin 2) ℝ))) ∧
+    (F.moment j (g • x) = F.moment j x ∧
+      F.descendedMoment j (Quotient.mk _ x) = F.moment j x ∧
+      (∃ r0 ≤ 2,
+        DrazinCyclicModule.ExactOrder
+          (SynthesisProjectorCurvature.projectorCurvature
+            (1 - (1 : Matrix (Fin 2) (Fin 2) ℝ)) !![0, 1; 0, 0] !![0, 0; 1, 0])
+          (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) r0 ∧
+        Module.finrank ℝ (LinearMap.range (DrazinCyclicModule.synthesis (K := ℝ)
+          (SynthesisProjectorCurvature.projectorCurvature
+            (1 - (1 : Matrix (Fin 2) (Fin 2) ℝ)) !![0, 1; 0, 0] !![0, 0; 1, 0])
+          (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ))) = r0)) ∧
+    ((∃ r1 ≤ D.index + 1,
+        DrazinCyclicModule.ExactOrder
+          (OneillKleinPinDrazinBridge.radicalSeed H D a b) (H * D.radical) r1 ∧
+        Module.finrank ℝ (LinearMap.range (DrazinCyclicModule.synthesis (K := ℝ)
+          (OneillKleinPinDrazinBridge.radicalSeed H D a b) (H * D.radical))) = r1) ∧
+      (Module.finrank ℝ (LinearMap.range (DrazinCyclicModule.synthesis (K := ℝ)
+        (OneillKleinPinDrazinBridge.radicalSeed H D a b) (H * D.radical))) = r ∧
+      groupCohomology.H2π KleinBerezinianCocycle.Coeff
+        (KleinPinMultiplierComparison.nativeCocycle
+          (KleinPinMultiplierComparison.subtract
+            (KleinPinSpectralEquivariance.dimensionMultiplier
+              (CyclicEquivariantBerezinian.evenRank r) U.multiplier)
+            (KleinPinSpectralEquivariance.dimensionMultiplier
+              (CyclicEquivariantBerezinian.oddRank r) V.multiplier))) =
+        KleinBerezinianCocycle.kleinClass
+          ((r : KleinBerezinianCocycle.F₂) * KleinPinMultiplierComparison.defect U.multiplier)) ∧
+      (SouriauLegendreMomentum.symplectic
+          (Y, SouriauBKMPeirceReduction.susceptibility rho Y)
+          (Z, SouriauBKMPeirceReduction.susceptibility rho Z) = 0 ∧
+        SouriauLegendreMomentum.neutralMetric
+          (Y, SouriauBKMPeirceReduction.susceptibility rho Y)
+          (Z, SouriauBKMPeirceReduction.susceptibility rho Z) =
+          2 * SouriauBKMPeirceReduction.susceptibility rho Y Z)) ∧
+    HasDerivAt
+      (fun t : ℝ =>
+        PrimeSouriauThermodynamics.CavityThermo.entropy P_prime (1 * Real.exp t))
+      (-(1 ^ 2 * P_prime.hessian 1)) 0 := by
+  intro R C B e0 rho P_prime
+  have he0 : C.P e0 = e0 := by
+    ext i
+    fin_cases i <;> rfl
+  have hN2 : (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 = 0 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [pow_two]
+  refine ⟨⟨R.oneill_nonnegative_correction e0 e0 he0 he0,
+      R.oneill_equality_iff e0 e0 he0 he0⟩,
+    ⟨SouriauBKMPeirceReduction.susceptibility_identity rho Y Z,
+      SouriauBKMPeirceReduction.susceptibility_zero_iff_scalar rho Y⟩,
+    ⟨F.moment_invariant j g x, F.descendedMoment_mk j x,
+      EquivariantOneillBerezinian.peirce_observable_scheme
+        (1 : Matrix (Fin 2) (Fin 2) ℝ) !![0, 1; 0, 0] !![0, 0; 1, 0]
+        (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) 2 hN2⟩,
+    ⟨OneillKleinPinDrazinBridge.radical_observable_length H D a b,
+      OneillKleinPinDrazinBridge.radical_pin_class H D a b r hr U V hdef,
+      OneillKleinPinDrazinBridge.souriau_centered_legendre_graph rho Y Z⟩,
+    SouriauWeylArithmeticGibbsBridge.prime_entropy_log_temperature
+      P_prime 1 (by norm_num)⟩
+
+/-- Concrete Step-3 acceptance check exercising
+`JaynesLegendreDuality.jaynes_equilibrium_legendre_identity`,
+`JaynesLegendreDuality.jaynes_max_entropy_optimality`, and
+`ArtinBraidSpectralSheets.jaynes_braid_monodromy_invariance` on
+`jaynesObservableZ2`/`jaynesBeta2` and `witnessThreeSheetBraid2`. -/
+theorem jaynes_braid_legendre_monodromy_acceptance
+    (σ logσ : Matrix (Fin 2) (Fin 2) ℝ)
+    (hσ_trace : Matrix.trace σ = 1)
+    (hσ_constraints : ∀ a : Fin 1,
+      Matrix.trace (σ * CoarseGrainedSouriauWeylBridge.jaynesObservableZ2 a) =
+        JaynesLegendreDuality.jaynesExpectation
+          CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
+          CoarseGrainedSouriauWeylBridge.jaynesBeta2 a)
+    (hrel_nonneg :
+      0 ≤ Matrix.trace (σ * logσ) -
+        Matrix.trace (σ *
+          ((-JaynesLegendreDuality.massieuPotential
+              CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
+              CoarseGrainedSouriauWeylBridge.jaynesBeta2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) -
+            JaynesLegendreDuality.modularGenerator
+              CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
+              CoarseGrainedSouriauWeylBridge.jaynesBeta2)))
+    (𝒪3 X3 Y3 K3 :
+      Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ) :
+    let 𝒪 := CoarseGrainedSouriauWeylBridge.jaynesObservableZ2
+    let β := CoarseGrainedSouriauWeylBridge.jaynesBeta2
+    let logρ := (-JaynesLegendreDuality.massieuPotential 𝒪 β) •
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) - JaynesLegendreDuality.modularGenerator 𝒪 β
+    let B := ArtinBraidSpectralSheets.witnessThreeSheetBraid2
+    let U := B.σ 0
+    let W := B.σ 1
+    let ρ3 : Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ := (1 / 8 : ℂ) • 1
+    let P3 : Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ := 1
+    (Matrix.trace (JaynesLegendreDuality.jaynesGibbsState 𝒪 β * logρ) =
+      -JaynesLegendreDuality.massieuPotential 𝒪 β -
+        ∑ a : Fin 1, β a * JaynesLegendreDuality.jaynesExpectation 𝒪 β a) ∧
+    (-Matrix.trace (σ * logσ) ≤
+        -Matrix.trace (JaynesLegendreDuality.jaynesGibbsState 𝒪 β * logρ) ∧
+      (-Matrix.trace (σ * logσ) =
+          -Matrix.trace (JaynesLegendreDuality.jaynesGibbsState 𝒪 β * logρ) ↔
+        Matrix.trace (σ * logσ) - Matrix.trace (σ * logρ) = 0)) ∧
+    (U * ρ3 * Uᴴ = ρ3 ∧
+      Matrix.trace (ρ3 * (U * 𝒪3 * Uᴴ)) = Matrix.trace (ρ3 * 𝒪3) ∧
+      (U * P3 * Uᴴ) * (U * P3 * Uᴴ) = U * P3 * Uᴴ ∧
+      (U * P3 * Uᴴ)ᴴ = U * P3 * Uᴴ ∧
+      Matrix.trace ((U * X3 * Uᴴ)ᴴ * (U * K3 * Uᴴ)) = Matrix.trace (X3ᴴ * K3) ∧
+      ArtinBraidSpectralSheets.closedBraidPartitionFn ρ3 (W * U * Wᴴ) =
+        ArtinBraidSpectralSheets.closedBraidPartitionFn ρ3 U) := by
+  intro 𝒪 β logρ B U W ρ3 P3
+  have hZ : JaynesLegendreDuality.jaynesPartitionFn 𝒪 β ≠ 0 := by
+    intro h0
+    have h1 := InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.trace_densityMatrix_eq_one
+      CoarseGrainedSouriauWeylBridge.nonUniformDensity2
+    rw [CoarseGrainedSouriauWeylBridge.nonUniformDensity2_eq_jaynesGibbsState] at h1
+    dsimp only [𝒪, β] at h0
+    simp [JaynesLegendreDuality.jaynesGibbsState, h0] at h1
+  refine ⟨JaynesLegendreDuality.jaynes_equilibrium_legendre_identity 𝒪 β hZ logρ rfl,
+    JaynesLegendreDuality.jaynes_max_entropy_optimality 𝒪 β hZ logρ σ logσ rfl
+      hσ_trace hσ_constraints hrel_nonneg,
+    ArtinBraidSpectralSheets.jaynes_braid_monodromy_invariance U ρ3 𝒪3 P3 X3 Y3 K3
+      (U * K3 * Uᴴ) W (B.σ_unitary 0).1 (B.σ_unitary 0).2 (by simp [ρ3])
+      (by simp [P3]) (by simp [P3]) rfl (B.σ_unitary 1).1 (by simp [ρ3])⟩
 
 end AcceptanceChecks
 
@@ -409,10 +585,12 @@ section AxiomPrints
 #print axioms InfoGeometry.Canonical.massieu_berezinian_weyl_variation_of_drazin_index
 
 -- R2 (`InfoGeometry.Canonical`)
-#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.trace_L_dil_mul_isoEntropicHorizontal_eq_zero
+#print axioms
+  InfoGeometry.Canonical.EntropodynamicStateFrame.trace_L_dil_mul_isoEntropicHorizontal_eq_zero
 #print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.dilCoeff_weylCenter_gauge_invariant
 #print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.three_way_foliation_decomposition
-#print axioms InfoGeometry.Canonical.EntropodynamicStateFrame.coarse_graining_preserves_dilatation_direction
+#print axioms
+  InfoGeometry.Canonical.EntropodynamicStateFrame.coarse_graining_preserves_dilatation_direction
 #print axioms InfoGeometry.Canonical.fin2DiagonalGibbsFrame
 
 -- R3 (`InfoGeometry.Physics`)
@@ -454,7 +632,8 @@ section AxiomPrints
 -- M4c (`InfoGeometry.Canonical.ArchetypePosetSynthesis`)
 #print axioms InfoGeometry.Canonical.ArchetypePosetSynthesis.stageRank_strictMono
 #print axioms InfoGeometry.Canonical.ArchetypePosetSynthesis.stageToSpectralArchetype_strictMono
-#print axioms InfoGeometry.Canonical.ArchetypePosetSynthesis.unified_archetype_poset_master_synthesis
+#print axioms
+  InfoGeometry.Canonical.ArchetypePosetSynthesis.unified_archetype_poset_master_synthesis
 
 -- Acceptance Witnesses
 #print axioms fin2_diagonal_gibbs_third_nonvacuous
@@ -482,16 +661,20 @@ section AxiomPrints
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.trace_jaynesGibbsState_eq_one
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.jaynes_equilibrium_legendre_identity
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.jaynes_max_entropy_optimality
-#print axioms InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.expectation_injective
-#print axioms InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.fenchel_young_variational_uniqueness
+#print axioms
+  InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.expectation_injective
+#print axioms
+  JaynesLegendreDuality.JaynesLegendreCorrespondence.fenchel_young_variational_uniqueness
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.yangBaxterEmbed12_unitary
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.yangBaxterEmbed23_unitary
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.twistedSheetSwap_yang_baxter
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.threeSheetArtinBraid
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.jaynes_braid_monodromy_invariance
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.markovStabilize_unitary
-#print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.closedBraidPartitionFn_markov_stabilize
-#print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.closedBraidPartitionFn_markov_stabilize_normalized
+#print axioms
+  InfoGeometry.Canonical.ArtinBraidSpectralSheets.closedBraidPartitionFn_markov_stabilize
+#print axioms
+ InfoGeometry.Canonical.ArtinBraidSpectralSheets.closedBraidPartitionFn_markov_stabilize_normalized
 
 -- Section 7.3 (`BerezinianAnomalyCocycle` & `QuillenBKMDeterminantMetric`)
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.gradedEvenDim_add_oddDim
@@ -499,12 +682,15 @@ section AxiomPrints
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.pin_berezinian_factor_eq
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_mul
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_one
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_twisted_berezinian
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_one_of_anomaly_free
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_twisted_berezinian
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_one_of_anomaly_free
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witnessK5_berezinianAnomalyCocycle
 #print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.bkmGramMatrix_isSymm
 #print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quadForm_bkmGramMatrix_eq
-#print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric_eq_zero_iff_mem_wall
+#print axioms
+ InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric_eq_zero_iff_mem_wall
 #print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_quillenBKM_det
 
 -- Section 8.3 (`SouriauWeylEntropodynamics-Lean4.zip`)
@@ -525,17 +711,37 @@ section AxiomPrints
 #print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.prime_gibbs_duhem_zero
 #print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.chiral_radical_weyl_character
 
--- Step 1–3 New Theorems (R1.1, R1.2, R2, R3)
+-- Step 1–3 New Theorems (R1.1, R1.2, R2, R3) & Step 2 Bridge Coverage
 #print axioms r1_quillen_majorana_anomaly_acceptance
 #print axioms r2_oneill_peirce_gauss_codazzi_ricci_acceptance
 #print axioms r3_jaynes_braid_berezinian_acceptance
-#print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen
+#print axioms oneill_peirce_souriau_bridge_acceptance
+#print axioms jaynes_braid_legendre_monodromy_acceptance
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_nonnegative_correction
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_equality_iff
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility_identity
+#print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.susceptibility_zero_iff_scalar
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
+#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_observable_scheme
+#print axioms InfoGeometry.Physics.OneillKleinPinDrazinBridge.radical_observable_length
+#print axioms InfoGeometry.Physics.OneillKleinPinDrazinBridge.radical_pin_class
+#print axioms InfoGeometry.Physics.OneillKleinPinDrazinBridge.souriau_centered_legendre_graph
+#print axioms InfoGeometry.Physics.SouriauWeylArithmeticGibbsBridge.prime_entropy_log_temperature
+#print axioms
+  InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witnessK5_majorana_pin_anomaly_cocycle
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_r2_anomaly_free
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_graded_ratio_eq_berezinianAnomalyCocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_threeSheet_braidWord_cocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_markov_stabilize_cocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_threeSheetArtinBraid_fin2_cocycle
+#print axioms
+  BerezinianAnomalyCocycle.closedBraidPartitionFn_graded_ratio_eq_berezinianAnomalyCocycle
+#print axioms
+ InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_threeSheet_braidWord_cocycle
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_markov_stabilize_cocycle
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_threeSheetArtinBraid_fin2_cocycle
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_gauss_horizontal_full
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_codazzi_vertical
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_codazzi_horizontal
@@ -549,11 +755,19 @@ section AxiomPrints
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_ricci
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.solvableFiber_peirce_witness
 #print axioms InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.weylCenter_modularGenerator_eq
-#print axioms InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.jaynesRadialDilatation_eq_zero_iff_isoEntropic
-#print axioms InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.jaynes_entropodynamic_foliation_match
-#print axioms InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.entropodynamicStateFrame_jaynes_dilCoeff_eq
-#print axioms InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.coarseGrained_jaynes_foliation_bridge
-#print axioms InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_jaynes_souriau_witness
+section ThermodynamicsAxioms
+open InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics
+  (jaynesRadialDilatation_eq_zero_iff_isoEntropic)
+#print axioms jaynesRadialDilatation_eq_zero_iff_isoEntropic
+end ThermodynamicsAxioms
+#print axioms
+  InfoGeometry.Thermodynamics.SouriauWeylEntropodynamics.jaynes_entropodynamic_foliation_match
+#print axioms
+  InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.entropodynamicStateFrame_jaynes_dilCoeff_eq
+#print axioms
+  InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.coarseGrained_jaynes_foliation_bridge
+#print axioms
+  InfoGeometry.Physics.CoarseGrainedSouriauWeylBridge.nonUniformDensity2_jaynes_souriau_witness
 
 end AxiomPrints
 

@@ -1,0 +1,84 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.ArithmeticPronyReconstruction
+import InfoGeometry.Canonical.ConfluentHankelGeometry
+import InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus
+import InfoGeometry.Canonical.ConfluentSpectralFunctional
+import InfoGeometry.Physics.ConfluentMellinPronyWeil
+
+set_option autoImplicit false
+
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.low_degree_expansion
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.finite_samples_zero
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.positive_samples_zero
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.moment
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.moment_formula
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.constant_nonzero
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.finite_hankel_kernel
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.prony_unique
+#print axioms InfoGeometry.Canonical.ArithmeticPronyReconstruction.Packet.reconstruction_unique
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.hankel
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.hankel_ker
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.realization
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.algebra_finrank
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.hankel_finrank
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.grassmannPoint
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.observableScheme
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.hankel_monomial
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.hankel_coefficients
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.weighted
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.weighted_apply
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.weighted_annihilates
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.sample
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.sample_eq
+#print axioms InfoGeometry.Canonical.ConfluentHankelGeometry.exact_sample_kernel
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.reparam
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.power_constant_remainder
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.reparam_power
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.reparam_top
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.reparam_exactOrder
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.tailPolynomial
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.mellinRadical
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.tail_commutes
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.mellin_exactOrder
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.mellinPacket
+#print axioms InfoGeometry.Canonical.ConfluentMellinFunctionalCalculus.exists_mellinPacket
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.localFactor
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.localResponse
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.translated_eval
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.translate_factor
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.translate_dvd_iff
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.local_kernel
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.local_congr
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.localFactor_monic
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.localFactor_degree
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.localFactor_coprime
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.factor
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.divisor
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.length
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.block
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.aggregate
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.aggregate_apply
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.factor_coprime
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.divisor_monic
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.divisor_degree
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.divisor_dvd_iff
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.localIdeal
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.ideals_coprime
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.exists_selector
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.local_zero_iff
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.local_mul_congr
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.aggregate_selector
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.hankel_annihilator
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.spectral_ideal_eq
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.spectralAlgebra
+#print axioms InfoGeometry.Canonical.ConfluentSpectralFunctional.Packet.spectralCRT
+#print axioms InfoGeometry.Physics.ConfluentMellinPronyWeil.reflect
+#print axioms InfoGeometry.Physics.ConfluentMellinPronyWeil.reflect_invol
+#print axioms InfoGeometry.Physics.ConfluentMellinPronyWeil.combined_transverse
+#print axioms InfoGeometry.Physics.ConfluentMellinPronyWeil.combined_bkm_positivity_iff
+#print axioms InfoGeometry.Physics.ConfluentMellinPronyWeil.combined_weil_reflection

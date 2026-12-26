@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge
+
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.maurerCartan_trace_commutator_zero
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.detBundle_curvature_trace_eq_abelian
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_periodic
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_isUnit
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_logForm_eq_I
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_period_eq_two_pi_I
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_period_ne_zero
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.windingLoop2_magnitude_period_eq_zero
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.kahler_logPotential_frame_shift
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.exact_potential_closed_loop_integral_zero
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.det_transition_cocycle
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.det_logDeriv_overlap_cocycle
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.detLine_connection_gauge_transform
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.berry_det_holonomy_from_unitary_connection
+#print axioms InfoGeometry.Analysis.LogDetDeRhamCohomologyBridge.berry_det_holonomy_gauge_invariant_of_integer_winding

@@ -41,6 +41,53 @@ namespace InfoGeometry.Physics.EntropyDeRhamBerryHolonomyBridge
 
 open InfoGeometry.Physics.MannheimPseudoHermitianLogDetBridge
 
+/-! The scalar curvature coefficient of the determinant line in two
+commuting directions.  This small definition is kept in the canonical
+entropy owner so the Maurer--Cartan determinant bridges can depend on the
+longer owner without importing or replacing it with a shorter donor file. -/
+
+def determinantCurvatureComponent (dax_y day_x : ℂ) : ℂ := dax_y - day_x
+
+section DeterminantLineAlgebra
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- Logarithmic determinant one-form on a finite complex matrix algebra. -/
+def logDetForm (A X : Matrix n n ℂ) : ℂ := Matrix.trace (A⁻¹ * X)
+
+/-- Local change-of-frame connection coefficient. -/
+def gaugeConnection (g Γ dg : Matrix n n ℂ) : Matrix n n ℂ :=
+  g⁻¹ * Γ * g + g⁻¹ * dg
+
+/-- Trace connection on the determinant line. -/
+def determinantConnection (Γ : Matrix n n ℂ) : ℂ := Matrix.trace Γ
+
+theorem trace_conjugation (g X : Matrix n n ℂ) (hg : IsUnit g.det) :
+    Matrix.trace (g⁻¹ * X * g) = Matrix.trace X := by
+  rw [Matrix.trace_mul_comm (g⁻¹ * X) g, ← Matrix.mul_assoc,
+    Matrix.mul_nonsing_inv g hg, Matrix.one_mul]
+
+theorem determinantConnection_gauge (g Γ dg : Matrix n n ℂ) (hg : IsUnit g.det) :
+    determinantConnection (gaugeConnection g Γ dg) =
+      determinantConnection Γ + logDetForm g dg := by
+  simp [determinantConnection, gaugeConnection, logDetForm,
+    Matrix.trace_add, trace_conjugation g Γ hg]
+
+theorem logDetForm_mul (g h X Y : Matrix n n ℂ)
+    (hg : IsUnit g.det) (hh : IsUnit h.det) :
+    logDetForm (g * h) (X * h + g * Y) =
+      logDetForm g X + logDetForm h Y := by
+  unfold logDetForm
+  rw [Matrix.mul_inv_rev, Matrix.mul_add, Matrix.trace_add]
+  have h₁ : h⁻¹ * g⁻¹ * (X * h) = h⁻¹ * (g⁻¹ * X) * h := by
+    simp only [Matrix.mul_assoc]
+  have h₂ : h⁻¹ * g⁻¹ * (g * Y) = h⁻¹ * Y := by
+    rw [Matrix.mul_assoc h⁻¹, ← Matrix.mul_assoc g⁻¹,
+      Matrix.nonsing_inv_mul g hg, Matrix.one_mul]
+  rw [h₁, h₂, trace_conjugation h _ hh]
+
+end DeterminantLineAlgebra
+
 section ExponentialFamilyFisherAndLegendre
 
 /-- Partition function `Z(θ) = ∑ x, h(x) * exp (θ * F(x))` of a 1-parameter finite exponential family. -/

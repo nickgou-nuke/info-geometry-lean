@@ -8,6 +8,15 @@ import InfoGeometry.Canonical.OneillMetricReduction
 import InfoGeometry.Canonical.OneillPeirceCurvature
 import InfoGeometry.Canonical.SouriauBKMPeirceReduction
 import InfoGeometry.Physics.OneillHeisenbergExample
+
+/-!
+# O'Neill–Peirce Axiom Audit
+
+Verifies foundational-axiom cleanliness (`propext`, `Classical.choice`, `Quot.sound`) across the
+O'Neill metric reduction, Peirce curvature, Souriau BKM reduction, equivariant Berezinian, and
+Heisenberg witness modules.
+-/
+
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.comm_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_neg_lift
@@ -15,10 +24,13 @@ import InfoGeometry.Physics.OneillHeisenbergExample
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.gradedPeirce_adjoint
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.moment_invariant
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.orbitSetoid
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment
-#print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment
+#print axioms
+  InfoGeometry.Canonical.EquivariantOneillBerezinian.EquivariantPeirceFamily.descendedMoment_mk
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_observable_scheme
 #print axioms InfoGeometry.Canonical.EquivariantOneillBerezinian.peirce_scalar_pin_factor
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction
@@ -41,6 +53,26 @@ import InfoGeometry.Physics.OneillHeisenbergExample
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_sectional
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_nonnegative_correction
 #print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_equality_iff
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.T_symm
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.T_skew
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.T_mixed_adjoint
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_gauss_vertical_full
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_gauss_vertical
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_op
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_op_eq_A_of_horiz
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_op_horiz_of_vert
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_op_zero_of_vert_left
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.A_op_skew
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.T_zero_of_horiz_left
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.covDeriv
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.first_bianchi
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_gauss_horizontal_full
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_codazzi_vertical
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_codazzi_horizontal_diff
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_codazzi_horizontal
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.Reduction.oneill_ricci
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.solvableReduction
+#print axioms InfoGeometry.Canonical.OneillMetricReduction.solvableFiber_nonflat_witness
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmannCurvature
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.projection_idempotent
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.secondFundamental
@@ -51,6 +83,23 @@ import InfoGeometry.Physics.OneillHeisenbergExample
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_reduction_correspondence
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_sectional_nonneg
 #print axioms InfoGeometry.Canonical.OneillPeirceCurvature.grassmann_compression_defect
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.vertical_projection_idempotent
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalSecondFundamental
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalSecondFundamental_apply
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalShapeOperator
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalShapeOperator_apply
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.fullATensorOp
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.fullATensorOp_apply
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalGrassmannCurvature
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalGrassmann_action
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.verticalGrassmann_pair
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_gauss_vertical_full
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_gauss_vertical
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_gauss_horizontal_full
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_codazzi_vertical
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_codazzi_horizontal
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.oneill_peirce_ricci
+#print axioms InfoGeometry.Canonical.OneillPeirceCurvature.solvableFiber_peirce_witness
 #print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.meanScore
 #print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.mean_identity
 #print axioms InfoGeometry.Canonical.SouriauBKMPeirceReduction.center

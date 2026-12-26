@@ -7,6 +7,13 @@ import InfoGeometry.Canonical.EquivariantSpectralJetBundleChernWeil
 import InfoGeometry.Canonical.WeylBerezinianCharacter
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
+/-!
+# Determinant–Berezinian Line Bundle and BKM Rank Walls
+
+Finite real bilinear Gram construction, coefficient kernel, determinant zero criterion,
+frame transitions, BKM cyclic jets, exact degeneracy walls, and graded Berezinian metrics.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Canonical.DeterminantBerezinianLineBundle

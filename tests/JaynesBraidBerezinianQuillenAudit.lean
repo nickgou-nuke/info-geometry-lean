@@ -8,11 +8,24 @@ import InfoGeometry.Canonical.ArtinBraidSpectralSheets
 import InfoGeometry.Canonical.BerezinianAnomalyCocycle
 import InfoGeometry.Canonical.QuillenBKMDeterminantMetric
 
+/-!
+# Jaynes–Braid–Berezinian–Quillen Axiom Audit
+
+Verifies foundational-axiom cleanliness (`propext`, `Classical.choice`, `Quot.sound`) across
+`JaynesLegendreDuality`, `ArtinBraidSpectralSheets`, `BerezinianAnomalyCocycle`, and
+`QuillenBKMDeterminantMetric`.
+-/
+
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.trace_jaynesGibbsState_eq_one
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.jaynes_equilibrium_legendre_identity
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.jaynes_max_entropy_optimality
-#print axioms InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.expectation_injective
-#print axioms InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.fenchel_young_variational_uniqueness
+#print axioms
+  InfoGeometry.Canonical.JaynesLegendreDuality.JaynesLegendreCorrespondence.expectation_injective
+section
+open InfoGeometry.Canonical
+#print axioms
+  JaynesLegendreDuality.JaynesLegendreCorrespondence.fenchel_young_variational_uniqueness
+end
 #print axioms InfoGeometry.Canonical.JaynesLegendreDuality.quadraticJaynesWitness
 
 #print axioms InfoGeometry.Canonical.ArtinBraidSpectralSheets.yangBaxterEmbed12_unitary
@@ -25,8 +38,10 @@ import InfoGeometry.Canonical.QuillenBKMDeterminantMetric
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.pin_berezinian_factor_eq
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_mul
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_one
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_twisted_berezinian
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_one_of_anomaly_free
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_twisted_berezinian
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.berezinianAnomalyCocycle_eq_one_of_anomaly_free
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witnessK5_berezinianAnomalyCocycle
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.weylPinBerezinianCocycle_twisted_ratio
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witnessK5_pin_braid_general_cocycle
@@ -35,12 +50,21 @@ import InfoGeometry.Canonical.QuillenBKMDeterminantMetric
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_r2_anomaly_free_general
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_balanced_cavity_anomaly_free
 #print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_pin_smul
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_graded_ratio_eq_berezinianAnomalyCocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_threeSheet_braidWord_cocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_markov_stabilize_cocycle
-#print axioms InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_threeSheetArtinBraid_fin2_cocycle
+section
+open InfoGeometry.Canonical
+#print axioms
+  BerezinianAnomalyCocycle.closedBraidPartitionFn_graded_ratio_eq_berezinianAnomalyCocycle
+end
+#print axioms
+ InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_threeSheet_braidWord_cocycle
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.closedBraidPartitionFn_markov_stabilize_cocycle
+#print axioms
+  InfoGeometry.Canonical.BerezinianAnomalyCocycle.witness_threeSheetArtinBraid_fin2_cocycle
 
 #print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quadForm_bkmGramMatrix_eq
-#print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric_eq_zero_iff_mem_wall
+#print axioms
+ InfoGeometry.Canonical.QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric_eq_zero_iff_mem_wall
 #print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_quillenBKM_det
-#print axioms InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen
+#print axioms
+  InfoGeometry.Canonical.QuillenBKMDeterminantMetric.witnessJetFamily_zero_mem_wall_via_quillen

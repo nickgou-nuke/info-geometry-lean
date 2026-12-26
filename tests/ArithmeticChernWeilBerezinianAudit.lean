@@ -1,0 +1,64 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.KleinCircleConnectionIndex
+import InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.phaseLift
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seamCocycle
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seamCorrection
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.phase_defect
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seam_comparison
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seam_cocycle_law
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.nativeSeamCocycle
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seam_class
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.phase
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.phase_law
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.CircleCover
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.circleAction
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.circle_action_mul
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.circle_action_one
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.circleMulAction
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.SeamProfile
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.localConnection
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.connection_seam
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.localCurvature
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.local_curvature
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.coverIntegral
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.translation_jump
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.slope_equivariance
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.curvature_twisted
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.cover_integral_eq
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.normalizedIndex
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.normalized_index_eq
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.relativeProfile
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.relative_curvature
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.relative_period
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.integral_index_faithful
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.pin_period_iff
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.cover_integral_surface
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seam_mod2_comparison
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.nativePinSeam
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.pin_seam_class
+#print axioms InfoGeometry.Canonical.KleinCircleConnectionIndex.seam_pin_zero_iff
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.continuous_prime_curvature
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.raw_arithmetic_stokes
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.periodicCoordinate
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.coordinateSlope
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.periodic_coordinate_deriv
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.periodic_coordinate_shift
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.periodic_coordinate_odd
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.arithmeticModulation
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.modulationSlope
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.modulation_deriv
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.modulation_continuous_slope
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.modulation_shift
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.modulation_odd
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.primeProfile
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.arithmetic_zero_period
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.arithmetic_chern_weil
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.berezinian_integral_index
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.reference_cancels
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.graded_arithmetic_index
+#print axioms InfoGeometry.Canonical.PrimeChernWeilBerezinianIndex.berezinian_pin_descent

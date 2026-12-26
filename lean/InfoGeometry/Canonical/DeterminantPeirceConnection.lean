@@ -7,6 +7,13 @@ import InfoGeometry.Canonical.DeterminantBerezinianLineBundle
 import InfoGeometry.Canonical.ProjectorChernWeilBianchi
 import InfoGeometry.Canonical.GradedSpectralResolvent
 
+/-!
+# Determinant–Peirce Connection and Jacobi Derivatives
+
+Projected Maurer–Cartan curvature trace, zero ambient `trace (P * dP)`, and certified
+determinant and Berezinian Jacobi logarithmic derivatives.
+-/
+
 set_option autoImplicit false
 noncomputable section
 namespace InfoGeometry.Canonical.DeterminantPeirceConnection

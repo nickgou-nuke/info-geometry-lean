@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution
+
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.noncomm_ring_obstruction_witness
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.InElem2.weyl
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.InElem2.whitehead_diag
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.InElem2.commutator_diag
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.k1_commutativity_resolution
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.iwasawa_noncomm_ldu_schur_reduction
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.bruhat_weyl_pivot_swap
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.bruhat_weyl_pivot_resolution
+#print axioms InfoGeometry.Noncommutative.NoncommutativeIwasawaObstructionResolution.noncomm_iwasawa_steinberg_and_stabilization

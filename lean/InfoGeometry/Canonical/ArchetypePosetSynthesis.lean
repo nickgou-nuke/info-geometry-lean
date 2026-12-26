@@ -163,7 +163,8 @@ Co-locates across the six-stage hierarchy:
 - `frame : EntropodynamicStateFrame n` (`L_dil`, `K_dil`, 3-way foliation),
 - `(P, S)`: `coarseGraining : OrthogonalCoarseGraining density.bkmBilinForm` pairing with
   `SynthesisUniversalQuotient.synthesisLinear`,
-- Topological locking: `chiralTriple : ChiralHodgeDiracDrazinBridge.ChiralHodgeDrazinTriple (Fin 3 ⊕ Fin 2) ℝ`. -/
+- Topological locking:
+  `chiralTriple : ChiralHodgeDiracDrazinBridge.ChiralHodgeDrazinTriple (Fin 3 ⊕ Fin 2) ℝ`. -/
 structure PQSKCorrespondencePacket (n : Type*) [Fintype n] [DecidableEq n] where
   split : HermitianONeillPeirceSplit (n × n)
   density : FaithfulDensityState n
@@ -198,7 +199,8 @@ section ArchiveBridges
 universe u_arch v_arch
 
 /-- **Equivalence Between `SouriauBKMPeirceReduction` Centering and `weylCenter`:**
-Identifies `SouriauBKMPeirceReduction.meanScore rho X` with `Matrix.trace (diag(rho.eigenvalues) * X)`
+Identifies `SouriauBKMPeirceReduction.meanScore rho X` with
+`Matrix.trace (diag(rho.eigenvalues) * X)`
 and `SouriauBKMPeirceReduction.center rho X` with `weylCenter (diag(rho.eigenvalues)) X`
 via `rho.bkmBilinForm_one_left`. -/
 theorem souriauBKMPeirce_center_eq_weylCenter
@@ -220,7 +222,8 @@ theorem souriauBKMPeirce_center_eq_weylCenter
   rw [hmean]
 
 /-- **O'Neill–Peirce–BKM Archive Correspondence:**
-Unifies the abstract Lie-algebra reduction (`OneillPeirceCurvature.oneill_peirce_reduction_correspondence`),
+Unifies the abstract Lie-algebra reduction
+(`OneillPeirceCurvature.oneill_peirce_reduction_correspondence`),
 Section 10 vertical-fiber Gauss equation (`OneillMetricReduction.Reduction.oneill_gauss_vertical`),
 Souriau–BKM pullback reduction (`SouriauBKMPeirceReduction.souriau_kubo_mori_oneill_peirce`),
 concrete Heisenberg `Fin 3` witness (`OneillHeisenbergExample.factor_three`),
@@ -392,12 +395,18 @@ theorem unified_archetype_poset_master_synthesis
         3 * SynthesisProjectorCurvature.projectorCurvature
           OneillHeisenbergExample.P OneillHeisenbergExample.DX OneillHeisenbergExample.DY 0 1 ∧
      (∀ z : ℂ,
-        ArtinBraidSpectralSheets.yangBaxterEmbed12 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
-          ArtinBraidSpectralSheets.yangBaxterEmbed23 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
-          ArtinBraidSpectralSheets.yangBaxterEmbed12 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) =
-        ArtinBraidSpectralSheets.yangBaxterEmbed23 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
-          ArtinBraidSpectralSheets.yangBaxterEmbed12 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
-          ArtinBraidSpectralSheets.yangBaxterEmbed23 (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z)) ∧
+        ArtinBraidSpectralSheets.yangBaxterEmbed12
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
+          ArtinBraidSpectralSheets.yangBaxterEmbed23
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
+          ArtinBraidSpectralSheets.yangBaxterEmbed12
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) =
+        ArtinBraidSpectralSheets.yangBaxterEmbed23
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
+          ArtinBraidSpectralSheets.yangBaxterEmbed12
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z) *
+          ArtinBraidSpectralSheets.yangBaxterEmbed23
+            (ArtinBraidSpectralSheets.twistedSheetSwap (m := Fin 2) z)) ∧
      BerezinianAnomalyCocycle.berezinianAnomalyCocycle (witnessK5 ℝ).k (-1) = -1 ∧
      (QuillenBKMDeterminantMetric.quillenBKMDeterminantMetric
         QuillenBKMDeterminantMetric.witnessBKMForm3
@@ -410,7 +419,9 @@ theorem unified_archetype_poset_master_synthesis
           (z_w * Real.exp w_w) ^ CyclicEquivariantBerezinian.oddRank r_w =
         z_w ^ r_w * Real.exp (w_w * ((r_w % 2 : ℕ) : ℝ))) ∧
      (∀ {n_c : Type u} [Fintype n_c] [DecidableEq n_c]
-        (T_c : InfoGeometry.Physics.ChiralHodgeDiracDrazinBerezinianBridge.ChiralHodgeDrazinTriple n_c)
+        (T_c :
+          InfoGeometry.Physics.ChiralHodgeDiracDrazinBerezinianBridge.ChiralHodgeDrazinTriple
+            n_c)
         (w_c : ℝ),
         Real.exp (w_c * T_c.Γ.trace) = Real.exp (w_c * (T_c.Γ * T_c.Q).trace))) ∧
     -- Stage 3: Entropodynamic 3-Way Foliation & `fin2DiagonalGibbsFrame` Weyl Gauge Invariance

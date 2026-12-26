@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential
+
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtForm
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtMetric
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtBerry
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtForm_conj_symm
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtMetric_symm
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtBerry_skew
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.qgtBerry_diag_zero
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.hermPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.skewPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.hermPart_add_skewPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.hermPart_isHermitian
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.skewPart_isSkew
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.trace_hermPart_im_zero
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.trace_skewPart_re_zero
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.trace_re_eq_hermPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.trace_im_eq_skewPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.blockStr_re_eq_hermPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.blockStr_im_eq_skewPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.kreinAdjoint
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.kreinAdjoint_involutive
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.kreinSymPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.kreinSkewPart
+#print axioms InfoGeometry.Canonical.ParaKahlerQGTGeneratingPotential.kreinSymPart_add_kreinSkewPart

@@ -1,0 +1,11 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification
+
+#print axioms InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification.weil_pure_subspace_drazin_radical_zero
+#print axioms InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification.graded_integral_weil_purity_adelic_balance
+#print axioms InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification.tempered_satake_criticalLine_character
+#print axioms InfoGeometry.Arithmetic.ErlangenAdelicLanglandsUnification.cyclotomic_dirichlet_criticalStrip_and_hardyZ

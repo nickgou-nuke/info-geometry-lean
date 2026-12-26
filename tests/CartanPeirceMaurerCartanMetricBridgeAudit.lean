@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge
+
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.connProj
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.solderPos
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.solderNeg
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.cartan_soldering_qgt_identification
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.cartan_maurerCartan_projected_curvature
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.cartan_soldering_metric_curvature_split
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.maurerCartan_trace_curvature_vanishes
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.solderingBKMMetric
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.solderingBKMMetric_symm
+#print axioms InfoGeometry.Canonical.CartanPeirceMaurerCartanMetricBridge.solderingBKMMetric_psd

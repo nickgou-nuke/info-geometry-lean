@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge
+
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.FrobeniusInvariant
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.frobenius_wdvv
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.leftMul_comm
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.positive_frobenius_square_zero
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.positive_frobenius_nilpotent_eq_zero
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.antiDiagBilin
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.antiDiagBilin_symm
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.antiDiagBilin_nondegenerate
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.antiDiagBilin_indefinite_at_zero
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.antiDiagBilin_eq_topCoeff_truncMul
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.truncMul_frobeniusInvariant
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.truncMul_comm
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.truncMul_assoc
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.truncMul_wdvv
+#print axioms InfoGeometry.Canonical.DrazinFrobeniusAlgebraWDVVBKMBridge.weilPurity_nilpotent_vec_eq_zero

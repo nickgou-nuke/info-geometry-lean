@@ -28,6 +28,12 @@ namespace InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge
 #print axioms mcweeny_linear_factorizations
 #print axioms mcweeny_particle_hole_equivariant
 #print axioms mcweeny_ising_odd_cubic
+#print axioms mcweeny_complex_reflection_symmetry
+#print axioms mcweeny_riemann_critical_line_invariance
+#print axioms mcweeny_riemann_critical_line_re_im
+#print axioms mcweeny_offline_basin_polarization
+#print axioms mcweeny_critical_strip_polarization
+#print axioms mcweeny_critical_strip_sign_separation
 #print axioms kkt_five_graded_osp_mcweeny_bridge
 
 end InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge

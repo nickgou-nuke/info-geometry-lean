@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Algebra.Star.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic
 
@@ -480,6 +481,116 @@ theorem mcweeny_ising_odd_cubic (P : R) :
   abel
 
 end OSpCompatibility
+
+/-! ## 4. Riemann Critical-Line & Critical-Strip Polarization -/
+
+section McWeenyRiemannCriticalLine
+
+/-- **Complex Functional-Equation Reflection Symmetry `M(1 - s) = 1 - M(s)`:**
+Over `ℂ`, McWeeny purification commutes with the Riemann functional-equation reflection
+`s ↦ 1 - s` across the critical line `Re(s) = 1/2`. -/
+theorem mcweeny_complex_reflection_symmetry (s : ℂ) :
+    mcweenyPurify (1 - s) = 1 - mcweenyPurify s :=
+  mcweeny_particle_hole_equivariant s
+
+/-- **Riemann Critical-Line Invariance Identity:**
+For any `t : ℝ` on the critical line `s = 1/2 + i * t`, McWeeny purification maps `s`
+strictly back onto the critical line with imaginary coordinate expanded by `3/2 * t + 2 * t^3`. -/
+theorem mcweeny_riemann_critical_line_invariance (t : ℝ) :
+    mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ)) =
+      (1 / 2 : ℂ) + Complex.I * (((3 / 2 : ℝ) * t + 2 * t ^ 3 : ℝ) : ℂ) := by
+  apply Complex.ext
+  · simp [mcweenyPurify, pow_three]
+    ring
+  · simp [mcweenyPurify, pow_three]
+    ring
+
+/-- **Exact Critical-Line Real-Part Preservation & Imaginary Expansion:**
+For `s = 1/2 + i * t`:
+1. `(mcweenyPurify s).re = 1 / 2`,
+2. `(mcweenyPurify s).im = (3 / 2) * t + 2 * t ^ 3`. -/
+theorem mcweeny_riemann_critical_line_re_im (t : ℝ) :
+    (mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ))).re = 1 / 2 ∧
+    (mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ))).im = (3 / 2 : ℝ) * t + 2 * t ^ 3 := by
+  rw [mcweeny_riemann_critical_line_invariance]
+  simp [← Complex.ofReal_pow]
+
+/-- **Off-Line Basin Polarization Identity:**
+For any `s = σ + i * t` (`σ, t : ℝ`), the real-part displacement of `mcweenyPurify s`
+from `Re(s) = 1/2` satisfies
+`(mcweenyPurify (σ + i * t)).re - 1/2 = (σ - 1/2) * (3 / 2 + 6 * t ^ 2 - 2 * (σ - 1/2) ^ 2)`. -/
+theorem mcweeny_offline_basin_polarization (σ t : ℝ) :
+    (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re - 1 / 2 =
+      (σ - 1 / 2) * (3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2) := by
+  simp [mcweenyPurify]
+  ring
+
+/-- **Critical-Strip Off-Line Repulsion & Polarization:**
+For any `s = σ + i * t` inside the critical strip `0 ≤ σ ∧ σ ≤ 1`:
+1. `1 ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2`,
+2. If `0 < σ < 1 / 2`, then `(mcweenyPurify s).re < σ`,
+3. If `1 / 2 < σ < 1`, then `σ < (mcweenyPurify s).re`. -/
+theorem mcweeny_critical_strip_polarization (σ t : ℝ) (h0 : 0 ≤ σ) (h1 : σ ≤ 1) :
+    (1 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 ∧
+    (0 < σ → σ < 1 / 2 → (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < σ) ∧
+    (1 / 2 < σ → σ < 1 → σ < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re) := by
+  have hsq : (σ - 1 / 2) ^ 2 ≤ 1 / 4 := by nlinarith
+  have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
+  have hfac : (1 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 := by linarith
+  have hpol := mcweeny_offline_basin_polarization σ t
+  refine ⟨hfac, ?_, ?_⟩
+  · intro hpos hlt
+    have hsq_lt : (σ - 1 / 2) ^ 2 < 1 / 4 := by nlinarith
+    have hfac_gt : 1 < 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 := by linarith
+    have hneg : σ - 1 / 2 < 0 := by linarith
+    nlinarith
+  · intro hgt hlt1
+    have hsq_lt : (σ - 1 / 2) ^ 2 < 1 / 4 := by nlinarith
+    have hfac_gt : 1 < 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 := by linarith
+    have hpos : 0 < σ - 1 / 2 := by linarith
+    nlinarith
+
+/-- **Critical-Strip Sign-Separation & Conjugate-Pair Repulsion:**
+For any `s = σ + i * t` in the critical strip `0 ≤ σ ∧ σ ≤ 1`:
+1. Strict sign preservation across `Re(s) = 1/2` on the open critical strip `(0, 1)`,
+2. Conjugate-pair separation non-contraction `|σ - (1 - σ)| ≤ |(mcweenyPurify s).re - (mcweenyPurify s').re|`. -/
+theorem mcweeny_critical_strip_sign_separation (σ t : ℝ) (h0 : 0 ≤ σ) (h1 : σ ≤ 1) :
+    ((0 < σ → σ < 1 / 2 →
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < σ ∧
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < 1 / 2) ∧
+     (σ = 1 / 2 →
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re = 1 / 2) ∧
+     (1 / 2 < σ → σ < 1 →
+        1 / 2 < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re ∧
+        σ < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re)) ∧
+    |σ - (1 - σ)| ≤
+      |(mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re -
+       (mcweenyPurify (((1 - σ : ℝ) : ℂ) + Complex.I * (t : ℂ))).re| := by
+  have ⟨hfac, hleft, hright⟩ := mcweeny_critical_strip_polarization σ t h0 h1
+  have hpol1 := mcweeny_offline_basin_polarization σ t
+  have hpol2 := mcweeny_offline_basin_polarization (1 - σ) t
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · intro hpos hlt
+    have h1' := hleft hpos hlt
+    exact ⟨h1', lt_trans h1' hlt⟩
+  · rintro rfl
+    simpa using (mcweeny_riemann_critical_line_re_im t).1
+  · intro hgt hlt1
+    have h1' := hright hgt hlt1
+    exact ⟨lt_trans hgt h1', h1'⟩
+  · have hdiff_eq :
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re -
+        (mcweenyPurify (((1 - σ : ℝ) : ℂ) + Complex.I * (t : ℂ))).re =
+          (σ - (1 - σ)) * (3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2) := by
+      have hsq_symm : ((1 - σ) - 1 / 2) ^ 2 = (σ - 1 / 2) ^ 2 := by ring
+      rw [hsq_symm] at hpol2
+      linarith
+    rw [hdiff_eq, abs_mul,
+      abs_of_nonneg (by linarith : (0 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2)]
+    have habs_nonneg : 0 ≤ |σ - (1 - σ)| := abs_nonneg _
+    nlinarith
+
+end McWeenyRiemannCriticalLine
 
 /-! ## 4. Master Bundle -/
 

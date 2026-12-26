@@ -411,6 +411,125 @@ theorem mcweeny_ising_odd_cubic {R : Type*} [Ring R] (P : R) :
 
 end McWeenyKleinFactorization
 
+section McWeenyRiemannCriticalLine
+
+/-- **Theorem 18 (Complex Functional-Equation Reflection Symmetry `M(1 - s) = 1 - M(s)`):**
+Over `ℂ`, `mcweenyPurify` commutes with `s ↦ 1 - s` across `Re(s) = 1/2`. -/
+theorem mcweeny_complex_reflection_symmetry (s : ℂ) :
+    mcweenyPurify (1 - s) = 1 - mcweenyPurify s :=
+  mcweeny_particle_hole_equivariant s
+
+/-- **Theorem 19 (Riemann Critical-Line Invariance Identity):**
+For any `t : ℝ` on `s = 1/2 + i * t`:
+`mcweenyPurify (1/2 + i * t) = 1/2 + i * ((3/2) * t + 2 * t^3)`. -/
+theorem mcweeny_riemann_critical_line_invariance (t : ℝ) :
+    mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ)) =
+      (1 / 2 : ℂ) + Complex.I * (((3 / 2 : ℝ) * t + 2 * t ^ 3 : ℝ) : ℂ) := by
+  unfold mcweenyPurify
+  push_cast
+  have hi2 : Complex.I ^ 2 = -1 := Complex.I_sq
+  have hi3 : Complex.I ^ 3 = -Complex.I := by
+    calc
+      Complex.I ^ 3 = Complex.I ^ 2 * Complex.I := by ring
+      _ = (-1) * Complex.I := by rw [hi2]
+      _ = -Complex.I := by ring
+  calc
+    3 * ((1 / 2 : ℂ) + Complex.I * (t : ℂ)) ^ 2 -
+        2 * ((1 / 2 : ℂ) + Complex.I * (t : ℂ)) ^ 3
+        = 3 * (1 / 4 + Complex.I * (t : ℂ) + Complex.I ^ 2 * (t : ℂ) ^ 2) -
+          2 * (1 / 8 + (3 / 4 : ℂ) * Complex.I * (t : ℂ) +
+               (3 / 2 : ℂ) * Complex.I ^ 2 * (t : ℂ) ^ 2 +
+               Complex.I ^ 3 * (t : ℂ) ^ 3) := by ring
+    _ = 3 * (1 / 4 + Complex.I * (t : ℂ) + (-1) * (t : ℂ) ^ 2) -
+        2 * (1 / 8 + (3 / 4 : ℂ) * Complex.I * (t : ℂ) +
+             (3 / 2 : ℂ) * (-1) * (t : ℂ) ^ 2 +
+             (-Complex.I) * (t : ℂ) ^ 3) := by rw [hi2, hi3]
+    _ = (1 / 2 : ℂ) + Complex.I * ((3 / 2 : ℂ) * (t : ℂ) + 2 * (t : ℂ) ^ 3) := by ring
+
+/-- **Theorem 20 (Critical-Line Real-Part Preservation & Imaginary Expansion):** -/
+theorem mcweeny_riemann_critical_line_re_im (t : ℝ) :
+    (mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ))).re = 1 / 2 ∧
+    (mcweenyPurify ((1 / 2 : ℂ) + Complex.I * (t : ℂ))).im = (3 / 2 : ℝ) * t + 2 * t ^ 3 := by
+  rw [mcweeny_riemann_critical_line_invariance]
+  simp [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, ← Complex.ofReal_pow]
+
+/-- **Theorem 21 (Off-Line Basin Polarization Identity):**
+For any `s = σ + i * t`, `(mcweenyPurify s).re - 1/2 = (σ - 1/2) * (3/2 + 6*t^2 - 2*(σ - 1/2)^2)`. -/
+theorem mcweeny_offline_basin_polarization (σ t : ℝ) :
+    (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re - 1 / 2 =
+      (σ - 1 / 2) * (3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2) := by
+  unfold mcweenyPurify
+  simp only [Complex.sub_re, Complex.mul_re, Complex.add_re, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, pow_two, pow_three,
+    Complex.mul_im, Complex.add_im]
+  norm_num
+  ring
+
+/-- **Theorem 22 (Critical-Strip Off-Line Repulsion & Polarization):**
+For `0 < σ < 1`, `mcweenyPurify` strictly pulls `σ < 1/2` toward `0` and pushes `1/2 < σ` toward `1`. -/
+theorem mcweeny_critical_strip_polarization (σ t : ℝ) (h0 : 0 < σ) (h1 : σ < 1) :
+    (1 : ℝ) < 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 ∧
+    (σ < 1 / 2 → (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < σ) ∧
+    (1 / 2 < σ → σ < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re) := by
+  have hsq : (σ - 1 / 2) ^ 2 < 1 / 4 := by
+    have hmul : 0 < σ * (1 - σ) := mul_pos h0 (sub_pos.mpr h1)
+    nlinarith
+  have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
+  have hfac : (1 : ℝ) < 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 := by linarith
+  have hpol := mcweeny_offline_basin_polarization σ t
+  refine ⟨hfac, ?_, ?_⟩
+  · intro hlt
+    have hneg : σ - 1 / 2 < 0 := by linarith
+    nlinarith
+  · intro hgt
+    have hpos : 0 < σ - 1 / 2 := by linarith
+    nlinarith
+
+/-- **Theorem 23 (Critical-Strip Sign-Separation & Conjugate-Pair Repulsion):**
+For `0 < σ < 1`:
+1. `σ < 1/2 → (mcweenyPurify s).re < σ ∧ (mcweenyPurify s).re < 1/2`,
+2. `σ = 1/2 → (mcweenyPurify s).re = 1/2`,
+3. `1/2 < σ → 1/2 < (mcweenyPurify s).re ∧ σ < (mcweenyPurify s).re`,
+4. Conjugate-pair separation:
+   `|σ - (1 - σ)| ≤ |(mcweenyPurify s).re - (mcweenyPurify s').re|`. -/
+theorem mcweeny_critical_strip_sign_separation (σ t : ℝ) (h0 : 0 < σ) (h1 : σ < 1) :
+    ((σ < 1 / 2 →
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < σ ∧
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < 1 / 2) ∧
+     (σ = 1 / 2 →
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re = 1 / 2) ∧
+     (1 / 2 < σ →
+        1 / 2 < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re ∧
+        σ < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re)) ∧
+    |σ - (1 - σ)| ≤
+      |(mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re -
+       (mcweenyPurify (((1 - σ : ℝ) : ℂ) + Complex.I * (t : ℂ))).re| := by
+  have ⟨hfac, hleft, hright⟩ := mcweeny_critical_strip_polarization σ t h0 h1
+  have hpol1 := mcweeny_offline_basin_polarization σ t
+  have hpol2 := mcweeny_offline_basin_polarization (1 - σ) t
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · intro hlt
+    have hl := hleft hlt
+    exact ⟨hl, lt_trans hl hlt⟩
+  · rintro rfl
+    simpa using (mcweeny_riemann_critical_line_re_im t).1
+  · intro hgt
+    have hr := hright hgt
+    exact ⟨lt_trans hgt hr, hr⟩
+  · have hdiff_eq :
+        (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re -
+        (mcweenyPurify (((1 - σ : ℝ) : ℂ) + Complex.I * (t : ℂ))).re =
+          (σ - (1 - σ)) * (3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2) := by
+      have hsq_symm : ((1 - σ) - 1 / 2) ^ 2 = (σ - 1 / 2) ^ 2 := by ring
+      rw [hsq_symm] at hpol2
+      linarith
+    rw [hdiff_eq, abs_mul,
+      abs_of_nonneg (by linarith : (0 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2)]
+    have habs_nonneg : 0 ≤ |σ - (1 - σ)| := abs_nonneg _
+    nlinarith
+
+end McWeenyRiemannCriticalLine
+
 end
 
 end InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge

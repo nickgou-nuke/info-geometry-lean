@@ -225,6 +225,171 @@ theorem doubleBracket_supertrace_orthogonal_little_group
           rw [hz, zero_mul, Matrix.trace_zero]
   rw [mul_add, Matrix.trace_add, h1, h2, add_zero]
 
+/-- **Peirce Grading of `BCH-4` Commutators:**
+For `P² = P`, `Q = 1 - P`, and `Ω = lieComm P H`:
+1. `c₁ = lieComm Ω P` is purely off-diagonal (`P * c₁ * P = 0 ∧ Q * c₁ * Q = 0`),
+2. `c₂ = lieComm Ω c₁` is purely block-diagonal (`P * c₂ * Q = 0 ∧ Q * c₂ * P = 0`). -/
+theorem peirce_bch4_commutator_grading {R : Type*} [Ring R] (P H : R) (hP : P * P = P) :
+    let Q := 1 - P
+    let Ω := lieComm P H
+    let c1 := lieComm Ω P
+    let c2 := lieComm Ω c1
+    P * c1 * P = 0 ∧ Q * c1 * Q = 0 ∧
+    P * c2 * Q = 0 ∧ Q * c2 * P = 0 := by
+  intro Q Ω c1 c2
+  have hPP : ∀ M : R, P * (P * M) = P * M := fun M => by rw [← mul_assoc, hP]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · dsimp [c1, Ω, lieComm]
+    simp only [sub_mul, mul_sub, mul_assoc, hPP, hP]
+    abel
+  · dsimp [c1, Q, Ω, lieComm]
+    simp only [sub_mul, mul_sub, one_mul, mul_one, mul_assoc, hPP, hP]
+    abel
+  · dsimp [c2, c1, Ω, Q, lieComm]
+    simp only [sub_mul, mul_sub, mul_one, mul_assoc, hPP, hP]
+    abel
+  · dsimp [c2, c1, Ω, Q, lieComm]
+    simp only [sub_mul, mul_sub, one_mul, mul_assoc, hPP, hP]
+    abel
+
+/-- **McWeeny Differential Fixed-Point on Peirce Off-Diagonal Tangents:**
+For `P² = P` and any purely off-diagonal tangent vector `δ = P * X * (1 - P) + (1 - P) * X * P`,
+the Fréchet derivative of `mcweenyPurify` at `P` equals `δ`:
+`3 * (P * δ + δ * P) - 2 * (P^2 * δ + P * δ * P + δ * P^2) = δ`. -/
+theorem mcweeny_preserves_peirce_tangent {R : Type*} [Ring R] (P X : R) (hP : P * P = P) :
+    let δ := P * X * (1 - P) + (1 - P) * X * P
+    3 * (P * δ + δ * P) - 2 * (P ^ 2 * δ + P * δ * P + δ * P ^ 2) = δ := by
+  intro δ
+  have hPP : ∀ M : R, P * (P * M) = P * M := fun M => by rw [← mul_assoc, hP]
+  have hPδP : P * δ * P = 0 := by
+    dsimp [δ]
+    simp only [sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, hPP, hP]
+    abel
+  have hanticomm : P * δ + δ * P = δ := by
+    dsimp [δ]
+    simp only [sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, hPP, hP]
+    abel
+  have hsq : P ^ 2 = P := by rw [sq, hP]
+  rw [hsq, hPδP, add_zero]
+  calc
+    3 * (P * δ + δ * P) - 2 * (P * δ + δ * P)
+        = P * δ + δ * P := by noncomm_ring
+    _ = δ := hanticomm
+
+/-- **Cartan Symmetric-Space Differential of `M_Ising(J) = (1/2)(3J - J³)` (scaled by 2):**
+At any Cartan involution `J` (`J^2 = 1`):
+1. **Vertical Isotropy Annihilation (`J * δ = δ * J`):** `3 * δ - (J^2 * δ + J * δ * J + δ * J^2) = 0`,
+2. **Horizontal Coset Identity (`J * δ = -δ * J`):** `3 * δ - (J^2 * δ + J * δ * J + δ * J^2) = 2 * δ`. -/
+theorem cartan_mcweeny_differential_split {R : Type*} [Ring R] (J δ : R) (hJ : J * J = 1) :
+    (J * δ = δ * J → 3 * δ - (J ^ 2 * δ + J * δ * J + δ * J ^ 2) = 0) ∧
+    (J * δ = -δ * J → 3 * δ - (J ^ 2 * δ + J * δ * J + δ * J ^ 2) = 2 * δ) := by
+  have hsq : J ^ 2 = 1 := by rw [sq, hJ]
+  refine ⟨?_, ?_⟩
+  · intro hcomm
+    rw [hsq, one_mul, mul_one, mul_assoc, ← hcomm, ← mul_assoc, hJ, one_mul]
+    noncomm_ring
+  · intro hanti
+    rw [hsq, one_mul, mul_one, hanti, neg_mul, neg_mul, mul_assoc, hJ, mul_one]
+    noncomm_ring
+
+/-- **5-Graded KKT Superalgebra Structure Inside an Associative Ring `R`:**
+Models subspaces `g_m2, g_m1, g_0, g_p1, g_p2 : R → Prop` graded by a Cartan
+involution `J` (`J^2 = 1`) such that bosonic grades (`-2, 0, +2`) commute with `J`
+and fermionic chiral sheets (`-1, +1`) anticommute with `J`. -/
+structure KKT5GradedCartan (R : Type*) [Ring R] where
+  J : R
+  hJ_sq : J * J = 1
+  is_gm2 : R → Prop
+  is_gm1 : R → Prop
+  is_g0  : R → Prop
+  is_gp1 : R → Prop
+  is_gp2 : R → Prop
+  comm_gm2 : ∀ X, is_gm2 X → J * X = X * J
+  comm_g0  : ∀ X, is_g0 X  → J * X = X * J
+  comm_gp2 : ∀ X, is_gp2 X → J * X = X * J
+  anti_gm1 : ∀ X, is_gm1 X → J * X = -X * J
+  anti_gp1 : ∀ X, is_gp1 X → J * X = -X * J
+
+namespace KKT5GradedCartan
+
+variable {R : Type*} [Ring R] (K : KKT5GradedCartan R)
+
+/-- Bosonic isotropy subalgebra `𝔨 = 𝔤₋₂ ⊕ 𝔤₀ ⊕ 𝔤₊₂` (`J * X = X * J`). -/
+def inBosonicK (X : R) : Prop := K.J * X = X * K.J
+
+/-- Fermionic chiral tangent space `𝔭 = 𝔤₋₁ ⊕ 𝔤₊₁` (`J * X = -X * J`). -/
+def inFermionicP (X : R) : Prop := K.J * X = -X * K.J
+
+theorem grade_to_cartan_sector (X : R) :
+    (K.is_gm2 X ∨ K.is_g0 X ∨ K.is_gp2 X → K.inBosonicK X) ∧
+    (K.is_gm1 X ∨ K.is_gp1 X → K.inFermionicP X) := by
+  refine ⟨?_, ?_⟩
+  · rintro (h | h | h)
+    · exact K.comm_gm2 X h
+    · exact K.comm_g0 X h
+    · exact K.comm_gp2 X h
+  · rintro (h | h)
+    · exact K.anti_gm1 X h
+    · exact K.anti_gp1 X h
+
+theorem fermionic_sheets_generate_bosonic_k {X Y : R}
+    (hX : K.inFermionicP X) (hY : K.inFermionicP Y) :
+    K.inBosonicK (X * Y + Y * X) ∧ K.inBosonicK (X * Y - Y * X) := by
+  have hXY : K.J * (X * Y) = (X * Y) * K.J := by
+    calc
+      K.J * (X * Y) = (K.J * X) * Y := by rw [mul_assoc]
+      _ = -(X * K.J) * Y := by rw [hX]; noncomm_ring
+      _ = -X * (K.J * Y) := by rw [← neg_mul, mul_assoc]
+      _ = -X * (-Y * K.J) := by rw [hY]
+      _ = (X * Y) * K.J := by noncomm_ring
+  have hYX : K.J * (Y * X) = (Y * X) * K.J := by
+    calc
+      K.J * (Y * X) = (K.J * Y) * X := by rw [mul_assoc]
+      _ = -(Y * K.J) * X := by rw [hY]; noncomm_ring
+      _ = -Y * (K.J * X) := by rw [← neg_mul, mul_assoc]
+      _ = -Y * (-X * K.J) := by rw [hX]
+      _ = (Y * X) * K.J := by noncomm_ring
+  refine ⟨?_, ?_⟩
+  · unfold inBosonicK
+    rw [mul_add, add_mul, hXY, hYX]
+  · unfold inBosonicK
+    rw [mul_sub, sub_mul, hXY, hYX]
+
+theorem bosonic_comm_fermionic_in_p {B F : R}
+    (hB : K.inBosonicK B) (hF : K.inFermionicP F) :
+    K.inFermionicP (B * F - F * B) := by
+  have hBF : K.J * (B * F) = -(B * F) * K.J := by
+    calc
+      K.J * (B * F) = (K.J * B) * F := by rw [mul_assoc]
+      _ = (B * K.J) * F := by rw [hB]
+      _ = B * (K.J * F) := by rw [mul_assoc]
+      _ = B * (-F * K.J) := by rw [hF]
+      _ = -(B * F) * K.J := by noncomm_ring
+  have hFB : K.J * (F * B) = -(F * B) * K.J := by
+    calc
+      K.J * (F * B) = (K.J * F) * B := by rw [mul_assoc]
+      _ = -(F * K.J) * B := by rw [hF]; noncomm_ring
+      _ = -F * (K.J * B) := by rw [← neg_mul, mul_assoc]
+      _ = -F * (B * K.J) := by rw [hB]
+      _ = -(F * B) * K.J := by noncomm_ring
+  unfold inFermionicP
+  rw [mul_sub, hBF, hFB]
+  noncomm_ring
+
+/-- **McWeeny Cartan Differential Filter on 5-Graded KKT Sectors:**
+1. Bosonic sectors (`-2, 0, +2`) are annihilated by the McWeeny Cartan differential.
+2. Fermionic chiral sheets (`-1, +1`) are preserved (scaled by `2`). -/
+theorem mcweeny_filter_kkt_sectors (X : R) :
+    (K.is_gm2 X ∨ K.is_g0 X ∨ K.is_gp2 X →
+      3 * X - (K.J ^ 2 * X + K.J * X * K.J + X * K.J ^ 2) = 0) ∧
+    (K.is_gm1 X ∨ K.is_gp1 X →
+      3 * X - (K.J ^ 2 * X + K.J * X * K.J + X * K.J ^ 2) = 2 * X) := by
+  have hdiff := cartan_mcweeny_differential_split K.J X K.hJ_sq
+  have hsec := K.grade_to_cartan_sector X
+  exact ⟨fun h => hdiff.1 (hsec.1 h), fun h => hdiff.2 (hsec.2 h)⟩
+
+end KKT5GradedCartan
+
 end PeirceDoubleBracket
 
 /-! ## 3. Orthosymplectic / `J`-Metric Compatibility of BCH, Cayley, and McWeeny -/
@@ -534,7 +699,9 @@ theorem mcweeny_critical_strip_polarization (σ t : ℝ) (h0 : 0 ≤ σ) (h1 : �
     (1 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 ∧
     (0 < σ → σ < 1 / 2 → (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re < σ) ∧
     (1 / 2 < σ → σ < 1 → σ < (mcweenyPurify ((σ : ℂ) + Complex.I * (t : ℂ))).re) := by
-  have hsq : (σ - 1 / 2) ^ 2 ≤ 1 / 4 := by nlinarith
+  have hsq : (σ - 1 / 2) ^ 2 ≤ 1 / 4 := by
+    have hmul : 0 ≤ σ * (1 - σ) := mul_nonneg h0 (sub_nonneg.mpr h1)
+    nlinarith
   have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
   have hfac : (1 : ℝ) ≤ 3 / 2 + 6 * t ^ 2 - 2 * (σ - 1 / 2) ^ 2 := by linarith
   have hpol := mcweeny_offline_basin_polarization σ t
@@ -625,5 +792,130 @@ theorem kkt_five_graded_osp_mcweeny_bridge
     mcweeny_commutes_with_little_group hg,
     mcweeny_quadratic_defect_identity P,
   ⟩
+
+/-! ## 5. Concrete `4 × 4` Rational `osp(2|2)` Cartan Witness -/
+
+section OSP22ConcreteWitness
+
+/-- **Explicit `4 × 4` Rational Cartan Involution `J = diag(1, 1, -1, -1)` for `osp(2|2)`:**
+Matches the `ℤ₂` fermion-number grading `Γ = diag(+1, +1, -1, -1)` from `generated_casimirs_klein_cas.jl`. -/
+def osp22CartanJ : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![1, 0,  0,  0;
+     0, 1,  0,  0;
+     0, 0, -1,  0;
+     0, 0,  0, -1]
+
+theorem osp22CartanJ_sq : osp22CartanJ * osp22CartanJ = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [osp22CartanJ]
+
+theorem osp22_cartan_noncomm_witness :
+    osp22CartanJ * (!![0, 0, 1, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℚ) ≠
+      (!![0, 0, 1, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0] : Matrix (Fin 4) (Fin 4) ℚ) * osp22CartanJ := by
+  intro h
+  have h02 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℚ => M 0 2) h
+  norm_num [osp22CartanJ] at h02
+
+private lemma osp22CartanJ_mul_apply (X : Matrix (Fin 4) (Fin 4) ℚ) (i j : Fin 4) :
+    (osp22CartanJ * X) i j = osp22CartanJ i i * X i j := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
+  · intro k _ hki
+    have : osp22CartanJ i k = 0 := by
+      fin_cases i <;> fin_cases k <;> first | exact False.elim (hki rfl) | norm_num [osp22CartanJ]
+    rw [this, zero_mul]
+  · intro hi; exact absurd (Finset.mem_univ i) hi
+
+private lemma mul_osp22CartanJ_apply (X : Matrix (Fin 4) (Fin 4) ℚ) (i j : Fin 4) :
+    (X * osp22CartanJ) i j = X i j * osp22CartanJ j j := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single j]
+  · intro k _ hkj
+    have : osp22CartanJ k j = 0 := by
+      fin_cases k <;> fin_cases j <;> first | exact False.elim (hkj rfl) | norm_num [osp22CartanJ]
+    rw [this, mul_zero]
+  · intro hj; exact absurd (Finset.mem_univ j) hj
+
+/-- **Concrete `KKT5GradedCartan` Witness on `Matrix (Fin 4) (Fin 4) ℚ`:**
+Assigns grades `-2, -1, 0, +1, +2` directly via the exact `osp(2|2)` weight-difference
+pattern `z = (+1, -1, +1/2, -1/2)` from `generated_casimirs_klein_cas.jl`. -/
+def osp22KKTCartan : KKT5GradedCartan (Matrix (Fin 4) (Fin 4) ℚ) where
+  J := osp22CartanJ
+  hJ_sq := osp22CartanJ_sq
+  is_gm2 X := ∀ i j, X i j ≠ 0 → i = 1 ∧ j = 0
+  is_gm1 X := ∀ i j, X i j ≠ 0 → (i = 1 ∧ (j = 2 ∨ j = 3)) ∨ ((i = 2 ∨ i = 3) ∧ j = 0)
+  is_g0  X := ∀ i j, X i j ≠ 0 → i = j
+  is_gp1 X := ∀ i j, X i j ≠ 0 → (i = 0 ∧ (j = 2 ∨ j = 3)) ∨ ((i = 2 ∨ i = 3) ∧ j = 1)
+  is_gp2 X := ∀ i j, X i j ≠ 0 → i = 0 ∧ j = 1
+  comm_gm2 X hX := by
+    ext i j; rw [osp22CartanJ_mul_apply, mul_osp22CartanJ_apply]
+    by_cases h : X i j = 0
+    · simp [h]
+    · obtain ⟨rfl, rfl⟩ := hX i j h
+      simp [osp22CartanJ]
+  comm_g0 X hX := by
+    ext i j; rw [osp22CartanJ_mul_apply, mul_osp22CartanJ_apply]
+    by_cases h : X i j = 0
+    · simp [h]
+    · rw [hX i j h]; ring
+  comm_gp2 X hX := by
+    ext i j; rw [osp22CartanJ_mul_apply, mul_osp22CartanJ_apply]
+    by_cases h : X i j = 0
+    · simp [h]
+    · obtain ⟨rfl, rfl⟩ := hX i j h
+      simp [osp22CartanJ]
+  anti_gm1 X hX := by
+    ext i j; rw [osp22CartanJ_mul_apply, neg_mul, Matrix.neg_apply, mul_osp22CartanJ_apply]
+    by_cases h : X i j = 0
+    · simp [h]
+    · rcases hX i j h with ⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl⟩ <;>
+        simp [osp22CartanJ]
+  anti_gp1 X hX := by
+    ext i j; rw [osp22CartanJ_mul_apply, neg_mul, Matrix.neg_apply, mul_osp22CartanJ_apply]
+    by_cases h : X i j = 0
+    · simp [h]
+    · rcases hX i j h with ⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl⟩ <;>
+        simp [osp22CartanJ]
+
+/-- **Concrete `osp(2|2)` Bosonic (`𝔤₊₂`) & Fermionic (`𝔤₊₁`) Witness Generators:**
+Certifies that the McWeeny differential filter annihilates the bosonic raising generator
+`E₊₂` while preserving (scaling by `2`) the odd supercharge generator `S₊₁`. -/
+def osp22GenPlus2 : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![0, 1, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
+
+def osp22GenPlus1 : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![0, 0, 1, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0;
+     0, 1, 0, 0]
+
+/-- Explicit non-commutativity witness on `Matrix (Fin 4) (Fin 4) ℚ` (`osp22CartanJ * osp22GenPlus1 ≠ osp22GenPlus1 * osp22CartanJ`). -/
+theorem osp22_noncomm_witness :
+    ∃ A B : Matrix (Fin 4) (Fin 4) ℚ, A * B ≠ B * A :=
+  ⟨osp22CartanJ, osp22GenPlus1, by
+    intro h
+    have h02 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℚ => M 0 2) h
+    norm_num [osp22CartanJ, osp22GenPlus1] at h02⟩
+
+theorem osp22_kkt_witness_verified :
+    osp22KKTCartan.is_gp2 osp22GenPlus2 ∧
+    osp22KKTCartan.is_gp1 osp22GenPlus1 ∧
+    3 * osp22GenPlus2 - (osp22CartanJ ^ 2 * osp22GenPlus2 +
+      osp22CartanJ * osp22GenPlus2 * osp22CartanJ + osp22GenPlus2 * osp22CartanJ ^ 2) = 0 ∧
+    3 * osp22GenPlus1 - (osp22CartanJ ^ 2 * osp22GenPlus1 +
+      osp22CartanJ * osp22GenPlus1 * osp22CartanJ + osp22GenPlus1 * osp22CartanJ ^ 2) =
+      2 * osp22GenPlus1 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [osp22GenPlus2] at hij ⊢
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [osp22GenPlus1] at hij ⊢
+  · exact (osp22KKTCartan.mcweeny_filter_kkt_sectors osp22GenPlus2).1 (Or.inr (Or.inr (by
+      intro i j hij; fin_cases i <;> fin_cases j <;> simp [osp22GenPlus2] at hij ⊢)))
+  · exact (osp22KKTCartan.mcweeny_filter_kkt_sectors osp22GenPlus1).2 (Or.inr (by
+      intro i j hij; fin_cases i <;> fin_cases j <;> simp [osp22GenPlus1] at hij ⊢))
+
+end OSP22ConcreteWitness
 
 end InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge

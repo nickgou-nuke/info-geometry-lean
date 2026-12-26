@@ -17,6 +17,12 @@ namespace InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge
 #print axioms doubleBracket_annihilates_little_group
 #print axioms doubleBracket_id_on_tangent
 #print axioms doubleBracket_supertrace_orthogonal_little_group
+#print axioms peirce_bch4_commutator_grading
+#print axioms mcweeny_preserves_peirce_tangent
+#print axioms cartan_mcweeny_differential_split
+#print axioms KKT5GradedCartan.grade_to_cartan_sector
+#print axioms KKT5GradedCartan.fermionic_sheets_generate_bosonic_k
+#print axioms KKT5GradedCartan.bosonic_comm_fermionic_in_p
 #print axioms commutator_isJSkewAdjoint
 #print axioms adSkew_preserves_isJAdjoint
 #print axioms adSkew_iter_preserves_isJAdjoint
@@ -35,5 +41,10 @@ namespace InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge
 #print axioms mcweeny_critical_strip_polarization
 #print axioms mcweeny_critical_strip_sign_separation
 #print axioms kkt_five_graded_osp_mcweeny_bridge
+#print axioms KKT5GradedCartan.mcweeny_filter_kkt_sectors
+#print axioms osp22CartanJ_sq
+#print axioms osp22_noncomm_witness
+#print axioms osp22KKTCartan
+#print axioms osp22_kkt_witness_verified
 
 end InfoGeometry.Canonical.KKTFiveGradedOSpMcWeenyBridge

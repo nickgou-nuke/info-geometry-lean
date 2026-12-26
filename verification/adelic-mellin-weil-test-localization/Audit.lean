@@ -1,0 +1,67 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.ArchimedeanCountertermBound
+import InfoGeometry.Canonical.MellinTestLocalization
+import InfoGeometry.Physics.AdelicMellinWeilTestLocalization
+
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.gammaTerm
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.gammaTerm_split
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.gammaTerm_abs_bound
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.reciprocal_square_step
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.reciprocal_square_sum
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.reciprocal_square_sum_le_two
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.partialSymbol
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.gamma_sum_abs
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.partialSymbol_bound
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.limitSymbol_bound
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.archCost
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.archResponse
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.archCost_nonnegative
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.archResponse_upper
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.partial_arch_upper
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.limit_arch_upper
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.unit_phase_norm_bound
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.translated_arch_cost
+#print axioms InfoGeometry.Canonical.ArchimedeanCountertermBound.localization_cost_floor
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.kernel_add
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.kernel_nat_mul
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.difference
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.difference_eval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.exists_raw_selector
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.exists_selector
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.selector
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.selector_eval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.lift
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.lift_eval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.TranslationEvaluator.eval_surjective
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.polynomialEvaluator
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.atomic_monomial_eval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.zeroPoleTarget
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.poleFreeLift
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.spectralEval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.poleTerm
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.poleFree_spectral
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.poleFree_eval
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.poleFree_pole
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.jetIdeal
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.jetIdeals_coprime
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.exists_jet_localizer
+#print axioms InfoGeometry.Canonical.MellinTestLocalization.exists_packet_readout_localizer
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.adjusted_spectral
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.adjusted_pole
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.energy
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.energy_pos
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.odd_twisted
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.budget
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.counterterm_upper
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.odd_negative_margin
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.odd_observation_zero
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.reflection_identity
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.LocalizedWeilModel.adelic_mellin_weil_test_localization_archimedean_counterterm
+#print axioms InfoGeometry.Physics.AdelicMellinWeilTestLocalization.modular_adelic_mellin_weil

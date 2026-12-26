@@ -5,6 +5,8 @@ Authors: InfoGeometry Engine Contributors
 -/
 
 import InfoGeometry.Physics.Cl11ChiralCARBridge
+import InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization
+import InfoGeometry.Physics.AdelicMellinWeilTestLocalization
 import InfoGeometry.Physics.ArnoldFiniteGroupCore
 import InfoGeometry.Physics.CuprateFLStarFormalization
 import InfoGeometry.Algebra.FiniteSpinAlgebra

@@ -2560,6 +2560,10 @@ import InfoGeometry.Canonical.ModularCartanKreinPolarizationEquivariantChernWeil
 import InfoGeometry.Canonical.ModularCartanPolarizedWitness
 import InfoGeometry.Canonical.ModularParaKahlerCartanHodgeBerezinianQuantization
 import InfoGeometry.Canonical.CartanKreinPointwiseWitness
+import InfoGeometry.Canonical.ArchimedeanCountertermBound
+import InfoGeometry.Canonical.MellinCartanKreinPrefix
+import InfoGeometry.Canonical.MellinCartanKreinCurvature
+import InfoGeometry.Canonical.MellinTestLocalization
 
 namespace InfoGeometry
 

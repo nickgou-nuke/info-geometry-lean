@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+
+import InfoGeometry.Canonical.MellinCartanKreinCurvature
+import InfoGeometry.Canonical.MellinCartanKreinPrefix
+import InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization
+
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify_zero
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify_one
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify_mul
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify_pow
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.complexify_zero_iff
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.real_seed_readout
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.feature_is_cyclic
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.seed
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.radical
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.observable_cyclic
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.seed_power_zero
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.exists_observable_order
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.seed_energy_iff
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.curvaturePacket
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.curvaturePacket_length
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.exists_curvature_prime
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.sample_power_expansion
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.primePowerCoefficient
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.primePowerCoefficient_zero
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.squareZero_mellin_radical
+#print axioms InfoGeometry.Canonical.MellinCartanKreinCurvature.curvature_weil_critical_line
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.realPart
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.imagPart
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.readoutGram
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.readout_zero
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.readout_neg
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.readout_nonneg
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.readout_pos
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefixMap
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_apply
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_full
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.stackedGram
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.stacked_neg
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.stacked_pos
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_energy_mono
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.reflection
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.reflection_invol
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.reflection_fixed
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_transverse
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.PrefixRealization
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.PrefixRealization.toTail
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_weil_reflection
+#print axioms InfoGeometry.Canonical.MellinCartanKreinPrefix.prefix_critical_line
+#print axioms InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization.Realization
+#print axioms InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization.Realization.descent
+#print axioms InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization.Realization.adelic_mellin_cartan_krein_spectral_realization_weil_positivity
+#print axioms InfoGeometry.Physics.AdelicMellinCartanKreinSpectralRealization.modular_prefix_critical_line

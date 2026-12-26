@@ -1,0 +1,14 @@
+/-
+Copyright (c) 2026 InfoGeometry Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: InfoGeometry Engine Contributors
+-/
+import InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge
+
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.weightedEulerTwoBlock_common
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.graded_independent_weilWeight_logBerezinian_eq
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.cohomological_weighted_euler_berezinian_eq
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.cohomological_weighted_euler_adelic_height_eq
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.witness_balanced_cancel
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.witness_unequal_weights_sdim_zero
+#print axioms InfoGeometry.Canonical.WeightedEulerBerezinianIndexBridge.witness_nontrivial_phase

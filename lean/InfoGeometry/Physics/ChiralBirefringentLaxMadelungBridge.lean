@@ -268,6 +268,38 @@ theorem mcweeny_quadratic_contraction {R : Type*} [Ring R] (P : R) :
   unfold mcweenyPurify
   noncomm_ring
 
+/-- **Division-Free Newton–Schulz Inversion Step `NS(M, X) = X * (2 - M * X)`.** -/
+def newtonSchulzInvStep {R : Type*} [Ring R] (M X : R) : R :=
+  X * (2 - M * X)
+
+/-- **Theorem 8 (Quadratic Newton–Schulz Inversion Contraction):**
+Over any associative ring `R`, the residual `1 - M * X` contracts quadratically under
+one Newton–Schulz step: `1 - M * NS(M, X) = (1 - M * X)^2`. -/
+theorem newton_schulz_quadratic_contraction {R : Type*} [Ring R] (M X : R) :
+    1 - M * newtonSchulzInvStep M X = (1 - M * X) ^ 2 := by
+  unfold newtonSchulzInvStep
+  noncomm_ring
+
+/-- **Theorem 9 (Cayley Spectral Horizon Compactification):**
+For every real spectral parameter `λ : ℝ` (modeling an arbitrary skew-Hermitian
+eigenvalue `i * λ` of `α • Ω`), `1 - i * λ ≠ 0` and the Cayley multiplier
+`(1 + i * λ) / (1 - i * λ)` lies strictly on the unit circle `‖·‖ = 1`. -/
+theorem cayley_imaginary_axis_unit_circle (lam : ℝ) :
+    (1 - Complex.I * (lam : ℂ)) ≠ 0 ∧
+    ‖(1 + Complex.I * (lam : ℂ)) / (1 - Complex.I * (lam : ℂ))‖ = 1 := by
+  have hden : (1 - Complex.I * (lam : ℂ)) ≠ 0 := by
+    intro h0
+    have hre := congr_arg Complex.re h0
+    simp [Complex.sub_re, Complex.mul_re] at hre
+  refine ⟨hden, ?_⟩
+  rw [norm_div]
+  have hnorm_eq : ‖1 + Complex.I * (lam : ℂ)‖ = ‖1 - Complex.I * (lam : ℂ)‖ := by
+    have hsq : Complex.normSq (1 + Complex.I * (lam : ℂ)) =
+        Complex.normSq (1 - Complex.I * (lam : ℂ)) := by
+      simp [Complex.normSq_apply]
+    simp [Complex.norm_eq_sqrt_sq_add_sq]
+  rw [hnorm_eq, div_self (norm_ne_zero_iff.mpr hden)]
+
 end McWeenyPurification
 
 end

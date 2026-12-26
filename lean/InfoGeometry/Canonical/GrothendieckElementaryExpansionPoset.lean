@@ -6,6 +6,7 @@ Authors: InfoGeometry Engine Contributors
 import OAI.CategoryTheory.Globular.Main
 import HomotopyHypothesis.Blueprint.Main
 import InfoGeometry.OperatorAlgebra.PeirceSpine.Tetraktys
+import InfoGeometry.Canonical.GrothendieckElementaryExpansionOperatorCalculus
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
 /-!
@@ -236,9 +237,8 @@ theorem elementary_pushout_induces_bruhat_partition
     exact hp
   refine ⟨p, hp, ?_⟩
   intro A D
-  have hMirror := inner_godel_outer_friedman_bruhat_mirror hpRing A D
-  rcases hMirror with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, hsum, horth, horth'⟩
-  exact ⟨horth, horth', hsum⟩
+  dsimp only
+  exact ⟨by peirce_nf hpRing, by peirce_nf hpRing, by peirce_nf hpRing⟩
 
 /-- Any sequentially composable 3-chain of `(n + 1)`-cells `f₁, f₂, f₃ : G.Cell (n + 1)` in a
 globular set `G` (`G.target n f₁ = G.source n f₂` and `G.target n f₂ = G.source n f₃`) has
@@ -651,18 +651,22 @@ theorem gh7_grothendieck_elementary_expansion_peirce_bruhat_master_synthesis
     (G_m_inv * P_hat_m * G_m = P ∧ G_m_inv * W_hat * G_m = 1 - P) ∧
     (P_hat_m * P_hat_m = P_hat_m ∧ W_hat * W_hat = W_hat ∧
      P_hat_m + W_hat = 1 ∧ P_hat_m * W_hat = 0 ∧ W_hat * P_hat_m = 0) ∧
-    globBoundary P A (globBoundary P A U) = 0 ∧
-    evenGrade P (i_exp P A u0 - u0) = - comm (conePlus P A) (coneMinus P A * u0) ∧
-    (r_ret P A (i_exp P A u0) = u0 ∧ i_exp P A (r_ret P A v_hat) = v_hat) := by
+    GrothendieckElementaryExpansionOperatorCalculus.globBoundary P A
+      (GrothendieckElementaryExpansionOperatorCalculus.globBoundary P A U) = 0 ∧
+    evenGrade P (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation P A A u0 - u0) =
+      - comm (conePlus P A) (coneMinus P A * u0) ∧
+    (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugationRetraction P A A
+      (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation P A A u0) = u0 ∧
+     GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation P A A
+      (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugationRetraction P A A v_hat) = v_hat) := by
   have h_test : GlobularSet.ExactBoundaryTest (Model.underlyingMap i) :=
     elementary_expansion_exactBoundaryTest C hC X hX n a Y i b square
   have hW : Model.WeakEquivalence hC i :=
     Model.weakEquivalence_of_exactBoundaryTest hC i h_test
-  have hM := inner_godel_outer_friedman_bruhat_mirror hP A D
   have hG1 : (1 + conePlus P A) * (1 - coneMinus P D) *
-      ((1 + coneMinus P D) * (1 - conePlus P A)) = 1 := hM.2.2.2.2.2.2.2.2.2.1
+      ((1 + coneMinus P D) * (1 - conePlus P A)) = 1 := by peirce_nf hP
   have hG2 : (1 + coneMinus P D) * (1 - conePlus P A) *
-      ((1 + conePlus P A) * (1 - coneMinus P D)) = 1 := hM.2.2.2.2.2.2.2.2.2.2.1
+      ((1 + conePlus P A) * (1 - coneMinus P D)) = 1 := by peirce_nf hP
   have hConjMul :
       (1 + conePlus P A) * (1 - coneMinus P D) * (U * V) *
         ((1 + coneMinus P D) * (1 - conePlus P A)) =
@@ -684,12 +688,10 @@ theorem gh7_grothendieck_elementary_expansion_peirce_bruhat_master_synthesis
             ((1 + coneMinus P D) * (1 - conePlus P A))) := by simp only [mul_assoc]
   have hFwdP : (1 + conePlus P A) * (1 - coneMinus P D) * P *
       ((1 + coneMinus P D) * (1 - conePlus P A)) =
-      P - genPhi P A D - genSig P A D + genV P A D * conePlus P A :=
-    hM.2.2.2.2.2.2.2.2.2.2.2.1
+      P - genPhi P A D - genSig P A D + genV P A D * conePlus P A := by peirce_nf hP
   have hFwdW : (1 + conePlus P A) * (1 - coneMinus P D) * (1 - P) *
       ((1 + coneMinus P D) * (1 - conePlus P A)) =
-      (1 - P) + genPhi P A D + genSig P A D - genV P A D * conePlus P A :=
-    hM.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (1 - P) + genPhi P A D + genSig P A D - genV P A D * conePlus P A := by peirce_nf hP
   have hRevP :
       (1 + coneMinus P D) * (1 - conePlus P A) *
         (P - genPhi P A D - genSig P A D + genV P A D * conePlus P A) *
@@ -720,15 +722,27 @@ theorem gh7_grothendieck_elementary_expansion_peirce_bruhat_master_synthesis
             ((1 + conePlus P A) * (1 - coneMinus P D))) := by simp only [mul_assoc]
       _ = 1 * (1 - P) * 1 := by rw [hG2]
       _ = 1 - P := by simp only [one_mul, mul_one]
-  have hGlob := (internal_globular_boundary_squared_zero hP A U).2.2.2
-  have hShift := (constructive_elementary_expansion_word_and_commutator_shift hP A U).2
-  have hRet := constructive_elementary_expansion_retraction_isomorphism hP A U V U V
+  have hGlob := (GrothendieckElementaryExpansionOperatorCalculus.internal_globular_boundary_squared_zero P A U hP).2.2.2
+  have hShift := (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation_even_shift_eq_reverse_commutator P A A U hP).2
+  have hP_hat_eq :
+      GrothendieckElementaryExpansionOperatorCalculus.conjugatedCornerIdempotent P A A =
+        dressedPeirceProjector P A A := by
+    dsimp [GrothendieckElementaryExpansionOperatorCalculus.conjugatedCornerIdempotent,
+      GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation,
+      GrothendieckElementaryExpansionOperatorCalculus.cornerConjugator,
+      GrothendieckElementaryExpansionOperatorCalculus.cornerConjugatorInv,
+      dressedPeirceProjector, genPhi, genSig, genV]
+    peirce_nf hP
+  have hRet := GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation_projection_retraction_isomorphism P A A U V U V hP
+  have hRet2 :
+      GrothendieckElementaryExpansionOperatorCalculus.cornerConjugation P A A
+        (GrothendieckElementaryExpansionOperatorCalculus.cornerConjugationRetraction P A A
+          (dressedPeirceProjector P A A * V * dressedPeirceProjector P A A)) =
+        dressedPeirceProjector P A A * V * dressedPeirceProjector P A A := by
+    simpa only [hP_hat_eq] using hRet.2.2.1
   exact ⟨h_test, hW, ⟨Model.homotopyGroupIsoOfWeakEquivalence i hC hW x k⟩,
          ⟨hG1, hG2⟩, hConjMul, ⟨hFwdP, hFwdW⟩, ⟨hRevP, hRevW⟩,
-         ⟨hM.2.2.2.2.2.2.2.1, hM.2.2.2.2.2.2.2.2.1,
-          hM.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-          hM.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-          hM.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩,
-         hGlob, hShift, ⟨hRet.1, hRet.2.1⟩⟩
+         ⟨by peirce_nf hP, by peirce_nf hP, by peirce_nf hP, by peirce_nf hP, by peirce_nf hP⟩,
+         hGlob, hShift, ⟨hRet.2.1, hRet2⟩⟩
 
 end InfoGeometry.Canonical.GrothendieckElementaryExpansionPoset

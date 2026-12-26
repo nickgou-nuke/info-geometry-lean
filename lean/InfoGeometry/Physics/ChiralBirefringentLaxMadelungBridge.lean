@@ -302,6 +302,81 @@ theorem cayley_imaginary_axis_unit_circle (lam : ℝ) :
 
 end McWeenyPurification
 
+section KKTGrassmannianAndMcWeenyOSp
+
+/-- **Theorem 10 (Wigner Little-Group Annihilation `ad_P(g_0) = 0`):**
+For any idempotent `P * P = P` and `Q = 1 - P` in an associative ring `R`, the
+adjoint action `ringComm P` annihilates the Peirce diagonal stabilizer `g_0`. -/
+theorem peirce_ad_little_group_vanishes {R : Type*} [Ring R]
+    (P X : R) (hP : P * P = P) :
+    ringComm P (P * X * P + (1 - P) * X * (1 - P)) = 0 := by
+  have hP2 : ∀ A : R, P * (P * A) = P * A := fun A => by rw [← mul_assoc, hP]
+  unfold ringComm
+  simp only [add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, hP, hP2]
+  abel
+
+/-- **Theorem 11 (Para-Kähler Tangent Projection `ad_P^2|_m = id_m`):**
+On the off-diagonal Peirce tangent space `m = P X Q + Q X P`, `ad_P^2` acts as the
+exact identity. -/
+theorem peirce_ad_sq_para_kahler_tangent {R : Type*} [Ring R]
+    (P X : R) (hP : P * P = P) :
+    ringComm P (ringComm P (P * X * (1 - P) + (1 - P) * X * P)) =
+      P * X * (1 - P) + (1 - P) * X * P := by
+  have hP2 : ∀ A : R, P * (P * A) = P * A := fun A => by rw [← mul_assoc, hP]
+  unfold ringComm
+  simp only [add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, hP, hP2]
+  abel
+
+/-- **Theorem 12 (KKT Minimal Polynomial `ad_P^3 = ad_P`):**
+For any idempotent `P * P = P` and any operator `X` in an associative ring `R`,
+`ad_P^3(X) = ad_P(X)`. -/
+theorem peirce_ad_cubed_eq_ad {R : Type*} [Ring R]
+    (P X : R) (hP : P * P = P) :
+    ringComm P (ringComm P (ringComm P X)) = ringComm P X := by
+  have hP2 : ∀ A : R, P * (P * A) = P * A := fun A => by rw [← mul_assoc, hP]
+  unfold ringComm
+  simp only [sub_mul, mul_sub, mul_assoc, hP, hP2]
+  abel
+
+/-- **Theorem 13 (McWeeny Equivariance with Little-Group / OSp Symmetries):**
+If `U` commutes with `P`, then `U` commutes with `mcweenyPurify P = 3P² - 2P³`. -/
+theorem mcweeny_commutes_with_symmetry {R : Type*} [Ring R]
+    (U P : R) (hUP : U * P = P * U) :
+    U * mcweenyPurify P = mcweenyPurify P * U := by
+  have hUP2 : U * P ^ 2 = P ^ 2 * U := by
+    rw [pow_two, ← mul_assoc, hUP, mul_assoc, hUP, ← mul_assoc]
+  have hUP3 : U * P ^ 3 = P ^ 3 * U := by
+    rw [pow_succ, ← mul_assoc, hUP2, mul_assoc, hUP, ← mul_assoc]
+  unfold mcweenyPurify
+  have hc3 : U * (3 : R) = (3 : R) * U := (Nat.cast_commute 3 U).symm.eq
+  have hc2 : U * (2 : R) = (2 : R) * U := (Nat.cast_commute 2 U).symm.eq
+  calc
+    U * (3 * P ^ 2 - 2 * P ^ 3)
+        = (U * 3) * P ^ 2 - (U * 2) * P ^ 3 := by rw [mul_sub, mul_assoc, mul_assoc]
+    _ = 3 * (U * P ^ 2) - 2 * (U * P ^ 3) := by rw [hc3, hc2, mul_assoc, mul_assoc]
+    _ = (3 * P ^ 2 - 2 * P ^ 3) * U := by rw [hUP2, hUP3, sub_mul, mul_assoc, mul_assoc]
+
+/-- **Theorem 14 (McWeeny Preservation of Orthosymplectic `J`-Symmetry):**
+Over `Matrix n n ℝ`, if `J * P = Pᵀ * J`, then `J * mcweenyPurify P = (mcweenyPurify P)ᵀ * J`. -/
+theorem mcweeny_osp_j_symmetry_preserved {n : Type*} [Fintype n] [DecidableEq n]
+    (J P : Matrix n n ℝ) (hJP : J * P = Pᵀ * J) :
+    J * mcweenyPurify P = (mcweenyPurify P)ᵀ * J := by
+  have hJP2 : J * P ^ 2 = (P ^ 2)ᵀ * J := by
+    rw [pow_two, ← Matrix.mul_assoc, hJP, Matrix.mul_assoc, hJP, ← Matrix.mul_assoc,
+      ← Matrix.transpose_mul]
+  have hJP3 : J * P ^ 3 = (P ^ 3)ᵀ * J := by
+    rw [pow_succ', ← Matrix.mul_assoc, hJP, Matrix.mul_assoc, hJP2, ← Matrix.mul_assoc,
+      ← Matrix.transpose_mul]
+    simp only [pow_succ', pow_zero, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]
+  unfold mcweenyPurify
+  rw [show (3 : Matrix n n ℝ) * P ^ 2 = (3 : ℕ) • P ^ 2 from (nsmul_eq_mul 3 (P ^ 2)).symm,
+    show (2 : Matrix n n ℝ) * P ^ 3 = (2 : ℕ) • P ^ 3 from (nsmul_eq_mul 2 (P ^ 3)).symm,
+    Matrix.mul_sub, Matrix.transpose_sub, Matrix.sub_mul,
+    Matrix.mul_smul, Matrix.transpose_smul, Matrix.smul_mul,
+    Matrix.mul_smul, Matrix.transpose_smul, Matrix.smul_mul, hJP2, hJP3]
+
+end KKTGrassmannianAndMcWeenyOSp
+
 end
 
 end InfoGeometry.Physics.ChiralBirefringentLaxMadelungBridge

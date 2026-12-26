@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: InfoGeometry Engine Contributors
 -/
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import InfoGeometry.Clifford.DaviauRealDirac8x8
 import InfoGeometry.Clifford.LochakDiracChiralGaugeCovariance
 import InfoGeometry.Canonical.ChiralBag2SCColorBreaking
 import InfoGeometry.Projective.LieBallCartanD4AndKleinParity
@@ -274,6 +276,99 @@ theorem cayley_conj_preserves_trace {n : ℕ}
   rw [Matrix.trace_mul_cycle, hinv, Matrix.one_mul]
 
 end MatrixCayleyConservation
+
+section MultiOrbitalChiralGauge
+
+open scoped Kronecker
+
+/-- Orbital tensor-product lift `I_{ι} ⊗ A` from the 8D Daviau–Lochak spinor fiber
+onto the multi-orbital carrier `ℝ^{ι} ⊗ ℝ⁸`. -/
+def liftOrbital (ι : Type*) [DecidableEq ι]
+    (A : Matrix (Fin 8) (Fin 8) ℝ) : Matrix (ι × Fin 8) (ι × Fin 8) ℝ :=
+  (1 : Matrix ι ι ℝ) ⊗ₖ A
+
+theorem liftOrbital_one (ι : Type*) [DecidableEq ι] :
+    liftOrbital ι (1 : Matrix (Fin 8) (Fin 8) ℝ) = 1 := by
+  unfold liftOrbital
+  exact Matrix.one_kronecker_one
+
+theorem liftOrbital_mul (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (A B : Matrix (Fin 8) (Fin 8) ℝ) :
+    liftOrbital ι A * liftOrbital ι B = liftOrbital ι (A * B) := by
+  unfold liftOrbital
+  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
+
+/-- The lifted chiral gauge operator `I ⊗ U` is invertible whenever `U` is invertible
+on the 8D spinor fiber. -/
+theorem multiorbital_chiral_gauge_lift_inv
+    (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (U Uinv : Matrix (Fin 8) (Fin 8) ℝ)
+    (hR : U * Uinv = 1) (hL : Uinv * U = 1) :
+    liftOrbital ι U * liftOrbital ι Uinv = 1 ∧
+    liftOrbital ι Uinv * liftOrbital ι U = 1 := by
+  rw [liftOrbital_mul, liftOrbital_mul, hR, hL, liftOrbital_one]
+  exact ⟨rfl, rfl⟩
+
+/-- **Multi-Orbital Tensor-Product Chiral Gauge Covariance:**
+`(I ⊗ U) * (I ⊗ X) * (I ⊗ U⁻¹) = I ⊗ (U * X * U⁻¹)` across arbitrary orbital multiplicity `ι`. -/
+theorem multiorbital_chiral_gauge_covariance
+    (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (U X Uinv Y : Matrix (Fin 8) (Fin 8) ℝ)
+    (hcov : U * X * Uinv = Y) :
+    liftOrbital ι U * liftOrbital ι X * liftOrbital ι Uinv = liftOrbital ι Y := by
+  rw [liftOrbital_mul, liftOrbital_mul, hcov]
+
+/-- **Multi-Orbital Clifford Relation Preservation:**
+Lifting `Γ^μ` via `I ⊗ Γ^μ` preserves every Clifford anticommutation relation
+`{Γ^μ, Γ^ν} = c • I` on `ℝ^{ι} ⊗ ℝ⁸`. -/
+theorem multiorbital_clifford_relations_preserved
+    (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (A B : Matrix (Fin 8) (Fin 8) ℝ) (c : ℝ)
+    (hcliff : A * B + B * A = c • (1 : Matrix (Fin 8) (Fin 8) ℝ)) :
+    liftOrbital ι A * liftOrbital ι B + liftOrbital ι B * liftOrbital ι A =
+      c • (1 : Matrix (ι × Fin 8) (ι × Fin 8) ℝ) := by
+  rw [liftOrbital_mul, liftOrbital_mul]
+  unfold liftOrbital
+  rw [← Matrix.kronecker_add, hcliff, Matrix.kronecker_smul, Matrix.one_kronecker_one]
+
+/-- **Multi-Orbital Krein Partial-Trace Bilinear Invariance:**
+Any Krein-unitary fiber transformation (`U⁻¹ Γ⁰ U = Γ⁰`) leaves the orbital-resolved
+partial-trace bilinears `Tr(Γ⁰ P_{ab})` strictly invariant. -/
+theorem multiorbital_krein_partial_trace_invariant
+    (Γ0 U Uinv P_ab : Matrix (Fin 8) (Fin 8) ℝ)
+    (hK : Uinv * Γ0 * U = Γ0) :
+    Matrix.trace (Γ0 * (U * P_ab * Uinv)) = Matrix.trace (Γ0 * P_ab) := by
+  calc
+    Matrix.trace (Γ0 * (U * P_ab * Uinv))
+        = Matrix.trace ((Γ0 * U) * (P_ab * Uinv)) := by simp only [Matrix.mul_assoc]
+    _ = Matrix.trace ((P_ab * Uinv) * (Γ0 * U)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace (P_ab * (Uinv * Γ0 * U)) := by simp only [Matrix.mul_assoc]
+    _ = Matrix.trace (P_ab * Γ0) := by rw [hK]
+    _ = Matrix.trace (Γ0 * P_ab) := Matrix.trace_mul_comm _ _
+
+/-- Explicit non-commutativity witness on `Matrix (Fin 8) (Fin 8) ℝ` from `DaviauRealDirac8x8`. -/
+theorem mat8R_noncomm_witness :
+    ∃ A B : Matrix (Fin 8) (Fin 8) ℝ, A * B ≠ B * A :=
+  ⟨InfoGeometry.Clifford.DaviauRealDirac8x8.gammaR 0,
+   InfoGeometry.Clifford.DaviauRealDirac8x8.gammaR 1,
+   InfoGeometry.Clifford.DaviauRealDirac8x8.daviau_mat8_noncomm.1⟩
+
+/-- Explicit non-commutativity witness on the lifted multi-orbital carrier `Matrix (Fin 2 × Fin 8)`. -/
+theorem multiorbital_lift_noncomm_witness :
+    ∃ X Y : Matrix (Fin 2 × Fin 8) (Fin 2 × Fin 8) ℝ, X * Y ≠ Y * X := by
+  let A : Matrix (Fin 8) (Fin 8) ℝ := fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  let B : Matrix (Fin 8) (Fin 8) ℝ := fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  refine ⟨liftOrbital (Fin 2) A, liftOrbital (Fin 2) B, ?_⟩
+  intro h
+  rw [liftOrbital_mul, liftOrbital_mul] at h
+  have h00 := congrArg (fun M : Matrix (Fin 2 × Fin 8) (Fin 2 × Fin 8) ℝ => M (0, 0) (0, 0)) h
+  simp only [liftOrbital, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    ite_true, one_mul] at h00
+  rw [Matrix.mul_apply, Matrix.mul_apply] at h00
+  simp only [A, B, Fin.sum_univ_eight] at h00
+  norm_num at h00
+
+end MultiOrbitalChiralGauge
 
 /-- Unified capstone connecting non-commutativity, LHWR nonlinear mass covariance,
 2SC `su(3)_c → su(2)_c` stabilizer splitting, and Type IV Lie ball `D_IV^4` membership. -/

@@ -18,6 +18,14 @@ namespace InfoGeometry.Canonical.CovariantBiWaveLHWRSuperGrassmannianBridge
 #print axioms discarding_backward_wave_kills_mass_and_cubic
 #print axioms cayley_conj_preserves_idempotent
 #print axioms cayley_conj_preserves_trace
+#print axioms liftOrbital_one
+#print axioms liftOrbital_mul
+#print axioms multiorbital_chiral_gauge_lift_inv
+#print axioms multiorbital_chiral_gauge_covariance
+#print axioms multiorbital_clifford_relations_preserved
+#print axioms multiorbital_krein_partial_trace_invariant
+#print axioms mat8R_noncomm_witness
+#print axioms multiorbital_lift_noncomm_witness
 #print axioms covariant_biwave_lhwr_supergrassmannian_capstone
 
 end InfoGeometry.Canonical.CovariantBiWaveLHWRSuperGrassmannianBridge
